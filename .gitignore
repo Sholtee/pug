@@ -1,0 +1,10 @@
+*.user
+.appdata
+.dotnet
+.nuget
+.serena
+.vs
+[Aa]rtifacts/
+[Bb]in/
+[Oo]bj/
+launchSettings.json

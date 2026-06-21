@@ -1,0 +1,44 @@
+#############################################################################
+#                                                                           #
+# pr.yml                                                                    #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+name: Run tests on pull requests
+
+on:
+  pull_request:
+    branches:
+      - master
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+jobs:
+  run-tests:
+    strategy:
+      matrix:
+        # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # .NET Framework is part of the Windows images.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+             3.1.x
+             10.0.x
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          dotnet build-server shutdown
+          dotnet test Pug.slnx
+          if (!$?) { throw "Test session failed" }

@@ -1,0 +1,28 @@
+{
+  "metadata": [{
+    "src": [{
+      "src": "%PUBLISH_DIR%",
+      "files": ["Pug.dll"]
+    }],
+    "dest": "../../../BIN/DOC",
+    "filter": "docfxFilters.yml"
+  }],
+  "build": {
+    "content": [
+      {
+        "files": ["*.yml"],
+        "src": "../../../BIN/DOC"
+      },
+      {
+        "files": ["index.md"]
+      }
+    ],
+    "dest": "../../../Artifacts/docs/Pug",
+    "globalMetadata": {
+      "_appTitle": "PUG",
+      "_disableNavbar": true,
+      "_disableContribution": true
+    },
+    "xrefService": ["https://xref.docs.microsoft.com/query?uid={uid}"]
+  }
+}
