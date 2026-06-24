@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Frozen;
 using System.IO;
 using System.Text;
 
@@ -16,6 +17,22 @@ namespace Pug.Internals
         private readonly char[] _readBuffer = new char[readBufferLength];
         private readonly StringBuilder _buffer = new();
         private bool _endOfSource;
+
+        private void EnsureBuffered(int count)
+        {
+            while (_buffer.Length < count && !_endOfSource)
+            {
+                int readChars = source.Read(_readBuffer, 0, _readBuffer.Length);
+
+                if (readChars == 0)
+                {
+                    _endOfSource = true;
+                    break;
+                }
+
+                _buffer.Append(_readBuffer, 0, readChars);
+            }
+        }
 
         public Location Location { get; private set; } = new(1, 1);
 
@@ -43,7 +60,7 @@ namespace Pug.Internals
             Location = new Location
             (
                 Location.Line + lineBreaks,
-                lineBreaks == 0 
+                lineBreaks == 0
                     ? Location.Column + position
                     : position - lastLineBreak
             );
@@ -51,7 +68,7 @@ namespace Pug.Internals
             _buffer.Remove(0, position);
         }
 
-        public int Peek(int offset = 0)
+        public int Peek(int offset)
         {
             EnsureBuffered(offset + 1);
 
@@ -59,10 +76,6 @@ namespace Pug.Internals
                 ? -1
                 : _buffer[offset];
         }
-
-        public int Read() => Peek();
-
-        public string Read(int count) => Read(0, count);
 
         public string Read(int offset, int count)
         {
@@ -79,20 +92,62 @@ namespace Pug.Internals
             return _buffer.ToString(offset, availableChars);
         }
 
-        private void EnsureBuffered(int count)
+        public bool StartsWith(int offset, string value)
         {
-            while (_buffer.Length < count && !_endOfSource)
+            EnsureBuffered(offset + value.Length);
+
+            if (_buffer.Length - offset < value.Length)
+                return false;
+
+            for (int index = 0; index < value.Length; index++)
+                if (!EqualsIgnoreCase(_buffer[offset + index], value[index]))
+                    return false;
+
+            return true;
+
+            // we should match ASCII-ish tokens/keywords only
+            static bool EqualsIgnoreCase(char left, char right)
             {
-                int readChars = source.Read(_readBuffer, 0, _readBuffer.Length);
+                if (left is >= 'A' and <= 'Z')
+                    left = (char) (left + ('a' - 'A'));
 
-                if (readChars == 0)
-                {
-                    _endOfSource = true;
-                    break;
-                }
+                if (right is >= 'A' and <= 'Z')
+                    right = (char) (right + ('a' - 'A'));
 
-                _buffer.Append(_readBuffer, 0, readChars);
+                return left == right;
             }
+        }
+
+        public int Skip(int offset, FrozenSet<char> chars)
+        {
+            int count = 0;
+
+            while (true)
+            {
+                int next = Peek(offset + count);
+
+                if (!chars.Contains((char) next))
+                    return count;
+
+                count++;
+            }
+        }
+
+        public string ReadUntilChars(int offset, FrozenSet<char> chars)
+        {
+            int count = 0;
+
+            while (true)
+            {
+                int next = Peek(offset + count);
+
+                if (next == -1 || chars.Contains((char) next))
+                    break;
+
+                count++;
+            }
+
+            return _buffer.ToString(offset, count);
         }
     }
 }

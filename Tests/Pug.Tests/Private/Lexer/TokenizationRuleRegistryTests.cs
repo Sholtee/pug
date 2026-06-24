@@ -96,7 +96,7 @@ namespace Pug.Tests
             Assert.That(token, Is.Null);
             Assert.That(mode, Is.EqualTo(LexerMode.PugInterpolation));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(5), Is.EqualTo("class"));
+            Assert.That(source.Read(0, 5), Is.EqualTo("class"));
         }
     }
 }
