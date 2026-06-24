@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.IO;
 
 namespace Pug.Internals
 {
@@ -15,7 +14,7 @@ namespace Pug.Internals
     internal static class TokenizationRuleRegistry
     {
         #region Private
-        private static readonly Dictionary<LexerMode, List<Registration>> RegistrationsByMode = [];
+        private static readonly Dictionary<LexerMode, List<Registration>> s_registrations = [];
 
         static TokenizationRuleRegistry()
         {
@@ -76,10 +75,10 @@ namespace Pug.Internals
 
         private static void Register<TToken>(LexerMode mode, TryTokenizeToken tryTokenizeToken, LexerMode? nextMode = null) where TToken : Token
         {
-            if (!RegistrationsByMode.TryGetValue(mode, out List<Registration>? registrations))
+            if (!s_registrations.TryGetValue(mode, out List<Registration>? registrations))
             {
                 registrations = [];
-                RegistrationsByMode.Add(mode, registrations);
+                s_registrations.Add(mode, registrations);
             }
 
             registrations.Add
@@ -88,7 +87,7 @@ namespace Pug.Internals
             );
         }
 
-        private delegate bool TryTokenizeToken(Stream source, ref Location location, out Token? token);
+        private delegate bool TryTokenizeToken(SourceReader source, out Token? token, out int consumed);
 
         private sealed class Registration(Type tokenType, TryTokenizeToken tryTokenize, LexerMode? nextMode)
         {
@@ -96,19 +95,9 @@ namespace Pug.Internals
 
             public LexerMode? NextMode { get; } = nextMode;
 
-            public bool TryTokenize(Stream source, ref Location location, out Token? token)
+            public bool TryTokenize(SourceReader source, out Token? token, out int consumed)
             {
-                long originalPosition = source.Position;
-                Location originalLocation = location;
-
-                if (tryTokenize(source, ref location, out token))
-                    return true;
-
-                source.Position = originalPosition;
-                location = originalLocation;
-                token = null;
-
-                return false;
+                return tryTokenize(source, out token, out consumed);
             }
         }
         #endregion
@@ -120,7 +109,7 @@ namespace Pug.Internals
         /// <returns>The supported token types.</returns>
         public static IReadOnlyList<Type> GetSupportedTokenTypes(LexerMode mode)
         {
-            if (!RegistrationsByMode.TryGetValue(mode, out List<Registration>? registrations))
+            if (!s_registrations.TryGetValue(mode, out List<Registration>? registrations))
                 return Array.Empty<Type>();
 
             Type[] tokenTypes = new Type[registrations.Count];
@@ -135,22 +124,19 @@ namespace Pug.Internals
         /// Attempts to extract the next token by trying the mode's registered rules in priority order.
         /// </summary>
         /// <param name="mode">The current lexer mode. Updated when the matching rule declares a mode transition.</param>
-        /// <param name="source">The source stream being tokenized.</param>
-        /// <param name="location">The one-based source location.</param>
+        /// <param name="source">The source text being tokenized.</param>
         /// <param name="token">The extracted token, when a rule matches.</param>
         /// <returns><see langword="true" /> when a token was extracted.</returns>
-        public static bool TryTokenizeNext(ref LexerMode mode, Stream source, ref Location location, out Token? token)
+        public static bool TryTokenizeNext(ref LexerMode mode, SourceReader source, out Token? token)
         {
-            if (RegistrationsByMode.TryGetValue(mode, out List<Registration>? registrations))
+            if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
             {
                 foreach (Registration candidate in registrations)
                 {
-                    Location candidateLocation = location;
-
-                    if (candidate.TryTokenize(source, ref candidateLocation, out token))
+                    if (candidate.TryTokenize(source, out token, out int consumed))
                     {
-                        location = candidateLocation;
                         mode = candidate.NextMode ?? mode;
+                        source.Commit(consumed);
 
                         return true;
                     }

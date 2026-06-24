@@ -7,10 +7,10 @@ using System.IO;
 
 using NUnit.Framework;
 
-using Pug.Internals;
-
 namespace Pug.Tests
 {
+    using Internals;
+
     [TestFixture]
     internal sealed class TokenizationRuleRegistryTests
     {
@@ -90,24 +90,13 @@ namespace Pug.Tests
         public static void TryTokenizeNext_ShouldLeaveStateWhenCurrentModeRejectsInput()
         {
             LexerMode mode = LexerMode.PugInterpolation;
-            Location location = new(1, 1);
-            using MemoryStream source = CreateSource("class=\"value\"");
+            SourceReader source = new(new StringReader("class=\"value\""));
 
-            Assert.That(TokenizationRuleRegistry.TryTokenizeNext(ref mode, source, ref location, out Token? token), Is.False);
+            Assert.That(TokenizationRuleRegistry.TryTokenizeNext(ref mode, source, out Token? token), Is.False);
             Assert.That(token, Is.Null);
             Assert.That(mode, Is.EqualTo(LexerMode.PugInterpolation));
-            Assert.That(source.Position, Is.Zero);
-            Assert.That(location, Is.EqualTo(new Location(1, 1)));
-        }
-
-        private static MemoryStream CreateSource(string text)
-        {
-            byte[] bytes = new byte[text.Length];
-
-            for (int i = 0; i < text.Length; i++)
-                bytes[i] = (byte) text[i];
-
-            return new MemoryStream(bytes);
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Read(5), Is.EqualTo("class"));
         }
     }
 }
