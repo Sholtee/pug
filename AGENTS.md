@@ -18,6 +18,10 @@ Use Serena for focused code navigation, symbol overviews, symbol reads, referenc
 
 Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files. If Serena is unavailable during a code-related task, continue with the approved environment-specific alternatives and mention the fallback.
 
+## Internal Code Conventions
+
+For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
+
 ## Token and Context Discipline
 
 Keep repository context small and task-focused.
