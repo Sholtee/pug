@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.IO;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -24,6 +26,15 @@ namespace Pug.Internals
         /// Gets the exclusive source location where the token ends.
         /// </summary>
         public required Location End { get; init; }
+
+        protected static bool TryTokenizePlaceholder(Stream source, ref Location location, out Token? token)
+        {
+            _ = source;
+            _ = location;
+
+            token = null;
+            return false;
+        }
     }
 
     /// <summary>
@@ -90,13 +101,21 @@ namespace Pug.Internals
     /// Represents the <c>:</c> token used by inline tag nesting.
     /// </summary>
     /// <example><code><![CDATA[p: strong Name]]></code></example>
-    internal sealed record ColonToken : Token;
+    internal sealed record ColonToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>&amp;attributes</c> token that expands an object into element attributes.
     /// </summary>
     /// <example><code><![CDATA[div#foo(attr-1="foo")&attributes(new Dictionary<string, object?> { ["attr-2"] = "bar" })]]></code></example>
-    internal sealed record AndAttributesToken : ValueToken<string>;
+    internal sealed record AndAttributesToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
@@ -108,6 +127,9 @@ namespace Pug.Internals
         /// Gets the attribute name.
         /// </summary>
         public required string Name { get; init; }
+
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
     }
 
     /// <summary>
@@ -120,73 +142,120 @@ namespace Pug.Internals
         /// Gets the way the block changes inherited content.
         /// </summary>
         public required BlockMode Mode { get; init; }
+
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
     }
 
     /// <summary>
     /// Represents the <c>blockcode</c> token that starts an indented block of unbuffered C# code.
     /// </summary>
     /// <example><code><![CDATA[-\n  const string title = "Pug"]]></code></example>
-    internal sealed record BlockCodeToken : Token;
+    internal sealed record BlockCodeToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>call</c> token for invoking a mixin.
     /// </summary>
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
-    internal sealed record CallToken : ArgumentsToken<string>;
+    internal sealed record CallToken : ArgumentsToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
-    internal sealed record MixinToken : ArgumentsToken<string>;
+    internal sealed record MixinToken : ArgumentsToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>case</c> token that starts a switch-style selection.
     /// </summary>
     /// <example><code><![CDATA[case role]]></code></example>
-    internal sealed record CaseToken : ValueToken<string>;
+    internal sealed record CaseToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>class</c> token emitted by dot class shorthand.
     /// </summary>
     /// <example><code><![CDATA[a.button]]></code></example>
-    internal sealed record ClassToken : ValueToken<string>;
+    internal sealed record ClassToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a rendered <c>code</c> token for buffered C# output.
     /// </summary>
     /// <example><code><![CDATA[= pageTitle]]></code></example>
-    internal sealed record CodeToken : RenderedValueTokenEx<string>;
+    internal sealed record CodeToken : RenderedValueTokenEx<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an unbuffered <c>code</c> token for a C# statement.
     /// </summary>
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
-    internal sealed record CodeStatementToken : ValueToken<string>;
+    internal sealed record CodeStatementToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>comment</c> token for buffered or silent Pug comments.
     /// </summary>
     /// <example><code><![CDATA[// This comment is rendered.]]></code></example>
-    internal sealed record CommentToken : RenderedValueToken<string>;
+    internal sealed record CommentToken : RenderedValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>default</c> token in a case block.
     /// </summary>
     /// <example><code><![CDATA[default]]></code></example>
-    internal sealed record DefaultToken : Token;
+    internal sealed record DefaultToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>doctype</c> token.
     /// </summary>
     /// <example><code><![CDATA[doctype html]]></code></example>
-    internal sealed record DoctypeToken : ValueToken<string>;
+    internal sealed record DoctypeToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>dot</c> token that starts a pipeless text block after a tag.
     /// </summary>
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
-    internal sealed record DotToken : Token;
+    internal sealed record DotToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>each</c> token for iterating over a C# expression with <c>in</c>.
@@ -198,181 +267,300 @@ namespace Pug.Internals
         /// Gets the optional key or index binding.
         /// </summary>
         public required string? Key { get; init; }
+
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
     }
 
     /// <summary>
     /// Represents an <c>eachOf</c> token for iterating over a C# expression with <c>of</c>.
     /// </summary>
     /// <example><code><![CDATA[each item of items]]></code></example>
-    internal sealed record EachOfToken : IterationToken<string>;
+    internal sealed record EachOfToken : IterationToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>else-if</c> token in a conditional chain.
     /// </summary>
     /// <example><code><![CDATA[else if isGuest]]></code></example>
-    internal sealed record ElseIfToken : ValueToken<string>;
+    internal sealed record ElseIfToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>else</c> token in a conditional chain.
     /// </summary>
     /// <example><code><![CDATA[else]]></code></example>
-    internal sealed record ElseToken : ValueToken<string>;
+    internal sealed record ElseToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>end-attributes</c> token that closes a parenthesized attribute list.
     /// </summary>
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
-    internal sealed record EndAttributesToken : Token;
+    internal sealed record EndAttributesToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>end-pipeless-text</c> token that closes an indented pipeless text region.
     /// </summary>
     /// <example><code><![CDATA[style.\n  body { color: red; }]]></code></example>
-    internal sealed record EndPipelessTextToken : Token;
+    internal sealed record EndPipelessTextToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>end-pug-interpolation</c> token that closes inline Pug interpolation.
     /// </summary>
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
-    internal sealed record EndPugInterpolationToken : Token;
+    internal sealed record EndPugInterpolationToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>eos</c> token emitted at the end of the source.
     /// </summary>
     /// <example><code><![CDATA[p Done]]></code></example>
-    internal sealed record EosToken : Token;
+    internal sealed record EosToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>extends</c> token for template inheritance.
     /// </summary>
     /// <example><code><![CDATA[extends layout.pug]]></code></example>
-    internal sealed record ExtendsToken : Token;
+    internal sealed record ExtendsToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>filter</c> token for a named text filter.
     /// </summary>
     /// <example><code><![CDATA[:markdown]]></code></example>
-    internal sealed record FilterToken : ValueToken<string>;
+    internal sealed record FilterToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>id</c> token emitted by id shorthand.
     /// </summary>
     /// <example><code><![CDATA[a#main-link]]></code></example>
-    internal sealed record IdToken : ValueToken<string>;
+    internal sealed record IdToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>if</c> token for a conditional expression.
     /// </summary>
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
-    internal sealed record IfToken : ValueToken<string>;
+    internal sealed record IfToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>include</c> token for including another Pug file.
     /// </summary>
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
-    internal sealed record IncludeToken : Token;
+    internal sealed record IncludeToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>indent</c> token emitted when a nested block begins.
     /// </summary>
     /// <example><code><![CDATA[ul\n  li One]]></code></example>
-    internal sealed record IndentToken : ValueToken<int>;
+    internal sealed record IndentToken : ValueToken<int>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>interpolated-code</c> token inside text interpolation.
     /// </summary>
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
-    internal sealed record InterpolatedCodeToken : RenderedValueTokenEx<string>;
+    internal sealed record InterpolatedCodeToken : RenderedValueTokenEx<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>interpolation</c> token for a dynamic tag expression.
     /// </summary>
     /// <example><code><![CDATA[#{tagName} Dynamic tag]]></code></example>
-    internal sealed record InterpolationToken : ValueToken<string>;
+    internal sealed record InterpolationToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>mixin-block</c> token for yielding caller content inside a mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin wrapper\n  block]]></code></example>
-    internal sealed record MixinBlockToken : Token;
+    internal sealed record MixinBlockToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>newline</c> token separating sibling Pug statements.
     /// </summary>
     /// <example><code><![CDATA[p First\np Second]]></code></example>
-    internal sealed record NewlineToken : Token;
+    internal sealed record NewlineToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents an <c>outdent</c> token emitted when a nested block ends.
     /// </summary>
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
-    internal sealed record OutdentToken : Token;
+    internal sealed record OutdentToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>path</c> token containing the path that follows <c>extends</c> or <c>include</c>.
     /// </summary>
     /// <example><code><![CDATA[include includes/nav.pug]]></code></example>
-    internal sealed record PathToken : ValueToken<string>;
+    internal sealed record PathToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>slash</c> token used for explicit self-closing tags.
     /// </summary>
     /// <example><code><![CDATA[br/]]></code></example>
-    internal sealed record SlashToken : Token;
+    internal sealed record SlashToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>start-attributes</c> token that opens a parenthesized attribute list.
     /// </summary>
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
-    internal sealed record StartAttributesToken : Token;
+    internal sealed record StartAttributesToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>start-pipeless-text</c> token that opens an indented pipeless text region.
     /// </summary>
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
-    internal sealed record StartPipelessTextToken : Token;
+    internal sealed record StartPipelessTextToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents the <c>start-pug-interpolation</c> token that opens inline Pug interpolation.
     /// </summary>
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
-    internal sealed record StartPugInterpolationToken : Token;
+    internal sealed record StartPugInterpolationToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>tag</c> token for an element name.
     /// </summary>
     /// <example><code><![CDATA[p Hello]]></code></example>
-    internal sealed record TagToken : ValueToken<string>;
+    internal sealed record TagToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>text-html</c> token for a raw HTML-looking text line.
     /// </summary>
     /// <example><code><![CDATA[<strong>Raw HTML</strong>]]></code></example>
-    internal sealed record TextHtmlToken : ValueToken<string>;
+    internal sealed record TextHtmlToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>text</c> token for plain text content.
     /// </summary>
     /// <example><code><![CDATA[| Plain text]]></code></example>
-    internal sealed record TextToken : ValueToken<string>;
+    internal sealed record TextToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>when</c> token inside a case block.
     /// </summary>
     /// <example><code><![CDATA[when "admin"]]></code></example>
-    internal sealed record WhenToken : ValueToken<string>;
+    internal sealed record WhenToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>while</c> token for a C# while loop.
     /// </summary>
     /// <example><code><![CDATA[while n < 5]]></code></example>
-    internal sealed record WhileToken : ValueToken<string>;
+    internal sealed record WhileToken : ValueToken<string>
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Represents a <c>yield</c> token for yielding a template block.
     /// </summary>
     /// <example><code><![CDATA[yield]]></code></example>
-    internal sealed record YieldToken : Token;
+    internal sealed record YieldToken : Token
+    {
+        public static bool TryTokenize(Stream source, ref Location location, out Token? token) =>
+            TryTokenizePlaceholder(source, ref location, out token);
+    }
 
     /// <summary>
     /// Describes how a named inheritance block changes existing block content.

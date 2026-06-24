@@ -18,6 +18,7 @@ pug/
 |       |   |-- docfxFilters.yml           API filter rules
 |       |   |-- index.md                   Package documentation landing page
 |       |-- Private/                       Internal implementation details
+|       |   |-- Lexer/                     Lexer implementation details
 |       |-- Public/                        Public API surface
 |       |-- HISTORY.md                     Version history
 |       |-- Pug.csproj
