@@ -98,5 +98,24 @@ namespace Pug.Tests
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 5), Is.EqualTo("class"));
         }
+
+        [Test]
+        public static void TryTokenizeNext_ShouldCommit()
+        {
+            LexerMode mode = LexerMode.Default;
+            SourceReader source = new(new StringReader(":  strong"));
+
+            Assert.That(TokenizationRuleRegistry.TryTokenizeNext(ref mode, source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new ColonToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 4)
+                }));
+            Assert.That(mode, Is.EqualTo(LexerMode.Default));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Read(0, 6), Is.EqualTo("strong"));
+        }
     }
 }

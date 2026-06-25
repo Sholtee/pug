@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Frozen;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -101,8 +103,33 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        private static readonly FrozenSet<char> s_spaces = new char[] { ' ' }.ToFrozenSet();
+
+        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed)
+        {
+            token = null;
+            consumed = 0;
+
+            if (source.Peek(0) != ':')
+                return false;
+
+            int spaces = source.Skip(1, s_spaces);
+
+            if (spaces is 0)
+                return false;
+
+            consumed = 1 + spaces;
+
+            Location start = source.Location;
+
+            token = new ColonToken
+            {
+                Start = start,
+                End = new Location(start.Line, start.Column + consumed)
+            };
+
+            return true;
+        }
     }
 
     /// <summary>
