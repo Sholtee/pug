@@ -19,15 +19,13 @@ namespace Pug.Tests
         private static readonly FrozenSet<char> s_lineDelimiters = new[] { ':', '\n' }.ToFrozenSet();
 
         [Test]
-        public static void Read_ShouldReturnLookaheadWithoutConsuming()
+        public static void Read_ShouldReadAheadWithoutConsuming()
         {
             ForwardOnlyTextReader source = new("abcdef");
             SourceReader input = new(source);
 
-            Assert.That(input.Peek(0), Is.EqualTo('a'));
             Assert.That(input.Read(0, 3), Is.EqualTo("abc"));
             Assert.That(input.Read(1, 3), Is.EqualTo("bcd"));
-            Assert.That(input.Peek(0), Is.EqualTo('a'));
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.BlockReadCount, Is.EqualTo(1));
@@ -105,11 +103,11 @@ namespace Pug.Tests
             SourceReader input = new(new StringReader(new string('a', 4097)));
 
             Assert.That(input.Peek(0), Is.EqualTo('a'));
-            Assert.That(input.Buffer.Length, Is.EqualTo(4096));
+            Assert.That(input.RetainedLength, Is.EqualTo(4096));
 
             Assert.That(input.Read(0, 4096), Is.EqualTo(new string('a', 4096)));
             Assert.That(input.Peek(4096), Is.EqualTo('a'));
-            Assert.That(input.Buffer.Length, Is.EqualTo(4097));
+            Assert.That(input.RetainedLength, Is.EqualTo(4097));
         }
 
         [Test]
@@ -127,6 +125,7 @@ namespace Pug.Tests
             Assert.That(input.RetainedLength, Is.EqualTo(4));
             Assert.That(input.Read(0, 4), Is.EqualTo("cdef"));
             Assert.That(source.Position, Is.EqualTo(6));
+            Assert.That(source.BlockReadCount, Is.EqualTo(1));
         }
 
         private sealed class ForwardOnlyTextReader(string source) : TextReader

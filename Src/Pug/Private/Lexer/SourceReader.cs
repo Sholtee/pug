@@ -12,6 +12,8 @@ namespace Pug.Internals
     /// <summary>
     /// Reads tokenizer input forward while retaining already-read text for local rollback.
     /// </summary>
+    /// <param name="source">The text source that provides tokenizer input.</param>
+    /// <param name="readBufferLength">The maximum number of characters requested from <paramref name="source" /> in a single block read.</param>
     internal sealed class SourceReader(TextReader source, int readBufferLength = 4096)
     {
         private readonly char[] _readBuffer = new char[readBufferLength];
@@ -20,6 +22,9 @@ namespace Pug.Internals
 
         private void EnsureBuffered(int count)
         {
+            if (_buffer.Length >= count || _endOfSource)
+                return;
+
             while (_buffer.Length < count && !_endOfSource)
             {
                 int readChars = source.Read(_readBuffer, 0, _readBuffer.Length);
@@ -34,12 +39,20 @@ namespace Pug.Internals
             }
         }
 
+        /// <summary>
+        /// Gets the current source location after committed characters.
+        /// </summary>
         public Location Location { get; private set; } = new(1, 1);
 
+        /// <summary>
+        /// Gets the number of characters currently retained for lookahead and rollback.
+        /// </summary>
         public int RetainedLength => _buffer.Length;
-#if DEBUG
-        internal StringBuilder Buffer => _buffer;
-#endif
+
+        /// <summary>
+        /// Discards already-tokenized characters and advances the current source location.
+        /// </summary>
+        /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
         public void Commit(int position)
         {
             if (position == 0)
@@ -68,6 +81,11 @@ namespace Pug.Internals
             _buffer.Remove(0, position);
         }
 
+        /// <summary>
+        /// Returns a character at the specified lookahead offset without consuming it.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <returns>The character code at <paramref name="offset" />, or <c>-1</c> when the source is exhausted before that offset.</returns>
         public int Peek(int offset)
         {
             EnsureBuffered(offset + 1);
@@ -77,6 +95,12 @@ namespace Pug.Internals
                 : _buffer[offset];
         }
 
+        /// <summary>
+        /// Returns a lookahead slice without consuming it.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="count">The maximum number of characters to return.</param>
+        /// <returns>The available characters in the requested range.</returns>
         public string Read(int offset, int count)
         {
             EnsureBuffered(offset + count);
@@ -92,6 +116,12 @@ namespace Pug.Internals
             return _buffer.ToString(offset, availableChars);
         }
 
+        /// <summary>
+        /// Checks whether lookahead text starts with an ASCII case-insensitive token prefix.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="value">The token prefix to match.</param>
+        /// <returns><see langword="true" /> when the lookahead text starts with <paramref name="value" />.</returns>
         public bool StartsWith(int offset, string value)
         {
             EnsureBuffered(offset + value.Length);
@@ -118,6 +148,12 @@ namespace Pug.Internals
             }
         }
 
+        /// <summary>
+        /// Counts consecutive lookahead characters contained in a supplied character set.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="chars">The characters to skip.</param>
+        /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
         public int Skip(int offset, FrozenSet<char> chars)
         {
             int count = 0;
@@ -133,6 +169,12 @@ namespace Pug.Internals
             }
         }
 
+        /// <summary>
+        /// Returns lookahead text until one of the supplied delimiter characters is reached.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="chars">The delimiter characters that stop the read.</param>
+        /// <returns>The available text before the first delimiter or the end of the source.</returns>
         public string ReadUntilChars(int offset, FrozenSet<char> chars)
         {
             int count = 0;
