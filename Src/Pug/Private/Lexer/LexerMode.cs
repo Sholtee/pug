@@ -11,9 +11,24 @@ namespace Pug.Internals
     internal enum LexerMode
     {
         /// <summary>
-        /// Reads regular Pug source text.
+        /// Reads source structure between Pug statements.
         /// </summary>
         Default,
+
+        /// <summary>
+        /// Reads a regular Pug statement start.
+        /// </summary>
+        Statement,
+
+        /// <summary>
+        /// Reads tag shorthand, attributes, and inline tag content after a tag-like token.
+        /// </summary>
+        Tag,
+
+        /// <summary>
+        /// Reads a path after an include-like statement.
+        /// </summary>
+        Path,
 
         /// <summary>
         /// Reads a parenthesized attribute list.
@@ -26,8 +41,13 @@ namespace Pug.Internals
         PipelessText,
 
         /// <summary>
-        /// Reads Pug interpolation content.
+        /// Reads Pug interpolation content inside tag content.
         /// </summary>
-        PugInterpolation
+        PugInterpolation,
+
+        /// <summary>
+        /// Reads Pug interpolation content inside pipeless text content.
+        /// </summary>
+        PipelessTextPugInterpolation
     }
 }
