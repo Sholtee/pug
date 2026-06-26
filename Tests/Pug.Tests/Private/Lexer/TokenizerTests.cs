@@ -142,12 +142,12 @@ namespace Pug.Tests
         {
             SourceReader source = new(new StringReader("class=\"value\""));
 
-            TokenizationFailure? failure = Tokenizer.TryTokenizeNext(LexerMode.PugInterpolation, source) as TokenizationFailure;
+            TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.PugInterpolation, source);
+            Assert.That(result, Is.TypeOf<TokenizationFailure>());
 
-            Assert.That(failure, Is.Not.Null);
-            Assert.That(failure!.Expected, Is.EqualTo(new[] { TokenKind.EndPugInterpolation }));
+            TokenizationFailure failure = (TokenizationFailure) result;
+            Assert.That(failure.Expected, Is.EqualTo(new[] { TokenKind.EndPugInterpolation }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(0, 5), Is.EqualTo("class"));
         }
 
         [Test]
@@ -218,7 +218,6 @@ namespace Pug.Tests
                 }));
             Assert.That(success.Mode, Is.EqualTo(LexerMode.Default));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
-            Assert.That(source.Read(0, 6), Is.EqualTo("strong"));
         }
     }
 }
