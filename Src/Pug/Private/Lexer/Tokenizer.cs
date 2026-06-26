@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Pug.Internals
 {
@@ -111,9 +110,20 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="mode">The lexer mode to inspect.</param>
         /// <returns>The directly registered token types.</returns>
-        public static IReadOnlyList<Type> GetSupportedTokenTypes(LexerMode mode) => !s_registrations.TryGetValue(mode, out List<Registration>? registrations)
-            ? Array.Empty<Type>()
-            : registrations.Select(static r => r.TokenType).ToList();
+        public static IReadOnlyList<Type> GetSupportedTokenTypes(LexerMode mode)
+        {
+            List<Type> result = [];
+
+            if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
+            {
+                foreach (Registration registration in registrations)
+                {
+                    result.Add(registration.TokenType);
+                }
+            }
+
+            return result;
+        }
 
         /// <summary>
         /// Attempts to extract the next token by trying the mode's registered rules in priority order.
@@ -134,10 +144,10 @@ namespace Pug.Internals
 
                 if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
                 {
-                    result.AddRange
-                    (
-                        registrations.Select(static r => r.TokenKind)
-                    );
+                    foreach (Registration registration in registrations)
+                    {
+                        result.Add(registration.TokenKind);
+                    }
 
                     if (mode == LexerMode.Default)
                         result.AddRange
@@ -153,12 +163,12 @@ namespace Pug.Internals
             {
                 if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
                 {
-                    foreach (Registration candidate in registrations)
+                    foreach (Registration registration in registrations)
                     {
-                        if (candidate.TryTokenize(source, out Token? token, out int consumed))
+                        if (registration.TryTokenize(source, out Token? token, out int consumed))
                         {
                             source.Commit(consumed);
-                            return new TokenizationSuccess(token!, candidate.NextMode);
+                            return new TokenizationSuccess(token!, registration.NextMode);
                         }
                     }
                 }
