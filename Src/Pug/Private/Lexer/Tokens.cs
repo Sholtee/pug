@@ -140,49 +140,48 @@ namespace Pug.Internals
         {
             const string Attributes = "&attributes(";
 
-            token = null;
-
-            if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
-                return false;
-
-            for (int i = Attributes.Length, c, depth = 0, quote = '\0'; (c = source.Peek(i)) is not -1; i++)
+            if (source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
             {
-                switch (quote, c)
+                for (int i = Attributes.Length, c, depth = 0, quote = '\0'; (c = source.Peek(i)) is not -1; i++)
                 {
-                    case ('\0', '"' or '\''):
-                        quote = c;
-                        break;
+                    switch (quote, c)
+                    {
+                        case ('\0', '"' or '\''):
+                            quote = c;
+                            break;
 
-                    case ('\0', '('):
-                        depth++;
-                        break;
+                        case ('\0', '('):
+                            depth++;
+                            break;
 
-                    case ('\0', ')'):
-                        if (depth is 0)
-                        {
-                            Location start = source.Location;
-                            string value = source.Read(Attributes.Length, i - Attributes.Length).ToString();
-                            source.Commit(i + 1);
-
-                            token = new AndAttributesToken
+                        case ('\0', ')'):
+                            if (depth is 0)
                             {
-                                Start = start,
-                                End = source.Location,
-                                Value = value
-                            };
+                                Location start = source.Location;
+                                string value = source.Read(Attributes.Length, i - Attributes.Length).ToString();
+                                source.Commit(i + 1);
 
-                            return true;
-                        }
+                                token = new AndAttributesToken
+                                {
+                                    Start = start,
+                                    End = source.Location,
+                                    Value = value
+                                };
 
-                        depth--;
-                        break;
+                                return true;
+                            }
 
-                    case (not '\0', _) when c == quote && (i is 0 || source.Peek(i - 1) is not '\\'):
-                        quote = '\0';
-                        break;
+                            depth--;
+                            break;
+
+                        case (not '\0', _) when c == quote && (i is 0 || source.Peek(i - 1) is not '\\'):
+                            quote = '\0';
+                            break;
+                    }
                 }
             }
 
+            token = null;
             return false;
         }
     }
