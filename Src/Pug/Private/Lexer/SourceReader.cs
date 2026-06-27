@@ -53,10 +53,11 @@ namespace Pug.Internals
         /// Discards already-tokenized characters and advances the current source location.
         /// </summary>
         /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
-        public void Commit(int position)
+        /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
+        public Location Commit(int position)
         {
             if (position == 0)
-                return;
+                return Location;
 
             int
                 lineBreaks = 0,
@@ -82,6 +83,8 @@ namespace Pug.Internals
 
             if (RetainedLength > 0)
                 Array.Copy(_buffer, position, _buffer, 0, RetainedLength);
+
+            return Location;
         }
 
         /// <summary>

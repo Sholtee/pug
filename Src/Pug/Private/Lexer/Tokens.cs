@@ -117,13 +117,10 @@ namespace Pug.Internals
             if (spaces is 0)
                 return false;
 
-            Location start = source.Location;
-            source.Commit(1 + spaces);
-
             token = new ColonToken
             {
-                Start = start,
-                End = source.Location
+                Start = source.Location,
+                End = source.Commit(1 + spaces)
             };
 
             return true;
@@ -148,15 +145,11 @@ namespace Pug.Internals
             if (!ExpressionReader.TryReadEnclosed(source, Attributes.Length - 1, '(', out int tokenEnd))
                 return false;
 
-            Location start = source.Location;
-            string value = source.Read(Attributes.Length, tokenEnd - Attributes.Length - 1).ToString();
-            source.Commit(tokenEnd);
-
             token = new AndAttributesToken
             {
-                Start = start,
-                End = source.Location,
-                Value = value
+                Start = source.Location,
+                Value = source.Read(Attributes.Length, tokenEnd - Attributes.Length - 1).ToString(),
+                End = source.Commit(tokenEnd),
             };
 
             return true;
@@ -182,22 +175,16 @@ namespace Pug.Internals
         {
             token = null;
 
-            int
-                leadingWhitespace = source.Skip(0, s_whitespace),
-                offset = leadingWhitespace;
+            int leadingWhitespace = source.Skip(0, s_whitespace);
 
-            if (!TryReadName(source, offset, out string name, out offset))
+            if (!TryReadName(source, leadingWhitespace, out string name, out int offset))
                 return false;
 
-            int tokenEnd = offset;
-            string value = "true";
-            bool mustEscape = true;
-
-            if (TryReadValue(source, offset, out string parsedValue, out bool parsedMustEscape, out int valueEnd))
+            if (!TryReadValue(source, offset, out string value, out bool mustEscape, out int tokenEnd))
             {
-                value = parsedValue;
-                mustEscape = parsedMustEscape;
-                tokenEnd = valueEnd;
+                value = name;
+                tokenEnd = offset;
+                mustEscape = false;
             }
 
             int trailingOffset = tokenEnd + source.Skip(tokenEnd, s_whitespace);
@@ -205,23 +192,17 @@ namespace Pug.Internals
             if (source.Peek(trailingOffset) is ',')
                 trailingOffset++;
 
-            source.Commit(leadingWhitespace);
-            Location start = source.Location;
-
-            source.Commit(tokenEnd - leadingWhitespace);
-            Location end = source.Location;
-
-            source.Commit(trailingOffset - tokenEnd);
-
             token = new AttributeToken
             {
-                Start = start,
-                End = end,
+                Start = source.Commit(leadingWhitespace),
+                End = source.Commit(tokenEnd - leadingWhitespace),
                 Name = name,
                 Value = value,
                 IsRendered = true,
                 MustEscape = mustEscape
             };
+
+            source.Commit(trailingOffset - tokenEnd);
 
             return true;
         }
@@ -233,9 +214,7 @@ namespace Pug.Internals
 
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
             while (source.Peek(tokenEnd) is int c && c is not (-1 or ')' or ',' or '!' or '=' or '\'' or '"') && !s_whitespace.Contains(c))
-            {
                 tokenEnd++;
-            }
 
             if (tokenEnd == start)
                 return false;
@@ -246,9 +225,9 @@ namespace Pug.Internals
 
         private static bool TryReadValue(SourceReader source, int offset, out string value, out bool mustEscape, out int tokenEnd)
         {
-            value = "true";
-            mustEscape = true;
-            tokenEnd = offset;
+            value = null!;
+            mustEscape = false;
+            tokenEnd = 0;
 
             int offsetAfterName = offset + source.Skip(offset, s_whitespace);
 

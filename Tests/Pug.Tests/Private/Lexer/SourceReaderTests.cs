@@ -66,8 +66,9 @@ namespace Pug.Tests
             AssertRead(input.Read(0, 7), "ab\ncd\ne");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
 
-            input.Commit(7);
+            Location location = input.Commit(7);
 
+            Assert.That(location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Peek(0), Is.EqualTo('f'));
         }
@@ -81,8 +82,9 @@ namespace Pug.Tests
 
             AssertRead(input.Read(0, inputText.Length), inputText);
 
-            input.Commit(inputText.Length - 1);
+            Location location = input.Commit(inputText.Length - 1);
 
+            Assert.That(location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Peek(0), Is.EqualTo('f'));
         }
@@ -109,8 +111,9 @@ namespace Pug.Tests
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             AssertRead(input.Read(0, 2), "ab");
 
-            input.Commit(2);
+            Location location = input.Commit(2);
 
+            Assert.That(location, Is.EqualTo(new Location(1, 3)));
             Assert.That(input.Location, Is.EqualTo(new Location(1, 3)));
             Assert.That(input.RetainedLength, Is.EqualTo(4));
             AssertRead(input.Read(0, 4), "cdef");

@@ -77,13 +77,11 @@ namespace Pug.Internals
                     case '\'' or '"':
                         if (!TryReadQuoted(source, tokenEnd, out _, out tokenEnd))
                             return false;
-
                         continue;
 
                     case int nestedOpener when nestedOpener is '(' or '[':
                         if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out tokenEnd))
                             return false;
-
                         continue;
 
                     case int c when c == closer:
@@ -92,7 +90,6 @@ namespace Pug.Internals
 
                     default:
                         tokenEnd++;
-
                         continue;
                 }
             }
@@ -119,7 +116,6 @@ namespace Pug.Internals
                 {
                     if (!TryReadEnclosed(source, tokenEnd, c, out tokenEnd))
                         return false;
-
                     continue;
                 }
 
