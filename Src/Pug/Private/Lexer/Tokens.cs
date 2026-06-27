@@ -174,8 +174,17 @@ namespace Pug.Internals
                             depth--;
                             break;
 
-                        case (not '\0', _) when c == quote && (i is 0 || source.Peek(i - 1) is not '\\'):
-                            quote = '\0';
+                        case (not '\0', _) when c == quote:
+                            int backslashes = 0;
+
+                            // A quote closes only when an even number of backslashes precedes it:
+                            // \" stays in the string, while \\" closes after an escaped backslash.
+                            for (int j = i - 1; j >= Attributes.Length && source.Peek(j) is '\\'; j--)
+                                backslashes++;
+
+                            if (backslashes % 2 is 0)
+                                quote = '\0';
+
                             break;
                     }
                 }
@@ -192,13 +201,219 @@ namespace Pug.Internals
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
     internal sealed record AttributeToken : RenderedValueTokenEx<object>
     {
+        private static readonly FrozenSet<int> s_whitespace = new int[] { ' ', '\t', '\r', '\n' }.ToFrozenSet();
+
         /// <summary>
         /// Gets the attribute name.
         /// </summary>
         public required string Name { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static bool TryTokenize(SourceReader source, out Token? token)
+        {
+            token = null;
+
+            int
+                leadingWhitespace = source.Skip(0, s_whitespace),
+                offset = leadingWhitespace;
+
+            if (!TryReadName(source, offset, out string name, out offset))
+                return false;
+
+            int tokenEnd = offset;
+            object value = true;
+            bool mustEscape = true;
+
+            if (TryReadValue(source, offset, out object parsedValue, out bool parsedMustEscape, out int valueEnd))
+            {
+                value = parsedValue;
+                mustEscape = parsedMustEscape;
+                tokenEnd = valueEnd;
+            }
+
+            int trailingOffset = tokenEnd + source.Skip(tokenEnd, s_whitespace);
+
+            if (source.Peek(trailingOffset) is ',')
+                trailingOffset++;
+
+            source.Commit(leadingWhitespace);
+            Location start = source.Location;
+
+            source.Commit(tokenEnd - leadingWhitespace);
+            Location end = source.Location;
+
+            source.Commit(trailingOffset - tokenEnd);
+
+            token = new AttributeToken
+            {
+                Start = start,
+                End = end,
+                Name = name,
+                Value = value,
+                IsRendered = true,
+                MustEscape = mustEscape
+            };
+
+            return true;
+        }
+
+        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
+        {
+            name = string.Empty;
+            tokenEnd = start;
+
+            // ')' closes the attributes list and ',' separates attributes; neither can start a name.
+            while (source.Peek(tokenEnd) is int c && c is not (-1 or ')' or ',' or '!' or '=' or '\'' or '"') && !s_whitespace.Contains(c))
+            {
+                tokenEnd++;
+            }
+
+            if (tokenEnd == start)
+                return false;
+
+            name = source.Read(start, tokenEnd - start).ToString();
+            return true;
+        }
+
+        private static bool TryReadValue(SourceReader source, int offset, out object value, out bool mustEscape, out int tokenEnd)
+        {
+            value = true;
+            mustEscape = true;
+            tokenEnd = offset;
+
+            int offsetAfterName = offset + source.Skip(offset, s_whitespace);
+
+            switch (source.Peek(offsetAfterName))
+            {
+                case '=':
+                    mustEscape = true;
+                    offsetAfterName++;
+                    break;
+
+                case '!' when source.Peek(offsetAfterName + 1) is '=':
+                    mustEscape = false;
+                    offsetAfterName += 2;
+                    break;
+
+                default:
+                    return false;
+            }
+
+            int valueStart = offsetAfterName + source.Skip(offsetAfterName, s_whitespace);
+
+            switch (source.Peek(valueStart))
+            {
+                case '\'' or '"':
+                    if (!TryReadQuoted(source, valueStart, out string text, out tokenEnd))
+                        return false;
+
+                    value = text;
+                    return true;
+
+                case '(':
+                    if (!TryReadEnclosed(source, valueStart, '(', out tokenEnd))
+                        return false;
+
+                    value = source.Read(valueStart + 1, tokenEnd - valueStart - 2).ToString();
+                    return true;
+
+                default:
+                    if (!TryReadBareExpression(source, valueStart, out string expression, out tokenEnd))
+                        return false;
+
+                    value = expression;
+                    return true;
+            }
+        }
+
+        private static bool TryReadQuoted(SourceReader source, int start, out string value, out int tokenEnd)
+        {
+            int
+                quote = source.Peek(start),
+                valueStart = start + 1;
+
+            value = string.Empty;
+            tokenEnd = valueStart;
+
+            while (source.Peek(tokenEnd) is int c and not -1)
+            {
+                int backslashes = 0;
+
+                // A quote closes only when an even number of backslashes precedes it:
+                // \" stays in the string, while \\" closes after an escaped backslash.
+                for (int i = tokenEnd - 1; i >= valueStart && source.Peek(i) is '\\'; i--)
+                    backslashes++;
+
+                if (c == quote && backslashes % 2 is 0)
+                {
+                    value = source.Read(valueStart, tokenEnd - valueStart).ToString();
+                    tokenEnd++;
+                    return true;
+                }
+
+                tokenEnd++;
+            }
+
+            return false;
+        }
+
+        private static bool TryReadEnclosed(SourceReader source, int start, int opener, out int tokenEnd)
+        {
+            tokenEnd = start + 1;
+
+            for (int closer = opener is '(' ? ')' : ']'; ;)
+            {
+                switch (source.Peek(tokenEnd))
+                {
+                    case -1:
+                        return false;
+
+                    case '\'' or '"':
+                        if (!TryReadQuoted(source, tokenEnd, out _, out tokenEnd))
+                            return false;
+
+                        continue;
+
+                    case int nestedOpener when nestedOpener is '(' or '[':
+                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out tokenEnd))
+                            return false;
+
+                        continue;
+
+                    case int c when c == closer:
+                        tokenEnd++;
+                        return true;
+
+                    default:
+                        tokenEnd++;
+                        break;
+                }
+            }
+        }
+
+        private static bool TryReadBareExpression(SourceReader source, int start, out string value, out int tokenEnd)
+        {
+            value = string.Empty;
+            tokenEnd = start;
+
+            while (source.Peek(tokenEnd) is int c && c is not (-1 or ')' or ',') && !s_whitespace.Contains(c))
+            {
+                if (c is '(' or '[')
+                {
+                    if (!TryReadEnclosed(source, tokenEnd, c, out tokenEnd))
+                        return false;
+
+                    continue;
+                }
+
+                tokenEnd++;
+            }
+
+            if (tokenEnd == start)
+                return false;
+
+            value = source.Read(start, tokenEnd - start).ToString();
+            return true;
+        }
     }
 
     /// <summary>
