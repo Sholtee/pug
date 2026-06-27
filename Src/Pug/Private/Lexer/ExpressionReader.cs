@@ -1,0 +1,136 @@
+/********************************************************************************
+* ExpressionReader.cs                                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Collections.Frozen;
+
+namespace Pug.Internals
+{
+    /// <summary>
+    /// Reads C# expression fragments that may appear inside lexer tokens.
+    /// </summary>
+    /// <remarks>
+    /// The reader only inspects lookahead characters. It returns the end offset of the parsed fragment
+    /// and leaves committing the consumed source to the calling token.
+    /// </remarks>
+    internal static class ExpressionReader
+    {
+        /// <summary>
+        /// Reads a quoted string value, including escaped quote characters.
+        /// </summary>
+        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="start">The offset of the opening quote character.</param>
+        /// <param name="value">The quoted text, including the opening and closing quote characters.</param>
+        /// <param name="tokenEnd">The offset immediately after the closing quote.</param>
+        /// <returns><see langword="true" /> when the quoted value is complete; otherwise, <see langword="false" />.</returns>
+        public static bool TryReadQuoted(SourceReader source, int start, out string value, out int tokenEnd)
+        {
+            int
+                quote = source.Peek(start),
+                valueStart = start + 1;
+
+            value = string.Empty;
+            tokenEnd = valueStart;
+
+            while (source.Peek(tokenEnd) is int c and not -1)
+            {
+                int backslashes = 0;
+
+                // A quote closes only when an even number of backslashes precedes it:
+                // \" stays in the string, while \\" closes after an escaped backslash.
+                for (int i = tokenEnd - 1; i >= valueStart && source.Peek(i) is '\\'; i--)
+                    backslashes++;
+
+                if (c == quote && backslashes % 2 is 0)
+                {
+                    value = source.Read(start, tokenEnd - start + 1).ToString();
+                    tokenEnd++;
+                    return true;
+                }
+
+                tokenEnd++;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Reads an expression enclosed by parentheses or square brackets.
+        /// </summary>
+        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="start">The offset of the opening parenthesis or square bracket.</param>
+        /// <param name="opener">The opening delimiter, either <c>(</c> or <c>[</c>.</param>
+        /// <param name="tokenEnd">The offset immediately after the matching closing delimiter.</param>
+        /// <returns><see langword="true" /> when the enclosure is complete; otherwise, <see langword="false" />.</returns>
+        public static bool TryReadEnclosed(SourceReader source, int start, int opener, out int tokenEnd)
+        {
+            tokenEnd = start + 1;
+
+            for (int closer = opener is '(' ? ')' : ']'; ;)
+            {
+                switch (source.Peek(tokenEnd))
+                {
+                    case -1:
+                        return false;
+
+                    case '\'' or '"':
+                        if (!TryReadQuoted(source, tokenEnd, out _, out tokenEnd))
+                            return false;
+
+                        continue;
+
+                    case int nestedOpener when nestedOpener is '(' or '[':
+                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out tokenEnd))
+                            return false;
+
+                        continue;
+
+                    case int c when c == closer:
+                        tokenEnd++;
+                        return true;
+
+                    default:
+                        tokenEnd++;
+
+                        continue;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads a bare expression until one of the supplied terminators is reached.
+        /// </summary>
+        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="start">The offset where the expression starts.</param>
+        /// <param name="terminators">Characters that end the bare expression and are not consumed.</param>
+        /// <param name="value">The expression text before the first terminator.</param>
+        /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
+        /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
+        /// <remarks>Nested parentheses and square brackets are skipped so terminators inside them do not end the expression.</remarks>
+        public static bool TryReadBare(SourceReader source, int start, FrozenSet<int> terminators, out string value, out int tokenEnd)
+        {
+            value = null!;
+            tokenEnd = start;
+
+            while (source.Peek(tokenEnd) is int c && c is not -1 && !terminators.Contains(c))
+            {
+                if (c is '(' or '[')
+                {
+                    if (!TryReadEnclosed(source, tokenEnd, c, out tokenEnd))
+                        return false;
+
+                    continue;
+                }
+
+                tokenEnd++;
+            }
+
+            if (tokenEnd == start)
+                return false;
+
+            value = source.Read(start, tokenEnd - start).ToString();
+            return true;
+        }
+    }
+}

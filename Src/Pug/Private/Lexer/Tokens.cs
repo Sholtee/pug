@@ -140,58 +140,26 @@ namespace Pug.Internals
         {
             const string Attributes = "&attributes(";
 
-            if (source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
-            {
-                for (int i = Attributes.Length, c, depth = 0, quote = '\0'; (c = source.Peek(i)) is not -1; i++)
-                {
-                    switch (quote, c)
-                    {
-                        case ('\0', '"' or '\''):
-                            quote = c;
-                            break;
-
-                        case ('\0', '('):
-                            depth++;
-                            break;
-
-                        case ('\0', ')'):
-                            if (depth is 0)
-                            {
-                                Location start = source.Location;
-                                string value = source.Read(Attributes.Length, i - Attributes.Length).ToString();
-                                source.Commit(i + 1);
-
-                                token = new AndAttributesToken
-                                {
-                                    Start = start,
-                                    End = source.Location,
-                                    Value = value
-                                };
-
-                                return true;
-                            }
-
-                            depth--;
-                            break;
-
-                        case (not '\0', _) when c == quote:
-                            int backslashes = 0;
-
-                            // A quote closes only when an even number of backslashes precedes it:
-                            // \" stays in the string, while \\" closes after an escaped backslash.
-                            for (int j = i - 1; j >= Attributes.Length && source.Peek(j) is '\\'; j--)
-                                backslashes++;
-
-                            if (backslashes % 2 is 0)
-                                quote = '\0';
-
-                            break;
-                    }
-                }
-            }
-
             token = null;
-            return false;
+
+            if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
+                return false;
+
+            if (!ExpressionReader.TryReadEnclosed(source, Attributes.Length - 1, '(', out int tokenEnd))
+                return false;
+
+            Location start = source.Location;
+            string value = source.Read(Attributes.Length, tokenEnd - Attributes.Length - 1).ToString();
+            source.Commit(tokenEnd);
+
+            token = new AndAttributesToken
+            {
+                Start = start,
+                End = source.Location,
+                Value = value
+            };
+
+            return true;
         }
     }
 
@@ -199,9 +167,11 @@ namespace Pug.Internals
     /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
     /// </summary>
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
-    internal sealed record AttributeToken : RenderedValueTokenEx<object>
+    internal sealed record AttributeToken : RenderedValueTokenEx<string>
     {
-        private static readonly FrozenSet<int> s_whitespace = new int[] { ' ', '\t', '\r', '\n' }.ToFrozenSet();
+        private static readonly FrozenSet<int>
+            s_expressionTerminators = new int[] { ' ', '\t', '\r', '\n', ')', ',' }.ToFrozenSet(),
+            s_whitespace = new int[] { ' ', '\t', '\r', '\n' }.ToFrozenSet();
 
         /// <summary>
         /// Gets the attribute name.
@@ -220,10 +190,10 @@ namespace Pug.Internals
                 return false;
 
             int tokenEnd = offset;
-            object value = true;
+            string value = "true";
             bool mustEscape = true;
 
-            if (TryReadValue(source, offset, out object parsedValue, out bool parsedMustEscape, out int valueEnd))
+            if (TryReadValue(source, offset, out string parsedValue, out bool parsedMustEscape, out int valueEnd))
             {
                 value = parsedValue;
                 mustEscape = parsedMustEscape;
@@ -274,9 +244,9 @@ namespace Pug.Internals
             return true;
         }
 
-        private static bool TryReadValue(SourceReader source, int offset, out object value, out bool mustEscape, out int tokenEnd)
+        private static bool TryReadValue(SourceReader source, int offset, out string value, out bool mustEscape, out int tokenEnd)
         {
-            value = true;
+            value = "true";
             mustEscape = true;
             tokenEnd = offset;
 
@@ -303,21 +273,21 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    if (!TryReadQuoted(source, valueStart, out string text, out tokenEnd))
+                    if (!ExpressionReader.TryReadQuoted(source, valueStart, out string text, out tokenEnd))
                         return false;
 
                     value = text;
                     return true;
 
                 case '(':
-                    if (!TryReadEnclosed(source, valueStart, '(', out tokenEnd))
+                    if (!ExpressionReader.TryReadEnclosed(source, valueStart, '(', out tokenEnd))
                         return false;
 
                     value = source.Read(valueStart + 1, tokenEnd - valueStart - 2).ToString();
                     return true;
 
                 default:
-                    if (!TryReadBareExpression(source, valueStart, out string expression, out tokenEnd))
+                    if (!ExpressionReader.TryReadBare(source, valueStart, s_expressionTerminators, out string expression, out tokenEnd))
                         return false;
 
                     value = expression;
@@ -325,95 +295,6 @@ namespace Pug.Internals
             }
         }
 
-        private static bool TryReadQuoted(SourceReader source, int start, out string value, out int tokenEnd)
-        {
-            int
-                quote = source.Peek(start),
-                valueStart = start + 1;
-
-            value = string.Empty;
-            tokenEnd = valueStart;
-
-            while (source.Peek(tokenEnd) is int c and not -1)
-            {
-                int backslashes = 0;
-
-                // A quote closes only when an even number of backslashes precedes it:
-                // \" stays in the string, while \\" closes after an escaped backslash.
-                for (int i = tokenEnd - 1; i >= valueStart && source.Peek(i) is '\\'; i--)
-                    backslashes++;
-
-                if (c == quote && backslashes % 2 is 0)
-                {
-                    value = source.Read(valueStart, tokenEnd - valueStart).ToString();
-                    tokenEnd++;
-                    return true;
-                }
-
-                tokenEnd++;
-            }
-
-            return false;
-        }
-
-        private static bool TryReadEnclosed(SourceReader source, int start, int opener, out int tokenEnd)
-        {
-            tokenEnd = start + 1;
-
-            for (int closer = opener is '(' ? ')' : ']'; ;)
-            {
-                switch (source.Peek(tokenEnd))
-                {
-                    case -1:
-                        return false;
-
-                    case '\'' or '"':
-                        if (!TryReadQuoted(source, tokenEnd, out _, out tokenEnd))
-                            return false;
-
-                        continue;
-
-                    case int nestedOpener when nestedOpener is '(' or '[':
-                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out tokenEnd))
-                            return false;
-
-                        continue;
-
-                    case int c when c == closer:
-                        tokenEnd++;
-                        return true;
-
-                    default:
-                        tokenEnd++;
-                        break;
-                }
-            }
-        }
-
-        private static bool TryReadBareExpression(SourceReader source, int start, out string value, out int tokenEnd)
-        {
-            value = string.Empty;
-            tokenEnd = start;
-
-            while (source.Peek(tokenEnd) is int c && c is not (-1 or ')' or ',') && !s_whitespace.Contains(c))
-            {
-                if (c is '(' or '[')
-                {
-                    if (!TryReadEnclosed(source, tokenEnd, c, out tokenEnd))
-                        return false;
-
-                    continue;
-                }
-
-                tokenEnd++;
-            }
-
-            if (tokenEnd == start)
-                return false;
-
-            value = source.Read(start, tokenEnd - start).ToString();
-            return true;
-        }
     }
 
     /// <summary>
