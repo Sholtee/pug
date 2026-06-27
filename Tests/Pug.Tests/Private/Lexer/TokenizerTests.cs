@@ -197,7 +197,7 @@ namespace Pug.Tests
                     TokenKind.Yield
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(0, 1), Is.EqualTo("?"));
+            Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }
 
         [Test]

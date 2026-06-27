@@ -3,9 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Frozen;
 using System.IO;
-using System.Text;
 
 namespace Pug.Internals
 {
@@ -13,30 +13,30 @@ namespace Pug.Internals
     /// Reads tokenizer input forward while retaining already-read text for local rollback.
     /// </summary>
     /// <param name="source">The text source that provides tokenizer input.</param>
-    /// <param name="readBufferLength">The maximum number of characters requested from <paramref name="source" /> in a single block read.</param>
-    internal sealed class SourceReader(TextReader source, int readBufferLength = 4096)
+    /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
+    internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
     {
-        private readonly char[] _readBuffer = new char[readBufferLength];
-        private readonly StringBuilder _buffer = new();
+        private char[] _buffer = [];
         private bool _endOfSource;
 
         private void EnsureBuffered(int count)
         {
-            if (_buffer.Length >= count || _endOfSource)
+            if (RetainedLength >= count || _endOfSource)
                 return;
 
-            while (_buffer.Length < count && !_endOfSource)
-            {
-                int readChars = source.Read(_readBuffer, 0, _readBuffer.Length);
+            // Read ahead by at least the buffer size so small lookahead requests still retain a useful slice.
+            int
+                toRead = Math.Max(count - RetainedLength, minReadBufferLength),
+                available = _buffer.Length - RetainedLength,
+                required = toRead - available;
 
-                if (readChars == 0)
-                {
-                    _endOfSource = true;
-                    break;
-                }
+            if (required > 0)
+                Array.Resize(ref _buffer, _buffer.Length + required);
 
-                _buffer.Append(_readBuffer, 0, readChars);
-            }
+            int charsRead = source.Read(_buffer, RetainedLength, toRead);
+
+            _endOfSource = charsRead is 0;
+            RetainedLength += charsRead;
         }
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the number of characters currently retained for lookahead and rollback.
         /// </summary>
-        public int RetainedLength => _buffer.Length;
+        public int RetainedLength { get; private set; }
 
         /// <summary>
         /// Discards already-tokenized characters and advances the current source location.
@@ -58,16 +58,16 @@ namespace Pug.Internals
             if (position == 0)
                 return;
 
-            string discarded = _buffer.ToString(0, position);
-
             int
                 lineBreaks = 0,
-                lastLineBreak = -1;
+                lastLineBreak = -1,
+                nextLineBreak;
 
-            for (int nextLineBreak = discarded.IndexOf('\n'); nextLineBreak != -1; nextLineBreak = discarded.IndexOf('\n', nextLineBreak + 1))
+            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(0, position); (nextLineBreak = discarded.IndexOf('\n')) != -1;)
             {
                 lineBreaks++;
-                lastLineBreak = nextLineBreak;
+                lastLineBreak += nextLineBreak + 1;
+                discarded = discarded.Slice(nextLineBreak + 1);
             }
 
             Location = new Location
@@ -78,7 +78,10 @@ namespace Pug.Internals
                     : position - lastLineBreak
             );
 
-            _buffer.Remove(0, position);
+            RetainedLength -= position;
+
+            if (RetainedLength > 0)
+                Array.Copy(_buffer, position, _buffer, 0, RetainedLength);
         }
 
         /// <summary>
@@ -90,7 +93,7 @@ namespace Pug.Internals
         {
             EnsureBuffered(offset + 1);
 
-            return offset >= _buffer.Length
+            return offset >= RetainedLength
                 ? -1
                 : _buffer[offset];
         }
@@ -100,52 +103,20 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="count">The maximum number of characters to return.</param>
-        /// <returns>The available characters in the requested range.</returns>
-        public string Read(int offset, int count)
+        /// <returns>The available characters in the requested range. The returned span remains valid until this reader mutates its retained buffer.</returns>
+        public ReadOnlySpan<char> Read(int offset, int count)
         {
             EnsureBuffered(offset + count);
 
             int availableChars = _buffer.Length - offset;
 
             if (availableChars <= 0)
-                return string.Empty;
+                return ReadOnlySpan<char>.Empty;
 
             if (availableChars > count)
                 availableChars = count;
 
-            return _buffer.ToString(offset, availableChars);
-        }
-
-        /// <summary>
-        /// Checks whether lookahead text starts with an ASCII case-insensitive token prefix.
-        /// </summary>
-        /// <param name="offset">The zero-based offset from the current committed position.</param>
-        /// <param name="value">The token prefix to match.</param>
-        /// <returns><see langword="true" /> when the lookahead text starts with <paramref name="value" />.</returns>
-        public bool StartsWith(int offset, string value)
-        {
-            EnsureBuffered(offset + value.Length);
-
-            if (_buffer.Length - offset < value.Length)
-                return false;
-
-            for (int index = 0; index < value.Length; index++)
-                if (!EqualsIgnoreCase(_buffer[offset + index], value[index]))
-                    return false;
-
-            return true;
-
-            // we should match ASCII-ish tokens/keywords only
-            static bool EqualsIgnoreCase(char left, char right)
-            {
-                if (left is >= 'A' and <= 'Z')
-                    left = (char) (left + ('a' - 'A'));
-
-                if (right is >= 'A' and <= 'Z')
-                    right = (char) (right + ('a' - 'A'));
-
-                return left == right;
-            }
+            return _buffer.AsSpan(offset, availableChars);
         }
 
         /// <summary>
@@ -154,42 +125,27 @@ namespace Pug.Internals
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="chars">The characters to skip.</param>
         /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
-        public int Skip(int offset, FrozenSet<char> chars)
+        public int Skip(int offset, FrozenSet<int> chars)  // FrozenSet<int>  is more performant than FrozenSet<char> 
         {
             int count = 0;
 
             while (true)
             {
-                int next = Peek(offset + count);
+                EnsureBuffered(offset + count + 1);
 
-                if (!chars.Contains((char) next))
+                int availableChars = RetainedLength - offset;
+
+                if (availableChars <= count)
                     return count;
 
-                count++;
+                ReadOnlySpan<char> available = _buffer.AsSpan(offset + count, availableChars - count);
+
+                for (int index = 0; index < available.Length; index++)
+                    if (!chars.Contains(available[index]))
+                        return count + index;
+
+                count = availableChars;
             }
-        }
-
-        /// <summary>
-        /// Returns lookahead text until one of the supplied delimiter characters is reached.
-        /// </summary>
-        /// <param name="offset">The zero-based offset from the current committed position.</param>
-        /// <param name="chars">The delimiter characters that stop the read.</param>
-        /// <returns>The available text before the first delimiter or the end of the source.</returns>
-        public string ReadUntilChars(int offset, FrozenSet<char> chars)
-        {
-            int count = 0;
-
-            while (true)
-            {
-                int next = Peek(offset + count);
-
-                if (next == -1 || chars.Contains((char) next))
-                    break;
-
-                count++;
-            }
-
-            return _buffer.ToString(offset, count);
         }
     }
 }

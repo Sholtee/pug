@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Frozen;
 using System.IO;
 
@@ -15,8 +16,7 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed class SourceReaderTests
     {
-        private static readonly FrozenSet<char> s_spaces = new[] { ' ', '\t' }.ToFrozenSet();
-        private static readonly FrozenSet<char> s_lineDelimiters = new[] { ':', '\n' }.ToFrozenSet();
+        private static readonly FrozenSet<int> s_spaces = new int[] { ' ', '\t' }.ToFrozenSet();
 
         [Test]
         public static void Read_ShouldReadAheadWithoutConsuming()
@@ -24,8 +24,8 @@ namespace Pug.Tests
             ForwardOnlyTextReader source = new("abcdef");
             SourceReader input = new(source);
 
-            Assert.That(input.Read(0, 3), Is.EqualTo("abc"));
-            Assert.That(input.Read(1, 3), Is.EqualTo("bcd"));
+            AssertRead(input.Read(0, 3), "abc");
+            AssertRead(input.Read(1, 3), "bcd");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.BlockReadCount, Is.EqualTo(1));
@@ -47,38 +47,13 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void StartsWith_ShouldMatchLookaheadWithoutConsuming()
-        {
-            SourceReader input = new(new StringReader("aBcdef"));
-
-            Assert.That(input.StartsWith(0, "abc"), Is.True);
-            Assert.That(input.StartsWith(1, "bcd"), Is.True);
-            Assert.That(input.StartsWith(1, "BCD"), Is.True);
-            Assert.That(input.StartsWith(0, "abd"), Is.False);
-            Assert.That(input.StartsWith(0, "abcdefg"), Is.False);
-            Assert.That(input.Peek(0), Is.EqualTo('a'));
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
-        }
-
-        [Test]
         public static void Skip_ShouldCountMatchingLookaheadWithoutConsuming()
         {
             SourceReader input = new(new StringReader(" \t\n  value"));
 
             Assert.That(input.Skip(0, s_spaces), Is.EqualTo(2));
             Assert.That(input.Skip(3, s_spaces), Is.EqualTo(2));
-            Assert.That(input.Read(0, 5), Is.EqualTo(" \t\n  "));
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
-        }
-
-        [Test]
-        public static void ReadUntilChars_ShouldStopBeforeAnyDelimiter()
-        {
-            SourceReader input = new(new StringReader("abc:def\nrest"));
-
-            Assert.That(input.ReadUntilChars(0, s_lineDelimiters), Is.EqualTo("abc"));
-            Assert.That(input.ReadUntilChars(4, s_lineDelimiters), Is.EqualTo("def"));
-            Assert.That(input.Peek(3), Is.EqualTo(':'));
+            AssertRead(input.Read(0, 5), " \t\n  ");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -88,7 +63,7 @@ namespace Pug.Tests
             SourceReader input = new(new StringReader("ab\ncd\nef"));
 
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(input.Read(0, 7), Is.EqualTo("ab\ncd\ne"));
+            AssertRead(input.Read(0, 7), "ab\ncd\ne");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
 
             input.Commit(7);
@@ -105,7 +80,7 @@ namespace Pug.Tests
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             Assert.That(input.RetainedLength, Is.EqualTo(4096));
 
-            Assert.That(input.Read(0, 4096), Is.EqualTo(new string('a', 4096)));
+            AssertRead(input.Read(0, 4096), new string('a', 4096));
             Assert.That(input.Peek(4096), Is.EqualTo('a'));
             Assert.That(input.RetainedLength, Is.EqualTo(4097));
         }
@@ -117,16 +92,19 @@ namespace Pug.Tests
             SourceReader input = new(source);
 
             Assert.That(input.Peek(0), Is.EqualTo('a'));
-            Assert.That(input.Read(0, 2), Is.EqualTo("ab"));
+            AssertRead(input.Read(0, 2), "ab");
 
             input.Commit(2);
 
             Assert.That(input.Location, Is.EqualTo(new Location(1, 3)));
             Assert.That(input.RetainedLength, Is.EqualTo(4));
-            Assert.That(input.Read(0, 4), Is.EqualTo("cdef"));
+            AssertRead(input.Read(0, 4), "cdef");
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.BlockReadCount, Is.EqualTo(1));
         }
+
+        private static void AssertRead(ReadOnlySpan<char> actual, string expected) =>
+            Assert.That(actual.SequenceEqual(expected.AsSpan()), Is.True);
 
         private sealed class ForwardOnlyTextReader(string source) : TextReader
         {

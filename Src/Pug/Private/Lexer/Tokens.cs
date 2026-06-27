@@ -103,7 +103,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        private static readonly FrozenSet<char> s_spaces = new char[] { ' ' }.ToFrozenSet();
+        private static readonly FrozenSet<int> s_spaces = new int[] { ' ' }.ToFrozenSet();
 
         public static bool TryTokenize(SourceReader source, out Token? token, out int consumed)
         {
