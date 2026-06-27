@@ -1,0 +1,136 @@
+/********************************************************************************
+* TokenTests.AndAttributes.cs                                                   *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class AndAttributesTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldReturnAndAttributesToken()
+        {
+            SourceReader source = new(new StringReader("&attributes(attrs) text"));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new AndAttributesToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 19),
+                    Value = "attrs"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 19)));
+            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnAndAttributesTokenForEmptyExpression()
+        {
+            SourceReader source = new(new StringReader("&attributes()"));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new AndAttributesToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 14),
+                    Value = string.Empty
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 14)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldHandleNestedExpression()
+        {
+            const string value = "new Dictionary<string, object?> { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
+            string input = $"&attributes({value})";
+
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new AndAttributesToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldHandleEscapedQuotes()
+        {
+            const string value = "new { title = \"She said \\\"hi)\\\"\" }";
+            string input = $"&attributes({value}) next";
+
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new AndAttributesToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length - 4),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length - 4)));
+            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
+        }
+
+        [TestCase("\n", TestName = "TryTokenize_ShouldAllowLineBreaksInCSharpExpression_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldAllowLineBreaksInCSharpExpression_WithCrLf")]
+        public static void TryTokenize_ShouldAllowLineBreaksInCSharpExpression(string lineBreak)
+        {
+            string value =
+                "new Dictionary<string, object?>" + lineBreak +
+                "{" + lineBreak +
+                "    [\"class\"] = \"primary\"" + lineBreak +
+                "}";
+
+            SourceReader source = new(new StringReader($"&attributes({value})"));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new AndAttributesToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(4, 3),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(4, 3)));
+        }
+
+        [TestCase("")]
+        [TestCase("&Attributes(attrs)")]
+        [TestCase("&attributes")]
+        [TestCase("&attributes (attrs)")]
+        [TestCase("&attributes[attrs]")]
+        [TestCase("&attributes{attrs}")]
+        [TestCase("&attributes1(attrs)")]
+        [TestCase("&attributes_(attrs)")]
+        [TestCase("&attributes(attrs")]
+        [TestCase("text&attributes(attrs)")]
+        public static void TryTokenize_ShouldRejectNonAndAttributesToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(AndAttributesToken.TryTokenize(source, out Token? token), Is.False);
+            Assert.That(token, Is.Null);
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+    }
+}

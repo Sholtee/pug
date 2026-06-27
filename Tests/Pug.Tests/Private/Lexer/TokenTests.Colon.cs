@@ -1,5 +1,5 @@
 /********************************************************************************
-* TokensTests.cs                                                                *
+* TokenTests.Colon.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,7 +19,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(":  strong"));
 
-            Assert.That(ColonToken.TryTokenize(source, out Token? token, out int consumed), Is.True);
+            Assert.That(ColonToken.TryTokenize(source, out Token? token), Is.True);
             Assert.That(
                 token,
                 Is.EqualTo(new ColonToken
@@ -27,9 +27,8 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, 4)
                 }));
-            Assert.That(consumed, Is.EqualTo(3));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(0, 4), Is.EqualTo(":  s"));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("strong"));
         }
 
         [TestCase("")]
@@ -41,9 +40,8 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ColonToken.TryTokenize(source, out Token? token, out int consumed), Is.False);
+            Assert.That(ColonToken.TryTokenize(source, out Token? token), Is.False);
             Assert.That(token, Is.Null);
-            Assert.That(consumed, Is.Zero);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

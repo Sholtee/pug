@@ -72,6 +72,21 @@ namespace Pug.Tests
             Assert.That(input.Peek(0), Is.EqualTo('f'));
         }
 
+        [TestCase("\n", TestName = "Commit_ShouldMaintainLocation_WithLf")]
+        [TestCase("\r\n", TestName = "Commit_ShouldMaintainLocation_WithCrLf")]
+        public static void Commit_ShouldMaintainLocationWithSupportedLineBreaks(string lineBreak)
+        {
+            string inputText = $"ab{lineBreak}cd{lineBreak}ef";
+            SourceReader input = new(new StringReader(inputText));
+
+            AssertRead(input.Read(0, inputText.Length), inputText);
+
+            input.Commit(inputText.Length - 1);
+
+            Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
+            Assert.That(input.Peek(0), Is.EqualTo('f'));
+        }
+
         [Test]
         public static void Peek_ShouldBufferOneChunkAtATime()
         {

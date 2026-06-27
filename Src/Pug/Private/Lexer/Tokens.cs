@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Frozen;
 
 namespace Pug.Internals
@@ -27,12 +28,11 @@ namespace Pug.Internals
         /// </summary>
         public required Location End { get; init; }
 
-        protected static bool TryTokenizePlaceholder(SourceReader source, out Token? token, out int consumed)
+        protected static bool TryTokenizePlaceholder(SourceReader source, out Token? token)
         {
             _ = source;
 
             token = null;
-            consumed = 0;
             return false;
         }
     }
@@ -105,10 +105,9 @@ namespace Pug.Internals
     {
         private static readonly FrozenSet<int> s_spaces = new int[] { ' ' }.ToFrozenSet();
 
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed)
+        public static bool TryTokenize(SourceReader source, out Token? token)
         {
             token = null;
-            consumed = 0;
 
             if (source.Peek(0) != ':')
                 return false;
@@ -118,14 +117,13 @@ namespace Pug.Internals
             if (spaces is 0)
                 return false;
 
-            consumed = 1 + spaces;
-
             Location start = source.Location;
+            source.Commit(1 + spaces);
 
             token = new ColonToken
             {
                 Start = start,
-                End = new Location(start.Line, start.Column + consumed)
+                End = source.Location
             };
 
             return true;
@@ -138,8 +136,55 @@ namespace Pug.Internals
     /// <example><code><![CDATA[div#foo(attr-1="foo")&attributes(new Dictionary<string, object?> { ["attr-2"] = "bar" })]]></code></example>
     internal sealed record AndAttributesToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token)
+        {
+            const string Attributes = "&attributes(";
+
+            token = null;
+
+            if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
+                return false;
+
+            for (int i = Attributes.Length, c, depth = 0, quote = '\0'; (c = source.Peek(i)) is not -1; i++)
+            {
+                switch (quote, c)
+                {
+                    case ('\0', '"' or '\''):
+                        quote = c;
+                        break;
+
+                    case ('\0', '('):
+                        depth++;
+                        break;
+
+                    case ('\0', ')'):
+                        if (depth is 0)
+                        {
+                            Location start = source.Location;
+                            string value = source.Read(Attributes.Length, i - Attributes.Length).ToString();
+                            source.Commit(i + 1);
+
+                            token = new AndAttributesToken
+                            {
+                                Start = start,
+                                End = source.Location,
+                                Value = value
+                            };
+
+                            return true;
+                        }
+
+                        depth--;
+                        break;
+
+                    case (not '\0', _) when c == quote && (i is 0 || source.Peek(i - 1) is not '\\'):
+                        quote = '\0';
+                        break;
+                }
+            }
+
+            return false;
+        }
     }
 
     /// <summary>
@@ -153,8 +198,8 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -168,8 +213,8 @@ namespace Pug.Internals
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -178,8 +223,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[-\n  const string title = "Pug"]]></code></example>
     internal sealed record BlockCodeToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -188,8 +233,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : ArgumentsToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -198,8 +243,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
     internal sealed record MixinToken : ArgumentsToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -208,8 +253,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[case role]]></code></example>
     internal sealed record CaseToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -218,8 +263,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -228,8 +273,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[= pageTitle]]></code></example>
     internal sealed record CodeToken : RenderedValueTokenEx<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -238,8 +283,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
     internal sealed record CodeStatementToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -248,8 +293,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[// This comment is rendered.]]></code></example>
     internal sealed record CommentToken : RenderedValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -258,8 +303,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[default]]></code></example>
     internal sealed record DefaultToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -268,8 +313,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[doctype html]]></code></example>
     internal sealed record DoctypeToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -278,8 +323,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -293,8 +338,8 @@ namespace Pug.Internals
         /// </summary>
         public required string? Key { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -303,8 +348,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[each item of items]]></code></example>
     internal sealed record EachOfToken : IterationToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -313,8 +358,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[else if isGuest]]></code></example>
     internal sealed record ElseIfToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -323,8 +368,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[else]]></code></example>
     internal sealed record ElseToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -333,8 +378,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record EndAttributesToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -343,8 +388,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[style.\n  body { color: red; }]]></code></example>
     internal sealed record EndPipelessTextToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -353,8 +398,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
     internal sealed record EndPugInterpolationToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -363,8 +408,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Done]]></code></example>
     internal sealed record EosToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -373,8 +418,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[extends layout.pug]]></code></example>
     internal sealed record ExtendsToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -383,8 +428,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[:markdown]]></code></example>
     internal sealed record FilterToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -393,8 +438,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a#main-link]]></code></example>
     internal sealed record IdToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -403,8 +448,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
     internal sealed record IfToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -413,8 +458,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
     internal sealed record IncludeToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -423,8 +468,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[ul\n  li One]]></code></example>
     internal sealed record IndentToken : ValueToken<int>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -433,8 +478,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
     internal sealed record InterpolatedCodeToken : RenderedValueTokenEx<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -443,8 +488,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[#{tagName} Dynamic tag]]></code></example>
     internal sealed record InterpolationToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -453,8 +498,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[mixin wrapper\n  block]]></code></example>
     internal sealed record MixinBlockToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -463,8 +508,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p First\np Second]]></code></example>
     internal sealed record NewlineToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -473,8 +518,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
     internal sealed record OutdentToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -483,8 +528,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[include includes/nav.pug]]></code></example>
     internal sealed record PathToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -493,8 +538,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[br/]]></code></example>
     internal sealed record SlashToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -503,8 +548,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record StartAttributesToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -513,8 +558,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record StartPipelessTextToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -523,8 +568,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
     internal sealed record StartPugInterpolationToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -533,8 +578,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Hello]]></code></example>
     internal sealed record TagToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -543,8 +588,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[<strong>Raw HTML</strong>]]></code></example>
     internal sealed record TextHtmlToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -553,8 +598,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[| Plain text]]></code></example>
     internal sealed record TextToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -563,8 +608,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[when "admin"]]></code></example>
     internal sealed record WhenToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -573,8 +618,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[while n < 5]]></code></example>
     internal sealed record WhileToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>
@@ -583,8 +628,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[yield]]></code></example>
     internal sealed record YieldToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token, out int consumed) =>
-            TryTokenizePlaceholder(source, out token, out consumed);
+        public static bool TryTokenize(SourceReader source, out Token? token) =>
+            TryTokenizePlaceholder(source, out token);
     }
 
     /// <summary>

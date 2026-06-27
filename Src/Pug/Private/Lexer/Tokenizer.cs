@@ -100,7 +100,7 @@ namespace Pug.Internals
             );
         }
 
-        private delegate bool TryTokenizeToken(SourceReader source, out Token? token, out int consumed);
+        private delegate bool TryTokenizeToken(SourceReader source, out Token? token);
 
         private sealed record Registration(TokenKind TokenKind, Type TokenType, TryTokenizeToken TryTokenize, LexerMode NextMode);
         #endregion
@@ -145,9 +145,7 @@ namespace Pug.Internals
                 if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
                 {
                     foreach (Registration registration in registrations)
-                    {
                         result.Add(registration.TokenKind);
-                    }
 
                     if (mode == LexerMode.Default)
                         result.AddRange
@@ -162,16 +160,9 @@ namespace Pug.Internals
             static TokenizationSuccess? TryTokenizeNext(LexerMode mode, SourceReader source)
             {
                 if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
-                {
                     foreach (Registration registration in registrations)
-                    {
-                        if (registration.TryTokenize(source, out Token? token, out int consumed))
-                        {
-                            source.Commit(consumed);
+                        if (registration.TryTokenize(source, out Token? token))
                             return new TokenizationSuccess(token!, registration.NextMode);
-                        }
-                    }
-                }
 
                 // Default scans source structure first. If no structural token matches,
                 // a statement may still start at the same source position.
