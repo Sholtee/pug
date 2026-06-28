@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Frozen;
 
 namespace Pug.Internals
 {
@@ -103,7 +102,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        private static readonly FrozenSet<int> s_spaces = new int[] { ' ' }.ToFrozenSet();
+        private const string s_spaces = " ";
 
         public static bool TryTokenize(SourceReader source, out Token? token)
         {
@@ -162,9 +161,10 @@ namespace Pug.Internals
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
     internal sealed record AttributeToken : RenderedValueTokenEx<string>
     {
-        private static readonly FrozenSet<int>
-            s_expressionTerminators = new int[] { ' ', '\t', '\r', '\n', ')', ',' }.ToFrozenSet(),
-            s_whitespace = new int[] { ' ', '\t', '\r', '\n' }.ToFrozenSet();
+        private const string
+            s_expressionTerminators = " \t\r\n),",
+            s_nameTerminators = "),!='\" \t\r\n",
+            s_whitespace = " \t\r\n";
 
         /// <summary>
         /// Gets the attribute name.
@@ -209,17 +209,18 @@ namespace Pug.Internals
 
         private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
         {
-            name = string.Empty;
-            tokenEnd = start;
-
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            while (source.Peek(tokenEnd) is int c && c is not (-1 or ')' or ',' or '!' or '=' or '\'' or '"') && !s_whitespace.Contains(c))
-                tokenEnd++;
+            ReadOnlySpan<char> value = source.ReadUntil(start, s_nameTerminators);
 
-            if (tokenEnd == start)
+            if (value.IsEmpty)
+            {
+                name = string.Empty;
+                tokenEnd = start;
                 return false;
+            }
 
-            name = source.Read(start, tokenEnd - start).ToString();
+            name = value.ToString();
+            tokenEnd = start + value.Length;
             return true;
         }
 
@@ -282,13 +283,108 @@ namespace Pug.Internals
     /// <example><code><![CDATA[block content]]></code></example>
     internal sealed record BlockToken : ValueToken<string>
     {
+        private const string
+            append = nameof(append),
+            prepend = nameof(prepend),
+            block = nameof(block);
+
+        private const string
+            s_spaces = " ",
+            s_inlinePadding = " \t",
+            s_nameTerminators = " \t\r\n/";
+
         /// <summary>
         /// Gets the way the block changes inherited content.
         /// </summary>
         public required BlockMode Mode { get; init; }
 
         public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+            TryReadModifiedBlock(source, append, BlockMode.Append, out token) ||
+            TryReadModifiedBlock(source, prepend, BlockMode.Prepend, out token) ||
+            TryReadBlock(source, 0, block, BlockMode.Replace, out token);
+
+        /// <summary>
+        /// Reads either <c>append name</c>, <c>prepend name</c>, or their <c>block append name</c>/<c>block prepend name</c> aliases.
+        /// </summary>
+        private static bool TryReadModifiedBlock(SourceReader source, string keyword, BlockMode mode, out Token? token)
+        {
+            if (TryReadKeyword(source, 0, block, out int offset) && TryReadBlock(source, offset, keyword, mode, out token))
+                return true;
+
+            return TryReadBlock(source, 0, keyword, mode, out token);
+        }
+
+        /// <summary>
+        /// Reads a block directive made of one keyword and a required block name.
+        /// </summary>
+        private static bool TryReadBlock(SourceReader source, int offset, string keyword, BlockMode mode, out Token? token)
+        {
+            token = null;
+
+            if (!TryReadKeyword(source, offset, keyword, out int nameStart))
+                return false;
+
+            if (!TryReadName(source, nameStart, out string name, out int tokenEnd, out int consumedEnd))
+                return false;
+
+            token = new BlockToken
+            {
+                Start = source.Location,
+                End = source.Commit(tokenEnd),
+                Value = name,
+                Mode = mode
+            };
+
+            if (consumedEnd > tokenEnd)
+                source.Commit(consumedEnd - tokenEnd);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Reads a keyword followed by at least one space and returns the offset after that separator.
+        /// </summary>
+        private static bool TryReadKeyword(SourceReader source, int offset, string keyword, out int nextOffset)
+        {
+            nextOffset = offset;
+
+            if (!source.Read(offset, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
+                return false;
+
+            int spaces = source.Skip(offset + keyword.Length, s_spaces);
+
+            if (spaces is 0)
+                return false;
+
+            nextOffset = offset + keyword.Length + spaces;
+            return true;
+        }
+
+        /// <summary>
+        /// Reads the single-word block name and consumes padding only before a line break, end of input, or inline <c>//</c> comment.
+        /// </summary>
+        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd, out int consumedEnd)
+        {
+            ReadOnlySpan<char> value = source.ReadUntil(start, s_nameTerminators);
+
+            if (value.IsEmpty)
+            {
+                name = null!;
+                tokenEnd = 0;
+                consumedEnd = 0;
+                return false;
+            }
+
+            name = value.ToString();
+            tokenEnd = start + value.Length;
+            consumedEnd = tokenEnd;
+            consumedEnd += source.Skip(consumedEnd, s_inlinePadding);
+
+            if (source.Peek(consumedEnd) is not (-1 or '\r' or '\n') && (source.Peek(consumedEnd) is not '/' || source.Peek(consumedEnd + 1) is not '/'))
+                consumedEnd = tokenEnd;
+
+            return true;
+        }
     }
 
     /// <summary>
