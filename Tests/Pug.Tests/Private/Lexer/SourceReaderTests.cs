@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Frozen;
 using System.IO;
 
 using NUnit.Framework;
@@ -16,7 +15,7 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed class SourceReaderTests
     {
-        private static readonly FrozenSet<int> s_spaces = new int[] { ' ', '\t' }.ToFrozenSet();
+        private static readonly char[] s_spaces = [' ', '\t'];
 
         [Test]
         public static void Read_ShouldReadAheadWithoutConsuming()
@@ -55,6 +54,42 @@ namespace Pug.Tests
             Assert.That(input.Skip(3, s_spaces), Is.EqualTo(2));
             AssertRead(input.Read(0, 5), " \t\n  ");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void ReadUntil_ShouldReadUntilFirstDelimiterWithoutConsuming()
+        {
+            SourceReader input = new(new StringReader("name=value;tail"));
+
+            AssertRead(input.ReadUntil(0, "=;"), "name");
+            AssertRead(input.ReadUntil(5, ";"), "value");
+            AssertRead(input.Read(0, 10), "name=value");
+            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void ReadUntil_ShouldReadAcrossBufferedChunks()
+        {
+            ForwardOnlyTextReader source = new("abcd,ef");
+            SourceReader input = new(source, minReadBufferLength: 2);
+
+            AssertRead(input.ReadUntil(0, ",;"), "abcd");
+            AssertRead(input.Read(4, 1), ",");
+            Assert.That(source.Position, Is.EqualTo(6));
+            Assert.That(source.BlockReadCount, Is.EqualTo(3));
+            Assert.That(source.SingleReadCount, Is.Zero);
+        }
+
+        [Test]
+        public static void ReadUntil_ShouldReadToEndWhenDelimiterIsMissing()
+        {
+            ForwardOnlyTextReader source = new("abcdef");
+            SourceReader input = new(source, minReadBufferLength: 2);
+
+            AssertRead(input.ReadUntil(0, ";"), "abcdef");
+            AssertRead(input.Read(0, 6), "abcdef");
+            Assert.That(source.Position, Is.EqualTo(6));
+            Assert.That(source.SingleReadCount, Is.Zero);
         }
 
         [Test]

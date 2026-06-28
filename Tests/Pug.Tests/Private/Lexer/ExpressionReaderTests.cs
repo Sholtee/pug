@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Frozen;
 using System.IO;
 
 using NUnit.Framework;
@@ -16,7 +15,7 @@ namespace Pug.Tokenizer.Tests
     [TestFixture]
     internal sealed class ExpressionReaderTests
     {
-        private static readonly FrozenSet<int> s_attributeTerminators = new int[] { ' ', '\t', '\r', '\n', ')', ',' }.ToFrozenSet();
+        private static readonly char[] s_attributeTerminators = [' ', '\t', '\r', '\n', ')', ','];
 
         [Test]
         public static void TryReadQuoted_ShouldReadUntilUnescapedQuote()

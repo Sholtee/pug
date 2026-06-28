@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Frozen;
+using System;
 
 namespace Pug.Internals
 {
@@ -105,12 +105,12 @@ namespace Pug.Internals
         /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
         /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
         /// <remarks>Nested parentheses and square brackets are skipped so terminators inside them do not end the expression.</remarks>
-        public static bool TryReadBare(SourceReader source, int start, FrozenSet<int> terminators, out string value, out int tokenEnd)
+        public static bool TryReadBare(SourceReader source, int start, ReadOnlySpan<char> terminators, out string value, out int tokenEnd)
         {
             value = null!;
             tokenEnd = start;
 
-            while (source.Peek(tokenEnd) is int c && c is not -1 && !terminators.Contains(c))
+            while (source.Peek(tokenEnd) is int c && c is not -1 && terminators.IndexOf((char) c) is -1)
             {
                 if (c is '(' or '[')
                 {

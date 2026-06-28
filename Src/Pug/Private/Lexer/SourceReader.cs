@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Frozen;
 using System.IO;
 
 namespace Pug.Internals
@@ -128,7 +127,7 @@ namespace Pug.Internals
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="chars">The characters to skip.</param>
         /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
-        public int Skip(int offset, FrozenSet<int> chars)  // FrozenSet<int>  is more performant than FrozenSet<char> 
+        public int Skip(int offset, ReadOnlySpan<char> chars)
         {
             int count = 0;
 
@@ -144,8 +143,38 @@ namespace Pug.Internals
                 ReadOnlySpan<char> available = _buffer.AsSpan(offset + count, availableChars - count);
 
                 for (int index = 0; index < available.Length; index++)
-                    if (!chars.Contains(available[index]))
+                    if (chars.IndexOf(available[index]) < 0)
                         return count + index;
+
+                count = availableChars;
+            }
+        }
+
+        /// <summary>
+        /// Returns lookahead text until one of the supplied delimiter characters is reached.
+        /// </summary>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="chars">The delimiter characters that stop the read.</param>
+        /// <returns>The available text before the first delimiter or the end of the source.</returns>
+        public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
+        {
+            int count = 0;
+
+            while (true)
+            {
+                EnsureBuffered(offset + count + 1);
+
+                int availableChars = RetainedLength - offset;
+
+                if (availableChars <= count)
+                    return _buffer.AsSpan(offset, count);
+
+                int delimiterIndex = _buffer
+                    .AsSpan(offset + count, availableChars - count)
+                    .IndexOfAny(chars);
+
+                if (delimiterIndex >= 0)
+                    return _buffer.AsSpan(offset, count + delimiterIndex);
 
                 count = availableChars;
             }
