@@ -22,13 +22,13 @@ namespace Pug.Internals
             if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
                 return false;
 
-            if (!ExpressionReader.TryReadEnclosed(source, Attributes.Length - 1, '(', out int tokenEnd))
+            if (!ExpressionReader.TryReadEnclosed(source, Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
                 return false;
 
             token = new AndAttributesToken
             {
                 Start = source.Location,
-                Value = source.Read(Attributes.Length, tokenEnd - Attributes.Length - 1).ToString(),
+                Value = value.ToString(),
                 End = source.Commit(tokenEnd),
             };
 

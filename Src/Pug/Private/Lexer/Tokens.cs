@@ -68,8 +68,7 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for value tokens that can declare or pass C# arguments.
     /// </summary>
-    /// <typeparam name="TValue">The token value type.</typeparam>
-    internal abstract record ArgumentsToken<TValue> : ValueToken<TValue>
+    internal abstract record ArgumentsToken : ValueToken<string>
     {
         /// <summary>
         /// Gets the comma-separated C# arguments, or <see langword="null" /> when none were provided.

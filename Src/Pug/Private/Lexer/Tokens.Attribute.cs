@@ -29,15 +29,20 @@ namespace Pug.Internals
             if (!TryReadName(source, leadingWhitespace, out string name, out int offset))
                 return false;
 
-            if (!TryReadValue(source, offset, out string value, out bool mustEscape, out int tokenEnd))
+            string value;
+
+            if (!TryReadValue(source, offset, out ReadOnlySpan<char> valueSpan, out bool mustEscape, out int tokenEnd))
             {
                 value = name;
                 tokenEnd = offset;
                 mustEscape = false;
             }
+            else
+                value = valueSpan.ToString();
 
             int trailingOffset = tokenEnd + source.Skip(tokenEnd, s_whitespace);
 
+            // "," is allowed (but optional) after attributes 
             if (source.Peek(trailingOffset) is ',')
                 trailingOffset++;
 
@@ -73,9 +78,9 @@ namespace Pug.Internals
             return true;
         }
 
-        private static bool TryReadValue(SourceReader source, int offset, out string value, out bool mustEscape, out int tokenEnd)
+        private static bool TryReadValue(SourceReader source, int offset, out ReadOnlySpan<char> value, out bool mustEscape, out int tokenEnd)
         {
-            value = null!;
+            value = ReadOnlySpan<char>.Empty;
             mustEscape = false;
             tokenEnd = 0;
 
@@ -102,24 +107,21 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    if (!ExpressionReader.TryReadQuoted(source, valueStart, out string text, out tokenEnd))
+                    if (!ExpressionReader.TryReadQuoted(source, valueStart, out value, out tokenEnd))
                         return false;
 
-                    value = text;
                     return true;
 
                 case '(':
-                    if (!ExpressionReader.TryReadEnclosed(source, valueStart, '(', out tokenEnd))
+                    if (!ExpressionReader.TryReadEnclosed(source, valueStart, '(', out value, out tokenEnd))
                         return false;
 
-                    value = source.Read(valueStart + 1, tokenEnd - valueStart - 2).ToString();
                     return true;
 
                 default:
-                    if (!ExpressionReader.TryReadBare(source, valueStart, " \t\r\n),", out string expression, out tokenEnd))
+                    if (!ExpressionReader.TryReadBare(source, valueStart, " \t\r\n),", out value, out tokenEnd))
                         return false;
 
-                    value = expression;
                     return true;
             }
         }

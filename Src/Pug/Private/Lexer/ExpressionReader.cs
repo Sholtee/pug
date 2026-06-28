@@ -24,13 +24,13 @@ namespace Pug.Internals
         /// <param name="value">The quoted text, including the opening and closing quote characters.</param>
         /// <param name="tokenEnd">The offset immediately after the closing quote.</param>
         /// <returns><see langword="true" /> when the quoted value is complete; otherwise, <see langword="false" />.</returns>
-        public static bool TryReadQuoted(SourceReader source, int start, out string value, out int tokenEnd)
+        public static bool TryReadQuoted(SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
         {
             int
                 quote = source.Peek(start),
                 valueStart = start + 1;
 
-            value = string.Empty;
+            value = default;
             tokenEnd = valueStart;
 
             while (source.Peek(tokenEnd) is int c and not -1)
@@ -44,7 +44,7 @@ namespace Pug.Internals
 
                 if (c == quote && backslashes % 2 is 0)
                 {
-                    value = source.Read(start, tokenEnd - start + 1).ToString();
+                    value = source.Read(start, tokenEnd - start + 1);
                     tokenEnd++;
                     return true;
                 }
@@ -61,10 +61,12 @@ namespace Pug.Internals
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset of the opening parenthesis or square bracket.</param>
         /// <param name="opener">The opening delimiter, either <c>(</c> or <c>[</c>.</param>
+        /// <param name="value">The enclosed expression text, excluding the opening and closing delimiters.</param>
         /// <param name="tokenEnd">The offset immediately after the matching closing delimiter.</param>
         /// <returns><see langword="true" /> when the enclosure is complete; otherwise, <see langword="false" />.</returns>
-        public static bool TryReadEnclosed(SourceReader source, int start, int opener, out int tokenEnd)
+        public static bool TryReadEnclosed(SourceReader source, int start, int opener, out ReadOnlySpan<char> value, out int tokenEnd)
         {
+            value = default;
             tokenEnd = start + 1;
 
             for (int closer = opener is '(' ? ')' : ']'; ;)
@@ -80,12 +82,13 @@ namespace Pug.Internals
                         continue;
 
                     case int nestedOpener when nestedOpener is '(' or '[':
-                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out tokenEnd))
+                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out _, out tokenEnd))
                             return false;
                         continue;
 
                     case int c when c == closer:
                         tokenEnd++;
+                        value = source.Read(start + 1, tokenEnd - start - 2);
                         return true;
 
                     default:
@@ -105,16 +108,16 @@ namespace Pug.Internals
         /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
         /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
         /// <remarks>Nested parentheses and square brackets are skipped so terminators inside them do not end the expression.</remarks>
-        public static bool TryReadBare(SourceReader source, int start, ReadOnlySpan<char> terminators, out string value, out int tokenEnd)
+        public static bool TryReadBare(SourceReader source, int start, ReadOnlySpan<char> terminators, out ReadOnlySpan<char> value, out int tokenEnd)
         {
-            value = null!;
+            value = default;
             tokenEnd = start;
 
             while (source.Peek(tokenEnd) is int c && c is not -1 && terminators.IndexOf((char) c) is -1)
             {
                 if (c is '(' or '[')
                 {
-                    if (!TryReadEnclosed(source, tokenEnd, c, out tokenEnd))
+                    if (!TryReadEnclosed(source, tokenEnd, c, out _, out tokenEnd))
                         return false;
                     continue;
                 }
@@ -125,7 +128,7 @@ namespace Pug.Internals
             if (tokenEnd == start)
                 return false;
 
-            value = source.Read(start, tokenEnd - start).ToString();
+            value = source.Read(start, tokenEnd - start);
             return true;
         }
     }

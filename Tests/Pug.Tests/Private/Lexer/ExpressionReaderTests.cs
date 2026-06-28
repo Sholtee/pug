@@ -23,8 +23,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "\"She said \\\"hi\\\"\" next";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out string value, out int tokenEnd), Is.True);
-            Assert.That(value, Is.EqualTo("\"She said \\\"hi\\\"\""));
+            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("\"She said \\\"hi\\\"\""));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
@@ -35,8 +35,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "\"path\\\\\" tail";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out string value, out int tokenEnd), Is.True);
-            Assert.That(value, Is.EqualTo("\"path\\\\\""));
+            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("\"path\\\\\""));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
@@ -47,8 +47,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "\"unterminated \\\"";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out string value, out int tokenEnd), Is.False);
-            Assert.That(value, Is.Empty);
+            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.False);
+            Assert.That(value.IsEmpty, Is.True);
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
@@ -59,7 +59,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "(Call(items[GetIndex(\"not ]\")], \"not )\")) tail";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadEnclosed(source, 0, '(', out int tokenEnd), Is.True);
+            Assert.That(ExpressionReader.TryReadEnclosed(source, 0, '(', out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("Call(items[GetIndex(\"not ]\")], \"not )\")"));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Read(0, tokenEnd).ToString(), Is.EqualTo(input.Substring(0, tokenEnd)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
@@ -71,7 +72,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "(Call(items[0])";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadEnclosed(source, 0, '(', out _), Is.False);
+            Assert.That(ExpressionReader.TryReadEnclosed(source, 0, '(', out ReadOnlySpan<char> value, out _), Is.False);
+            Assert.That(value.IsEmpty, Is.True);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -81,8 +83,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "isSelected, checked";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out string value, out int tokenEnd), Is.True);
-            Assert.That(value, Is.EqualTo("isSelected"));
+            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("isSelected"));
             Assert.That(tokenEnd, Is.EqualTo("isSelected".Length));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
@@ -93,8 +95,8 @@ namespace Pug.Tokenizer.Tests
             const string expression = "items[GetIndex(\" \")].ToString()";
             SourceReader source = new(new StringReader(expression + " next"));
 
-            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out string value, out int tokenEnd), Is.True);
-            Assert.That(value, Is.EqualTo(expression));
+            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo(expression));
             Assert.That(tokenEnd, Is.EqualTo(expression.Length));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
@@ -105,8 +107,8 @@ namespace Pug.Tokenizer.Tests
             const string input = "items[0 next";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out string value, out _), Is.False);
-            Assert.That(value, Is.Null);
+            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out _), Is.False);
+            Assert.That(value.IsEmpty, Is.True);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -117,8 +119,8 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out string value, out int tokenEnd), Is.False);
-            Assert.That(value, Is.Null);
+            Assert.That(ExpressionReader.TryReadBare(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out int tokenEnd), Is.False);
+            Assert.That(value.IsEmpty, Is.True);
             Assert.That(tokenEnd, Is.Zero);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }

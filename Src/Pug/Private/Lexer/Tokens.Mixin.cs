@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
-    internal sealed record MixinToken : ArgumentsToken<string>
+    internal sealed record MixinToken : ArgumentsToken
     {
         public static bool TryTokenize(SourceReader source, out Token? token) =>
             TryTokenizePlaceholder(source, out token);
