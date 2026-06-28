@@ -201,6 +201,56 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void TryTokenizeNext_ShouldDistinguishBareDashBlockCodeFromInlineDashCode()
+        {
+            // BlockCodeToken and CodeStatementToken both start with '-'; registration order keeps bare '-' distinct from '- ...'.
+            AssertTokenize(
+                "-\n",
+                new BlockCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 2)
+                },
+                LexerMode.Default,
+                new Location(1, 2));
+            AssertTokenize(
+                "- var x = 10",
+                new CodeStatementToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 13),
+                    Value = "var x = 10"
+                },
+                LexerMode.Default,
+                new Location(1, 13));
+            AssertTokenize(
+                "= title",
+                new CodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 8),
+                    Value = "title",
+                    IsRendered = true,
+                    MustEscape = true
+                },
+                LexerMode.Default,
+                new Location(1, 8));
+
+            static void AssertTokenize(string input, Token expectedToken, LexerMode expectedMode, Location expectedLocation)
+            {
+                SourceReader source = new(new StringReader(input));
+
+                TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.Statement, source);
+
+                Assert.That(result, Is.TypeOf<TokenizationSuccess>());
+                TokenizationSuccess success = (TokenizationSuccess) result;
+                Assert.That(success.Token, Is.EqualTo(expectedToken));
+                Assert.That(success.Mode, Is.EqualTo(expectedMode));
+                Assert.That(source.Location, Is.EqualTo(expectedLocation));
+            }
+        }
+
+        [Test]
         public static void TryTokenizeNext_ShouldCommit()
         {
             SourceReader source = new(new StringReader(":  strong"));
