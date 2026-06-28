@@ -102,8 +102,6 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        private const string s_spaces = " ";
-
         public static bool TryTokenize(SourceReader source, out Token? token)
         {
             token = null;
@@ -111,7 +109,7 @@ namespace Pug.Internals
             if (source.Peek(0) != ':')
                 return false;
 
-            int spaces = source.Skip(1, s_spaces);
+            int spaces = source.Skip(1, " ");
 
             if (spaces is 0)
                 return false;
@@ -161,10 +159,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
     internal sealed record AttributeToken : RenderedValueTokenEx<string>
     {
-        private const string
-            s_expressionTerminators = " \t\r\n),",
-            s_nameTerminators = "),!='\" \t\r\n",
-            s_whitespace = " \t\r\n";
+        private const string s_whitespace = " \t\r\n";
 
         /// <summary>
         /// Gets the attribute name.
@@ -210,7 +205,7 @@ namespace Pug.Internals
         private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(start, s_nameTerminators);
+            ReadOnlySpan<char> value = source.ReadUntil(start, "),!='\" \t\r\n");
 
             if (value.IsEmpty)
             {
@@ -267,7 +262,7 @@ namespace Pug.Internals
                     return true;
 
                 default:
-                    if (!ExpressionReader.TryReadBare(source, valueStart, s_expressionTerminators, out string expression, out tokenEnd))
+                    if (!ExpressionReader.TryReadBare(source, valueStart, " \t\r\n),", out string expression, out tokenEnd))
                         return false;
 
                     value = expression;
@@ -287,10 +282,6 @@ namespace Pug.Internals
             append = nameof(append),
             prepend = nameof(prepend),
             block = nameof(block);
-
-        private const string
-            s_spaces = " ",
-            s_nameTerminators = " \t\r\n/";
 
         /// <summary>
         /// Gets the way the block changes inherited content.
@@ -347,7 +338,7 @@ namespace Pug.Internals
             if (!source.Read(offset, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
                 return false;
 
-            int spaces = source.Skip(offset + keyword.Length, s_spaces);
+            int spaces = source.Skip(offset + keyword.Length, " ");
 
             if (spaces is 0)
                 return false;
@@ -361,7 +352,7 @@ namespace Pug.Internals
         /// </summary>
         private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
         {
-            ReadOnlySpan<char> value = source.ReadUntil(start, s_nameTerminators);
+            ReadOnlySpan<char> value = source.ReadUntil(start, " \t\r\n/");
 
             if (value.IsEmpty)
             {
@@ -382,8 +373,108 @@ namespace Pug.Internals
     /// <example><code><![CDATA[-\n  const string title = "Pug"]]></code></example>
     internal sealed record BlockCodeToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static bool TryTokenize(SourceReader source, out Token? token)
+        {
+            token = null;
+
+            if (source.Peek(0) != '-')
+                return false;
+
+            int trailingWhitespace = source.Skip(1, " \t");
+
+            if (source.Peek(1 + trailingWhitespace) is not (-1 or '\r' or '\n'))
+                return false;
+
+            token = new BlockCodeToken
+            {
+                Start = source.Location,
+                End = source.Commit(1)
+            };
+
+            source.Commit(trailingWhitespace);
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Represents a rendered <c>code</c> token for buffered C# output.
+    /// </summary>
+    /// <example><code><![CDATA[= pageTitle]]></code></example>
+    internal sealed record CodeToken : RenderedValueTokenEx<string>
+    {
+        public static bool TryTokenize(SourceReader source, out Token? token)
+        {
+            token = null;
+
+            int valueStart;
+            bool mustEscape;
+
+            switch (source.Peek(0))
+            {
+                case '=':
+                    valueStart = 1;
+                    mustEscape = true;
+                    break;
+
+                case '!' when source.Peek(1) == '=':
+                    valueStart = 2;
+                    mustEscape = false;
+                    break;
+
+                default:
+                    return false;
+            }
+
+            valueStart += source.Skip(valueStart, " \t");
+
+            if (source.Peek(valueStart) is -1 or '\r' or '\n')
+                return false;
+
+            ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+
+            token = new CodeToken
+            {
+                Start = source.Location,
+                Value = value.ToString(),
+                End = source.Commit(valueStart + value.Length),
+                IsRendered = true,
+                MustEscape = mustEscape
+            };
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Represents an unbuffered <c>code</c> token for a C# statement.
+    /// </summary>
+    /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
+    internal sealed record CodeStatementToken : ValueToken<string>
+    {
+        public static bool TryTokenize(SourceReader source, out Token? token)
+        {
+            token = null;
+
+            if (source.Peek(0) != '-')
+                return false;
+
+            int valueStart = source.Skip(1, " \t") + 1;
+
+            if (source.Peek(valueStart) is -1 or '\r' or '\n')
+                return false;
+
+            ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+
+            token = new CodeStatementToken
+            {
+                Start = source.Location,
+                Value = value.ToString(),
+                End = source.Commit(valueStart + value.Length)
+            };
+
+            return true;
+        }
     }
 
     /// <summary>
@@ -421,26 +512,6 @@ namespace Pug.Internals
     /// </summary>
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken<string>
-    {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
-    }
-
-    /// <summary>
-    /// Represents a rendered <c>code</c> token for buffered C# output.
-    /// </summary>
-    /// <example><code><![CDATA[= pageTitle]]></code></example>
-    internal sealed record CodeToken : RenderedValueTokenEx<string>
-    {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
-    }
-
-    /// <summary>
-    /// Represents an unbuffered <c>code</c> token for a C# statement.
-    /// </summary>
-    /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
-    internal sealed record CodeStatementToken : ValueToken<string>
     {
         public static bool TryTokenize(SourceReader source, out Token? token) =>
             TryTokenizePlaceholder(source, out token);
