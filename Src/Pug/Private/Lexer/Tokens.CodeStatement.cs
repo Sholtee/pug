@@ -22,10 +22,10 @@ namespace Pug.Internals
 
             int valueStart = source.Skip(1, " \t") + 1;
 
-            if (source.Peek(valueStart) is -1 or '\r' or '\n')
-                return false;
-
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+
+            if (value.IsEmpty)
+                return false;
 
             token = new CodeStatementToken
             {

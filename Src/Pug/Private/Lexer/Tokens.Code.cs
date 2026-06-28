@@ -38,10 +38,10 @@ namespace Pug.Internals
 
             valueStart += source.Skip(valueStart, " \t");
 
-            if (source.Peek(valueStart) is -1 or '\r' or '\n')
-                return false;
-
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+
+            if (value.IsEmpty)
+                return false;
 
             token = new CodeToken
             {
