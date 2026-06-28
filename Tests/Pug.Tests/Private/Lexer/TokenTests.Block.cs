@@ -1,0 +1,103 @@
+/********************************************************************************
+* TokenTests.Block.cs                                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class BlockTokenTests
+    {
+        [TestCase("block content", "content", BlockMode.Replace)]
+        [TestCase("append content", "content", BlockMode.Append)]
+        [TestCase("prepend content", "content", BlockMode.Prepend)]
+        [TestCase("block append content", "content", BlockMode.Append)]
+        [TestCase("block prepend content", "content", BlockMode.Prepend)]
+        public static void TryTokenize_ShouldReturnBlockToken(string input, string name, BlockMode mode)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(BlockToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new BlockToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1),
+                    Value = name,
+                    Mode = mode
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStopAfterBlockName()
+        {
+            const string input = "block content extra";
+            int tokenEnd = input.IndexOf(" extra", StringComparison.Ordinal);
+
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(BlockToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new BlockToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, tokenEnd + 1),
+                    Value = "content",
+                    Mode = BlockMode.Replace
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" extra"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStopBeforeInlineComment()
+        {
+            const string input = "block content // comment";
+            int tokenEnd = input.IndexOf(" // comment", StringComparison.Ordinal);
+
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(BlockToken.TryTokenize(source, out Token? token), Is.True);
+            Assert.That(
+                token,
+                Is.EqualTo(new BlockToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, tokenEnd + 1),
+                    Value = "content",
+                    Mode = BlockMode.Replace
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
+            Assert.That(source.Read(0, 11).ToString(), Is.EqualTo(" // comment"));
+        }
+
+        [TestCase("")]
+        [TestCase("block")]
+        [TestCase("block ")]
+        [TestCase("append")]
+        [TestCase("append ")]
+        [TestCase("prepend")]
+        [TestCase("prepend ")]
+        [TestCase("block\tcontent")]
+        [TestCase("content")]
+        public static void TryTokenize_ShouldRejectNonBlockToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(BlockToken.TryTokenize(source, out Token? token), Is.False);
+            Assert.That(token, Is.Null);
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+    }
+}

@@ -290,7 +290,6 @@ namespace Pug.Internals
 
         private const string
             s_spaces = " ",
-            s_inlinePadding = " \t",
             s_nameTerminators = " \t\r\n/";
 
         /// <summary>
@@ -324,7 +323,7 @@ namespace Pug.Internals
             if (!TryReadKeyword(source, offset, keyword, out int nameStart))
                 return false;
 
-            if (!TryReadName(source, nameStart, out string name, out int tokenEnd, out int consumedEnd))
+            if (!TryReadName(source, nameStart, out string name, out int tokenEnd))
                 return false;
 
             token = new BlockToken
@@ -334,9 +333,6 @@ namespace Pug.Internals
                 Value = name,
                 Mode = mode
             };
-
-            if (consumedEnd > tokenEnd)
-                source.Commit(consumedEnd - tokenEnd);
 
             return true;
         }
@@ -361,9 +357,9 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Reads the single-word block name and consumes padding only before a line break, end of input, or inline <c>//</c> comment.
+        /// Reads the single-word block name without consuming following whitespace or inline comments.
         /// </summary>
-        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd, out int consumedEnd)
+        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
         {
             ReadOnlySpan<char> value = source.ReadUntil(start, s_nameTerminators);
 
@@ -371,18 +367,11 @@ namespace Pug.Internals
             {
                 name = null!;
                 tokenEnd = 0;
-                consumedEnd = 0;
                 return false;
             }
 
             name = value.ToString();
             tokenEnd = start + value.Length;
-            consumedEnd = tokenEnd;
-            consumedEnd += source.Skip(consumedEnd, s_inlinePadding);
-
-            if (source.Peek(consumedEnd) is not (-1 or '\r' or '\n') && (source.Peek(consumedEnd) is not '/' || source.Peek(consumedEnd + 1) is not '/'))
-                consumedEnd = tokenEnd;
-
             return true;
         }
     }
