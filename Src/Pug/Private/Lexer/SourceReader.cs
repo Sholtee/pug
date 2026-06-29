@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Reflection;
 
 namespace Pug.Internals
 {
@@ -15,6 +16,39 @@ namespace Pug.Internals
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
     internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
     {
+        private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
+
+        private static readonly IndexOfAnyExcept s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
+
+        private static int IndexOfAnyExceptSlow(ReadOnlySpan<char> span, ReadOnlySpan<char> values)
+        {
+            for (int index = 0; index < span.Length; index++)
+                if (values.IndexOf(span[index]) < 0)
+                    return index;
+
+            return -1;
+        }
+
+        private static IndexOfAnyExcept FindIndexOfAnyExceptMethod()
+        {
+            foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (candidate.Name != nameof(IndexOfAnyExcept) || candidate.GetGenericArguments() is not { Length: 1 } gas)
+                    continue;
+
+                Type spanType = typeof(ReadOnlySpan<>).MakeGenericType(gas);
+
+                if (candidate.GetParameters() is not { Length: 2 } paramz || paramz[0].ParameterType != spanType || paramz[1].ParameterType != spanType)
+                    continue;
+
+                return (IndexOfAnyExcept) candidate
+                    .MakeGenericMethod(typeof(char))
+                    .CreateDelegate(typeof(IndexOfAnyExcept));
+            }
+
+            return IndexOfAnyExceptSlow;
+        }
+
         private char[] _buffer = [];
         private bool _endOfSource;
 
@@ -113,7 +147,7 @@ namespace Pug.Internals
             int availableChars = _buffer.Length - offset;
 
             if (availableChars <= 0)
-                return ReadOnlySpan<char>.Empty;
+                return default;
 
             if (availableChars > count)
                 availableChars = count;
@@ -142,9 +176,9 @@ namespace Pug.Internals
 
                 ReadOnlySpan<char> available = _buffer.AsSpan(offset + count, availableChars - count);
 
-                for (int index = 0; index < available.Length; index++)
-                    if (chars.IndexOf(available[index]) < 0)
-                        return count + index;
+                int index = s_indexOfAnyExcept(available, chars);
+                if (index >= 0)
+                    return count + index;
 
                 count = availableChars;
             }
