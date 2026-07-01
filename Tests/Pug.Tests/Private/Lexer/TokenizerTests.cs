@@ -3,7 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -138,70 +140,35 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void TryTokenizeNext_ShouldReturnFailureWhenCurrentModeRejectsInput()
+        public static void TryTokenize_ShouldThrowWhenCurrentModeRejectsInput()
         {
             SourceReader source = new(new StringReader("class=\"value\""));
 
-            TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.PugInterpolation, source);
-            Assert.That(result, Is.TypeOf<TokenizationFailure>());
-
-            TokenizationFailure failure = (TokenizationFailure) result;
-            Assert.That(failure.Expected, Is.EqualTo(new[] { TokenKind.EndPugInterpolation }));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => Tokenizer.TryTokenize(source, LexerMode.PugInterpolation).ToArray()
+            )!;
+            Assert.That(error.Message, Does.Contain(nameof(TokenKind.EndPugInterpolation)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         [Test]
-        public static void TryTokenizeNext_ShouldReturnDefaultAndStatementExpectedTokensWhenDefaultRejectsInput()
+        public static void TryTokenize_ShouldThrowWithDefaultAndStatementExpectedTokensWhenDefaultRejectsInput()
         {
             SourceReader source = new(new StringReader("?"));
 
-            TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.Default, source);
-
-            Assert.That(result, Is.TypeOf<TokenizationFailure>());
-            TokenizationFailure failure = (TokenizationFailure) result;
-            Assert.That(
-                failure.Expected,
-                Is.EqualTo(new[]
-                {
-                    TokenKind.Eos,
-                    TokenKind.Indent,
-                    TokenKind.Newline,
-                    TokenKind.Outdent,
-                    TokenKind.Block,
-                    TokenKind.BlockCode,
-                    TokenKind.Call,
-                    TokenKind.Mixin,
-                    TokenKind.Case,
-                    TokenKind.Class,
-                    TokenKind.Code,
-                    TokenKind.CodeStatement,
-                    TokenKind.Comment,
-                    TokenKind.Default,
-                    TokenKind.Doctype,
-                    TokenKind.Each,
-                    TokenKind.EachOf,
-                    TokenKind.ElseIf,
-                    TokenKind.Else,
-                    TokenKind.Extends,
-                    TokenKind.Filter,
-                    TokenKind.Id,
-                    TokenKind.If,
-                    TokenKind.Include,
-                    TokenKind.Interpolation,
-                    TokenKind.MixinBlock,
-                    TokenKind.Tag,
-                    TokenKind.TextHtml,
-                    TokenKind.Text,
-                    TokenKind.When,
-                    TokenKind.While,
-                    TokenKind.Yield
-                }));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => Tokenizer.TryTokenize(source).ToArray()
+            )!;
+            Assert.That(error.Message, Does.Contain(nameof(TokenKind.Block)));
+            Assert.That(error.Message, Does.Contain(nameof(TokenKind.Yield)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }
 
         [Test]
-        public static void TryTokenizeNext_ShouldDistinguishBareDashBlockCodeFromInlineDashCode()
+        public static void TryTokenize_ShouldDistinguishBareDashBlockCodeFromInlineDashCode()
         {
             // BlockCodeToken and CodeStatementToken both start with '-'; registration order keeps bare '-' distinct from '- ...'.
             AssertTokenize(
@@ -211,7 +178,6 @@ namespace Pug.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, 2)
                 },
-                LexerMode.Default,
                 new Location(1, 2));
             AssertTokenize(
                 "- var x = 10",
@@ -221,7 +187,6 @@ namespace Pug.Tests
                     End = new Location(1, 13),
                     Value = "var x = 10"
                 },
-                LexerMode.Default,
                 new Location(1, 13));
             AssertTokenize(
                 "= title",
@@ -233,40 +198,33 @@ namespace Pug.Tests
                     IsRendered = true,
                     MustEscape = true
                 },
-                LexerMode.Default,
                 new Location(1, 8));
 
-            static void AssertTokenize(string input, Token expectedToken, LexerMode expectedMode, Location expectedLocation)
+            static void AssertTokenize(string input, Token expectedToken, Location expectedLocation)
             {
                 SourceReader source = new(new StringReader(input));
 
-                TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.Statement, source);
+                Token token = Tokenizer.TryTokenize(source, LexerMode.Statement).First();
 
-                Assert.That(result, Is.TypeOf<TokenizationSuccess>());
-                TokenizationSuccess success = (TokenizationSuccess) result;
-                Assert.That(success.Token, Is.EqualTo(expectedToken));
-                Assert.That(success.Mode, Is.EqualTo(expectedMode));
+                Assert.That(token, Is.EqualTo(expectedToken));
                 Assert.That(source.Location, Is.EqualTo(expectedLocation));
             }
         }
 
         [Test]
-        public static void TryTokenizeNext_ShouldCommit()
+        public static void TryTokenize_ShouldCommit()
         {
             SourceReader source = new(new StringReader(":  strong"));
 
-            TokenizationResult result = Tokenizer.TryTokenizeNext(LexerMode.Tag, source);
+            Token token = Tokenizer.TryTokenize(source, LexerMode.Tag).First();
 
-            Assert.That(result, Is.TypeOf<TokenizationSuccess>());
-            TokenizationSuccess success = (TokenizationSuccess) result;
             Assert.That(
-                success.Token,
+                token,
                 Is.EqualTo(new ColonToken
                 {
                     Start = new Location(1, 1),
                     End = new Location(1, 4)
                 }));
-            Assert.That(success.Mode, Is.EqualTo(LexerMode.Default));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
         }
     }

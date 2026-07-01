@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
     internal sealed record IfToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static TokenizationResult TryTokenize(LexerState state) =>
+            TryTokenizePlaceholder(state.Source);
     }
 }

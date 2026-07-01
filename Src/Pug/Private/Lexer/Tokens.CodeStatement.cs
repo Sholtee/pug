@@ -13,28 +13,29 @@ namespace Pug.Internals
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
     internal sealed record CodeStatementToken : ValueToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token)
+        public static TokenizationResult TryTokenize(LexerState state)
         {
-            token = null;
+            SourceReader source = state.Source;
 
             if (source.Peek(0) != '-')
-                return false;
+                return TokenizationFailure.Instance;
 
             int valueStart = source.Skip(1, " \t") + 1;
 
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
 
             if (value.IsEmpty)
-                return false;
+                return TokenizationFailure.Instance;
 
-            token = new CodeStatementToken
-            {
-                Start = source.Location,
-                Value = value.ToString(),
-                End = source.Commit(valueStart + value.Length)
-            };
-
-            return true;
+            return new TokenizationSuccess
+            (
+                new CodeStatementToken
+                {
+                    Start = source.Location,
+                    Value = value.ToString(),
+                    End = source.Commit(valueStart + value.Length)
+                }
+            );
         }
     }
 }

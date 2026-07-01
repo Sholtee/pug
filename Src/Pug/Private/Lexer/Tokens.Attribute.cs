@@ -20,14 +20,14 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token)
+        public static TokenizationResult TryTokenize(LexerState state)
         {
-            token = null;
+            SourceReader source = state.Source;
 
             int leadingWhitespace = source.Skip(0, s_whitespace);
 
             if (!TryReadName(source, leadingWhitespace, out string name, out int offset))
-                return false;
+                return TokenizationFailure.Instance;
 
             string value;
 
@@ -46,7 +46,7 @@ namespace Pug.Internals
             if (source.Peek(trailingOffset) is ',')
                 trailingOffset++;
 
-            token = new AttributeToken
+            AttributeToken token = new()
             {
                 Start = source.Commit(leadingWhitespace),
                 End = source.Commit(tokenEnd - leadingWhitespace),
@@ -58,7 +58,7 @@ namespace Pug.Internals
 
             source.Commit(trailingOffset - tokenEnd);
 
-            return true;
+            return new TokenizationSuccess(token);
         }
 
         private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)

@@ -16,7 +16,7 @@ namespace Pug.Internals
         /// </summary>
         public required string? Key { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static TokenizationResult TryTokenize(LexerState state) =>
+            TryTokenizePlaceholder(state.Source);
     }
 }

@@ -13,20 +13,19 @@ namespace Pug.Internals
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : ArgumentsToken
     {
-        public static bool TryTokenize(SourceReader source, out Token? token)
+        public static TokenizationResult TryTokenize(LexerState state)
         {
+            SourceReader source = state.Source;
             const string spaces = " \t";
 
-            token = null;
-
             if (source.Peek(0) is not '+')
-                return false;
+                return TokenizationFailure.Instance;
 
             // spaces are allowed between the + and the mixin name
             int valueStart = source.Skip(1, spaces) + 1;
 
             if (!TryReadName(source, valueStart, out string value, out int tokenEnd))
-                return false;
+                return TokenizationFailure.Instance;
 
             string? arguments = null;
 
@@ -36,21 +35,22 @@ namespace Pug.Internals
             if (source.Peek(argumentsStart) is '(')
             {
                 if (!ExpressionReader.TryReadEnclosed(source, argumentsStart, '(', out ReadOnlySpan<char> parsedArguments, out int argumentsEnd))
-                    return false;
+                    return TokenizationFailure.Instance;
 
                 arguments = parsedArguments.ToString();
                 tokenEnd = argumentsEnd;
             }
 
-            token = new CallToken
-            {
-                Start = source.Location,
-                Value = value,
-                Arguments = arguments,
-                End = source.Commit(tokenEnd)
-            };
-
-            return true;
+            return new TokenizationSuccess
+            (
+                new CallToken
+                {
+                    Start = source.Location,
+                    Value = value,
+                    Arguments = arguments,
+                    End = source.Commit(tokenEnd)
+                }
+            );
         }
 
         private static bool TryReadName(SourceReader source, int start, out string value, out int tokenEnd)

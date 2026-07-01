@@ -100,7 +100,7 @@ namespace Pug.Internals
             );
         }
 
-        private delegate bool TryTokenizeToken(SourceReader source, out Token? token);
+        private delegate TokenizationResult TryTokenizeToken(LexerState state);
 
         private sealed record Registration(TokenKind TokenKind, Type TokenType, TryTokenizeToken TryTokenize, LexerMode NextMode);
         #endregion
@@ -126,17 +126,44 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Attempts to extract the next token by trying the mode's registered rules in priority order.
+        /// Extracts tokens from the supplied source.
         /// </summary>
-        /// <param name="mode">The current lexer mode.</param>
         /// <param name="source">The source text being tokenized.</param>
-        /// <returns>The tokenization outcome.</returns>
-        public static TokenizationResult TryTokenizeNext(LexerMode mode, SourceReader source)
+        /// <param name="mode">The lexer mode where tokenization starts.</param>
+        /// <returns>The extracted tokens.</returns>
+        public static IEnumerable<Token> TryTokenize(SourceReader source, LexerMode mode = LexerMode.Default)
         {
-            return (TokenizationResult?) TryTokenizeNext(mode, source) ?? new TokenizationFailure
-            (
-                GetExpectedTokens(mode)
-            );
+            LexerState state = new(source);
+
+            while (!source.EndOfSource)
+            {
+                bool matched = false;
+
+                if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
+                    foreach (Registration registration in registrations)
+                        if (registration.TryTokenize(state) is TokenizationSuccess success)
+                        {
+                            foreach (Token token in success.Tokens)
+                                yield return token;
+
+                            mode = registration.NextMode;
+                            matched = true;
+                            break;
+                        }
+
+                if (!matched)
+                {
+                    if (mode == LexerMode.Default)
+                    {
+                        // Default scans source structure first. If no structural token matches,
+                        // a statement may still start at the same source position.
+                        mode = LexerMode.Statement;
+                        continue;
+                    }
+
+                    throw new InvalidOperationException($"Failed to tokenize. Supported token types: {string.Join(", ", GetExpectedTokens(mode))}");
+                }
+            }
 
             static IReadOnlyList<TokenKind> GetExpectedTokens(LexerMode mode)
             {
@@ -155,21 +182,6 @@ namespace Pug.Internals
                 }
 
                 return result;
-            }
-
-            static TokenizationSuccess? TryTokenizeNext(LexerMode mode, SourceReader source)
-            {
-                if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
-                    foreach (Registration registration in registrations)
-                        if (registration.TryTokenize(source, out Token? token))
-                            return new TokenizationSuccess(token!, registration.NextMode);
-
-                // Default scans source structure first. If no structural token matches,
-                // a statement may still start at the same source position.
-                if (mode == LexerMode.Default)
-                    return TryTokenizeNext(LexerMode.Statement, source);
-
-                return null;
             }
         }
     }

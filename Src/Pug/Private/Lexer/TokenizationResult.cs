@@ -10,18 +10,24 @@ namespace Pug.Internals
     /// <summary>
     /// Describes the outcome of a tokenization attempt.
     /// </summary>
-    internal abstract record TokenizationResult;
+    internal abstract class TokenizationResult;
 
     /// <summary>
     /// Describes a successful tokenization attempt.
     /// </summary>
-    /// <param name="Token">The extracted token.</param>
-    /// <param name="Mode">The lexer mode after the token was extracted.</param>
-    internal sealed record TokenizationSuccess(Token Token, LexerMode Mode) : TokenizationResult;
+    /// <param name="tokens">The extracted token(s).</param>
+    internal sealed class TokenizationSuccess(params IEnumerable<Token> tokens) : TokenizationResult
+    {
+        public IEnumerable<Token> Tokens { get; } = tokens;
+    }
 
     /// <summary>
     /// Describes a failed tokenization attempt.
     /// </summary>
-    /// <param name="Expected">The token kinds that were legal when tokenization failed.</param>
-    internal sealed record TokenizationFailure(IReadOnlyList<TokenKind> Expected) : TokenizationResult;
+    internal sealed class TokenizationFailure : TokenizationResult
+    {
+        private TokenizationFailure() { }
+
+        public static TokenizationFailure Instance { get; } = new();
+    }
 }

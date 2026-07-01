@@ -22,7 +22,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CodeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(CodeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new CodeToken
@@ -45,7 +45,7 @@ namespace Pug.Tokenizer.Tests
             string input = "= " + code + lineBreak + "p= title";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CodeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(CodeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new CodeToken
@@ -74,8 +74,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CodeToken.TryTokenize(source, out Token? token), Is.False);
-            Assert.That(token, Is.Null);
+            TokenTest.AssertRejects(CodeToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

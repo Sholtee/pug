@@ -50,11 +50,10 @@ namespace Pug.Internals
         }
 
         private char[] _buffer = [];
-        private bool _endOfSource;
 
         private void EnsureBuffered(int count)
         {
-            if (RetainedLength >= count || _endOfSource)
+            if (RetainedLength >= count || EndOfSource)
                 return;
 
             // Read ahead by at least the buffer size so small lookahead requests still retain a useful slice.
@@ -68,7 +67,7 @@ namespace Pug.Internals
 
             int charsRead = source.Read(_buffer, RetainedLength, toRead);
 
-            _endOfSource = charsRead is 0;
+            EndOfSource = charsRead is 0;
             RetainedLength += charsRead;
         }
 
@@ -213,5 +212,10 @@ namespace Pug.Internals
                 count = availableChars;
             }
         }
+
+        /// <summary>
+        /// Gets a value indicating whether the underlying source has no more characters to read.
+        /// </summary>
+        public bool EndOfSource { get; private set; }
     }
 }

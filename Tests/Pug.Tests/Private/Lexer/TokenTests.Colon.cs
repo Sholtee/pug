@@ -19,7 +19,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(":  strong"));
 
-            Assert.That(ColonToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(ColonToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new ColonToken
@@ -40,8 +40,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ColonToken.TryTokenize(source, out Token? token), Is.False);
-            Assert.That(token, Is.Null);
+            TokenTest.AssertRejects(ColonToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

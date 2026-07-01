@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[each item of items]]></code></example>
     internal sealed record EachOfToken : IterationToken<string>
     {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static TokenizationResult TryTokenize(LexerState state) =>
+            TryTokenizePlaceholder(state.Source);
     }
 }

@@ -20,7 +20,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("checked disabled"));
 
-            Assert.That(AttributeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new AttributeToken
@@ -44,7 +44,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(AttributeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new AttributeToken
@@ -69,7 +69,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(AttributeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new AttributeToken
@@ -93,7 +93,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(AttributeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new AttributeToken
@@ -118,7 +118,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(AttributeToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new AttributeToken

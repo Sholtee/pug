@@ -44,10 +44,20 @@ namespace Pug.Internals
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryReadModifiedBlock(source, append, BlockMode.Append, out token) ||
-            TryReadModifiedBlock(source, prepend, BlockMode.Prepend, out token) ||
-            TryReadBlock(source, 0, block, BlockMode.Replace, out token);
+        public static TokenizationResult TryTokenize(LexerState state)
+        {
+            SourceReader source = state.Source;
+
+            if
+            (
+                TryReadModifiedBlock(source, append, BlockMode.Append, out Token? token) ||
+                TryReadModifiedBlock(source, prepend, BlockMode.Prepend, out token) ||
+                TryReadBlock(source, 0, block, BlockMode.Replace, out token)
+            )
+                return new TokenizationSuccess(token!);
+
+            return TokenizationFailure.Instance;
+        }
 
         /// <summary>
         /// Reads either <c>append name</c>, <c>prepend name</c>, or their <c>block append name</c>/<c>block prepend name</c> aliases.

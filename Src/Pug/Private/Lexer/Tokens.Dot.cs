@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token) =>
-            TryTokenizePlaceholder(source, out token);
+        public static TokenizationResult TryTokenize(LexerState state) =>
+            TryTokenizePlaceholder(state.Source);
     }
 }

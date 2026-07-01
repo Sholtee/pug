@@ -11,19 +11,19 @@ namespace Pug.Internals
     /// <example><code><![CDATA[-\n  const string title = "Pug"]]></code></example>
     internal sealed record BlockCodeToken : Token
     {
-        public static bool TryTokenize(SourceReader source, out Token? token)
+        public static TokenizationResult TryTokenize(LexerState state)
         {
-            token = null;
+            SourceReader source = state.Source;
 
             if (source.Peek(0) != '-')
-                return false;
+                return TokenizationFailure.Instance;
 
             int trailingWhitespace = source.Skip(1, " \t");
 
             if (source.Peek(1 + trailingWhitespace) is not (-1 or '\r' or '\n'))
-                return false;
+                return TokenizationFailure.Instance;
 
-            token = new BlockCodeToken
+            BlockCodeToken token = new()
             {
                 Start = source.Location,
                 End = source.Commit(1)
@@ -31,7 +31,7 @@ namespace Pug.Internals
 
             source.Commit(trailingWhitespace);
 
-            return true;
+            return new TokenizationSuccess(token);
         }
     }
 }

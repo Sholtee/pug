@@ -24,7 +24,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CommentToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(CommentToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new CommentToken
@@ -46,7 +46,7 @@ namespace Pug.Tokenizer.Tests
             string input = comment + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CommentToken.TryTokenize(source, out Token? token), Is.True);
+            Token token = TokenTest.AssertTokenizes(CommentToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
                 Is.EqualTo(new CommentToken
@@ -70,8 +70,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(CommentToken.TryTokenize(source, out Token? token), Is.False);
-            Assert.That(token, Is.Null);
+            TokenTest.AssertRejects(CommentToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

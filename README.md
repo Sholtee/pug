@@ -42,6 +42,6 @@ pug/
 
 ## Projects
 
-- `Src/Pug/Pug.csproj`: empty library project targeting `netstandard2.0` and `netstandard2.1`.
-- `Tests/Pug.Tests/Pug.Tests.csproj`: empty NUnit unit test project.
+- `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
+- `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for future performance tests.
