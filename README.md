@@ -19,6 +19,7 @@ pug/
 |       |   |-- index.md                   Package documentation landing page
 |       |-- Private/                       Internal implementation details
 |       |   |-- Lexer/                     Lexer implementation details
+|       |-- Properties/                    Shared project resources
 |       |-- Public/                        Public API surface
 |       |-- HISTORY.md                     Version history
 |       |-- Pug.csproj

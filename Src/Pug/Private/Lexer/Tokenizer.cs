@@ -8,6 +8,8 @@ using System.Collections.Generic;
 
 namespace Pug.Internals
 {
+    using Pug.Properties;
+
     /// <summary>
     /// Maps lexer modes and token types to token extraction rules.
     /// </summary>
@@ -20,8 +22,6 @@ namespace Pug.Internals
         {
             Register<EosToken>(TokenKind.Eos, LexerMode.Default, EosToken.TryTokenize);
             Register<IndentToken>(TokenKind.Indent, LexerMode.Default, IndentToken.TryTokenize);
-            Register<NewlineToken>(TokenKind.Newline, LexerMode.Default, NewlineToken.TryTokenize);
-            Register<OutdentToken>(TokenKind.Outdent, LexerMode.Default, OutdentToken.TryTokenize);
 
             Register<BlockToken>(TokenKind.Block, LexerMode.Statement, BlockToken.TryTokenize, LexerMode.Default);
             Register<BlockCodeToken>(TokenKind.BlockCode, LexerMode.Statement, BlockCodeToken.TryTokenize, LexerMode.Default);
@@ -60,7 +60,6 @@ namespace Pug.Internals
             Register<EosToken>(TokenKind.Eos, LexerMode.Tag, EosToken.TryTokenize, LexerMode.Default);
             Register<IdToken>(TokenKind.Id, LexerMode.Tag, IdToken.TryTokenize);
             Register<InterpolatedCodeToken>(TokenKind.InterpolatedCode, LexerMode.Tag, InterpolatedCodeToken.TryTokenize);
-            Register<NewlineToken>(TokenKind.Newline, LexerMode.Tag, NewlineToken.TryTokenize, LexerMode.Default);
             Register<SlashToken>(TokenKind.Slash, LexerMode.Tag, SlashToken.TryTokenize);
             Register<StartAttributesToken>(TokenKind.StartAttributes, LexerMode.Tag, StartAttributesToken.TryTokenize, LexerMode.Attributes);
             Register<StartPipelessTextToken>(TokenKind.StartPipelessText, LexerMode.Tag, StartPipelessTextToken.TryTokenize, LexerMode.PipelessText);
@@ -69,14 +68,12 @@ namespace Pug.Internals
 
             Register<PathToken>(TokenKind.Path, LexerMode.Path, PathToken.TryTokenize, LexerMode.Default);
             Register<EosToken>(TokenKind.Eos, LexerMode.Path, EosToken.TryTokenize, LexerMode.Default);
-            Register<NewlineToken>(TokenKind.Newline, LexerMode.Path, NewlineToken.TryTokenize, LexerMode.Default);
 
             Register<AttributeToken>(TokenKind.Attribute, LexerMode.Attributes, AttributeToken.TryTokenize);
             Register<AndAttributesToken>(TokenKind.AndAttributes, LexerMode.Attributes, AndAttributesToken.TryTokenize);
             Register<EndAttributesToken>(TokenKind.EndAttributes, LexerMode.Attributes, EndAttributesToken.TryTokenize, LexerMode.Tag);
 
             Register<TextToken>(TokenKind.Text, LexerMode.PipelessText, TextToken.TryTokenize);
-            Register<NewlineToken>(TokenKind.Newline, LexerMode.PipelessText, NewlineToken.TryTokenize);
             Register<InterpolatedCodeToken>(TokenKind.InterpolatedCode, LexerMode.PipelessText, InterpolatedCodeToken.TryTokenize);
             Register<StartPugInterpolationToken>(TokenKind.StartPugInterpolation, LexerMode.PipelessText, StartPugInterpolationToken.TryTokenize, LexerMode.PipelessTextPugInterpolation);
             Register<EndPipelessTextToken>(TokenKind.EndPipelessText, LexerMode.PipelessText, EndPipelessTextToken.TryTokenize, LexerMode.Default);
@@ -161,7 +158,10 @@ namespace Pug.Internals
                         continue;
                     }
 
-                    throw new InvalidOperationException($"Failed to tokenize. Supported token types: {string.Join(", ", GetExpectedTokens(mode))}");
+                    throw new InvalidOperationException
+                    (
+                        string.Format(Resources.Lexer_TokenizationFailed, string.Join(", ", GetExpectedTokens(mode)))
+                    );
                 }
             }
 

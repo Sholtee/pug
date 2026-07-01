@@ -20,6 +20,13 @@ namespace Pug.Tokenizer.Tests
             return ((TokenizationSuccess) result).Tokens.Single();
         }
 
+        public static Token[] AssertTokenizesMany(TokenizationResult result)
+        {
+            Assert.That(result, Is.TypeOf<TokenizationSuccess>());
+
+            return ((TokenizationSuccess) result).Tokens.ToArray();
+        }
+
         public static void AssertRejects(TokenizationResult result) =>
             Assert.That(result, Is.SameAs(TokenizationFailure.Instance));
     }

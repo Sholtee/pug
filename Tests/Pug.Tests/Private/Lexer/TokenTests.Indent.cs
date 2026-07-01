@@ -1,0 +1,165 @@
+/********************************************************************************
+* TokenTests.Indent.cs                                                          *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+using System.Text;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+    using Pug.Properties;
+
+    [TestFixture]
+    internal sealed class IndentTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
+        {
+            SourceReader source = new(new StringReader("  span"));
+
+            TokenTest.AssertRejects(IndentToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("  "));
+        }
+
+        [TestCase("\n", TestName = "TryTokenize_ShouldReturnNewlineTokenForSameIndentation_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnNewlineTokenForSameIndentation_WithCrLf")]
+        public static void TryTokenize_ShouldReturnNewlineTokenForSameIndentation(string lineBreak)
+        {
+            SourceReader source = new(new StringReader($"{lineBreak}span"));
+
+            Token token = TokenTest.AssertTokenizes(IndentToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new NewlineToken
+                {
+                    Start = new Location(2, 1),
+                    End = new Location(2, 1)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnNewlineTokenForBlankLine()
+        {
+            SourceReader source = new(new StringReader("\n\nspan"));
+
+            Token token = TokenTest.AssertTokenizes(IndentToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new NewlineToken
+                {
+                    Start = new Location(2, 1),
+                    End = new Location(2, 1)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnIndentTokenForGreaterIndentation()
+        {
+            SourceReader source = new(new StringReader("\n  span"));
+
+            Token token = TokenTest.AssertTokenizes(IndentToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new IndentToken
+                {
+                    Start = new Location(2, 1),
+                    End = new Location(2, 3),
+                    Value = 2
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnOutdentTokenForPreviousIndentation()
+        {
+            SourceReader source = new(new StringReader("\n  span"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+
+            Token[] tokens = TokenTest.AssertTokenizesMany(IndentToken.TryTokenize(state));
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new OutdentToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 3)
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnMultipleOutdentTokensForMultipleClosedIndentations()
+        {
+            SourceReader source = new(new StringReader("\nspan"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+
+            Token[] tokens = TokenTest.AssertTokenizesMany(IndentToken.TryTokenize(state));
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new OutdentToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 1)
+                    },
+                    new OutdentToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 1)
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInconsistentIndentation()
+        {
+            SourceReader source = new(new StringReader("\n  span"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(4);
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => IndentToken.TryTokenize(state))!;
+
+            Assert.That
+            (
+                error.Message,
+                Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, 0, 4))
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForMixedIndentationCharacters()
+        {
+            SourceReader source = new(new StringReader("\n \tspan"));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => IndentToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+        }
+    }
+}

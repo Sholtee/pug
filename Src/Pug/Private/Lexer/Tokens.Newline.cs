@@ -11,7 +11,5 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p First\np Second]]></code></example>
     internal sealed record NewlineToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
     }
 }

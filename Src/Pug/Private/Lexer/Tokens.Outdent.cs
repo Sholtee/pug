@@ -11,7 +11,5 @@ namespace Pug.Internals
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
     internal sealed record OutdentToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
     }
 }

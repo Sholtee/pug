@@ -8,6 +8,8 @@ using System.Linq;
 
 namespace Pug.Internals
 {
+    using Pug.Properties;
+
     /// <summary>
     /// Represents an <c>indent</c> token emitted when a nested block begins.
     /// </summary>
@@ -56,7 +58,12 @@ namespace Pug.Internals
                     if (indentation.NextIndent < indents)
                         throw new InvalidOperationException
                         (
-                            $"Inconsistent indentation. Expecting either {indentation.NextIndent} or {indentation.CurrentIndent} spaces/tabs."
+                            string.Format
+                            (
+                                Resources.IndentToken_InconsistentIndentation,
+                                indentation.NextIndent,
+                                indentation.CurrentIndent
+                            )
                         );
 
                     outdentCount++;
@@ -115,7 +122,7 @@ namespace Pug.Internals
                 indentCharacter ??= (char) current;
 
                 if (current != indentCharacter)
-                    throw new InvalidOperationException("Invalid indentation, you can use tabs or spaces but not both.");
+                    throw new InvalidOperationException(Resources.IndentToken_MixedIndentation);
 
                 count++;
             }
