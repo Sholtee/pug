@@ -12,7 +12,7 @@ namespace Pug.Internals
     /// Default mode uses this dispatcher instead of registering the layout tokens directly,
     /// so the line indentation is read once before selecting newline, indent, or outdent.
     /// </remarks>
-    internal abstract record LayoutToken: Token
+    internal abstract record LayoutToken : Token
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {

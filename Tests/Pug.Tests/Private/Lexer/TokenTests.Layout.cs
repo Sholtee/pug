@@ -1,5 +1,5 @@
 /********************************************************************************
-* TokenTests.Indent.cs                                                          *
+* TokenTests.Layout.cs                                                          *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,7 +15,7 @@ namespace Pug.Tokenizer.Tests
     using Pug.Properties;
 
     [TestFixture]
-    internal sealed class IndentTokenTests
+    internal sealed class LayoutTokenTests
     {
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()

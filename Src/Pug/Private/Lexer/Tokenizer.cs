@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Pug.Internals
 {
@@ -27,15 +28,7 @@ namespace Pug.Internals
             Register<EosToken>(LexerMode.Default);
             // Register default layout as one tokenizer so the line indentation is read once,
             // while diagnostics still list the emitted layout token names.
-            RegisterTokenizer
-            (
-                LexerMode.Default,
-                LayoutToken.TryTokenize,
-                LexerMode.Default,
-                typeof(IndentToken).Name,
-                typeof(NewlineToken).Name,
-                typeof(OutdentToken).Name
-            );
+            Register<LayoutToken>(LexerMode.Default, LexerMode.Default, typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name);
 
             RegisterStatementTokens(LexerMode.Default);
             RegisterStatementTokens(LexerMode.Statement);
@@ -106,10 +99,13 @@ namespace Pug.Internals
             }
         }
 
-        private static void Register<TToken>(LexerMode mode, LexerMode? nextMode = null) where TToken : Token => RegisterTokenizer
-        (
-            mode,
-            (TryTokenizeToken) typeof(TToken)
+        [OverloadResolutionPriority(1)]
+        private static void Register<TToken>(LexerMode mode, LexerMode? nextMode = null) where TToken : Token => Register<TToken>(mode, nextMode ?? mode, typeof(TToken).Name);
+
+        [OverloadResolutionPriority(0)]
+        private static void Register<TToken>(LexerMode mode, LexerMode nextMode, params string[] expectedTokenNames) where TToken : Token
+        {
+            TryTokenizeToken tokenizer = (TryTokenizeToken) typeof(TToken)
                 .GetMethod
                 (
                     "TryTokenize",
@@ -118,13 +114,8 @@ namespace Pug.Internals
                     types: [typeof(LexerState)],
                     modifiers: null
                 )!
-                .CreateDelegate(typeof(TryTokenizeToken)),
-            nextMode ?? mode,
-            typeof(TToken).Name
-        );
+                .CreateDelegate(typeof(TryTokenizeToken));
 
-        private static void RegisterTokenizer(LexerMode mode, TryTokenizeToken tryTokenize, LexerMode nextMode, params string[] expectedTokenNames)
-        {
             if (!s_registrations.TryGetValue(mode, out List<Registration>? registrations))
             {
                 registrations = [];
@@ -133,7 +124,7 @@ namespace Pug.Internals
 
             registrations.Add
             (
-                new Registration(tryTokenize, nextMode, expectedTokenNames)
+                new Registration(tokenizer, nextMode, expectedTokenNames)
             );
         }
 
