@@ -93,7 +93,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void Commit_ShouldMaintainLocation()
+        public static void Consume_ShouldMaintainLocation()
         {
             SourceReader input = new(new StringReader("ab\ncd\nef"));
 
@@ -101,7 +101,7 @@ namespace Pug.Tests
             AssertRead(input.Read(0, 7), "ab\ncd\ne");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
 
-            Location location = input.Commit(7);
+            Location location = input.Consume(7);
 
             Assert.That(location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
@@ -110,14 +110,14 @@ namespace Pug.Tests
 
         [TestCase("\n", TestName = "Commit_ShouldMaintainLocation_WithLf")]
         [TestCase("\r\n", TestName = "Commit_ShouldMaintainLocation_WithCrLf")]
-        public static void Commit_ShouldMaintainLocationWithSupportedLineBreaks(string lineBreak)
+        public static void Consume_ShouldMaintainLocationWithSupportedLineBreaks(string lineBreak)
         {
             string inputText = $"ab{lineBreak}cd{lineBreak}ef";
             SourceReader input = new(new StringReader(inputText));
 
             AssertRead(input.Read(0, inputText.Length), inputText);
 
-            Location location = input.Commit(inputText.Length - 1);
+            Location location = input.Consume(inputText.Length - 1);
 
             Assert.That(location, Is.EqualTo(new Location(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
@@ -138,7 +138,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void Commit_ShouldDiscardConsumedSegmentAndKeepReadAhead()
+        public static void Consume_ShouldDiscardConsumedSegmentAndKeepReadAhead()
         {
             ForwardOnlyTextReader source = new("abcdef");
             SourceReader input = new(source);
@@ -146,7 +146,7 @@ namespace Pug.Tests
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             AssertRead(input.Read(0, 2), "ab");
 
-            Location location = input.Commit(2);
+            Location location = input.Consume(2);
 
             Assert.That(location, Is.EqualTo(new Location(1, 3)));
             Assert.That(input.Location, Is.EqualTo(new Location(1, 3)));

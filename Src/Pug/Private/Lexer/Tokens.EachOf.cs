@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>eachOf</c> token for iterating over a C# expression with <c>of</c>.
     /// </summary>
     /// <example><code><![CDATA[each item of items]]></code></example>
-    internal sealed record EachOfToken : IterationToken<string>
+    internal sealed record EachOfToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

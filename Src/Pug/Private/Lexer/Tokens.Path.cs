@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>path</c> token containing the path that follows <c>extends</c> or <c>include</c>.
     /// </summary>
     /// <example><code><![CDATA[include includes/nav.pug]]></code></example>
-    internal sealed record PathToken : ValueToken<string>
+    internal sealed record PathToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

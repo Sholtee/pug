@@ -86,7 +86,7 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
         /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
-        public Location Commit(int position)
+        public Location Consume(int position)
         {
             if (position == 0)
                 return Location;

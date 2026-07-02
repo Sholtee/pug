@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>tag</c> token for an element name.
     /// </summary>
     /// <example><code><![CDATA[p Hello]]></code></example>
-    internal sealed record TagToken : ValueToken<string>
+    internal sealed record TagToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

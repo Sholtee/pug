@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents the <c>&amp;attributes</c> token that expands an object into element attributes.
     /// </summary>
     /// <example><code><![CDATA[div#foo(attr-1="foo")&attributes(new Dictionary<string, object?> { ["attr-2"] = "bar" })]]></code></example>
-    internal sealed record AndAttributesToken : ValueToken<string>
+    internal sealed record AndAttributesToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -21,7 +21,7 @@ namespace Pug.Internals
             if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
                 return TokenizationFailure.Instance;
 
-            if (!ExpressionReader.TryReadEnclosed(source, Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
+            if (!source.TryReadEnclosed(Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
                 return TokenizationFailure.Instance;
 
             return new TokenizationSuccess
@@ -30,7 +30,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Value = value.ToString(),
-                    End = source.Commit(tokenEnd),
+                    End = source.Consume(tokenEnd),
                 }
             );
         }

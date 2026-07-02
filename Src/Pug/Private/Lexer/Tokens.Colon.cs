@@ -28,7 +28,7 @@ namespace Pug.Internals
                 new ColonToken
                 {
                     Start = source.Location,
-                    End = source.Commit(1 + spaces)
+                    End = source.Consume(1 + spaces)
                 }
             );
         }

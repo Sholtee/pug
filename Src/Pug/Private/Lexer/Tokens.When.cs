@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>when</c> token inside a case block.
     /// </summary>
     /// <example><code><![CDATA[when "admin"]]></code></example>
-    internal sealed record WhenToken : ValueToken<string>
+    internal sealed record WhenToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

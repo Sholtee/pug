@@ -26,10 +26,10 @@ namespace Pug.Internals
             BlockCodeToken token = new()
             {
                 Start = source.Location,
-                End = source.Commit(1)
+                End = source.Consume(1)
             };
 
-            source.Commit(trailingWhitespace);
+            source.Consume(trailingWhitespace);
 
             return new TokenizationSuccess(token);
         }

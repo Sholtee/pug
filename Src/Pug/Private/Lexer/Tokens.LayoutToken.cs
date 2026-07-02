@@ -1,0 +1,31 @@
+/********************************************************************************
+* LayoutTokenizer.cs                                                            *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+namespace Pug.Internals
+{
+    /// <summary>
+    /// Tokenizes indentation-sensitive layout in default lexer mode.
+    /// </summary>
+    /// <remarks>
+    /// Default mode uses this dispatcher instead of registering the layout tokens directly,
+    /// so the line indentation is read once before selecting newline, indent, or outdent.
+    /// </remarks>
+    internal abstract record LayoutToken: Token
+    {
+        public static TokenizationResult TryTokenize(LexerState state)
+        {
+            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
+                return TokenizationFailure.Instance;
+
+            if (NewlineToken.TryTokenize(state, lineIndentation) is TokenizationSuccess newLine)
+                return newLine;
+
+            if (IndentToken.TryTokenize(state, lineIndentation) is TokenizationSuccess indent)
+                return indent;
+
+            return OutdentToken.TryTokenize(state, lineIndentation);
+        }
+    }
+}

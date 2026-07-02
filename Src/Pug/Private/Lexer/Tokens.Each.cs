@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>each</c> token for iterating over a C# expression with <c>in</c>.
     /// </summary>
     /// <example><code><![CDATA[each item, index in items]]></code></example>
-    internal sealed record EachToken : IterationToken<string>
+    internal sealed record EachToken : ValueToken
     {
         /// <summary>
         /// Gets the optional key or index binding.

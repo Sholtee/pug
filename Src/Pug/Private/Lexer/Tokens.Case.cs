@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>case</c> token that starts a switch-style selection.
     /// </summary>
     /// <example><code><![CDATA[case role]]></code></example>
-    internal sealed record CaseToken : ValueToken<string>
+    internal sealed record CaseToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>interpolated-code</c> token inside text interpolation.
     /// </summary>
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
-    internal sealed record InterpolatedCodeToken : RenderedValueTokenEx<string>
+    internal sealed record InterpolatedCodeToken : RenderedValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

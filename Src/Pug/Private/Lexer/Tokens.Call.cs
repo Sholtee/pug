@@ -34,7 +34,7 @@ namespace Pug.Internals
 
             if (source.Peek(argumentsStart) is '(')
             {
-                if (!ExpressionReader.TryReadEnclosed(source, argumentsStart, '(', out ReadOnlySpan<char> parsedArguments, out int argumentsEnd))
+                if (!source.TryReadEnclosed(argumentsStart, '(', out ReadOnlySpan<char> parsedArguments, out int argumentsEnd))
                     return TokenizationFailure.Instance;
 
                 arguments = parsedArguments.ToString();
@@ -48,7 +48,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value,
                     Arguments = arguments,
-                    End = source.Commit(tokenEnd)
+                    End = source.Consume(tokenEnd)
                 }
             );
         }

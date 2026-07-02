@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>interpolation</c> token for a dynamic tag expression.
     /// </summary>
     /// <example><code><![CDATA[#{tagName} Dynamic tag]]></code></example>
-    internal sealed record InterpolationToken : ValueToken<string>
+    internal sealed record InterpolationToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

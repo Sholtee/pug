@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>doctype</c> token.
     /// </summary>
     /// <example><code><![CDATA[doctype html]]></code></example>
-    internal sealed record DoctypeToken : ValueToken<string>
+    internal sealed record DoctypeToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

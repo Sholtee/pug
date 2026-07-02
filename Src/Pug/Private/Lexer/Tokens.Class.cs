@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>class</c> token emitted by dot class shorthand.
     /// </summary>
     /// <example><code><![CDATA[a.button]]></code></example>
-    internal sealed record ClassToken : ValueToken<string>
+    internal sealed record ClassToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

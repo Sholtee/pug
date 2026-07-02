@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>else</c> token in a conditional chain.
     /// </summary>
     /// <example><code><![CDATA[else]]></code></example>
-    internal sealed record ElseToken : ValueToken<string>
+    internal sealed record ElseToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

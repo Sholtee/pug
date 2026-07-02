@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents an unbuffered <c>code</c> token for a C# statement.
     /// </summary>
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
-    internal sealed record CodeStatementToken : ValueToken<string>
+    internal sealed record CodeStatementToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -33,7 +33,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Value = value.ToString(),
-                    End = source.Commit(valueStart + value.Length)
+                    End = source.Consume(valueStart + value.Length)
                 }
             );
         }

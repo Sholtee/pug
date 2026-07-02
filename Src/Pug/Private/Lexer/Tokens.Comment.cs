@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents a <c>comment</c> token for buffered or silent Pug comments.
     /// </summary>
     /// <example><code><![CDATA[// This comment is rendered.]]></code></example>
-    internal sealed record CommentToken : RenderedValueToken<string>
+    internal sealed record CommentToken : RenderedValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -30,7 +30,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Value = value.ToString(),
-                    End = source.Commit(valueStart + value.Length),
+                    End = source.Consume(valueStart + value.Length),
                     IsRendered = isRendered
                 }
             );

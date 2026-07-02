@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>text</c> token for plain text content.
     /// </summary>
     /// <example><code><![CDATA[| Plain text]]></code></example>
-    internal sealed record TextToken : ValueToken<string>
+    internal sealed record TextToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

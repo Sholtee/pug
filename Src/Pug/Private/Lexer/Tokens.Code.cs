@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents a rendered <c>code</c> token for buffered C# output.
     /// </summary>
     /// <example><code><![CDATA[= pageTitle]]></code></example>
-    internal sealed record CodeToken : RenderedValueTokenEx<string>
+    internal sealed record CodeToken : RenderedValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -49,7 +49,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Value = value.ToString(),
-                    End = source.Commit(valueStart + value.Length),
+                    End = source.Consume(valueStart + value.Length),
                     IsRendered = true,
                     MustEscape = mustEscape
                 }

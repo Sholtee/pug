@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>filter</c> token for a named text filter.
     /// </summary>
     /// <example><code><![CDATA[:markdown]]></code></example>
-    internal sealed record FilterToken : ValueToken<string>
+    internal sealed record FilterToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

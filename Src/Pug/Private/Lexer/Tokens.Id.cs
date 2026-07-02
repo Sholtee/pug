@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>id</c> token emitted by id shorthand.
     /// </summary>
     /// <example><code><![CDATA[a#main-link]]></code></example>
-    internal sealed record IdToken : ValueToken<string>
+    internal sealed record IdToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

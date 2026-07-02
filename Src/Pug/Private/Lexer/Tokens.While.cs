@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents a <c>while</c> token for a C# while loop.
     /// </summary>
     /// <example><code><![CDATA[while n < 5]]></code></example>
-    internal sealed record WhileToken : ValueToken<string>
+    internal sealed record WhileToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

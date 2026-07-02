@@ -24,7 +24,7 @@ namespace Pug.Internals
         /// <param name="value">The quoted text, including the opening and closing quote characters.</param>
         /// <param name="tokenEnd">The offset immediately after the closing quote.</param>
         /// <returns><see langword="true" /> when the quoted value is complete; otherwise, <see langword="false" />.</returns>
-        public static bool TryReadQuoted(SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
+        public static bool TryReadQuoted(this SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
         {
             int
                 quote = source.Peek(start),
@@ -64,7 +64,7 @@ namespace Pug.Internals
         /// <param name="value">The enclosed expression text, excluding the opening and closing delimiters.</param>
         /// <param name="tokenEnd">The offset immediately after the matching closing delimiter.</param>
         /// <returns><see langword="true" /> when the enclosure is complete; otherwise, <see langword="false" />.</returns>
-        public static bool TryReadEnclosed(SourceReader source, int start, int opener, out ReadOnlySpan<char> value, out int tokenEnd)
+        public static bool TryReadEnclosed(this SourceReader source, int start, int opener, out ReadOnlySpan<char> value, out int tokenEnd)
         {
             value = default;
             tokenEnd = start + 1;
@@ -77,12 +77,12 @@ namespace Pug.Internals
                         return false;
 
                     case '\'' or '"':
-                        if (!TryReadQuoted(source, tokenEnd, out _, out tokenEnd))
+                        if (!source.TryReadQuoted(tokenEnd, out _, out tokenEnd))
                             return false;
                         continue;
 
                     case int nestedOpener when nestedOpener is '(' or '[':
-                        if (!TryReadEnclosed(source, tokenEnd, nestedOpener, out _, out tokenEnd))
+                        if (!source.TryReadEnclosed(tokenEnd, nestedOpener, out _, out tokenEnd))
                             return false;
                         continue;
 
@@ -108,7 +108,7 @@ namespace Pug.Internals
         /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
         /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
         /// <remarks>Nested parentheses and square brackets are skipped so terminators inside them do not end the expression.</remarks>
-        public static bool TryReadBare(SourceReader source, int start, ReadOnlySpan<char> terminators, out ReadOnlySpan<char> value, out int tokenEnd)
+        public static bool TryReadBare(this SourceReader source, int start, ReadOnlySpan<char> terminators, out ReadOnlySpan<char> value, out int tokenEnd)
         {
             value = default;
             tokenEnd = start;
@@ -117,7 +117,7 @@ namespace Pug.Internals
             {
                 if (c is '(' or '[')
                 {
-                    if (!TryReadEnclosed(source, tokenEnd, c, out _, out tokenEnd))
+                    if (!source.TryReadEnclosed(tokenEnd, c, out _, out tokenEnd))
                         return false;
                     continue;
                 }

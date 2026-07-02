@@ -32,13 +32,8 @@ namespace Pug.Internals
     /// Represents a <c>block</c> token for an inheritance block declaration or modification.
     /// </summary>
     /// <example><code><![CDATA[block content]]></code></example>
-    internal sealed record BlockToken : ValueToken<string>
+    internal sealed record BlockToken : ValueToken
     {
-        private const string
-            append = nameof(append),
-            prepend = nameof(prepend),
-            block = nameof(block);
-
         /// <summary>
         /// Gets the way the block changes inherited content.
         /// </summary>
@@ -50,9 +45,9 @@ namespace Pug.Internals
 
             if
             (
-                TryReadModifiedBlock(source, append, BlockMode.Append, out Token? token) ||
-                TryReadModifiedBlock(source, prepend, BlockMode.Prepend, out token) ||
-                TryReadBlock(source, 0, block, BlockMode.Replace, out token)
+                TryReadModifiedBlock(source, "append", BlockMode.Append, out Token? token) ||
+                TryReadModifiedBlock(source, "prepend", BlockMode.Prepend, out token) ||
+                TryReadBlock(source, 0, "block", BlockMode.Replace, out token)
             )
                 return new TokenizationSuccess(token!);
 
@@ -64,7 +59,7 @@ namespace Pug.Internals
         /// </summary>
         private static bool TryReadModifiedBlock(SourceReader source, string keyword, BlockMode mode, out Token? token)
         {
-            if (TryReadKeyword(source, 0, block, out int offset) && TryReadBlock(source, offset, keyword, mode, out token))
+            if (TryReadKeyword(source, 0, "block", out int offset) && TryReadBlock(source, offset, keyword, mode, out token))
                 return true;
 
             return TryReadBlock(source, 0, keyword, mode, out token);
@@ -86,7 +81,7 @@ namespace Pug.Internals
             token = new BlockToken
             {
                 Start = source.Location,
-                End = source.Commit(tokenEnd),
+                End = source.Consume(tokenEnd),
                 Value = name,
                 Mode = mode
             };

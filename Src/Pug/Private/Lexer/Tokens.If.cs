@@ -9,7 +9,7 @@ namespace Pug.Internals
     /// Represents an <c>if</c> token for a conditional expression.
     /// </summary>
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
-    internal sealed record IfToken : ValueToken<string>
+    internal sealed record IfToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);

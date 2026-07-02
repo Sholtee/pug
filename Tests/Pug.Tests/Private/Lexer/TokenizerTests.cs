@@ -17,129 +17,6 @@ namespace Pug.Tests
     internal sealed class TokenizerTests
     {
         [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnDefaultModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.Default),
-                Is.EqualTo(new[]
-                {
-                    typeof(EosToken),
-                    typeof(IndentToken),
-                    typeof(NewlineToken),
-                    typeof(OutdentToken)
-                }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnStatementModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.Statement),
-                Is.EqualTo(new[]
-                {
-                    typeof(BlockToken),
-                    typeof(BlockCodeToken),
-                    typeof(CallToken),
-                    typeof(MixinToken),
-                    typeof(CaseToken),
-                    typeof(ClassToken),
-                    typeof(CodeToken),
-                    typeof(CodeStatementToken),
-                    typeof(CommentToken),
-                    typeof(DefaultToken),
-                    typeof(DoctypeToken),
-                    typeof(EachToken),
-                    typeof(EachOfToken),
-                    typeof(ElseIfToken),
-                    typeof(ElseToken),
-                    typeof(ExtendsToken),
-                    typeof(FilterToken),
-                    typeof(IdToken),
-                    typeof(IfToken),
-                    typeof(IncludeToken),
-                    typeof(InterpolationToken),
-                    typeof(MixinBlockToken),
-                    typeof(TagToken),
-                    typeof(TextHtmlToken),
-                    typeof(TextToken),
-                    typeof(WhenToken),
-                    typeof(WhileToken),
-                    typeof(YieldToken)
-                }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnTagModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.Tag),
-                Is.EqualTo(new[]
-                {
-                    typeof(ColonToken),
-                    typeof(AndAttributesToken),
-                    typeof(ClassToken),
-                    typeof(CodeToken),
-                    typeof(DotToken),
-                    typeof(EosToken),
-                    typeof(IdToken),
-                    typeof(InterpolatedCodeToken),
-                    typeof(NewlineToken),
-                    typeof(SlashToken),
-                    typeof(StartAttributesToken),
-                    typeof(StartPipelessTextToken),
-                    typeof(StartPugInterpolationToken),
-                    typeof(TextToken)
-                }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnPathModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.Path),
-                Is.EqualTo(new[] { typeof(PathToken), typeof(EosToken), typeof(NewlineToken) }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnAttributesModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.Attributes),
-                Is.EqualTo(new[] { typeof(AttributeToken), typeof(AndAttributesToken), typeof(EndAttributesToken) }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnPipelessTextModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.PipelessText),
-                Is.EqualTo(new[]
-                {
-                    typeof(TextToken),
-                    typeof(NewlineToken),
-                    typeof(InterpolatedCodeToken),
-                    typeof(StartPugInterpolationToken),
-                    typeof(EndPipelessTextToken)
-                }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnPugInterpolationModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.PugInterpolation),
-                Is.EqualTo(new[] { typeof(EndPugInterpolationToken) }));
-        }
-
-        [Test]
-        public static void GetSupportedTokenTypes_ShouldReturnPipelessTextPugInterpolationModeRegistrations()
-        {
-            Assert.That(
-                Tokenizer.GetSupportedTokenTypes(LexerMode.PipelessTextPugInterpolation),
-                Is.EqualTo(new[] { typeof(EndPugInterpolationToken) }));
-        }
-
-        [Test]
         public static void TryTokenize_ShouldThrowWhenCurrentModeRejectsInput()
         {
             SourceReader source = new(new StringReader("class=\"value\""));
@@ -148,7 +25,7 @@ namespace Pug.Tests
             (
                 () => Tokenizer.TryTokenize(source, LexerMode.PugInterpolation).ToArray()
             )!;
-            Assert.That(error.Message, Does.Contain(nameof(TokenKind.EndPugInterpolation)));
+            Assert.That(error.Message, Does.Contain(nameof(EndPugInterpolationToken)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -161,8 +38,12 @@ namespace Pug.Tests
             (
                 () => Tokenizer.TryTokenize(source).ToArray()
             )!;
-            Assert.That(error.Message, Does.Contain(nameof(TokenKind.Block)));
-            Assert.That(error.Message, Does.Contain(nameof(TokenKind.Yield)));
+            Assert.That(error.Message, Does.Contain(nameof(IndentToken)));
+            Assert.That(error.Message, Does.Contain(nameof(NewlineToken)));
+            Assert.That(error.Message, Does.Contain(nameof(OutdentToken)));
+            Assert.That(error.Message, Does.Contain(nameof(BlockToken)));
+            Assert.That(error.Message, Does.Contain(nameof(YieldToken)));
+            Assert.That(error.Message, Does.Not.Contain(nameof(LayoutToken)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }

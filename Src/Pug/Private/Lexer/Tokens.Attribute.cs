@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
     /// </summary>
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
-    internal sealed record AttributeToken : RenderedValueTokenEx<string>
+    internal sealed record AttributeToken : RenderedValueToken
     {
         private const string s_whitespace = " \t\r\n";
 
@@ -48,15 +48,15 @@ namespace Pug.Internals
 
             AttributeToken token = new()
             {
-                Start = source.Commit(leadingWhitespace),
-                End = source.Commit(tokenEnd - leadingWhitespace),
+                Start = source.Consume(leadingWhitespace),
+                End = source.Consume(tokenEnd - leadingWhitespace),
                 Name = name,
                 Value = value,
                 IsRendered = true,
                 MustEscape = mustEscape
             };
 
-            source.Commit(trailingOffset - tokenEnd);
+            source.Consume(trailingOffset - tokenEnd);
 
             return new TokenizationSuccess(token);
         }
@@ -80,7 +80,7 @@ namespace Pug.Internals
 
         private static bool TryReadValue(SourceReader source, int offset, out ReadOnlySpan<char> value, out bool mustEscape, out int tokenEnd)
         {
-            value = ReadOnlySpan<char>.Empty;
+            value = default;
             mustEscape = false;
             tokenEnd = 0;
 
@@ -107,19 +107,19 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    if (!ExpressionReader.TryReadQuoted(source, valueStart, out value, out tokenEnd))
+                    if (!source.TryReadQuoted(valueStart, out value, out tokenEnd))
                         return false;
 
                     return true;
 
                 case '(':
-                    if (!ExpressionReader.TryReadEnclosed(source, valueStart, '(', out value, out tokenEnd))
+                    if (!source.TryReadEnclosed(valueStart, '(', out value, out tokenEnd))
                         return false;
 
                     return true;
 
                 default:
-                    if (!ExpressionReader.TryReadBare(source, valueStart, " \t\r\n),", out value, out tokenEnd))
+                    if (!source.TryReadBare(valueStart, " \t\r\n),", out value, out tokenEnd))
                         return false;
 
                     return true;
