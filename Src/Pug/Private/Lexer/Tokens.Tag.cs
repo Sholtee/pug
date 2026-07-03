@@ -11,9 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Hello]]></code></example>
     internal sealed record TagToken : ValueToken
     {
-        private const string
-            WordCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_",
-            NameCharacters = WordCharacters + "-:";
+        private const string TagNameCharacters = NameCharacters + ":";
 
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -23,7 +21,7 @@ namespace Pug.Internals
             if (tokenEnd is 0)
                 return TokenizationFailure.Instance;
 
-            tokenEnd += source.Skip(tokenEnd, NameCharacters);
+            tokenEnd += source.Skip(tokenEnd, TagNameCharacters);
 
             while (source.Peek(tokenEnd - 1) is '-' or ':')
                 tokenEnd--;

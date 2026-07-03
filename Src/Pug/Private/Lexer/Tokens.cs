@@ -33,6 +33,12 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record ValueToken : Token
     {
+        protected const string
+            SignificantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
+            InsignificantNameCharacters = "0123456789-",
+            WordCharacters = SignificantNameCharacters + "0123456789",
+            NameCharacters = SignificantNameCharacters + InsignificantNameCharacters;
+
         /// <summary>
         /// Gets the value captured by the token.
         /// </summary>

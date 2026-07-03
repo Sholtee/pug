@@ -11,11 +11,6 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken
     {
-        private const string
-            SignificantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
-            InsignificantNameCharacters = "0123456789-",
-            NameCharacters = SignificantNameCharacters + InsignificantNameCharacters;
-
         public static TokenizationResult TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
