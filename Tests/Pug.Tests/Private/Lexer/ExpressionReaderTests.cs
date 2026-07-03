@@ -42,6 +42,18 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
+        public static void TryReadQuoted_ShouldReadSingleQuotedString()
+        {
+            const string input = "'She said \"it\\'s fine\"' next";
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("'She said \"it\\'s fine\"'"));
+            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
         public static void TryReadQuoted_ShouldRejectUnclosedString()
         {
             const string input = "\"unterminated \\\"";
@@ -50,6 +62,18 @@ namespace Pug.Tokenizer.Tests
             Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.False);
             Assert.That(value.IsEmpty, Is.True);
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryReadQuoted_ShouldRejectMissingOpeningQuote()
+        {
+            const string input = "name name";
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(ExpressionReader.TryReadQuoted(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.False);
+            Assert.That(value.IsEmpty, Is.True);
+            Assert.That(tokenEnd, Is.Zero);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 

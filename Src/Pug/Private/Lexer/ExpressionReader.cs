@@ -26,11 +26,14 @@ namespace Pug.Internals
         /// <returns><see langword="true" /> when the quoted value is complete; otherwise, <see langword="false" />.</returns>
         public static bool TryReadQuoted(this SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
         {
-            int
-                quote = source.Peek(start),
-                valueStart = start + 1;
-
             value = default;
+            tokenEnd = start;
+
+            int quote = source.Peek(start);
+            if (quote is not ('\'' or '"'))
+                return false;
+
+            int valueStart = start + 1;
             tokenEnd = valueStart;
 
             while (source.Peek(tokenEnd) is int c and not -1)
