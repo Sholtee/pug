@@ -96,8 +96,8 @@ namespace Pug.Tokenizer.Tests
                 {
                     new OutdentToken
                     {
-                        Start = new Location(2, 1),
-                        End = new Location(2, 3)
+                        Start = new Location(2, 4),
+                        End = new Location(2, 5)
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
@@ -114,19 +114,20 @@ namespace Pug.Tokenizer.Tests
 
             Token[] tokens = TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize(state));
 
+            // Each outdent marks one indentation column being closed.
             Assert.That(
                 tokens,
                 Is.EqualTo(new Token[]
                 {
                     new OutdentToken
                     {
-                        Start = new Location(2, 1),
-                        End = new Location(2, 1)
+                        Start = new Location(2, 4),
+                        End = new Location(2, 5)
                     },
                     new OutdentToken
                     {
-                        Start = new Location(2, 1),
-                        End = new Location(2, 1)
+                        Start = new Location(2, 2),
+                        End = new Location(2, 3)
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));

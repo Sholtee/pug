@@ -4,7 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Linq;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -27,11 +27,9 @@ namespace Pug.Internals
 
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
-            int
-                outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line,
-                outdentCount = 0;
+            List<Token> tokens = [];
 
-            while (indentation.CurrentIndent > lineIndentation.Indents)
+            for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
                 if (indentation.NextIndent < lineIndentation.Indents)
                     throw new InvalidOperationException
@@ -45,22 +43,18 @@ namespace Pug.Internals
                         )
                     );
 
-                outdentCount++;
-                indentation.PopIndent();
-            }
-
-            return new TokenizationSuccess
-            (
-                Enumerable.Repeat
+                // Emit before popping so the span marks the indentation column being closed.
+                tokens.Add
                 (
                     new OutdentToken
                     {
-                        Start = new Location(outdentLine, 1),
+                        Start = new Location(outdentLine, indentation.CurrentIndent),
                         End = new Location(outdentLine, indentation.CurrentIndent + 1)
-                    },
-                    outdentCount
-                )
-            );
+                    }
+                );
+            }
+
+            return new TokenizationSuccess(tokens);
         }
     }
 }
