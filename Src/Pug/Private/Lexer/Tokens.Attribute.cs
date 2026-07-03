@@ -112,12 +112,6 @@ namespace Pug.Internals
 
                     return true;
 
-                case '(':
-                    if (!source.TryReadEnclosed(valueStart, '(', out value, out tokenEnd))
-                        return false;
-
-                    return true;
-
                 default:
                     if (!source.TryReadBare(valueStart, " \t\r\n),", out value, out tokenEnd))
                         return false;

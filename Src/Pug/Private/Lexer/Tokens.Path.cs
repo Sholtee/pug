@@ -22,7 +22,7 @@ namespace Pug.Internals
 
             ReadOnlySpan<char> rawValue = source.ReadUntil(1, "\r\n");
 
-            if (rawValue.ToString().Trim() is not { Length: > 0} value)
+            if (rawValue.ToString().Trim() is not { Length: > 0 } value)
                 return TokenizationFailure.Instance;
 
             return new TokenizationSuccess
