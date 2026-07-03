@@ -1,0 +1,99 @@
+/********************************************************************************
+* TokenTests.Tag.cs                                                             *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class TagTokenTests
+    {
+        [TestCase("p", "p")]
+        [TestCase("div", "div")]
+        [TestCase("h1", "h1")]
+        [TestCase("_component", "_component")]
+        [TestCase("my-tag", "my-tag")]
+        [TestCase("svg:path", "svg:path")]
+        [TestCase("my-tag:part_1", "my-tag:part_1")]
+        public static void TryTokenize_ShouldReturnTagToken(string input, string value)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new TagToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStopAfterTagName()
+        {
+            const string input = "p Hello";
+            int tokenEnd = input.IndexOf(" Hello", StringComparison.Ordinal);
+
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new TagToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, tokenEnd + 1),
+                    Value = "p"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" Hello"));
+        }
+
+        [TestCase("foo-", "foo", "-")]
+        [TestCase("foo:", "foo", ":")]
+        [TestCase("foo-:", "foo", "-:")]
+        [TestCase("foo---", "foo", "---")]
+        public static void TryTokenize_ShouldLeaveTrailingNameSeparators(string input, string value, string remaining)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new TagToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, value.Length + 1),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, value.Length + 1)));
+            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+        }
+
+        [TestCase("")]
+        [TestCase("-")]
+        [TestCase(":")]
+        [TestCase("-tag")]
+        [TestCase(":tag")]
+        [TestCase(".class")]
+        [TestCase(" tag")]
+        public static void TryTokenize_ShouldRejectNonTagToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(TagToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+    }
+}
