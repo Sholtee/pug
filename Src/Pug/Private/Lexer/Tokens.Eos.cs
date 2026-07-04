@@ -21,7 +21,7 @@ namespace Pug.Internals
                 return TokenizationFailure.Instance;
 
             List<Token> tokens = [];
-            
+
             for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > 0; indentation.PopIndent())
                 // EOF has no line-break prefix to consume, but each outdent still
                 // marks the indentation column it closes.
@@ -32,7 +32,7 @@ namespace Pug.Internals
                         Start = new Location(source.Location.Line, indentation.CurrentIndent),
                         End = new Location(source.Location.Line, indentation.CurrentIndent + 1)
                     }
-                );  
+                );
 
             tokens.Add
             (

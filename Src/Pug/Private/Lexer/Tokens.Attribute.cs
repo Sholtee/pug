@@ -119,6 +119,5 @@ namespace Pug.Internals
                     return true;
             }
         }
-
     }
 }
