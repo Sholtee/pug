@@ -13,7 +13,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[each item, index in items]]></code></example>
     internal sealed record EachToken : ValueToken
     {
-        private const string s_inlineWhitespaces = " \t";
+        private const string Whitespaces = " \t";
 
         /// <summary>
         /// Gets the optional key or index binding.
@@ -78,7 +78,7 @@ namespace Pug.Internals
 
         private static bool TryReadNext(SourceReader source, ref int offset, out ReadOnlySpan<char> value)
         {
-            value = source.ReadUntil(offset, s_inlineWhitespaces);
+            value = source.ReadUntil(offset, Whitespaces);
 
             if (value.IsEmpty)
                 return false;
@@ -87,7 +87,7 @@ namespace Pug.Internals
             return true;
         }
 
-        private static void SkipInlineWhitespaces(SourceReader source, ref int offset) => offset += source.Skip(offset, s_inlineWhitespaces);
+        private static void SkipInlineWhitespaces(SourceReader source, ref int offset) => offset += source.Skip(offset, Whitespaces);
 
         private static bool TryReadIdentifier(SourceReader source, ref int offset, out string identifier)
         {
