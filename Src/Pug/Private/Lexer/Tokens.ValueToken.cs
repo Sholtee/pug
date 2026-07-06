@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics;
 
 namespace Pug.Internals
 {
@@ -38,11 +39,18 @@ namespace Pug.Internals
             if (quote is not ('\'' or '"'))
                 return false;
 
+            ReadOnlySpan<char> terminators = stackalloc char[] { (char) quote };
+
             int valueStart = start + 1;
             tokenEnd = valueStart;
 
-            while (source.Peek(tokenEnd) is int c and not -1)
+            while (true)
             {
+                tokenEnd += source.ReadUntil(tokenEnd, terminators).Length;
+
+                if (source.Peek(tokenEnd) is -1)
+                    return false;
+
                 int backslashes = 0;
 
                 // A quote closes only when an even number of backslashes precedes it:
@@ -50,38 +58,46 @@ namespace Pug.Internals
                 for (int i = tokenEnd - 1; i >= valueStart && source.Peek(i) is '\\'; i--)
                     backslashes++;
 
-                if (c == quote && backslashes % 2 is 0)
+                tokenEnd++;
+
+                if (backslashes % 2 is 0)
                 {
-                    value = source.Read(start, tokenEnd - start + 1);
-                    tokenEnd++;
+                    value = source.Read(start, tokenEnd - start);
                     return true;
                 }
-
-                tokenEnd++;
             }
-
-            return false;
         }
 
         /// <summary>
-        /// Reads an expression enclosed by parentheses or square brackets.
+        /// Reads an expression enclosed by parentheses, square brackets, or braces.
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>
-        /// <param name="start">The offset of the opening parenthesis or square bracket.</param>
-        /// <param name="opener">The opening delimiter, either <c>(</c> or <c>[</c>.</param>
+        /// <param name="start">The offset of the opening delimiter.</param>
         /// <param name="value">The enclosed expression text, excluding the opening and closing delimiters.</param>
         /// <param name="tokenEnd">The offset immediately after the matching closing delimiter.</param>
         /// <returns><see langword="true" /> when the enclosure is complete; otherwise, <see langword="false" />.</returns>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadEnclosedExpression(SourceReader source, int start, int opener, out ReadOnlySpan<char> value, out int tokenEnd)
+        protected static bool TryReadEnclosedExpression(SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
         {
             value = default;
             tokenEnd = start + 1;
 
-            for (int closer = opener is '(' ? ')' : ']'; ;)
+            char closer = source.Peek(start) switch
             {
+                '(' => ')',
+                '[' => ']',
+                '{' => '}',
+                _ => throw new ArgumentOutOfRangeException()
+            };
+
+            ReadOnlySpan<char> controlCharacters = stackalloc char[] { '\'', '"', '(', '[', '{', closer };
+
+            while (true)
+            {
+                tokenEnd += source.ReadUntil(tokenEnd, controlCharacters).Length;
+
                 switch (source.Peek(tokenEnd))
                 {
                     case -1:
@@ -92,8 +108,8 @@ namespace Pug.Internals
                             return false;
                         continue;
 
-                    case int nestedOpener when nestedOpener is '(' or '[':
-                        if (!TryReadEnclosedExpression(source, tokenEnd, nestedOpener, out _, out tokenEnd))
+                    case '(' or '[' or '{':
+                        if (!TryReadEnclosedExpression(source, tokenEnd, out _, out tokenEnd))
                             return false;
                         continue;
 
@@ -103,8 +119,8 @@ namespace Pug.Internals
                         return true;
 
                     default:
-                        tokenEnd++;
-                        continue;
+                        Debug.Fail("Unknown control character");
+                        return false;
                 }
             }
         }
@@ -118,7 +134,7 @@ namespace Pug.Internals
         /// <param name="value">The expression text before the first terminator.</param>
         /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
         /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
-        /// <remarks>Nested parentheses and square brackets are skipped so terminators inside them do not end the expression.</remarks>
+        /// <remarks>Nested parentheses, square brackets, braces, and quoted strings are skipped so terminators inside them do not end the expression.</remarks>
 #if DEBUG
         internal
 #endif
@@ -127,23 +143,45 @@ namespace Pug.Internals
             value = default;
             tokenEnd = start;
 
-            while (source.Peek(tokenEnd) is int c && c is not -1 && terminators.IndexOf((char) c) is -1)
+            Span<char> controlCharacters = stackalloc char[terminators.Length + 5];
+            terminators.CopyTo(controlCharacters);
+            "'\"([{".AsSpan().CopyTo(controlCharacters.Slice(terminators.Length));
+
+            while (true)
             {
-                if (c is '(' or '[')
+                tokenEnd += source.ReadUntil(tokenEnd, controlCharacters).Length;
+
+                switch (source.Peek(tokenEnd))
                 {
-                    if (!TryReadEnclosedExpression(source, tokenEnd, c, out _, out tokenEnd))
+                    case -1:
+                        if (tokenEnd == start)
+                            return false;
+
+                        value = source.Read(start, tokenEnd - start);
+                        return true;
+
+                    case int c when terminators.IndexOf((char) c) >= 0:
+                        if (tokenEnd == start)
+                            return false;
+
+                        value = source.Read(start, tokenEnd - start);
+                        return true;
+
+                    case '\'' or '"':
+                        if (!TryReadString(source, tokenEnd, out _, out tokenEnd))
+                            return false;
+                        continue;
+
+                    case '(' or '[' or '{':
+                        if (!TryReadEnclosedExpression(source, tokenEnd, out _, out tokenEnd))
+                            return false;
+                        continue;
+
+                    default:
+                        Debug.Fail("Unknown control character");
                         return false;
-                    continue;
                 }
-
-                tokenEnd++;
             }
-
-            if (tokenEnd == start)
-                return false;
-
-            value = source.Read(start, tokenEnd - start);
-            return true;
         }
 
         /// <summary>

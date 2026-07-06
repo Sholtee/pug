@@ -78,13 +78,13 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
-        public static void TryReadEnclosedExpression_ShouldReadNestedParenthesesAndBrackets()
+        public static void TryReadEnclosedExpression_ShouldReadNestedDelimiters()
         {
-            const string input = "(Call(items[GetIndex(\"not ]\")], \"not )\")) tail";
+            const string input = "(Call(items[GetIndex(\"not ]\")], new[] { \"not }\" }, \"not )\")) tail";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ValueToken.TryReadEnclosedExpression(source, 0, '(', out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
-            Assert.That(value.ToString(), Is.EqualTo("Call(items[GetIndex(\"not ]\")], \"not )\")"));
+            Assert.That(ValueToken.TryReadEnclosedExpression(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("Call(items[GetIndex(\"not ]\")], new[] { \"not }\" }, \"not )\")"));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Read(0, tokenEnd).ToString(), Is.EqualTo(input.Substring(0, tokenEnd)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
@@ -96,8 +96,20 @@ namespace Pug.Tokenizer.Tests
             const string input = "(Call(items[0])";
             SourceReader source = new(new StringReader(input));
 
-            Assert.That(ValueToken.TryReadEnclosedExpression(source, 0, '(', out ReadOnlySpan<char> value, out _), Is.False);
+            Assert.That(ValueToken.TryReadEnclosedExpression(source, 0, out ReadOnlySpan<char> value, out _), Is.False);
             Assert.That(value.IsEmpty, Is.True);
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryReadEnclosedExpression_ShouldReadBraceExpression()
+        {
+            const string input = "{new { Text = \"not }\" }} tail";
+            SourceReader source = new(new StringReader(input));
+
+            Assert.That(ValueToken.TryReadEnclosedExpression(source, 0, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo("new { Text = \"not }\" }"));
+            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -117,6 +129,18 @@ namespace Pug.Tokenizer.Tests
         public static void TryReadExpression_ShouldSkipNestedExpressions()
         {
             const string expression = "items[GetIndex(\" \")].ToString()";
+            SourceReader source = new(new StringReader(expression + " next"));
+
+            Assert.That(ValueToken.TryReadExpression(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);
+            Assert.That(value.ToString(), Is.EqualTo(expression));
+            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryReadExpression_ShouldSkipQuotedStrings()
+        {
+            const string expression = "Prefix+\"not, terminator\"";
             SourceReader source = new(new StringReader(expression + " next"));
 
             Assert.That(ValueToken.TryReadExpression(source, 0, s_attributeTerminators, out ReadOnlySpan<char> value, out int tokenEnd), Is.True);

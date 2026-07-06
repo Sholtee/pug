@@ -21,7 +21,7 @@ namespace Pug.Internals
             if (!source.Read(0, Attributes.Length).Equals(Attributes, StringComparison.Ordinal))
                 return TokenizationFailure.Instance;
 
-            if (!TryReadEnclosedExpression(source, Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
+            if (!TryReadEnclosedExpression(source, Attributes.Length - 1, out ReadOnlySpan<char> value, out int tokenEnd))
                 return TokenizationFailure.Instance;
 
             return new TokenizationSuccess
