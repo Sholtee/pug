@@ -80,7 +80,6 @@ namespace Pug.Internals
                 Register<DefaultToken>(mode, LexerMode.Default);
                 Register<DoctypeToken>(mode, LexerMode.Default);
                 Register<EachToken>(mode, LexerMode.Default);
-                Register<EachOfToken>(mode, LexerMode.Default);
                 Register<ElseIfToken>(mode, LexerMode.Default);
                 Register<ElseToken>(mode, LexerMode.Default);
                 Register<ExtendsToken>(mode, LexerMode.Path);

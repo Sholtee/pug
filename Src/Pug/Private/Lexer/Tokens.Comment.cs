@@ -13,6 +13,11 @@ namespace Pug.Internals
     /// <example><code><![CDATA[// This comment is rendered.]]></code></example>
     internal sealed record CommentToken : RenderedValueToken
     {
+        /// <summary>
+        /// Gets a value indicating whether the token writes content to the rendered output.
+        /// </summary>
+        public bool IsRendered { get; init; }
+
         public static TokenizationResult TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;

@@ -29,7 +29,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, 8),
                     Name = "checked",
                     Value = "checked",
-                    IsRendered = true,
                     MustEscape = false
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 9)));
@@ -53,7 +52,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, tokenEnd + 1),
                     Name = "title",
                     Value = "\"hello\"",
-                    IsRendered = true,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
@@ -78,7 +76,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, tokenEnd + 1),
                     Name = "class",
                     Value = expression,
-                    IsRendered = true,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
@@ -102,7 +99,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, tokenEnd + 1),
                     Name = "html",
                     Value = "content",
-                    IsRendered = true,
                     MustEscape = false
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
@@ -127,7 +123,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, tokenEnd + 1),
                     Name = "class",
                     Value = expression,
-                    IsRendered = true,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
@@ -152,7 +147,6 @@ namespace Pug.Tokenizer.Tests
                     End = new Location(1, tokenEnd + 1),
                     Name = "class",
                     Value = expression,
-                    IsRendered = true,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));

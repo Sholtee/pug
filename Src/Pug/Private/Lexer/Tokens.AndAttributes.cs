@@ -18,10 +18,10 @@ namespace Pug.Internals
             SourceReader source = state.Source;
             const string Attributes = "&attributes(";
 
-            if (!source.Read(0, Attributes.Length).Equals(Attributes.AsSpan(), StringComparison.Ordinal))
+            if (!source.Read(0, Attributes.Length).Equals(Attributes, StringComparison.Ordinal))
                 return TokenizationFailure.Instance;
 
-            if (!source.TryReadEnclosed(Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
+            if (!TryReadEnclosedExpression(source, Attributes.Length - 1, '(', out ReadOnlySpan<char> value, out int tokenEnd))
                 return TokenizationFailure.Instance;
 
             return new TokenizationSuccess

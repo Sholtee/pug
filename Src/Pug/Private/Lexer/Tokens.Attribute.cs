@@ -52,7 +52,6 @@ namespace Pug.Internals
                 End = source.Consume(tokenEnd - leadingWhitespace),
                 Name = name,
                 Value = value,
-                IsRendered = true,
                 MustEscape = mustEscape
             };
 
@@ -107,13 +106,13 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    if (!source.TryReadQuoted(valueStart, out value, out tokenEnd))
+                    if (!TryReadString(source, valueStart, out value, out tokenEnd))
                         return false;
 
                     return true;
 
                 default:
-                    if (!source.TryReadBare(valueStart, " \t\r\n),", out value, out tokenEnd))
+                    if (!TryReadExpression(source, valueStart, " \t\r\n),", out value, out tokenEnd))
                         return false;
 
                     return true;

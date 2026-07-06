@@ -50,7 +50,6 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value.ToString(),
                     End = source.Consume(valueStart + value.Length),
-                    IsRendered = true,
                     MustEscape = mustEscape
                 }
             );

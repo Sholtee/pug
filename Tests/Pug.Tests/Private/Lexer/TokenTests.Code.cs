@@ -30,7 +30,6 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, input.Length + 1),
                     Value = value,
-                    IsRendered = true,
                     MustEscape = mustEscape
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
@@ -53,7 +52,6 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, code.Length + 3),
                     Value = code,
-                    IsRendered = true,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, code.Length + 3)));

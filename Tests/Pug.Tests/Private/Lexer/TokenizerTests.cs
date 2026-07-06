@@ -76,7 +76,6 @@ namespace Pug.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, 8),
                     Value = "title",
-                    IsRendered = true,
                     MustEscape = true
                 },
                 new Location(1, 8));
