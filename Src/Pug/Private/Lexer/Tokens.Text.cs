@@ -3,15 +3,103 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics;
+using System.Text;
+
 namespace Pug.Internals
 {
     /// <summary>
     /// Represents a <c>text</c> token for plain text content.
     /// </summary>
-    /// <example><code><![CDATA[| Plain text]]></code></example>
+    /// <example><code><![CDATA[p Inline text]]></code></example>
     internal sealed record TextToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
+        public static TokenizationResult TryTokenize(LexerState state)
+        {
+            SourceReader source = state.Source;
+
+            if (!TryReadText(source, out string value, out int textEnd))
+                return TokenizationFailure.Instance;
+
+            return new TokenizationSuccess
+            (
+                new TextToken
+                {
+                    Start = source.Location,
+                    Value = value,
+                    End = source.Consume(textEnd)
+                }
+            );
+        }
+
+        private static bool TryReadText(SourceReader source, out string value, out int textEnd)
+        {
+            value = null!;
+            textEnd = 0;
+
+            StringBuilder? valueBuilder = null;
+            int valueStart = 0;
+
+            while(true)
+            {
+                textEnd += source.ReadUntil(textEnd, "\r\n#!").Length;
+
+                switch (source.Peek(textEnd))
+                {
+                    case -1 or '\r' or '\n':
+                        if (textEnd is 0)
+                            return false;
+
+                        value = ReadTextValue(valueStart, textEnd);
+                        return true;
+
+                    case '#' or '!':
+                        if (source.Peek(textEnd + 1) is not '{')
+                        {
+                            textEnd++;
+                            continue;
+                        }
+
+                        // escaped interpolation: \#{..}
+                        if (textEnd > 0 && source.Peek(textEnd - 1) is '\\')
+                        {
+                            valueBuilder ??= new StringBuilder();
+
+                            AppendText(valueStart, textEnd - valueStart - 1);
+                            AppendText(textEnd, 2);
+
+                            valueStart = textEnd + 2;
+                            textEnd += 3;
+
+                            continue;
+                        }
+
+                        if (textEnd is 0)
+                            return false;
+
+                        value = ReadTextValue(valueStart, textEnd);
+                        return true;
+
+                    default:
+                        Debug.Fail("Unknown control character");
+                        return false;
+                }
+            }
+
+            string ReadTextValue(int valueStart, int textEnd)
+            {
+                if (valueBuilder is null)
+                    return source.Read(0, textEnd).ToString();
+
+                AppendText(valueStart, textEnd - valueStart);
+                return valueBuilder.ToString();
+            }
+
+            void AppendText(int start, int length)
+            {
+                if (length > 0)
+                    valueBuilder.Append(source.Read(start, length).ToString());
+            }
+        }
     }
 }

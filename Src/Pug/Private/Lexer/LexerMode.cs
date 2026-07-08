@@ -36,6 +36,16 @@ namespace Pug.Internals
         Attributes,
 
         /// <summary>
+        /// Reads the start of text content after a pipe token.
+        /// </summary>
+        PipeText,
+
+        /// <summary>
+        /// Reads text content after a text-opening prefix.
+        /// </summary>
+        Text,
+
+        /// <summary>
         /// Reads pipeless text content.
         /// </summary>
         PipelessText,

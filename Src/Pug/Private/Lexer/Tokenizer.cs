@@ -46,7 +46,7 @@ namespace Pug.Internals
             Register<StartAttributesToken>(LexerMode.Tag, LexerMode.Attributes);
             Register<StartPipelessTextToken>(LexerMode.Tag, LexerMode.PipelessText);
             Register<StartPugInterpolationToken>(LexerMode.Tag, LexerMode.PugInterpolation);
-            Register<TextToken>(LexerMode.Tag);
+            Register<StartTextToken>(LexerMode.Tag, LexerMode.Text, typeof(TextToken).Name);
 
             Register<PathToken>(LexerMode.Path, LexerMode.Default);
             Register<EosToken>(LexerMode.Path, LexerMode.Default);
@@ -55,6 +55,17 @@ namespace Pug.Internals
             Register<AttributeToken>(LexerMode.Attributes);
             Register<AndAttributesToken>(LexerMode.Attributes);
             Register<EndAttributesToken>(LexerMode.Attributes, LexerMode.Tag);
+
+            Register<EosToken>(LexerMode.PipeText, LexerMode.Default);
+            Register<NewlineToken>(LexerMode.PipeText, LexerMode.Default);
+            Register<StartTextToken>(LexerMode.PipeText, LexerMode.Text, typeof(TextToken).Name);
+            Register<TextInterpolationToken>(LexerMode.PipeText, LexerMode.Text);
+            Register<TextToken>(LexerMode.PipeText, LexerMode.Text);
+
+            Register<EosToken>(LexerMode.Text, LexerMode.Default);
+            Register<NewlineToken>(LexerMode.Text, LexerMode.Default);
+            Register<TextInterpolationToken>(LexerMode.Text);
+            Register<TextToken>(LexerMode.Text);
 
             Register<TextToken>(LexerMode.PipelessText);
             Register<NewlineToken>(LexerMode.PipelessText);
@@ -91,10 +102,11 @@ namespace Pug.Internals
                 Register<MixinBlockToken>(mode, LexerMode.Default);
                 Register<TagToken>(mode, LexerMode.Tag);
                 Register<TextHtmlToken>(mode, LexerMode.Default);
-                Register<TextToken>(mode, LexerMode.Default);
+                Register<PipeToken>(mode, LexerMode.PipeText);
+                Register<YieldToken>(mode, LexerMode.Default);
                 Register<WhenToken>(mode, LexerMode.Default);
                 Register<WhileToken>(mode, LexerMode.Default);
-                Register<YieldToken>(mode, LexerMode.Default);
+                Register<StartTextToken>(mode, LexerMode.Text, typeof(TextToken).Name);
             }
         }
 
