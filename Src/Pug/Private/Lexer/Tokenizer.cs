@@ -157,7 +157,7 @@ namespace Pug.Internals
         {
             LexerState state = new(source);
 
-            while (!source.EndOfSource)
+            while (!source.EndOfSource || source.RetainedLength > 0)
             {
                 bool matched = false;
 

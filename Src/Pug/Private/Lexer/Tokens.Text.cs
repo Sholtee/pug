@@ -40,7 +40,7 @@ namespace Pug.Internals
             StringBuilder? valueBuilder = null;
             int valueStart = 0;
 
-            while(true)
+            while (true)
             {
                 textEnd += source.ReadUntil(textEnd, "\r\n#!").Length;
 
