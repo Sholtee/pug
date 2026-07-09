@@ -62,13 +62,15 @@ namespace Pug.Internals
 
                 while (source.Peek(0) is not (-1 or '\r' or '\n'))
                 {
-                    TokenizationResult result = TextToken.TryTokenize(state);
+                    TokenizationSuccess? success = TextToken.TryTokenize(state) as TokenizationSuccess;
 
-                    if (result is not TokenizationSuccess)
-                        result = TextInterpolationToken.TryTokenize(state);
+                    if (success is null)
+                    {
+                        success = TextInterpolationToken.TryTokenize(state) as TokenizationSuccess;
 
-                    if (result is not TokenizationSuccess success)
-                        return TokenizationFailure.Instance;
+                        if (success is null)
+                            return TokenizationFailure.Instance;
+                    }
 
                     tokens.AddRange(success.Tokens);
                 }

@@ -37,7 +37,6 @@ namespace Pug.Internals
             Register<AndAttributesToken>(LexerMode.Tag);
             Register<ClassToken>(LexerMode.Tag);
             Register<CodeToken>(LexerMode.Tag);
-            Register<DotToken>(LexerMode.Tag);
             Register<EosToken>(LexerMode.Tag, LexerMode.Default);
             Register<IdToken>(LexerMode.Tag);
             Register<TextInterpolationToken>(LexerMode.Tag);
@@ -46,6 +45,7 @@ namespace Pug.Internals
             Register<StartAttributesToken>(LexerMode.Tag, LexerMode.Attributes);
             Register<StartPugInterpolationToken>(LexerMode.Tag, LexerMode.PugInterpolation);
             Register<StartTextToken>(LexerMode.Tag, LexerMode.Text, typeof(TextToken).Name);
+            Register<DotToken>(LexerMode.Tag);
 
             Register<PathToken>(LexerMode.Path, LexerMode.Default);
             Register<EosToken>(LexerMode.Path, LexerMode.Default);
