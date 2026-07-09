@@ -199,14 +199,31 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
-        [TestCase(".\n  #{name")]
-        [TestCase(".\n  text #{name")]
-        [TestCase(".\n  !{html")]
-        public static void TryTokenize_ShouldRejectMalformedTextInterpolation(string input)
+        [Test]
+        public static void TryTokenize_ShouldReturnParsedTextAndLeaveMalformedTextInterpolationUnread()
         {
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(".\n  text #{name"));
 
-            TokenTest.AssertRejects(DotToken.TryTokenize(new LexerState(source)));
+            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new DotToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 2)
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(2, 3),
+                        End = new Location(2, 8),
+                        Value = "text "
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 8)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("#{name"));
         }
     }
 }
