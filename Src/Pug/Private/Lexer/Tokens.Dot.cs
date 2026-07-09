@@ -69,7 +69,7 @@ namespace Pug.Internals
                         success = TextInterpolationToken.TryTokenize(state) as TokenizationSuccess;
 
                         if (success is null)
-                            return TokenizationFailure.Instance;
+                            break;
                     }
 
                     tokens.AddRange(success.Tokens);

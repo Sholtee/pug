@@ -55,15 +55,6 @@ namespace Pug.Internals
             Register<AndAttributesToken>(LexerMode.Attributes);
             Register<EndAttributesToken>(LexerMode.Attributes, LexerMode.Tag);
 
-            // PipeText is a one-step text-start mode: it may consume the optional
-            // space after "|" without emitting a token, then moves to Text so
-            // later spaces, such as those after interpolation, stay real text.
-            Register<EosToken>(LexerMode.PipeText, LexerMode.Default);
-            Register<NewlineToken>(LexerMode.PipeText, LexerMode.Default);
-            Register<StartTextToken>(LexerMode.PipeText, LexerMode.Text, typeof(TextToken).Name);
-            Register<TextInterpolationToken>(LexerMode.PipeText, LexerMode.Text);
-            Register<TextToken>(LexerMode.PipeText, LexerMode.Text);
-
             // Text is the steady-state text body. It intentionally does not use
             // StartTextToken because leading spaces here are text content.
             Register<EosToken>(LexerMode.Text, LexerMode.Default);
@@ -98,7 +89,7 @@ namespace Pug.Internals
                 Register<MixinBlockToken>(mode, LexerMode.Default);
                 Register<TagToken>(mode, LexerMode.Tag);
                 Register<TextHtmlToken>(mode, LexerMode.Default);
-                Register<PipeToken>(mode, LexerMode.PipeText);
+                Register<PipeToken>(mode, LexerMode.Text);
                 Register<YieldToken>(mode, LexerMode.Default);
                 Register<WhenToken>(mode, LexerMode.Default);
                 Register<WhileToken>(mode, LexerMode.Default);

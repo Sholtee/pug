@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -18,14 +20,34 @@ namespace Pug.Internals
             if (source.Peek(0) is not '|')
                 return TokenizationFailure.Instance;
 
-            return new TokenizationSuccess
-            (
+            List<Token> tokens =
+            [
                 new PipeToken
                 {
                     Start = source.Location,
                     End = source.Consume(1)
                 }
-            );
+            ];
+
+            if (source.Peek(0) is ' ')
+                source.Consume(1);
+
+            while (source.Peek(0) is not (-1 or '\r' or '\n'))
+            {
+                TokenizationSuccess? success = TextToken.TryTokenize(state) as TokenizationSuccess;
+
+                if (success is null)
+                {
+                    success = TextInterpolationToken.TryTokenize(state) as TokenizationSuccess;
+
+                    if (success is null)
+                        break;
+                }
+
+                tokens.AddRange(success.Tokens);
+            }
+
+            return new TokenizationSuccess(tokens);
         }
     }
 }
