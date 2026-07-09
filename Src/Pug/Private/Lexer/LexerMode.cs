@@ -46,18 +46,8 @@ namespace Pug.Internals
         Text,
 
         /// <summary>
-        /// Reads pipeless text content.
-        /// </summary>
-        PipelessText,
-
-        /// <summary>
         /// Reads Pug interpolation content inside tag content.
         /// </summary>
-        PugInterpolation,
-
-        /// <summary>
-        /// Reads Pug interpolation content inside pipeless text content.
-        /// </summary>
-        PipelessTextPugInterpolation
+        PugInterpolation
     }
 }
