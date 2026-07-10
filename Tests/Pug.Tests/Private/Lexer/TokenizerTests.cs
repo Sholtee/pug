@@ -107,5 +107,59 @@ namespace Pug.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
         }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnToDefaultModeAfterDotToken()
+        {
+            SourceReader source = new(new StringReader("div.\n  kutya\n    cica\np"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new TagToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 4),
+                        Value = "div"
+                    },
+                    new DotToken
+                    {
+                        Start = new Location(1, 4),
+                        End = new Location(1, 5)
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(2, 3),
+                        End = new Location(2, 8),
+                        Value = "kutya"
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(2, 8),
+                        End = new Location(3, 3),
+                        Value = "\n"
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(3, 3),
+                        End = new Location(3, 9),
+                        Value = "  cica"
+                    },
+                    new NewlineToken
+                    {
+                        Start = new Location(4, 1),
+                        End = new Location(4, 1)
+                    },
+                    new TagToken
+                    {
+                        Start = new Location(4, 1),
+                        End = new Location(4, 2),
+                        Value = "p"
+                    }
+                }));
+        }
     }
 }

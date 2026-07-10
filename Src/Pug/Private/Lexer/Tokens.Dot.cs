@@ -36,16 +36,38 @@ namespace Pug.Internals
                 }
             ];
 
+            // The opening nonblank text line defines the indentation stripped from the
+            // whole pipeless block. Later lines consume at most this many indentation
+            // characters, leaving any additional leading spaces as text content.
+            int? blockIndent = null;
             bool firstLine = true;
 
             while (LineIndentation.TryRead(state, out LineIndentation lineIndentation))
             {
-                if (source.Peek(lineIndentation.PrefixLength) is not (-1 or '\r' or '\n') && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                    break;
+                bool blankLine = source.Peek(lineIndentation.PrefixLength) is -1 or '\r' or '\n';
+
+                if (!blankLine)
+                {
+                    if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                        break;
+
+                    if (!blockIndent.HasValue)
+                        blockIndent = lineIndentation.Indents;
+                }
+
+                int contentPrefixLength = lineIndentation.LineBreakLength;
+
+                // Consume the physical newline plus the block indentation prefix. If a
+                // line is less indented than the opening content line but still inside
+                // the block, consume only the indentation that is actually present.
+                if (blockIndent is int indents)
+                    contentPrefixLength += lineIndentation.Indents > indents ? indents : lineIndentation.Indents;
+                else
+                    contentPrefixLength = lineIndentation.PrefixLength;
 
                 Location
                     lineStart = source.Location,
-                    contentStart = source.Consume(lineIndentation.PrefixLength);
+                    contentStart = source.Consume(contentPrefixLength);
 
                 if (!firstLine)
                     tokens.Add
