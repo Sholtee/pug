@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class DynamicTagTokenTests
@@ -58,15 +60,28 @@ namespace Pug.Tokenizer.Tests
         [TestCase("!")]
         [TestCase("#tagName")]
         [TestCase("!tagName")]
-        [TestCase("#{}")]
         [TestCase("!{}")]
-        [TestCase("#{tagName")]
         [TestCase("!{tagName}")]
         public static void TryTokenize_ShouldRejectNonDynamicTagToken(string input)
         {
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(DynamicTagToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("#{}")]
+        [TestCase("#{tagName")]
+        public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => DynamicTagToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

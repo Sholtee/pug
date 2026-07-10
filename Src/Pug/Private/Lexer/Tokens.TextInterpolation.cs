@@ -7,6 +7,8 @@ using System;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>interpolated-code</c> token inside text interpolation.
     /// </summary>
@@ -33,8 +35,11 @@ namespace Pug.Internals
                     return TokenizationFailure.Instance;
             }
 
-            if (source.Peek(1) is not '{' || !TryReadEnclosedExpression(source, 1, out ReadOnlySpan<char> value, out int tokenEnd) || value.IsEmpty)
+            if (source.Peek(1) is not '{')
                 return TokenizationFailure.Instance;
+
+            if (!TryReadEnclosedExpression(source, 1, out ReadOnlySpan<char> value, out int tokenEnd) || value.IsEmpty)
+                throw new InvalidOperationException(Resources.Interpolation_InvalidExpression);
 
             return new TokenizationSuccess
             (

@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class TextInterpolationTokenTests
@@ -60,16 +62,29 @@ namespace Pug.Tokenizer.Tests
         [TestCase("!")]
         [TestCase("#name")]
         [TestCase("!html")]
-        [TestCase("#{}")]
-        [TestCase("!{}")]
-        [TestCase("#{name")]
-        [TestCase("!{html")]
         [TestCase(@"\#{name}")]
         public static void TryTokenize_ShouldRejectNonInterpolationToken(string input)
         {
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(TextInterpolationToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("#{}")]
+        [TestCase("!{}")]
+        [TestCase("#{name")]
+        [TestCase("!{html")]
+        public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TextInterpolationToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

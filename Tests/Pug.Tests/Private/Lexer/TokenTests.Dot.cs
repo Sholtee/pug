@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class DotTokenTests
@@ -278,28 +280,16 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnParsedTextAndLeaveMalformedTextInterpolationUnread()
+        public static void TryTokenize_ShouldThrowForInvalidTextInterpolationExpression()
         {
             SourceReader source = new(new StringReader(".\n  text #{name"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => DotToken.TryTokenize(new LexerState(source))
+            )!;
 
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 8),
-                        Value = "text "
-                    }
-                }));
+            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(2, 8)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("#{name"));
         }

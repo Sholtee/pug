@@ -7,6 +7,8 @@ using System;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>interpolation</c> token for a dynamic tag expression.
     /// </summary>
@@ -17,8 +19,11 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (source.Peek(0) is not '#' || source.Peek(1) is not '{' || !TryReadEnclosedExpression(source, 1, out ReadOnlySpan<char> value, out int tokenEnd) || value.IsEmpty)
+            if (source.Peek(0) is not '#' || source.Peek(1) is not '{')
                 return TokenizationFailure.Instance;
+
+            if (!TryReadEnclosedExpression(source, 1, out ReadOnlySpan<char> value, out int tokenEnd) || value.IsEmpty)
+                throw new InvalidOperationException(Resources.Interpolation_InvalidExpression);
 
             return new TokenizationSuccess
             (

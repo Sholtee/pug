@@ -59,7 +59,7 @@ namespace Pug.Properties {
                 resourceCulture = value;
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Inconsistent indentation. Expecting either {0} or {1} spaces/tabs..
         /// </summary>
@@ -68,7 +68,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("IndentToken_InconsistentIndentation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Invalid indentation, you can use tabs or spaces but not both..
         /// </summary>
@@ -77,7 +77,16 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("IndentToken_MixedIndentation", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid interpolation expression..
+        /// </summary>
+        internal static string Interpolation_InvalidExpression {
+            get {
+                return ResourceManager.GetString("Interpolation_InvalidExpression", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Failed to tokenize. Supported token types: {0}.
         /// </summary>

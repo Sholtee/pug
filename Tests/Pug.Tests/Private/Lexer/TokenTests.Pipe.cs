@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class PipeTokenTests
@@ -78,6 +80,21 @@ namespace Pug.Tokenizer.Tests
                     }
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInvalidTextInterpolationExpression()
+        {
+            SourceReader source = new(new StringReader("| text #{name"));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => PipeToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 8)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("#{name"));
         }
 
         [Test]
