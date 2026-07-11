@@ -22,10 +22,13 @@ namespace Pug.Internals
                 return TokenizationFailure.Instance;
 
             // spaces are allowed between the + and the mixin name
-            int valueStart = source.Skip(1, spaces) + 1;
+            int nameStart = source.Skip(1, spaces) + 1;
 
-            if (!TryReadName(source, valueStart, out string value, out int tokenEnd))
+            ReadOnlySpan<char> name = source.ReadUntil(nameStart, " \t\r\n(");
+            if (name.IsEmpty)
                 return TokenizationFailure.Instance;
+
+            int tokenEnd = nameStart + name.Length;
 
             string? arguments = null;
 
@@ -46,27 +49,11 @@ namespace Pug.Internals
                 new CallToken
                 {
                     Start = source.Location,
-                    Value = value,
+                    Value = name.ToString(),
                     Arguments = arguments,
                     End = source.Consume(tokenEnd)
                 }
             );
-        }
-
-        private static bool TryReadName(SourceReader source, int start, out string value, out int tokenEnd)
-        {
-            ReadOnlySpan<char> name = source.ReadUntil(start, " \t\r\n(");
-
-            if (name.IsEmpty)
-            {
-                value = null!;
-                tokenEnd = start;
-                return false;
-            }
-
-            value = name.ToString();
-            tokenEnd = start + name.Length;
-            return true;
         }
     }
 }
