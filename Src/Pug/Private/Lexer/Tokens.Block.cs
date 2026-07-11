@@ -64,14 +64,15 @@ namespace Pug.Internals
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
                     return null;
 
-                if (!TryReadName(nameStart, out string name, out int tokenEnd))
+                ReadOnlySpan<char> name = source.ReadUntil(nameStart, " \t\r\n/");
+                if (name.IsEmpty)
                     return null;
 
                 return new BlockToken
                 {
                     Start = source.Location,
-                    End = source.Consume(tokenEnd),
-                    Value = name,
+                    Value = name.ToString(),
+                    End = source.Consume(nameStart + name.Length),
                     Mode = mode
                 };
             }
@@ -88,22 +89,6 @@ namespace Pug.Internals
                     return false;
 
                 nextOffset = offset + keyword.Length + spaces;
-                return true;
-            }
-
-            bool TryReadName(int start, out string name, out int tokenEnd)
-            {
-                ReadOnlySpan<char> value = source.ReadUntil(start, " \t\r\n/");
-
-                if (value.IsEmpty)
-                {
-                    name = null!;
-                    tokenEnd = 0;
-                    return false;
-                }
-
-                name = value.ToString();
-                tokenEnd = start + value.Length;
                 return true;
             }
         }
