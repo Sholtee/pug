@@ -43,88 +43,69 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if
-            (
-                TryReadModifiedBlock(source, "append", BlockMode.Append, out Token? token) ||
-                TryReadModifiedBlock(source, "prepend", BlockMode.Prepend, out token) ||
-                TryReadBlock(source, 0, "block", BlockMode.Replace, out token)
-            )
-                return new TokenizationSuccess(token!);
+            Token? token =
+                TryReadModifiedBlock("append", BlockMode.Append) ??
+                TryReadModifiedBlock("prepend", BlockMode.Prepend) ??
+                TryReadBlock(0, "block", BlockMode.Replace);
 
-            return TokenizationFailure.Instance;
-        }
+            return token is not null ? new TokenizationSuccess(token) : TokenizationFailure.Instance;
 
-        /// <summary>
-        /// Reads either <c>append name</c>, <c>prepend name</c>, or their <c>block append name</c>/<c>block prepend name</c> aliases.
-        /// </summary>
-        private static bool TryReadModifiedBlock(SourceReader source, string keyword, BlockMode mode, out Token? token)
-        {
-            if (TryReadKeyword(source, 0, "block", out int offset) && TryReadBlock(source, offset, keyword, mode, out token))
-                return true;
-
-            return TryReadBlock(source, 0, keyword, mode, out token);
-        }
-
-        /// <summary>
-        /// Reads a block directive made of one keyword and a required block name.
-        /// </summary>
-        private static bool TryReadBlock(SourceReader source, int offset, string keyword, BlockMode mode, out Token? token)
-        {
-            token = null;
-
-            if (!TryReadKeyword(source, offset, keyword, out int nameStart))
-                return false;
-
-            if (!TryReadName(source, nameStart, out string name, out int tokenEnd))
-                return false;
-
-            token = new BlockToken
+            Token? TryReadModifiedBlock(string keyword, BlockMode mode)
             {
-                Start = source.Location,
-                End = source.Consume(tokenEnd),
-                Value = name,
-                Mode = mode
-            };
+                if (TryReadKeyword(0, "block", out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
+                    return block;
 
-            return true;
-        }
-
-        /// <summary>
-        /// Reads a keyword followed by at least one space and returns the offset after that separator.
-        /// </summary>
-        private static bool TryReadKeyword(SourceReader source, int offset, string keyword, out int nextOffset)
-        {
-            nextOffset = offset;
-
-            if (!source.Read(offset, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
-                return false;
-
-            int spaces = source.Skip(offset + keyword.Length, " ");
-
-            if (spaces is 0)
-                return false;
-
-            nextOffset = offset + keyword.Length + spaces;
-            return true;
-        }
-
-        /// <summary>
-        /// Reads the single-word block name without consuming following whitespace or inline comments.
-        /// </summary>
-        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
-        {
-            ReadOnlySpan<char> value = source.ReadUntil(start, " \t\r\n/");
-
-            if (value.IsEmpty)
-            {
-                name = null!;
-                tokenEnd = 0;
-                return false;
+                // when using block append or block prepend, the word “block” is optional
+                return TryReadBlock(0, keyword, mode);
             }
 
-            name = value.ToString();
-            tokenEnd = start + value.Length;
-            return true;
+            Token? TryReadBlock(int offset, string keyword, BlockMode mode)
+            {
+                if (!TryReadKeyword(offset, keyword, out int nameStart))
+                    return null;
+
+                if (!TryReadName(nameStart, out string name, out int tokenEnd))
+                    return null;
+
+                return new BlockToken
+                {
+                    Start = source.Location,
+                    End = source.Consume(tokenEnd),
+                    Value = name,
+                    Mode = mode
+                };
+            }
+
+            bool TryReadKeyword(int offset, string keyword, out int nextOffset)
+            {
+                nextOffset = offset;
+
+                if (!source.Read(offset, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
+                    return false;
+
+                int spaces = source.Skip(offset + keyword.Length, " ");
+                if (spaces is 0)
+                    return false;
+
+                nextOffset = offset + keyword.Length + spaces;
+                return true;
+            }
+
+            bool TryReadName(int start, out string name, out int tokenEnd)
+            {
+                ReadOnlySpan<char> value = source.ReadUntil(start, " \t\r\n/");
+
+                if (value.IsEmpty)
+                {
+                    name = null!;
+                    tokenEnd = 0;
+                    return false;
+                }
+
+                name = value.ToString();
+                tokenEnd = start + value.Length;
+                return true;
+            }
         }
     }
 }
