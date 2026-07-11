@@ -44,9 +44,7 @@ namespace Pug.Internals
 
             while (LineIndentation.TryRead(state, out LineIndentation lineIndentation))
             {
-                bool blankLine = source.Peek(lineIndentation.PrefixLength) is -1 or '\r' or '\n';
-
-                if (!blankLine)
+                if (!IsEOL(lineIndentation.PrefixLength))
                 {
                     if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
                         break;
@@ -82,7 +80,7 @@ namespace Pug.Internals
 
                 firstLine = false;
 
-                while (source.Peek(0) is not (-1 or '\r' or '\n'))
+                while (!IsEOL(0))
                 {
                     TokenizationSuccess? success = TextToken.TryTokenize(state) as TokenizationSuccess;
 
@@ -96,6 +94,8 @@ namespace Pug.Internals
 
                     tokens.AddRange(success.Tokens);
                 }
+
+                bool IsEOL(int offset) => source.Peek(offset) is -1 or '\r' or '\n';
             }
 
             return new TokenizationSuccess(tokens);
