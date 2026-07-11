@@ -20,13 +20,15 @@ namespace Pug.Internals
 
         public static TokenizationResult TryTokenize(LexerState state)
         {
+            const string prefix = "//";
+
             SourceReader source = state.Source;
 
-            if (!source.Read(0, 2).Equals("//", StringComparison.Ordinal))
+            if (!source.Read(0, prefix.Length).Equals(prefix, StringComparison.Ordinal))
                 return TokenizationFailure.Instance;
 
-            bool isRendered = source.Peek(2) is not '-';
-            int valueStart = isRendered ? 2 : 3;
+            bool isRendered = source.Peek(prefix.Length) is not '-';
+            int valueStart = isRendered ? prefix.Length : prefix.Length + 1;
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
 
             return new TokenizationSuccess
