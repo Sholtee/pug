@@ -14,7 +14,7 @@
         "src": "../../../BIN/DOC"
       },
       {
-        "files": ["index.md"]
+        "files": ["index.md", "incompatibilities.md"]
       }
     ],
     "dest": "../../../Artifacts/docs/Pug",

@@ -16,6 +16,7 @@ pug/
 |       |-- Doc/                           DocFX documentation sources
 |       |   |-- docfx.json                 DocFX build configuration
 |       |   |-- docfxFilters.yml           API filter rules
+|       |   |-- incompatibilities.md       Intentional differences from PugJS
 |       |   |-- index.md                   Package documentation landing page
 |       |-- Private/                       Internal implementation details
 |       |   |-- Lexer/                     Lexer implementation details

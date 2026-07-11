@@ -73,6 +73,7 @@ namespace Pug.Tokenizer.Tests
         [Test]
         [TestCase("Hello #!", 9)]
         [TestCase("#!", 3)]
+        [TestCase("#[strong text]", 15)]
         public static void TryTokenize_ShouldKeepBareInterpolationPrefixesInText(string input, int endColumn)
         {
             SourceReader source = new(new StringReader(input));

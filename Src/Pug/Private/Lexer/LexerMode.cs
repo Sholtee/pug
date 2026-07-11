@@ -33,11 +33,6 @@ namespace Pug.Internals
         /// <summary>
         /// Reads text content after a text-opening prefix.
         /// </summary>
-        Text,
-
-        /// <summary>
-        /// Reads Pug interpolation content inside tag content.
-        /// </summary>
-        PugInterpolation
+        Text
     }
 }

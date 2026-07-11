@@ -19,13 +19,14 @@ namespace Pug.Tests
         [Test]
         public static void TryTokenize_ShouldThrowWhenCurrentModeRejectsInput()
         {
-            SourceReader source = new(new StringReader("class=\"value\""));
+            SourceReader source = new(new StringReader(")"));
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => Tokenizer.TryTokenize(source, LexerMode.PugInterpolation).ToArray()
+                () => Tokenizer.TryTokenize(source, LexerMode.Attributes).ToArray()
             )!;
-            Assert.That(error.Message, Does.Contain(nameof(EndPugInterpolationToken)));
+            Assert.That(error.Message, Does.Contain(nameof(AttributeToken)));
+            Assert.That(error.Message, Does.Contain(nameof(EndAttributesToken)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
