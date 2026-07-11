@@ -123,13 +123,13 @@
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
   </data>
-  <data name="Interpolation_InvalidExpression" xml:space="preserve">
-    <value>Invalid interpolation expression.</value>
-  </data>
   <data name="Lexer_TokenizationFailed" xml:space="preserve">
     <value>Failed to tokenize. Supported token types: {0}</value>
   </data>
   <data name="UnbufferedCodeToken_EmptyCode" xml:space="preserve">
     <value>Unbuffered code requires a statement or an indented code block.</value>
+  </data>
+  <data name="ValueToken_InvalidExpression" xml:space="preserve">
+    <value>Invalid expression.</value>
   </data>
 </root>

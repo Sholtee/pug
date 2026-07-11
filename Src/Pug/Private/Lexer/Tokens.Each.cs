@@ -31,15 +31,15 @@ namespace Pug.Internals
 
             int offset = 0;
 
-            if (!TryReadNext(source, ref offset, out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
+            if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
                 return TokenizationFailure.Instance;
 
-            SkipInlineWhitespaces(source, ref offset);
+            SkipInlineWhitespaces();
 
-            if (!TryReadIdentifier(source, ref offset, out string value))
+            if (!TryReadIdentifier(out string value))
                 return TokenizationFailure.Instance;
 
-            SkipInlineWhitespaces(source, ref offset);
+            SkipInlineWhitespaces();
 
             string? key = null;
 
@@ -47,60 +47,58 @@ namespace Pug.Internals
             {
                 offset++;
 
-                SkipInlineWhitespaces(source, ref offset);
+                SkipInlineWhitespaces();
 
-                if (!TryReadIdentifier(source, ref offset, out key))
+                if (!TryReadIdentifier(out key))
                     return TokenizationFailure.Instance;
 
-                SkipInlineWhitespaces(source, ref offset);
+                SkipInlineWhitespaces();
             }
 
-            if (!TryReadNext(source, ref offset, out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
+            if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
                 return TokenizationFailure.Instance;
 
-            SkipInlineWhitespaces(source, ref offset);
-
-            if (!TryReadExpression(source, offset, "\r\n", out ReadOnlySpan<char> expression, out int tokenEnd))
-                return TokenizationFailure.Instance;
+            SkipInlineWhitespaces();
 
             return new TokenizationSuccess
             (
                 new EachToken
                 {
                     Start = source.Location,
-                    End = source.Consume(tokenEnd),
+                    
                     Value = value,
                     Key = key,
-                    Code = expression.ToString()
+                    Code = ReadExpression(source, offset, "\r\n", out int tokenEnd).ToString(),
+                    End = source.Consume(tokenEnd),
                 }
             );
-        }
+       
+            bool TryReadNext(out ReadOnlySpan<char> value)
+            {
+                value = source.ReadUntil(offset, Whitespaces);
 
-        private static bool TryReadNext(SourceReader source, ref int offset, out ReadOnlySpan<char> value)
-        {
-            value = source.ReadUntil(offset, Whitespaces);
+                if (value.IsEmpty)
+                    return false;
 
-            if (value.IsEmpty)
-                return false;
+                offset += value.Length;
+                return true;
+            }
 
-            offset += value.Length;
-            return true;
-        }
+            void SkipInlineWhitespaces() => offset += source.Skip(offset, Whitespaces);
 
-        private static void SkipInlineWhitespaces(SourceReader source, ref int offset) => offset += source.Skip(offset, Whitespaces);
+            bool TryReadIdentifier(out string identifier)
+            {
+                identifier = string.Empty;
 
-        private static bool TryReadIdentifier(SourceReader source, ref int offset, out string identifier)
-        {
-            identifier = string.Empty;
+                ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, WordCharacters));
+                if (span.IsEmpty || char.IsDigit(span[0]))
+                    return false;
 
-            ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, WordCharacters));
-            if (span.IsEmpty || char.IsDigit(span[0]))
-                return false;
+                offset += span.Length;
+                identifier = span.ToString();
 
-            offset += span.Length;
-            identifier = span.ToString();
-
-            return true;
+                return true;
+            }
         }
     }
 }

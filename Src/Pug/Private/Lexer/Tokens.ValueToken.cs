@@ -8,6 +8,8 @@ using System.Diagnostics;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Base type for lexer tokens that carry a typed value.
     /// </summary>
@@ -24,20 +26,18 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset of the opening quote character.</param>
-        /// <param name="value">The quoted text, including the opening and closing quote characters.</param>
         /// <param name="tokenEnd">The offset immediately after the closing quote.</param>
-        /// <returns><see langword="true" /> when the quoted value is complete; otherwise, <see langword="false" />.</returns>
+        /// <returns>The quoted text, including the opening and closing quote characters.</returns>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadString(SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
+        protected static ReadOnlySpan<char> ReadString(SourceReader source, int start, out int tokenEnd)
         {
-            value = default;
             tokenEnd = start;
 
             int quote = source.Peek(start);
             if (quote is not ('\'' or '"'))
-                return false;
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
             ReadOnlySpan<char> terminators = stackalloc char[] { (char) quote };
 
@@ -49,7 +49,7 @@ namespace Pug.Internals
                 tokenEnd += source.ReadUntil(tokenEnd, terminators).Length;
 
                 if (source.Peek(tokenEnd) is -1)
-                    return false;
+                    throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
                 int backslashes = 0;
 
@@ -61,10 +61,7 @@ namespace Pug.Internals
                 tokenEnd++;
 
                 if (backslashes % 2 is 0)
-                {
-                    value = source.Read(start, tokenEnd - start);
-                    return true;
-                }
+                    return source.Read(start, tokenEnd - start);
             }
         }
 
@@ -73,15 +70,13 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset of the opening delimiter.</param>
-        /// <param name="value">The enclosed expression text, excluding the opening and closing delimiters.</param>
         /// <param name="tokenEnd">The offset immediately after the matching closing delimiter.</param>
-        /// <returns><see langword="true" /> when the enclosure is complete; otherwise, <see langword="false" />.</returns>
+        /// <returns>The enclosed expression text, excluding the opening and closing delimiters.</returns>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadEnclosedExpression(SourceReader source, int start, out ReadOnlySpan<char> value, out int tokenEnd)
+        protected static ReadOnlySpan<char> ReadEnclosedExpression(SourceReader source, int start, out int tokenEnd)
         {
-            value = default;
             tokenEnd = start + 1;
 
             char closer = source.Peek(start) switch
@@ -89,7 +84,7 @@ namespace Pug.Internals
                 '(' => ')',
                 '[' => ']',
                 '{' => '}',
-                _ => throw new ArgumentOutOfRangeException()
+                _ => throw new InvalidOperationException(Resources.ValueToken_InvalidExpression)
             };
 
             ReadOnlySpan<char> controlCharacters = stackalloc char[] { '\'', '"', '(', '[', '{', closer };
@@ -101,26 +96,23 @@ namespace Pug.Internals
                 switch (source.Peek(tokenEnd))
                 {
                     case -1:
-                        return false;
+                        throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
                     case '\'' or '"':
-                        if (!TryReadString(source, tokenEnd, out _, out tokenEnd))
-                            return false;
+                        ReadString(source, tokenEnd, out tokenEnd);
                         continue;
 
                     case '(' or '[' or '{':
-                        if (!TryReadEnclosedExpression(source, tokenEnd, out _, out tokenEnd))
-                            return false;
+                        ReadEnclosedExpression(source, tokenEnd, out tokenEnd);
                         continue;
 
                     case int c when c == closer:
                         tokenEnd++;
-                        value = source.Read(start + 1, tokenEnd - start - 2);
-                        return true;
+                        return source.Read(start + 1, tokenEnd - start - 2);
 
                     default:
                         Debug.Fail("Unknown control character");
-                        return false;
+                        throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
                 }
             }
         }
@@ -131,21 +123,21 @@ namespace Pug.Internals
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="terminators">Characters that end the bare expression and are not consumed.</param>
-        /// <param name="value">The expression text before the first terminator.</param>
         /// <param name="tokenEnd">The offset of the first terminator, or the end of source.</param>
-        /// <returns><see langword="true" /> when at least one expression character is read; otherwise, <see langword="false" />.</returns>
+        /// <returns>The expression text before the first terminator.</returns>
         /// <remarks>Nested parentheses, square brackets, braces, and quoted strings are skipped so terminators inside them do not end the expression.</remarks>
 #if DEBUG
         internal
 #endif
-        protected static bool TryReadExpression(SourceReader source, int start, ReadOnlySpan<char> terminators, out ReadOnlySpan<char> value, out int tokenEnd)
+        protected static ReadOnlySpan<char> ReadExpression(SourceReader source, int start, ReadOnlySpan<char> terminators, out int tokenEnd)
         {
-            value = default;
             tokenEnd = start;
 
-            Span<char> controlCharacters = stackalloc char[terminators.Length + 5];
+            const string baseTerminators = "'\"([{";
+
+            Span<char> controlCharacters = stackalloc char[terminators.Length + baseTerminators.Length];
             terminators.CopyTo(controlCharacters);
-            "'\"([{".AsSpan().CopyTo(controlCharacters.Slice(terminators.Length));
+            baseTerminators.AsSpan().CopyTo(controlCharacters.Slice(terminators.Length));
 
             while (true)
             {
@@ -155,31 +147,27 @@ namespace Pug.Internals
                 {
                     case -1:
                         if (tokenEnd == start)
-                            return false;
+                            throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
-                        value = source.Read(start, tokenEnd - start);
-                        return true;
+                        return source.Read(start, tokenEnd - start);
 
                     case int c when terminators.IndexOf((char) c) >= 0:
                         if (tokenEnd == start)
-                            return false;
+                            throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
-                        value = source.Read(start, tokenEnd - start);
-                        return true;
+                        return source.Read(start, tokenEnd - start);
 
                     case '\'' or '"':
-                        if (!TryReadString(source, tokenEnd, out _, out tokenEnd))
-                            return false;
+                        ReadString(source, tokenEnd, out tokenEnd);
                         continue;
 
                     case '(' or '[' or '{':
-                        if (!TryReadEnclosedExpression(source, tokenEnd, out _, out tokenEnd))
-                            return false;
+                        ReadEnclosedExpression(source, tokenEnd, out tokenEnd);
                         continue;
 
                     default:
                         Debug.Fail("Unknown control character");
-                        return false;
+                        throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
                 }
             }
         }

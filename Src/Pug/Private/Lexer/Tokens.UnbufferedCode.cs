@@ -30,7 +30,7 @@ namespace Pug.Internals
             (
                 source.IsEndOfLine(valueStart) ? TryTokenizeBlock() : TryTokenizeStatement()
             );
-        
+
             UnbufferedCodeToken TryTokenizeStatement()
             {
                 ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");

@@ -106,15 +106,11 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    if (!TryReadString(source, valueStart, out value, out tokenEnd))
-                        return false;
-
+                    value = ReadString(source, valueStart, out tokenEnd);
                     return true;
 
                 default:
-                    if (!TryReadExpression(source, valueStart, " \t\r\n),", out value, out tokenEnd))
-                        return false;
-
+                    value = ReadExpression(source, valueStart, " \t\r\n),", out tokenEnd);
                     return true;
             }
         }

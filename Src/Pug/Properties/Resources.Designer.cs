@@ -79,15 +79,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Invalid interpolation expression..
-        /// </summary>
-        internal static string Interpolation_InvalidExpression {
-            get {
-                return ResourceManager.GetString("Interpolation_InvalidExpression", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Failed to tokenize. Supported token types: {0}.
         /// </summary>
         internal static string Lexer_TokenizationFailed {
@@ -102,6 +93,15 @@ namespace Pug.Properties {
         internal static string UnbufferedCodeToken_EmptyCode {
             get {
                 return ResourceManager.GetString("UnbufferedCodeToken_EmptyCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid expression..
+        /// </summary>
+        internal static string ValueToken_InvalidExpression {
+            get {
+                return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
             }
         }
     }

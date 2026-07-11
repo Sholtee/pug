@@ -38,8 +38,9 @@ namespace Pug.Internals
             if (source.Peek(1) is not '{')
                 return TokenizationFailure.Instance;
 
-            if (!TryReadEnclosedExpression(source, 1, out ReadOnlySpan<char> value, out int tokenEnd) || value.IsEmpty)
-                throw new InvalidOperationException(Resources.Interpolation_InvalidExpression);
+            ReadOnlySpan<char> value = ReadEnclosedExpression(source, 1, out int tokenEnd); ;
+            if (value.IsEmpty)
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
             return new TokenizationSuccess
             (
