@@ -16,16 +16,19 @@ namespace Pug.Internals
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
-            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return TokenizationFailure.Instance;
+            if (LineIndentation.TryRead(state, out LineIndentation lineIndentation))
+            {
+                if (NewlineToken.TryTokenize(state, lineIndentation) is TokenizationSuccess newLine)
+                    return newLine;
 
-            if (NewlineToken.TryTokenize(state, lineIndentation) is TokenizationSuccess newLine)
-                return newLine;
+                if (IndentToken.TryTokenize(state, lineIndentation) is TokenizationSuccess indent)
+                    return indent;
 
-            if (IndentToken.TryTokenize(state, lineIndentation) is TokenizationSuccess indent)
-                return indent;
+                if (OutdentToken.TryTokenize(state, lineIndentation) is TokenizationSuccess outdent)
+                    return outdent;
+            }
 
-            return OutdentToken.TryTokenize(state, lineIndentation);
+            return TokenizationFailure.Instance;
         }
     }
 }
