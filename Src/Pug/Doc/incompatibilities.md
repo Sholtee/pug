@@ -14,6 +14,21 @@ runtime helpers are not expected to work unchanged. The reason is deliberate:
 templates should bind directly to .NET models and use the same expression
 language as the host application.
 
+## Nonempty Unbuffered Code
+
+PugJS allows a bare `-` line and treats it as an empty unbuffered code block.
+PUG requires unbuffered code to contain either an inline C# statement or a
+nonempty indented C# block:
+
+```pug
+- var title = "Pug"
+-
+  var title = "Pug";
+```
+
+An empty bare `-` line is rejected because it adds noise without changing the
+template output.
+
 ## No Tag Interpolation
 
 PugJS supports inline tag interpolation with `#[...]`, for example:

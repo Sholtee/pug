@@ -44,15 +44,17 @@ namespace Pug.Internals
             {
                 textEnd += source.ReadUntil(textEnd, "\r\n#!").Length;
 
+                if (source.IsEndOfLine(textEnd))
+                {
+                    if (textEnd is 0)
+                        return false;
+
+                    value = ReadTextValue(valueStart, textEnd);
+                    return true;
+                }
+
                 switch (source.Peek(textEnd))
                 {
-                    case -1 or '\r' or '\n':
-                        if (textEnd is 0)
-                            return false;
-
-                        value = ReadTextValue(valueStart, textEnd);
-                        return true;
-
                     case '#' or '!':
                         if (source.Peek(textEnd + 1) is not '{')
                         {

@@ -14,7 +14,7 @@ namespace Pug.Internals
         // LayoutToken.TryTokenize calls this overload in default mode after it has read indentation once.
         public static TokenizationResult TryTokenize(LexerState state, LineIndentation lineIndentation)
         {
-            bool blankLine = state.Source.Peek(lineIndentation.PrefixLength) is '\r' or '\n';
+            bool blankLine = state.Source.GetLineBreakLength(lineIndentation.PrefixLength) > 0;
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
                 return TokenizationFailure.Instance;

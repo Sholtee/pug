@@ -25,7 +25,7 @@ namespace Pug.Internals
                 case ' ':
                     break;
 
-                case '\r' or '\n' or -1:
+                case int _ when source.IsEndOfLine(keyword.Length):
                     tokenEnd = keyword.Length;
                     return true;
 

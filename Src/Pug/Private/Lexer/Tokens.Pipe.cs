@@ -32,7 +32,7 @@ namespace Pug.Internals
             if (source.Peek(0) is ' ')
                 source.Consume(1);
 
-            while (source.Peek(0) is not (-1 or '\r' or '\n'))
+            while (!source.IsEndOfLine())
             {
                 TokenizationSuccess? success = TextToken.TryTokenize(state) as TokenizationSuccess;
 

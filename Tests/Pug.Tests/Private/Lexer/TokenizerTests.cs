@@ -50,20 +50,11 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldDistinguishBareDashBlockCodeFromInlineDashCode()
+        public static void TryTokenize_ShouldReturnUnbufferedCodeAndRenderedExpressionTokens()
         {
-            // BlockCodeToken and CodeStatementToken both start with '-'; registration order keeps bare '-' distinct from '- ...'.
-            AssertTokenize(
-                "-\n",
-                new BlockCodeToken
-                {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 2)
-                },
-                new Location(1, 2));
             AssertTokenize(
                 "- var x = 10",
-                new CodeStatementToken
+                new UnbufferedCodeToken
                 {
                     Start = new Location(1, 1),
                     End = new Location(1, 13),
@@ -71,8 +62,17 @@ namespace Pug.Tests
                 },
                 new Location(1, 13));
             AssertTokenize(
+                "-\n  var x = 10",
+                new UnbufferedCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(2, 13),
+                    Value = "var x = 10"
+                },
+                new Location(2, 13));
+            AssertTokenize(
                 "= title",
-                new CodeToken
+                new RenderedExpressionToken
                 {
                     Start = new Location(1, 1),
                     End = new Location(1, 8),

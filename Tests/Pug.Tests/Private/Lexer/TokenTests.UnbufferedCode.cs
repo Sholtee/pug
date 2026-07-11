@@ -1,0 +1,134 @@
+/********************************************************************************
+* TokenTests.UnbufferedCode.cs                                                  *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class UnbufferedCodeTokenTests
+    {
+        [TestCase("- var x = 10")]
+        [TestCase("-   var x = 10")]
+        [TestCase("-\tvar x = 10")]
+        public static void TryTokenize_ShouldReturnInlineUnbufferedCodeToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new UnbufferedCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1),
+                    Value = "var x = 10"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithCrLf")]
+        public static void TryTokenize_ShouldStopInlineBeforeLineBreak(string lineBreak)
+        {
+            const string code = "var x = 10";
+            string input = "- " + code + lineBreak + "p= x";
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new UnbufferedCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, code.Length + 3),
+                    Value = code
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, code.Length + 3)));
+            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [TestCase("\n", TestName = "TryTokenize_ShouldReturnBlockUnbufferedCodeToken_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnBlockUnbufferedCodeToken_WithCrLf")]
+        public static void TryTokenize_ShouldReturnBlockUnbufferedCodeToken(string lineBreak)
+        {
+            string input = "-" + lineBreak + "  var title = \"Pug\"" + lineBreak + "  Render(title)" + lineBreak + "p";
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new UnbufferedCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(3, 16),
+                    Value = "var title = \"Pug\"\nRender(title)"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(3, 16)));
+            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStripOpeningBlockIndentAndPreserveRelativeSpacing()
+        {
+            SourceReader source = new(new StringReader("-\n      if (enabled)\n        Render(title)\np"));
+
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(
+                token,
+                Is.EqualTo(new UnbufferedCodeToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(3, 22),
+                    Value = "if (enabled)\n  Render(title)"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(3, 22)));
+            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowWhenDashHasNoCode()
+        {
+            SourceReader source = new(new StringReader("-"));
+
+            Assert.Throws<InvalidOperationException>(() => UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Peek(0), Is.EqualTo('-'));
+        }
+
+        [TestCase("- ")]
+        [TestCase("-\t")]
+        [TestCase("-\n")]
+        [TestCase("-\n  \n")]
+        [TestCase("-\n  \n  \n")]
+        [TestCase("-\ntext")]
+        public static void TryTokenize_ShouldThrowWhenDashBlockHasNoCode(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<InvalidOperationException>(() => UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Peek(0), Is.EqualTo('-'));
+        }
+
+        [TestCase("")]
+        [TestCase("=")]
+        [TestCase("!= html")]
+        [TestCase("text")]
+        public static void TryTokenize_ShouldRejectNonUnbufferedCodeToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+    }
+}

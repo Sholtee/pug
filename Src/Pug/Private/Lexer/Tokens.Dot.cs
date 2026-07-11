@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 namespace Pug.Internals
@@ -22,7 +23,7 @@ namespace Pug.Internals
 
             int tokenEnd = source.Skip(1, " \t") + 1;
 
-            if (source.Peek(tokenEnd) is not '\n' && (source.Peek(tokenEnd) is not '\r' || source.Peek(tokenEnd + 1) is not '\n'))
+            if (source.GetLineBreakLength(tokenEnd) is 0)
                 return TokenizationFailure.Instance;
 
             Location start = source.Location;
@@ -44,7 +45,7 @@ namespace Pug.Internals
 
             while (LineIndentation.TryRead(state, out LineIndentation lineIndentation))
             {
-                if (!IsEOL(lineIndentation.PrefixLength))
+                if (!source.IsEndOfLine(lineIndentation.PrefixLength))
                 {
                     if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
                         break;
@@ -53,15 +54,13 @@ namespace Pug.Internals
                         blockIndent = lineIndentation.Indents;
                 }
 
-                int contentPrefixLength = lineIndentation.LineBreakLength;
+                int contentPrefixLength = lineIndentation.PrefixLength;
 
                 // Consume the physical newline plus the block indentation prefix. If a
                 // line is less indented than the opening content line but still inside
                 // the block, consume only the indentation that is actually present.
                 if (blockIndent is int indents)
-                    contentPrefixLength += lineIndentation.Indents > indents ? indents : lineIndentation.Indents;
-                else
-                    contentPrefixLength = lineIndentation.PrefixLength;
+                    contentPrefixLength = lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, indents);
 
                 Location
                     lineStart = source.Location,
@@ -80,7 +79,7 @@ namespace Pug.Internals
 
                 firstLine = false;
 
-                while (!IsEOL(0))
+                while (!source.IsEndOfLine())
                 {
                     TokenizationSuccess? success = TextToken.TryTokenize(state) as TokenizationSuccess;
 
@@ -94,8 +93,6 @@ namespace Pug.Internals
 
                     tokens.AddRange(success.Tokens);
                 }
-
-                bool IsEOL(int offset) => source.Peek(offset) is -1 or '\r' or '\n';
             }
 
             return new TokenizationSuccess(tokens);

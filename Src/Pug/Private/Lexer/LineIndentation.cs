@@ -16,33 +16,30 @@ namespace Pug.Internals
     {
         public int PrefixLength { get; } = LineBreakLength + Indents;
 
-        public static bool TryRead(LexerState state, out LineIndentation indentation)
+        public static bool TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
+
+        public static bool TryRead(LexerState state, int offset, out LineIndentation indentation)
         {
             SourceReader source = state.Source;
 
-            int lineBreakLength = source.Peek(0) switch
-            {
-                '\n' => 1,
-                '\r' when source.Peek(1) == '\n' => 2,
-                _ => -1
-            };
+            int lineBreakLength = source.GetLineBreakLength(offset);
 
-            if (lineBreakLength is -1)
+            if (lineBreakLength is 0)
             {
                 indentation = default;
                 return false;
             }
 
-            int indents = source.Skip(lineBreakLength, " \t");
+            int indents = source.Skip(offset + lineBreakLength, " \t");
             char? indentCharacter = state.Indentation.IndentCharacter;
 
             if (indents > 0)
             {
-                char observedIndentCharacter = (char) source.Peek(lineBreakLength);
+                char observedIndentCharacter = (char) source.Peek(offset + lineBreakLength);
 
                 indentCharacter ??= observedIndentCharacter;
 
-                if (observedIndentCharacter != indentCharacter || source.Skip(lineBreakLength, stackalloc[] { indentCharacter.Value }) != indents)
+                if (observedIndentCharacter != indentCharacter || source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value }) != indents)
                     throw new InvalidOperationException(Resources.IndentToken_MixedIndentation);
             }
 

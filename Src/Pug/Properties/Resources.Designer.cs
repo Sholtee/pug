@@ -95,5 +95,14 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Lexer_TokenizationFailed", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unbuffered code requires a statement or an indented code block..
+        /// </summary>
+        internal static string UnbufferedCodeToken_EmptyCode {
+            get {
+                return ResourceManager.GetString("UnbufferedCodeToken_EmptyCode", resourceCulture);
+            }
+        }
     }
 }

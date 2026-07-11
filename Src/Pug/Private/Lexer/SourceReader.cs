@@ -218,4 +218,29 @@ namespace Pug.Internals
         /// </summary>
         public bool EndOfSource { get; private set; }
     }
+
+    internal static class SourceReaderExtensions
+    {
+        extension(SourceReader source)
+        {
+            /// <summary>
+            /// Gets the length of the line break that starts at the lookahead position.
+            /// </summary>
+            /// <param name="offset">The zero-based offset from the current committed position.</param>
+            /// <returns>The length of the line break, or <c>0</c> when no supported line break starts at the lookahead position.</returns>
+            public int GetLineBreakLength(int offset = 0) => source.Peek(offset) switch
+            {
+                '\n' => 1,
+                '\r' when source.Peek(offset + 1) is '\n' => 2,
+                _ => 0
+            };
+
+            /// <summary>
+            /// Determines whether the lookahead position is a line terminator or the end of the source.
+            /// </summary>
+            /// <param name="offset">The zero-based offset from the current committed position.</param>
+            /// <returns><see langword="true" /> when the lookahead is a line terminator or end of source; otherwise, <see langword="false" />.</returns>
+            public bool IsEndOfLine(int offset = 0) => source.Peek(offset) is -1 or '\r' or '\n';
+        }
+    }
 }

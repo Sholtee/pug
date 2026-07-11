@@ -36,7 +36,7 @@ namespace Pug.Internals
             Register<ColonToken>(LexerMode.Tag, LexerMode.Default);
             Register<AndAttributesToken>(LexerMode.Tag);
             Register<ClassToken>(LexerMode.Tag);
-            Register<CodeToken>(LexerMode.Tag);
+            Register<RenderedExpressionToken>(LexerMode.Tag);
             Register<EosToken>(LexerMode.Tag, LexerMode.Default);
             Register<IdToken>(LexerMode.Tag);
             Register<TextInterpolationToken>(LexerMode.Tag);
@@ -60,13 +60,12 @@ namespace Pug.Internals
             static void RegisterStatementTokens(LexerMode mode)
             {
                 Register<BlockToken>(mode, LexerMode.Default);
-                Register<BlockCodeToken>(mode, LexerMode.Default);
+                Register<UnbufferedCodeToken>(mode, LexerMode.Default);
                 Register<CallToken>(mode, LexerMode.Default);
                 Register<MixinToken>(mode, LexerMode.Default);
                 Register<CaseToken>(mode, LexerMode.Default);
                 Register<ClassToken>(mode, LexerMode.Tag);
-                Register<CodeToken>(mode, LexerMode.Default);
-                Register<CodeStatementToken>(mode, LexerMode.Default);
+                Register<RenderedExpressionToken>(mode, LexerMode.Default);
                 Register<CommentToken>(mode, LexerMode.Default);
                 Register<DefaultToken>(mode, LexerMode.Default);
                 Register<DoctypeToken>(mode, LexerMode.Default);
