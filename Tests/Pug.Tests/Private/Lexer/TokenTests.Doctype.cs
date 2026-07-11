@@ -59,6 +59,7 @@ namespace Pug.Tokenizer.Tests
         [TestCase("")]
         [TestCase("doc")]
         [TestCase("DOCTYPE html")]
+        [TestCase("doctypecica")]
         [TestCase(" doctype html")]
         [TestCase("-doctype html")]
         public static void TryTokenize_ShouldRejectNonDoctypeToken(string input)

@@ -1,5 +1,5 @@
 /********************************************************************************
-* TokenTests.Path.cs                                                            *
+* TokenTests.Extends.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -12,19 +12,19 @@ namespace Pug.Tokenizer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class PathTokenTests
+    internal sealed class ExtendsTokenTests
     {
-        [TestCase(" includes/nav.pug", "includes/nav.pug")]
-        [TestCase("  includes/nav.pug  ", "includes/nav.pug")]
-        [TestCase(" \tincludes/nav.pug\t", "includes/nav.pug")]
-        public static void TryTokenize_ShouldReturnPathToken(string input, string value)
+        [TestCase("extends layout.pug", "layout.pug")]
+        [TestCase("extends  layout.pug  ", "layout.pug")]
+        [TestCase("extends \tlayout.pug\t", "layout.pug")]
+        public static void TryTokenize_ShouldReturnExtendsToken(string input, string value)
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(PathToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ExtendsToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
-                Is.EqualTo(new PathToken
+                Is.EqualTo(new ExtendsToken
                 {
                     Start = new Location(1, 1),
                     End = new Location(1, input.Length + 1),
@@ -38,36 +38,40 @@ namespace Pug.Tokenizer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
-            const string path = "includes/nav.pug";
-            string input = " " + path + lineBreak + "p Next";
+            const string extendsStatement = "extends layout.pug";
+            string input = extendsStatement + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(PathToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ExtendsToken.TryTokenize(new LexerState(source)));
             Assert.That(
                 token,
-                Is.EqualTo(new PathToken
+                Is.EqualTo(new ExtendsToken
                 {
                     Start = new Location(1, 1),
-                    End = new Location(1, path.Length + 2),
-                    Value = path
+                    End = new Location(1, extendsStatement.Length + 1),
+                    Value = "layout.pug"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, path.Length + 2)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, extendsStatement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
         [TestCase("")]
-        [TestCase("includes/nav.pug")]
-        [TestCase("\tincludes/nav.pug")]
-        [TestCase(" ")]
-        [TestCase("  ")]
-        [TestCase(" \t")]
-        [TestCase(" \n")]
-        [TestCase(" \r\n")]
-        public static void TryTokenize_ShouldRejectNonPathToken(string input)
+        [TestCase("extend layout.pug")]
+        [TestCase("extends")]
+        [TestCase("extends ")]
+        [TestCase("extends  ")]
+        [TestCase("extends \t")]
+        [TestCase("extendslayout.pug")]
+        [TestCase("extends\n")]
+        [TestCase("extends\r\n")]
+        [TestCase("extends\tlayout.pug")]
+        [TestCase(" extends layout.pug")]
+        [TestCase("-extends layout.pug")]
+        public static void TryTokenize_ShouldRejectNonExtendsToken(string input)
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(PathToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(ExtendsToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

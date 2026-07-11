@@ -96,7 +96,7 @@ namespace Pug.Internals
                 lastLineBreak = -1,
                 nextLineBreak;
 
-            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(0, position); (nextLineBreak = discarded.IndexOf('\n')) != -1;)
+            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(0, position); (nextLineBreak = discarded.IndexOf('\n')) is not -1;)
             {
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
@@ -106,7 +106,7 @@ namespace Pug.Internals
             Location = new Location
             (
                 Location.Line + lineBreaks,
-                lineBreaks == 0
+                lineBreaks is 0
                     ? Location.Column + position
                     : position - lastLineBreak
             );

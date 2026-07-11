@@ -26,11 +26,6 @@ namespace Pug.Internals
         Tag,
 
         /// <summary>
-        /// Reads a path after an include-like statement.
-        /// </summary>
-        Path,
-
-        /// <summary>
         /// Reads a parenthesized attribute list.
         /// </summary>
         Attributes,
