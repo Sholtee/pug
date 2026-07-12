@@ -11,7 +11,21 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record StartAttributesToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
+        public static TokenizationResult TryTokenize(LexerState state)
+        {
+            SourceReader source = state.Source;
+
+            if (source.Peek(0) is not '(')
+                return TokenizationFailure.Instance;
+
+            return new TokenizationSuccess
+            (
+                new StartAttributesToken
+                {
+                    Start = source.Location,
+                    End = source.Consume(1)
+                }
+            );
+        }
     }
 }
