@@ -7,8 +7,10 @@ using System;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
-    /// Base type for keyword tokens that capture the rest of their source line as a value.
+    /// Base type for keyword tokens that capture a raw value or expression from their source line.
     /// </summary>
     internal abstract record KeywordValueToken : ValueToken
     {
@@ -38,6 +40,25 @@ namespace Pug.Internals
 
             value = rawValue.ToString().Trim();
             tokenEnd = valueStart + rawValue.Length;
+
+            return true;
+        }
+
+        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out string value, out int tokenEnd)
+        {
+            ReadOnlySpan<char> candidate = source.ReadUntil(0, " \t(\r\n");
+            if (!candidate.Equals(keyword, StringComparison.Ordinal))
+            {
+                value = string.Empty;
+                tokenEnd = 0;
+                return false;
+            }
+
+            int valueStart = keyword.Length + source.Skip(keyword.Length, " \t");
+
+            value = ReadExpression(source, valueStart, "\r\n", out tokenEnd).ToString().Trim();
+            if (value.Length is 0)
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
             return true;
         }

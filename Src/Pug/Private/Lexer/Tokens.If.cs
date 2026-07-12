@@ -3,51 +3,28 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
-
 namespace Pug.Internals
 {
-    using Properties;
-
     /// <summary>
     /// Represents an <c>if</c> token for an <c>if</c> or <c>unless</c> conditional expression.
     /// </summary>
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
-    internal sealed record IfToken : ValueToken
+    internal sealed record IfToken : KeywordValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
-            if (TryReadKeyword("if", out int expressionStart))
-                return CreateToken(expressionStart, negate: false);
+            if (TryReadKeywordExpression(source, "if", out string value, out int tokenEnd))
+                return CreateToken(value, tokenEnd, negate: false);
 
-            if (TryReadKeyword("unless", out expressionStart))
-                return CreateToken(expressionStart, negate: true);
+            if (TryReadKeywordExpression(source, "unless", out value, out tokenEnd))
+                return CreateToken(value, tokenEnd, negate: true);
 
             return TokenizationFailure.Instance;
 
-            bool TryReadKeyword(string keyword, out int expressionStart)
+            TokenizationResult CreateToken(string value, int tokenEnd, bool negate)
             {
-                ReadOnlySpan<char> value = source.ReadUntil(0, " \t(\r\n");
-
-                if (!value.Equals(keyword, StringComparison.Ordinal))
-                {
-                    expressionStart = 0;
-                    return false;
-                }
-
-                expressionStart = value.Length;
-                expressionStart += source.Skip(expressionStart, " \t");
-                return true;
-            }
-
-            TokenizationResult CreateToken(int expressionStart, bool negate)
-            {
-                string value = ReadExpression(source, expressionStart, "\r\n", out int tokenEnd).ToString().Trim();
-                if (value.Length is 0)
-                    throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
-
                 return new TokenizationSuccess
                 (
                     new IfToken
