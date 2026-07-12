@@ -19,7 +19,7 @@ namespace Pug.Tests
         [Test]
         public static void TryTokenize_ShouldThrowWhenCurrentModeRejectsInput()
         {
-            SourceReader source = new(new StringReader(")"));
+            SourceReader source = new(new StringReader(","));
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (

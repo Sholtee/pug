@@ -44,9 +44,9 @@ namespace Pug.Internals
             return true;
         }
 
-        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out string value, out int tokenEnd)
+        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out string value, out int tokenEnd, int offset = 0)
         {
-            ReadOnlySpan<char> candidate = source.ReadUntil(0, " \t(\r\n");
+            ReadOnlySpan<char> candidate = source.ReadUntil(offset, " \t(\r\n");
             if (!candidate.Equals(keyword, StringComparison.Ordinal))
             {
                 value = string.Empty;
@@ -54,7 +54,9 @@ namespace Pug.Internals
                 return false;
             }
 
-            int valueStart = keyword.Length + source.Skip(keyword.Length, " \t");
+            int
+                keywordEnd = offset + keyword.Length,
+                valueStart = keywordEnd + source.Skip(keywordEnd, " \t");
 
             value = ReadExpression(source, valueStart, "\r\n", out tokenEnd).ToString().Trim();
             if (value.Length is 0)
