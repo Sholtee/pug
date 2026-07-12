@@ -27,34 +27,35 @@ namespace Pug.Internals
 
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
-            List<Token> tokens = [];
+            return new TokenizationSuccess
+            (
+                GetTokens()
+            );
 
-            for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
+            IEnumerable<Token> GetTokens()
             {
-                if (indentation.NextIndent < lineIndentation.Indents)
-                    throw new InvalidOperationException
-                    (
-                        string.Format
+                for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
+                {
+                    if (indentation.NextIndent < lineIndentation.Indents)
+                        throw new InvalidOperationException
                         (
-                            Resources.Culture,
-                            Resources.IndentToken_InconsistentIndentation,
-                            indentation.NextIndent,
-                            indentation.CurrentIndent
-                        )
-                    );
+                            string.Format
+                            (
+                                Resources.Culture,
+                                Resources.IndentToken_InconsistentIndentation,
+                                indentation.NextIndent,
+                                indentation.CurrentIndent
+                            )
+                        );
 
-                // Emit before popping so the span marks the indentation column being closed.
-                tokens.Add
-                (
-                    new OutdentToken
+                    // Emit before popping so the span marks the indentation column being closed.
+                    yield return new OutdentToken
                     {
                         Start = new Location(outdentLine, indentation.CurrentIndent),
                         End = new Location(outdentLine, indentation.CurrentIndent + 1)
-                    }
-                );
+                    };
+                }
             }
-
-            return new TokenizationSuccess(tokens);
         }
     }
 }
