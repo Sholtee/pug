@@ -110,6 +110,96 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldTokenizePipeTextUsingTextModeRegistrations()
+        {
+            SourceReader source = new(new StringReader("| Hello #{name}!"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new PipeToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 2)
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(1, 3),
+                        End = new Location(1, 9),
+                        Value = "Hello "
+                    },
+                    new TextInterpolationToken
+                    {
+                        Start = new Location(1, 9),
+                        End = new Location(1, 16),
+                        Value = "name",
+                        MustEscape = true
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(1, 16),
+                        End = new Location(1, 17),
+                        Value = "!"
+                    }
+                }));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldTokenizeAttributeListUsingAttributeModeRegistrations()
+        {
+            SourceReader source = new(new StringReader("a(href=\"/\", disabled) Home"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new TagToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 2),
+                        Value = "a"
+                    },
+                    new StartAttributesToken
+                    {
+                        Start = new Location(1, 2),
+                        End = new Location(1, 3)
+                    },
+                    new AttributeToken
+                    {
+                        Start = new Location(1, 3),
+                        End = new Location(1, 11),
+                        Name = "href",
+                        Value = "\"/\"",
+                        MustEscape = true
+                    },
+                    new AttributeToken
+                    {
+                        Start = new Location(1, 13),
+                        End = new Location(1, 21),
+                        Name = "disabled",
+                        Value = "disabled",
+                        MustEscape = false
+                    },
+                    new EndAttributesToken
+                    {
+                        Start = new Location(1, 21),
+                        End = new Location(1, 22)
+                    },
+                    new TextToken
+                    {
+                        Start = new Location(1, 23),
+                        End = new Location(1, 27),
+                        Value = "Home"
+                    }
+                }));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldReturnToDefaultModeAfterDotToken()
         {
             SourceReader source = new(new StringReader("div.\n  kutya\n    cica\np"));
