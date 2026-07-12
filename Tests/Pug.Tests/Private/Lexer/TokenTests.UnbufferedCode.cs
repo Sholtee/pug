@@ -15,10 +15,12 @@ namespace Pug.Tokenizer.Tests
     [TestFixture]
     internal sealed class UnbufferedCodeTokenTests
     {
-        [TestCase("- var x = 10")]
-        [TestCase("-   var x = 10")]
-        [TestCase("-\tvar x = 10")]
-        public static void TryTokenize_ShouldReturnInlineUnbufferedCodeToken(string input)
+        [TestCase("- var x = 10", "var x = 10")]
+        [TestCase("-   var x = 10", "var x = 10")]
+        [TestCase("-\tvar x = 10", "var x = 10")]
+        [TestCase("- var x = 10 ", "var x = 10 ")]
+        [TestCase("- var x = 10\t", "var x = 10\t")]
+        public static void TryTokenize_ShouldReturnInlineUnbufferedCodeToken(string input, string value)
         {
             SourceReader source = new(new StringReader(input));
 
@@ -29,18 +31,21 @@ namespace Pug.Tokenizer.Tests
                 {
                     Start = new Location(1, 1),
                     End = new Location(1, input.Length + 1),
-                    Value = "var x = 10"
+                    Value = value
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopInlineBeforeLineBreak(string lineBreak)
+        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithLf")]
+        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithCrLf")]
+        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithTrailingWhitespaceAndLf")]
+        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        public static void TryTokenize_ShouldStopInlineBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string code = "var x = 10";
-            string input = "- " + code + lineBreak + "p= x";
+            string expectedValue = code + trailingWhitespace;
+            string input = "- " + expectedValue + lineBreak + "p= x";
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
@@ -49,10 +54,10 @@ namespace Pug.Tokenizer.Tests
                 Is.EqualTo(new UnbufferedCodeToken
                 {
                     Start = new Location(1, 1),
-                    End = new Location(1, code.Length + 3),
-                    Value = code
+                    End = new Location(1, expectedValue.Length + 3),
+                    Value = expectedValue
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, code.Length + 3)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, expectedValue.Length + 3)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 

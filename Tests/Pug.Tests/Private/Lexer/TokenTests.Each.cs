@@ -66,12 +66,15 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
+        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
+        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
+        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string code = "items";
-            string input = "each item in " + code + lineBreak + "p= item";
+            string expectedCode = code + trailingWhitespace;
+            string input = "each item in " + expectedCode + lineBreak + "p= item";
 
             SourceReader source = new(new StringReader(input));
 
@@ -81,12 +84,12 @@ namespace Pug.Tokenizer.Tests
                 Is.EqualTo(new EachToken
                 {
                     Start = new Location(1, 1),
-                    End = new Location(1, code.Length + 14),
+                    End = new Location(1, expectedCode.Length + 14),
                     Value = "item",
                     Key = null,
-                    Code = code
+                    Code = expectedCode
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, code.Length + 14)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, expectedCode.Length + 14)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 

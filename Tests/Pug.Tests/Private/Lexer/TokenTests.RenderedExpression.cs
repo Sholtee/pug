@@ -18,6 +18,8 @@ namespace Pug.Tokenizer.Tests
         [TestCase("!= html", "html", false)]
         [TestCase("=   title", "title", true)]
         [TestCase("!=\thtml", "html", false)]
+        [TestCase("= title ", "title ", true)]
+        [TestCase("!= html\t", "html\t", false)]
         public static void TryTokenize_ShouldReturnRenderedExpressionToken(string input, string value, bool mustEscape)
         {
             SourceReader source = new(new StringReader(input));
@@ -36,12 +38,15 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
+        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
+        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
+        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string code = "title";
-            string input = "= " + code + lineBreak + "p= title";
+            string expectedValue = code + trailingWhitespace;
+            string input = "= " + expectedValue + lineBreak + "p= title";
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(RenderedExpressionToken.TryTokenize(new LexerState(source)));
@@ -50,11 +55,11 @@ namespace Pug.Tokenizer.Tests
                 Is.EqualTo(new RenderedExpressionToken
                 {
                     Start = new Location(1, 1),
-                    End = new Location(1, code.Length + 3),
-                    Value = code,
+                    End = new Location(1, expectedValue.Length + 3),
+                    Value = expectedValue,
                     MustEscape = true
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, code.Length + 3)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, expectedValue.Length + 3)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
