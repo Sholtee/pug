@@ -84,7 +84,7 @@ namespace Pug.Tokenizer.Tests
                 () => TextInterpolationToken.TryTokenize(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

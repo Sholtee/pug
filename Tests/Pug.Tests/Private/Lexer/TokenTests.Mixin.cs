@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class MixinTokenTests
@@ -131,7 +132,6 @@ namespace Pug.Tokenizer.Tests
         [TestCase("mixin ")]
         [TestCase("mixin\t")]
         [TestCase("mixin\nlist")]
-        [TestCase("mixin list(")]
         [TestCase("mixinlist")]
         [TestCase("mixin-list")]
         [TestCase("list")]
@@ -140,6 +140,20 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(MixinToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInvalidArguments()
+        {
+            SourceReader source = new(new StringReader("mixin list("));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => MixinToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

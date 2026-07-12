@@ -92,7 +92,7 @@ namespace Pug.Tokenizer.Tests
                 () => PipeToken.TryTokenize(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.Interpolation_InvalidExpression));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 8)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("#{name"));
         }

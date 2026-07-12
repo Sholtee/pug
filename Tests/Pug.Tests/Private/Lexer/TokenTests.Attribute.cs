@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class AttributeTokenTests
@@ -151,6 +152,21 @@ namespace Pug.Tokenizer.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
+        }
+
+        [TestCase("title=\"unterminated")]
+        [TestCase("class=)")]
+        public static void TryTokenize_ShouldThrowForInvalidValue(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => AttributeToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Does.StartWith("Invalid"));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }
 }

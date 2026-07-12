@@ -61,6 +61,24 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Each loop requires a valid identifier..
+        /// </summary>
+        internal static string EachToken_InvalidIdentifier {
+            get {
+                return ResourceManager.GetString("EachToken_InvalidIdentifier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each loop requires the &quot;in&quot; keyword..
+        /// </summary>
+        internal static string EachToken_MissingInKeyword {
+            get {
+                return ResourceManager.GetString("EachToken_MissingInKeyword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Inconsistent indentation. Expecting either {0} or {1} spaces/tabs..
         /// </summary>
         internal static string IndentToken_InconsistentIndentation {
@@ -102,6 +120,15 @@ namespace Pug.Properties {
         internal static string ValueToken_InvalidExpression {
             get {
                 return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid string..
+        /// </summary>
+        internal static string ValueToken_InvalidString {
+            get {
+                return ResourceManager.GetString("ValueToken_InvalidString", resourceCulture);
             }
         }
     }

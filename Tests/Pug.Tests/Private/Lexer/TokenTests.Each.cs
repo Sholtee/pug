@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,14 +11,19 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class EachTokenTests
     {
         [TestCase("each item in items", "item", null, "items")]
         [TestCase("for item in items", "item", null, "items")]
+        [TestCase("for item in items\t", "item", null, "items\t")]
+        [TestCase("for item in (await GetItems()) ", "item", null, "(await GetItems()) ")]
         [TestCase("each item, index in items", "item", "index", "items")]
         [TestCase("for item,\tindex in items", "item", "index", "items")]
+        [TestCase("for item, index in items\t", "item", "index", "items\t")]
+        [TestCase("for item,index in (await GetItems()) ", "item", "index", "(await GetItems()) ")]
         public static void TryTokenize_ShouldReturnEachToken(string input, string value, string? key, string code)
         {
             SourceReader source = new(new StringReader(input));
@@ -85,15 +91,6 @@ namespace Pug.Tokenizer.Tests
         }
 
         [TestCase("")]
-        [TestCase("each")]
-        [TestCase("each ")]
-        [TestCase("each 1item in items")]
-        [TestCase("each item, 1index in items")]
-        [TestCase("each item of items")]
-        [TestCase("each item in")]
-        [TestCase("each item in ")]
-        [TestCase("each item, index items")]
-        [TestCase("each item in items[0")]
         [TestCase("foreach item in items")]
         [TestCase("item in items")]
         public static void TryTokenize_ShouldRejectNonEachToken(string input)
@@ -101,6 +98,60 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(EachToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("each")]
+        [TestCase("each ")]
+        [TestCase("each 1item in items")]
+        [TestCase("for")]
+        [TestCase("for ")]
+        [TestCase("for 1item in items")]
+        [TestCase("each item, 1index in items")]
+        [TestCase("for item, 1index in items")]
+        public static void TryTokenize_ShouldThrowForInvalidIdentifier(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => EachToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidIdentifier));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("each item of items")]
+        [TestCase("each item, index items")]
+        [TestCase("for item of items")]
+        [TestCase("for item, index items")]
+        public static void TryTokenize_ShouldThrowForMissingInKeyword(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => EachToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.EachToken_MissingInKeyword));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("each item in")]
+        [TestCase("each item in ")]
+        [TestCase("each item in items[0")]
+        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => EachToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

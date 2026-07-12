@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class AndAttributesTokenTests
@@ -122,13 +124,26 @@ namespace Pug.Tokenizer.Tests
         [TestCase("&attributes{attrs}")]
         [TestCase("&attributes1(attrs)")]
         [TestCase("&attributes_(attrs)")]
-        [TestCase("&attributes(attrs")]
         [TestCase("text&attributes(attrs)")]
         public static void TryTokenize_ShouldRejectNonAndAttributesToken(string input)
         {
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInvalidExpression()
+        {
+            SourceReader source = new(new StringReader("&attributes(attrs"));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => AndAttributesToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

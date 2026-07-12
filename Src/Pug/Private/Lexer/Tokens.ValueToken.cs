@@ -37,7 +37,7 @@ namespace Pug.Internals
 
             int quote = source.Peek(start);
             if (quote is not ('\'' or '"'))
-                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+                throw new InvalidOperationException(Resources.ValueToken_InvalidString);
 
             ReadOnlySpan<char> terminators = stackalloc char[] { (char) quote };
 
@@ -49,7 +49,7 @@ namespace Pug.Internals
                 tokenEnd += source.ReadUntil(tokenEnd, terminators).Length;
 
                 if (source.Peek(tokenEnd) is -1)
-                    throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+                    throw new InvalidOperationException(Resources.ValueToken_InvalidString);
 
                 int backslashes = 0;
 

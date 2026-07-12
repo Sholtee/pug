@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class CallTokenTests
@@ -132,13 +133,26 @@ namespace Pug.Tokenizer.Tests
         [TestCase("+ ")]
         [TestCase("+\t")]
         [TestCase("+\nlist")]
-        [TestCase("+list(")]
         [TestCase("list")]
         public static void TryTokenize_ShouldRejectNonCallToken(string input)
         {
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(CallToken.TryTokenize(new LexerState(source)));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInvalidArguments()
+        {
+            SourceReader source = new(new StringReader("+list("));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => CallToken.TryTokenize(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

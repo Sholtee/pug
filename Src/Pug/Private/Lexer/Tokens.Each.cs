@@ -7,6 +7,8 @@ using System;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>each</c> token for iterating over a C# expression with <c>in</c>.
     /// </summary>
@@ -36,8 +38,7 @@ namespace Pug.Internals
 
             SkipInlineWhitespaces();
 
-            if (!TryReadIdentifier(out string value))
-                return TokenizationFailure.Instance;
+            string value = ReadIdentifier();
 
             SkipInlineWhitespaces();
 
@@ -49,14 +50,13 @@ namespace Pug.Internals
 
                 SkipInlineWhitespaces();
 
-                if (!TryReadIdentifier(out key))
-                    return TokenizationFailure.Instance;
+                key = ReadIdentifier();
 
                 SkipInlineWhitespaces();
             }
 
             if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
-                return TokenizationFailure.Instance;
+                throw new InvalidOperationException(Resources.EachToken_MissingInKeyword);
 
             SkipInlineWhitespaces();
 
@@ -65,14 +65,13 @@ namespace Pug.Internals
                 new EachToken
                 {
                     Start = source.Location,
-                    
                     Value = value,
                     Key = key,
-                    Code = ReadExpression(source, offset, "\r\n", out int tokenEnd).ToString(),
-                    End = source.Consume(tokenEnd),
+                    Code = ReadExpression(source, offset, "\r\n", out offset).ToString(),
+                    End = source.Consume(offset),
                 }
             );
-       
+
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
                 value = source.ReadUntil(offset, Whitespaces);
@@ -86,18 +85,14 @@ namespace Pug.Internals
 
             void SkipInlineWhitespaces() => offset += source.Skip(offset, Whitespaces);
 
-            bool TryReadIdentifier(out string identifier)
+            string ReadIdentifier()
             {
-                identifier = string.Empty;
-
                 ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, WordCharacters));
                 if (span.IsEmpty || char.IsDigit(span[0]))
-                    return false;
+                    throw new InvalidOperationException(Resources.EachToken_InvalidIdentifier);
 
                 offset += span.Length;
-                identifier = span.ToString();
-
-                return true;
+                return span.ToString();
             }
         }
     }

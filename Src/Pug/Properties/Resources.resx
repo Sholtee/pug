@@ -120,6 +120,12 @@
   <data name="IndentToken_InconsistentIndentation" xml:space="preserve">
     <value>Inconsistent indentation. Expecting either {0} or {1} spaces/tabs.</value>
   </data>
+  <data name="EachToken_InvalidIdentifier" xml:space="preserve">
+    <value>Each loop requires a valid identifier.</value>
+  </data>
+  <data name="EachToken_MissingInKeyword" xml:space="preserve">
+    <value>Each loop requires the "in" keyword.</value>
+  </data>
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
   </data>
@@ -131,5 +137,8 @@
   </data>
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>
+  </data>
+  <data name="ValueToken_InvalidString" xml:space="preserve">
+    <value>Invalid string.</value>
   </data>
 </root>
