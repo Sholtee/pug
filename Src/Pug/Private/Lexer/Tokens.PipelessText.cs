@@ -36,7 +36,7 @@ namespace Pug.Internals
             StringBuilder value = new();
             Location initialLocation = source.Location;
             Location? tokenStart = null;
-            bool dedented;
+            bool dedented = false;
 
             while (true)
             {
@@ -49,17 +49,29 @@ namespace Pug.Internals
                     continue;
                 }
 
-                Location lineStart = source.Location;
-                bool appendLineBreak = !context.IsFirstLine;
-
-                if (!TryConsumeLinePrefix(out dedented))
-                    break;
-
-                if (appendLineBreak)
+                if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
                 {
-                    tokenStart ??= lineStart;
+                    if (source.Peek(0) is -1)
+                        state.ModeState = null;
+
+                    break;
+                }
+
+                if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                {
+                    state.ModeState = null;
+                    dedented = true;
+                    break;
+                }
+
+                if (!context.IsFirstLine)
+                {
+                    tokenStart ??= source.Location;
                     value.Append('\n');
                 }
+
+                source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
+                context.IsFirstLine = false;
             }
 
             if (tokenStart is not Location start)
@@ -86,31 +98,6 @@ namespace Pug.Internals
                     Value = value.ToString()
                 }
             );
-
-            bool TryConsumeLinePrefix(out bool blockDedented)
-            {
-                blockDedented = false;
-
-                if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                {
-                    if (source.Peek(0) is -1)
-                        state.ModeState = null;
-
-                    return false;
-                }
-
-                if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                {
-                    state.ModeState = null;
-                    blockDedented = true;
-                    return false;
-                }
-
-                source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
-                context.IsFirstLine = false;
-
-                return true;
-            }
         }
     }
 }
