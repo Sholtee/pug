@@ -33,6 +33,11 @@ namespace Pug.Internals
         /// <summary>
         /// Reads text content after a text-opening prefix.
         /// </summary>
-        Text
+        Text,
+
+        /// <summary>
+        /// Reads indentation-delimited text content after a dot token.
+        /// </summary>
+        PipelessText
     }
 }

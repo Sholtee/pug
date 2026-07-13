@@ -19,7 +19,7 @@ pug/
 |       |   |-- incompatibilities.md       Intentional differences from PugJS
 |       |   |-- index.md                   Package documentation landing page
 |       |-- Private/                       Internal implementation details
-|       |   |-- Lexer/                     Lexer implementation details
+|       |   |-- Lexer/                     Lexer modes, state, and token rules
 |       |-- Properties/                    Shared project resources
 |       |-- Public/                        Public API surface
 |       |-- HISTORY.md                     Version history
@@ -29,6 +29,7 @@ pug/
 |-- Tests/                                 Unit and performance test projects
 |   |-- Pug.Perf/                          BenchmarkDotNet performance harness
 |   |-- Pug.Tests/                         Unit tests
+|   |   |-- Private/Lexer/                 Lexer mode and token tests
 |   |-- CoverageSettings.xml               Coverage configuration
 |   |-- Directory.Build.props              Shared test project settings
 |   |-- UnitTests.props                    Shared unit test project settings

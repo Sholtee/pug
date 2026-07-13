@@ -141,7 +141,10 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
             state.Indentation.PushIndent(4);
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => LayoutToken.TryTokenize(state))!;
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize(state))
+            )!;
 
             Assert.That
             (

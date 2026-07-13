@@ -44,7 +44,7 @@ namespace Pug.Internals
             Register<SlashToken>(LexerMode.Tag);
             Register<StartAttributesToken>(LexerMode.Tag, LexerMode.Attributes);
             Register<StartTextToken>(LexerMode.Tag, LexerMode.Text, typeof(TextToken).Name);
-            Register<DotToken>(LexerMode.Tag, LexerMode.Default);
+            Register<DotToken>(LexerMode.Tag, LexerMode.PipelessText);
 
             Register<AttributeToken>(LexerMode.Attributes);
             Register<AndAttributesToken>(LexerMode.Attributes);
@@ -56,6 +56,11 @@ namespace Pug.Internals
             Register<NewlineToken>(LexerMode.Text, LexerMode.Default);
             Register<TextInterpolationToken>(LexerMode.Text);
             Register<TextToken>(LexerMode.Text);
+
+            Register<TextInterpolationToken>(LexerMode.PipelessText);
+            Register<PipelessTextToken>(LexerMode.PipelessText);
+            Register<EosToken>(LexerMode.PipelessText, LexerMode.Default);
+            Register<LayoutToken>(LexerMode.PipelessText, LexerMode.Default, typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name);
 
             static void RegisterStatementTokens(LexerMode mode)
             {

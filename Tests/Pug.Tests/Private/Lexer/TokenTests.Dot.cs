@@ -1,9 +1,8 @@
 /********************************************************************************
-* TokenTests.Dot.cs                                                             *
+* TokenTests.Dot.cs                                                            *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -11,257 +10,48 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
-    using Properties;
 
     [TestFixture]
     internal sealed class DotTokenTests
     {
         [Test]
-        public static void TryTokenize_ShouldReturnMultilineTextAndLeaveDedentingNewline()
+        public static void TryTokenize_ShouldReturnDotToken()
         {
-            SourceReader source = new(new StringReader(".\n  first\n    second\n  third\np"));
+            SourceReader source = new(new StringReader(".\n  text"));
+            LexerState state = new(source);
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
+            Assert.That(state.ModeState, Is.Null);
+
+            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize(state));
 
             Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
+                token,
+                Is.EqualTo(new DotToken
                 {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 8),
-                        Value = "first"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 8),
-                        End = new Location(3, 3),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 3),
-                        End = new Location(3, 11),
-                        Value = "  second"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 11),
-                        End = new Location(4, 3),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(4, 3),
-                        End = new Location(4, 8),
-                        Value = "third"
-                    }
+                    Start = new Location(1, 1),
+                    End = new Location(1, 2)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(4, 8)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 2)));
+            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("\n  text"));
+            Assert.That(state.ModeState, Is.TypeOf<PipelessTextContext>());
         }
 
         [Test]
-        public static void TryTokenize_ShouldStripOpeningContentIndentAndPreserveRelativeTextSpacing()
-        {
-            SourceReader source = new(new StringReader(".\n      kutya\n        cica\np"));
-
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 7),
-                        End = new Location(2, 12),
-                        Value = "kutya"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 12),
-                        End = new Location(3, 7),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 7),
-                        End = new Location(3, 13),
-                        Value = "  cica"
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(3, 13)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldUseOpeningContentLineAsBlockIndent()
-        {
-            SourceReader source = new(new StringReader(".\n    first\n  second\np"));
-
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 5),
-                        End = new Location(2, 10),
-                        Value = "first"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 10),
-                        End = new Location(3, 3),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 3),
-                        End = new Location(3, 9),
-                        Value = "second"
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(3, 9)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldReturnTextInterpolations()
-        {
-            SourceReader source = new(new StringReader(".\n  Hello #{name} and !{html}\np"));
-
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 9),
-                        Value = "Hello "
-                    },
-                    new TextInterpolationToken
-                    {
-                        Start = new Location(2, 9),
-                        End = new Location(2, 16),
-                        Value = "name",
-                        MustEscape = true
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 16),
-                        End = new Location(2, 21),
-                        Value = " and "
-                    },
-                    new TextInterpolationToken
-                    {
-                        Start = new Location(2, 21),
-                        End = new Location(2, 28),
-                        Value = "html",
-                        MustEscape = false
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 28)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldPreserveBlankLinesAsText()
-        {
-            SourceReader source = new(new StringReader(".\n  first\n\n  third\np"));
-
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 2)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 8),
-                        Value = "first"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 8),
-                        End = new Location(3, 1),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 1),
-                        End = new Location(4, 3),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(4, 3),
-                        End = new Location(4, 8),
-                        Value = "third"
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(4, 8)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldAcceptTrailingWhitespaceAndCrLf()
+        public static void TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak()
         {
             SourceReader source = new(new StringReader(". \t\r\n  text"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(DotToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize(new LexerState(source)));
 
             Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
+                token,
+                Is.EqualTo(new DotToken
                 {
-                    new DotToken
-                    {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 4)
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 7),
-                        Value = "text"
-                    }
+                    Start = new Location(1, 1),
+                    End = new Location(1, 4)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 7)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("\r\n  text"));
         }
 
         [TestCase("")]
@@ -277,21 +67,6 @@ namespace Pug.Tokenizer.Tests
             TokenTest.AssertRejects(DotToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldThrowForInvalidTextInterpolationExpression()
-        {
-            SourceReader source = new(new StringReader(".\n  text #{name"));
-
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
-            (
-                () => DotToken.TryTokenize(new LexerState(source))
-            )!;
-
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 8)));
-            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("#{name"));
         }
     }
 }

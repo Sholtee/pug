@@ -12,7 +12,7 @@ namespace Pug.Internals
     /// Represents a <c>text</c> token for plain text content.
     /// </summary>
     /// <example><code><![CDATA[p Inline text]]></code></example>
-    internal sealed record TextToken : ValueToken
+    internal record TextToken : ValueToken
     {
         public static TokenizationResult TryTokenize(LexerState state)
         {
@@ -32,7 +32,7 @@ namespace Pug.Internals
             );
         }
 
-        private static bool TryReadText(SourceReader source, out string value, out int textEnd)
+        protected static bool TryReadText(SourceReader source, out string value, out int textEnd)
         {
             value = null!;
             textEnd = 0;

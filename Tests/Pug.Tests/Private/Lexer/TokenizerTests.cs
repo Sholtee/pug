@@ -221,23 +221,11 @@ namespace Pug.Tests
                         Start = new Location(1, 4),
                         End = new Location(1, 5)
                     },
-                    new TextToken
+                    new PipelessTextToken
                     {
-                        Start = new Location(2, 3),
-                        End = new Location(2, 8),
-                        Value = "kutya"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(2, 8),
-                        End = new Location(3, 3),
-                        Value = "\n"
-                    },
-                    new TextToken
-                    {
-                        Start = new Location(3, 3),
+                        Start = new Location(2, 1),
                         End = new Location(3, 9),
-                        Value = "  cica"
+                        Value = "  kutya\n    cica"
                     },
                     new NewlineToken
                     {
@@ -249,6 +237,116 @@ namespace Pug.Tests
                         Start = new Location(4, 1),
                         End = new Location(4, 2),
                         Value = "p"
+                    }
+                }));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnToDefaultModeAfterEmptyPipelessTextBlock()
+        {
+            SourceReader source = new(new StringReader("p.\nspan"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new TagToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 2),
+                        Value = "p"
+                    },
+                    new DotToken
+                    {
+                        Start = new Location(1, 2),
+                        End = new Location(1, 3)
+                    },
+                    new NewlineToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 1)
+                    },
+                    new TagToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 5),
+                        Value = "span"
+                    }
+                }));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldKeepPipelessTextModeAcrossTextInterpolation()
+        {
+            SourceReader source = new(new StringReader("p.\n  #{name}\n  Welcome\nspan"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new TagToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 2),
+                        Value = "p"
+                    },
+                    new DotToken
+                    {
+                        Start = new Location(1, 2),
+                        End = new Location(1, 3)
+                    },
+                    new PipelessTextToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(2, 3),
+                        Value = "  "
+                    },
+                    new TextInterpolationToken
+                    {
+                        Start = new Location(2, 3),
+                        End = new Location(2, 10),
+                        Value = "name",
+                        MustEscape = true
+                    },
+                    new PipelessTextToken
+                    {
+                        Start = new Location(2, 10),
+                        End = new Location(3, 10),
+                        Value = "\n  Welcome"
+                    },
+                    new NewlineToken
+                    {
+                        Start = new Location(4, 1),
+                        End = new Location(4, 1)
+                    },
+                    new TagToken
+                    {
+                        Start = new Location(4, 1),
+                        End = new Location(4, 5),
+                        Value = "span"
+                    }
+                }));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnEosInPipelessTextMode()
+        {
+            SourceReader source = new(new StringReader(string.Empty));
+
+            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.PipelessText).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new EosToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 1)
                     }
                 }));
         }
