@@ -147,6 +147,18 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
+        {
+            SourceReader source = new(new StringReader("\n"));
+            LexerState state = CreateState(source);
+
+            Assert.That(TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.That(state.ModeState, Is.Null);
+        }
+
+        [Test]
         public static void TryTokenize_ShouldReturnEmptySuccessWhenBlockDedentsAfterInterpolation()
         {
             SourceReader source = new(new StringReader("\np"));

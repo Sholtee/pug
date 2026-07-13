@@ -34,21 +34,9 @@ namespace Pug.Internals
                 return TokenizationFailure.Instance;
 
             StringBuilder value = new();
-
-            Location
-                initialLocation = source.Location,
-                tokenEnd = initialLocation;
-
+            Location initialLocation = source.Location;
             Location? tokenStart = null;
-
-            if (context.IsFirstLine && source.GetLineBreakLength() > 0 && !TryConsumeLinePrefix(out _, out _, out _, out _))
-                // A dedenting first content line terminates a valid, empty pipeless block.
-                // The empty success commits the mode-state transition without consuming that line.
-                // Example:
-                //     script.
-                //     p
-                // the "p" line belongs to the outer mode.
-                return new TokenizationSuccess([]);
+            bool dedented;
 
             while (true)
             {
@@ -56,36 +44,31 @@ namespace Pug.Internals
                 {
                     tokenStart ??= source.Location;
                     value.Append(text);
-                    tokenEnd = source.Consume(textEnd);
+                    source.Consume(textEnd);
 
                     continue;
                 }
 
-                if (!TryConsumeLinePrefix(out Location lineStart, out Location contentStart, out bool appendLineBreak, out bool blockEnded))
-                {
-                    // A dedent after interpolation may end the block before this invocation emits text.
-                    // Example:
-                    //    p.
-                    //       #{name}
-                    //    span
-                    if (blockEnded && tokenStart is null)
-                        return new TokenizationSuccess([]);
+                Location lineStart = source.Location;
+                bool appendLineBreak = !context.IsFirstLine;
 
+                if (!TryConsumeLinePrefix(out dedented))
                     break;
-                }
 
                 if (appendLineBreak)
                 {
                     tokenStart ??= lineStart;
                     value.Append('\n');
-                    tokenEnd = contentStart;
                 }
             }
 
             if (tokenStart is not Location start)
             {
-                // Structural input may be consumed without producing text.
-                // Example: the trailing opening line break in "p.\n" is consumed before reaching EOS.
+                // A dedent commits the mode transition without consuming the outer line.
+                if (dedented)
+                    return new TokenizationSuccess([]);
+
+                // Structural input, such as the opening line break in "p.\n", was consumed.
                 if (source.Location != initialLocation)
                     return new TokenizationSuccess([]);
 
@@ -99,17 +82,14 @@ namespace Pug.Internals
                 new PipelessTextToken
                 {
                     Start = start,
-                    End = tokenEnd,
+                    End = source.Location,
                     Value = value.ToString()
                 }
             );
 
-            bool TryConsumeLinePrefix(out Location lineStart, out Location contentStart, out bool appendLineBreak, out bool blockEnded)
+            bool TryConsumeLinePrefix(out bool blockDedented)
             {
-                lineStart = source.Location;
-                contentStart = lineStart;
-                appendLineBreak = false;
-                blockEnded = false;
+                blockDedented = false;
 
                 if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
                 {
@@ -122,12 +102,11 @@ namespace Pug.Internals
                 if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                 {
                     state.ModeState = null;
-                    blockEnded = true;
+                    blockDedented = true;
                     return false;
                 }
 
-                contentStart = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
-                appendLineBreak = !context.IsFirstLine;
+                source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
                 context.IsFirstLine = false;
 
                 return true;
