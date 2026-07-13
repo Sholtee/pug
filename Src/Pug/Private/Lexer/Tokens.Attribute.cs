@@ -24,23 +24,24 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            int leadingWhitespace = source.Skip(0, s_whitespace);
+            int
+                leadingWhitespace = source.Skip(0, s_whitespace),
+                offset = leadingWhitespace;
 
-            if (!TryReadName(source, leadingWhitespace, out string name, out int offset))
+            if (!TryReadName(source, ref offset, out string name))
                 return TokenizationFailure.Instance;
 
             string value;
 
-            if (!TryReadValue(source, offset, out ReadOnlySpan<char> valueSpan, out bool mustEscape, out int tokenEnd))
+            if (!TryReadValue(source, ref offset, out ReadOnlySpan<char> valueSpan, out bool mustEscape))
             {
                 value = name;
-                tokenEnd = offset;
                 mustEscape = false;
             }
             else
                 value = valueSpan.ToString();
 
-            int trailingOffset = tokenEnd + source.Skip(tokenEnd, s_whitespace);
+            int trailingOffset = offset + source.Skip(offset, s_whitespace);
 
             // "," is allowed (but optional) after attributes 
             if (source.Peek(trailingOffset) is ',')
@@ -49,40 +50,35 @@ namespace Pug.Internals
             AttributeToken token = new()
             {
                 Start = source.Consume(leadingWhitespace),
-                End = source.Consume(tokenEnd - leadingWhitespace),
+                End = source.Consume(offset - leadingWhitespace),
                 Name = name,
                 Value = value,
                 MustEscape = mustEscape
             };
 
-            source.Consume(trailingOffset - tokenEnd);
+            source.Consume(trailingOffset - offset);
 
             return new TokenizationSuccess(token);
         }
 
-        private static bool TryReadName(SourceReader source, int start, out string name, out int tokenEnd)
+        private static bool TryReadName(SourceReader source, ref int offset, out string name)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(start, "),!='\" \t\r\n");
+            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\" \t\r\n");
 
             if (value.IsEmpty)
             {
                 name = string.Empty;
-                tokenEnd = start;
                 return false;
             }
 
             name = value.ToString();
-            tokenEnd = start + value.Length;
+            offset += value.Length;
             return true;
         }
 
-        private static bool TryReadValue(SourceReader source, int offset, out ReadOnlySpan<char> value, out bool mustEscape, out int tokenEnd)
+        private static bool TryReadValue(SourceReader source, ref int offset, out ReadOnlySpan<char> value, out bool mustEscape)
         {
-            value = default;
-            mustEscape = false;
-            tokenEnd = 0;
-
             int offsetAfterName = offset + source.Skip(offset, s_whitespace);
 
             switch (source.Peek(offsetAfterName))
@@ -98,6 +94,8 @@ namespace Pug.Internals
                     break;
 
                 default:
+                    value = default;
+                    mustEscape = false;
                     return false;
             }
 
@@ -106,11 +104,11 @@ namespace Pug.Internals
             switch (source.Peek(valueStart))
             {
                 case '\'' or '"':
-                    value = ReadString(source, valueStart, out tokenEnd);
+                    value = ReadString(source, valueStart, out offset);
                     return true;
 
                 default:
-                    value = ReadExpression(source, valueStart, " \t\r\n),", out tokenEnd);
+                    value = ReadExpression(source, valueStart, " \t\r\n),", out offset);
                     return true;
             }
         }

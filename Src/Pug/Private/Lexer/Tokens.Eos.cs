@@ -38,7 +38,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     End = source.Location
                 };
-            }       
+            }
         }
     }
 }

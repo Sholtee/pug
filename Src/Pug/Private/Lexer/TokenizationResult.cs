@@ -19,6 +19,8 @@ namespace Pug.Internals
     internal sealed class TokenizationSuccess(params IEnumerable<Token> tokens) : TokenizationResult
     {
         public IEnumerable<Token> Tokens { get; } = tokens;
+
+        public static TokenizationSuccess Empty { get; } = new TokenizationSuccess();
     }
 
     /// <summary>

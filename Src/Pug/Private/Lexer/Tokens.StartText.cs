@@ -19,7 +19,7 @@ namespace Pug.Internals
                 return TokenizationFailure.Instance;
 
             source.Consume(1);
-            return new TokenizationSuccess([]);
+            return TokenizationSuccess.Empty;
         }
     }
 }

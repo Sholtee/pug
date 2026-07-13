@@ -28,7 +28,7 @@ namespace Pug.Internals
             Register<EosToken>(LexerMode.Default);
             // Register default layout as one tokenizer so the line indentation is read once,
             // while diagnostics still list the emitted layout token names.
-            Register<LayoutToken>(LexerMode.Default, LexerMode.Default, typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name);
+            Register<LayoutToken>(LexerMode.Default, LexerMode.Default, LayoutToken.ExpectedTokenNames);
 
             RegisterStatementTokens(LexerMode.Default);
             RegisterStatementTokens(LexerMode.Statement);
@@ -40,27 +40,26 @@ namespace Pug.Internals
             Register<EosToken>(LexerMode.Tag, LexerMode.Default);
             Register<IdToken>(LexerMode.Tag);
             Register<TextInterpolationToken>(LexerMode.Tag);
-            Register<NewlineToken>(LexerMode.Tag, LexerMode.Default);
+            Register<LayoutToken>(LexerMode.Tag, LexerMode.Default, LayoutToken.ExpectedTokenNames);
             Register<SlashToken>(LexerMode.Tag);
             Register<StartAttributesToken>(LexerMode.Tag, LexerMode.Attributes);
             Register<StartTextToken>(LexerMode.Tag, LexerMode.Text, typeof(TextToken).Name);
             Register<DotToken>(LexerMode.Tag, LexerMode.PipelessText);
 
             Register<AttributeToken>(LexerMode.Attributes);
-            Register<AndAttributesToken>(LexerMode.Attributes);
             Register<EndAttributesToken>(LexerMode.Attributes, LexerMode.Tag);
 
             // Text is the steady-state text body. It intentionally does not use
             // StartTextToken because leading spaces here are text content.
             Register<EosToken>(LexerMode.Text, LexerMode.Default);
-            Register<NewlineToken>(LexerMode.Text, LexerMode.Default);
+            Register<LayoutToken>(LexerMode.Text, LexerMode.Default, LayoutToken.ExpectedTokenNames);
             Register<TextInterpolationToken>(LexerMode.Text);
             Register<TextToken>(LexerMode.Text);
 
             Register<TextInterpolationToken>(LexerMode.PipelessText);
             Register<PipelessTextToken>(LexerMode.PipelessText);
             Register<EosToken>(LexerMode.PipelessText, LexerMode.Default);
-            Register<LayoutToken>(LexerMode.PipelessText, LexerMode.Default, typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name);
+            Register<LayoutToken>(LexerMode.PipelessText, LexerMode.Default, LayoutToken.ExpectedTokenNames);
 
             static void RegisterStatementTokens(LexerMode mode)
             {
@@ -84,12 +83,12 @@ namespace Pug.Internals
                 Register<IncludeToken>(mode, LexerMode.Default);
                 Register<DynamicTagToken>(mode, LexerMode.Tag);
                 Register<MixinBlockToken>(mode, LexerMode.Default);
+                Register<WhileToken>(mode, LexerMode.Default);
                 Register<TagToken>(mode, LexerMode.Tag);
                 Register<TextHtmlToken>(mode, LexerMode.Default);
                 Register<PipeToken>(mode, LexerMode.Text);
                 Register<YieldToken>(mode, LexerMode.Default);
                 Register<WhenToken>(mode, LexerMode.Default);
-                Register<WhileToken>(mode, LexerMode.Default);
                 Register<StartTextToken>(mode, LexerMode.Text, typeof(TextToken).Name);
             }
         }
@@ -98,7 +97,7 @@ namespace Pug.Internals
         private static void Register<TToken>(LexerMode mode, LexerMode? nextMode = null) where TToken : Token => Register<TToken>(mode, nextMode ?? mode, typeof(TToken).Name);
 
         [OverloadResolutionPriority(0)]
-        private static void Register<TToken>(LexerMode mode, LexerMode nextMode, params string[] expectedTokenNames) where TToken : Token
+        private static void Register<TToken>(LexerMode mode, LexerMode nextMode, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
             TryTokenizeToken tokenizer = (TryTokenizeToken) typeof(TToken)
                 .GetMethod

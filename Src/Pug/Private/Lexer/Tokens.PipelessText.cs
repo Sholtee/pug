@@ -78,11 +78,11 @@ namespace Pug.Internals
             {
                 // A dedent commits the mode transition without consuming the outer line.
                 if (dedented)
-                    return new TokenizationSuccess([]);
+                    return TokenizationSuccess.Empty;
 
                 // Structural input, such as the opening line break in "p.\n", was consumed.
                 if (source.Location != initialLocation)
-                    return new TokenizationSuccess([]);
+                    return TokenizationSuccess.Empty;
 
                 // No text or structural input was consumed. Leave the current position for another
                 // tokenizer, such as TextInterpolationToken for "#{name}" or EosToken at end of source.

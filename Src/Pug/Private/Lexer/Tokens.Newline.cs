@@ -33,7 +33,7 @@ namespace Pug.Internals
             );
         }
 
-        // Non-default modes register NewlineToken directly, so Tokenizer reflects this single-state signature.
+        // Provides a single-state entry point for focused tokenization.
         public new static TokenizationResult TryTokenize(LexerState state)
         {
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
