@@ -251,11 +251,9 @@ namespace Pug.Internals
         /// <returns>The available text before the first delimiter or the end of the source.</returns>
         public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
         {
-            int count = 0;
-
-            while (true)
+            for (int availableChars, count = 0; ; count = availableChars)
             {
-                int availableChars = RetainedLength - offset;
+                availableChars = RetainedLength - offset;
 
                 // Refill only after the existing retained suffix has been searched completely.
                 if (availableChars <= count)
@@ -276,8 +274,6 @@ namespace Pug.Internals
 
                 if (delimiterIndex >= 0)
                     return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);
-
-                count = availableChars;
             }
         }
 
