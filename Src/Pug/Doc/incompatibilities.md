@@ -52,3 +52,30 @@ div
 The block form is more regular, supports nested structure naturally, and avoids
 extra parser complexity for a feature that is only shorthand for markup that can
 already be expressed with existing syntax.
+
+## No Raw HTML Lines
+
+PugJS accepts unprefixed HTML-looking lines such as:
+
+```pug
+<strong>Raw HTML</strong>
+```
+
+PUG rejects raw HTML lines. Express the markup with Pug syntax instead:
+
+```pug
+strong Raw HTML
+```
+
+When an application intentionally supplies an HTML fragment, render it through
+an unescaped expression instead:
+
+```pug
+!= rawHtml
+```
+
+The application is responsible for ensuring that unescaped content is trusted
+or sanitized.
+
+This keeps templates in one syntax and avoids a separate parsing path for an
+escape hatch whose markup can already be represented directly.

@@ -50,6 +50,16 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldRejectRawHtml()
+        {
+            SourceReader source = new(new StringReader("<strong>Raw HTML</strong>"));
+
+            Assert.Throws<InvalidOperationException>(
+                () => Tokenizer.TryTokenize(source).ToArray());
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldReturnUnbufferedCodeAndRenderedExpressionTokens()
         {
             AssertTokenize(

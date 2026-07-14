@@ -85,7 +85,6 @@ namespace Pug.Internals
                 Register<MixinBlockToken>(mode, LexerMode.Default);
                 Register<WhileToken>(mode, LexerMode.Default);
                 Register<TagToken>(mode, LexerMode.Tag);
-                Register<TextHtmlToken>(mode, LexerMode.Default);
                 Register<PipeToken>(mode, LexerMode.Text);
                 Register<YieldToken>(mode, LexerMode.Default);
                 Register<WhenToken>(mode, LexerMode.Default);
