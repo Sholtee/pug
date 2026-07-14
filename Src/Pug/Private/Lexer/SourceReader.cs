@@ -51,24 +51,59 @@ namespace Pug.Internals
 
         private char[] _buffer = [];
 
+        // _buffer[_bufferStart..(_bufferStart + RetainedLength)].
+        // Keeping a movable head avoids shifting the retained suffix after every Consume call.
+        private int _bufferStart;
+
         private void EnsureBuffered(int count)
         {
-            if (RetainedLength >= count || EndOfSource)
-                return;
+            // TextReader may return a positive short read, so keep filling until the requested
+            // logical length is available or a zero-length read confirms the end of the source.
+            while (RetainedLength < count && !EndOfSource)
+            {
+                // Read ahead by at least the buffer size so small lookahead requests still retain a useful slice.
+                int
+                    required = count - RetainedLength,
+                    preferredReadLength = Math.Max(required, minReadBufferLength),
+                    bufferEnd = _bufferStart + RetainedLength,
+                    available = _buffer.Length - bufferEnd;
 
-            // Read ahead by at least the buffer size so small lookahead requests still retain a useful slice.
-            int
-                toRead = Math.Max(count - RetainedLength, minReadBufferLength),
-                available = _buffer.Length - RetainedLength,
-                required = toRead - available;
+                if (available < required)
+                {
+                    int newBufferLength = count <= _buffer.Length
+                        // The total capacity may already be sufficient, with its free space stranded
+                        // before _bufferStart. In that case only rebase; do not grow.
+                        ? _buffer.Length
 
-            if (required > 0)
-                Array.Resize(ref _buffer, _buffer.Length + required);
+                        // Reserve room for at least one preferred read and otherwise double the buffer.
+                        // This makes repeated growth amortized instead of reallocating for every chunk.
+                        : Math.Max(RetainedLength + preferredReadLength, _buffer.Length * 2);
 
-            int charsRead = source.Read(_buffer, RetainedLength, toRead);
+                    // Always rebase into a new array here. A caller may still hold a span over the
+                    // old buffer while asking for more lookahead, so in-place compaction would mutate it.
+                    char[] newBuffer = new char[newBufferLength];
+                    _buffer.AsSpan(_bufferStart, RetainedLength).CopyTo(newBuffer);
+                    _buffer = newBuffer;
+                    _bufferStart = 0;
+                    bufferEnd = RetainedLength;
+                    available = newBufferLength - bufferEnd;
+                }
 
-            EndOfSource = charsRead is 0;
-            RetainedLength += charsRead;
+                int charsRead = source.Read
+                (
+                    _buffer,
+                    bufferEnd,
+                    Math.Min(preferredReadLength, available)
+                );
+
+                if (charsRead is 0)
+                {
+                    EndOfSource = true;
+                    return;
+                }
+
+                RetainedLength += charsRead;
+            }
         }
 
         /// <summary>
@@ -96,7 +131,7 @@ namespace Pug.Internals
                 lastLineBreak = -1,
                 nextLineBreak;
 
-            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(0, position); (nextLineBreak = discarded.IndexOf('\n')) is not -1;)
+            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); (nextLineBreak = discarded.IndexOf('\n')) is not -1;)
             {
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
@@ -111,10 +146,19 @@ namespace Pug.Internals
                     : position - lastLineBreak
             );
 
+            // Advance the logical head instead of copying the retained suffix on every consume.
             RetainedLength -= position;
+            _bufferStart += position;
 
-            if (RetainedLength > 0)
-                Array.Copy(_buffer, position, _buffer, 0, RetainedLength);
+            if (RetainedLength is 0)
+                _bufferStart = 0;
+            else if (_bufferStart >= _buffer.Length / 2)
+            {
+                // Consume invalidates borrowed spans, so it is safe to compact in place here.
+                // Waiting until half the buffer is discarded amortizes the copy cost.
+                Array.Copy(_buffer, _bufferStart, _buffer, 0, RetainedLength);
+                _bufferStart = 0;
+            }
 
             return Location;
         }
@@ -126,11 +170,13 @@ namespace Pug.Internals
         /// <returns>The character code at <paramref name="offset" />, or <c>-1</c> when the source is exhausted before that offset.</returns>
         public int Peek(int offset)
         {
-            EnsureBuffered(offset + 1);
+            // Most lexer lookahead hits this fast path without calling the underlying TextReader.
+            if (offset >= RetainedLength)
+                EnsureBuffered(offset + 1);
 
             return offset >= RetainedLength
                 ? -1
-                : _buffer[offset];
+                : _buffer[_bufferStart + offset];
         }
 
         /// <summary>
@@ -141,9 +187,13 @@ namespace Pug.Internals
         /// <returns>The available characters in the requested range. The returned span remains valid until this reader mutates its retained buffer.</returns>
         public ReadOnlySpan<char> Read(int offset, int count)
         {
-            EnsureBuffered(offset + count);
+            int required = offset + count;
 
-            int availableChars = _buffer.Length - offset;
+            if (required > RetainedLength)
+                EnsureBuffered(required);
+
+            // Clamp against the logical retained window, not unused or discarded array capacity.
+            int availableChars = RetainedLength - offset;
 
             if (availableChars <= 0)
                 return default;
@@ -151,7 +201,7 @@ namespace Pug.Internals
             if (availableChars > count)
                 availableChars = count;
 
-            return _buffer.AsSpan(offset, availableChars);
+            return _buffer.AsSpan(_bufferStart + offset, availableChars);
         }
 
         /// <summary>
@@ -166,14 +216,19 @@ namespace Pug.Internals
 
             while (true)
             {
-                EnsureBuffered(offset + count + 1);
-
                 int availableChars = RetainedLength - offset;
 
+                // Refill only after every currently retained character has already matched.
                 if (availableChars <= count)
-                    return count;
+                {
+                    EnsureBuffered(offset + count + 1);
+                    availableChars = RetainedLength - offset;
 
-                ReadOnlySpan<char> available = _buffer.AsSpan(offset + count, availableChars - count);
+                    if (availableChars <= count)
+                        return count;
+                }
+
+                ReadOnlySpan<char> available = _buffer.AsSpan(_bufferStart + offset + count, availableChars - count);
 
                 int index = s_indexOfAnyExcept(available, chars);
                 if (index >= 0)
@@ -195,19 +250,27 @@ namespace Pug.Internals
 
             while (true)
             {
-                EnsureBuffered(offset + count + 1);
-
                 int availableChars = RetainedLength - offset;
 
+                // Refill only after the existing retained suffix has been searched completely.
                 if (availableChars <= count)
-                    return _buffer.AsSpan(offset, count);
+                {
+                    EnsureBuffered(offset + count + 1);
+                    availableChars = RetainedLength - offset;
+
+                    // EnsureBuffered reached EOF. Return only the scanned logical window.
+                    if (availableChars <= count)
+                        return availableChars <= 0
+                            ? default
+                            : _buffer.AsSpan(_bufferStart + offset, count);
+                }
 
                 int delimiterIndex = _buffer
-                    .AsSpan(offset + count, availableChars - count)
+                    .AsSpan(_bufferStart + offset + count, availableChars - count)
                     .IndexOfAny(chars);
 
                 if (delimiterIndex >= 0)
-                    return _buffer.AsSpan(offset, count + delimiterIndex);
+                    return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);
 
                 count = availableChars;
             }

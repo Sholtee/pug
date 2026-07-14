@@ -32,6 +32,37 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void Read_ShouldNotExposeUnusedCapacityPastEndOfSource()
+        {
+            SourceReader input = new(new StringReader("abc"));
+
+            AssertRead(input.Read(0, 10), "abc");
+            AssertRead(input.Read(3, 1), string.Empty);
+            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void Read_ShouldNotExposeDiscardedDataAfterConsume()
+        {
+            SourceReader input = new(new StringReader("abcdef"));
+
+            AssertRead(input.Read(0, 6), "abcdef");
+            Assert.That(input.Consume(3), Is.EqualTo(new Location(1, 4)));
+
+            AssertRead(input.Read(0, 10), "def");
+            Assert.That(input.RetainedLength, Is.EqualTo(3));
+        }
+
+        [Test]
+        public static void Read_ShouldContinueAcrossShortReads()
+        {
+            SourceReader input = new(new ChunkedTextReader("abcdef", chunkLength: 2));
+
+            AssertRead(input.Read(1, 4), "bcde");
+            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
         public static void Peek_ShouldReadAheadWithoutConsuming()
         {
             ForwardOnlyTextReader source = new("abc");
@@ -46,6 +77,18 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void Peek_ShouldContinueAcrossShortReads()
+        {
+            ChunkedTextReader source = new("abcdef", chunkLength: 2);
+            SourceReader input = new(source);
+
+            Assert.That(input.Peek(5), Is.EqualTo('f'));
+            Assert.That(source.Position, Is.EqualTo(6));
+            Assert.That(input.Peek(6), Is.EqualTo(-1));
+            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
         public static void Skip_ShouldCountMatchingLookaheadWithoutConsuming()
         {
             SourceReader input = new(new StringReader(" \t\n  value"));
@@ -54,6 +97,35 @@ namespace Pug.Tests
             Assert.That(input.Skip(3, s_spaces), Is.EqualTo(2));
             AssertRead(input.Read(0, 5), " \t\n  ");
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void Lookahead_ShouldUseLogicalOffsetsAfterConsume()
+        {
+            SourceReader input = new(new StringReader("ab  name;tail"), minReadBufferLength: 8);
+
+            AssertRead(input.Read(0, 8), "ab  name");
+            Assert.That(input.Consume(2), Is.EqualTo(new Location(1, 3)));
+
+            Assert.That(input.Peek(0), Is.EqualTo(' '));
+            Assert.That(input.Skip(0, s_spaces), Is.EqualTo(2));
+            AssertRead(input.Read(2, 4), "name");
+            AssertRead(input.ReadUntil(2, ";"), "name");
+        }
+
+        [Test]
+        public static void Read_ShouldPreserveBorrowedSpanAcrossGrowth()
+        {
+            SourceReader input = new(new StringReader("xxname" + new string(' ', 20)), minReadBufferLength: 8);
+
+            AssertRead(input.Read(0, 8), "xxname  ");
+            input.Consume(2);
+
+            ReadOnlySpan<char> name = input.Read(0, 4);
+
+            Assert.That(input.Read(0, 20).Length, Is.EqualTo(20));
+            AssertRead(name, "name");
+            AssertRead(input.Read(0, 4), "name");
         }
 
         [Test]
@@ -156,8 +228,60 @@ namespace Pug.Tests
             Assert.That(source.BlockReadCount, Is.EqualTo(1));
         }
 
+        [Test]
+        public static void Consume_ShouldMaintainRetainedWindowAcrossRefills()
+        {
+            SourceReader input = new(new ForwardOnlyTextReader("ab\ncdef\ngh"), minReadBufferLength: 4);
+
+            AssertRead(input.Read(0, 4), "ab\nc");
+
+            int retainedLength = input.RetainedLength;
+
+            Assert.That(input.Consume(3), Is.EqualTo(new Location(2, 1)));
+            Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 3));
+            AssertRead(input.Read(0, 4), "cdef");
+
+            retainedLength = input.RetainedLength;
+
+            Assert.That(input.Consume(2), Is.EqualTo(new Location(2, 3)));
+            Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 2));
+            AssertRead(input.Read(0, 3), "ef\n");
+
+            retainedLength = input.RetainedLength;
+
+            Assert.That(input.Consume(3), Is.EqualTo(new Location(3, 1)));
+            Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 3));
+            Assert.That(input.Peek(0), Is.EqualTo('g'));
+
+            retainedLength = input.RetainedLength;
+
+            Assert.That(input.Consume(1), Is.EqualTo(new Location(3, 2)));
+            Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 1));
+            AssertRead(input.Read(0, 1), "h");
+        }
+
         private static void AssertRead(ReadOnlySpan<char> actual, string expected) =>
             Assert.That(actual.SequenceEqual(expected.AsSpan()), Is.True);
+
+        private sealed class ChunkedTextReader(string source, int chunkLength) : TextReader
+        {
+            public int Position { get; private set; }
+
+            public override int Read(char[] buffer, int index, int count)
+            {
+                int remainingChars = source.Length - Position;
+
+                if (remainingChars == 0)
+                    return 0;
+
+                int readChars = Math.Min(Math.Min(count, chunkLength), remainingChars);
+
+                source.CopyTo(Position, buffer, index, readChars);
+                Position += readChars;
+
+                return readChars;
+            }
+        }
 
         private sealed class ForwardOnlyTextReader(string source) : TextReader
         {
