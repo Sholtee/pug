@@ -130,11 +130,14 @@ namespace Pug.Internals
 
             int
                 lineBreaks = 0,
-                lastLineBreak = -1,
-                nextLineBreak;
+                lastLineBreak = -1;
 
-            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); (nextLineBreak = discarded.IndexOf('\n')) is not -1;)
+            for(ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); ; )
             {
+                int nextLineBreak = discarded.IndexOf('\n');
+                if (nextLineBreak is -1)
+                    break;
+
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
                 discarded = discarded.Slice(nextLineBreak + 1);
