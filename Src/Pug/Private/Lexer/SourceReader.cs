@@ -132,7 +132,7 @@ namespace Pug.Internals
                 lineBreaks = 0,
                 lastLineBreak = -1;
 
-            for(ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); ; )
+            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); ;)
             {
                 int nextLineBreak = discarded.IndexOf('\n');
                 if (nextLineBreak is -1)
@@ -217,10 +217,8 @@ namespace Pug.Internals
         /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
         public int Skip(int offset, ReadOnlySpan<char> chars)
         {
-            for (int availableChars, count = 0; ; count = availableChars)
+            for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
             {
-                availableChars = RetainedLength - offset;
-
                 // Refill only after every currently retained character has already matched.
                 if (availableChars <= count)
                 {
@@ -247,10 +245,8 @@ namespace Pug.Internals
         /// <returns>The available text before the first delimiter or the end of the source.</returns>
         public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
         {
-            for (int availableChars, count = 0; ; count = availableChars)
+            for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
             {
-                availableChars = RetainedLength - offset;
-
                 // Refill only after the existing retained suffix has been searched completely.
                 if (availableChars <= count)
                 {
@@ -300,7 +296,12 @@ namespace Pug.Internals
             /// </summary>
             /// <param name="offset">The zero-based offset from the current committed position.</param>
             /// <returns><see langword="true" /> when the lookahead is a line terminator or end of source; otherwise, <see langword="false" />.</returns>
-            public bool IsEndOfLine(int offset = 0) => source.Peek(offset) is -1 or '\r' or '\n';
+            public bool IsEndOfLine(int offset = 0) => source.Peek(offset) switch
+            {
+                -1 or '\n' => true,
+                '\r' => source.Peek(offset + 1) is '\n',
+                _ => false
+            };
         }
     }
 }

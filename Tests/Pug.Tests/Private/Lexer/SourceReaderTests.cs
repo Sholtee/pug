@@ -88,6 +88,18 @@ namespace Pug.Tests
             Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
         }
 
+        [TestCase("", true, TestName = "IsEndOfLine_ShouldRecognizeEndOfSource")]
+        [TestCase("\n", true, TestName = "IsEndOfLine_ShouldRecognizeLf")]
+        [TestCase("\r\n", true, TestName = "IsEndOfLine_ShouldRecognizeCrLf")]
+        [TestCase("\r", false, TestName = "IsEndOfLine_ShouldRejectLoneCr")]
+        [TestCase("a", false, TestName = "IsEndOfLine_ShouldRejectRegularCharacter")]
+        public static void IsEndOfLine_ShouldRecognizeSupportedTerminators(string source, bool expected)
+        {
+            SourceReader input = new(new StringReader(source));
+
+            Assert.That(input.IsEndOfLine(), Is.EqualTo(expected));
+        }
+
         [Test]
         public static void Skip_ShouldCountMatchingLookaheadWithoutConsuming()
         {
