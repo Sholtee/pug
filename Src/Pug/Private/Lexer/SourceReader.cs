@@ -217,11 +217,9 @@ namespace Pug.Internals
         /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
         public int Skip(int offset, ReadOnlySpan<char> chars)
         {
-            int count = 0;
-
-            while (true)
+            for (int availableChars, count = 0; ; count = availableChars)
             {
-                int availableChars = RetainedLength - offset;
+                availableChars = RetainedLength - offset;
 
                 // Refill only after every currently retained character has already matched.
                 if (availableChars <= count)
@@ -238,8 +236,6 @@ namespace Pug.Internals
                 int index = s_indexOfAnyExcept(available, chars);
                 if (index >= 0)
                     return count + index;
-
-                count = availableChars;
             }
         }
 
