@@ -16,6 +16,7 @@ namespace Pug.Internals
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
     internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
     {
+        #region Private
         private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
 
         private static readonly IndexOfAnyExcept s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
@@ -105,6 +106,7 @@ namespace Pug.Internals
                 RetainedLength += charsRead;
             }
         }
+        #endregion
 
         /// <summary>
         /// Gets the current source location after committed characters.
