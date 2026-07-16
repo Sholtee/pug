@@ -25,6 +25,7 @@ namespace Pug.Internals
                 tagMode = new(),
                 attributesMode = new(),
                 textMode = new(),
+                startPipelessTextMode = new(),
                 pipelessTextMode = new(),
 
                 // A completed line may only reach source layout or the physical end
@@ -49,7 +50,7 @@ namespace Pug.Internals
                 .Register<SlashToken>(lineEnd)
                 .Register<StartAttributesToken>(attributesMode)
                 .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
-                .Register<DotToken>(pipelessTextMode);
+                .Register<DotToken>(startPipelessTextMode);
 
             attributesMode
                 .Register<AttributeToken>(attributesMode)
@@ -62,6 +63,10 @@ namespace Pug.Internals
                 .Register<TextInterpolationToken>(textMode)
                 .Register<TextToken>(textMode);
 
+            startPipelessTextMode
+                .Register<StartPipelessTextToken>(pipelessTextMode, [typeof(PipelessTextToken).Name])
+                .Include(lineEnd);
+
             pipelessTextMode
                 .Register<TextInterpolationToken>(pipelessTextMode)
                 .Register<PipelessTextToken>(pipelessTextMode)
@@ -72,7 +77,7 @@ namespace Pug.Internals
             Tag = tagMode;
             Attributes = attributesMode;
             Text = textMode;
-            PipelessText = pipelessTextMode;
+            PipelessText = startPipelessTextMode;
             LineEnd = lineEnd;
 
             void RegisterStatementTokens(RegistrationSet registrations)
@@ -154,15 +159,15 @@ namespace Pug.Internals
         /// Extracts tokens from the supplied source using the specified registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
-        /// <param name="registrations">The registrations where tokenization starts.</param>
+        /// <param name="tokenizer">The actual tokenizer to be used</param>
         /// <returns>The extracted tokens.</returns>
-        public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer registrations)
+        public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer tokenizer)
         {
             LexerState state = new(source);
 
             while (!source.EndOfSource || source.RetainedLength > 0)
             {
-                switch (registrations.TryTokenize(state))
+                switch (tokenizer.TryTokenize(state))
                 {
                     case TokenizationFailure failure:
                         throw new InvalidOperationException
@@ -179,7 +184,7 @@ namespace Pug.Internals
                         foreach (Token token in success.Tokens)
                             yield return token;
 
-                        registrations = success.Next!;
+                        tokenizer = success.NextTokenizer!;
                         break;
 
                     default:

@@ -1,5 +1,5 @@
 /********************************************************************************
-* RegistrationSet.cs                                                           *
+* RegistrationSet.cs                                                            *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -87,17 +87,8 @@ namespace Pug.Internals
         public TokenizationResult TryTokenize(LexerState state)
         {
             foreach (Registration registration in _registrations)
-            {
-                object? previousModeState = state.ModeState;
-
                 if (registration.TryTokenize(state) is TokenizationSuccess success)
-                {
-                    if (!ReferenceEquals(this, registration.Next) && ReferenceEquals(previousModeState, state.ModeState))
-                        state.ModeState = null;
-
-                    return success with { Next = registration.Next };
-                }
-            }
+                    return success with { NextTokenizer = registration.Next };
 
             return new TokenizationFailure
             (

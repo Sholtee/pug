@@ -29,9 +29,9 @@ namespace Pug.Internals
         public IEnumerable<Token> Tokens { get; }
 
         /// <summary>
-        /// Gets the registrations enabled after this match.
+        /// Gets the tokenizer enabled after this match.
         /// </summary>
-        public ITokenizer? Next { get; init; }
+        public ITokenizer? NextTokenizer { get; init; }
 
         public static TokenizationSuccess Empty { get; } = new TokenizationSuccess();
     }

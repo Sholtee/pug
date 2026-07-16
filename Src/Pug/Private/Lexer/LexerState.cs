@@ -19,11 +19,5 @@ namespace Pug.Internals
         /// Gets indentation-specific state for the current lexer run.
         /// </summary>
         public IndentationContext Indentation { get; } = new();
-
-        /// <summary>
-        /// Gets or sets state created and owned by the active lexer mode.
-        /// The state is replaced when tokenization enters a different registration set.
-        /// </summary>
-        public object? ModeState { get; set; }
     }
 }

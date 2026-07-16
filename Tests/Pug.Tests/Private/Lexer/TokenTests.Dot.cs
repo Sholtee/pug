@@ -20,8 +20,6 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(".\n  text"));
             LexerState state = new(source);
 
-            Assert.That(state.ModeState, Is.Null);
-
             Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize(state));
 
             Assert.That(
@@ -33,7 +31,6 @@ namespace Pug.Tokenizer.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 2)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("\n  text"));
-            Assert.That(state.ModeState, Is.TypeOf<PipelessTextContext>());
         }
 
         [Test]

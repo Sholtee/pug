@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -21,6 +22,8 @@ namespace Pug.Tokenizer.Tests
         [TestCase("+\tlist", "list", null)]
         [TestCase("+list(items)", "list", "items")]
         [TestCase("+ list(items)", "list", "items")]
+        [TestCase("+list  ", "list", null)]
+        [TestCase("+list(items)\t ", "list", "items")]
         public static void TryTokenize_ShouldReturnCallToken(string input, string value, string? arguments)
         {
             SourceReader source = new(new StringReader(input));
@@ -140,6 +143,76 @@ namespace Pug.Tokenizer.Tests
 
             TokenTest.AssertRejects(CallToken.TryTokenize(new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [TestCase("+button('Save')(class='primary large' id='save-btn' data-action='save')", "(class")]
+        [TestCase("+button().primary", ".primary")]
+        [TestCase("+button.primary", ".primary")]
+        [TestCase("+button()#save-btn", "#save-btn")]
+        [TestCase("+button#save-btn", "#save-btn")]
+        [TestCase("+button()&attributes(attrs)", "&attributes")]
+        [TestCase("+button&attributes(attrs)", "&attributes")]
+        [TestCase("+button text", " text")]
+        [TestCase("+button= value", "= value")]
+        [TestCase("+button: span", ": span")]
+        [TestCase("+button.\n  text", ".\n  text")]
+        public static void Tokenizer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)
+        {
+            int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => Tokenizer.TryTokenize(source).ToArray()
+            )!;
+
+            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+            foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
+                Assert.That(error.Message, Does.Contain(expectedTokenName));
+
+            Assert.That(source.Location, Is.EqualTo(new Location(1, remainingStart + 1)));
+            Assert.That
+            (
+                source.Read(0, input.Length - remainingStart).ToString(),
+                Is.EqualTo(input.Substring(remainingStart))
+            );
+        }
+
+        [Test]
+        public static void Tokenizer_ShouldAllowMixinValuesAsRegularArguments()
+        {
+            const string arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
+            const string input = "+button(" + arguments + ")";
+            SourceReader source = new(new StringReader(input));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens[0],
+                Is.EqualTo(new CallToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1),
+                    Value = "button",
+                    Arguments = arguments
+                })
+            );
+        }
+
+        [Test]
+        public static void Tokenizer_ShouldAllowIndentedCallerBlock()
+        {
+            const string input = "+button()\n  p text";
+            SourceReader source = new(new StringReader(input));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens.Select(static token => token.GetType()),
+                Is.EqualTo(new[] { typeof(CallToken), typeof(IndentToken), typeof(TagToken), typeof(TextToken) })
+            );
         }
 
         [Test]

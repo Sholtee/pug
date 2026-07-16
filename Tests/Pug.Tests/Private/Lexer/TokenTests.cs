@@ -13,21 +13,23 @@ namespace Pug.Tokenizer.Tests
 
     internal static class TokenTest
     {
-        public static Token AssertTokenizes(TokenizationResult result)
+        public static Token AssertTokenizes(TokenizationSuccess? result)
         {
-            Assert.That(result, Is.TypeOf<TokenizationSuccess>());
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.NextTokenizer, Is.Null);
 
-            return ((TokenizationSuccess) result).Tokens.Single();
+            return result.Tokens.Single();
         }
 
-        public static Token[] AssertTokenizesMany(TokenizationResult result)
+        public static Token[] AssertTokenizesMany(TokenizationSuccess? result)
         {
-            Assert.That(result, Is.TypeOf<TokenizationSuccess>());
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.NextTokenizer, Is.Null);
 
-            return ((TokenizationSuccess) result).Tokens.ToArray();
+            return result.Tokens.ToArray();
         }
 
-        public static void AssertRejects(TokenizationResult result) =>
-            Assert.That(result, Is.SameAs(TokenizationFailure.Instance));
+        public static void AssertRejects(TokenizationSuccess? result) =>
+            Assert.That(result, Is.Null);
     }
 }

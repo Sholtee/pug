@@ -32,7 +32,6 @@ namespace Pug.Tokenizer.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(4, 8)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-            Assert.That(state.ModeState, Is.Null);
         }
 
         [Test]
@@ -74,6 +73,29 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldPreserveLeadingBlankLineAfterStart()
+        {
+            SourceReader source = new(new StringReader("\n\n  text"));
+
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(CreateState(source)));
+
+            Assert.That
+            (
+                token,
+                Is.EqualTo
+                (
+                    new PipelessTextToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(3, 7),
+                        Value = "\n  text"
+                    }
+                )
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldStopBeforeTextInterpolation()
         {
             SourceReader source = new(new StringReader("\n  Hello #{name}"));
@@ -91,7 +113,6 @@ namespace Pug.Tokenizer.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(2, 9)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
-            Assert.That(state.ModeState, Is.TypeOf<PipelessTextContext>());
         }
 
         [Test]
@@ -135,85 +156,79 @@ namespace Pug.Tokenizer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnEmptySuccessForEmptyBlock()
+        public static void StartTryTokenize_ShouldRejectEmptyBlock()
         {
             SourceReader source = new(new StringReader("\np"));
-            LexerState state = CreateState(source);
+            LexerState state = new(source);
 
-            Assert.That(TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize(state)), Is.Empty);
+            TokenTest.AssertRejects(StartPipelessTextToken.TryTokenize(state));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-            Assert.That(state.ModeState, Is.Null);
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
+        public static void StartTryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
         {
             SourceReader source = new(new StringReader("\n"));
-            LexerState state = CreateState(source);
+            LexerState state = new(source);
 
-            Assert.That(TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
             Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
-            Assert.That(state.ModeState, Is.Null);
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnEmptySuccessWhenBlockDedentsAfterInterpolation()
+        public static void StartTryTokenize_ShouldStripParentIndent()
+        {
+            SourceReader source = new(new StringReader("\n    text"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("  text"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
             SourceReader source = new(new StringReader("\np"));
-            LexerState state = CreateState(source);
-            ((PipelessTextContext) state.ModeState!).IsFirstLine = false;
+            LexerState state = new(source);
 
-            Assert.That(TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize(state)), Is.Empty);
+            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-            Assert.That(state.ModeState, Is.Null);
         }
 
         [Test]
         public static void TryTokenize_ShouldRejectTextInterpolationWithoutConsumingIt()
         {
             SourceReader source = new(new StringReader("#{name}"));
-            LexerState state = CreateState(source);
-
-            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
-            Assert.That(state.ModeState, Is.TypeOf<PipelessTextContext>());
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldRejectEndOfSourceAndClearModeState()
-        {
-            SourceReader source = new(new StringReader(string.Empty));
-            LexerState state = CreateState(source);
-
-            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(state.ModeState, Is.Null);
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldRejectWhenPipelessTextModeIsInactive()
-        {
-            SourceReader source = new(new StringReader("text"));
             LexerState state = new(source);
 
             TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldRejectEndOfSource()
+        {
+            SourceReader source = new(new StringReader(string.Empty));
+            LexerState state = new(source);
+
+            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         private static LexerState CreateState(SourceReader source, int parentIndent = 0)
         {
-            LexerState state = new(source)
-            {
-                ModeState = new PipelessTextContext()
-            };
+            LexerState state = new(source);
 
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
+
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
 
             return state;
         }

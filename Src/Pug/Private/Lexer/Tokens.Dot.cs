@@ -23,8 +23,6 @@ namespace Pug.Internals
             if (source.GetLineBreakLength(tokenEnd) is 0)
                 return null;
 
-            state.ModeState = new PipelessTextContext();
-
             return new TokenizationSuccess
             (
                 new DotToken

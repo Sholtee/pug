@@ -128,15 +128,49 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.EndOfSource, Is.True);
         }
 
-        [TestCase("br/ text")]
-        [TestCase("br/\ttext")]
-        public static void Tokenizer_ShouldRejectTextAfterSlash(string input)
+        [Test]
+        public static void Tokenizer_ShouldRecognizeExplicitSelfClosingTagBeforeLineBreak()
+        {
+            SourceReader source = new(new StringReader("br/\np"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens.Select(static token => token.GetType()),
+                Is.EqualTo
+                (
+                    new[]
+                    {
+                        typeof(TagToken),
+                        typeof(SlashToken),
+                        typeof(NewlineToken),
+                        typeof(TagToken)
+                    }
+                )
+            );
+        }
+
+        [TestCase("br/ text", "text", 5)]
+        [TestCase("br/\ttext", "text", 5)]
+        [TestCase("br/.class", ".class", 4)]
+        [TestCase("br/#main", "#main", 4)]
+        [TestCase("br/(class='primary')", "(class='primary')", 4)]
+        [TestCase("br/= value", "= value", 4)]
+        public static void Tokenizer_ShouldRejectTagContinuationsAfterSlash(string input, string remaining, int column)
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<InvalidOperationException>(() => Tokenizer.TryTokenize(source).ToArray());
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 5)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => Tokenizer.TryTokenize(source).ToArray()
+            )!;
+
+            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+            foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
+                Assert.That(error.Message, Does.Contain(expectedTokenName));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, column)));
+            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
         }
     }
 }

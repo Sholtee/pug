@@ -1,5 +1,5 @@
 /********************************************************************************
-* Tokens.PipelessText.cs                                                       *
+* Tokens.PipelessText.cs                                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -9,14 +9,23 @@ using System.Text;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Holds indentation state for one pipeless text block.
+    /// Consumes the structural opening line of a pipeless text block without producing a real token.
     /// </summary>
-    internal sealed class PipelessTextContext
+    internal sealed record StartPipelessTextToken : Token
     {
-        /// <summary>
-        /// Gets or sets whether the opening line break is still to be consumed.
-        /// </summary>
-        public bool IsFirstLine { get; set; } = true;
+        public static TokenizationSuccess? TryTokenize(LexerState state)
+        {
+            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
+                return null;
+
+            SourceReader source = state.Source;
+
+            if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                return null;
+
+            source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
+            return TokenizationSuccess.Empty;
+        }
     }
 
     /// <summary>
@@ -30,11 +39,7 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (state.ModeState is not PipelessTextContext context)
-                return null;
-
             StringBuilder value = new();
-            Location initialLocation = source.Location;
             Location? tokenStart = null;
 
             while (true)
@@ -54,23 +59,15 @@ namespace Pug.Internals
                 if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                     break;
 
-                if (!context.IsFirstLine)
-                {
-                    tokenStart ??= source.Location;
-                    value.Append('\n');
-                }
+                tokenStart ??= source.Location;
+                value.Append('\n');
 
                 source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
-                context.IsFirstLine = false;
             }
 
             if (tokenStart is not Location start)
             {
-                // Structural input, such as the opening line break in "p.\n", was consumed.
-                if (source.Location != initialLocation)
-                    return TokenizationSuccess.Empty;
-
-                // No text or structural input was consumed. Leave the current position for another
+                // No text was consumed. Leave the current position for another
                 // tokenizer, such as TextInterpolationToken for "#{name}", layout at a dedent,
                 // or EosToken at end of source.
                 return null;
