@@ -5,15 +5,10 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 
 namespace Pug.Internals
 {
     using Properties;
-
-    using TryTokenizeToken = Func<LexerState, TokenizationResult>;
 
     /// <summary>
     /// Maps lexer modes and token types to token extraction rules.
@@ -21,107 +16,98 @@ namespace Pug.Internals
     internal static class Tokenizer
     {
         #region Private
-        private static readonly Dictionary<LexerMode, List<Registration>> s_registrations = [];
+        private static readonly Dictionary<LexerMode, RegistrationSet> s_registrations = [];
 
         static Tokenizer()
         {
-            Register<EosToken>(LexerMode.Default);
-            // Register default layout as one tokenizer so the line indentation is read once,
-            // while diagnostics still list the emitted layout token names.
-            Register<LayoutToken>(LexerMode.Default, LexerMode.Default, LayoutToken.ExpectedTokenNames);
+            RegistrationSet
+                defaultMode = new(),
+                statementMode = new(),
+                tagMode = new(),
+                attributesMode = new(),
+                textMode = new(),
+                pipelessTextMode = new(),
 
-            RegisterStatementTokens(LexerMode.Default);
-            RegisterStatementTokens(LexerMode.Statement);
+                // A completed line may only reach source layout or the physical end
+                // of the source. Both transition back to the regular statement mode.
+                lineEnd = new RegistrationSet()
+                    .Register<EosToken>(defaultMode)
+                    .Register<LayoutToken>(defaultMode, LayoutToken.ExpectedTokenNames);
 
-            Register<ColonToken>(LexerMode.Tag, LexerMode.Default);
-            Register<AndAttributesToken>(LexerMode.Tag);
-            Register<ClassToken>(LexerMode.Tag);
-            Register<RenderedExpressionToken>(LexerMode.Tag);
-            Register<EosToken>(LexerMode.Tag, LexerMode.Default);
-            Register<IdToken>(LexerMode.Tag);
-            Register<TextInterpolationToken>(LexerMode.Tag);
-            Register<LayoutToken>(LexerMode.Tag, LexerMode.Default, LayoutToken.ExpectedTokenNames);
-            Register<SlashToken>(LexerMode.Tag);
-            Register<StartAttributesToken>(LexerMode.Tag, LexerMode.Attributes);
-            Register<StartTextToken>(LexerMode.Tag, LexerMode.Text, typeof(TextToken).Name);
-            Register<DotToken>(LexerMode.Tag, LexerMode.PipelessText);
+            // Default mode may encounter layout before the next statement.
+            defaultMode.Include(lineEnd);
 
-            Register<AttributeToken>(LexerMode.Attributes);
-            Register<EndAttributesToken>(LexerMode.Attributes, LexerMode.Tag);
+            RegisterStatementTokens(defaultMode);
+            RegisterStatementTokens(statementMode);
+
+            tagMode
+                .Include(lineEnd)
+                .Register<ColonToken>(defaultMode)
+                .Register<AndAttributesToken>(tagMode)
+                .Register<ClassToken>(tagMode)
+                .Register<RenderedExpressionToken>(lineEnd)
+                .Register<IdToken>(tagMode)
+                .Register<SlashToken>(lineEnd)
+                .Register<StartAttributesToken>(attributesMode)
+                .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
+                .Register<DotToken>(pipelessTextMode);
+
+            attributesMode
+                .Register<AttributeToken>(attributesMode)
+                .Register<EndAttributesToken>(tagMode);
 
             // Text is the steady-state text body. It intentionally does not use
             // StartTextToken because leading spaces here are text content.
-            Register<EosToken>(LexerMode.Text, LexerMode.Default);
-            Register<LayoutToken>(LexerMode.Text, LexerMode.Default, LayoutToken.ExpectedTokenNames);
-            Register<TextInterpolationToken>(LexerMode.Text);
-            Register<TextToken>(LexerMode.Text);
+            textMode
+                .Include(lineEnd)
+                .Register<TextInterpolationToken>(textMode)
+                .Register<TextToken>(textMode);
 
-            Register<TextInterpolationToken>(LexerMode.PipelessText);
-            Register<PipelessTextToken>(LexerMode.PipelessText);
-            Register<EosToken>(LexerMode.PipelessText, LexerMode.Default);
-            Register<LayoutToken>(LexerMode.PipelessText, LexerMode.Default, LayoutToken.ExpectedTokenNames);
+            pipelessTextMode
+                .Register<TextInterpolationToken>(pipelessTextMode)
+                .Register<PipelessTextToken>(pipelessTextMode)
+                .Include(lineEnd);
 
-            static void RegisterStatementTokens(LexerMode mode)
+            s_registrations.Add(LexerMode.Default, defaultMode);
+            s_registrations.Add(LexerMode.Statement, statementMode);
+            s_registrations.Add(LexerMode.Tag, tagMode);
+            s_registrations.Add(LexerMode.Attributes, attributesMode);
+            s_registrations.Add(LexerMode.Text, textMode);
+            s_registrations.Add(LexerMode.PipelessText, pipelessTextMode);
+
+            void RegisterStatementTokens(RegistrationSet registrations)
             {
-                Register<BlockToken>(mode, LexerMode.Default);
-                Register<UnbufferedCodeToken>(mode, LexerMode.Default);
-                Register<CallToken>(mode, LexerMode.Default);
-                Register<MixinToken>(mode, LexerMode.Default);
-                Register<CaseToken>(mode, LexerMode.Default);
-                Register<ClassToken>(mode, LexerMode.Tag);
-                Register<RenderedExpressionToken>(mode, LexerMode.Default);
-                Register<CommentToken>(mode, LexerMode.Default);
-                Register<DefaultToken>(mode, LexerMode.Default);
-                Register<DoctypeToken>(mode, LexerMode.Default);
-                Register<EachToken>(mode, LexerMode.Default);
-                Register<ElseIfToken>(mode, LexerMode.Default);
-                Register<ElseToken>(mode, LexerMode.Default);
-                Register<ExtendsToken>(mode, LexerMode.Default);
-                Register<FilterToken>(mode, LexerMode.Default);
-                Register<IdToken>(mode, LexerMode.Tag);
-                Register<IfToken>(mode, LexerMode.Default);
-                Register<IncludeToken>(mode, LexerMode.Default);
-                Register<DynamicTagToken>(mode, LexerMode.Tag);
-                Register<MixinBlockToken>(mode, LexerMode.Default);
-                Register<WhileToken>(mode, LexerMode.Default);
-                Register<TagToken>(mode, LexerMode.Tag);
-                Register<PipeToken>(mode, LexerMode.Text);
-                Register<YieldToken>(mode, LexerMode.Default);
-                Register<WhenToken>(mode, LexerMode.Default);
-                Register<StartTextToken>(mode, LexerMode.Text, typeof(TextToken).Name);
+                registrations
+                    .Register<BlockToken>(defaultMode)
+                    .Register<UnbufferedCodeToken>(defaultMode)
+                    // Mixin calls intentionally do not transition directly to Tag
+                    // mode, so a parenthesized tag attribute list cannot follow.
+                    .Register<CallToken>(defaultMode)
+                    .Register<MixinToken>(defaultMode)
+                    .Register<CaseToken>(defaultMode)
+                    .Register<ClassToken>(tagMode)
+                    .Register<RenderedExpressionToken>(lineEnd)
+                    .Register<CommentToken>(defaultMode)
+                    .Register<DefaultToken>(defaultMode)
+                    .Register<DoctypeToken>(defaultMode)
+                    .Register<EachToken>(defaultMode)
+                    .Register<ElseIfToken>(defaultMode)
+                    .Register<ElseToken>(defaultMode)
+                    .Register<ExtendsToken>(defaultMode)
+                    .Register<FilterToken>(defaultMode)
+                    .Register<IdToken>(tagMode)
+                    .Register<IfToken>(defaultMode)
+                    .Register<IncludeToken>(defaultMode)
+                    .Register<DynamicTagToken>(tagMode)
+                    .Register<MixinBlockToken>(defaultMode)
+                    .Register<WhileToken>(defaultMode)
+                    .Register<TagToken>(tagMode)
+                    .Register<PipeToken>(textMode)
+                    .Register<YieldToken>(defaultMode)
+                    .Register<WhenToken>(defaultMode)
+                    .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
             }
         }
-
-        [OverloadResolutionPriority(1)]
-        private static void Register<TToken>(LexerMode mode, LexerMode? nextMode = null) where TToken : Token => Register<TToken>(mode, nextMode ?? mode, typeof(TToken).Name);
-
-        [OverloadResolutionPriority(0)]
-        private static void Register<TToken>(LexerMode mode, LexerMode nextMode, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
-        {
-            TryTokenizeToken tokenizer = (TryTokenizeToken) typeof(TToken)
-                .GetMethod
-                (
-                    "TryTokenize",
-                    BindingFlags.Public | BindingFlags.Static,
-                    binder: null,
-                    types: [typeof(LexerState)],
-                    modifiers: null
-                )!
-                .CreateDelegate(typeof(TryTokenizeToken));
-
-            if (!s_registrations.TryGetValue(mode, out List<Registration>? registrations))
-            {
-                registrations = [];
-                s_registrations.Add(mode, registrations);
-            }
-
-            registrations.Add
-            (
-                new Registration(tokenizer, nextMode, expectedTokenNames)
-            );
-        }
-
-        private sealed record Registration(TryTokenizeToken TryTokenize, LexerMode NextMode, IReadOnlyList<string> ExpectedTokenNames);
         #endregion
 
         /// <summary>
@@ -133,34 +119,25 @@ namespace Pug.Internals
         public static IEnumerable<Token> TryTokenize(SourceReader source, LexerMode mode = LexerMode.Default)
         {
             LexerState state = new(source);
+            s_registrations.TryGetValue(mode, out RegistrationSet? registrations);
 
             while (!source.EndOfSource || source.RetainedLength > 0)
             {
-                bool matched = false;
-
-                if (s_registrations.TryGetValue(mode, out List<Registration>? registrations))
-                    foreach (Registration registration in registrations)
-                        if (registration.TryTokenize(state) is TokenizationSuccess success)
-                        {
-                            foreach (Token token in success.Tokens)
-                                yield return token;
-
-                            mode = registration.NextMode;
-
-                            matched = true;
-                            break;
-                        }
-
-                if (!matched)
+                if (registrations is null || !registrations.TryTokenize(state, out TokenizationSuccess? success, out RegistrationSet? next))
                     throw new InvalidOperationException
                     (
                         string.Format
                         (
                             Resources.Culture,
                             Resources.Lexer_TokenizationFailed,
-                            string.Join(", ", registrations?.SelectMany(static r => r.ExpectedTokenNames) ?? [])
+                            string.Join(", ", registrations?.ExpectedTokenNames ?? [])
                         )
                     );
+
+                foreach (Token token in success.Tokens)
+                    yield return token;
+
+                registrations = next;
             }
         }
     }
