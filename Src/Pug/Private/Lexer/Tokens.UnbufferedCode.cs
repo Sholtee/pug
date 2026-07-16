@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Internals
@@ -16,20 +17,22 @@ namespace Pug.Internals
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
     internal sealed record UnbufferedCodeToken : ValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '-')
-                return null;
+                return false;
 
             Location start = source.Location;
             int valueStart = source.Skip(1, " \t") + 1;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 source.IsEndOfLine(valueStart) ? TryTokenizeBlock() : TryTokenizeStatement()
             );
+
+            return true;
 
             UnbufferedCodeToken TryTokenizeStatement()
             {

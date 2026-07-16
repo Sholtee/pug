@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -27,14 +28,14 @@ namespace Pug.Internals
         /// </summary>
         public required string Code { get; init; }
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             int offset = 0;
 
             if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
-                return null;
+                return false;
 
             SkipInlineWhitespaces();
 
@@ -60,7 +61,7 @@ namespace Pug.Internals
 
             SkipInlineWhitespaces();
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new EachToken
                 {
@@ -71,6 +72,8 @@ namespace Pug.Internals
                     End = source.Consume(offset),
                 }
             );
+
+            return true;
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {

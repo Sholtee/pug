@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -18,20 +19,20 @@ namespace Pug.Internals
         /// </summary>
         public bool IsRendered { get; init; }
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             const string prefix = "//";
 
             SourceReader source = state.Source;
 
             if (!source.Read(0, prefix.Length).Equals(prefix, StringComparison.Ordinal))
-                return null;
+                return false;
 
             bool isRendered = source.Peek(prefix.Length) is not '-';
             int valueStart = isRendered ? prefix.Length : prefix.Length + 1;
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new CommentToken
                 {
@@ -41,6 +42,8 @@ namespace Pug.Internals
                     IsRendered = isRendered
                 }
             );
+
+            return true;
         }
     }
 }

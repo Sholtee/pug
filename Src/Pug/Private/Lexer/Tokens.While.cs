@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,14 +13,14 @@ namespace Pug.Internals
     /// <example><code><![CDATA[while n < 5]]></code></example>
     internal sealed record WhileToken : KeywordValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordExpression(source, "while", out string value, out int tokenEnd))
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new WhileToken
                 {
@@ -27,6 +29,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -15,18 +16,18 @@ namespace Pug.Internals
     /// <example><code><![CDATA[#{tagName} Dynamic tag]]></code></example>
     internal sealed record DynamicTagToken : ValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '#' || source.Peek(1) is not '{')
-                return null;
+                return false;
 
             ReadOnlySpan<char> value = ReadEnclosedExpression(source, 1, out int tokenEnd);
             if (value.IsEmpty)
                 throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new DynamicTagToken
                 {
@@ -35,6 +36,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

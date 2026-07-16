@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -39,7 +40,7 @@ namespace Pug.Internals
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
@@ -48,7 +49,11 @@ namespace Pug.Internals
                 TryReadModifiedBlock("prepend", BlockMode.Prepend) ??
                 TryReadBlock(0, "block", BlockMode.Replace);
 
-            return token is not null ? new TokenizationSuccess(token) : null;
+            if (token is null)
+                return false;
+
+            tokens.Add(token);
+            return true;
 
             Token? TryReadModifiedBlock(string keyword, BlockMode mode)
             {

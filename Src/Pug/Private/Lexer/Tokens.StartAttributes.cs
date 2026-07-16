@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,14 +13,14 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record StartAttributesToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '(')
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new StartAttributesToken
                 {
@@ -26,6 +28,8 @@ namespace Pug.Internals
                     End = source.Consume(1)
                 }
             );
+
+            return true;
         }
     }
 }

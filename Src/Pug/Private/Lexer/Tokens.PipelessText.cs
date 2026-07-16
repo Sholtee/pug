@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Internals
@@ -13,18 +14,18 @@ namespace Pug.Internals
     /// </summary>
     internal sealed record StartPipelessTextToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return null;
+                return false;
 
             SourceReader source = state.Source;
 
             if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                return null;
+                return false;
 
             source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
-            return TokenizationSuccess.Empty;
+            return true;
         }
     }
 
@@ -35,7 +36,7 @@ namespace Pug.Internals
     ///   const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
-        public new static TokenizationSuccess? TryTokenize(LexerState state)
+        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
@@ -70,10 +71,10 @@ namespace Pug.Internals
                 // No text was consumed. Leave the current position for another
                 // tokenizer, such as TextInterpolationToken for "#{name}", layout at a dedent,
                 // or EosToken at end of source.
-                return null;
+                return false;
             }
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new PipelessTextToken
                 {
@@ -82,6 +83,8 @@ namespace Pug.Internals
                     Value = value.ToString()
                 }
             );
+
+            return true;
         }
     }
 }

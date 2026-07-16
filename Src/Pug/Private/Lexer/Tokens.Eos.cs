@@ -13,32 +13,35 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Done]]></code></example>
     internal sealed record EosToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            return source.Peek(0) is not -1 ? null : new TokenizationSuccess
-            (
-                GetTokens()
-            );
+            if (source.Peek(0) is not -1)
+                return false;
 
-            IEnumerable<Token> GetTokens()
-            {
-                for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > 0; indentation.PopIndent())
-                    // EOF has no line-break prefix to consume, but each outdent still
-                    // marks the indentation column it closes.
-                    yield return new OutdentToken
+            for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > 0; indentation.PopIndent())
+                // EOF has no line-break prefix to consume, but each outdent still
+                // marks the indentation column it closes.
+                tokens.Add
+                (
+                    new OutdentToken
                     {
                         Start = new Location(source.Location.Line, indentation.CurrentIndent),
                         End = new Location(source.Location.Line, indentation.CurrentIndent + 1)
-                    };
+                    }
+                );
 
-                yield return new EosToken
+            tokens.Add
+            (
+                new EosToken
                 {
                     Start = source.Location,
                     End = source.Location
-                };
-            }
+                }
+            );
+
+            return true;
         }
     }
 }

@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,17 +13,17 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record EndAttributesToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
             int leadingWhitespace = source.Skip(0, " \t\r\n");
 
             if (source.Peek(leadingWhitespace) is not ')')
-                return null;
+                return false;
 
             Location start = source.Consume(leadingWhitespace);
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new EndAttributesToken
                 {
@@ -29,6 +31,8 @@ namespace Pug.Internals
                     End = source.Consume(1)
                 }
             );
+
+            return true;
         }
     }
 }

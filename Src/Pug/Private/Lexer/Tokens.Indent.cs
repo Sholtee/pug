@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -15,17 +17,17 @@ namespace Pug.Internals
 
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
-        public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
         {
             if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                return null;
+                return false;
 
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
             state.Indentation.PushIndent(lineIndentation.Indents);
 
             int line = state.Source.Location.Line + 1;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new IndentToken
                 {
@@ -34,6 +36,8 @@ namespace Pug.Internals
                     Value = lineIndentation.Indents
                 }
             );
+
+            return true;
         }
     }
 }

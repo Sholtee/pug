@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,12 +13,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[| Plain text]]></code></example>
     internal sealed record PipeToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '|')
-                return null;
+                return false;
 
             PipeToken token = new()
             {
@@ -27,7 +29,8 @@ namespace Pug.Internals
             if (source.Peek(0) is ' ')
                 source.Consume(1);
 
-            return new TokenizationSuccess(token);
+            tokens.Add(token);
+            return true;
         }
     }
 }

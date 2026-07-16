@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -13,20 +14,20 @@ namespace Pug.Internals
     /// <example><code><![CDATA[else if isGuest]]></code></example>
     internal sealed record ElseIfToken : KeywordValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             const string keyword = "else";
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal) || source.Peek(keyword.Length) is not (' ' or '\t'))
-                return null;
+                return false;
 
             int ifStart = keyword.Length + source.Skip(keyword.Length, " \t");
             if (!TryReadKeywordExpression(source, "if", out string value, out int tokenEnd, ifStart))
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new ElseIfToken
                 {
@@ -35,6 +36,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,19 +13,19 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
-                return null;
+                return false;
 
             int tokenEnd = source.Skip(1, " \t") + 1;
 
             if (source.GetLineBreakLength(tokenEnd) is 0)
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new DotToken
                 {
@@ -31,6 +33,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

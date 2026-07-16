@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -13,20 +15,20 @@ namespace Pug.Internals
     {
         private const string TagNameCharacters = NameCharacters + ":";
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             int tokenEnd = source.Skip(0, WordCharacters);
             if (tokenEnd is 0)
-                return null;
+                return false;
 
             tokenEnd += source.Skip(tokenEnd, TagNameCharacters);
 
             while (source.Peek(tokenEnd - 1) is '-' or ':')
                 tokenEnd--;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new TagToken
                 {
@@ -35,6 +37,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

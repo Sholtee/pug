@@ -10,15 +10,24 @@ using System.Reflection;
 
 namespace Pug.Internals
 {
+    using TokenizerDelegate = Func<LexerState, IList<Token>, bool>;
+
     internal interface ITokenizer
     {
         /// <summary>
-        /// Tries the registrations in order and returns the first successful
-        /// result with its continuation attached.
+        /// Gets the token names expected by this tokenizer.
+        /// </summary>
+        IReadOnlyList<string> ExpectedTokenNames { get; }
+
+        /// <summary>
+        /// Tries the registrations in order and uses the continuation of the
+        /// first successful match.
         /// </summary>
         /// <param name="state">The current lexer state.</param>
-        /// <returns>A success with its continuation, or a failure with the expected token names.</returns>
-        TokenizationResult TryTokenize(LexerState state);
+        /// <param name="tokens">The collection receiving the extracted token(s).</param>
+        /// <param name="nextTokenizer">The tokenizer enabled after a successful match.</param>
+        /// <returns><see langword="true"/> if a registration matched; otherwise, <see langword="false"/>.</returns>
+        bool TryTokenize(LexerState state, IList<Token> tokens, out ITokenizer nextTokenizer);
     }
 
     /// <summary>
@@ -28,6 +37,10 @@ namespace Pug.Internals
     internal sealed class RegistrationSet : ITokenizer
     {
         private readonly List<Registration> _registrations = [];
+
+        /// <inheritdoc />
+        public IReadOnlyList<string> ExpectedTokenNames =>
+            _registrations.SelectMany(static registration => registration.ExpectedTokenNames).ToList();
 
         /// <summary>
         /// Appends the registrations in <paramref name="registrations"/> while
@@ -59,16 +72,16 @@ namespace Pug.Internals
         /// <returns>This registration set.</returns>
         public RegistrationSet Register<TToken>(RegistrationSet next, IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
-            Func<LexerState, TokenizationSuccess?> tokenizer = (Func<LexerState, TokenizationSuccess?>) typeof(TToken)
+            TokenizerDelegate tokenizer = (TokenizerDelegate) typeof(TToken)
                 .GetMethod
                 (
                     "TryTokenize",
                     BindingFlags.Public | BindingFlags.Static,
                     binder: null,
-                    types: [typeof(LexerState)],
+                    types: [typeof(LexerState), typeof(IList<Token>)],
                     modifiers: null
                 )!
-                .CreateDelegate(typeof(Func<LexerState, TokenizationSuccess>));
+                .CreateDelegate(typeof(TokenizerDelegate));
 
             _registrations.Add
             (
@@ -79,21 +92,26 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Tries the registrations in order and returns the first successful
-        /// result with its continuation attached.
+        /// Tries the registrations in order and uses the continuation of the
+        /// first successful match.
         /// </summary>
         /// <param name="state">The current lexer state.</param>
-        /// <returns>A success with its continuation, or a failure with the expected token names.</returns>
-        public TokenizationResult TryTokenize(LexerState state)
+        /// <param name="tokens">The collection receiving the extracted token(s).</param>
+        /// <param name="nextTokenizer">The tokenizer enabled after a successful match.</param>
+        /// <returns><see langword="true"/> if a registration matched; otherwise, <see langword="false"/>.</returns>
+        public bool TryTokenize(LexerState state, IList<Token> tokens, out ITokenizer nextTokenizer)
         {
             foreach (Registration registration in _registrations)
-                if (registration.TryTokenize(state) is TokenizationSuccess success)
-                    return success with { NextTokenizer = registration.Next };
+            {
+                if (!registration.TryTokenize(state, tokens))
+                    continue;
 
-            return new TokenizationFailure
-            (
-                _registrations.SelectMany(static r => r.ExpectedTokenNames).ToList()
-            );
+                nextTokenizer = registration.NextTokenizer;
+                return true;
+            }
+
+            nextTokenizer = null!;
+            return false;
         }
 
         /// <summary>
@@ -102,8 +120,8 @@ namespace Pug.Internals
         /// </summary>
         private sealed record Registration
         (
-            Func<LexerState, TokenizationSuccess?> TryTokenize,
-            RegistrationSet Next,
+            TokenizerDelegate TryTokenize,
+            ITokenizer NextTokenizer,
             IReadOnlyList<string> ExpectedTokenNames
         );
     }

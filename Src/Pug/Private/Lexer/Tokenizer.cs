@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Diagnostics;
 using System.Collections.Generic;
 
 namespace Pug.Internals
@@ -165,33 +164,29 @@ namespace Pug.Internals
         public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer tokenizer)
         {
             LexerState state = new(source);
+            List<Token> tokens = [];
 
             while (!source.EndOfSource || source.RetainedLength > 0)
             {
-                switch (tokenizer.TryTokenize(state))
+                tokens.Clear();
+
+                if (!tokenizer.TryTokenize(state, tokens, out ITokenizer nextTokenizer))
                 {
-                    case TokenizationFailure failure:
-                        throw new InvalidOperationException
+                    throw new InvalidOperationException
+                    (
+                        string.Format
                         (
-                            string.Format
-                            (
-                                Resources.Culture,
-                                Resources.Lexer_TokenizationFailed,
-                                string.Join(", ", failure.ExpectedTokenNames)
-                            )
-                        );
-
-                    case TokenizationSuccess success:
-                        foreach (Token token in success.Tokens)
-                            yield return token;
-
-                        tokenizer = success.NextTokenizer!;
-                        break;
-
-                    default:
-                        Debug.Fail($"Unknown {nameof(TokenizationResult)}");
-                        yield break;
+                            Resources.Culture,
+                            Resources.Lexer_TokenizationFailed,
+                            string.Join(", ", tokenizer.ExpectedTokenNames)
+                        )
+                    );
                 }
+
+                for (int index = 0; index < tokens.Count; index++)
+                    yield return tokens[index];
+
+                tokenizer = nextTokenizer;
             }
         }
     }

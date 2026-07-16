@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -12,18 +14,18 @@ namespace Pug.Internals
     internal sealed record NewlineToken : LayoutToken
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
-        public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
         {
             bool blankLine = state.Source.GetLineBreakLength(lineIndentation.PrefixLength) > 0;
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
-                return null;
+                return false;
 
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
             int line = state.Source.Consume(lineIndentation.PrefixLength).Line;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new NewlineToken
                 {
@@ -31,15 +33,17 @@ namespace Pug.Internals
                     End = new Location(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
                 }
             );
+
+            return true;
         }
 
         // Provides a single-state entry point for focused tokenization.
-        public new static TokenizationSuccess? TryTokenize(LexerState state)
+        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return null;
+                return false;
 
-            return TryTokenize(state, lineIndentation);
+            return TryTokenize(state, tokens, lineIndentation);
         }
     }
 }

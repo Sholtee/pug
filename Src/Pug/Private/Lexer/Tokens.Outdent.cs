@@ -18,44 +18,41 @@ namespace Pug.Internals
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
-        public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
         {
             IndentationContext indentation = state.Indentation;
 
             if (indentation.CurrentIndent <= lineIndentation.Indents)
-                return null;
+                return false;
 
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
-            return new TokenizationSuccess
-            (
-                GetTokens()
-            );
-
-            IEnumerable<Token> GetTokens()
+            for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
-                for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
-                {
-                    if (indentation.NextIndent < lineIndentation.Indents)
-                        throw new InvalidOperationException
+                if (indentation.NextIndent < lineIndentation.Indents)
+                    throw new InvalidOperationException
+                    (
+                        string.Format
                         (
-                            string.Format
-                            (
-                                Resources.Culture,
-                                Resources.IndentToken_InconsistentIndentation,
-                                indentation.NextIndent,
-                                indentation.CurrentIndent
-                            )
-                        );
+                            Resources.Culture,
+                            Resources.IndentToken_InconsistentIndentation,
+                            indentation.NextIndent,
+                            indentation.CurrentIndent
+                        )
+                    );
 
-                    // Emit before popping so the span marks the indentation column being closed.
-                    yield return new OutdentToken
+                // Emit before popping so the span marks the indentation column being closed.
+                tokens.Add
+                (
+                    new OutdentToken
                     {
                         Start = new Location(outdentLine, indentation.CurrentIndent),
                         End = new Location(outdentLine, indentation.CurrentIndent + 1)
-                    };
-                }
+                    }
+                );
             }
+
+            return true;
         }
     }
 }

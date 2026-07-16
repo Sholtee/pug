@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,7 +13,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[:markdown]]></code></example>
     internal sealed record FilterToken : ValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
+        public static bool TryTokenize(LexerState state, IList<Token> tokens) =>
+            TryTokenizePlaceholder(state.Source, tokens);
     }
 }

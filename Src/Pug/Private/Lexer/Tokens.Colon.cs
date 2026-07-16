@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -11,19 +13,19 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) != ':')
-                return null;
+                return false;
 
             int spaces = source.Skip(1, " ");
 
             if (spaces is 0)
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new ColonToken
                 {
@@ -31,6 +33,8 @@ namespace Pug.Internals
                     End = source.Consume(1 + spaces)
                 }
             );
+
+            return true;
         }
     }
 }

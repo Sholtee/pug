@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -20,7 +21,7 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
@@ -29,7 +30,7 @@ namespace Pug.Internals
                 offset = leadingWhitespace;
 
             if (!TryReadName(source, ref offset, out string name))
-                return null;
+                return false;
 
             string value;
 
@@ -58,7 +59,8 @@ namespace Pug.Internals
 
             source.Consume(trailingOffset - offset);
 
-            return new TokenizationSuccess(token);
+            tokens.Add(token);
+            return true;
         }
 
         private static bool TryReadName(SourceReader source, ref int offset, out string name)

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -15,7 +16,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
     internal sealed record TextInterpolationToken : RenderedValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
@@ -32,17 +33,17 @@ namespace Pug.Internals
                     break;
 
                 default:
-                    return null;
+                    return false;
             }
 
             if (source.Peek(1) is not '{')
-                return null;
+                return false;
 
             ReadOnlySpan<char> value = ReadEnclosedExpression(source, 1, out int tokenEnd);
             if (value.IsEmpty)
                 throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new TextInterpolationToken
                 {
@@ -52,6 +53,8 @@ namespace Pug.Internals
                     MustEscape = mustEscape
                 }
             );
+
+            return true;
         }
     }
 }

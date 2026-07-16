@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Internals
@@ -14,14 +15,14 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Inline text]]></code></example>
     internal record TextToken : ValueToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (!TryReadText(source, out string value, out int textEnd))
-                return null;
+                return false;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new TextToken
                 {
@@ -30,6 +31,8 @@ namespace Pug.Internals
                     End = source.Consume(textEnd)
                 }
             );
+
+            return true;
         }
 
         protected static bool TryReadText(SourceReader source, out string value, out int textEnd)

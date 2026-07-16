@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -15,21 +16,21 @@ namespace Pug.Internals
     {
         private const string Spaces = " \t";
 
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
             const string keyword = "mixin";
 
             if (!source.Read(0, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
-                return null;
+                return false;
 
             int nameStart = keyword.Length + source.Skip(keyword.Length, Spaces);
             if (nameStart == keyword.Length)
-                return null;
+                return false;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
             if (name.IsEmpty)
-                return null;
+                return false;
 
             int tokenEnd = nameStart + name.Length;
             string? arguments = null;
@@ -44,7 +45,7 @@ namespace Pug.Internals
 
             tokenEnd += source.Skip(tokenEnd, Spaces);
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new MixinToken
                 {
@@ -54,6 +55,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 
 namespace Pug.Internals
 {
@@ -13,20 +14,20 @@ namespace Pug.Internals
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : ArgumentsToken
     {
-        public static TokenizationSuccess? TryTokenize(LexerState state)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
             const string spaces = " \t";
 
             if (source.Peek(0) is not '+')
-                return null;
+                return false;
 
             // spaces are allowed between the + and the mixin name
             int nameStart = source.Skip(1, spaces) + 1;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
             if (name.IsEmpty)
-                return null;
+                return false;
 
             int tokenEnd = nameStart + name.Length;
 
@@ -48,7 +49,7 @@ namespace Pug.Internals
             if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                 tokenEnd += trailingWhitespaces;
 
-            return new TokenizationSuccess
+            tokens.Add
             (
                 new CallToken
                 {
@@ -58,6 +59,8 @@ namespace Pug.Internals
                     End = source.Consume(tokenEnd)
                 }
             );
+
+            return true;
         }
     }
 }
