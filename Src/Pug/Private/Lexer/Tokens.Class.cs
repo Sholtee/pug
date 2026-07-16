@@ -11,19 +11,19 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
-                return TokenizationFailure.Instance;
+                return null;
 
             int nameLength = source.Skip(1, NameCharacters);
             if (nameLength is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             if (source.Skip(1, InsignificantNameCharacters) == nameLength)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

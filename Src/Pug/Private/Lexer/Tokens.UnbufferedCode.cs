@@ -16,12 +16,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
     internal sealed record UnbufferedCodeToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '-')
-                return TokenizationFailure.Instance;
+                return null;
 
             Location start = source.Location;
             int valueStart = source.Skip(1, " \t") + 1;

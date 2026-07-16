@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
     internal sealed record IfToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
@@ -21,9 +21,9 @@ namespace Pug.Internals
             if (TryReadKeywordExpression(source, "unless", out value, out tokenEnd))
                 return CreateToken(value, tokenEnd, negate: true);
 
-            return TokenizationFailure.Instance;
+            return null;
 
-            TokenizationResult CreateToken(string value, int tokenEnd, bool negate)
+            TokenizationSuccess CreateToken(string value, int tokenEnd, bool negate)
             {
                 return new TokenizationSuccess
                 (

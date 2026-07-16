@@ -13,18 +13,18 @@ namespace Pug.Internals
     /// <example><code><![CDATA[else if isGuest]]></code></example>
     internal sealed record ElseIfToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             const string keyword = "else";
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal) || source.Peek(keyword.Length) is not (' ' or '\t'))
-                return TokenizationFailure.Instance;
+                return null;
 
             int ifStart = keyword.Length + source.Skip(keyword.Length, " \t");
             if (!TryReadKeywordExpression(source, "if", out string value, out int tokenEnd, ifStart))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

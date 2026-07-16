@@ -39,7 +39,7 @@ namespace Pug.Internals
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
@@ -48,7 +48,7 @@ namespace Pug.Internals
                 TryReadModifiedBlock("prepend", BlockMode.Prepend) ??
                 TryReadBlock(0, "block", BlockMode.Replace);
 
-            return token is not null ? new TokenizationSuccess(token) : TokenizationFailure.Instance;
+            return token is not null ? new TokenizationSuccess(token) : null;
 
             Token? TryReadModifiedBlock(string keyword, BlockMode mode)
             {

@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
     internal sealed record IncludeToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, "include", out string value, out int tokenEnd) || value.Length is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

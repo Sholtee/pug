@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[doctype html]]></code></example>
     internal sealed record DoctypeToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, "doctype", out string value, out int tokenEnd))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

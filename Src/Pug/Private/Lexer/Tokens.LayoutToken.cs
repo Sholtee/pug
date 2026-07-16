@@ -16,7 +16,7 @@ namespace Pug.Internals
     /// </remarks>
     internal abstract record LayoutToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             if (LineIndentation.TryRead(state, out LineIndentation lineIndentation))
             {
@@ -30,7 +30,7 @@ namespace Pug.Internals
                     return outdent;
             }
 
-            return TokenizationFailure.Instance;
+            return null;
         }
 
         public static IReadOnlyList<string> ExpectedTokenNames { get; } = [typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name];

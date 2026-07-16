@@ -13,7 +13,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[= pageTitle]]></code></example>
     internal sealed record RenderedExpressionToken : RenderedValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
@@ -33,7 +33,7 @@ namespace Pug.Internals
                     break;
 
                 default:
-                    return TokenizationFailure.Instance;
+                    return null;
             }
 
             valueStart += source.Skip(valueStart, " \t");
@@ -41,7 +41,7 @@ namespace Pug.Internals
             ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
 
             if (value.IsEmpty)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

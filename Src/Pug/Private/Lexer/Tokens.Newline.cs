@@ -12,12 +12,12 @@ namespace Pug.Internals
     internal sealed record NewlineToken : LayoutToken
     {
         // LayoutToken.TryTokenize calls this overload in default mode after it has read indentation once.
-        public static TokenizationResult TryTokenize(LexerState state, LineIndentation lineIndentation)
+        public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
         {
             bool blankLine = state.Source.GetLineBreakLength(lineIndentation.PrefixLength) > 0;
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
-                return TokenizationFailure.Instance;
+                return null;
 
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
@@ -34,10 +34,10 @@ namespace Pug.Internals
         }
 
         // Provides a single-state entry point for focused tokenization.
-        public new static TokenizationResult TryTokenize(LexerState state)
+        public new static TokenizationSuccess? TryTokenize(LexerState state)
         {
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return TokenizationFailure.Instance;
+                return null;
 
             return TryTokenize(state, lineIndentation);
         }

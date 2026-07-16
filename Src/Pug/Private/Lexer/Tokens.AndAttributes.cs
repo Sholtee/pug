@@ -13,13 +13,13 @@ namespace Pug.Internals
     /// <example><code><![CDATA[div#foo(attr-1="foo")&attributes(new Dictionary<string, object?> { ["attr-2"] = "bar" })]]></code></example>
     internal sealed record AndAttributesToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
             const string Attributes = "&attributes(";
 
             if (!source.Read(0, Attributes.Length).Equals(Attributes, StringComparison.Ordinal))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

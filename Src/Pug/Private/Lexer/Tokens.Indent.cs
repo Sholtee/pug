@@ -15,10 +15,10 @@ namespace Pug.Internals
 
         // Called only by LayoutToken.TryTokenize after it has read the shared line indentation.
         // IndentToken is not registered directly because it has no standalone lexer modes.
-        public static TokenizationResult TryTokenize(LexerState state, LineIndentation lineIndentation)
+        public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
         {
             if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                return TokenizationFailure.Instance;
+                return null;
 
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
             state.Indentation.PushIndent(lineIndentation.Indents);

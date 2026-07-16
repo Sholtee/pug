@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[case role]]></code></example>
     internal sealed record CaseToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordExpression(source, "case", out string value, out int tokenEnd))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

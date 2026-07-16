@@ -13,11 +13,11 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Done]]></code></example>
     internal sealed record EosToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
-            return source.Peek(0) is not -1 ? TokenizationFailure.Instance : new TokenizationSuccess
+            return source.Peek(0) is not -1 ? null : new TokenizationSuccess
             (
                 GetTokens()
             );

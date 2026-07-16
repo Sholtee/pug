@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[extends layout.pug]]></code></example>
     internal sealed record ExtendsToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, "extends", out string value, out int tokenEnd) || value.Length is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

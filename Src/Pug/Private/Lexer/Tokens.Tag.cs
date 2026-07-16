@@ -13,13 +13,13 @@ namespace Pug.Internals
     {
         private const string TagNameCharacters = NameCharacters + ":";
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             int tokenEnd = source.Skip(0, WordCharacters);
             if (tokenEnd is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             tokenEnd += source.Skip(tokenEnd, TagNameCharacters);
 

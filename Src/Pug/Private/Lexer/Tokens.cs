@@ -20,11 +20,11 @@ namespace Pug.Internals
         /// </summary>
         public required Location End { get; init; }
 
-        protected static TokenizationResult TryTokenizePlaceholder(SourceReader source)
+        protected static TokenizationSuccess? TryTokenizePlaceholder(SourceReader source)
         {
             _ = source;
 
-            return TokenizationFailure.Instance;
+            return null;
         }
     }
 }

@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[when "admin"]]></code></example>
     internal sealed record WhenToken : KeywordValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (!TryReadKeywordExpression(source, "when", out string value, out int tokenEnd))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

@@ -11,16 +11,16 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a#main-link]]></code></example>
     internal sealed record IdToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '#')
-                return TokenizationFailure.Instance;
+                return null;
 
             int nameLength = source.Skip(1, NameCharacters);
             if (nameLength is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

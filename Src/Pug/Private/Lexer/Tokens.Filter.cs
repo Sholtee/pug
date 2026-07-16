@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[:markdown]]></code></example>
     internal sealed record FilterToken : ValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
+        public static TokenizationSuccess? TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);
     }
 }

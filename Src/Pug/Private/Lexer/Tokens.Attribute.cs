@@ -20,7 +20,7 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
@@ -29,7 +29,7 @@ namespace Pug.Internals
                 offset = leadingWhitespace;
 
             if (!TryReadName(source, ref offset, out string name))
-                return TokenizationFailure.Instance;
+                return null;
 
             string value;
 

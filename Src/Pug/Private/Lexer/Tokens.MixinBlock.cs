@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[mixin wrapper\n  block]]></code></example>
     internal sealed record MixinBlockToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
+        public static TokenizationSuccess? TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);
     }
 }

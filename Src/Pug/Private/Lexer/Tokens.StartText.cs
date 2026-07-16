@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Inline text]]></code></example>
     internal sealed record StartTextToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not ' ')
-                return TokenizationFailure.Instance;
+                return null;
 
             source.Consume(1);
             return TokenizationSuccess.Empty;

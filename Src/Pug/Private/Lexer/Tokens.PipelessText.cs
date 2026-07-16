@@ -26,12 +26,12 @@ namespace Pug.Internals
     ///   const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
-        public new static TokenizationResult TryTokenize(LexerState state)
+        public new static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (state.ModeState is not PipelessTextContext context)
-                return TokenizationFailure.Instance;
+                return null;
 
             StringBuilder value = new();
             Location initialLocation = source.Location;
@@ -86,7 +86,7 @@ namespace Pug.Internals
 
                 // No text or structural input was consumed. Leave the current position for another
                 // tokenizer, such as TextInterpolationToken for "#{name}" or EosToken at end of source.
-                return TokenizationFailure.Instance;
+                return null;
             }
 
             return new TokenizationSuccess

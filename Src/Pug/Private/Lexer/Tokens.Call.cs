@@ -13,20 +13,20 @@ namespace Pug.Internals
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : ArgumentsToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
             const string spaces = " \t";
 
             if (source.Peek(0) is not '+')
-                return TokenizationFailure.Instance;
+                return null;
 
             // spaces are allowed between the + and the mixin name
             int nameStart = source.Skip(1, spaces) + 1;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
             if (name.IsEmpty)
-                return TokenizationFailure.Instance;
+                return null;
 
             int tokenEnd = nameStart + name.Length;
 

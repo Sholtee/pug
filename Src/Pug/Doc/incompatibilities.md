@@ -79,3 +79,22 @@ or sanitized.
 
 This keeps templates in one syntax and avoids a separate parsing path for an
 escape hatch whose markup can already be represented directly.
+
+## No Attributes on Mixin Calls
+
+PugJS allows a tag-style attribute list to follow a mixin call:
+
+```pug
++button('Save')(class='primary large' id='save-btn' data-action='save')
+```
+
+PUG does not accept tag-style attributes after a mixin's ordinary argument
+list. This includes a second parenthesized list, `.class` and `#id` shorthand,
+and `&attributes(...)`. Pass those values as regular parameters instead:
+
+```pug
++button("Save", "primary large", "save-btn", "save")
+```
+
+A single argument-binding path keeps mixin invocation and parsing simpler. The
+mixin decides how those values become output attributes.

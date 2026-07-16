@@ -11,17 +11,17 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) != ':')
-                return TokenizationFailure.Instance;
+                return null;
 
             int spaces = source.Skip(1, " ");
 
             if (spaces is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

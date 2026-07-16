@@ -27,14 +27,14 @@ namespace Pug.Internals
         /// </summary>
         public required string Code { get; init; }
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             int offset = 0;
 
             if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
-                return TokenizationFailure.Instance;
+                return null;
 
             SkipInlineWhitespaces();
 

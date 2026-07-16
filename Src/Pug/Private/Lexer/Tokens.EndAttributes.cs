@@ -11,13 +11,13 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record EndAttributesToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
             int leadingWhitespace = source.Skip(0, " \t\r\n");
 
             if (source.Peek(leadingWhitespace) is not ')')
-                return TokenizationFailure.Instance;
+                return null;
 
             Location start = source.Consume(leadingWhitespace);
 

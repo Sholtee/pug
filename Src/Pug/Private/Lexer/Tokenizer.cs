@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics;
 using System.Collections.Generic;
 
 namespace Pug.Internals
@@ -177,21 +178,30 @@ namespace Pug.Internals
 
             while (!source.EndOfSource || source.RetainedLength > 0)
             {
-                if (!registrations.TryTokenize(state, out TokenizationSuccess? success, out IRegistrationSet? next, out IReadOnlyList<string>? expectedTokenNames))
-                    throw new InvalidOperationException
-                    (
-                        string.Format
+                switch (registrations.TryTokenize(state))
+                {
+                    case TokenizationFailure failure:
+                        throw new InvalidOperationException
                         (
-                            Resources.Culture,
-                            Resources.Lexer_TokenizationFailed,
-                            string.Join(", ", expectedTokenNames)
-                        )
-                    );
+                            string.Format
+                            (
+                                Resources.Culture,
+                                Resources.Lexer_TokenizationFailed,
+                                string.Join(", ", failure.ExpectedTokenNames)
+                            )
+                        );
 
-                foreach (Token token in success.Tokens)
-                    yield return token;
+                    case TokenizationSuccess success:
+                        foreach (Token token in success.Tokens)
+                            yield return token;
 
-                registrations = next;
+                        registrations = success.Next!;
+                        break;
+
+                    default:
+                        Debug.Fail($"Unknown {nameof(TokenizationResult)}");
+                        yield break;
+                }
             }
         }
     }

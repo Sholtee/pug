@@ -18,14 +18,14 @@ namespace Pug.Internals
         /// </summary>
         public bool IsRendered { get; init; }
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             const string prefix = "//";
 
             SourceReader source = state.Source;
 
             if (!source.Read(0, prefix.Length).Equals(prefix, StringComparison.Ordinal))
-                return TokenizationFailure.Instance;
+                return null;
 
             bool isRendered = source.Peek(prefix.Length) is not '-';
             int valueStart = isRendered ? prefix.Length : prefix.Length + 1;

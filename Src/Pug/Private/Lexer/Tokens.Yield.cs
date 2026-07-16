@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[yield]]></code></example>
     internal sealed record YieldToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
+        public static TokenizationSuccess? TryTokenize(LexerState state) =>
             TryTokenizePlaceholder(state.Source);
     }
 }

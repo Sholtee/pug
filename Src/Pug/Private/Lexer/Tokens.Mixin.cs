@@ -15,21 +15,21 @@ namespace Pug.Internals
     {
         private const string Spaces = " \t";
 
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
             const string keyword = "mixin";
 
             if (!source.Read(0, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
-                return TokenizationFailure.Instance;
+                return null;
 
             int nameStart = keyword.Length + source.Skip(keyword.Length, Spaces);
             if (nameStart == keyword.Length)
-                return TokenizationFailure.Instance;
+                return null;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
             if (name.IsEmpty)
-                return TokenizationFailure.Instance;
+                return null;
 
             int tokenEnd = nameStart + name.Length;
             string? arguments = null;

@@ -13,18 +13,18 @@ namespace Pug.Internals
     /// <example><code><![CDATA[default]]></code></example>
     internal sealed record DefaultToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             const string keyword = "default";
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
-                return TokenizationFailure.Instance;
+                return null;
 
             int tokenEnd = keyword.Length + source.Skip(keyword.Length, " \t");
             if (!source.IsEndOfLine(tokenEnd))
-                return TokenizationFailure.Instance;
+                return null;
 
             return new TokenizationSuccess
             (

@@ -15,7 +15,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
     internal sealed record TextInterpolationToken : RenderedValueToken
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
@@ -32,11 +32,11 @@ namespace Pug.Internals
                     break;
 
                 default:
-                    return TokenizationFailure.Instance;
+                    return null;
             }
 
             if (source.Peek(1) is not '{')
-                return TokenizationFailure.Instance;
+                return null;
 
             ReadOnlySpan<char> value = ReadEnclosedExpression(source, 1, out int tokenEnd);
             if (value.IsEmpty)

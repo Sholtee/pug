@@ -11,12 +11,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[| Plain text]]></code></example>
     internal sealed record PipeToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '|')
-                return TokenizationFailure.Instance;
+                return null;
 
             PipeToken token = new()
             {

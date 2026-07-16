@@ -11,17 +11,17 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state)
+        public static TokenizationSuccess? TryTokenize(LexerState state)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
-                return TokenizationFailure.Instance;
+                return null;
 
             int tokenEnd = source.Skip(1, " \t") + 1;
 
             if (source.GetLineBreakLength(tokenEnd) is 0)
-                return TokenizationFailure.Instance;
+                return null;
 
             state.ModeState = new PipelessTextContext();
 

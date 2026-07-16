@@ -10,26 +10,46 @@ namespace Pug.Internals
     /// <summary>
     /// Describes the outcome of a tokenization attempt.
     /// </summary>
-    internal abstract class TokenizationResult;
+    internal abstract record TokenizationResult;
 
     /// <summary>
     /// Describes a successful tokenization attempt.
     /// </summary>
-    /// <param name="tokens">The extracted token(s).</param>
-    internal sealed class TokenizationSuccess(params IEnumerable<Token> tokens) : TokenizationResult
+    internal sealed record TokenizationSuccess : TokenizationResult
     {
-        public IEnumerable<Token> Tokens { get; } = tokens;
+        /// <summary>
+        /// Creates a successful tokenization result.
+        /// </summary>
+        /// <param name="tokens">The extracted token(s).</param>
+        public TokenizationSuccess(params IEnumerable<Token> tokens) => Tokens = tokens;
+
+        /// <summary>
+        /// Gets the extracted token(s).
+        /// </summary>
+        public IEnumerable<Token> Tokens { get; }
+
+        /// <summary>
+        /// Gets the registrations enabled after this match.
+        /// </summary>
+        public IRegistrationSet? Next { get; init; }
 
         public static TokenizationSuccess Empty { get; } = new TokenizationSuccess();
     }
 
     /// <summary>
-    /// Describes a failed tokenization attempt.
+    /// Describes a failed registration-set tokenization attempt.
     /// </summary>
-    internal sealed class TokenizationFailure : TokenizationResult
+    internal sealed record TokenizationFailure : TokenizationResult
     {
-        private TokenizationFailure() { }
+        /// <summary>
+        /// Creates a failed tokenization result.
+        /// </summary>
+        /// <param name="expectedTokenNames">The expected token names.</param>
+        public TokenizationFailure(IReadOnlyList<string> expectedTokenNames) => ExpectedTokenNames = expectedTokenNames;
 
-        public static TokenizationFailure Instance { get; } = new();
+        /// <summary>
+        /// Gets the token names expected by the failed registration set.
+        /// </summary>
+        public IReadOnlyList<string> ExpectedTokenNames { get; }
     }
 }
