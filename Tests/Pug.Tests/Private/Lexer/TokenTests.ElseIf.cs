@@ -26,7 +26,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseIfToken
             {
                 Start = new Location(1, 1),
@@ -43,7 +43,7 @@ namespace Pug.Tokenizer.Tests
             string input = "else if " + expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
             Assert.That(((ElseIfToken) token).Value, Is.EqualTo(expression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
         }
@@ -57,7 +57,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ElseIfToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(ElseIfToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -71,7 +71,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => ElseIfToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(ElseIfToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

@@ -19,7 +19,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("p"));
 
-            TokenTest.AssertRejects(EosToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(EosToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
         }
@@ -29,7 +29,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(""));
 
-            Token token = TokenTest.AssertTokenizes(EosToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(EosToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -50,7 +50,7 @@ namespace Pug.Tokenizer.Tests
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(EosToken.TryTokenize(state));
+            Token[] tokens = TokenTest.AssertTokenizesMany(EosToken.TryTokenize, state);
 
             // EOF outdents have no line-break prefix to consume, but each span keeps
             // the indentation column being closed.

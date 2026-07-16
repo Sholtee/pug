@@ -20,7 +20,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("\n  first\n    second\n  third\np"));
             LexerState state = CreateState(source);
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(state));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, state);
 
             Assert.That(
                 token,
@@ -39,7 +39,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\n    first\n      second\n  sibling"));
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(CreateState(source, 2)));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, CreateState(source, 2));
 
             Assert.That(
                 token,
@@ -58,7 +58,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\n  first\n\n  third\np"));
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(CreateState(source)));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, CreateState(source));
 
             Assert.That(
                 token,
@@ -77,7 +77,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\n\n  text"));
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(CreateState(source)));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, CreateState(source));
 
             Assert.That
             (
@@ -101,7 +101,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("\n  Hello #{name}"));
             LexerState state = CreateState(source);
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(state));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, state);
 
             Assert.That(
                 token,
@@ -120,7 +120,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\n  #{name}"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize(CreateState(source)));
+            Token[] tokens = TokenTest.AssertTokenizesMany(PipelessTextToken.TryTokenize, CreateState(source));
 
             Assert.That(
                 tokens,
@@ -142,7 +142,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\r\n  text"));
 
-            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize(CreateState(source)));
+            Token token = TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, CreateState(source));
 
             Assert.That(
                 token,
@@ -161,7 +161,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("\np"));
             LexerState state = new(source);
 
-            TokenTest.AssertRejects(StartPipelessTextToken.TryTokenize(state));
+            TokenTest.AssertRejects(StartPipelessTextToken.TryTokenize, state);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
@@ -172,7 +172,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("\n"));
             LexerState state = new(source);
 
-            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
             Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -184,7 +184,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
 
-            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
             Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("  text"));
         }
@@ -195,7 +195,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("\np"));
             LexerState state = new(source);
 
-            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
+            TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
@@ -206,7 +206,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("#{name}"));
             LexerState state = new(source);
 
-            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
+            TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
         }
@@ -217,7 +217,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(string.Empty));
             LexerState state = new(source);
 
-            TokenTest.AssertRejects(PipelessTextToken.TryTokenize(state));
+            TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -228,7 +228,7 @@ namespace Pug.Tokenizer.Tests
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
 
-            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize(state)), Is.Empty);
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
 
             return state;
         }

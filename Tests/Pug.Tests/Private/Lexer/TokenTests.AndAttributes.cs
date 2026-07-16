@@ -21,7 +21,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("&attributes(attrs) text"));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new AndAttributesToken
@@ -39,7 +39,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("&attributes()"));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new AndAttributesToken
@@ -59,7 +59,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new AndAttributesToken
@@ -79,7 +79,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new AndAttributesToken
@@ -104,7 +104,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader($"&attributes({value})"));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new AndAttributesToken
@@ -129,7 +129,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(AndAttributesToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(AndAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -140,7 +140,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => AndAttributesToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

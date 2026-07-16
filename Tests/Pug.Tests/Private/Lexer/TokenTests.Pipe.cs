@@ -19,7 +19,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("| Hello #{name}!"));
 
-            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -39,7 +39,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("|Hello"));
 
-            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -59,7 +59,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("|\n"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(PipeToken.TryTokenize(new LexerState(source)));
+            Token[] tokens = TokenTest.AssertTokenizesMany(PipeToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 tokens,
@@ -82,7 +82,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(PipeToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(PipeToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

@@ -24,7 +24,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -48,7 +48,7 @@ namespace Pug.Tokenizer.Tests
             string input = "- " + expectedValue + lineBreak + "p= x";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -68,7 +68,7 @@ namespace Pug.Tokenizer.Tests
             string input = "-" + lineBreak + "  var title = \"Pug\"" + lineBreak + "  Render(title)" + lineBreak + "p";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -86,7 +86,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("-\n      if (enabled)\n        Render(title)\np"));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -104,7 +104,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("-"));
 
-            Assert.Throws<InvalidOperationException>(() => UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.Throws<InvalidOperationException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -119,7 +119,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<InvalidOperationException>(() => UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            Assert.Throws<InvalidOperationException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -132,7 +132,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(UnbufferedCodeToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(UnbufferedCodeToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

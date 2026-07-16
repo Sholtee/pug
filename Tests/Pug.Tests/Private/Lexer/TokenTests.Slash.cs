@@ -21,7 +21,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("/text"));
 
-            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -40,7 +40,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("/ \t" + lineBreak + "text"));
 
-            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -58,7 +58,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("/ \t"));
 
-            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -76,7 +76,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("/ text"));
 
-            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(SlashToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -96,7 +96,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(SlashToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(SlashToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

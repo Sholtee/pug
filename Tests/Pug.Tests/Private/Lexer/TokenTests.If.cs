@@ -26,7 +26,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IfToken
@@ -47,7 +47,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IfToken
@@ -71,7 +71,7 @@ namespace Pug.Tokenizer.Tests
             string input = statement + lineBreak + "p Admin";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IfToken
@@ -97,7 +97,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(IfToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(IfToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -116,7 +116,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => IfToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(IfToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

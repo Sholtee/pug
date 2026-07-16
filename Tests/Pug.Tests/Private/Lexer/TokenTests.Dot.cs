@@ -20,7 +20,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(".\n  text"));
             LexerState state = new(source);
 
-            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize(state));
+            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize, state);
 
             Assert.That(
                 token,
@@ -38,7 +38,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(". \t\r\n  text"));
 
-            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -61,7 +61,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DotToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(DotToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

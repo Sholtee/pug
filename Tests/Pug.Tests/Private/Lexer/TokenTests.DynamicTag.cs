@@ -22,7 +22,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -41,7 +41,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("#{tagName}.class"));
 
-            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -66,7 +66,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DynamicTagToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(DynamicTagToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -78,7 +78,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => DynamicTagToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(DynamicTagToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

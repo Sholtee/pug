@@ -19,7 +19,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("(href=\"/\")"));
 
-            Token token = TokenTest.AssertTokenizes(StartAttributesToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(StartAttributesToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -39,7 +39,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(StartAttributesToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(StartAttributesToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

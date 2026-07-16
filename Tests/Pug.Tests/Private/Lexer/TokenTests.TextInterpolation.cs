@@ -22,7 +22,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -42,7 +42,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("#{name}!"));
 
-            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize, new LexerState(source));
 
             Assert.That(
                 token,
@@ -67,7 +67,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(TextInterpolationToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(TextInterpolationToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -81,7 +81,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => TextInterpolationToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(TextInterpolationToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

@@ -20,7 +20,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize, new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseToken
             {
                 Start = new Location(1, 1),
@@ -36,7 +36,7 @@ namespace Pug.Tokenizer.Tests
             const string statement = "else  \t";
             SourceReader source = new(new StringReader(statement + lineBreak + "p Guest"));
 
-            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize, new LexerState(source));
             Assert.That(token.End, Is.EqualTo(new Location(1, statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -52,7 +52,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ElseToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(ElseToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

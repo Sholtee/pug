@@ -25,7 +25,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new WhenToken
@@ -45,7 +45,7 @@ namespace Pug.Tokenizer.Tests
             string input = "when " + expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new WhenToken
@@ -69,7 +69,7 @@ namespace Pug.Tokenizer.Tests
             string input = statement + lineBreak + "p Administrator";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new WhenToken
@@ -94,7 +94,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(WhenToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(WhenToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -110,7 +110,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => WhenToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(WhenToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

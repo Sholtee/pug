@@ -25,7 +25,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinToken
@@ -47,7 +47,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinToken
@@ -69,7 +69,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinToken
@@ -91,7 +91,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinToken
@@ -114,7 +114,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinToken
@@ -139,7 +139,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(MixinToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -150,7 +150,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => MixinToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(MixinToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

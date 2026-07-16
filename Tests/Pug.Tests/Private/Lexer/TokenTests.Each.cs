@@ -28,7 +28,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EachToken
@@ -51,7 +51,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EachToken
@@ -78,7 +78,7 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize(new LexerState(source)));
+            Token token = TokenTest.AssertTokenizes(EachToken.TryTokenize, new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EachToken
@@ -100,7 +100,7 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(EachToken.TryTokenize(new LexerState(source)));
+            TokenTest.AssertRejects(EachToken.TryTokenize, new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
@@ -118,7 +118,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => EachToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidIdentifier));
@@ -135,7 +135,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => EachToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.EachToken_MissingInKeyword));
@@ -151,7 +151,7 @@ namespace Pug.Tokenizer.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => EachToken.TryTokenize(new LexerState(source))
+                () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
