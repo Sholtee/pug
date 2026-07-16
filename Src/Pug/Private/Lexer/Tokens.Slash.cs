@@ -11,7 +11,23 @@ namespace Pug.Internals
     /// <example><code><![CDATA[br/]]></code></example>
     internal sealed record SlashToken : Token
     {
-        public static TokenizationResult TryTokenize(LexerState state) =>
-            TryTokenizePlaceholder(state.Source);
+        public static TokenizationResult TryTokenize(LexerState state)
+        {
+            SourceReader source = state.Source;
+
+            if (source.Peek(0) is not '/')
+                return TokenizationFailure.Instance;
+
+            int tokenEnd = source.Skip(1, " \t") + 1;
+
+            return new TokenizationSuccess
+            (
+                new SlashToken
+                {
+                    Start = source.Location,
+                    End = source.Consume(tokenEnd)
+                }
+            );
+        }
     }
 }
