@@ -36,7 +36,6 @@ namespace Pug.Internals
             StringBuilder value = new();
             Location initialLocation = source.Location;
             Location? tokenStart = null;
-            bool dedented = false;
 
             while (true)
             {
@@ -50,19 +49,10 @@ namespace Pug.Internals
                 }
 
                 if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                {
-                    if (source.Peek(0) is -1)
-                        state.ModeState = null;
-
                     break;
-                }
 
                 if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                {
-                    state.ModeState = null;
-                    dedented = true;
                     break;
-                }
 
                 if (!context.IsFirstLine)
                 {
@@ -76,16 +66,13 @@ namespace Pug.Internals
 
             if (tokenStart is not Location start)
             {
-                // A dedent commits the mode transition without consuming the outer line.
-                if (dedented)
-                    return TokenizationSuccess.Empty;
-
                 // Structural input, such as the opening line break in "p.\n", was consumed.
                 if (source.Location != initialLocation)
                     return TokenizationSuccess.Empty;
 
                 // No text or structural input was consumed. Leave the current position for another
-                // tokenizer, such as TextInterpolationToken for "#{name}" or EosToken at end of source.
+                // tokenizer, such as TextInterpolationToken for "#{name}", layout at a dedent,
+                // or EosToken at end of source.
                 return null;
             }
 

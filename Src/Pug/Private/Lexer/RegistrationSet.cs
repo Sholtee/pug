@@ -10,10 +10,7 @@ using System.Reflection;
 
 namespace Pug.Internals
 {
-    /// <summary>
-    /// Exposes a read-only token registration set.
-    /// </summary>
-    internal interface IRegistrationSet
+    internal interface ITokenizer
     {
         /// <summary>
         /// Tries the registrations in order and returns the first successful
@@ -28,7 +25,7 @@ namespace Pug.Internals
     /// Defines an ordered set of token registrations that may be attempted at a
     /// particular point during tokenization.
     /// </summary>
-    internal sealed class RegistrationSet : IRegistrationSet
+    internal sealed class RegistrationSet : ITokenizer
     {
         private readonly List<Registration> _registrations = [];
 
@@ -90,8 +87,17 @@ namespace Pug.Internals
         public TokenizationResult TryTokenize(LexerState state)
         {
             foreach (Registration registration in _registrations)
+            {
+                object? previousModeState = state.ModeState;
+
                 if (registration.TryTokenize(state) is TokenizationSuccess success)
+                {
+                    if (!ReferenceEquals(this, registration.Next) && ReferenceEquals(previousModeState, state.ModeState))
+                        state.ModeState = null;
+
                     return success with { Next = registration.Next };
+                }
+            }
 
             return new TokenizationFailure
             (

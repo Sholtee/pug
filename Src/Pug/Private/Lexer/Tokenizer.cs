@@ -23,7 +23,6 @@ namespace Pug.Internals
                 defaultMode = new(),
                 statementMode = new(),
                 tagMode = new(),
-                mixinCallMode = new(),
                 attributesMode = new(),
                 textMode = new(),
                 pipelessTextMode = new(),
@@ -52,15 +51,6 @@ namespace Pug.Internals
                 .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
                 .Register<DotToken>(pipelessTextMode);
 
-            // Mixin calls retain tag content continuations, but intentionally
-            // exclude every form of tag attribute registration.
-            mixinCallMode
-                .Include(lineEnd)
-                .Register<ColonToken>(defaultMode)
-                .Register<RenderedExpressionToken>(lineEnd)
-                .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
-                .Register<DotToken>(pipelessTextMode);
-
             attributesMode
                 .Register<AttributeToken>(attributesMode)
                 .Register<EndAttributesToken>(tagMode);
@@ -80,7 +70,6 @@ namespace Pug.Internals
             Default = defaultMode;
             Statement = statementMode;
             Tag = tagMode;
-            MixinCall = mixinCallMode;
             Attributes = attributesMode;
             Text = textMode;
             PipelessText = pipelessTextMode;
@@ -91,7 +80,7 @@ namespace Pug.Internals
                 registrations
                     .Register<BlockToken>(lineEnd)
                     .Register<UnbufferedCodeToken>(lineEnd)
-                    .Register<CallToken>(mixinCallMode)
+                    .Register<CallToken>(lineEnd)
                     .Register<MixinToken>(lineEnd)
                     .Register<CaseToken>(lineEnd)
                     .Register<ClassToken>(tagMode)
@@ -122,42 +111,37 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the registrations used at the beginning of a source or after layout.
         /// </summary>
-        public static IRegistrationSet Default { get; }
+        public static ITokenizer Default { get; }
 
         /// <summary>
         /// Gets the registrations used at the beginning of a statement.
         /// </summary>
-        public static IRegistrationSet Statement { get; }
+        public static ITokenizer Statement { get; }
 
         /// <summary>
         /// Gets the registrations allowed after a tag match.
         /// </summary>
-        public static IRegistrationSet Tag { get; }
-
-        /// <summary>
-        /// Gets the non-attribute registrations allowed after a mixin call.
-        /// </summary>
-        public static IRegistrationSet MixinCall { get; }
+        public static ITokenizer Tag { get; }
 
         /// <summary>
         /// Gets the registrations used inside an attribute list.
         /// </summary>
-        public static IRegistrationSet Attributes { get; }
+        public static ITokenizer Attributes { get; }
 
         /// <summary>
         /// Gets the registrations used inside inline text.
         /// </summary>
-        public static IRegistrationSet Text { get; }
+        public static ITokenizer Text { get; }
 
         /// <summary>
         /// Gets the registrations used inside a pipeless text block.
         /// </summary>
-        public static IRegistrationSet PipelessText { get; }
+        public static ITokenizer PipelessText { get; }
 
         /// <summary>
         /// Gets the registrations allowed after a completed line.
         /// </summary>
-        public static IRegistrationSet LineEnd { get; }
+        public static ITokenizer LineEnd { get; }
 
         /// <summary>
         /// Extracts tokens from the supplied source using <see cref="Default"/> registrations.
@@ -172,7 +156,7 @@ namespace Pug.Internals
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="registrations">The registrations where tokenization starts.</param>
         /// <returns>The extracted tokens.</returns>
-        public static IEnumerable<Token> TryTokenize(SourceReader source, IRegistrationSet registrations)
+        public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer registrations)
         {
             LexerState state = new(source);
 

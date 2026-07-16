@@ -80,7 +80,7 @@ or sanitized.
 This keeps templates in one syntax and avoids a separate parsing path for an
 escape hatch whose markup can already be represented directly.
 
-## No Attributes on Mixin Calls
+## Mixin Calls End at the Line Boundary
 
 PugJS allows a tag-style attribute list to follow a mixin call:
 
@@ -88,13 +88,23 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 +button('Save')(class='primary large' id='save-btn' data-action='save')
 ```
 
-PUG does not accept tag-style attributes after a mixin's ordinary argument
-list. This includes a second parenthesized list, `.class` and `#id` shorthand,
-and `&attributes(...)`. Pass those values as regular parameters instead:
+PUG treats the mixin invocation as complete after its ordinary argument list.
+Only the end of the source or line layout may follow it. In particular, PUG
+does not accept a second parenthesized attribute list, `.class` or `#id`
+shorthand, `&attributes(...)`, colon expansion, inline text or rendered
+expressions, or a dot/pipeless-text continuation. Pass attribute values and
+content as regular parameters instead:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")
 ```
 
+An indented caller block remains available for structured child content:
+
+```pug
++button("Save", "primary large", "save-btn", "save")
+  span Additional content
+```
+
 A single argument-binding path keeps mixin invocation and parsing simpler. The
-mixin decides how those values become output attributes.
+mixin decides how parameter values become output attributes.

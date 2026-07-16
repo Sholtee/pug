@@ -41,6 +41,13 @@ namespace Pug.Internals
                 tokenEnd = argumentsEnd;
             }
 
+            // Whitespace immediately before a line boundary belongs to the call.
+            // Leaving it behind would make the line-end registration reject an
+            // otherwise complete mixin invocation.
+            int trailingWhitespaces = source.Skip(tokenEnd, spaces);
+            if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
+                tokenEnd += trailingWhitespaces;
+
             return new TokenizationSuccess
             (
                 new CallToken

@@ -31,7 +31,7 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the registrations enabled after this match.
         /// </summary>
-        public IRegistrationSet? Next { get; init; }
+        public ITokenizer? Next { get; init; }
 
         public static TokenizationSuccess Empty { get; } = new TokenizationSuccess();
     }
