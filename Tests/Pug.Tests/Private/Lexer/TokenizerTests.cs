@@ -23,7 +23,7 @@ namespace Pug.Tests
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (
-                () => Tokenizer.TryTokenize(source, LexerMode.Attributes).ToArray()
+                () => Tokenizer.TryTokenize(source, Tokenizer.Attributes).ToArray()
             )!;
             Assert.That(error.Message, Does.Contain(nameof(AttributeToken)));
             Assert.That(error.Message, Does.Contain(nameof(EndAttributesToken)));
@@ -44,7 +44,6 @@ namespace Pug.Tests
             Assert.That(error.Message, Does.Contain(nameof(OutdentToken)));
             Assert.That(error.Message, Does.Contain(nameof(BlockToken)));
             Assert.That(error.Message, Does.Contain(nameof(YieldToken)));
-            Assert.That(error.Message, Does.Not.Contain(nameof(LayoutToken)));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }
@@ -95,7 +94,7 @@ namespace Pug.Tests
             {
                 SourceReader source = new(new StringReader(input));
 
-                Token token = Tokenizer.TryTokenize(source, LexerMode.Statement).First();
+                Token token = Tokenizer.TryTokenize(source, Tokenizer.Statement).First();
 
                 Assert.That(token, Is.EqualTo(expectedToken));
                 Assert.That(source.Location, Is.EqualTo(expectedLocation));
@@ -107,7 +106,7 @@ namespace Pug.Tests
         {
             SourceReader source = new(new StringReader(":  strong"));
 
-            Token token = Tokenizer.TryTokenize(source, LexerMode.Tag).First();
+            Token token = Tokenizer.TryTokenize(source, Tokenizer.Tag).First();
 
             Assert.That(
                 token,
@@ -143,7 +142,42 @@ namespace Pug.Tests
             {
                 SourceReader source = new(new StringReader(input));
 
-                Token token = Tokenizer.TryTokenize(source, LexerMode.Statement).First();
+                Token token = Tokenizer.TryTokenize(source, Tokenizer.Statement).First();
+
+                Assert.That(token, Is.EqualTo(expectedToken));
+                Assert.That(source.Location, Is.EqualTo(expectedToken.End));
+            }
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPrioritizeWhenWithoutShadowingWhenPrefixedTag()
+        {
+            AssertTokenizes
+            (
+                "when Role.Admin",
+                new WhenToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 16),
+                    Value = "Role.Admin"
+                }
+            );
+            AssertTokenizes
+            (
+                "when-ever",
+                new TagToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, 10),
+                    Value = "when-ever"
+                }
+            );
+
+            static void AssertTokenizes(string input, Token expectedToken)
+            {
+                SourceReader source = new(new StringReader(input));
+
+                Token token = Tokenizer.TryTokenize(source, Tokenizer.Statement).First();
 
                 Assert.That(token, Is.EqualTo(expectedToken));
                 Assert.That(source.Location, Is.EqualTo(expectedToken.End));
@@ -155,7 +189,7 @@ namespace Pug.Tests
         {
             SourceReader source = new(new StringReader("| Hello #{name}!"));
 
-            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray();
+            Token[] tokens = Tokenizer.TryTokenize(source, Tokenizer.Statement).ToArray();
 
             Assert.That(
                 tokens,
@@ -242,7 +276,7 @@ namespace Pug.Tests
         {
             SourceReader source = new(new StringReader("a(href=\"/\", disabled) Home"));
 
-            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray();
+            Token[] tokens = Tokenizer.TryTokenize(source, Tokenizer.Statement).ToArray();
 
             Assert.That(
                 tokens,
@@ -294,7 +328,7 @@ namespace Pug.Tests
         {
             SourceReader source = new(new StringReader("a()&attributes(attrs)"));
 
-            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray();
+            Token[] tokens = Tokenizer.TryTokenize(source, Tokenizer.Statement).ToArray();
 
             Assert.That(
                 tokens,
@@ -332,7 +366,7 @@ namespace Pug.Tests
             SourceReader source = new(new StringReader("a(&attributes(attrs))"));
 
             Assert.Throws<InvalidOperationException>(
-                () => Tokenizer.TryTokenize(source, LexerMode.Statement).ToArray());
+                () => Tokenizer.TryTokenize(source, Tokenizer.Statement).ToArray());
         }
 
         [Test]
@@ -468,12 +502,207 @@ namespace Pug.Tests
                 }));
         }
 
+        [TestCase("mixin card()span", "span")]
+        [TestCase("block content extra", " extra")]
+        public static void TryTokenize_ShouldAllowOnlyLineEndAfterCompletedStatements(string input, string remaining)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => Tokenizer.TryTokenize(source).ToArray()
+            )!;
+
+            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+            Assert.That(error.Message, Does.Contain(nameof(IndentToken)));
+            Assert.That(error.Message, Does.Contain(nameof(NewlineToken)));
+            Assert.That(error.Message, Does.Contain(nameof(OutdentToken)));
+            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldKeepTextInterpolationInTextMode()
+        {
+            SourceReader source = new(new StringReader("p #{name}!"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens,
+                Is.EqualTo
+                (
+                    new Token[]
+                    {
+                        new TagToken
+                        {
+                            Start = new Location(1, 1),
+                            End = new Location(1, 2),
+                            Value = "p"
+                        },
+                        new TextInterpolationToken
+                        {
+                            Start = new Location(1, 3),
+                            End = new Location(1, 10),
+                            Value = "name",
+                            MustEscape = true
+                        },
+                        new TextToken
+                        {
+                            Start = new Location(1, 10),
+                            End = new Location(1, 11),
+                            Value = "!"
+                        }
+                    }
+                )
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldKeepTagModifiersRepeatable()
+        {
+            SourceReader source = new(new StringReader("div.alpha#main.beta&attributes(attrs)#tail"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens,
+                Is.EqualTo
+                (
+                    new Token[]
+                    {
+                        new TagToken
+                        {
+                            Start = new Location(1, 1),
+                            End = new Location(1, 4),
+                            Value = "div"
+                        },
+                        new ClassToken
+                        {
+                            Start = new Location(1, 4),
+                            End = new Location(1, 10),
+                            Value = "alpha"
+                        },
+                        new IdToken
+                        {
+                            Start = new Location(1, 10),
+                            End = new Location(1, 15),
+                            Value = "main"
+                        },
+                        new ClassToken
+                        {
+                            Start = new Location(1, 15),
+                            End = new Location(1, 20),
+                            Value = "beta"
+                        },
+                        new AndAttributesToken
+                        {
+                            Start = new Location(1, 20),
+                            End = new Location(1, 38),
+                            Value = "attrs"
+                        },
+                        new IdToken
+                        {
+                            Start = new Location(1, 38),
+                            End = new Location(1, 43),
+                            Value = "tail"
+                        }
+                    }
+                )
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldAllowMultipleClassDeclarations()
+        {
+            SourceReader source = new(new StringReader("div.primary.rounded"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens,
+                Is.EqualTo
+                (
+                    new Token[]
+                    {
+                        new TagToken
+                        {
+                            Start = new Location(1, 1),
+                            End = new Location(1, 4),
+                            Value = "div"
+                        },
+                        new ClassToken
+                        {
+                            Start = new Location(1, 4),
+                            End = new Location(1, 12),
+                            Value = "primary"
+                        },
+                        new ClassToken
+                        {
+                            Start = new Location(1, 12),
+                            End = new Location(1, 20),
+                            Value = "rounded"
+                        }
+                    }
+                )
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldContinueWithLayoutAfterTagRenderedExpression()
+        {
+            SourceReader source = new(new StringReader("p= title\nspan"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+
+            Assert.That
+            (
+                tokens,
+                Is.EqualTo
+                (
+                    new Token[]
+                    {
+                        new TagToken
+                        {
+                            Start = new Location(1, 1),
+                            End = new Location(1, 2),
+                            Value = "p"
+                        },
+                        new RenderedExpressionToken
+                        {
+                            Start = new Location(1, 2),
+                            End = new Location(1, 9),
+                            Value = "title",
+                            MustEscape = true
+                        },
+                        new NewlineToken
+                        {
+                            Start = new Location(2, 1),
+                            End = new Location(2, 1)
+                        },
+                        new TagToken
+                        {
+                            Start = new Location(2, 1),
+                            End = new Location(2, 5),
+                            Value = "span"
+                        }
+                    }
+                )
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
         [Test]
         public static void TryTokenize_ShouldReturnEosInPipelessTextMode()
         {
             SourceReader source = new(new StringReader(string.Empty));
 
-            Token[] tokens = Tokenizer.TryTokenize(source, LexerMode.PipelessText).ToArray();
+            Token[] tokens = Tokenizer.TryTokenize(source, Tokenizer.PipelessText).ToArray();
 
             Assert.That(
                 tokens,
