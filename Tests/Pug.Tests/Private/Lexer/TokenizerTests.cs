@@ -324,6 +324,60 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldTokenizeFilterArgumentsAndMultilineContent()
+        {
+            SourceReader source = new(new StringReader(":my-own-filter(addStart addEnd)\n  Filter\n  Body"));
+
+            Token[] tokens = Tokenizer.TryTokenize(source, Tokenizer.Statement).ToArray();
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new FilterToken
+                    {
+                        Start = new Location(1, 1),
+                        End = new Location(1, 15),
+                        Value = "my-own-filter"
+                    },
+                    new StartAttributesToken
+                    {
+                        Start = new Location(1, 15),
+                        End = new Location(1, 16)
+                    },
+                    new AttributeToken
+                    {
+                        Start = new Location(1, 16),
+                        End = new Location(1, 24),
+                        Name = "addStart",
+                        Value = "addStart",
+                        MustEscape = false
+                    },
+                    new AttributeToken
+                    {
+                        Start = new Location(1, 25),
+                        End = new Location(1, 31),
+                        Name = "addEnd",
+                        Value = "addEnd",
+                        MustEscape = false
+                    },
+                    new EndAttributesToken
+                    {
+                        Start = new Location(1, 31),
+                        End = new Location(1, 32)
+                    },
+                    new PipelessTextToken
+                    {
+                        Start = new Location(2, 1),
+                        End = new Location(3, 7),
+                        Value = "  Filter\n  Body"
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(3, 7)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldTokenizeAndAttributesAfterAttributeList()
         {
             SourceReader source = new(new StringReader("a()&attributes(attrs)"));

@@ -1,0 +1,69 @@
+/********************************************************************************
+* TokenTests.Yield.cs                                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class YieldTokenTests
+    {
+        [TestCase("yield")]
+        [TestCase("yield ")]
+        [TestCase("yield\t  ")]
+        public static void TryTokenize_ShouldReturnYieldToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(YieldToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new YieldToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, input.Length + 1)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        {
+            const string statement = "yield  \t";
+            SourceReader source = new(new StringReader(statement + lineBreak + "p Content"));
+
+            Token token = TokenTest.AssertTokenizes(YieldToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new YieldToken
+                {
+                    Start = new Location(1, 1),
+                    End = new Location(1, statement.Length + 1)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, statement.Length + 1)));
+            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [TestCase("")]
+        [TestCase("yields")]
+        [TestCase("YIELD")]
+        [TestCase(" yield")]
+        [TestCase("yield content")]
+        public static void TryTokenize_ShouldRejectNonYieldToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(YieldToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+        }
+    }
+}

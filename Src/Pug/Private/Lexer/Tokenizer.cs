@@ -23,6 +23,8 @@ namespace Pug.Internals
                 statementMode = new(),
                 tagMode = new(),
                 attributesMode = new(),
+                filterMode = new(),
+                filterAttributesMode = new(),
                 textMode = new(),
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
@@ -72,6 +74,14 @@ namespace Pug.Internals
                 .Register<PipelessTextToken>(pipelessTextMode)
                 .Include(lineEnd);
 
+            filterMode
+                .Register<StartAttributesToken>(filterAttributesMode)
+                .Include(startPipelessTextMode);
+
+            filterAttributesMode
+                .Register<AttributeToken>(filterAttributesMode)
+                .Register<EndAttributesToken>(startPipelessTextMode);
+
             Default = defaultMode;
             Statement = statementMode;
             Tag = tagMode;
@@ -97,7 +107,7 @@ namespace Pug.Internals
                     .Register<ElseIfToken>(lineEnd)
                     .Register<ElseToken>(lineEnd)
                     .Register<ExtendsToken>(lineEnd)
-                    .Register<FilterToken>(lineEnd)
+                    .Register<FilterToken>(filterMode)
                     .Register<IdToken>(tagMode)
                     .Register<IfToken>(lineEnd)
                     .Register<IncludeToken>(lineEnd)

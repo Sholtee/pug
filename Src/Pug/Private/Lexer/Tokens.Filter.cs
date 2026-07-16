@@ -13,7 +13,28 @@ namespace Pug.Internals
     /// <example><code><![CDATA[:markdown]]></code></example>
     internal sealed record FilterToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens) =>
-            TryTokenizePlaceholder(state.Source, tokens);
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+
+            if (source.Peek(0) is not ':')
+                return false;
+
+            int nameLength = source.Skip(1, NameCharacters);
+            if (nameLength is 0)
+                return false;
+
+            tokens.Add
+            (
+                new FilterToken
+                {
+                    Start = source.Location,
+                    Value = source.Read(1, nameLength).ToString(),
+                    End = source.Consume(nameLength + 1)
+                }
+            );
+
+            return true;
+        }
     }
 }
