@@ -28,13 +28,14 @@ namespace Pug.Internals
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
 
-                // A completed line may only reach source layout or the physical end
-                // of the source. Both transition back to the regular statement mode.
+                // Line-end handling accepts only layout or the physical end of the source.
+                // Both continue with the default registrations.
                 lineEnd = new RegistrationSet()
                     .Register<EosToken>(defaultMode)
                     .Register<LayoutToken>(defaultMode, LayoutToken.ExpectedTokenNames);
 
-            // Default mode may encounter layout before the next statement.
+            // Default registrations include line-end handling so layout can be
+            // consumed before the next statement.
             defaultMode.Include(lineEnd);
 
             RegisterStatementTokens(defaultMode);
@@ -56,8 +57,8 @@ namespace Pug.Internals
                 .Register<AttributeToken>(attributesMode)
                 .Register<EndAttributesToken>(tagMode);
 
-            // Text is the steady-state text body. It intentionally does not use
-            // StartTextToken because leading spaces here are text content.
+            // These are the steady-state registrations for inline text. They intentionally
+            // omit StartTextToken because leading spaces here are text content.
             textMode
                 .Include(lineEnd)
                 .Register<TextInterpolationToken>(textMode)
@@ -139,7 +140,7 @@ namespace Pug.Internals
         public static ITokenizer Text { get; }
 
         /// <summary>
-        /// Gets the registrations used inside a pipeless text block.
+        /// Gets the registrations used to enter a pipeless text block.
         /// </summary>
         public static ITokenizer PipelessText { get; }
 
@@ -159,7 +160,7 @@ namespace Pug.Internals
         /// Extracts tokens from the supplied source using the specified registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
-        /// <param name="tokenizer">The actual tokenizer to be used</param>
+        /// <param name="tokenizer">The tokenizer to use.</param>
         /// <returns>The extracted tokens.</returns>
         public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer tokenizer)
         {

@@ -16,8 +16,8 @@ namespace Pug.Internals
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
     internal sealed record OutdentToken : LayoutToken
     {
-        // Called only by LayoutToken.TryTokenize after it has read the shared line indentation.
-        // OutdentToken is not registered directly because it has no standalone lexer modes.
+        // LayoutToken.TryTokenize calls this overload with the line indentation it read.
+        // The concrete token is reached through the shared layout dispatcher, not registered separately.
         public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
         {
             IndentationContext indentation = state.Indentation;

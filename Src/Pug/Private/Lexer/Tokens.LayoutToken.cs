@@ -1,5 +1,5 @@
 /********************************************************************************
-* LayoutTokenizer.cs                                                            *
+* Tokens.LayoutToken.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -8,11 +8,11 @@ using System.Collections.Generic;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Tokenizes indentation-sensitive layout in default lexer mode.
+    /// Dispatches indentation-sensitive layout tokenization.
     /// </summary>
     /// <remarks>
-    /// Default mode uses this dispatcher instead of registering the layout tokens directly,
-    /// so the line indentation is read once before selecting newline, indent, or outdent.
+    /// Line-end handling registers this dispatcher instead of the concrete layout tokens,
+    /// so line indentation is read once before selecting newline, indent, or outdent.
     /// </remarks>
     internal abstract record LayoutToken : Token
     {

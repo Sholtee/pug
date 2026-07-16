@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p First\np Second]]></code></example>
     internal sealed record NewlineToken : LayoutToken
     {
-        // LayoutToken.TryTokenize calls this overload in default mode after it has read indentation once.
+        // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         public static TokenizationSuccess? TryTokenize(LexerState state, LineIndentation lineIndentation)
         {
             bool blankLine = state.Source.GetLineBreakLength(lineIndentation.PrefixLength) > 0;
