@@ -11,19 +11,18 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Maps lexer modes and token types to token extraction rules.
+    /// Defines token registration sets and extracts tokens from source text.
     /// </summary>
     internal static class Tokenizer
     {
         #region Private
-        private static readonly Dictionary<LexerMode, RegistrationSet> s_registrations = [];
-
         static Tokenizer()
         {
             RegistrationSet
                 defaultMode = new(),
                 statementMode = new(),
                 tagMode = new(),
+                mixinCallMode = new(),
                 attributesMode = new(),
                 textMode = new(),
                 pipelessTextMode = new(),
@@ -52,6 +51,15 @@ namespace Pug.Internals
                 .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
                 .Register<DotToken>(pipelessTextMode);
 
+            // Mixin calls retain tag content continuations, but intentionally
+            // exclude every form of tag attribute registration.
+            mixinCallMode
+                .Include(lineEnd)
+                .Register<ColonToken>(defaultMode)
+                .Register<RenderedExpressionToken>(lineEnd)
+                .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
+                .Register<DotToken>(pipelessTextMode);
+
             attributesMode
                 .Register<AttributeToken>(attributesMode)
                 .Register<EndAttributesToken>(tagMode);
@@ -68,69 +76,115 @@ namespace Pug.Internals
                 .Register<PipelessTextToken>(pipelessTextMode)
                 .Include(lineEnd);
 
-            s_registrations.Add(LexerMode.Default, defaultMode);
-            s_registrations.Add(LexerMode.Statement, statementMode);
-            s_registrations.Add(LexerMode.Tag, tagMode);
-            s_registrations.Add(LexerMode.Attributes, attributesMode);
-            s_registrations.Add(LexerMode.Text, textMode);
-            s_registrations.Add(LexerMode.PipelessText, pipelessTextMode);
+            Default = defaultMode;
+            Statement = statementMode;
+            Tag = tagMode;
+            MixinCall = mixinCallMode;
+            Attributes = attributesMode;
+            Text = textMode;
+            PipelessText = pipelessTextMode;
+            LineEnd = lineEnd;
 
             void RegisterStatementTokens(RegistrationSet registrations)
             {
                 registrations
-                    .Register<BlockToken>(defaultMode)
-                    .Register<UnbufferedCodeToken>(defaultMode)
-                    // Mixin calls intentionally do not transition directly to Tag
-                    // mode, so a parenthesized tag attribute list cannot follow.
-                    .Register<CallToken>(defaultMode)
-                    .Register<MixinToken>(defaultMode)
-                    .Register<CaseToken>(defaultMode)
+                    .Register<BlockToken>(lineEnd)
+                    .Register<UnbufferedCodeToken>(lineEnd)
+                    .Register<CallToken>(mixinCallMode)
+                    .Register<MixinToken>(lineEnd)
+                    .Register<CaseToken>(lineEnd)
                     .Register<ClassToken>(tagMode)
                     .Register<RenderedExpressionToken>(lineEnd)
-                    .Register<CommentToken>(defaultMode)
-                    .Register<DefaultToken>(defaultMode)
-                    .Register<DoctypeToken>(defaultMode)
-                    .Register<EachToken>(defaultMode)
-                    .Register<ElseIfToken>(defaultMode)
-                    .Register<ElseToken>(defaultMode)
-                    .Register<ExtendsToken>(defaultMode)
-                    .Register<FilterToken>(defaultMode)
+                    .Register<CommentToken>(lineEnd)
+                    .Register<DefaultToken>(lineEnd)
+                    .Register<DoctypeToken>(lineEnd)
+                    .Register<EachToken>(lineEnd)
+                    .Register<ElseIfToken>(lineEnd)
+                    .Register<ElseToken>(lineEnd)
+                    .Register<ExtendsToken>(lineEnd)
+                    .Register<FilterToken>(lineEnd)
                     .Register<IdToken>(tagMode)
-                    .Register<IfToken>(defaultMode)
-                    .Register<IncludeToken>(defaultMode)
+                    .Register<IfToken>(lineEnd)
+                    .Register<IncludeToken>(lineEnd)
                     .Register<DynamicTagToken>(tagMode)
-                    .Register<MixinBlockToken>(defaultMode)
-                    .Register<WhileToken>(defaultMode)
+                    .Register<MixinBlockToken>(lineEnd)
+                    .Register<WhileToken>(lineEnd)
+                    .Register<YieldToken>(lineEnd)
+                    .Register<WhenToken>(lineEnd)
                     .Register<TagToken>(tagMode)
                     .Register<PipeToken>(textMode)
-                    .Register<YieldToken>(defaultMode)
-                    .Register<WhenToken>(defaultMode)
                     .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
             }
         }
         #endregion
 
         /// <summary>
-        /// Extracts tokens from the supplied source.
+        /// Gets the registrations used at the beginning of a source or after layout.
+        /// </summary>
+        public static IRegistrationSet Default { get; }
+
+        /// <summary>
+        /// Gets the registrations used at the beginning of a statement.
+        /// </summary>
+        public static IRegistrationSet Statement { get; }
+
+        /// <summary>
+        /// Gets the registrations allowed after a tag match.
+        /// </summary>
+        public static IRegistrationSet Tag { get; }
+
+        /// <summary>
+        /// Gets the non-attribute registrations allowed after a mixin call.
+        /// </summary>
+        public static IRegistrationSet MixinCall { get; }
+
+        /// <summary>
+        /// Gets the registrations used inside an attribute list.
+        /// </summary>
+        public static IRegistrationSet Attributes { get; }
+
+        /// <summary>
+        /// Gets the registrations used inside inline text.
+        /// </summary>
+        public static IRegistrationSet Text { get; }
+
+        /// <summary>
+        /// Gets the registrations used inside a pipeless text block.
+        /// </summary>
+        public static IRegistrationSet PipelessText { get; }
+
+        /// <summary>
+        /// Gets the registrations allowed after a completed line.
+        /// </summary>
+        public static IRegistrationSet LineEnd { get; }
+
+        /// <summary>
+        /// Extracts tokens from the supplied source using <see cref="Default"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
-        /// <param name="mode">The lexer mode where tokenization starts.</param>
         /// <returns>The extracted tokens.</returns>
-        public static IEnumerable<Token> TryTokenize(SourceReader source, LexerMode mode = LexerMode.Default)
+        public static IEnumerable<Token> TryTokenize(SourceReader source) => TryTokenize(source, Default);
+
+        /// <summary>
+        /// Extracts tokens from the supplied source using the specified registrations.
+        /// </summary>
+        /// <param name="source">The source text being tokenized.</param>
+        /// <param name="registrations">The registrations where tokenization starts.</param>
+        /// <returns>The extracted tokens.</returns>
+        public static IEnumerable<Token> TryTokenize(SourceReader source, IRegistrationSet registrations)
         {
             LexerState state = new(source);
-            s_registrations.TryGetValue(mode, out RegistrationSet? registrations);
 
             while (!source.EndOfSource || source.RetainedLength > 0)
             {
-                if (registrations is null || !registrations.TryTokenize(state, out TokenizationSuccess? success, out RegistrationSet? next))
+                if (!registrations.TryTokenize(state, out TokenizationSuccess? success, out IRegistrationSet? next, out IReadOnlyList<string>? expectedTokenNames))
                     throw new InvalidOperationException
                     (
                         string.Format
                         (
                             Resources.Culture,
                             Resources.Lexer_TokenizationFailed,
-                            string.Join(", ", registrations?.ExpectedTokenNames ?? [])
+                            string.Join(", ", expectedTokenNames)
                         )
                     );
 

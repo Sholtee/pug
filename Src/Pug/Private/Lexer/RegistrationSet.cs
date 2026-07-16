@@ -12,17 +12,29 @@ using System.Reflection;
 namespace Pug.Internals
 {
     /// <summary>
+    /// Exposes a read-only token registration set.
+    /// </summary>
+    internal interface IRegistrationSet
+    {
+        /// <summary>
+        /// Tries the registrations in order and returns the first successful
+        /// result together with its continuation.
+        /// </summary>
+        /// <param name="state">The current lexer state.</param>
+        /// <param name="success">The successful result, when a registration matches.</param>
+        /// <param name="next">The registrations enabled after the match.</param>
+        /// <param name="expectedTokenNames">The expected token names when no registration matches.</param>
+        /// <returns><see langword="true"/> when a registration matches; otherwise, <see langword="false"/>.</returns>
+        bool TryTokenize(LexerState state, [NotNullWhen(true)] out TokenizationSuccess? success, [NotNullWhen(true)] out IRegistrationSet? next, [NotNullWhen(false)] out IReadOnlyList<string>? expectedTokenNames);
+    }
+
+    /// <summary>
     /// Defines an ordered set of token registrations that may be attempted at a
     /// particular point during tokenization.
     /// </summary>
-    internal sealed class RegistrationSet
+    internal sealed class RegistrationSet : IRegistrationSet
     {
         private readonly List<Registration> _registrations = [];
-
-        /// <summary>
-        /// Gets the token names to report when none of the registrations match.
-        /// </summary>
-        public IReadOnlyList<string> ExpectedTokenNames => _registrations.SelectMany(static r => r.ExpectedTokenNames).ToList();
 
         /// <summary>
         /// Appends the registrations in <paramref name="registrations"/> while
@@ -80,19 +92,22 @@ namespace Pug.Internals
         /// <param name="state">The current lexer state.</param>
         /// <param name="success">The successful result, when a registration matches.</param>
         /// <param name="next">The registrations enabled after the match.</param>
+        /// <param name="expectedTokenNames">The expected token names when no registration matches.</param>
         /// <returns><see langword="true"/> when a registration matches; otherwise, <see langword="false"/>.</returns>
-        public bool TryTokenize(LexerState state, [NotNullWhen(true)] out TokenizationSuccess? success, [NotNullWhen(true)] out RegistrationSet? next)
+        public bool TryTokenize(LexerState state, [NotNullWhen(true)] out TokenizationSuccess? success, [NotNullWhen(true)] out IRegistrationSet? next, [NotNullWhen(false)] out IReadOnlyList<string>? expectedTokenNames)
         {
             foreach (Registration registration in _registrations)
                 if (registration.TryTokenize(state) is TokenizationSuccess result)
                 {
                     success = result;
                     next = registration.Next;
+                    expectedTokenNames = null;
                     return true;
                 }
 
             success = null;
             next = null;
+            expectedTokenNames = _registrations.SelectMany(static r => r.ExpectedTokenNames).ToList();
             return false;
         }
 

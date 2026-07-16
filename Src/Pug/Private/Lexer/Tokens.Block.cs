@@ -68,11 +68,16 @@ namespace Pug.Internals
                 if (name.IsEmpty)
                     return null;
 
+                int tokenEnd = nameStart + name.Length;
+                int trailingWhitespaces = source.Skip(tokenEnd, " \t");
+                if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
+                    tokenEnd += trailingWhitespaces;
+
                 return new BlockToken
                 {
                     Start = source.Location,
                     Value = name.ToString(),
-                    End = source.Consume(nameStart + name.Length),
+                    End = source.Consume(tokenEnd),
                     Mode = mode
                 };
             }

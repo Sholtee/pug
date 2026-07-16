@@ -24,7 +24,7 @@ namespace Pug.Internals
             // spaces are allowed between the + and the mixin name
             int nameStart = source.Skip(1, spaces) + 1;
 
-            ReadOnlySpan<char> name = source.ReadUntil(nameStart, " \t\r\n(");
+            ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
             if (name.IsEmpty)
                 return TokenizationFailure.Instance;
 
