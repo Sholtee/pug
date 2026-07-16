@@ -20,6 +20,7 @@ namespace Pug.Tokenizer.Tests
         [TestCase("prepend content", "content", BlockMode.Prepend)]
         [TestCase("block append content", "content", BlockMode.Append)]
         [TestCase("block prepend content", "content", BlockMode.Prepend)]
+        [TestCase("block content  ", "content", BlockMode.Replace)]
         public static void TryTokenize_ShouldReturnBlockToken(string input, string name, BlockMode mode)
         {
             SourceReader source = new(new StringReader(input));
