@@ -19,6 +19,41 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record ExpressionToken : ValueToken
     {
+        /// <summary>
+        /// Recognizes a non-empty C# identifier or dot-separated member-access prefix, together with its surrounding horizontal whitespace.
+        /// </summary>
+        private static bool TryReadSimpleExpression(ReadOnlySpan<char> input, out int expressionStart, out int expressionEnd, out int fullEnd)
+        {
+            const string spaces = " \t";
+
+            expressionStart = expressionEnd = fullEnd = input.Length - input.TrimStart(spaces).Length;
+
+            if (expressionStart == input.Length)
+                return false;
+
+            while (expressionEnd < input.Length)
+            {
+                if (!SyntaxFacts.IsIdentifierStartCharacter(input[expressionEnd]))
+                    return false;
+
+                expressionEnd++;
+                while (expressionEnd < input.Length && SyntaxFacts.IsIdentifierPartCharacter(input[expressionEnd]))
+                    expressionEnd++;
+
+                if (expressionEnd >= input.Length || input[expressionEnd] is not '.')
+                    break;
+
+                expressionEnd++;
+                if (expressionEnd >= input.Length)
+                    return false;
+            }
+
+            ReadOnlySpan<char> remaining = input[expressionEnd..];
+            fullEnd = input.Length - remaining.TrimStart(spaces).Length;
+
+            return true;
+        }
+
         private static ExpressionSyntax ParseExpression(string input, bool consumeFullText)
         {
             ExpressionSyntax node = SyntaxFactory.ParseExpression(
@@ -47,24 +82,47 @@ namespace Pug.Internals
 #endif
         protected static string ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
         {
-            string input = source.ReadUntil(start, "\r\n").ToString();
+            ReadOnlySpan<char> input = source.ReadUntil(start, "\r\n");
 
-            ExpressionSyntax node = ParseExpression(input, consumeFullText);
+            // Input                                  Current path
+            // ---------------------------------------------------------
+            // attr=model.IsAdmin)                    Fast
+            // attr=model.IsAdmin, next=x             Fast
+            // attr=model.IsAdmin next=x              Roslyn fallback
+            // controller.getIsAdmin()                Roslyn fallback
+            // attr=await task                        Roslyn fallback
+            // Whole-line if model.IsAdmin            Fast
+            if (TryReadSimpleExpression(input, out int expressionStart, out int expressionEnd, out int fullEnd) &&
+                (consumeFullText
+                    ? fullEnd == input.Length
+                    : fullEnd == input.Length || input[fullEnd] is ',' or ')'))
+            {
+                if (consumeFullText)
+                {
+                    tokenEnd = start + input.Length;
+                    return input.ToString();
+                }
 
-            int expressionStart = consumeFullText ? node.FullSpan.Start : node.Span.Start;
+                tokenEnd = start + expressionEnd;
 
-            ReadOnlySpan<char> expression = input.AsSpan
-            (
-                expressionStart,
-                node.FullSpan.End - expressionStart
-            );
+                return input[expressionStart..expressionEnd].ToString();
+            }
+
+            string parsedInput = input.ToString();
+            ExpressionSyntax node = ParseExpression(parsedInput, consumeFullText);
+
+            int parsedExpressionStart = consumeFullText ? node.FullSpan.Start : node.Span.Start;
+
+            ReadOnlySpan<char> expression = input[parsedExpressionStart..node.FullSpan.End];
 
             if (!consumeFullText)
-                expression = expression.TrimEnd(" \t".AsSpan());
+                expression = expression.TrimEnd(" \t");
 
-            tokenEnd = start + expressionStart + expression.Length;
+            tokenEnd = start + parsedExpressionStart + expression.Length;
 
-            return expression.ToString();
+            return parsedExpressionStart is 0 && expression.Length == parsedInput.Length
+                ? parsedInput
+                : expression.ToString();
         }
 
         /// <summary>
@@ -80,9 +138,23 @@ namespace Pug.Internals
 #endif
         protected static string ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
         {
-            string input = source.ReadUntil(start, "\r\n").ToString();
+            ReadOnlySpan<char> input = source.ReadUntil(start, "\r\n");
 
-            ExpressionSyntax node = ParseExpression(input, consumeFullText: false);
+            // Input                                  Current path
+            // ---------------------------------------------------------
+            // #{model.IsAdmin}                       Fast
+            // #{controller.getIsAdmin()}             Roslyn fallback
+            // #{await task}                          Roslyn fallback
+            if (TryReadSimpleExpression(input, out _, out _, out int fullEnd) &&
+                fullEnd < input.Length &&
+                input[fullEnd] == terminator)
+            {
+                tokenEnd = start + fullEnd + 1;
+                return input[..fullEnd].ToString();
+            }
+
+            string parsedInput = input.ToString();
+            ExpressionSyntax node = ParseExpression(parsedInput, consumeFullText: false);
 
             int expressionEnd = node.FullSpan.End;
             if (source.Peek(start + expressionEnd) != terminator)
@@ -90,7 +162,7 @@ namespace Pug.Internals
 
             tokenEnd = start + expressionEnd + 1;
 
-            return input[..expressionEnd];
+            return parsedInput[..expressionEnd];
         }
     }
 }

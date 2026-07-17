@@ -20,6 +20,8 @@ namespace Pug.Tokenizer.Tests
         [TestCase("if   user.IsAdmin  ", "user.IsAdmin")]
         [TestCase("if\tuser.IsAdmin", "user.IsAdmin")]
         [TestCase("if(user.IsAdmin)", "(user.IsAdmin)")]
+        [TestCase("if controller.getIsAdmin()", "controller.getIsAdmin()")]
+        [TestCase("if await controller.getIsAdmin()", "await controller.getIsAdmin()")]
         [TestCase("unless user.IsAdmin", "!(user.IsAdmin)")]
         [TestCase("unless(user.IsAdmin)", "!((user.IsAdmin))")]
         public static void TryTokenize_ShouldReturnIfToken(string input, string value)

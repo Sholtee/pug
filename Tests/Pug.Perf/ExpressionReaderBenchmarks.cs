@@ -16,16 +16,16 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class ExpressionReaderBenchmarks
     {
+        private SourceReader _source = null!;
+
         [Params("model.IsVisible", "model.Items[GetIndex(\"featured\")].Any(item => item.IsVisible)")]
         public string Expression { get; set; } = null!;
 
-        [Benchmark]
-        public string ReadExpression()
-        {
-            SourceReader source = new(new StringReader(Expression));
+        [GlobalSetup]
+        public void Setup() => _source = new(new StringReader(Expression));
 
-            return ExpressionReader.Read(source, out _);
-        }
+        [Benchmark]
+        public string ReadExpression() => ExpressionReader.Read(_source, out _);
 
         private abstract record ExpressionReader : ExpressionToken
         {
