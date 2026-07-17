@@ -46,6 +46,35 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
+        [Test]
+        public static void ReadExpression_ShouldReadSimpleExpression()
+        {
+            const string
+                expression = "model.Item",
+                input = expression + ", next";
+
+            SourceReader source = new(new StringReader(input));
+
+            string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
+
+            Assert.That(value, Is.EqualTo(expression));
+            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void ReadExpression_ShouldReadComplexExpression()
+        {
+            const string expression = "model.Value + other";
+            SourceReader source = new(new StringReader(expression));
+
+            string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
+
+            Assert.That(value, Is.EqualTo(expression));
+            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
         [TestCase("\n")]
         [TestCase("\r\n")]
         public static void ReadExpression_ShouldConsumeFullLineAndTrailingTrivia(string lineBreak)
@@ -74,7 +103,10 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
+        [TestCase("")]
+        [TestCase(" \t")]
         [TestCase("items[0")]
+        [TestCase("model.")]
         [TestCase("'multiple characters'")]
         [TestCase("(items\nnext)")]
         public static void ReadExpression_ShouldThrowForInvalidCSharp(string input)

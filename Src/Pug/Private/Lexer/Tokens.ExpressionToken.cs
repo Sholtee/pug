@@ -89,7 +89,7 @@ namespace Pug.Internals
             // attr=model.IsAdmin)                    Fast
             // attr=model.IsAdmin, next=x             Fast
             // attr=model.IsAdmin next=x              Roslyn fallback
-            // controller.getIsAdmin()                Roslyn fallback
+            // attr=controller.getIsAdmin()           Roslyn fallback
             // attr=await task                        Roslyn fallback
             // Whole-line if model.IsAdmin            Fast
             if (TryReadSimpleExpression(input, out int expressionStart, out int expressionEnd, out int fullEnd) &&
