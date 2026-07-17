@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents a <c>while</c> token for a C# while loop.
     /// </summary>
     /// <example><code><![CDATA[while n < 5]]></code></example>
-    internal sealed record WhileToken : KeywordValueToken
+    internal sealed record WhileToken : KeywordExpressionToken
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {

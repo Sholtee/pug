@@ -145,6 +145,7 @@ namespace Pug.Tokenizer.Tests
         [TestCase("each item in")]
         [TestCase("each item in ")]
         [TestCase("each item in items[0")]
+        [TestCase("each item in (items\n)")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
             SourceReader source = new(new StringReader(input));

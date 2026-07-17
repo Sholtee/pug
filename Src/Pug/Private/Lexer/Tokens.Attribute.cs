@@ -8,6 +8,8 @@ using System.Collections.Generic;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
     /// </summary>
@@ -34,13 +36,11 @@ namespace Pug.Internals
 
             string value;
 
-            if (!TryReadValue(source, ref offset, out ReadOnlySpan<char> valueSpan, out bool mustEscape))
+            if (!TryReadValue(source, ref offset, out value, out bool mustEscape))
             {
                 value = name;
                 mustEscape = false;
             }
-            else
-                value = valueSpan.ToString();
 
             int trailingOffset = offset + source.Skip(offset, s_whitespace);
 
@@ -79,7 +79,7 @@ namespace Pug.Internals
             return true;
         }
 
-        private static bool TryReadValue(SourceReader source, ref int offset, out ReadOnlySpan<char> value, out bool mustEscape)
+        private static bool TryReadValue(SourceReader source, ref int offset, out string value, out bool mustEscape)
         {
             int offsetAfterName = offset + source.Skip(offset, s_whitespace);
 
@@ -96,23 +96,20 @@ namespace Pug.Internals
                     break;
 
                 default:
-                    value = default;
+                    value = string.Empty;
                     mustEscape = false;
                     return false;
             }
 
             int valueStart = offsetAfterName + source.Skip(offsetAfterName, s_whitespace);
 
-            switch (source.Peek(valueStart))
-            {
-                case '\'' or '"':
-                    value = ReadString(source, valueStart, out offset);
-                    return true;
+            value = ReadExpression(source, valueStart, out offset);
 
-                default:
-                    value = ReadExpression(source, valueStart, " \t\r\n),", out offset);
-                    return true;
-            }
+            int next = source.Peek(offset);
+            if (next is not (-1 or ')' or ',') && s_whitespace.IndexOf((char) next) < 0)
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+
+            return true;
         }
     }
 }

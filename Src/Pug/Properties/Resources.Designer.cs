@@ -123,13 +123,5 @@ namespace Pug.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid string..
-        /// </summary>
-        internal static string ValueToken_InvalidString {
-            get {
-                return ResourceManager.GetString("ValueToken_InvalidString", resourceCulture);
-            }
-        }
     }
 }

@@ -75,6 +75,8 @@ namespace Pug.Tokenizer.Tests
         [TestCase("!{}")]
         [TestCase("#{name")]
         [TestCase("!{html")]
+        [TestCase("#{name\n}")]
+        [TestCase("!{html\r\n}")]
         public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input)
         {
             SourceReader source = new(new StringReader(input));

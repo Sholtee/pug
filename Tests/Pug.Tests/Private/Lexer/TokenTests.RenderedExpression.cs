@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -10,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Tokenizer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class RenderedExpressionTokenTests
@@ -61,6 +63,22 @@ namespace Pug.Tokenizer.Tests
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, expectedValue.Length + 3)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [TestCase("= items[0")]
+        [TestCase("!= 'multiple characters'")]
+        [TestCase("= (items\n)")]
+        public static void TryTokenize_ShouldThrowForInvalidCSharpExpression(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.TryTokenize(RenderedExpressionToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         [TestCase("")]

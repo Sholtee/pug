@@ -5,26 +5,38 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
-    internal sealed record MixinToken : ArgumentsToken
+    internal sealed record MixinToken : ValueToken
     {
-        private const string Spaces = " \t";
+        /// <summary>
+        /// Gets the comma-separated C# parameters, or <see langword="null" /> when no parameter list was provided.
+        /// </summary>
+        public required string? Parameters { get; init; }
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
+            const string spaces = " \t";
+
             SourceReader source = state.Source;
             const string keyword = "mixin";
 
             if (!source.Read(0, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
                 return false;
 
-            int nameStart = keyword.Length + source.Skip(keyword.Length, Spaces);
+            int nameStart = keyword.Length + source.Skip(keyword.Length, spaces);
             if (nameStart == keyword.Length)
                 return false;
 
@@ -33,17 +45,17 @@ namespace Pug.Internals
                 return false;
 
             int tokenEnd = nameStart + name.Length;
-            string? arguments = null;
+            string? parameters = null;
 
-            int argumentsStart = tokenEnd + source.Skip(tokenEnd, Spaces);
+            int parametersStart = tokenEnd + source.Skip(tokenEnd, spaces);
 
-            if (source.Peek(argumentsStart) is '(')
+            if (source.Peek(parametersStart) is '(')
             {
-                arguments = ReadEnclosedExpression(source, argumentsStart, out int argumentsEnd).ToString();
-                tokenEnd = argumentsEnd;
+                parameters = ReadParameters(source, parametersStart, out int parametersEnd);
+                tokenEnd = parametersEnd;
             }
 
-            tokenEnd += source.Skip(tokenEnd, Spaces);
+            tokenEnd += source.Skip(tokenEnd, spaces);
 
             tokens.Add
             (
@@ -51,12 +63,41 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Value = name.ToString(),
-                    Arguments = arguments,
+                    Parameters = parameters,
                     End = source.Consume(tokenEnd)
                 }
             );
 
             return true;
+        }
+
+        private static string ReadParameters(SourceReader source, int start, out int tokenEnd)
+        {
+            string input = source.ReadUntil(start, "\r\n").ToString();
+
+            ParameterListSyntax parameters = SyntaxFactory.ParseParameterList(
+                input,
+                offset: 0,
+                options: CSharpParseOptions.Default,
+                consumeFullText: false);
+
+            SyntaxToken
+                open = parameters.OpenParenToken,
+                close = parameters.CloseParenToken;
+
+            if (parameters.IsMissing ||
+                open.IsMissing ||
+                close.IsMissing ||
+                parameters.GetDiagnostics().Any(diagnostic =>
+                    diagnostic.Severity == DiagnosticSeverity.Error &&
+                    diagnostic.Location.SourceSpan.Start < close.Span.End))
+            {
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+            }
+
+            tokenEnd = start + close.Span.End;
+
+            return input[open.Span.End..close.SpanStart];
         }
     }
 }

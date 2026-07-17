@@ -109,26 +109,22 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldAllowLineBreaksInArguments_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldAllowLineBreaksInArguments_WithCrLf")]
-        public static void TryTokenize_ShouldAllowLineBreaksInArguments(string lineBreak)
+        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInArguments_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInArguments_WithCrLf")]
+        public static void TryTokenize_ShouldRejectLineBreaksInArguments(string lineBreak)
         {
             string arguments = "items" + lineBreak + "next";
             string input = $"+list({arguments})";
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new CallToken
-                {
-                    Start = new Location(1, 1),
-                    End = new Location(2, 6),
-                    Value = "list",
-                    Arguments = arguments
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 6)));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.TryTokenize(CallToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         [TestCase("")]
@@ -145,7 +141,7 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
-        [TestCase("+button('Save')(class='primary large' id='save-btn' data-action='save')", "(class")]
+        [TestCase("+button(\"Save\")(class='primary large' id='save-btn' data-action='save')", "(class")]
         [TestCase("+button().primary", ".primary")]
         [TestCase("+button.primary", ".primary")]
         [TestCase("+button()#save-btn", "#save-btn")]

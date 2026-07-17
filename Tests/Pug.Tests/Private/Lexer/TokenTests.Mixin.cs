@@ -19,9 +19,10 @@ namespace Pug.Tokenizer.Tests
         [TestCase("mixin list", "list", null)]
         [TestCase("mixin  list", "list", null)]
         [TestCase("mixin\tlist", "list", null)]
-        [TestCase("mixin list(items)", "list", "items")]
-        [TestCase("mixin list (items)", "list", "items")]
-        public static void TryTokenize_ShouldReturnMixinToken(string input, string value, string? arguments)
+        [TestCase("mixin list()", "list", "")]
+        [TestCase("mixin list(string[] items)", "list", "string[] items")]
+        [TestCase("mixin list (string[] items)", "list", "string[] items")]
+        public static void TryTokenize_ShouldReturnMixinToken(string input, string value, string? parameters)
         {
             SourceReader source = new(new StringReader(input));
 
@@ -33,7 +34,7 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, input.Length + 1),
                     Value = value,
-                    Arguments = arguments
+                    Parameters = parameters
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -55,16 +56,16 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, tokenEnd + 1),
                     Value = "list",
-                    Arguments = null
+                    Parameters = null
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
 
         [Test]
-        public static void TryTokenize_ShouldConsumeTrailingSpacesAfterArguments()
+        public static void TryTokenize_ShouldConsumeTrailingSpacesAfterParameters()
         {
-            const string input = "mixin list(items)  text";
+            const string input = "mixin list(string[] items)  text";
             int tokenEnd = input.IndexOf("text", StringComparison.Ordinal);
 
             SourceReader source = new(new StringReader(input));
@@ -77,17 +78,17 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, tokenEnd + 1),
                     Value = "list",
-                    Arguments = "items"
+                    Parameters = "string[] items"
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
 
         [Test]
-        public static void TryTokenize_ShouldHandleNestedArguments()
+        public static void TryTokenize_ShouldHandleNestedParameters()
         {
-            const string arguments = "items[GetIndex(\"not ]\")], \"not )\"";
-            string input = $"mixin list({arguments})";
+            const string parameters = "Dictionary<string, object?> items, string label = \"not )\"";
+            string input = $"mixin list({parameters})";
 
             SourceReader source = new(new StringReader(input));
 
@@ -99,32 +100,28 @@ namespace Pug.Tokenizer.Tests
                     Start = new Location(1, 1),
                     End = new Location(1, input.Length + 1),
                     Value = "list",
-                    Arguments = arguments
+                    Parameters = parameters
                 }));
             Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldAllowLineBreaksInArguments_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldAllowLineBreaksInArguments_WithCrLf")]
-        public static void TryTokenize_ShouldAllowLineBreaksInArguments(string lineBreak)
+        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInParameters_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInParameters_WithCrLf")]
+        public static void TryTokenize_ShouldRejectLineBreaksInParameters(string lineBreak)
         {
-            string arguments = "items" + lineBreak + "next";
-            string input = $"mixin list({arguments})";
+            string parameters = "string[] items" + lineBreak + "string label";
+            string input = $"mixin list({parameters})";
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new MixinToken
-                {
-                    Start = new Location(1, 1),
-                    End = new Location(2, 6),
-                    Value = "list",
-                    Arguments = arguments
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 6)));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.TryTokenize(MixinToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         [TestCase("")]
@@ -143,10 +140,13 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldThrowForInvalidArguments()
+        [TestCase("mixin list(")]
+        [TestCase("mixin list(items)")]
+        [TestCase("mixin list (items)")]
+        [TestCase("mixin list(items, count)")]
+        public static void TryTokenize_ShouldThrowForInvalidParameters(string input)
         {
-            SourceReader source = new(new StringReader("mixin list("));
+            SourceReader source = new(new StringReader(input));
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (

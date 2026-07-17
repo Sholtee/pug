@@ -12,7 +12,7 @@ namespace Pug.Internals
     /// Represents a <c>comment</c> token for buffered or silent Pug comments.
     /// </summary>
     /// <example><code><![CDATA[// This comment is rendered.]]></code></example>
-    internal sealed record CommentToken : RenderedValueToken
+    internal sealed record CommentToken : ValueToken
     {
         /// <summary>
         /// Gets a value indicating whether the token writes content to the rendered output.

@@ -92,9 +92,9 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldAllowLineBreaksInCSharpExpression_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldAllowLineBreaksInCSharpExpression_WithCrLf")]
-        public static void TryTokenize_ShouldAllowLineBreaksInCSharpExpression(string lineBreak)
+        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInCSharpExpression_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInCSharpExpression_WithCrLf")]
+        public static void TryTokenize_ShouldRejectLineBreaksInCSharpExpression(string lineBreak)
         {
             string value =
                 "new Dictionary<string, object?>" + lineBreak +
@@ -104,16 +104,13 @@ namespace Pug.Tokenizer.Tests
 
             SourceReader source = new(new StringReader($"&attributes({value})"));
 
-            Token token = TokenTest.AssertTokenizes(AndAttributesToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AndAttributesToken
-                {
-                    Start = new Location(1, 1),
-                    End = new Location(4, 3),
-                    Value = value
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(4, 3)));
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
 
         [TestCase("")]
@@ -137,6 +134,20 @@ namespace Pug.Tokenizer.Tests
         public static void TryTokenize_ShouldThrowForInvalidExpression()
         {
             SourceReader source = new(new StringReader("&attributes(attrs"));
+
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            (
+                () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldRejectMultipleExpressions()
+        {
+            SourceReader source = new(new StringReader("&attributes(first, second)"));
 
             InvalidOperationException error = Assert.Throws<InvalidOperationException>
             (

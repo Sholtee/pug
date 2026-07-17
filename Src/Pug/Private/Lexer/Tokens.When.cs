@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents a <c>when</c> token inside a case block.
     /// </summary>
     /// <example><code><![CDATA[when "admin"]]></code></example>
-    internal sealed record WhenToken : KeywordValueToken
+    internal sealed record WhenToken : KeywordExpressionToken
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {

@@ -106,37 +106,15 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldReturnParenthesizedExpressionValue()
+        [TestCase("class=isEnabled ? \"active\" : \"inactive\" next", "isEnabled ? \"active\" : \"inactive\"")]
+        [TestCase("class=value/* note */ next", "value/* note */")]
+        [TestCase("class=[1, 2] next", "[1, 2]")]
+        [TestCase("class=\"cica\" + variable next", "\"cica\" + variable")]
+        [TestCase("class=await GetClassAsync() next", "await GetClassAsync()")]
+        [TestCase("class=(await GetClassAsync()).Value next", "(await GetClassAsync()).Value")]
+        public static void TryTokenize_ShouldReadSpacedCSharpExpression(string input, string expression)
         {
-            const string expression = "(await GetClassAsync())";
-            string input = $"class={expression} next";
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
-
-            SourceReader source = new(new StringReader(input));
-
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
-                {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
-                    Name = "class",
-                    Value = expression,
-                    MustEscape = true
-                }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldPreserveExpressionWrapperWhenFollowedByMemberAccess()
-        {
-            const string expression = "(await GetClassAsync()).Value";
-            string input = $"class={expression} next";
-            int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
-
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
@@ -156,6 +134,8 @@ namespace Pug.Tokenizer.Tests
 
         [TestCase("title=\"unterminated")]
         [TestCase("class=)")]
+        [TestCase("class=value;next")]
+        [TestCase("class=(value\n)")]
         public static void TryTokenize_ShouldThrowForInvalidValue(string input)
         {
             SourceReader source = new(new StringReader(input));
@@ -165,7 +145,7 @@ namespace Pug.Tokenizer.Tests
                 () => TokenTest.TryTokenize(AttributeToken.TryTokenize, new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Does.StartWith("Invalid"));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
         }
     }

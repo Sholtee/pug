@@ -12,7 +12,7 @@ namespace Pug.Internals
     /// Represents an <c>else-if</c> token in a conditional chain.
     /// </summary>
     /// <example><code><![CDATA[else if isGuest]]></code></example>
-    internal sealed record ElseIfToken : KeywordValueToken
+    internal sealed record ElseIfToken : KeywordExpressionToken
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {

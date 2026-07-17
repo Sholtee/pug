@@ -14,7 +14,7 @@ namespace Pug.Internals
     /// Represents an <c>each</c> token for iterating over a C# expression with <c>in</c>.
     /// </summary>
     /// <example><code><![CDATA[each item, index in items]]></code></example>
-    internal sealed record EachToken : ValueToken
+    internal sealed record EachToken : ExpressionToken
     {
         private const string Whitespaces = " \t";
 
@@ -68,7 +68,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value,
                     Key = key,
-                    Code = ReadExpression(source, offset, "\r\n", out offset).ToString(),
+                    Code = ReadExpression(source, offset, out offset, consumeFullText: true),
                     End = source.Consume(offset),
                 }
             );

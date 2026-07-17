@@ -107,9 +107,11 @@ namespace Pug.Tokenizer.Tests
         [TestCase("if\t")]
         [TestCase("if\n")]
         [TestCase("if user.Items[0")]
+        [TestCase("if(user\n)")]
         [TestCase("unless")]
         [TestCase("unless ")]
         [TestCase("unless user.Items[0")]
+        [TestCase("unless(user\r\n)")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
             SourceReader source = new(new StringReader(input));

@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 
 namespace Pug.Internals
@@ -39,18 +38,18 @@ namespace Pug.Internals
 
             valueStart += source.Skip(valueStart, " \t");
 
-            ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
-
-            if (value.IsEmpty)
+            if (source.IsEndOfLine(valueStart))
                 return false;
+
+            string value = ReadExpression(source, valueStart, out int tokenEnd, consumeFullText: true);
 
             tokens.Add
             (
                 new RenderedExpressionToken
                 {
                     Start = source.Location,
-                    Value = value.ToString(),
-                    End = source.Consume(valueStart + value.Length),
+                    Value = value,
+                    End = source.Consume(tokenEnd),
                     MustEscape = mustEscape
                 }
             );

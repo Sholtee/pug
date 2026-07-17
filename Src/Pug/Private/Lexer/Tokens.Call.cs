@@ -5,15 +5,27 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents a <c>call</c> token for invoking a mixin.
     /// </summary>
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
-    internal sealed record CallToken : ArgumentsToken
+    internal sealed record CallToken : ValueToken
     {
+        /// <summary>
+        /// Gets the comma-separated C# arguments, or <see langword="null" /> when none were provided.
+        /// </summary>
+        public required string? Arguments { get; init; }
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
@@ -38,7 +50,7 @@ namespace Pug.Internals
 
             if (source.Peek(argumentsStart) is '(')
             {
-                arguments = ReadEnclosedExpression(source, argumentsStart, out int argumentsEnd).ToString();
+                arguments = ReadArguments(source, argumentsStart, out int argumentsEnd);
                 tokenEnd = argumentsEnd;
             }
 
@@ -61,6 +73,35 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        private static string ReadArguments(SourceReader source, int start, out int tokenEnd)
+        {
+            string input = source.ReadUntil(start, "\r\n").ToString();
+
+            ArgumentListSyntax arguments = SyntaxFactory.ParseArgumentList(
+                input,
+                offset: 0,
+                options: CSharpParseOptions.Default,
+                consumeFullText: false);
+
+            SyntaxToken
+                open = arguments.OpenParenToken,
+                close = arguments.CloseParenToken;
+
+            if (arguments.IsMissing ||
+                open.IsMissing ||
+                close.IsMissing ||
+                arguments.GetDiagnostics().Any(diagnostic =>
+                    diagnostic.Severity == DiagnosticSeverity.Error &&
+                    diagnostic.Location.SourceSpan.Start < close.Span.End))
+            {
+                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+            }
+
+            tokenEnd = start + close.Span.End;
+
+            return input[open.Span.End..close.SpanStart];
         }
     }
 }

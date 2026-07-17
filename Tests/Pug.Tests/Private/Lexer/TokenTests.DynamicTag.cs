@@ -72,6 +72,7 @@ namespace Pug.Tokenizer.Tests
 
         [TestCase("#{}")]
         [TestCase("#{tagName")]
+        [TestCase("#{tagName\n}")]
         public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input)
         {
             SourceReader source = new(new StringReader(input));

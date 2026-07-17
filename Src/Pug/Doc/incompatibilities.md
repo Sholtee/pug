@@ -14,6 +14,28 @@ runtime helpers are not expected to work unchanged. The reason is deliberate:
 templates should bind directly to .NET models and use the same expression
 language as the host application.
 
+C# expressions in PUG templates must remain on one physical line. A line break
+ends the expression even when it appears inside parentheses, brackets, braces,
+or a string literal.
+
+## Typed Mixin Parameters
+
+PugJS mixin declarations use untyped JavaScript parameter names:
+
+```pug
+mixin list(items)
+```
+
+PUG treats a mixin declaration as a C# method definition, so every nonempty
+parameter must include a C# type and name:
+
+```pug
+mixin list(string[] items)
+```
+
+An empty parameter list remains valid. Untyped parameter names are rejected so
+the declaration has the same parameter semantics as its generated C# method.
+
 ## Nonempty Unbuffered Code
 
 PugJS allows a bare `-` line and treats it as an empty unbuffered code block.

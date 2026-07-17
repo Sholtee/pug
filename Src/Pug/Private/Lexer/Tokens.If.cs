@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents an <c>if</c> token for an <c>if</c> or <c>unless</c> conditional expression.
     /// </summary>
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
-    internal sealed record IfToken : KeywordValueToken
+    internal sealed record IfToken : KeywordExpressionToken
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
