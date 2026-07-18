@@ -29,7 +29,8 @@ pug/
 |-- Tests/                                 Unit and performance test projects
 |   |-- Pug.Perf/                          BenchmarkDotNet performance harness
 |   |-- Pug.Tests/                         Unit tests
-|   |   |-- Private/Lexer/                 Lexer registration, state, and token tests
+|   |   |-- Lexer/                         Lexer registration, state, token, and tokenizer tests
+|   |   |   |-- PugFiles/                  File-based tokenizer inputs and expected JSON snapshots
 |   |   |   |-- TokenTests.*.cs            Token-focused lexer tests
 |   |-- CoverageSettings.xml               Coverage configuration
 |   |-- Directory.Build.props              Shared test project settings

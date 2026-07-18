@@ -1,0 +1,60 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "div",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.DotToken",
+    "Start": {
+      "Line": 1,
+      "Column": 4
+    },
+    "End": {
+      "Line": 1,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.PipelessTextToken",
+    "Value": "  kutya\n    cica",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "p",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 2
+    }
+  }
+]

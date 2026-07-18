@@ -1,0 +1,8 @@
+{
+  "$type": "System.InvalidOperationException",
+  "Message": "Failed to tokenize. Supported token types: EosToken, IndentToken, NewlineToken, OutdentToken, BlockToken, UnbufferedCodeToken, CallToken, MixinToken, CaseToken, ClassToken, RenderedExpressionToken, CommentToken, DefaultToken, DoctypeToken, EachToken, ElseIfToken, ElseToken, ExtendsToken, FilterToken, IdToken, IfToken, IncludeToken, DynamicTagToken, MixinBlockToken, WhileToken, YieldToken, WhenToken, TagToken, PipeToken, TextToken",
+  "Location": {
+    "Line": 1,
+    "Column": 1
+  }
+}

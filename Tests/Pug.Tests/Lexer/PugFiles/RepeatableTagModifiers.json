@@ -1,0 +1,74 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "div",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "alpha",
+    "Start": {
+      "Line": 1,
+      "Column": 4
+    },
+    "End": {
+      "Line": 1,
+      "Column": 10
+    }
+  },
+  {
+    "$type": "Pug.Internals.IdToken",
+    "Value": "main",
+    "Start": {
+      "Line": 1,
+      "Column": 10
+    },
+    "End": {
+      "Line": 1,
+      "Column": 15
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "beta",
+    "Start": {
+      "Line": 1,
+      "Column": 15
+    },
+    "End": {
+      "Line": 1,
+      "Column": 20
+    }
+  },
+  {
+    "$type": "Pug.Internals.AndAttributesToken",
+    "Value": "attrs",
+    "Start": {
+      "Line": 1,
+      "Column": 20
+    },
+    "End": {
+      "Line": 1,
+      "Column": 38
+    }
+  },
+  {
+    "$type": "Pug.Internals.IdToken",
+    "Value": "tail",
+    "Start": {
+      "Line": 1,
+      "Column": 38
+    },
+    "End": {
+      "Line": 1,
+      "Column": 43
+    }
+  }
+]

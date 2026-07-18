@@ -1,0 +1,118 @@
+/********************************************************************************
+* TokenizerTests.cs                                                             *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using System.Text.Json.Nodes;
+
+using NUnit.Framework;
+
+namespace Pug.Tokenizer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class TokenizerTests
+    {
+        private const string typeName = "$type";
+
+        private static readonly JsonSerializerOptions s_serializerOptions = CreateOptions();
+
+        private static JsonSerializerOptions CreateOptions()
+        {
+            DefaultJsonTypeInfoResolver resolver = new();
+
+            resolver.Modifiers.Add(typeInfo =>
+            {
+                if (typeInfo.Type != typeof(Token))
+                    return;
+
+                IEnumerable<Type> derivedTypes = typeof(Token)
+                    .Assembly
+                    .GetTypes()
+                    .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type));
+
+                typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
+                {
+                    TypeDiscriminatorPropertyName = typeName
+                };
+
+                foreach (Type derivedType in derivedTypes)
+                {
+                    typeInfo.PolymorphismOptions.DerivedTypes.Add
+                    (
+                        new JsonDerivedType
+                        (
+                            derivedType,
+                            derivedType.FullName!
+                        )
+                    );
+                }
+            });
+
+            return new JsonSerializerOptions
+            {
+                TypeInfoResolver = resolver,
+                WriteIndented = true
+            };
+        }
+
+        public static IEnumerable<TestCaseData> Cases
+        {
+            get
+            {
+                foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
+                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
+            }
+        }
+
+        private static JsonNode? CreateSnapshot(string pugFile)
+        {
+            using TextReader reader = new StreamReader(pugFile);
+
+            SourceReader source = new(reader);
+            List<Token> tokens;
+
+            try
+            {
+                tokens = Tokenizer.TryTokenize(source).ToList();
+            }
+#pragma warning disable CA1031
+            catch (Exception e)
+#pragma warning restore CA1031
+            {
+                return new JsonObject
+                {
+                    [typeName] = e.GetType().FullName,
+                    [nameof(Exception.Message)] = e.Message,
+                    [nameof(SourceReader.Location)] = JsonSerializer.SerializeToNode(source.Location, s_serializerOptions)
+                };
+            }
+
+            return JsonSerializer.SerializeToNode(tokens, s_serializerOptions);
+        }
+
+        [TestCaseSource(nameof(Cases))]
+        public void Tokenize(string pugFile)
+        {
+            JsonNode?
+                actual = CreateSnapshot(pugFile),
+                expected = JsonNode.Parse
+                (
+                    File.ReadAllText
+                    (
+                        Path.ChangeExtension(pugFile, ".json")
+                    )
+                );
+
+            Assert.That(JsonNode.DeepEquals(actual, expected));
+        }
+
+    }
+}

@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tests
+namespace Pug.Tokenizer.Tests
 {
     using Internals;
 
