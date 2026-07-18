@@ -20,6 +20,7 @@ namespace Pug.Tokenizer.Tests
     [TestFixture]
     internal sealed class TokenizerTests
     {
+        #region Private
         private const string typeName = "$type";
 
         private static readonly JsonSerializerOptions s_serializerOptions = CreateOptions();
@@ -63,15 +64,6 @@ namespace Pug.Tokenizer.Tests
             };
         }
 
-        public static IEnumerable<TestCaseData> Cases
-        {
-            get
-            {
-                foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
-                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
-            }
-        }
-
         private static JsonNode? CreateSnapshot(string pugFile)
         {
             using TextReader reader = new StreamReader(pugFile);
@@ -97,6 +89,17 @@ namespace Pug.Tokenizer.Tests
 
             return JsonSerializer.SerializeToNode(tokens, s_serializerOptions);
         }
+        #endregion
+
+        public static IEnumerable<TestCaseData> Cases
+        {
+            get
+            {
+                foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
+                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
+            }
+        }
+
 
         [TestCaseSource(nameof(Cases))]
         public void Tokenize(string pugFile)
