@@ -6,6 +6,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Text;
 
 namespace Pug.Internals
 {
@@ -220,6 +221,25 @@ namespace Pug.Internals
                 availableChars = count;
 
             return _buffer.AsSpan(_bufferStart + offset, availableChars);
+        }
+
+        /// <summary>
+        /// Appends a lookahead range directly to a string builder without allocating an intermediate string.
+        /// </summary>
+        /// <param name="builder">The destination builder.</param>
+        /// <param name="offset">The zero-based offset from the current committed position.</param>
+        /// <param name="count">The maximum number of characters to append.</param>
+        public void AppendTo(StringBuilder builder, int offset, int count)
+        {
+            int required = offset + count;
+
+            if (required > RetainedLength)
+                EnsureBuffered(required);
+
+            int availableChars = Math.Min(count, RetainedLength - offset);
+
+            if (availableChars > 0)
+                builder.Append(_buffer, _bufferStart + offset, availableChars);
         }
 
         /// <summary>

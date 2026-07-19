@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Text;
 
 using NUnit.Framework;
 
@@ -200,6 +201,34 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Read(0, 20).Length, Is.EqualTo(20));
             AssertRead(name, "name");
             AssertRead(input.Read(0, 4), "name");
+        }
+
+        [Test]
+        public static void AppendTo_ShouldAppendRequestedLookaheadAcrossShortReads()
+        {
+            ChunkedTextReader source = new("abcdef", chunkLength: 2);
+            SourceReader input = new(source, minReadBufferLength: 2);
+            StringBuilder value = new("prefix:");
+
+            input.AppendTo(value, offset: 1, count: 4);
+
+            Assert.That(value.ToString(), Is.EqualTo("prefix:bcde"));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Position, Is.EqualTo(5));
+        }
+
+        [Test]
+        public static void AppendTo_ShouldClampAtEndOfSource()
+        {
+            SourceReader input = new(new StringReader("abc"), minReadBufferLength: 2);
+            StringBuilder value = new();
+
+            input.AppendTo(value, offset: 1, count: 10);
+            input.AppendTo(value, offset: 3, count: 4);
+
+            Assert.That(value.ToString(), Is.EqualTo("bc"));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(input.Peek(0), Is.EqualTo('a'));
         }
 
         [Test]
