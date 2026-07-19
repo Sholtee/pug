@@ -10,9 +10,9 @@ using System.Reflection;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Reads tokenizer input forward while retaining already-read text for local rollback.
+    /// Reads lexer input forward while retaining already-read text for local rollback.
     /// </summary>
-    /// <param name="source">The text source that provides tokenizer input.</param>
+    /// <param name="source">The text source that provides lexer input.</param>
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
     internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
     {
@@ -111,7 +111,7 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the current source location after committed characters.
         /// </summary>
-        public Location Location { get; private set; } = new(1, 1);
+        public SourceLocation Location { get; private set; } = new(1, 1);
 
         /// <summary>
         /// Gets the number of characters currently retained for lookahead and rollback.
@@ -119,37 +119,50 @@ namespace Pug.Internals
         public int RetainedLength { get; private set; }
 
         /// <summary>
-        /// Discards already-tokenized characters and advances the current source location.
+        /// Gets the source location at the specified lookahead offset without consuming input.
         /// </summary>
-        /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
-        /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
-        public Location Consume(int position)
+        /// <param name="offset">The zero-based offset from the current source location.</param>
+        /// <returns>The source location at <paramref name="offset"/>.</returns>
+        public SourceLocation GetLocation(int offset)
         {
-            if (position == 0)
+            if (offset == 0)
                 return Location;
 
             int
                 lineBreaks = 0,
                 lastLineBreak = -1;
 
-            for (ReadOnlySpan<char> discarded = _buffer.AsSpan(_bufferStart, position); ;)
+            for (ReadOnlySpan<char> traversed = Read(0, offset); ;)
             {
-                int nextLineBreak = discarded.IndexOf('\n');
+                int nextLineBreak = traversed.IndexOf('\n');
                 if (nextLineBreak is -1)
                     break;
 
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
-                discarded = discarded.Slice(nextLineBreak + 1);
+                traversed = traversed.Slice(nextLineBreak + 1);
             }
 
-            Location = new Location
+            return new SourceLocation
             (
                 Location.Line + lineBreaks,
                 lineBreaks is 0
-                    ? Location.Column + position
-                    : position - lastLineBreak
+                    ? Location.Column + offset
+                    : offset - lastLineBreak
             );
+        }
+
+        /// <summary>
+        /// Discards already-tokenized characters and advances the current source location.
+        /// </summary>
+        /// <param name="position">The number of retained characters to discard from the start of the buffer.</param>
+        /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
+        public SourceLocation Consume(int position)
+        {
+            if (position == 0)
+                return Location;
+
+            Location = GetLocation(position);
 
             // Advance the logical head instead of copying the retained suffix on every consume.
             RetainedLength -= position;

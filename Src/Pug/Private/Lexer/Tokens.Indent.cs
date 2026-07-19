@@ -31,7 +31,7 @@ namespace Pug.Internals
             (
                 new IndentToken
                 {
-                    Start = new Location(line, 1),
+                    Start = new SourceLocation(line, 1),
                     End = state.Source.Consume(lineIndentation.PrefixLength),
                     Value = lineIndentation.Indents
                 }

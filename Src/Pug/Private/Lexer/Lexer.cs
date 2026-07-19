@@ -1,5 +1,5 @@
 /********************************************************************************
-* Tokenizer.cs                                                                  *
+* Lexer.cs                                                                      *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -13,10 +13,10 @@ namespace Pug.Internals
     /// <summary>
     /// Defines token registration sets and extracts tokens from source text.
     /// </summary>
-    internal static class Tokenizer
+    internal static class Lexer
     {
         #region Private
-        static Tokenizer()
+        static Lexer()
         {
             RegistrationSet
                 defaultMode = new(),
@@ -126,52 +126,54 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the registrations used at the beginning of a source or after layout.
         /// </summary>
-        public static ITokenizer Default { get; }
+        public static ILexerMode Default { get; }
 
         /// <summary>
         /// Gets the registrations used at the beginning of a statement.
         /// </summary>
-        public static ITokenizer Statement { get; }
+        public static ILexerMode Statement { get; }
 
         /// <summary>
         /// Gets the registrations allowed after a tag match.
         /// </summary>
-        public static ITokenizer Tag { get; }
+        public static ILexerMode Tag { get; }
 
         /// <summary>
         /// Gets the registrations used inside an attribute list.
         /// </summary>
-        public static ITokenizer Attributes { get; }
+        public static ILexerMode Attributes { get; }
 
         /// <summary>
         /// Gets the registrations used inside inline text.
         /// </summary>
-        public static ITokenizer Text { get; }
+        public static ILexerMode Text { get; }
 
         /// <summary>
         /// Gets the registrations used to enter a pipeless text block.
         /// </summary>
-        public static ITokenizer PipelessText { get; }
+        public static ILexerMode PipelessText { get; }
 
         /// <summary>
         /// Gets the registrations allowed after a completed line.
         /// </summary>
-        public static ITokenizer LineEnd { get; }
+        public static ILexerMode LineEnd { get; }
 
         /// <summary>
         /// Extracts tokens from the supplied source using <see cref="Default"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
-        /// <returns>The extracted tokens.</returns>
-        public static IEnumerable<Token> TryTokenize(SourceReader source) => TryTokenize(source, Default);
+        /// <returns>A lazy sequence of extracted tokens.</returns>
+        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source) => Tokenize(source, Default);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
-        /// <param name="tokenizer">The tokenizer to use.</param>
-        /// <returns>The extracted tokens.</returns>
-        public static IEnumerable<Token> TryTokenize(SourceReader source, ITokenizer tokenizer)
+        /// <param name="mode">The initial lexer mode.</param>
+        /// <returns>A lazy sequence of extracted tokens.</returns>
+        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode)
         {
             LexerState state = new(source);
             List<Token> tokens = [];
@@ -180,23 +182,24 @@ namespace Pug.Internals
             {
                 tokens.Clear();
 
-                if (!tokenizer.TryTokenize(state, tokens, out ITokenizer nextTokenizer))
+                if (!mode.TryTokenize(state, tokens, out ILexerMode nextMode))
                 {
-                    throw new InvalidOperationException
+                    throw new LexerException
                     (
                         string.Format
                         (
                             Resources.Culture,
                             Resources.Lexer_TokenizationFailed,
-                            string.Join(", ", tokenizer.ExpectedTokenNames)
-                        )
+                            string.Join(", ", mode.ExpectedTokenNames)
+                        ),
+                        source.Location
                     );
                 }
 
                 for (int index = 0; index < tokens.Count; index++)
                     yield return tokens[index];
 
-                tokenizer = nextTokenizer;
+                mode = nextMode;
             }
         }
     }

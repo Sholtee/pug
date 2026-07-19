@@ -27,8 +27,8 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
-                        Start = new Location(source.Location.Line, indentation.CurrentIndent),
-                        End = new Location(source.Location.Line, indentation.CurrentIndent + 1)
+                        Start = new SourceLocation(source.Location.Line, indentation.CurrentIndent),
+                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
                     }
                 );
 

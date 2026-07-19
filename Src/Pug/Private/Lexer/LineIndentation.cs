@@ -39,8 +39,14 @@ namespace Pug.Internals
 
                 indentCharacter ??= observedIndentCharacter;
 
-                if (observedIndentCharacter != indentCharacter || source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value }) != indents)
-                    throw new InvalidOperationException(Resources.IndentToken_MixedIndentation);
+                int matchingIndents = source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value });
+
+                if (observedIndentCharacter != indentCharacter || matchingIndents != indents)
+                    throw new LexerException
+                    (
+                        Resources.IndentToken_MixedIndentation,
+                        source.GetLocation(offset + lineBreakLength + (observedIndentCharacter == indentCharacter ? matchingIndents : 0))
+                    );
             }
 
             indentation = new LineIndentation(lineBreakLength, indents, indentCharacter);

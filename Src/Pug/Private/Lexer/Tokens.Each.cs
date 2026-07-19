@@ -56,8 +56,11 @@ namespace Pug.Internals
                 SkipInlineWhitespaces();
             }
 
+            // TryReadNext() may modify the offset
+            int keywordStart = offset;
+
             if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
-                throw new InvalidOperationException(Resources.EachToken_MissingInKeyword);
+                throw new LexerException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart));
 
             SkipInlineWhitespaces();
 
@@ -92,7 +95,7 @@ namespace Pug.Internals
             {
                 ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, WordCharacters));
                 if (span.IsEmpty || char.IsDigit(span[0]))
-                    throw new InvalidOperationException(Resources.EachToken_InvalidIdentifier);
+                    throw new LexerException(Resources.EachToken_InvalidIdentifier, source.GetLocation(offset));
 
                 offset += span.Length;
                 return span.ToString();

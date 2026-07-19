@@ -107,7 +107,7 @@ namespace Pug.Internals
 
             int next = source.Peek(offset);
             if (next is not (-1 or ')' or ',') && s_whitespace.IndexOf((char) next) < 0)
-                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset));
 
             return true;
         }

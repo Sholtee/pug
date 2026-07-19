@@ -21,7 +21,7 @@ namespace Pug.Internals
             if (source.Peek(leadingWhitespace) is not ')')
                 return false;
 
-            Location start = source.Consume(leadingWhitespace);
+            SourceLocation start = source.Consume(leadingWhitespace);
 
             tokens.Add
             (

@@ -1,12 +1,14 @@
 /********************************************************************************
-* Location.cs                                                                   *
+* SourceLocation.cs                                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug
 {
     /// <summary>
     /// Identifies a one-based position in a Pug source document.
     /// </summary>
-    internal readonly record struct Location(int Line, int Column);
+    /// <param name="Line">The one-based line number.</param>
+    /// <param name="Column">The one-based column number.</param>
+    public readonly record struct SourceLocation(int Line, int Column);
 }

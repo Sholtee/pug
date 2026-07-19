@@ -13,11 +13,11 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the inclusive source location where the token begins.
         /// </summary>
-        public required Location Start { get; init; }
+        public required SourceLocation Start { get; init; }
 
         /// <summary>
         /// Gets the exclusive source location where the token ends.
         /// </summary>
-        public required Location End { get; init; }
+        public required SourceLocation End { get; init; }
     }
 }

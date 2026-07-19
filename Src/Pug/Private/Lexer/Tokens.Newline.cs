@@ -29,8 +29,8 @@ namespace Pug.Internals
             (
                 new NewlineToken
                 {
-                    Start = new Location(line, 1),
-                    End = new Location(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
+                    Start = new SourceLocation(line, 1),
+                    End = new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
                 }
             );
 

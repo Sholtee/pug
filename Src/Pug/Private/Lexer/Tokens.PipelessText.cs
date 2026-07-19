@@ -41,7 +41,7 @@ namespace Pug.Internals
             SourceReader source = state.Source;
 
             StringBuilder value = new();
-            Location? tokenStart = null;
+            SourceLocation? tokenStart = null;
 
             while (true)
             {
@@ -66,10 +66,10 @@ namespace Pug.Internals
                 source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
             }
 
-            if (tokenStart is not Location start)
+            if (tokenStart is not SourceLocation start)
             {
                 // No text was consumed. Leave the current position for another
-                // tokenizer, such as TextInterpolationToken for "#{name}", layout at a dedent,
+                // mode, such as TextInterpolationToken for "#{name}", layout at a dedent,
                 // or EosToken at end of source.
                 return false;
             }

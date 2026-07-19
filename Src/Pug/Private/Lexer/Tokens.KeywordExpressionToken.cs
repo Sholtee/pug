@@ -30,7 +30,7 @@ namespace Pug.Internals
 
             value = ReadExpression(source, valueStart, out tokenEnd, consumeFullText: true).Trim();
             if (value.Length is 0)
-                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(valueStart));
 
             return true;
         }

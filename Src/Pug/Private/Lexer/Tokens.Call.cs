@@ -79,24 +79,38 @@ namespace Pug.Internals
         {
             string input = source.ReadUntil(start, "\r\n").ToString();
 
-            ArgumentListSyntax arguments = SyntaxFactory.ParseArgumentList(
+            ArgumentListSyntax arguments = SyntaxFactory.ParseArgumentList
+            (
                 input,
                 offset: 0,
                 options: CSharpParseOptions.Default,
-                consumeFullText: false);
+                consumeFullText: false
+            );
 
             SyntaxToken
                 open = arguments.OpenParenToken,
                 close = arguments.CloseParenToken;
 
-            if (arguments.IsMissing ||
-                open.IsMissing ||
-                close.IsMissing ||
-                arguments.GetDiagnostics().Any(diagnostic =>
+            Diagnostic? diagnostic = arguments.GetDiagnostics().FirstOrDefault
+            (
+                diagnostic =>
                     diagnostic.Severity == DiagnosticSeverity.Error &&
-                    diagnostic.Location.SourceSpan.Start < close.Span.End))
+                    diagnostic.Location.SourceSpan.Start < close.Span.End
+            );
+
+            if (arguments.IsMissing || open.IsMissing || close.IsMissing || diagnostic is not null)
             {
-                throw new InvalidOperationException(Resources.ValueToken_InvalidExpression);
+                // Roslyn reports positions relative to input. Prefer the first diagnostic; otherwise,
+                // use the zero-width insertion point of the missing token (or argument list). Adding
+                // start below converts that input-relative offset to an offset in the SourceReader.
+                int errorOffset = diagnostic?.Location.SourceSpan.Start ??
+                    (close.IsMissing
+                        ? close.SpanStart
+                        : open.IsMissing
+                            ? open.SpanStart
+                            : arguments.SpanStart);
+
+                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + errorOffset));
             }
 
             tokenEnd = start + close.Span.End;

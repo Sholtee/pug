@@ -30,7 +30,7 @@ namespace Pug.Internals
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
                 if (indentation.NextIndent < lineIndentation.Indents)
-                    throw new InvalidOperationException
+                    throw new LexerException
                     (
                         string.Format
                         (
@@ -38,7 +38,8 @@ namespace Pug.Internals
                             Resources.IndentToken_InconsistentIndentation,
                             indentation.NextIndent,
                             indentation.CurrentIndent
-                        )
+                        ),
+                        state.Source.Location
                     );
 
                 // Emit before popping so the span marks the indentation column being closed.
@@ -46,8 +47,8 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
-                        Start = new Location(outdentLine, indentation.CurrentIndent),
-                        End = new Location(outdentLine, indentation.CurrentIndent + 1)
+                        Start = new SourceLocation(outdentLine, indentation.CurrentIndent),
+                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
                     }
                 );
             }

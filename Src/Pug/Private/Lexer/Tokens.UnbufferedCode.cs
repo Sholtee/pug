@@ -24,7 +24,7 @@ namespace Pug.Internals
             if (source.Peek(0) is not '-')
                 return false;
 
-            Location start = source.Location;
+            SourceLocation start = source.Location;
             int valueStart = source.Skip(1, " \t") + 1;
 
             tokens.Add
@@ -38,7 +38,7 @@ namespace Pug.Internals
             {
                 ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
                 if (value.IsEmpty)
-                    throw new InvalidOperationException(Resources.UnbufferedCodeToken_EmptyCode);
+                    throw new LexerException(Resources.UnbufferedCodeToken_EmptyCode, source.GetLocation(valueStart));
 
                 return new UnbufferedCodeToken
                 {
@@ -95,7 +95,7 @@ namespace Pug.Internals
                 }
 
                 if (!hasCode)
-                    throw new InvalidOperationException(Resources.UnbufferedCodeToken_EmptyCode);
+                    throw new LexerException(Resources.UnbufferedCodeToken_EmptyCode, source.GetLocation(tokenEnd));
 
                 return new UnbufferedCodeToken
                 {
