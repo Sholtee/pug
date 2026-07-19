@@ -1,0 +1,173 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "input",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 6
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 1,
+      "Column": 6
+    },
+    "End": {
+      "Line": 1,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "type",
+    "MustEscape": true,
+    "Value": "\u0022checkbox\u0022",
+    "Start": {
+      "Line": 1,
+      "Column": 7
+    },
+    "End": {
+      "Line": 1,
+      "Column": 22
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "checked",
+    "MustEscape": false,
+    "Value": "checked",
+    "Start": {
+      "Line": 1,
+      "Column": 24
+    },
+    "End": {
+      "Line": 1,
+      "Column": 31
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "data-model",
+    "MustEscape": true,
+    "Value": "model",
+    "Start": {
+      "Line": 1,
+      "Column": 33
+    },
+    "End": {
+      "Line": 1,
+      "Column": 49
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 1,
+      "Column": 49
+    },
+    "End": {
+      "Line": 1,
+      "Column": 50
+    }
+  },
+  {
+    "$type": "Pug.Internals.SlashToken",
+    "Start": {
+      "Line": 1,
+      "Column": 50
+    },
+    "End": {
+      "Line": 1,
+      "Column": 51
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "div",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 4
+    },
+    "End": {
+      "Line": 2,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "data-html",
+    "MustEscape": false,
+    "Value": "rawHtml",
+    "Start": {
+      "Line": 2,
+      "Column": 5
+    },
+    "End": {
+      "Line": 2,
+      "Column": 23
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "class",
+    "MustEscape": true,
+    "Value": "classes",
+    "Start": {
+      "Line": 2,
+      "Column": 24
+    },
+    "End": {
+      "Line": 2,
+      "Column": 37
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 37
+    },
+    "End": {
+      "Line": 2,
+      "Column": 38
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 2,
+      "Column": 38
+    },
+    "End": {
+      "Line": 2,
+      "Column": 38
+    }
+  }
+]

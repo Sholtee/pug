@@ -224,5 +224,27 @@
       "Line": 9,
       "Column": 1
     }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 9,
+      "Column": 2
+    },
+    "End": {
+      "Line": 9,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 9,
+      "Column": 1
+    },
+    "End": {
+      "Line": 9,
+      "Column": 1
+    }
   }
 ]

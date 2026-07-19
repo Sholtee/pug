@@ -209,7 +209,18 @@ namespace Pug.Lexer.Tests
             Assert.That
             (
                 tokens.Select(static token => token.GetType()),
-                Is.EqualTo(new[] { typeof(CallToken), typeof(IndentToken), typeof(TagToken), typeof(TextToken) })
+                Is.EqualTo
+                (
+                    new[]
+                    {
+                        typeof(CallToken),
+                        typeof(IndentToken),
+                        typeof(TagToken),
+                        typeof(TextToken),
+                        typeof(OutdentToken),
+                        typeof(EosToken)
+                    }
+                )
             );
         }
 

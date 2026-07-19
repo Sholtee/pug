@@ -1,0 +1,216 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "ul",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EachToken",
+    "Key": "index",
+    "Code": "users",
+    "Value": "user",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 28
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 4,
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 3,
+      "Column": 5
+    },
+    "End": {
+      "Line": 3,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 7
+    },
+    "End": {
+      "Line": 3,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "data-index",
+    "MustEscape": true,
+    "Value": "index",
+    "Start": {
+      "Line": 3,
+      "Column": 8
+    },
+    "End": {
+      "Line": 3,
+      "Column": 24
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 24
+    },
+    "End": {
+      "Line": 3,
+      "Column": 25
+    }
+  },
+  {
+    "$type": "Pug.Internals.RenderedExpressionToken",
+    "MustEscape": true,
+    "Value": "user.Name",
+    "Start": {
+      "Line": 3,
+      "Column": 25
+    },
+    "End": {
+      "Line": 3,
+      "Column": 36
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 4,
+      "Column": 4
+    },
+    "End": {
+      "Line": 4,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.ElseToken",
+    "Start": {
+      "Line": 4,
+      "Column": 3
+    },
+    "End": {
+      "Line": 4,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 4,
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 5,
+      "Column": 5
+    },
+    "End": {
+      "Line": 5,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "empty",
+    "Start": {
+      "Line": 5,
+      "Column": 7
+    },
+    "End": {
+      "Line": 5,
+      "Column": 13
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "No users",
+    "Start": {
+      "Line": 5,
+      "Column": 14
+    },
+    "End": {
+      "Line": 5,
+      "Column": 22
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 4
+    },
+    "End": {
+      "Line": 5,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 2
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 5,
+      "Column": 22
+    },
+    "End": {
+      "Line": 5,
+      "Column": 22
+    }
+  }
+]

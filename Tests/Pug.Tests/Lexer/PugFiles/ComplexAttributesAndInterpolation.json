@@ -426,5 +426,16 @@
       "Line": 6,
       "Column": 3
     }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 1
+    }
   }
 ]

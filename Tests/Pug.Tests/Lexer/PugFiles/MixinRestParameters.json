@@ -1,0 +1,159 @@
+[
+  {
+    "$type": "Pug.Internals.MixinToken",
+    "Parameters": "string tag, params object[] items",
+    "Value": "list",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 46
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.DynamicTagToken",
+    "Value": "tag",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 4,
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.EachToken",
+    "Key": null,
+    "Code": "items",
+    "Value": "item",
+    "Start": {
+      "Line": 3,
+      "Column": 5
+    },
+    "End": {
+      "Line": 3,
+      "Column": 23
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 6,
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 4,
+      "Column": 7
+    },
+    "End": {
+      "Line": 4,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.RenderedExpressionToken",
+    "MustEscape": true,
+    "Value": "item",
+    "Start": {
+      "Line": 4,
+      "Column": 9
+    },
+    "End": {
+      "Line": 4,
+      "Column": 15
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 6
+    },
+    "End": {
+      "Line": 5,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 4
+    },
+    "End": {
+      "Line": 5,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 2
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.CallToken",
+    "Arguments": "\u0022ul\u0022, 1, 2, 3",
+    "Value": "list",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 21
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 5,
+      "Column": 21
+    },
+    "End": {
+      "Line": 5,
+      "Column": 21
+    }
+  }
+]

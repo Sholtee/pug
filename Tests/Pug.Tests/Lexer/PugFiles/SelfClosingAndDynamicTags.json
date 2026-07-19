@@ -1,0 +1,285 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "head",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "meta",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 7
+    },
+    "End": {
+      "Line": 2,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "charset",
+    "MustEscape": true,
+    "Value": "\u0022utf-8\u0022",
+    "Start": {
+      "Line": 2,
+      "Column": 8
+    },
+    "End": {
+      "Line": 2,
+      "Column": 23
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 23
+    },
+    "End": {
+      "Line": 2,
+      "Column": 24
+    }
+  },
+  {
+    "$type": "Pug.Internals.SlashToken",
+    "Start": {
+      "Line": 2,
+      "Column": 24
+    },
+    "End": {
+      "Line": 2,
+      "Column": 25
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "link",
+    "Start": {
+      "Line": 3,
+      "Column": 3
+    },
+    "End": {
+      "Line": 3,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 7
+    },
+    "End": {
+      "Line": 3,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "rel",
+    "MustEscape": true,
+    "Value": "\u0022stylesheet\u0022",
+    "Start": {
+      "Line": 3,
+      "Column": 8
+    },
+    "End": {
+      "Line": 3,
+      "Column": 24
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "href",
+    "MustEscape": true,
+    "Value": "styleUrl",
+    "Start": {
+      "Line": 3,
+      "Column": 26
+    },
+    "End": {
+      "Line": 3,
+      "Column": 39
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 39
+    },
+    "End": {
+      "Line": 3,
+      "Column": 40
+    }
+  },
+  {
+    "$type": "Pug.Internals.SlashToken",
+    "Start": {
+      "Line": 3,
+      "Column": 40
+    },
+    "End": {
+      "Line": 3,
+      "Column": 41
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 4,
+      "Column": 2
+    },
+    "End": {
+      "Line": 4,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "body",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.DynamicTagToken",
+    "Value": "componentTag",
+    "Start": {
+      "Line": 5,
+      "Column": 3
+    },
+    "End": {
+      "Line": 5,
+      "Column": 18
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 5,
+      "Column": 18
+    },
+    "End": {
+      "Line": 5,
+      "Column": 19
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "data-id",
+    "MustEscape": true,
+    "Value": "item.Id",
+    "Start": {
+      "Line": 5,
+      "Column": 19
+    },
+    "End": {
+      "Line": 5,
+      "Column": 34
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 5,
+      "Column": 34
+    },
+    "End": {
+      "Line": 5,
+      "Column": 35
+    }
+  },
+  {
+    "$type": "Pug.Internals.SlashToken",
+    "Start": {
+      "Line": 5,
+      "Column": 35
+    },
+    "End": {
+      "Line": 5,
+      "Column": 36
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 2
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 5,
+      "Column": 36
+    },
+    "End": {
+      "Line": 5,
+      "Column": 36
+    }
+  }
+]

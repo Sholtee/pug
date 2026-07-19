@@ -121,6 +121,11 @@ namespace Pug.Lexer.Tests
                     {
                         Start = new SourceLocation(1, 3),
                         End = new SourceLocation(1, 4)
+                    },
+                    new EosToken
+                    {
+                        Start = new SourceLocation(1, 4),
+                        End = new SourceLocation(1, 4)
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
@@ -144,7 +149,8 @@ namespace Pug.Lexer.Tests
                         typeof(TagToken),
                         typeof(SlashToken),
                         typeof(NewlineToken),
-                        typeof(TagToken)
+                        typeof(TagToken),
+                        typeof(EosToken)
                     }
                 )
             );

@@ -177,7 +177,7 @@ namespace Pug.Internals
             LexerState state = new(source);
             List<Token> tokens = [];
 
-            while (!source.EndOfSource || source.RetainedLength > 0)
+            while (true)
             {
                 tokens.Clear();
 
@@ -197,6 +197,9 @@ namespace Pug.Internals
 
                 for (int index = 0; index < tokens.Count; index++)
                     yield return tokens[index];
+
+                if (tokens.Count > 0 && tokens[^1] is EosToken)
+                    yield break;
 
                 mode = nextMode;
             }

@@ -11,5 +11,16 @@
       "Line": 1,
       "Column": 8
     }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 1,
+      "Column": 8
+    },
+    "End": {
+      "Line": 1,
+      "Column": 8
+    }
   }
 ]

@@ -1,0 +1,5 @@
+ul
+  each user, index in users
+    li(data-index=index)= user.Name
+  else
+    li.empty No users
