@@ -81,6 +81,17 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenizeBlock_ShouldEstablishIndentationCharacter()
+        {
+            SourceReader source = new(new StringReader("-\n\tRender()"));
+            LexerState state = new(source);
+
+            TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, state);
+
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldStripOpeningBlockIndentAndPreserveRelativeSpacing()
         {
             SourceReader source = new(new StringReader("-\n      if (enabled)\n        Render(title)\np"));

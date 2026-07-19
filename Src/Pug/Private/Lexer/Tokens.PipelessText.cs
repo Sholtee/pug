@@ -24,6 +24,15 @@ namespace Pug.Internals
             if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                 return false;
 
+            // Pipeless blocks consume line prefixes without producing layout tokens, so
+            // their first nonblank line must establish the document's indentation style.
+            // Otherwise the following would accept spaces after an unrecorded tab:
+            //
+            // script.
+            // <TAB>code
+            //   p
+            state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+
             source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
             return true;
         }
@@ -60,6 +69,10 @@ namespace Pug.Internals
                 if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                     break;
 
+                // The opening line may have been blank, so a later nonblank line can be
+                // the first meaningful indentation observed for this pipeless block.
+                state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+
                 tokenStart ??= source.Location;
                 value.Append('\n');
 
@@ -67,12 +80,10 @@ namespace Pug.Internals
             }
 
             if (tokenStart is not SourceLocation start)
-            {
                 // No text was consumed. Leave the current position for another
                 // mode, such as TextInterpolationToken for "#{name}", layout at a dedent,
                 // or EosToken at end of source.
                 return false;
-            }
 
             tokens.Add
             (

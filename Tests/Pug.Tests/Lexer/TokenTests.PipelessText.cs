@@ -202,6 +202,28 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void StartTryTokenize_ShouldEstablishIndentationCharacter()
+        {
+            SourceReader source = new(new StringReader("\n\ttext"));
+            LexerState state = new(source);
+
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
+
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldEstablishIndentationCharacterAfterLeadingBlankLine()
+        {
+            SourceReader source = new(new StringReader("\n\n\ttext"));
+            LexerState state = CreateState(source);
+
+            TokenTest.AssertTokenizes(PipelessTextToken.TryTokenize, state);
+
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
             SourceReader source = new(new StringReader("\np"));

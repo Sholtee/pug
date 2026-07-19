@@ -66,6 +66,14 @@ namespace Pug.Internals
                         if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
                             break;
 
+                        // Block code consumes line prefixes without producing layout tokens.
+                        // Record its first nonblank indentation so a later space-indented line
+                        // cannot silently follow an unrecorded tab, as in:
+                        // -
+                        // <TAB>code
+                        //   p
+                        state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+
                         if (!blockIndent.HasValue)
                             blockIndent = lineIndentation.Indents;
                     }
@@ -86,9 +94,14 @@ namespace Pug.Internals
 
                     if (contentLength > 0)
                     {
-                        string line = source.Read(contentStart, contentLength).ToString();
-                        value.Append(line);
-                        hasCode |= line.Trim().Length > 0;
+                        ReadOnlySpan<char> line = source.Read(contentStart, contentLength);
+
+                        // Validate without allocating per-line strings that the block contains
+                        // more than whitespace. Once code is found, later lines need no scan.
+                        for (int index = 0; index < line.Length && !hasCode; index++)
+                            hasCode = !char.IsWhiteSpace(line[index]);
+
+                        source.AppendTo(value, contentStart, contentLength);
                     }
 
                     tokenEnd = contentStart + contentLength;
@@ -97,11 +110,13 @@ namespace Pug.Internals
                 if (!hasCode)
                     throw new LexerException(Resources.UnbufferedCodeToken_EmptyCode, source.GetLocation(tokenEnd));
 
+                SourceLocation end = source.Consume(tokenEnd);
+
                 return new UnbufferedCodeToken
                 {
                     Start = start,
                     Value = value.ToString(),
-                    End = source.Consume(tokenEnd)
+                    End = end
                 };
             }
         }
