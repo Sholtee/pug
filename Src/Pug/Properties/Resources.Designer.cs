@@ -113,6 +113,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("TagToken_MultipleNamespaceSeparators", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported line ending. Use LF or CRLF..
+        /// </summary>
+        internal static string TextToken_UnsupportedLineEnding {
+            get {
+                return ResourceManager.GetString("TextToken_UnsupportedLineEnding", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Unbuffered code requires a statement or an indented code block..

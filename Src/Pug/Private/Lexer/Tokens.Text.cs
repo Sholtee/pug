@@ -3,12 +3,13 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents a <c>text</c> token for plain text content.
     /// </summary>
@@ -54,7 +55,7 @@ namespace Pug.Internals
                             AppendText(textEnd, 2);
 
                             valueStart = textEnd + 2;
-                            textEnd += 3;
+                            textEnd += 2;
 
                             continue;
                         }
@@ -66,8 +67,7 @@ namespace Pug.Internals
                         return true;
 
                     default:
-                        Debug.Fail("Unknown control character");
-                        return false;
+                        throw new LexerException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd));
                 }
             }
 
@@ -83,7 +83,7 @@ namespace Pug.Internals
             void AppendText(int start, int length)
             {
                 if (length > 0)
-                    valueBuilder.Append(source.Read(start, length).ToString());
+                    source.AppendTo(valueBuilder, start, length);
             }
         }
 

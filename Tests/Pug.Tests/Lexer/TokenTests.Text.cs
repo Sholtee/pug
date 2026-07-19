@@ -10,6 +10,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class TextTokenTests
@@ -49,6 +50,59 @@ namespace Pug.Lexer.Tests
                     Value = "Hello #{name}"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase('#')]
+        [TestCase('!')]
+        public static void TryTokenize_ShouldNotConsumeLineBreakAfterEscapedInterpolationStart(char marker)
+        {
+            SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 10),
+                    Value = $"Hello {marker}{{"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+        }
+
+        [TestCase('#')]
+        [TestCase('!')]
+        public static void TryTokenize_ShouldNotReadPastEndAfterEscapedInterpolationStart(char marker)
+        {
+            SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 10),
+                    Value = $"Hello {marker}{{"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForUnsupportedLineEnding()
+        {
+            SourceReader source = new(new StringReader("Hello\rnext"));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => TokenTest.TryTokenize(TextToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]

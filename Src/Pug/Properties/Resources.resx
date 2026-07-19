@@ -135,6 +135,9 @@
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
     <value>Tag name can contain at most one namespace separator (&quot;:&quot;).</value>
   </data>
+  <data name="TextToken_UnsupportedLineEnding" xml:space="preserve">
+    <value>Unsupported line ending. Use LF or CRLF.</value>
+  </data>
   <data name="UnbufferedCodeToken_EmptyCode" xml:space="preserve">
     <value>Unbuffered code requires a statement or an indented code block.</value>
   </data>
