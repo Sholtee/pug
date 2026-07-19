@@ -29,6 +29,14 @@ namespace Pug.Internals
             }
 
             int indents = source.Skip(offset + lineBreakLength, " \t");
+
+            // Whitespace on a blank line is not structural indentation.
+            if (source.IsEndOfLine(offset + lineBreakLength + indents))
+            {
+                indentation = new LineIndentation(lineBreakLength, indents, null);
+                return true;
+            }
+
             char? indentCharacter = state.Indentation.IndentCharacter;
 
             if (indents > 0)
