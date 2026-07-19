@@ -16,4 +16,8 @@
     <ProjectReference Include="..\..\Src\Pug\Pug.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="PugFiles\*.pug" />
+  </ItemGroup>
+
 </Project>

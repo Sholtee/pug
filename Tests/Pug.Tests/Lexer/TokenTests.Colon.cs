@@ -1,0 +1,57 @@
+/********************************************************************************
+* TokenTests.Colon.cs                                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+using System.Linq;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class ColonTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldReturnColonToken()
+        {
+            SourceReader source = new(new StringReader(":  strong"));
+
+            Token token = TokenTest.AssertTokenizes(ColonToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new ColonToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 4)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("strong"));
+        }
+
+        [TestCase("")]
+        [TestCase(":")]
+        [TestCase(":strong")]
+        [TestCase(":\tstrong")]
+        [TestCase("text")]
+        public static void TryTokenize_ShouldRejectNonColonToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(ColonToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("p: ")]
+        [TestCase("p: \n  span")]
+        public static void Lexer_ShouldRequireAStatementAfterColon(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<LexerException>(() => Lexer.Tokenize(source).ToArray());
+        }
+    }
+}

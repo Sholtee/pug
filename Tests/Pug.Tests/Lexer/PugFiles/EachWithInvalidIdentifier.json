@@ -1,0 +1,8 @@
+{
+  "$type": "Pug.LexerException",
+  "Message": "Each loop requires a valid identifier.",
+  "Location": {
+    "Line": 1,
+    "Column": 6
+  }
+}

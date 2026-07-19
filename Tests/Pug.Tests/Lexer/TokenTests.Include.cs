@@ -1,0 +1,79 @@
+/********************************************************************************
+* TokenTests.Include.cs                                                         *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class IncludeTokenTests
+    {
+        [TestCase("include includes/nav.pug", "includes/nav.pug")]
+        [TestCase("include  includes/nav.pug  ", "includes/nav.pug")]
+        [TestCase("include \tincludes/nav.pug\t", "includes/nav.pug")]
+        public static void TryTokenize_ShouldReturnIncludeToken(string input, string value)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(IncludeToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new IncludeToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
+                    Value = value
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        {
+            const string c_includeStatement = "include includes/nav.pug";
+            string input = c_includeStatement + lineBreak + "p Next";
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(IncludeToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new IncludeToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, c_includeStatement.Length + 1),
+                    Value = "includes/nav.pug"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_includeStatement.Length + 1)));
+            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [TestCase("")]
+        [TestCase("include")]
+        [TestCase("include ")]
+        [TestCase("include  ")]
+        [TestCase("include \t")]
+        [TestCase("includeincludes/nav.pug")]
+        [TestCase("include\n")]
+        [TestCase("include\r\n")]
+        [TestCase("include\tincludes/nav.pug")]
+        [TestCase(" includes/nav.pug")]
+        [TestCase(" include includes/nav.pug")]
+        [TestCase("-include includes/nav.pug")]
+        public static void TryTokenize_ShouldRejectNonIncludeToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(IncludeToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+        }
+    }
+}

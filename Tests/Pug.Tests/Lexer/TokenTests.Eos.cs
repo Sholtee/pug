@@ -1,0 +1,82 @@
+/********************************************************************************
+* TokenTests.Eos.cs                                                             *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class EosTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldRejectWhenInputRemains()
+        {
+            SourceReader source = new(new StringReader("p"));
+
+            TokenTest.AssertRejects(EosToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnEosTokenAtEndOfSource()
+        {
+            SourceReader source = new(new StringReader(""));
+
+            Token token = TokenTest.AssertTokenizes(EosToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new EosToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 1)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.EndOfSource, Is.True);
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnOutdentTokensBeforeEosToken()
+        {
+            SourceReader source = new(new StringReader(""));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+
+            Token[] tokens = TokenTest.AssertTokenizesMany(EosToken.TryTokenize, state);
+
+            // EOF outdents have no line-break prefix to consume, but each span keeps
+            // the indentation column being closed.
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new OutdentToken
+                    {
+                        Start = new SourceLocation(1, 4),
+                        End = new SourceLocation(1, 5)
+                    },
+                    new OutdentToken
+                    {
+                        Start = new SourceLocation(1, 2),
+                        End = new SourceLocation(1, 3)
+                    },
+                    new EosToken
+                    {
+                        Start = new SourceLocation(1, 1),
+                        End = new SourceLocation(1, 1)
+                    }
+                }));
+            Assert.That(state.Indentation.CurrentIndent, Is.Zero);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.EndOfSource, Is.True);
+        }
+    }
+}

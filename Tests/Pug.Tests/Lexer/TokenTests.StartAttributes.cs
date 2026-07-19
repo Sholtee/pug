@@ -1,0 +1,46 @@
+/********************************************************************************
+* TokenTests.StartAttributes.cs                                                *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class StartAttributesTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldReturnStartAttributesToken()
+        {
+            SourceReader source = new(new StringReader("(href=\"/\")"));
+
+            Token token = TokenTest.AssertTokenizes(StartAttributesToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new StartAttributesToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(source.Read(0, 9).ToString(), Is.EqualTo("href=\"/\")"));
+        }
+
+        [TestCase("")]
+        [TestCase("href")]
+        [TestCase(" href")]
+        public static void TryTokenize_ShouldRejectNonStartAttributesToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(StartAttributesToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+    }
+}

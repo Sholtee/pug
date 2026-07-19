@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\UnitTests.props" />
 
@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Moq" Version="4.20.*" />
+    <PackageReference Include="System.Text.Json" Version="10.0.*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,9 +17,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Lexer\TokenTests.*.cs">
+      <DependentUpon>TokenTests.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute" Condition="'$(Configuration)'=='Debug'">
       <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
     </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Lexer\PugFiles\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

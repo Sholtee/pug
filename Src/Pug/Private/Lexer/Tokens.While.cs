@@ -1,0 +1,36 @@
+/********************************************************************************
+* Tokens.While.cs                                                               *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Collections.Generic;
+
+namespace Pug.Internals
+{
+    /// <summary>
+    /// Represents a <c>while</c> token for a C# while loop.
+    /// </summary>
+    /// <example><code><![CDATA[while n < 5]]></code></example>
+    internal sealed record WhileToken : KeywordExpressionToken
+    {
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+
+            if (!TryReadKeywordExpression(source, "while", out string value, out int tokenEnd))
+                return false;
+
+            tokens.Add
+            (
+                new WhileToken
+                {
+                    Start = source.Location,
+                    Value = value,
+                    End = source.Consume(tokenEnd)
+                }
+            );
+
+            return true;
+        }
+    }
+}

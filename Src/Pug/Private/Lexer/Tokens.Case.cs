@@ -1,0 +1,36 @@
+/********************************************************************************
+* Tokens.Case.cs                                                                *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Collections.Generic;
+
+namespace Pug.Internals
+{
+    /// <summary>
+    /// Represents a <c>case</c> token that starts a switch-style selection.
+    /// </summary>
+    /// <example><code><![CDATA[case role]]></code></example>
+    internal sealed record CaseToken : KeywordExpressionToken
+    {
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+
+            if (!TryReadKeywordExpression(source, "case", out string value, out int tokenEnd))
+                return false;
+
+            tokens.Add
+            (
+                new CaseToken
+                {
+                    Start = source.Location,
+                    Value = value,
+                    End = source.Consume(tokenEnd)
+                }
+            );
+
+            return true;
+        }
+    }
+}

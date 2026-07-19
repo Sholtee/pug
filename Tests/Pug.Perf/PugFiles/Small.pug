@@ -1,0 +1,36 @@
+doctype html
+html
+  head
+    title #{pageTitle}
+  body.app-shell
+    section.dashboard(data-section=1)
+      h2 #{section.title}
+      p.summary Welcome #{user.name}!
+      a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
+        p= await controller.GetTitle(user.Id)
+      else if await controller.CanDisplay(user.Id, section.Id)
+        | Hello #{await controller.GetDisplayName(user.Id)}!
+      else
+        p.
+          #{user.Name ?? formatters.FallbackName(user.Id)}
+          Welcome
+      each item, index in await controller.GetItems(Model.Filters[GetIndex("featured")])
+        article.card(data-index=Model.Items[GetIndex("featured")].Metadata["index"] ?? index)
+          h3= await controller.GetTitle(item.Id)
+          p #{formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)}
+          a(href=routes.BasePath + "/" + item.Slug data-id=await controller.GetData(item.Id), class=item.IsActive ? "active" : "inactive") Open
+      case await controller.GetRole(user.Id)
+        when Role.Admin
+          p Administrator
+        when Role.User
+          p User
+        default
+          p Guest
+      :my-own-filter(addStart addEnd)
+        Filter
+        Body
+      - var total = await controller.GetItems(Model.Filters[GetIndex("featured")]).Count
+      //- Dashboard benchmark section
+      br/

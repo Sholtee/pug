@@ -1,1 +1,11 @@
 #nullable enable
+Pug.LexerException
+Pug.LexerException.LexerException(string! message, Pug.SourceLocation location) -> void
+Pug.LexerException.Location.get -> Pug.SourceLocation
+Pug.SourceLocation
+Pug.SourceLocation.Column.get -> int
+Pug.SourceLocation.Column.init -> void
+Pug.SourceLocation.Line.get -> int
+Pug.SourceLocation.Line.init -> void
+Pug.SourceLocation.SourceLocation() -> void
+Pug.SourceLocation.SourceLocation(int Line, int Column) -> void

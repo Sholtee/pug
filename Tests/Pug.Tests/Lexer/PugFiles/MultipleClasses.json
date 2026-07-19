@@ -1,0 +1,49 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "div",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "primary",
+    "Start": {
+      "Line": 1,
+      "Column": 4
+    },
+    "End": {
+      "Line": 1,
+      "Column": 12
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "rounded",
+    "Start": {
+      "Line": 1,
+      "Column": 12
+    },
+    "End": {
+      "Line": 1,
+      "Column": 20
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 1,
+      "Column": 20
+    },
+    "End": {
+      "Line": 1,
+      "Column": 20
+    }
+  }
+]

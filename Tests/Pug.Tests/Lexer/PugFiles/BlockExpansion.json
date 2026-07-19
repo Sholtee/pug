@@ -1,0 +1,261 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "ul",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "menu",
+    "Start": {
+      "Line": 1,
+      "Column": 3
+    },
+    "End": {
+      "Line": 1,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.ColonToken",
+    "Start": {
+      "Line": 2,
+      "Column": 5
+    },
+    "End": {
+      "Line": 2,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "a",
+    "Start": {
+      "Line": 2,
+      "Column": 7
+    },
+    "End": {
+      "Line": 2,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 8
+    },
+    "End": {
+      "Line": 2,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "href",
+    "MustEscape": true,
+    "Value": "\u0022/\u0022",
+    "Start": {
+      "Line": 2,
+      "Column": 9
+    },
+    "End": {
+      "Line": 2,
+      "Column": 17
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 2,
+      "Column": 17
+    },
+    "End": {
+      "Line": 2,
+      "Column": 18
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Home",
+    "Start": {
+      "Line": 2,
+      "Column": 19
+    },
+    "End": {
+      "Line": 2,
+      "Column": 23
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 3,
+      "Column": 3
+    },
+    "End": {
+      "Line": 3,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "active",
+    "Start": {
+      "Line": 3,
+      "Column": 5
+    },
+    "End": {
+      "Line": 3,
+      "Column": 12
+    }
+  },
+  {
+    "$type": "Pug.Internals.ColonToken",
+    "Start": {
+      "Line": 3,
+      "Column": 12
+    },
+    "End": {
+      "Line": 3,
+      "Column": 14
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "a",
+    "Start": {
+      "Line": 3,
+      "Column": 14
+    },
+    "End": {
+      "Line": 3,
+      "Column": 15
+    }
+  },
+  {
+    "$type": "Pug.Internals.IdToken",
+    "Value": "current",
+    "Start": {
+      "Line": 3,
+      "Column": 15
+    },
+    "End": {
+      "Line": 3,
+      "Column": 23
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 23
+    },
+    "End": {
+      "Line": 3,
+      "Column": 24
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "href",
+    "MustEscape": true,
+    "Value": "\u0022/docs\u0022",
+    "Start": {
+      "Line": 3,
+      "Column": 24
+    },
+    "End": {
+      "Line": 3,
+      "Column": 36
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 3,
+      "Column": 36
+    },
+    "End": {
+      "Line": 3,
+      "Column": 37
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Docs",
+    "Start": {
+      "Line": 3,
+      "Column": 38
+    },
+    "End": {
+      "Line": 3,
+      "Column": 42
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 3,
+      "Column": 2
+    },
+    "End": {
+      "Line": 3,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 3,
+      "Column": 42
+    },
+    "End": {
+      "Line": 3,
+      "Column": 42
+    }
+  }
+]

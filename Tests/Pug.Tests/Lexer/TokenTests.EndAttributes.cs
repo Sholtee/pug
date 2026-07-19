@@ -1,0 +1,62 @@
+/********************************************************************************
+* TokenTests.EndAttributes.cs                                                   *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class EndAttributesTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldReturnEndAttributesToken()
+        {
+            SourceReader source = new(new StringReader(") text"));
+
+            Token token = TokenTest.AssertTokenizes(EndAttributesToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new EndAttributesToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldSkipLeadingWhitespace()
+        {
+            SourceReader source = new(new StringReader(" \t\r\n  )text"));
+
+            Token token = TokenTest.AssertTokenizes(EndAttributesToken.TryTokenize, new LexerState(source));
+            Assert.That(
+                token,
+                Is.EqualTo(new EndAttributesToken
+                {
+                    Start = new SourceLocation(2, 3),
+                    End = new SourceLocation(2, 4)
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+        }
+
+        [TestCase("")]
+        [TestCase("text")]
+        [TestCase("  text")]
+        public static void TryTokenize_ShouldRejectNonEndAttributesToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(EndAttributesToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+    }
+}

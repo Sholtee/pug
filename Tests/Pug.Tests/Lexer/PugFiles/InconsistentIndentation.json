@@ -1,0 +1,8 @@
+{
+  "$type": "Pug.LexerException",
+  "Message": "Inconsistent indentation. Expecting either 2 or 6 spaces/tabs.",
+  "Location": {
+    "Line": 4,
+    "Column": 5
+  }
+}

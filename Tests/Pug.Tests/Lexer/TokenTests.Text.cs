@@ -1,0 +1,160 @@
+/********************************************************************************
+* TokenTests.Text.cs                                                            *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+    using Properties;
+
+    [TestFixture]
+    internal sealed class TextTokenTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldReturnOneTextToken()
+        {
+            SourceReader source = new(new StringReader("Hello #{name}!"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 7),
+                    Value = "Hello "
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldUnescapeEscapedInterpolationStart()
+        {
+            SourceReader source = new(new StringReader("Hello \\#{name}"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 15),
+                    Value = "Hello #{name}"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase('#')]
+        [TestCase('!')]
+        public static void TryTokenize_ShouldNotConsumeLineBreakAfterEscapedInterpolationStart(char marker)
+        {
+            SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 10),
+                    Value = $"Hello {marker}{{"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+        }
+
+        [TestCase('#')]
+        [TestCase('!')]
+        public static void TryTokenize_ShouldNotReadPastEndAfterEscapedInterpolationStart(char marker)
+        {
+            SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 10),
+                    Value = $"Hello {marker}{{"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForUnsupportedLineEnding()
+        {
+            SourceReader source = new(new StringReader("Hello\rnext"));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => TokenTest.TryTokenize(TextToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStopBeforeLineBreak()
+        {
+            SourceReader source = new(new StringReader("Hello\np Next"));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 6),
+                    Value = "Hello"
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+        }
+
+        [Test]
+        [TestCase("Hello #!", 9)]
+        [TestCase("#!", 3)]
+        [TestCase("#[strong text]", 15)]
+        public static void TryTokenize_ShouldKeepBareInterpolationPrefixesInText(string input, int endColumn)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            Token token = TokenTest.AssertTokenizes(TextToken.TryTokenize, new LexerState(source));
+
+            Assert.That(
+                token,
+                Is.EqualTo(new TextToken
+                {
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, endColumn),
+                    Value = input
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("")]
+        [TestCase("\n")]
+        [TestCase("#{name}")]
+        [TestCase("!{html}")]
+        public static void TryTokenize_ShouldRejectNonTextToken(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            TokenTest.AssertRejects(TextToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+    }
+}

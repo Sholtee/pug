@@ -1,0 +1,43 @@
+/********************************************************************************
+* Tokens.Indent.cs                                                              *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Collections.Generic;
+
+namespace Pug.Internals
+{
+    /// <summary>
+    /// Represents an <c>indent</c> token emitted when a nested block begins.
+    /// </summary>
+    /// <example><code><![CDATA[ul\n  li One]]></code></example>
+    internal sealed record IndentToken : LayoutToken
+    {
+        public required int Value { get; init; }
+
+        // LayoutToken.TryTokenize calls this overload with the line indentation it read.
+        // The concrete token is reached through the shared layout dispatcher, not registered separately.
+        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
+        {
+            if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                return false;
+
+            state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+            state.Indentation.PushIndent(lineIndentation.Indents);
+
+            int line = state.Source.Location.Line + 1;
+
+            tokens.Add
+            (
+                new IndentToken
+                {
+                    Start = new SourceLocation(line, 1),
+                    End = state.Source.Consume(lineIndentation.PrefixLength),
+                    Value = lineIndentation.Indents
+                }
+            );
+
+            return true;
+        }
+    }
+}

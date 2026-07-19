@@ -1,0 +1,61 @@
+/********************************************************************************
+* SourceReaderBenchmarks.cs                                                     *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+
+using BenchmarkDotNet.Attributes;
+
+namespace Pug.Perf
+{
+    using Internals;
+
+    [MemoryDiagnoser]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class SourceReaderConsumeBenchmark
+    {
+        private string _source = null!;
+
+        // Cover both sides of the default 4,096-character read boundary and a larger workload.
+        [Params(4_095, 4_096, 4_097, 65_536)]
+        public int SourceLength { get; set; }
+
+        [GlobalSetup]
+        public void Setup() => _source = new string('a', SourceLength);
+
+        [Benchmark]
+        public int ConsumeOneCharacterAtATime()
+        {
+            SourceReader reader = new(new StringReader(_source));
+
+            while (reader.Peek(0) is not -1)
+                reader.Consume(1);
+
+            return reader.Location.Column;
+        }
+    }
+
+    [MemoryDiagnoser]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class SourceReaderGrowthBenchmark
+    {
+        private string _source = null!;
+
+        // Cover both sides of the default 4,096-character read boundary and a larger workload.
+        [Params(4_095, 4_096, 4_097, 65_536)]
+        public int SourceLength { get; set; }
+
+        [GlobalSetup]
+        public void Setup() => _source = new string('a', SourceLength);
+
+        [Benchmark]
+        public int ReadUntilMissingDelimiter()
+        {
+            SourceReader reader = new(new StringReader(_source));
+
+            return reader.ReadUntil(0, ";").Length;
+        }
+    }
+}

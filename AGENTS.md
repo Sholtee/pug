@@ -18,6 +18,31 @@ Use Serena for focused code navigation, symbol overviews, symbol reads, referenc
 
 Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files. If Serena is unavailable during a code-related task, continue with the approved environment-specific alternatives and mention the fallback.
 
+## Internal Code Conventions
+
+For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
+
+Remove unused `using` directives. `IDE0005` is enforced as a build error.
+
+Use these member naming conventions:
+
+- Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.
+- Private and internal static fields use `s_camelCase`.
+- Private and internal instance fields use `_camelCase`.
+
+Non-constant local variables use `camelCase`. Keep constants at the narrowest useful scope: place a constant in a method when only that method uses it, and promote it to a type-level constant when multiple members use it, derived types share it, or it represents a type-level concept. Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
+
+Order members within a type from private implementation details toward the inherited and public surface:
+
+1. Private constants.
+2. Private fields, with static fields before instance fields.
+3. Private static methods and properties.
+4. Private instance methods and properties.
+5. Protected members, with constructors first.
+6. Public members, with constructors first.
+
+Place other member kinds, such as nested types and delegates, with the matching accessibility group. When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
+
 ## Token and Context Discipline
 
 Keep repository context small and task-focused.
@@ -80,7 +105,8 @@ Do not claim to know exactly what would be discarded. For discarded context, des
 Before considering a change complete, verify the items that apply:
 
 - Documentation is still accurate after every code or project-structure modification.
-- The root `README.md` is updated when files or folders are added, removed, renamed, or repurposed, including its "Directory Structure" section.
+- The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
+- Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
 - Public API additions or behavior changes include XML documentation updates on the affected public API, with useful examples and current `<exception>` entries for every exception the API can throw directly.
 - Public API additions or behavior changes update only the affected package docs:
   - `Src/Pug/Doc/index.md`

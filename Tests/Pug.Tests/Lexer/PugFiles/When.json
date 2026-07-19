@@ -1,0 +1,25 @@
+[
+  {
+    "$type": "Pug.Internals.WhenToken",
+    "Value": "Role.Admin",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 16
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 1,
+      "Column": 16
+    },
+    "End": {
+      "Line": 1,
+      "Column": 16
+    }
+  }
+]

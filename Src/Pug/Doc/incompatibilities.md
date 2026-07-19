@@ -1,0 +1,132 @@
+# Known Incompatibilities
+
+PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer.
+Some differences are intentional because PUG targets .NET and evaluates C#
+instead of JavaScript.
+
+## C# Expressions
+
+PugJS evaluates JavaScript expressions in interpolation, code, attributes, and
+control flow. PUG evaluates C# expressions in those positions.
+
+This means JavaScript-specific syntax, truthiness rules, object literals, and
+runtime helpers are not expected to work unchanged. The reason is deliberate:
+templates should bind directly to .NET models and use the same expression
+language as the host application.
+
+C# expressions in PUG templates must remain on one physical line. A line break
+ends the expression even when it appears inside parentheses, brackets, braces,
+or a string literal.
+
+## Typed Mixin Parameters
+
+PugJS mixin declarations use untyped JavaScript parameter names:
+
+```pug
+mixin list(items)
+```
+
+PUG treats a mixin declaration as a C# method definition, so every nonempty
+parameter must include a C# type and name:
+
+```pug
+mixin list(string[] items)
+```
+
+An empty parameter list remains valid. Untyped parameter names are rejected so
+the declaration has the same parameter semantics as its generated C# method.
+
+## Nonempty Unbuffered Code
+
+PugJS allows a bare `-` line and treats it as an empty unbuffered code block.
+PUG requires unbuffered code to contain either an inline C# statement or a
+nonempty indented C# block:
+
+```pug
+- var title = "Pug"
+-
+  var title = "Pug";
+```
+
+An empty bare `-` line is rejected because it adds noise without changing the
+template output.
+
+## No Tag Interpolation
+
+PugJS supports inline tag interpolation with `#[...]`, for example:
+
+```pug
+div This is a #[b bold] text
+```
+
+PUG does not support this syntax as a structural feature. Inside text content,
+`#[...]` is treated as ordinary text. Use regular child nodes and piped text
+instead, keeping any required spaces in the surrounding text nodes:
+
+```pug
+div
+  | This is a
+  b
+    span bold
+  |  text
+```
+
+The block form is more regular, supports nested structure naturally, and avoids
+extra parser complexity for a feature that is only shorthand for markup that can
+already be expressed with existing syntax.
+
+## No Raw HTML Lines
+
+PugJS accepts unprefixed HTML-looking lines such as:
+
+```pug
+<strong>Raw HTML</strong>
+```
+
+PUG rejects raw HTML lines. Express the markup with Pug syntax instead:
+
+```pug
+strong Raw HTML
+```
+
+When an application intentionally supplies an HTML fragment, render it through
+an unescaped expression instead:
+
+```pug
+!= rawHtml
+```
+
+The application is responsible for ensuring that unescaped content is trusted
+or sanitized.
+
+This keeps templates in one syntax and avoids a separate parsing path for an
+escape hatch whose markup can already be represented directly.
+
+## Mixin Calls End at the Line Boundary
+
+PugJS allows a tag-style attribute list to follow a mixin call:
+
+```pug
++button('Save')(class='primary large' id='save-btn' data-action='save')
+```
+
+PUG treats the mixin invocation as complete after its ordinary argument list.
+Only the end of the source or line layout may follow it. In particular, PUG
+does not accept a second parenthesized attribute list, `.class` or `#id`
+shorthand, `&attributes(...)`, colon expansion, inline text or rendered
+expressions, or a dot/pipeless-text continuation. Pass attribute values and
+content as regular parameters instead:
+
+```pug
++button("Save", "primary large", "save-btn", "save")
+```
+
+An indented caller block remains available for structured child content:
+
+```pug
++button("Save", "primary large", "save-btn", "save")
+  span Additional content
+```
+
+A single argument-binding path keeps mixin invocation and parsing simpler. The
+mixin decides how parameter values become output attributes.

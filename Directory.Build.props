@@ -5,6 +5,9 @@
     <Authors>Denes Solti</Authors>
     <Nullable>enable</Nullable>
     <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 is emitted during builds only when XML documentation mode is enabled. Test projects suppress the unrelated CS1591 warning. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <BinBase>..\..\BIN\$(Configuration)\</BinBase>
     <OutputPath>$(BinBase)$(MSBuildProjectName)\</OutputPath>

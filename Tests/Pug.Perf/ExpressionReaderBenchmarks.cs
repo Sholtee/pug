@@ -1,0 +1,36 @@
+/********************************************************************************
+* ExpressionReaderBenchmarks.cs                                                 *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+
+using BenchmarkDotNet.Attributes;
+
+namespace Pug.Perf
+{
+    using Internals;
+
+    [MemoryDiagnoser]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class ExpressionReaderBenchmarks
+    {
+        private SourceReader _source = null!;
+
+        private abstract record ExpressionReader : ExpressionToken
+        {
+            public static string Read(SourceReader source, out int tokenEnd) =>
+                ReadExpression(source, 0, out tokenEnd, consumeFullText: true);
+        }
+
+        [Params("model.IsVisible", "model.Items[GetIndex(\"featured\")].Any(item => item.IsVisible)")]
+        public string Expression { get; set; } = null!;
+
+        [GlobalSetup]
+        public void Setup() => _source = new(new StringReader(Expression));
+
+        [Benchmark]
+        public string ReadExpression() => ExpressionReader.Read(_source, out _);
+    }
+}

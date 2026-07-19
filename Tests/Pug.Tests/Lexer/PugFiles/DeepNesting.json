@@ -1,0 +1,201 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "ul",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 4,
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "ul",
+    "Start": {
+      "Line": 3,
+      "Column": 5
+    },
+    "End": {
+      "Line": 3,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 8,
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 4,
+      "Column": 9
+    },
+    "End": {
+      "Line": 4,
+      "Column": 11
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Deep one",
+    "Start": {
+      "Line": 4,
+      "Column": 12
+    },
+    "End": {
+      "Line": 4,
+      "Column": 20
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 5,
+      "Column": 9
+    },
+    "End": {
+      "Line": 5,
+      "Column": 11
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Deep two",
+    "Start": {
+      "Line": 5,
+      "Column": 12
+    },
+    "End": {
+      "Line": 5,
+      "Column": 20
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 6,
+      "Column": 8
+    },
+    "End": {
+      "Line": 6,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 6,
+      "Column": 4
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "li",
+    "Start": {
+      "Line": 6,
+      "Column": 3
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Last",
+    "Start": {
+      "Line": 6,
+      "Column": 6
+    },
+    "End": {
+      "Line": 6,
+      "Column": 10
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 6,
+      "Column": 2
+    },
+    "End": {
+      "Line": 6,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 6,
+      "Column": 10
+    },
+    "End": {
+      "Line": 6,
+      "Column": 10
+    }
+  }
+]
