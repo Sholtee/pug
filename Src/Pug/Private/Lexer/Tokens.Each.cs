@@ -28,8 +28,6 @@ namespace Pug.Internals
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
-            const string c_whitespaces = " \t";
-
             SourceReader source = state.Source;
 
             int offset = 0;
@@ -80,7 +78,7 @@ namespace Pug.Internals
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
-                value = source.ReadUntil(offset, c_whitespaces);
+                value = source.ReadUntil(offset, " \t\r\n");
 
                 if (value.IsEmpty)
                     return false;
@@ -89,7 +87,7 @@ namespace Pug.Internals
                 return true;
             }
 
-            void SkipInlineWhitespaces() => offset += source.Skip(offset, c_whitespaces);
+            void SkipInlineWhitespaces() => offset += source.Skip(offset, " \t");
 
             string ReadIdentifier()
             {

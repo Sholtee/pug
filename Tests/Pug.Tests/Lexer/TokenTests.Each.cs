@@ -103,10 +103,22 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
+        [Test]
+        public static void TryTokenize_ShouldStopKeywordLookaheadAtLineBreak()
+        {
+            SourceReader source = new(new StringReader("div\ndiv"), minReadBufferLength: 1);
+
+            TokenTest.AssertRejects(EachToken.TryTokenize, new LexerState(source));
+
+            Assert.That(source.RetainedLength, Is.EqualTo(4));
+        }
+
         [TestCase("each", 5)]
+        [TestCase("each\n", 5)]
         [TestCase("each ", 6)]
         [TestCase("each 1item in items", 6)]
         [TestCase("for", 4)]
+        [TestCase("for\n", 4)]
         [TestCase("for ", 5)]
         [TestCase("for 1item in items", 5)]
         [TestCase("each item, 1index in items", 12)]
