@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class TagTokenTests
@@ -64,6 +65,7 @@ namespace Pug.Lexer.Tests
         [TestCase("foo:", "foo", ":")]
         [TestCase("foo-:", "foo", "-:")]
         [TestCase("foo---", "foo", "---")]
+        [TestCase("svg:path:", "svg:path", ":")]
         public static void TryTokenize_ShouldLeaveTrailingNameSeparators(string input, string value, string remaining)
         {
             SourceReader source = new(new StringReader(input));
@@ -93,6 +95,23 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(TagToken.TryTokenize, new LexerState(source));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("svg:path:segment", 9)]
+        [TestCase("a::b", 3)]
+        [TestCase("a:b:c:d", 4)]
+        public static void TryTokenize_ShouldThrowForMultipleNamespaceSeparators(string input, int expectedColumn)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => TokenTest.TryTokenize(TagToken.TryTokenize, new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

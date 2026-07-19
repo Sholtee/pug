@@ -104,6 +104,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Lexer_TokenizationFailed", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
+        /// </summary>
+        internal static string TagToken_MultipleNamespaceSeparators {
+            get {
+                return ResourceManager.GetString("TagToken_MultipleNamespaceSeparators", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Unbuffered code requires a statement or an indented code block..
