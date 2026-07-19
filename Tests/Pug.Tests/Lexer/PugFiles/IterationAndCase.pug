@@ -1,0 +1,11 @@
+each item, index in await controller.GetItems(Model.Filters[GetIndex("featured")])
+  article.card(data-index=Model.Items[GetIndex("featured")].Metadata["index"] ?? index)
+    h3= await controller.GetTitle(item.Id)
+    p #{formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)}
+case await controller.GetRole(user.Id)
+  when Role.Admin
+    p Administrator
+  when Role.User
+    p User
+  default
+    p Guest

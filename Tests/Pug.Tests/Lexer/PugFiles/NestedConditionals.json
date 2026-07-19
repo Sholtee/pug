@@ -1,0 +1,228 @@
+[
+  {
+    "$type": "Pug.Internals.IfToken",
+    "Value": "Model.Items[GetIndex(\u0022featured\u0022)].Any(item =\u003E item.IsVisible \u0026\u0026 item.OwnerId == user.Id)",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 92
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "p",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.RenderedExpressionToken",
+    "MustEscape": true,
+    "Value": "await controller.GetTitle(user.Id)",
+    "Start": {
+      "Line": 2,
+      "Column": 4
+    },
+    "End": {
+      "Line": 2,
+      "Column": 40
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 3,
+      "Column": 2
+    },
+    "End": {
+      "Line": 3,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.ElseIfToken",
+    "Value": "await controller.CanDisplay(user.Id, section.Id)",
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 57
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.PipeToken",
+    "Start": {
+      "Line": 4,
+      "Column": 3
+    },
+    "End": {
+      "Line": 4,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Hello ",
+    "Start": {
+      "Line": 4,
+      "Column": 5
+    },
+    "End": {
+      "Line": 4,
+      "Column": 11
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextInterpolationToken",
+    "MustEscape": true,
+    "Value": "await controller.GetDisplayName(user.Id)",
+    "Start": {
+      "Line": 4,
+      "Column": 11
+    },
+    "End": {
+      "Line": 4,
+      "Column": 54
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "!",
+    "Start": {
+      "Line": 4,
+      "Column": 54
+    },
+    "End": {
+      "Line": 4,
+      "Column": 55
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Start": {
+      "Line": 5,
+      "Column": 2
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.ElseToken",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Value": 2,
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "p",
+    "Start": {
+      "Line": 6,
+      "Column": 3
+    },
+    "End": {
+      "Line": 6,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.DotToken",
+    "Start": {
+      "Line": 6,
+      "Column": 4
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.PipelessTextToken",
+    "Value": "  ",
+    "Start": {
+      "Line": 7,
+      "Column": 3
+    },
+    "End": {
+      "Line": 7,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextInterpolationToken",
+    "MustEscape": true,
+    "Value": "user.Name ?? formatters.FallbackName(user.Id)",
+    "Start": {
+      "Line": 7,
+      "Column": 5
+    },
+    "End": {
+      "Line": 7,
+      "Column": 53
+    }
+  },
+  {
+    "$type": "Pug.Internals.PipelessTextToken",
+    "Value": "\n  Welcome\n",
+    "Start": {
+      "Line": 7,
+      "Column": 53
+    },
+    "End": {
+      "Line": 9,
+      "Column": 1
+    }
+  }
+]

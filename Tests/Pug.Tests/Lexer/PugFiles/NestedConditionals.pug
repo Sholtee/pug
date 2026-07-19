@@ -1,0 +1,8 @@
+if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
+  p= await controller.GetTitle(user.Id)
+else if await controller.CanDisplay(user.Id, section.Id)
+  | Hello #{await controller.GetDisplayName(user.Id)}!
+else
+  p.
+    #{user.Name ?? formatters.FallbackName(user.Id)}
+    Welcome
