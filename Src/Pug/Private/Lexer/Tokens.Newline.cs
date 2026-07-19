@@ -16,12 +16,13 @@ namespace Pug.Internals
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
         {
-            bool blankLine = state.Source.GetLineBreakLength(lineIndentation.PrefixLength) > 0;
+            bool blankLine = state.Source.IsEndOfLine(lineIndentation.PrefixLength);
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
                 return false;
 
-            state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+            if (!blankLine)
+                state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
             int line = state.Source.Consume(lineIndentation.PrefixLength).Line;
 

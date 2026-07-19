@@ -61,6 +61,55 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldTreatTrailingWhitespaceAsBlankLine()
+        {
+            SourceReader source = new(new StringReader("\n  "));
+            LexerState state = new(source);
+
+            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+
+            Assert.That(
+                token,
+                Is.EqualTo(new NewlineToken
+                {
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 1)
+                }));
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldNotEstablishIndentationFromBlankLine()
+        {
+            SourceReader source = new(new StringReader("\n\t\n  span"));
+            LexerState state = new(source);
+
+            TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+            Token token = TokenTest.AssertTokenizes(LayoutToken.TryTokenize, state);
+
+            Assert.That(token, Is.TypeOf<IndentToken>());
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldNotValidateIndentationOnBlankLine()
+        {
+            SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
+            LexerState state = new(source);
+
+            TokenTest.AssertTokenizes(LayoutToken.TryTokenize, state);
+            source.Consume(4);
+            TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+
+            Assert.That(token, Is.TypeOf<NewlineToken>());
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
+            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("sibling"));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldReturnIndentTokenForGreaterIndentation()
         {
             SourceReader source = new(new StringReader("\n  span"));
