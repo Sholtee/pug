@@ -43,7 +43,7 @@ namespace Pug.Internals
 
             tagMode
                 .Include(lineEnd)
-                .Register<ColonToken>(defaultMode)
+                .Register<ColonToken>(statementMode)
                 .Register<AndAttributesToken>(tagMode)
                 .Register<ClassToken>(tagMode)
                 .Register<RenderedExpressionToken>(lineEnd)
