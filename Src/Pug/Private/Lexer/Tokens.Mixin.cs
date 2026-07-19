@@ -38,29 +38,29 @@ namespace Pug.Internals
                 open = parameters.OpenParenToken,
                 close = parameters.CloseParenToken;
 
-            Diagnostic? diagnostic = parameters.GetDiagnostics().FirstOrDefault
-            (
-                diagnostic =>
-                    diagnostic.Severity == DiagnosticSeverity.Error &&
-                    diagnostic.Location.SourceSpan.Start < close.Span.End
-            );
+            int errorOffset = GetErrorOffset();
 
-            if (close.IsMissing || diagnostic is not null)
-            {
-                // The caller invokes this method only after verifying source.Peek(start) is '(',
-                // so open represents a real source token and cannot be missing.
-                //
-                // Roslyn reports positions relative to input. Prefer the first diagnostic; otherwise,
-                // use the zero-width insertion point of the missing closing token. Adding start below
-                // converts that input-relative offset to an offset in the SourceReader.
-                int errorOffset = diagnostic?.Location.SourceSpan.Start ?? close.SpanStart;
-
+            if (errorOffset >= 0)
                 throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + errorOffset));
-            }
 
             tokenEnd = start + close.Span.End;
 
+            // The caller invokes this method only after verifying source.Peek(start) is '(',
+            // so open represents a real source token and cannot be missing.
             return input[open.Span.End..close.SpanStart];
+
+            int GetErrorOffset()
+            {
+                // A missing closing token already supplies the most useful insertion point,
+                // so avoid enumerating Roslyn diagnostics unless the list is structurally complete.
+                if (close.IsMissing)
+                    return close.SpanStart;
+
+                if (parameters.GetDiagnostics().FirstOrDefault(diagnostic => diagnostic.Severity is DiagnosticSeverity.Error && diagnostic.Location.SourceSpan.Start < close.Span.End) is { } diagnostic)
+                    return diagnostic.Location.SourceSpan.Start;
+
+                return -1;
+            }
         }
         #endregion
 

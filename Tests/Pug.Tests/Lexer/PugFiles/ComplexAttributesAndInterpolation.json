@@ -417,6 +417,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 1
+    }
+  },
+  {
     "$type": "Pug.Internals.OutdentToken",
     "Start": {
       "Line": 6,

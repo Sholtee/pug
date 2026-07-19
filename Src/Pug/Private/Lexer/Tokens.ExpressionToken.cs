@@ -20,73 +20,59 @@ namespace Pug.Internals
     internal abstract record ExpressionToken : ValueToken
     {
         #region Private
-        /// <summary>
-        /// Recognizes a non-empty C# identifier or dot-separated member-access prefix, together with its surrounding horizontal whitespace.
-        /// </summary>
-        private static bool TryReadSimpleExpression(ReadOnlySpan<char> input, out int expressionStart, out int expressionEnd, out int fullEnd)
+        private const string
+            c_lineEndChars = "\r\n",
+            c_spaces = " \t";
+
+        private static ExpressionSyntax ParseExpression(SourceReader source, int start, string input, bool consumeFullText)
         {
-            const string c_spaces = " \t";
-
-            expressionStart = expressionEnd = fullEnd = input.Length - input.TrimStart(c_spaces).Length;
-
-            if (expressionStart == input.Length)
-                return false;
-
-            while (expressionEnd < input.Length)
-            {
-                if (!SyntaxFacts.IsIdentifierStartCharacter(input[expressionEnd]))
-                    return false;
-
-                expressionEnd++;
-                while (expressionEnd < input.Length && SyntaxFacts.IsIdentifierPartCharacter(input[expressionEnd]))
-                    expressionEnd++;
-
-                if (expressionEnd >= input.Length || input[expressionEnd] is not '.')
-                    break;
-
-                expressionEnd++;
-                if (expressionEnd >= input.Length)
-                    return false;
-            }
-
-            ReadOnlySpan<char> remaining = input[expressionEnd..];
-            fullEnd = input.Length - remaining.TrimStart(c_spaces).Length;
-
-            return true;
-        }
-
-        private static ExpressionSyntax ParseExpression(SourceReader source, int start, string input, bool consumeFullText, int? fallbackErrorOffset = null)
-        {
-            ExpressionSyntax node = SyntaxFactory.ParseExpression(
+            ExpressionSyntax node = SyntaxFactory.ParseExpression
+            (
                 input,
                 offset: 0,
                 options: CSharpParseOptions.Default,
-                consumeFullText);
+                consumeFullText
+            );
 
-            Diagnostic? diagnostic = node.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+            int errorOffset = GetErrorOffset();
 
-            if (node.IsMissing || diagnostic is not null)
+            if (errorOffset >= 0)
             {
-                // Roslyn reports positions relative to input. A missing expression has no useful
-                // diagnostic span, so point at its first non-whitespace position. Some diagnostics
-                // start at zero even when the simple scanner found a valid prefix; in that case,
-                // fallbackErrorOffset points just after that prefix. Adding start below converts the
-                // selected input-relative offset to an offset in the SourceReader.
-                int errorOffset = node.IsMissing
-                    ? input.Length - input.AsSpan().TrimStart(" \t").Length
-                    : diagnostic!.Location.SourceSpan.Start;
+                if (consumeFullText && errorOffset is 0 && node.Span.End > 0)
+                {
+                    ReadOnlySpan<char> trailingInput = input.AsSpan(node.Span.End);
+                    int trailingTokenOffset = node.Span.End + trailingInput.Length - trailingInput.TrimStart(c_spaces).Length;
 
-                if (errorOffset is 0 && fallbackErrorOffset is int fallback)
-                    errorOffset = fallback;
+                    // Roslyn may attach an unexpected trailing token as skipped trivia and
+                    // report the diagnostic on the valid expression at offset zero. Point at
+                    // the first non-whitespace character after that parsed expression instead.
+                    if (trailingTokenOffset < input.Length)
+                        errorOffset = trailingTokenOffset;
+                }
 
                 throw new LexerException
                 (
                     Resources.ValueToken_InvalidExpression,
+                    // Adding start converts the selected input-relative offset to a SourceReader offset.
                     source.GetLocation(start + errorOffset)
                 );
             }
 
             return node;
+
+            int GetErrorOffset()
+            {
+                // Roslyn reports positions relative to input. A missing expression has no useful
+                // diagnostic span, so point at its first non-whitespace position. 
+
+                if (node.IsMissing)
+                    return input.Length - input.AsSpan().TrimStart(c_spaces).Length;
+
+                if (node.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } diagnostic)
+                    return diagnostic.Location.SourceSpan.Start;
+
+                return -1;
+            }
         }
         #endregion
 
@@ -104,55 +90,26 @@ namespace Pug.Internals
 #endif
         protected static string ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
         {
-            ReadOnlySpan<char> input = source.ReadUntil(start, "\r\n");
-
-            // Input                                  Current path
-            // ---------------------------------------------------------
-            // attr=model.IsAdmin)                    Fast
-            // attr=model.IsAdmin, next=x             Fast
-            // attr=model.IsAdmin next=x              Roslyn fallback
-            // attr=controller.getIsAdmin()           Roslyn fallback
-            // attr=await task                        Roslyn fallback
-            // Whole-line if model.IsAdmin            Fast
-            bool hasSimpleExpression = TryReadSimpleExpression(input, out int expressionStart, out int expressionEnd, out int fullEnd);
-
-            if (hasSimpleExpression &&
-                (consumeFullText
-                    ? fullEnd == input.Length
-                    : fullEnd == input.Length || input[fullEnd] is ',' or ')'))
-            {
-                if (consumeFullText)
-                {
-                    tokenEnd = start + input.Length;
-                    return input.ToString();
-                }
-
-                tokenEnd = start + expressionEnd;
-
-                return input[expressionStart..expressionEnd].ToString();
-            }
-
-            string parsedInput = input.ToString();
+            string input = source.ReadUntil(start, c_lineEndChars).ToString();
             ExpressionSyntax node = ParseExpression
             (
                 source,
                 start,
-                parsedInput,
-                consumeFullText,
-                hasSimpleExpression ? fullEnd : null
+                input,
+                consumeFullText
             );
 
             int parsedExpressionStart = consumeFullText ? node.FullSpan.Start : node.Span.Start;
 
-            ReadOnlySpan<char> expression = input[parsedExpressionStart..node.FullSpan.End];
+            ReadOnlySpan<char> expression = input.AsSpan(parsedExpressionStart, node.FullSpan.End - parsedExpressionStart);
 
             if (!consumeFullText)
-                expression = expression.TrimEnd(" \t");
+                expression = expression.TrimEnd(c_spaces);
 
             tokenEnd = start + parsedExpressionStart + expression.Length;
 
-            return parsedExpressionStart is 0 && expression.Length == parsedInput.Length
-                ? parsedInput
+            return parsedExpressionStart is 0 && expression.Length == input.Length
+                ? input
                 : expression.ToString();
         }
 
@@ -169,29 +126,13 @@ namespace Pug.Internals
 #endif
         protected static string ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
         {
-            ReadOnlySpan<char> input = source.ReadUntil(start, "\r\n");
-
-            // Input                                  Current path
-            // ---------------------------------------------------------
-            // #{model.IsAdmin}                       Fast
-            // #{controller.getIsAdmin()}             Roslyn fallback
-            // #{await task}                          Roslyn fallback
-            bool hasSimpleExpression = TryReadSimpleExpression(input, out _, out _, out int fullEnd);
-
-            if (hasSimpleExpression && fullEnd < input.Length && input[fullEnd] == terminator)
-            {
-                tokenEnd = start + fullEnd + 1;
-                return input[..fullEnd].ToString();
-            }
-
-            string parsedInput = input.ToString();
+            string input = source.ReadUntil(start, c_lineEndChars).ToString();
             ExpressionSyntax node = ParseExpression
             (
                 source,
                 start,
-                parsedInput,
-                consumeFullText: false,
-                hasSimpleExpression ? fullEnd : null
+                input,
+                consumeFullText: false
             );
 
             int expressionEnd = node.FullSpan.End;
@@ -200,7 +141,7 @@ namespace Pug.Internals
 
             tokenEnd = start + expressionEnd + 1;
 
-            return parsedInput[..expressionEnd];
+            return input[..expressionEnd];
         }
     }
 }

@@ -108,6 +108,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" \t", 3)]
         [TestCase("items[0", 8)]
         [TestCase("model.", 7)]
+        [TestCase("return", 1)]
         [TestCase("'multiple characters'", 1)]
         [TestCase("(items\nnext)", 7)]
         public static void ReadExpression_ShouldThrowForInvalidCSharp(string input, int expectedColumn)
@@ -122,6 +123,35 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [Test]
+        public static void ReadExpression_ShouldThrowForReservedKeywordBeforeTerminator()
+        {
+            SourceReader source = new(new StringReader("return}"));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => ExpressionToken.ReadExpression(source, 0, '}', out _)
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("true")]
+        [TestCase("null")]
+        [TestCase("int.MaxValue")]
+        [TestCase("this.Value")]
+        public static void ReadExpression_ShouldAllowReservedKeywordsInValidExpressions(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
+
+            Assert.That(value, Is.EqualTo(input));
+            Assert.That(tokenEnd, Is.EqualTo(input.Length));
         }
 
         [Test]
