@@ -84,7 +84,8 @@ Do not claim to know exactly what would be discarded. For discarded context, des
 Before considering a change complete, verify the items that apply:
 
 - Documentation is still accurate after every code or project-structure modification.
-- The root `README.md` is updated when files or folders are added, removed, renamed, or repurposed, including its "Directory Structure" section.
+- The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
+- Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
 - Public API additions or behavior changes include XML documentation updates on the affected public API, with useful examples and current `<exception>` entries for every exception the API can throw directly.
 - Public API additions or behavior changes update only the affected package docs:
   - `Src/Pug/Doc/index.md`
