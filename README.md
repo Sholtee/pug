@@ -18,6 +18,7 @@ pug/
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
+    |   `-- PugFiles/                      Representative lexer benchmark inputs
     |-- Pug.Tests/                         Unit tests
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
             |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots

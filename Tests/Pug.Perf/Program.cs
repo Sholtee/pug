@@ -1,3 +1,8 @@
+/********************************************************************************
+* Program.cs                                                                    *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Running;
 
@@ -11,7 +16,7 @@ namespace Pug.Perf
 #if DEBUG
             new DebugInProcessConfig()
 #else
-            DefaultConfig.Instance.WithSummaryStyle(SummaryStyle.Default.WithMaxParameterColumnWidth(100))
+            DefaultConfig.Instance
 #endif
         );
     }
