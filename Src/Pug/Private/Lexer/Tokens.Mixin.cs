@@ -94,17 +94,12 @@ namespace Pug.Internals
                     diagnostic.Location.SourceSpan.Start < close.Span.End
             );
 
-            if (parameters.IsMissing || open.IsMissing || close.IsMissing || diagnostic is not null)
+            if (close.IsMissing || diagnostic is not null)
             {
                 // Roslyn reports positions relative to input. Prefer the first diagnostic; otherwise,
-                // use the zero-width insertion point of the missing token (or parameter list). Adding
-                // start below converts that input-relative offset to an offset in the SourceReader.
-                int errorOffset = diagnostic?.Location.SourceSpan.Start ??
-                    (close.IsMissing
-                        ? close.SpanStart
-                        : open.IsMissing
-                            ? open.SpanStart
-                            : parameters.SpanStart);
+                // use the zero-width insertion point of the missing closing token. Adding start below
+                // converts that input-relative offset to an offset in the SourceReader.
+                int errorOffset = diagnostic?.Location.SourceSpan.Start ?? close.SpanStart;
 
                 throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + errorOffset));
             }
