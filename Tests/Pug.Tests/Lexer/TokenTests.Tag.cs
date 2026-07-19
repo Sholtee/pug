@@ -42,10 +42,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopAfterTagName()
         {
-            const string input = "p Hello";
-            int tokenEnd = input.IndexOf(" Hello", StringComparison.Ordinal);
+            const string c_input = "p Hello";
+            int tokenEnd = c_input.IndexOf(" Hello", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize, new LexerState(source));
             Assert.That(

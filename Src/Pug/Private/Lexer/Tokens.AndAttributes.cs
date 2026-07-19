@@ -17,13 +17,13 @@ namespace Pug.Internals
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
-            const string attributes = "&attributes(";
+            const string c_attributes = "&attributes(";
 
-            if (!source.Read(0, attributes.Length).Equals(attributes, StringComparison.Ordinal))
+            if (!source.Read(0, c_attributes.Length).Equals(c_attributes, StringComparison.Ordinal))
                 return false;
 
             int
-                expressionStart = attributes.Length,
+                expressionStart = c_attributes.Length,
                 firstNonWhitespace = expressionStart + source.Skip(expressionStart, " \t"),
                 tokenEnd;
 

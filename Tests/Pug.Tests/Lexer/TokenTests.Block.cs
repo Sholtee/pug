@@ -42,10 +42,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopAfterBlockName()
         {
-            const string input = "block content extra";
-            int tokenEnd = input.IndexOf(" extra", StringComparison.Ordinal);
+            const string c_input = "block content extra";
+            int tokenEnd = c_input.IndexOf(" extra", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(BlockToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -64,10 +64,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopBeforeInlineComment()
         {
-            const string input = "block content // comment";
-            int tokenEnd = input.IndexOf(" // comment", StringComparison.Ordinal);
+            const string c_input = "block content // comment";
+            int tokenEnd = c_input.IndexOf(" // comment", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(BlockToken.TryTokenize, new LexerState(source));
             Assert.That(

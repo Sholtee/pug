@@ -37,8 +37,8 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
-            const string statement = "yield  \t";
-            SourceReader source = new(new StringReader(statement + lineBreak + "p Content"));
+            const string c_statement = "yield  \t";
+            SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
 
             Token token = TokenTest.AssertTokenizes(YieldToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -46,9 +46,9 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(new YieldToken
                 {
                     Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, statement.Length + 1)
+                    End = new SourceLocation(1, c_statement.Length + 1)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 

@@ -39,12 +39,12 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReadNestedExpression()
         {
-            const string expression = "Model.Items[GetIndex(\"not ]\")].Any(item => item.IsVisible)";
-            string input = "else if " + expression;
+            const string c_expression = "Model.Items[GetIndex(\"not ]\")].Any(item => item.IsVisible)";
+            string input = "else if " + c_expression;
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
-            Assert.That(((ElseIfToken) token).Value, Is.EqualTo(expression));
+            Assert.That(((ElseIfToken) token).Value, Is.EqualTo(c_expression));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 

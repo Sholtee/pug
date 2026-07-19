@@ -14,6 +14,18 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class PipelessTextTokenTests
     {
+        private static LexerState CreateState(SourceReader source, int parentIndent = 0)
+        {
+            LexerState state = new(source);
+
+            if (parentIndent > 0)
+                state.Indentation.PushIndent(parentIndent);
+
+            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
+
+            return state;
+        }
+
         [Test]
         public static void TryTokenize_ShouldReturnMultilineTextAndLeaveDedentingLineBreak()
         {
@@ -219,18 +231,6 @@ namespace Pug.Lexer.Tests
 
             TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-        }
-
-        private static LexerState CreateState(SourceReader source, int parentIndent = 0)
-        {
-            LexerState state = new(source);
-
-            if (parentIndent > 0)
-                state.Indentation.PushIndent(parentIndent);
-
-            Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
-
-            return state;
         }
     }
 }

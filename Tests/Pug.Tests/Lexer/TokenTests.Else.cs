@@ -33,11 +33,11 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
-            const string statement = "else  \t";
-            SourceReader source = new(new StringReader(statement + lineBreak + "p Guest"));
+            const string c_statement = "else  \t";
+            SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
             Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize, new LexerState(source));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+            Assert.That(token.End, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 

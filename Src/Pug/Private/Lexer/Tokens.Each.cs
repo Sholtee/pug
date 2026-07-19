@@ -16,8 +16,6 @@ namespace Pug.Internals
     /// <example><code><![CDATA[each item, index in items]]></code></example>
     internal sealed record EachToken : ExpressionToken
     {
-        private const string Whitespaces = " \t";
-
         /// <summary>
         /// Gets the optional key or index binding.
         /// </summary>
@@ -30,6 +28,8 @@ namespace Pug.Internals
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
+            const string c_whitespaces = " \t";
+
             SourceReader source = state.Source;
 
             int offset = 0;
@@ -80,7 +80,7 @@ namespace Pug.Internals
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
-                value = source.ReadUntil(offset, Whitespaces);
+                value = source.ReadUntil(offset, c_whitespaces);
 
                 if (value.IsEmpty)
                     return false;
@@ -89,11 +89,11 @@ namespace Pug.Internals
                 return true;
             }
 
-            void SkipInlineWhitespaces() => offset += source.Skip(offset, Whitespaces);
+            void SkipInlineWhitespaces() => offset += source.Skip(offset, c_whitespaces);
 
             string ReadIdentifier()
             {
-                ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, WordCharacters));
+                ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, c_wordCharacters));
                 if (span.IsEmpty || char.IsDigit(span[0]))
                     throw new LexerException(Resources.EachToken_InvalidIdentifier, source.GetLocation(offset));
 

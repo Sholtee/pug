@@ -20,11 +20,11 @@ namespace Pug.Internals
             if (source.Peek(0) is not '.')
                 return false;
 
-            int nameLength = source.Skip(1, NameCharacters);
+            int nameLength = source.Skip(1, c_nameCharacters);
             if (nameLength is 0)
                 return false;
 
-            if (source.Skip(1, InsignificantNameCharacters) == nameLength)
+            if (source.Skip(1, c_insignificantNameCharacters) == nameLength)
                 return false;
 
             tokens.Add

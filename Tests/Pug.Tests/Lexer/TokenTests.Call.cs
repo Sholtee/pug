@@ -45,10 +45,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopAfterCallNameWhenNoArgumentsFollow()
         {
-            const string input = "+list text";
-            int tokenEnd = input.IndexOf(" text", StringComparison.Ordinal);
+            const string c_input = "+list text";
+            int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -67,10 +67,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldAllowSpacesBeforeArguments()
         {
-            const string input = "+list  (items) text";
-            int tokenEnd = input.IndexOf(" text", StringComparison.Ordinal);
+            const string c_input = "+list  (items) text";
+            int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -89,8 +89,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldHandleNestedArguments()
         {
-            const string arguments = "items[GetIndex(\"not ]\")], \"not )\"";
-            string input = $"+list({arguments}) next";
+            const string c_arguments = "items[GetIndex(\"not ]\")], \"not )\"";
+            string input = $"+list({c_arguments}) next";
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
 
             SourceReader source = new(new StringReader(input));
@@ -103,7 +103,7 @@ namespace Pug.Lexer.Tests
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Value = "list",
-                    Arguments = arguments
+                    Arguments = c_arguments
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
@@ -179,9 +179,9 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldAllowMixinValuesAsRegularArguments()
         {
-            const string arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
-            const string input = "+button(" + arguments + ")";
-            SourceReader source = new(new StringReader(input));
+            const string c_arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
+            const string c_input = "+button(" + c_arguments + ")";
+            SourceReader source = new(new StringReader(c_input));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 
@@ -191,9 +191,9 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(new CallToken
                 {
                     Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
+                    End = new SourceLocation(1, c_input.Length + 1),
                     Value = "button",
-                    Arguments = arguments
+                    Arguments = c_arguments
                 })
             );
         }
@@ -201,8 +201,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldAllowIndentedCallerBlock()
         {
-            const string input = "+button()\n  p text";
-            SourceReader source = new(new StringReader(input));
+            const string c_input = "+button()\n  p text";
+            SourceReader source = new(new StringReader(c_input));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 

@@ -22,6 +22,25 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
 
+Use these member naming conventions:
+
+- Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.
+- Private and internal static fields use `s_camelCase`.
+- Private and internal instance fields use `_camelCase`.
+
+Non-constant local variables use `camelCase`. Keep constants at the narrowest useful scope: place a constant in a method when only that method uses it, and promote it to a type-level constant when multiple members use it, derived types share it, or it represents a type-level concept. Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
+
+Order members within a type from private implementation details toward the inherited and public surface:
+
+1. Private constants.
+2. Private fields, with static fields before instance fields.
+3. Private static methods and properties.
+4. Private instance methods and properties.
+5. Protected members, with constructors first.
+6. Public members, with constructors first.
+
+Place other member kinds, such as nested types and delegates, with the matching accessibility group. When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
+
 ## Token and Context Discipline
 
 Keep repository context small and task-focused.

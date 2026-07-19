@@ -18,6 +18,12 @@ namespace Pug.Perf
     {
         private SourceReader _source = null!;
 
+        private abstract record ExpressionReader : ExpressionToken
+        {
+            public static string Read(SourceReader source, out int tokenEnd) =>
+                ReadExpression(source, 0, out tokenEnd, consumeFullText: true);
+        }
+
         [Params("model.IsVisible", "model.Items[GetIndex(\"featured\")].Any(item => item.IsVisible)")]
         public string Expression { get; set; } = null!;
 
@@ -26,11 +32,5 @@ namespace Pug.Perf
 
         [Benchmark]
         public string ReadExpression() => ExpressionReader.Read(_source, out _);
-
-        private abstract record ExpressionReader : ExpressionToken
-        {
-            public static string Read(SourceReader source, out int tokenEnd) =>
-                ReadExpression(source, 0, out tokenEnd, consumeFullText: true);
-        }
     }
 }

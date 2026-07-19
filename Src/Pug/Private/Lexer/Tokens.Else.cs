@@ -18,12 +18,12 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            const string keyword = "else";
+            const string c_keyword = "else";
 
-            if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
+            if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
 
-            int tokenEnd = keyword.Length + source.Skip(keyword.Length, " \t");
+            int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, " \t");
             if (!source.IsEndOfLine(tokenEnd))
                 return false;
 

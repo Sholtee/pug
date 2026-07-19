@@ -54,8 +54,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldHandleNestedExpression()
         {
-            const string value = "new Dictionary<string, object?> { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
-            string input = $"&attributes({value})";
+            const string c_value = "new Dictionary<string, object?> { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
+            string input = $"&attributes({c_value})";
 
             SourceReader source = new(new StringReader(input));
 
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
-                    Value = value
+                    Value = c_value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
@@ -74,8 +74,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldHandleEscapedQuotes()
         {
-            const string value = "new { title = \"She said \\\"hi)\\\"\" }";
-            string input = $"&attributes({value}) next";
+            const string c_value = "new { title = \"She said \\\"hi)\\\"\" }";
+            string input = $"&attributes({c_value}) next";
 
             SourceReader source = new(new StringReader(input));
 
@@ -86,7 +86,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length - 4),
-                    Value = value
+                    Value = c_value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length - 4)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
@@ -135,8 +135,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForInvalidExpression()
         {
-            const string input = "&attributes(attrs";
-            SourceReader source = new(new StringReader(input));
+            const string c_input = "&attributes(attrs";
+            SourceReader source = new(new StringReader(c_input));
 
             LexerException error = Assert.Throws<LexerException>
             (
@@ -144,7 +144,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(source.GetLocation(input.Length)));
+            Assert.That(error.Location, Is.EqualTo(source.GetLocation(c_input.Length)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

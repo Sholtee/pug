@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
     internal sealed class LexerTests
     {
         #region Private
-        private const string typeName = "$type";
+        private const string c_typeName = "$type";
 
         private static readonly JsonSerializerOptions s_serializerOptions = CreateOptions();
 
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
 
                 typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
                 {
-                    TypeDiscriminatorPropertyName = typeName
+                    TypeDiscriminatorPropertyName = c_typeName
                 };
 
                 foreach (Type derivedType in derivedTypes)
@@ -81,7 +81,7 @@ namespace Pug.Lexer.Tests
             {
                 JsonObject jsonObject = new()
                 {
-                    [typeName] = e.GetType().FullName,
+                    [c_typeName] = e.GetType().FullName,
                     [nameof(Exception.Message)] = e.Message,
                 };
 

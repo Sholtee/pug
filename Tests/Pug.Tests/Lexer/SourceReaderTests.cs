@@ -15,7 +15,69 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class SourceReaderTests
     {
+        #region Private
         private static readonly char[] s_spaces = [' ', '\t'];
+
+        private static void AssertRead(ReadOnlySpan<char> actual, string expected) =>
+            Assert.That(actual.SequenceEqual(expected.AsSpan()), Is.True);
+
+        private sealed class ChunkedTextReader(string source, int chunkLength) : TextReader
+        {
+            public int Position { get; private set; }
+
+            public override int Read(char[] buffer, int index, int count)
+            {
+                int remainingChars = source.Length - Position;
+
+                if (remainingChars == 0)
+                    return 0;
+
+                int readChars = Math.Min(Math.Min(count, chunkLength), remainingChars);
+
+                source.CopyTo(Position, buffer, index, readChars);
+                Position += readChars;
+
+                return readChars;
+            }
+        }
+
+        private sealed class ForwardOnlyTextReader(string source) : TextReader
+        {
+            public int Position { get; private set; }
+
+            public int BlockReadCount { get; private set; }
+
+            public int SingleReadCount { get; private set; }
+
+            public override int Read()
+            {
+                SingleReadCount++;
+
+                return Position == source.Length
+                    ? -1
+                    : source[Position++];
+            }
+
+            public override int Read(char[] buffer, int index, int count)
+            {
+                BlockReadCount++;
+
+                int remainingChars = source.Length - Position;
+
+                if (remainingChars == 0)
+                    return 0;
+
+                int readChars = count > remainingChars
+                    ? remainingChars
+                    : count;
+
+                source.CopyTo(Position, buffer, index, readChars);
+                Position += readChars;
+
+                return readChars;
+            }
+        }
+        #endregion
 
         [Test]
         public static void Read_ShouldReadAheadWithoutConsuming()
@@ -301,66 +363,6 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 1));
             AssertRead(input.Read(0, 1), "h");
-        }
-
-        private static void AssertRead(ReadOnlySpan<char> actual, string expected) =>
-            Assert.That(actual.SequenceEqual(expected.AsSpan()), Is.True);
-
-        private sealed class ChunkedTextReader(string source, int chunkLength) : TextReader
-        {
-            public int Position { get; private set; }
-
-            public override int Read(char[] buffer, int index, int count)
-            {
-                int remainingChars = source.Length - Position;
-
-                if (remainingChars == 0)
-                    return 0;
-
-                int readChars = Math.Min(Math.Min(count, chunkLength), remainingChars);
-
-                source.CopyTo(Position, buffer, index, readChars);
-                Position += readChars;
-
-                return readChars;
-            }
-        }
-
-        private sealed class ForwardOnlyTextReader(string source) : TextReader
-        {
-            public int Position { get; private set; }
-
-            public int BlockReadCount { get; private set; }
-
-            public int SingleReadCount { get; private set; }
-
-            public override int Read()
-            {
-                SingleReadCount++;
-
-                return Position == source.Length
-                    ? -1
-                    : source[Position++];
-            }
-
-            public override int Read(char[] buffer, int index, int count)
-            {
-                BlockReadCount++;
-
-                int remainingChars = source.Length - Position;
-
-                if (remainingChars == 0)
-                    return 0;
-
-                int readChars = count > remainingChars
-                    ? remainingChars
-                    : count;
-
-                source.CopyTo(Position, buffer, index, readChars);
-                Position += readChars;
-
-                return readChars;
-            }
         }
     }
 }

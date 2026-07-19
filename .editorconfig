@@ -10,3 +10,65 @@ indent_style = space
 indent_size = 4
 csharp_space_after_cast = true
 csharp_indent_case_contents_when_block = false
+
+# Constant and field naming
+dotnet_diagnostic.IDE1006.severity = error
+
+dotnet_naming_rule.local_constants_should_have_c_prefix.symbols = local_constants
+dotnet_naming_rule.local_constants_should_have_c_prefix.style = c_prefixed_camel_case
+dotnet_naming_rule.local_constants_should_have_c_prefix.severity = error
+
+# This intersection must be more specific than the static-field rule because
+# const fields are implicitly static.
+dotnet_naming_rule.non_public_constant_fields_should_have_c_prefix.symbols = non_public_constant_fields
+dotnet_naming_rule.non_public_constant_fields_should_have_c_prefix.style = c_prefixed_camel_case
+dotnet_naming_rule.non_public_constant_fields_should_have_c_prefix.severity = error
+
+dotnet_naming_rule.protected_constant_fields_should_have_c_prefix.symbols = protected_constant_fields
+dotnet_naming_rule.protected_constant_fields_should_have_c_prefix.style = c_prefixed_camel_case
+dotnet_naming_rule.protected_constant_fields_should_have_c_prefix.severity = error
+
+dotnet_naming_rule.non_public_static_fields_should_have_s_prefix.symbols = non_public_static_fields
+dotnet_naming_rule.non_public_static_fields_should_have_s_prefix.style = s_prefixed_camel_case
+dotnet_naming_rule.non_public_static_fields_should_have_s_prefix.severity = error
+
+dotnet_naming_rule.non_public_instance_fields_should_have_underscore_prefix.symbols = non_public_fields
+dotnet_naming_rule.non_public_instance_fields_should_have_underscore_prefix.style = underscore_prefixed_camel_case
+dotnet_naming_rule.non_public_instance_fields_should_have_underscore_prefix.severity = error
+
+dotnet_naming_rule.public_and_protected_fields_should_be_pascal_case.symbols = public_and_protected_fields
+dotnet_naming_rule.public_and_protected_fields_should_be_pascal_case.style = pascal_case
+dotnet_naming_rule.public_and_protected_fields_should_be_pascal_case.severity = error
+
+dotnet_naming_symbols.local_constants.applicable_kinds = local
+dotnet_naming_symbols.local_constants.applicable_accessibilities = local
+dotnet_naming_symbols.local_constants.required_modifiers = const
+
+dotnet_naming_symbols.non_public_constant_fields.applicable_kinds = field
+dotnet_naming_symbols.non_public_constant_fields.applicable_accessibilities = private, internal
+dotnet_naming_symbols.non_public_constant_fields.required_modifiers = const
+
+dotnet_naming_symbols.protected_constant_fields.applicable_kinds = field
+dotnet_naming_symbols.protected_constant_fields.applicable_accessibilities = protected, protected_internal, private_protected
+dotnet_naming_symbols.protected_constant_fields.required_modifiers = const
+
+dotnet_naming_symbols.non_public_static_fields.applicable_kinds = field
+dotnet_naming_symbols.non_public_static_fields.applicable_accessibilities = private, internal
+dotnet_naming_symbols.non_public_static_fields.required_modifiers = static
+
+dotnet_naming_symbols.non_public_fields.applicable_kinds = field
+dotnet_naming_symbols.non_public_fields.applicable_accessibilities = private, internal
+
+dotnet_naming_symbols.public_and_protected_fields.applicable_kinds = field
+dotnet_naming_symbols.public_and_protected_fields.applicable_accessibilities = public, protected, protected_internal, private_protected
+
+dotnet_naming_style.c_prefixed_camel_case.required_prefix = c_
+dotnet_naming_style.c_prefixed_camel_case.capitalization = camel_case
+
+dotnet_naming_style.s_prefixed_camel_case.required_prefix = s_
+dotnet_naming_style.s_prefixed_camel_case.capitalization = camel_case
+
+dotnet_naming_style.underscore_prefixed_camel_case.required_prefix = _
+dotnet_naming_style.underscore_prefixed_camel_case.capitalization = camel_case
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case

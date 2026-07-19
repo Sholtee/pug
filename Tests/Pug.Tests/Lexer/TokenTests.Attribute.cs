@@ -39,10 +39,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnQuotedValueWithQuotes()
         {
-            const string input = "title=\"hello\" next";
-            int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
+            const string c_input = "title=\"hello\" next";
+            int tokenEnd = c_input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -62,8 +62,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnBareExpressionValue()
         {
-            const string expression = "GetClass(Model[0])";
-            string input = $"class={expression} next";
+            const string c_expression = "GetClass(Model[0])";
+            string input = $"class={c_expression} next";
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
 
             SourceReader source = new(new StringReader(input));
@@ -76,7 +76,7 @@ namespace Pug.Lexer.Tests
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Name = "class",
-                    Value = expression,
+                    Value = c_expression,
                     MustEscape = true
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
@@ -86,10 +86,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnUnescapedValue()
         {
-            const string input = "html!=content next";
-            int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
+            const string c_input = "html!=content next";
+            int tokenEnd = c_input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
             Assert.That(

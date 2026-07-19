@@ -46,8 +46,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReadNestedExpression()
         {
-            const string expression = "GetItems(Model[GetIndex(\"not ]\")], \"not )\")";
-            string input = $"each _item, index0 in {expression}";
+            const string c_expression = "GetItems(Model[GetIndex(\"not ]\")], \"not )\")";
+            string input = $"each _item, index0 in {c_expression}";
 
             SourceReader source = new(new StringReader(input));
 
@@ -60,7 +60,7 @@ namespace Pug.Lexer.Tests
                     End = new SourceLocation(1, input.Length + 1),
                     Value = "_item",
                     Key = "index0",
-                    Code = expression
+                    Code = c_expression
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -72,8 +72,8 @@ namespace Pug.Lexer.Tests
         [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
-            const string code = "items";
-            string expectedCode = code + trailingWhitespace;
+            const string c_code = "items";
+            string expectedCode = c_code + trailingWhitespace;
             string input = "each item in " + expectedCode + lineBreak + "p= item";
 
             SourceReader source = new(new StringReader(input));

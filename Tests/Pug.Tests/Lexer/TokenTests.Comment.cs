@@ -42,8 +42,8 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
-            const string comment = "// comment";
-            string input = comment + lineBreak + "p Next";
+            const string c_comment = "// comment";
+            string input = c_comment + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(CommentToken.TryTokenize, new LexerState(source));
@@ -52,11 +52,11 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(new CommentToken
                 {
                     Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, comment.Length + 1),
+                    End = new SourceLocation(1, c_comment.Length + 1),
                     Value = " comment",
                     IsRendered = true
                 }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, comment.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_comment.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 

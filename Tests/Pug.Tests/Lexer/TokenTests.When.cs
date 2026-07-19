@@ -41,8 +41,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReadNestedExpression()
         {
-            const string expression = "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)";
-            string input = "when " + expression;
+            const string c_expression = "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)";
+            string input = "when " + c_expression;
             SourceReader source = new(new StringReader(input));
 
             Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
-                    Value = expression
+                    Value = c_expression
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -64,8 +64,8 @@ namespace Pug.Lexer.Tests
         [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
-            const string expression = "Role.Admin";
-            string statement = "when " + expression + trailingWhitespace;
+            const string c_expression = "Role.Admin";
+            string statement = "when " + c_expression + trailingWhitespace;
             string input = statement + lineBreak + "p Administrator";
             SourceReader source = new(new StringReader(input));
 
@@ -76,7 +76,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, statement.Length + 1),
-                    Value = expression
+                    Value = c_expression
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));

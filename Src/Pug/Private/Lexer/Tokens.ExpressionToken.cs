@@ -25,9 +25,9 @@ namespace Pug.Internals
         /// </summary>
         private static bool TryReadSimpleExpression(ReadOnlySpan<char> input, out int expressionStart, out int expressionEnd, out int fullEnd)
         {
-            const string spaces = " \t";
+            const string c_spaces = " \t";
 
-            expressionStart = expressionEnd = fullEnd = input.Length - input.TrimStart(spaces).Length;
+            expressionStart = expressionEnd = fullEnd = input.Length - input.TrimStart(c_spaces).Length;
 
             if (expressionStart == input.Length)
                 return false;
@@ -50,7 +50,7 @@ namespace Pug.Internals
             }
 
             ReadOnlySpan<char> remaining = input[expressionEnd..];
-            fullEnd = input.Length - remaining.TrimStart(spaces).Length;
+            fullEnd = input.Length - remaining.TrimStart(c_spaces).Length;
 
             return true;
         }

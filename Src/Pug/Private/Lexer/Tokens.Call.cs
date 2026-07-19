@@ -21,60 +21,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : ValueToken
     {
-        /// <summary>
-        /// Gets the comma-separated C# arguments, or <see langword="null" /> when none were provided.
-        /// </summary>
-        public required string? Arguments { get; init; }
-
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
-        {
-            SourceReader source = state.Source;
-            const string spaces = " \t";
-
-            if (source.Peek(0) is not '+')
-                return false;
-
-            // spaces are allowed between the + and the mixin name
-            int nameStart = source.Skip(1, spaces) + 1;
-
-            ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
-            if (name.IsEmpty)
-                return false;
-
-            int tokenEnd = nameStart + name.Length;
-
-            string? arguments = null;
-
-            // spaces are allowed between the mixin name and (
-            int argumentsStart = tokenEnd + source.Skip(tokenEnd, spaces);
-
-            if (source.Peek(argumentsStart) is '(')
-            {
-                arguments = ReadArguments(source, argumentsStart, out int argumentsEnd);
-                tokenEnd = argumentsEnd;
-            }
-
-            // Whitespace immediately before a line boundary belongs to the call.
-            // Leaving it behind would make the line-end registration reject an
-            // otherwise complete mixin invocation.
-            int trailingWhitespaces = source.Skip(tokenEnd, spaces);
-            if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
-                tokenEnd += trailingWhitespaces;
-
-            tokens.Add
-            (
-                new CallToken
-                {
-                    Start = source.Location,
-                    Value = name.ToString(),
-                    Arguments = arguments,
-                    End = source.Consume(tokenEnd)
-                }
-            );
-
-            return true;
-        }
-
+        #region Private
         private static string ReadArguments(SourceReader source, int start, out int tokenEnd)
         {
             string input = source.ReadUntil(start, "\r\n").ToString();
@@ -114,6 +61,61 @@ namespace Pug.Internals
             tokenEnd = start + close.Span.End;
 
             return input[open.Span.End..close.SpanStart];
+        }
+        #endregion
+
+        /// <summary>
+        /// Gets the comma-separated C# arguments, or <see langword="null" /> when none were provided.
+        /// </summary>
+        public required string? Arguments { get; init; }
+
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+            const string c_spaces = " \t";
+
+            if (source.Peek(0) is not '+')
+                return false;
+
+            // spaces are allowed between the + and the mixin name
+            int nameStart = source.Skip(1, c_spaces) + 1;
+
+            ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, c_nameCharacters));
+            if (name.IsEmpty)
+                return false;
+
+            int tokenEnd = nameStart + name.Length;
+
+            string? arguments = null;
+
+            // spaces are allowed between the mixin name and (
+            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+
+            if (source.Peek(argumentsStart) is '(')
+            {
+                arguments = ReadArguments(source, argumentsStart, out int argumentsEnd);
+                tokenEnd = argumentsEnd;
+            }
+
+            // Whitespace immediately before a line boundary belongs to the call.
+            // Leaving it behind would make the line-end registration reject an
+            // otherwise complete mixin invocation.
+            int trailingWhitespaces = source.Skip(tokenEnd, c_spaces);
+            if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
+                tokenEnd += trailingWhitespaces;
+
+            tokens.Add
+            (
+                new CallToken
+                {
+                    Start = source.Location,
+                    Value = name.ToString(),
+                    Arguments = arguments,
+                    End = source.Consume(tokenEnd)
+                }
+            );
+
+            return true;
         }
     }
 }

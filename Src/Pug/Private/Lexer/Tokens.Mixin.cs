@@ -21,56 +21,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
     internal sealed record MixinToken : ValueToken
     {
-        /// <summary>
-        /// Gets the comma-separated C# parameters, or <see langword="null" /> when no parameter list was provided.
-        /// </summary>
-        public required string? Parameters { get; init; }
-
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
-        {
-            const string spaces = " \t";
-
-            SourceReader source = state.Source;
-            const string keyword = "mixin";
-
-            if (!source.Read(0, keyword.Length).Equals(keyword.AsSpan(), StringComparison.Ordinal))
-                return false;
-
-            int nameStart = keyword.Length + source.Skip(keyword.Length, spaces);
-            if (nameStart == keyword.Length)
-                return false;
-
-            ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, NameCharacters));
-            if (name.IsEmpty)
-                return false;
-
-            int tokenEnd = nameStart + name.Length;
-            string? parameters = null;
-
-            int parametersStart = tokenEnd + source.Skip(tokenEnd, spaces);
-
-            if (source.Peek(parametersStart) is '(')
-            {
-                parameters = ReadParameters(source, parametersStart, out int parametersEnd);
-                tokenEnd = parametersEnd;
-            }
-
-            tokenEnd += source.Skip(tokenEnd, spaces);
-
-            tokens.Add
-            (
-                new MixinToken
-                {
-                    Start = source.Location,
-                    Value = name.ToString(),
-                    Parameters = parameters,
-                    End = source.Consume(tokenEnd)
-                }
-            );
-
-            return true;
-        }
-
+        #region Private
         private static string ReadParameters(SourceReader source, int start, out int tokenEnd)
         {
             string input = source.ReadUntil(start, "\r\n").ToString();
@@ -110,6 +61,57 @@ namespace Pug.Internals
             tokenEnd = start + close.Span.End;
 
             return input[open.Span.End..close.SpanStart];
+        }
+        #endregion
+
+        /// <summary>
+        /// Gets the comma-separated C# parameters, or <see langword="null" /> when no parameter list was provided.
+        /// </summary>
+        public required string? Parameters { get; init; }
+
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            const string c_spaces = " \t";
+
+            SourceReader source = state.Source;
+            const string c_keyword = "mixin";
+
+            if (!source.Read(0, c_keyword.Length).Equals(c_keyword.AsSpan(), StringComparison.Ordinal))
+                return false;
+
+            int nameStart = c_keyword.Length + source.Skip(c_keyword.Length, c_spaces);
+            if (nameStart == c_keyword.Length)
+                return false;
+
+            ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, c_nameCharacters));
+            if (name.IsEmpty)
+                return false;
+
+            int tokenEnd = nameStart + name.Length;
+            string? parameters = null;
+
+            int parametersStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+
+            if (source.Peek(parametersStart) is '(')
+            {
+                parameters = ReadParameters(source, parametersStart, out int parametersEnd);
+                tokenEnd = parametersEnd;
+            }
+
+            tokenEnd += source.Skip(tokenEnd, c_spaces);
+
+            tokens.Add
+            (
+                new MixinToken
+                {
+                    Start = source.Location,
+                    Value = name.ToString(),
+                    Parameters = parameters,
+                    End = source.Consume(tokenEnd)
+                }
+            );
+
+            return true;
         }
     }
 }

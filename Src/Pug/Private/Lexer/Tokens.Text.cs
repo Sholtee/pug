@@ -15,26 +15,6 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Inline text]]></code></example>
     internal record TextToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
-        {
-            SourceReader source = state.Source;
-
-            if (!TryReadText(source, out string value, out int textEnd))
-                return false;
-
-            tokens.Add
-            (
-                new TextToken
-                {
-                    Start = source.Location,
-                    Value = value,
-                    End = source.Consume(textEnd)
-                }
-            );
-
-            return true;
-        }
-
         protected static bool TryReadText(SourceReader source, out string value, out int textEnd)
         {
             value = null!;
@@ -105,6 +85,26 @@ namespace Pug.Internals
                 if (length > 0)
                     valueBuilder.Append(source.Read(start, length).ToString());
             }
+        }
+
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+
+            if (!TryReadText(source, out string value, out int textEnd))
+                return false;
+
+            tokens.Add
+            (
+                new TextToken
+                {
+                    Start = source.Location,
+                    Value = value,
+                    End = source.Consume(textEnd)
+                }
+            );
+
+            return true;
         }
     }
 }

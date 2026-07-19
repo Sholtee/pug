@@ -39,8 +39,8 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
         public static void TryTokenize_ShouldStopAfterFilterName(string remainder)
         {
-            const string statement = ":markdown";
-            SourceReader source = new(new StringReader(statement + remainder));
+            const string c_statement = ":markdown";
+            SourceReader source = new(new StringReader(c_statement + remainder));
 
             Token token = TokenTest.AssertTokenizes(FilterToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -48,10 +48,10 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(new FilterToken
                 {
                     Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, statement.Length + 1),
+                    End = new SourceLocation(1, c_statement.Length + 1),
                     Value = "markdown"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
             Assert.That(source.Read(0, remainder.Length).ToString(), Is.EqualTo(remainder));
         }
 

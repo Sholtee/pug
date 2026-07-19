@@ -19,14 +19,14 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldReadPrefixAtNonZeroOffset()
         {
-            const string expression = "(await GetClassAsync()).Value";
-            string input = $"class={expression} next";
-            int start = input.IndexOf(expression, StringComparison.Ordinal);
+            const string c_expression = "(await GetClassAsync()).Value";
+            string input = $"class={c_expression} next";
+            int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             SourceReader source = new(new StringReader(input));
 
             string value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
-            Assert.That(value, Is.EqualTo(expression));
+            Assert.That(value, Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -34,14 +34,14 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldReadCSharpStringLiteral()
         {
-            const string expression = "\"She said \\\"hi\\\"\"";
-            string input = $"title={expression} next";
-            int start = input.IndexOf(expression, StringComparison.Ordinal);
+            const string c_expression = "\"She said \\\"hi\\\"\"";
+            string input = $"title={c_expression} next";
+            int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             SourceReader source = new(new StringReader(input));
 
             string value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
-            Assert.That(value, Is.EqualTo(expression));
+            Assert.That(value, Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -50,28 +50,28 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldReadSimpleExpression()
         {
             const string
-                expression = "model.Item",
-                input = expression + ", next";
+                c_expression = "model.Item",
+                c_input = c_expression + ", next";
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
 
-            Assert.That(value, Is.EqualTo(expression));
-            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(value, Is.EqualTo(c_expression));
+            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
         public static void ReadExpression_ShouldReadComplexExpression()
         {
-            const string expression = "model.Value + other";
-            SourceReader source = new(new StringReader(expression));
+            const string c_expression = "model.Value + other";
+            SourceReader source = new(new StringReader(c_expression));
 
             string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
 
-            Assert.That(value, Is.EqualTo(expression));
-            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(value, Is.EqualTo(c_expression));
+            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -79,13 +79,13 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n")]
         public static void ReadExpression_ShouldConsumeFullLineAndTrailingTrivia(string lineBreak)
         {
-            const string expression = "items \t";
-            SourceReader source = new(new StringReader(expression + lineBreak + "next"));
+            const string c_expression = "items \t";
+            SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
 
             string value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
 
-            Assert.That(value, Is.EqualTo(expression));
-            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+            Assert.That(value, Is.EqualTo(c_expression));
+            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -127,13 +127,13 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldReadUntilExpectedTerminator()
         {
-            const string value = " new { Text = \"not }\" } ";
-            string input = $"#{{{value}}} tail";
+            const string c_value = " new { Text = \"not }\" } ";
+            string input = $"#{{{c_value}}} tail";
             SourceReader source = new(new StringReader(input));
 
             string expression = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
 
-            Assert.That(expression, Is.EqualTo(value));
+            Assert.That(expression, Is.EqualTo(c_value));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -142,15 +142,15 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldAllowWhitespacesBeforeTerminator()
         {
             const string
-                expression = "  expression    ",
-                input = "(" + expression + ") tail";
+                c_expression = "  expression    ",
+                c_input = "(" + c_expression + ") tail";
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             string value = ExpressionToken.ReadExpression(source, 1, ')', out int tokenEnd);
 
-            Assert.That(value, Is.EqualTo(expression));
-            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+            Assert.That(value, Is.EqualTo(c_expression));
+            Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

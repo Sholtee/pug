@@ -21,6 +21,12 @@ namespace Pug.Internals
 
         private static readonly IndexOfAnyExcept s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
 
+        private char[] _buffer = [];
+
+        // _buffer[_bufferStart..(_bufferStart + RetainedLength)].
+        // Keeping a movable head avoids shifting the retained suffix after every Consume call.
+        private int _bufferStart;
+
         private static int IndexOfAnyExceptSlow(ReadOnlySpan<char> span, ReadOnlySpan<char> values)
         {
             for (int index = 0; index < span.Length; index++)
@@ -49,12 +55,6 @@ namespace Pug.Internals
 
             return IndexOfAnyExceptSlow;
         }
-
-        private char[] _buffer = [];
-
-        // _buffer[_bufferStart..(_bufferStart + RetainedLength)].
-        // Keeping a movable head avoids shifting the retained suffix after every Consume call.
-        private int _bufferStart;
 
         private void EnsureBuffered(int count)
         {

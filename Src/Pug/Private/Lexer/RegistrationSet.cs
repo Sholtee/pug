@@ -20,6 +20,17 @@ namespace Pug.Internals
     {
         private readonly List<Registration> _registrations = [];
 
+        /// <summary>
+        /// Describes one tokenization attempt and the registrations enabled after
+        /// it succeeds.
+        /// </summary>
+        private sealed record Registration
+        (
+            TryTokenizeDelegate TryTokenize,
+            ILexerMode NextMode,
+            IReadOnlyList<string> ExpectedTokenNames
+        );
+
         /// <inheritdoc />
         public IReadOnlyList<string> ExpectedTokenNames =>
             _registrations.SelectMany(static registration => registration.ExpectedTokenNames).ToList();
@@ -95,16 +106,5 @@ namespace Pug.Internals
             nextMode = null!;
             return false;
         }
-
-        /// <summary>
-        /// Describes one tokenization attempt and the registrations enabled after
-        /// it succeeds.
-        /// </summary>
-        private sealed record Registration
-        (
-            TryTokenizeDelegate TryTokenize,
-            ILexerMode NextMode,
-            IReadOnlyList<string> ExpectedTokenNames
-        );
     }
 }

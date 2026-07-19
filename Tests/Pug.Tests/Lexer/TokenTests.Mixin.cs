@@ -43,10 +43,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeTrailingSpacesAfterName()
         {
-            const string input = "mixin list  text";
-            int tokenEnd = input.IndexOf("text", StringComparison.Ordinal);
+            const string c_input = "mixin list  text";
+            int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -65,10 +65,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeTrailingSpacesAfterParameters()
         {
-            const string input = "mixin list(string[] items)  text";
-            int tokenEnd = input.IndexOf("text", StringComparison.Ordinal);
+            const string c_input = "mixin list(string[] items)  text";
+            int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader(c_input));
 
             Token token = TokenTest.AssertTokenizes(MixinToken.TryTokenize, new LexerState(source));
             Assert.That(
@@ -87,8 +87,8 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldHandleNestedParameters()
         {
-            const string parameters = "Dictionary<string, object?> items, string label = \"not )\"";
-            string input = $"mixin list({parameters})";
+            const string c_parameters = "Dictionary<string, object?> items, string label = \"not )\"";
+            string input = $"mixin list({c_parameters})";
 
             SourceReader source = new(new StringReader(input));
 
@@ -100,7 +100,7 @@ namespace Pug.Lexer.Tests
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = "list",
-                    Parameters = parameters
+                    Parameters = c_parameters
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));

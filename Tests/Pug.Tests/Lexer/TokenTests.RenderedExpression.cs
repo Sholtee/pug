@@ -46,8 +46,8 @@ namespace Pug.Lexer.Tests
         [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
-            const string code = "title";
-            string expectedValue = code + trailingWhitespace;
+            const string c_code = "title";
+            string expectedValue = c_code + trailingWhitespace;
             string input = "= " + expectedValue + lineBreak + "p= title";
             SourceReader source = new(new StringReader(input));
 
