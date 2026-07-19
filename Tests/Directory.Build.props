@@ -4,7 +4,7 @@
   
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <NoWarn>CA1863</NoWarn>
+    <NoWarn>$(NoWarn);CA1863;CS1591</NoWarn>
   </PropertyGroup>
 
 </Project>

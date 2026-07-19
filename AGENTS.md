@@ -22,6 +22,8 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
 
+Remove unused `using` directives. `IDE0005` is enforced as a build error.
+
 Use these member naming conventions:
 
 - Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.

@@ -11,6 +11,9 @@ indent_size = 4
 csharp_space_after_cast = true
 csharp_indent_case_contents_when_block = false
 
+# Unused imports
+dotnet_diagnostic.IDE0005.severity = error
+
 # Constant and field naming
 dotnet_diagnostic.IDE1006.severity = error
 
