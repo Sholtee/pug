@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -25,7 +25,7 @@ namespace Pug.Tokenizer.Tests
 
             AssertRead(input.Read(0, 3), "abc");
             AssertRead(input.Read(1, 3), "bcd");
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.BlockReadCount, Is.EqualTo(1));
             Assert.That(source.SingleReadCount, Is.Zero);
@@ -38,7 +38,7 @@ namespace Pug.Tokenizer.Tests
 
             AssertRead(input.Read(0, 10), "abc");
             AssertRead(input.Read(3, 1), string.Empty);
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader input = new(new StringReader("abcdef"));
 
             AssertRead(input.Read(0, 6), "abcdef");
-            Assert.That(input.Consume(3), Is.EqualTo(new Location(1, 4)));
+            Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(1, 4)));
 
             AssertRead(input.Read(0, 10), "def");
             Assert.That(input.RetainedLength, Is.EqualTo(3));
@@ -59,7 +59,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader input = new(new ChunkedTextReader("abcdef", chunkLength: 2));
 
             AssertRead(input.Read(1, 4), "bcde");
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Pug.Tokenizer.Tests
             Assert.That(input.Peek(5), Is.EqualTo('f'));
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(input.Peek(6), Is.EqualTo(-1));
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("", true, TestName = "IsEndOfLine_ShouldRecognizeEndOfSource")]
@@ -108,7 +108,7 @@ namespace Pug.Tokenizer.Tests
             Assert.That(input.Skip(0, s_spaces), Is.EqualTo(2));
             Assert.That(input.Skip(3, s_spaces), Is.EqualTo(2));
             AssertRead(input.Read(0, 5), " \t\n  ");
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader input = new(new StringReader("ab  name;tail"), minReadBufferLength: 8);
 
             AssertRead(input.Read(0, 8), "ab  name");
-            Assert.That(input.Consume(2), Is.EqualTo(new Location(1, 3)));
+            Assert.That(input.Consume(2), Is.EqualTo(new SourceLocation(1, 3)));
 
             Assert.That(input.Peek(0), Is.EqualTo(' '));
             Assert.That(input.Skip(0, s_spaces), Is.EqualTo(2));
@@ -148,7 +148,7 @@ namespace Pug.Tokenizer.Tests
             AssertRead(input.ReadUntil(0, "=;"), "name");
             AssertRead(input.ReadUntil(5, ";"), "value");
             AssertRead(input.Read(0, 10), "name=value");
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
@@ -176,19 +176,50 @@ namespace Pug.Tokenizer.Tests
             Assert.That(source.SingleReadCount, Is.Zero);
         }
 
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void GetLocation_ShouldCalculateLookaheadLocationWithoutConsuming(string lineBreak)
+        {
+            string sourceText = $"ab{lineBreak}cd{lineBreak}ef";
+            SourceReader input = new(new StringReader(sourceText));
+
+            Assert.That(input.GetLocation(sourceText.Length - 1), Is.EqualTo(new SourceLocation(3, 2)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(input.Peek(0), Is.EqualTo('a'));
+        }
+
+        [Test]
+        public static void GetLocation_ShouldUseOffsetsRelativeToPreviousConsumption()
+        {
+            SourceReader input = new(new StringReader("ab\ncd\nef"));
+
+            Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(2, 1)));
+            Assert.That(input.GetLocation(3), Is.EqualTo(new SourceLocation(3, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(2, 1)));
+        }
+
+        [Test]
+        public static void GetLocation_ShouldReturnEndOfSourceInsertionPosition()
+        {
+            SourceReader input = new(new StringReader("-"));
+
+            Assert.That(input.GetLocation(1), Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
         [Test]
         public static void Consume_ShouldMaintainLocation()
         {
             SourceReader input = new(new StringReader("ab\ncd\nef"));
 
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
             AssertRead(input.Read(0, 7), "ab\ncd\ne");
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
 
-            Location location = input.Consume(7);
+            SourceLocation location = input.Consume(7);
 
-            Assert.That(location, Is.EqualTo(new Location(3, 2)));
-            Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
+            Assert.That(location, Is.EqualTo(new SourceLocation(3, 2)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.Peek(0), Is.EqualTo('f'));
         }
 
@@ -201,10 +232,10 @@ namespace Pug.Tokenizer.Tests
 
             AssertRead(input.Read(0, inputText.Length), inputText);
 
-            Location location = input.Consume(inputText.Length - 1);
+            SourceLocation location = input.Consume(inputText.Length - 1);
 
-            Assert.That(location, Is.EqualTo(new Location(3, 2)));
-            Assert.That(input.Location, Is.EqualTo(new Location(3, 2)));
+            Assert.That(location, Is.EqualTo(new SourceLocation(3, 2)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.Peek(0), Is.EqualTo('f'));
         }
 
@@ -230,10 +261,10 @@ namespace Pug.Tokenizer.Tests
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             AssertRead(input.Read(0, 2), "ab");
 
-            Location location = input.Consume(2);
+            SourceLocation location = input.Consume(2);
 
-            Assert.That(location, Is.EqualTo(new Location(1, 3)));
-            Assert.That(input.Location, Is.EqualTo(new Location(1, 3)));
+            Assert.That(location, Is.EqualTo(new SourceLocation(1, 3)));
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 3)));
             Assert.That(input.RetainedLength, Is.EqualTo(4));
             AssertRead(input.Read(0, 4), "cdef");
             Assert.That(source.Position, Is.EqualTo(6));
@@ -249,25 +280,25 @@ namespace Pug.Tokenizer.Tests
 
             int retainedLength = input.RetainedLength;
 
-            Assert.That(input.Consume(3), Is.EqualTo(new Location(2, 1)));
+            Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 3));
             AssertRead(input.Read(0, 4), "cdef");
 
             retainedLength = input.RetainedLength;
 
-            Assert.That(input.Consume(2), Is.EqualTo(new Location(2, 3)));
+            Assert.That(input.Consume(2), Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 2));
             AssertRead(input.Read(0, 3), "ef\n");
 
             retainedLength = input.RetainedLength;
 
-            Assert.That(input.Consume(3), Is.EqualTo(new Location(3, 1)));
+            Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(3, 1)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 3));
             Assert.That(input.Peek(0), Is.EqualTo('g'));
 
             retainedLength = input.RetainedLength;
 
-            Assert.That(input.Consume(1), Is.EqualTo(new Location(3, 2)));
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 1));
             AssertRead(input.Read(0, 1), "h");
         }

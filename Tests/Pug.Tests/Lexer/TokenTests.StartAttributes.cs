@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -25,10 +25,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new StartAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 2)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 9).ToString(), Is.EqualTo("href=\"/\")"));
         }
 
@@ -40,7 +40,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(StartAttributesToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

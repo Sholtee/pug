@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -26,11 +26,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(4, 8),
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(4, 8),
                     Value = "  first\n    second\n  third"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(4, 8)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
@@ -45,11 +45,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Start = new Location(2, 3),
-                    End = new Location(3, 13),
+                    Start = new SourceLocation(2, 3),
+                    End = new SourceLocation(3, 13),
                     Value = "  first\n    second"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(3, 13)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 13)));
             Assert.That(source.Read(0, 10).ToString(), Is.EqualTo("\n  sibling"));
         }
 
@@ -64,11 +64,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(4, 8),
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(4, 8),
                     Value = "  first\n\n  third"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(4, 8)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
@@ -86,8 +86,8 @@ namespace Pug.Tokenizer.Tests
                 (
                     new PipelessTextToken
                     {
-                        Start = new Location(2, 1),
-                        End = new Location(3, 7),
+                        Start = new SourceLocation(2, 1),
+                        End = new SourceLocation(3, 7),
                         Value = "\n  text"
                     }
                 )
@@ -107,11 +107,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(2, 9),
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 9),
                     Value = "  Hello "
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 9)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
         }
 
@@ -128,12 +128,12 @@ namespace Pug.Tokenizer.Tests
                 {
                     new PipelessTextToken
                     {
-                        Start = new Location(2, 1),
-                        End = new Location(2, 3),
+                        Start = new SourceLocation(2, 1),
+                        End = new SourceLocation(2, 3),
                         Value = "  "
                     }
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
         }
 
@@ -148,8 +148,8 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(2, 7),
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 7),
                     Value = "  text"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -162,7 +162,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
 
             TokenTest.AssertRejects(StartPipelessTextToken.TryTokenize, state);
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
@@ -173,7 +173,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
 
             Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -185,7 +185,7 @@ namespace Pug.Tokenizer.Tests
             state.Indentation.PushIndent(2);
 
             Assert.That(TokenTest.AssertTokenizesMany(StartPipelessTextToken.TryTokenize, state), Is.Empty);
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("  text"));
         }
 
@@ -196,7 +196,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
 
             TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
@@ -207,7 +207,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
 
             TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
         }
 
@@ -218,7 +218,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
 
             TokenTest.AssertRejects(PipelessTextToken.TryTokenize, state);
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         private static LexerState CreateState(SourceReader source, int parentIndent = 0)

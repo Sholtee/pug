@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -29,11 +29,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
                     Value = value
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -53,11 +53,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, expectedValue.Length + 3),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, expectedValue.Length + 3),
                     Value = expectedValue
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, expectedValue.Length + 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
@@ -73,11 +73,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(3, 16),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(3, 16),
                     Value = "var title = \"Pug\"\nRender(title)"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(3, 16)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 16)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
@@ -91,11 +91,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(3, 22),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(3, 22),
                     Value = "if (enabled)\n  Render(title)"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(3, 22)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 22)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
@@ -104,23 +104,25 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("-"));
 
-            Assert.Throws<InvalidOperationException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            LexerException error = Assert.Throws<LexerException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)))!;
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
 
-        [TestCase("- ")]
-        [TestCase("-\t")]
-        [TestCase("-\n")]
-        [TestCase("-\n  \n")]
-        [TestCase("-\n  \n  \n")]
-        [TestCase("-\ntext")]
-        public static void TryTokenize_ShouldThrowWhenDashBlockHasNoCode(string input)
+        [TestCase("- ", 1, 3)]
+        [TestCase("-\t", 1, 3)]
+        [TestCase("-\n", 2, 1)]
+        [TestCase("-\n  \n", 3, 1)]
+        [TestCase("-\n  \n  \n", 4, 1)]
+        [TestCase("-\ntext", 1, 2)]
+        public static void TryTokenize_ShouldThrowWhenDashBlockHasNoCode(string input, int expectedLine, int expectedColumn)
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<InvalidOperationException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            LexerException error = Assert.Throws<LexerException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)))!;
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
 
@@ -133,7 +135,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(UnbufferedCodeToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

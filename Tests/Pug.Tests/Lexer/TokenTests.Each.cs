@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
     using Properties;
@@ -33,13 +33,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EachToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
                     Value = value,
                     Key = key,
                     Code = code
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -56,13 +56,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EachToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
                     Value = "_item",
                     Key = "index0",
                     Code = expression
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -83,13 +83,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EachToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, expectedCode.Length + 14),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, expectedCode.Length + 14),
                     Value = "item",
                     Key = null,
                     Code = expectedCode
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, expectedCode.Length + 14)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedCode.Length + 14)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
@@ -101,62 +101,65 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(EachToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("each")]
-        [TestCase("each ")]
-        [TestCase("each 1item in items")]
-        [TestCase("for")]
-        [TestCase("for ")]
-        [TestCase("for 1item in items")]
-        [TestCase("each item, 1index in items")]
-        [TestCase("for item, 1index in items")]
-        public static void TryTokenize_ShouldThrowForInvalidIdentifier(string input)
+        [TestCase("each", 5)]
+        [TestCase("each ", 6)]
+        [TestCase("each 1item in items", 6)]
+        [TestCase("for", 4)]
+        [TestCase("for ", 5)]
+        [TestCase("for 1item in items", 5)]
+        [TestCase("each item, 1index in items", 12)]
+        [TestCase("for item, 1index in items", 11)]
+        public static void TryTokenize_ShouldThrowForInvalidIdentifier(string input, int expectedColumn)
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidIdentifier));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("each item of items")]
-        [TestCase("each item, index items")]
-        [TestCase("for item of items")]
-        [TestCase("for item, index items")]
-        public static void TryTokenize_ShouldThrowForMissingInKeyword(string input)
+        [TestCase("each item of items", 11)]
+        [TestCase("each item, index items", 18)]
+        [TestCase("for item of items", 10)]
+        [TestCase("for item, index items", 17)]
+        public static void TryTokenize_ShouldThrowForMissingInKeyword(string input, int expectedColumn)
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.EachToken_MissingInKeyword));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("each item in")]
-        [TestCase("each item in ")]
-        [TestCase("each item in items[0")]
-        [TestCase("each item in (items\n)")]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        [TestCase("each item in", 13)]
+        [TestCase("each item in ", 14)]
+        [TestCase("each item in items[0", 21)]
+        [TestCase("each item in (items\n)", 20)]
+        public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(EachToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

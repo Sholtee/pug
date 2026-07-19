@@ -9,7 +9,7 @@ using System.Linq;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -27,10 +27,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 2)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
 
@@ -46,10 +46,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 4)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 4)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.Read(0, lineBreak.Length + 4).ToString(), Is.EqualTo(lineBreak + "text"));
         }
 
@@ -64,10 +64,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 4)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 4)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.EndOfSource, Is.True);
         }
 
@@ -82,10 +82,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 3)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 3)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
 
@@ -97,16 +97,16 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(SlashToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
         [Test]
-        public static void Tokenizer_ShouldRecognizeExplicitSelfClosingTag()
+        public static void Lexer_ShouldRecognizeExplicitSelfClosingTag()
         {
             SourceReader source = new(new StringReader("br/"));
 
-            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+            Token[] tokens = Lexer.Tokenize(source).ToArray();
 
             Assert.That(
                 tokens,
@@ -114,26 +114,26 @@ namespace Pug.Tokenizer.Tests
                 {
                     new TagToken
                     {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 3),
+                        Start = new SourceLocation(1, 1),
+                        End = new SourceLocation(1, 3),
                         Value = "br"
                     },
                     new SlashToken
                     {
-                        Start = new Location(1, 3),
-                        End = new Location(1, 4)
+                        Start = new SourceLocation(1, 3),
+                        End = new SourceLocation(1, 4)
                     }
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 4)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.EndOfSource, Is.True);
         }
 
         [Test]
-        public static void Tokenizer_ShouldRecognizeExplicitSelfClosingTagBeforeLineBreak()
+        public static void Lexer_ShouldRecognizeExplicitSelfClosingTagBeforeLineBreak()
         {
             SourceReader source = new(new StringReader("br/\np"));
 
-            Token[] tokens = Tokenizer.TryTokenize(source).ToArray();
+            Token[] tokens = Lexer.Tokenize(source).ToArray();
 
             Assert.That
             (
@@ -157,19 +157,20 @@ namespace Pug.Tokenizer.Tests
         [TestCase("br/#main", "#main", 4)]
         [TestCase("br/(class='primary')", "(class='primary')", 4)]
         [TestCase("br/= value", "= value", 4)]
-        public static void Tokenizer_ShouldRejectTagContinuationsAfterSlash(string input, string remaining, int column)
+        public static void Lexer_ShouldRejectTagContinuationsAfterSlash(string input, string remaining, int column)
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
-                () => Tokenizer.TryTokenize(source).ToArray()
+                () => Lexer.Tokenize(source).ToArray()
             )!;
 
             Assert.That(error.Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
                 Assert.That(error.Message, Does.Contain(expectedTokenName));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, column)));
+            Assert.That(error.Location, Is.EqualTo(source.Location));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, column)));
             Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
         }
     }

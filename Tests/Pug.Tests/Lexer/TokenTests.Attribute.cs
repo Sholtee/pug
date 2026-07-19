@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
     using Properties;
@@ -26,13 +26,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AttributeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 8),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 8),
                     Name = "checked",
                     Value = "checked",
                     MustEscape = false
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 9)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 9)));
             Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("disabled"));
         }
 
@@ -49,13 +49,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AttributeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, tokenEnd + 1),
                     Name = "title",
                     Value = "\"hello\"",
                     MustEscape = true
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
@@ -73,13 +73,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AttributeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, tokenEnd + 1),
                     Name = "class",
                     Value = expression,
                     MustEscape = true
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
@@ -96,13 +96,13 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AttributeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, tokenEnd + 1),
                     Name = "html",
                     Value = "content",
                     MustEscape = false
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
@@ -122,31 +122,32 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AttributeToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, tokenEnd + 1),
                     Name = "class",
                     Value = expression,
                     MustEscape = true
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
-        [TestCase("title=\"unterminated")]
-        [TestCase("class=)")]
-        [TestCase("class=value;next")]
-        [TestCase("class=(value\n)")]
-        public static void TryTokenize_ShouldThrowForInvalidValue(string input)
+        [TestCase("title=\"unterminated", 7)]
+        [TestCase("class=)", 7)]
+        [TestCase("class=value;next", 12)]
+        [TestCase("class=(value\n)", 13)]
+        public static void TryTokenize_ShouldThrowForInvalidValue(string input, int expectedColumn)
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(AttributeToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

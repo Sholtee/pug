@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -20,7 +20,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("p"));
 
             TokenTest.AssertRejects(EosToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
         }
 
@@ -35,10 +35,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EosToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 1)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 1)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.EndOfSource, Is.True);
         }
 
@@ -60,22 +60,22 @@ namespace Pug.Tokenizer.Tests
                 {
                     new OutdentToken
                     {
-                        Start = new Location(1, 4),
-                        End = new Location(1, 5)
+                        Start = new SourceLocation(1, 4),
+                        End = new SourceLocation(1, 5)
                     },
                     new OutdentToken
                     {
-                        Start = new Location(1, 2),
-                        End = new Location(1, 3)
+                        Start = new SourceLocation(1, 2),
+                        End = new SourceLocation(1, 3)
                     },
                     new EosToken
                     {
-                        Start = new Location(1, 1),
-                        End = new Location(1, 1)
+                        Start = new SourceLocation(1, 1),
+                        End = new SourceLocation(1, 1)
                     }
                 }));
             Assert.That(state.Indentation.CurrentIndent, Is.Zero);
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.EndOfSource, Is.True);
         }
     }

@@ -100,6 +100,9 @@ namespace Pug.Internals
 
             if (close.IsMissing || diagnostic is not null)
             {
+                // The caller invokes this method only after verifying source.Peek(start) is '(',
+                // so open represents a real source token and cannot be missing.
+                //
                 // Roslyn reports positions relative to input. Prefer the first diagnostic; otherwise,
                 // use the zero-width insertion point of the missing closing token. Adding start below
                 // converts that input-relative offset to an offset in the SourceReader.

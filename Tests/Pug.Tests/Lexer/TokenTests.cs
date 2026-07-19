@@ -9,31 +9,37 @@ using System.Linq;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
     internal static class TokenTest
     {
-        public static Token AssertTokenizes(Func<LexerState, IList<Token>, bool> tokenizer, LexerState state)
+        public static SourceLocation GetLineEndLocation(SourceReader source, string input)
+        {
+            int lineEnd = input.IndexOfAny(['\r', '\n']);
+            return source.GetLocation(lineEnd < 0 ? input.Length : lineEnd);
+        }
+
+        public static Token AssertTokenizes(Func<LexerState, IList<Token>, bool> tryTokenize, LexerState state)
         {
             List<Token> tokens = [];
 
-            Assert.That(tokenizer(state, tokens), Is.True);
+            Assert.That(tryTokenize(state, tokens), Is.True);
 
             return tokens.Single();
         }
 
-        public static Token[] AssertTokenizesMany(Func<LexerState, IList<Token>, bool> tokenizer, LexerState state)
+        public static Token[] AssertTokenizesMany(Func<LexerState, IList<Token>, bool> tryTokenize, LexerState state)
         {
             List<Token> tokens = [];
 
-            Assert.That(tokenizer(state, tokens), Is.True);
+            Assert.That(tryTokenize(state, tokens), Is.True);
 
             return tokens.ToArray();
         }
 
-        public static void AssertRejects(Func<LexerState, IList<Token>, bool> tokenizer, LexerState state)
+        public static void AssertRejects(Func<LexerState, IList<Token>, bool> tryTokenize, LexerState state)
         {
             List<Token> tokens = [];
 
@@ -41,13 +47,13 @@ namespace Pug.Tokenizer.Tests
             (
                 () =>
                 {
-                    Assert.That(tokenizer(state, tokens), Is.False);
+                    Assert.That(tryTokenize(state, tokens), Is.False);
                     Assert.That(tokens, Is.Empty);
                 }
             );
         }
 
-        public static bool TryTokenize(Func<LexerState, IList<Token>, bool> tokenizer, LexerState state) =>
-            tokenizer(state, []);
+        public static bool TryTokenize(Func<LexerState, IList<Token>, bool> tryTokenize, LexerState state) =>
+            tryTokenize(state, []);
     }
 }

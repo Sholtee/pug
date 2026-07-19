@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -31,11 +31,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new IdToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
                     Value = value
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -55,11 +55,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new IdToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, tokenEnd + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, tokenEnd + 1),
                     Value = value
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, tokenEnd + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
         }
 
@@ -75,7 +75,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(IdToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
     }

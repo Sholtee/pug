@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
     using Properties;
@@ -29,8 +29,8 @@ namespace Pug.Tokenizer.Tests
             Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseIfToken
             {
-                Start = new Location(1, 1),
-                End = new Location(1, input.Length + 1),
+                Start = new SourceLocation(1, 1),
+                End = new SourceLocation(1, input.Length + 1),
                 Value = value
             }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -45,7 +45,7 @@ namespace Pug.Tokenizer.Tests
 
             Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
             Assert.That(((ElseIfToken) token).Value, Is.EqualTo(expression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 
         [TestCase("else")]
@@ -58,7 +58,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(ElseIfToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("else if")]
@@ -69,13 +69,14 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(ElseIfToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(TokenTest.GetLineEndLocation(source, input)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

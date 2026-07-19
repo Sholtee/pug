@@ -1,5 +1,5 @@
 /********************************************************************************
-* TokenizerTests.cs                                                             *
+* LexerTests.cs                                                                 *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -13,12 +13,12 @@ using System.Text.Json.Nodes;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
     [TestFixture]
-    internal sealed class TokenizerTests
+    internal sealed class LexerTests
     {
         #region Private
         private const string typeName = "$type";
@@ -73,18 +73,22 @@ namespace Pug.Tokenizer.Tests
 
             try
             {
-                tokens = Tokenizer.TryTokenize(source).ToList();
+                tokens = Lexer.Tokenize(source).ToList();
             }
 #pragma warning disable CA1031
             catch (Exception e)
 #pragma warning restore CA1031
             {
-                return new JsonObject
+                JsonObject jsonObject = new()
                 {
                     [typeName] = e.GetType().FullName,
                     [nameof(Exception.Message)] = e.Message,
-                    [nameof(SourceReader.Location)] = JsonSerializer.SerializeToNode(source.Location, s_serializerOptions)
                 };
+
+                if (e is LexerException lexerException)
+                    jsonObject[nameof(LexerException.Location)] = JsonSerializer.SerializeToNode(lexerException.Location, s_serializerOptions);
+
+                return jsonObject;
             }
 
             return JsonSerializer.SerializeToNode(tokens, s_serializerOptions);
@@ -116,6 +120,5 @@ namespace Pug.Tokenizer.Tests
 
             Assert.That(JsonNode.DeepEquals(actual, expected));
         }
-
     }
 }

@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -24,10 +24,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EndAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 2)
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 2)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
         }
 
@@ -41,10 +41,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new EndAttributesToken
                 {
-                    Start = new Location(2, 3),
-                    End = new Location(2, 4)
+                    Start = new SourceLocation(2, 3),
+                    End = new SourceLocation(2, 4)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 4)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
 
@@ -56,7 +56,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(EndAttributesToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

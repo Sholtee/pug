@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
 
@@ -25,11 +25,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 7),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 7),
                     Value = "Hello "
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 7)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
         }
 
@@ -44,8 +44,8 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 15),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 15),
                     Value = "Hello #{name}"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -62,11 +62,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 6),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 6),
                     Value = "Hello"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 6)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 6)));
             Assert.That(source.Peek(0), Is.EqualTo('\n'));
         }
 
@@ -84,8 +84,8 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, endColumn),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, endColumn),
                     Value = input
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -100,7 +100,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(TextToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

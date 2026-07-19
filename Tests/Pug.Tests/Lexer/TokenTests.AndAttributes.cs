@@ -8,7 +8,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
     using Properties;
@@ -26,11 +26,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AndAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 19),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 19),
                     Value = "attrs"
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 19)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 19)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
         }
 
@@ -44,11 +44,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AndAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, 14),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 14),
                     Value = string.Empty
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 14)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 14)));
         }
 
         [Test]
@@ -64,11 +64,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AndAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length + 1),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length + 1),
                     Value = value
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length + 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 
         [Test]
@@ -84,11 +84,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new AndAttributesToken
                 {
-                    Start = new Location(1, 1),
-                    End = new Location(1, input.Length - 4),
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, input.Length - 4),
                     Value = value
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, input.Length - 4)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length - 4)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
         }
 
@@ -102,15 +102,17 @@ namespace Pug.Tokenizer.Tests
                 "    [\"class\"] = \"primary\"" + lineBreak +
                 "}";
 
-            SourceReader source = new(new StringReader($"&attributes({value})"));
+            string input = $"&attributes({value})";
+            SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(TokenTest.GetLineEndLocation(source, input)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("")]
@@ -127,21 +129,23 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader(input));
 
             TokenTest.AssertRejects(AndAttributesToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
         public static void TryTokenize_ShouldThrowForInvalidExpression()
         {
-            SourceReader source = new(new StringReader("&attributes(attrs"));
+            const string input = "&attributes(attrs";
+            SourceReader source = new(new StringReader(input));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(source.GetLocation(input.Length)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
@@ -149,13 +153,14 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("&attributes(first, second)"));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(AndAttributesToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 18)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

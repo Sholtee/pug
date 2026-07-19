@@ -9,7 +9,7 @@ using System.Text;
 
 using NUnit.Framework;
 
-namespace Pug.Tokenizer.Tests
+namespace Pug.Lexer.Tests
 {
     using Internals;
     using Pug.Properties;
@@ -23,7 +23,7 @@ namespace Pug.Tokenizer.Tests
             SourceReader source = new(new StringReader("  span"));
 
             TokenTest.AssertRejects(LayoutToken.TryTokenize, new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new Location(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("  "));
         }
 
@@ -38,10 +38,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(2, 1)
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 1)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
         }
 
@@ -55,10 +55,10 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(2, 1)
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 1)
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('\n'));
         }
 
@@ -72,11 +72,11 @@ namespace Pug.Tokenizer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
-                    Start = new Location(2, 1),
-                    End = new Location(2, 3),
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 3),
                     Value = 2
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
         }
 
@@ -96,11 +96,11 @@ namespace Pug.Tokenizer.Tests
                 {
                     new OutdentToken
                     {
-                        Start = new Location(2, 4),
-                        End = new Location(2, 5)
+                        Start = new SourceLocation(2, 4),
+                        End = new SourceLocation(2, 5)
                     }
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 3)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
         }
 
@@ -121,16 +121,16 @@ namespace Pug.Tokenizer.Tests
                 {
                     new OutdentToken
                     {
-                        Start = new Location(2, 4),
-                        End = new Location(2, 5)
+                        Start = new SourceLocation(2, 4),
+                        End = new SourceLocation(2, 5)
                     },
                     new OutdentToken
                     {
-                        Start = new Location(2, 2),
-                        End = new Location(2, 3)
+                        Start = new SourceLocation(2, 2),
+                        End = new SourceLocation(2, 3)
                     }
                 }));
-            Assert.That(source.Location, Is.EqualTo(new Location(2, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
         }
 
@@ -141,7 +141,7 @@ namespace Pug.Tokenizer.Tests
             LexerState state = new(source);
             state.Indentation.PushIndent(4);
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize, state)
             )!;
@@ -151,6 +151,7 @@ namespace Pug.Tokenizer.Tests
                 error.Message,
                 Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, 0, 4))
             );
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 3)));
         }
 
         [Test]
@@ -158,12 +159,13 @@ namespace Pug.Tokenizer.Tests
         {
             SourceReader source = new(new StringReader("\n \tspan"));
 
-            InvalidOperationException error = Assert.Throws<InvalidOperationException>
+            LexerException error = Assert.Throws<LexerException>
             (
                 () => TokenTest.TryTokenize(LayoutToken.TryTokenize, new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
         }
     }
 }

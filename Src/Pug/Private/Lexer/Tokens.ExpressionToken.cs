@@ -19,6 +19,7 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record ExpressionToken : ValueToken
     {
+        #region Private
         /// <summary>
         /// Recognizes a non-empty C# identifier or dot-separated member-access prefix, together with its surrounding horizontal whitespace.
         /// </summary>
@@ -87,6 +88,7 @@ namespace Pug.Internals
 
             return node;
         }
+        #endregion
 
         /// <summary>
         /// Reads a C# expression from the current line.
