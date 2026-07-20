@@ -1,0 +1,93 @@
+### YamlMime:XRefMap
+sorted: true
+references:
+- uid: Pug
+  name: Pug
+  href: Pug.html
+  commentId: N:Pug
+  fullName: Pug
+  nameWithType: Pug
+- uid: Pug.LexerException
+  name: LexerException
+  href: Pug.LexerException.html
+  commentId: T:Pug.LexerException
+  fullName: Pug.LexerException
+  nameWithType: LexerException
+- uid: Pug.LexerException.#ctor(System.String,Pug.SourceLocation)
+  name: LexerException(string, SourceLocation)
+  href: Pug.LexerException.html#Pug_LexerException__ctor_System_String_Pug_SourceLocation_
+  commentId: M:Pug.LexerException.#ctor(System.String,Pug.SourceLocation)
+  name.vb: New(String, SourceLocation)
+  fullName: Pug.LexerException.LexerException(string, Pug.SourceLocation)
+  fullName.vb: Pug.LexerException.New(String, Pug.SourceLocation)
+  nameWithType: LexerException.LexerException(string, SourceLocation)
+  nameWithType.vb: LexerException.New(String, SourceLocation)
+- uid: Pug.LexerException.#ctor*
+  name: LexerException
+  href: Pug.LexerException.html#Pug_LexerException__ctor_
+  commentId: Overload:Pug.LexerException.#ctor
+  name.vb: New
+  fullName: Pug.LexerException.LexerException
+  fullName.vb: Pug.LexerException.New
+  nameWithType: LexerException.LexerException
+  nameWithType.vb: LexerException.New
+- uid: Pug.LexerException.Location
+  name: Location
+  href: Pug.LexerException.html#Pug_LexerException_Location
+  commentId: P:Pug.LexerException.Location
+  fullName: Pug.LexerException.Location
+  nameWithType: LexerException.Location
+- uid: Pug.LexerException.Location*
+  name: Location
+  href: Pug.LexerException.html#Pug_LexerException_Location_
+  commentId: Overload:Pug.LexerException.Location
+  fullName: Pug.LexerException.Location
+  nameWithType: LexerException.Location
+- uid: Pug.SourceLocation
+  name: SourceLocation
+  href: Pug.SourceLocation.html
+  commentId: T:Pug.SourceLocation
+  fullName: Pug.SourceLocation
+  nameWithType: SourceLocation
+- uid: Pug.SourceLocation.#ctor(System.Int32,System.Int32)
+  name: SourceLocation(int, int)
+  href: Pug.SourceLocation.html#Pug_SourceLocation__ctor_System_Int32_System_Int32_
+  commentId: M:Pug.SourceLocation.#ctor(System.Int32,System.Int32)
+  name.vb: New(Integer, Integer)
+  fullName: Pug.SourceLocation.SourceLocation(int, int)
+  fullName.vb: Pug.SourceLocation.New(Integer, Integer)
+  nameWithType: SourceLocation.SourceLocation(int, int)
+  nameWithType.vb: SourceLocation.New(Integer, Integer)
+- uid: Pug.SourceLocation.#ctor*
+  name: SourceLocation
+  href: Pug.SourceLocation.html#Pug_SourceLocation__ctor_
+  commentId: Overload:Pug.SourceLocation.#ctor
+  name.vb: New
+  fullName: Pug.SourceLocation.SourceLocation
+  fullName.vb: Pug.SourceLocation.New
+  nameWithType: SourceLocation.SourceLocation
+  nameWithType.vb: SourceLocation.New
+- uid: Pug.SourceLocation.Column
+  name: Column
+  href: Pug.SourceLocation.html#Pug_SourceLocation_Column
+  commentId: P:Pug.SourceLocation.Column
+  fullName: Pug.SourceLocation.Column
+  nameWithType: SourceLocation.Column
+- uid: Pug.SourceLocation.Column*
+  name: Column
+  href: Pug.SourceLocation.html#Pug_SourceLocation_Column_
+  commentId: Overload:Pug.SourceLocation.Column
+  fullName: Pug.SourceLocation.Column
+  nameWithType: SourceLocation.Column
+- uid: Pug.SourceLocation.Line
+  name: Line
+  href: Pug.SourceLocation.html#Pug_SourceLocation_Line
+  commentId: P:Pug.SourceLocation.Line
+  fullName: Pug.SourceLocation.Line
+  nameWithType: SourceLocation.Line
+- uid: Pug.SourceLocation.Line*
+  name: Line
+  href: Pug.SourceLocation.html#Pug_SourceLocation_Line_
+  commentId: Overload:Pug.SourceLocation.Line
+  fullName: Pug.SourceLocation.Line
+  nameWithType: SourceLocation.Line

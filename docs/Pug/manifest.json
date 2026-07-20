@@ -1,0 +1,86 @@
+{
+  "source_base_path": "D:/a/pug/pug/Src/Pug/Doc",
+  "xrefmap": "xrefmap.yml",
+  "files": [
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.LexerException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.LexerException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.LexerException",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.LexerException.yml\" sourcestartlinenumber=\"1\">Represents an error detected while lexing a Pug source document.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.SourceLocation.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.SourceLocation.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.SourceLocation",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.SourceLocation.yml\" sourcestartlinenumber=\"1\">Identifies a one-based position in a Pug source document.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug",
+      "Summary": null
+    },
+    {
+      "type": "Toc",
+      "source_relative_path": "../../../BIN/DOC/toc.yml",
+      "output": {
+        ".html": {
+          "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "incompatibilities.md",
+      "output": {
+        ".html": {
+          "relative_path": "incompatibilities.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "index.md",
+      "output": {
+        ".html": {
+          "relative_path": "index.html"
+        }
+      },
+      "version": ""
+    }
+  ],
+  "groups": [
+    {
+      "xrefmap": "xrefmap.yml"
+    }
+  ]
+}
