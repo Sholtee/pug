@@ -25,10 +25,9 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<ElseIfToken>(new LexerState(source));
             AssertExpressionToken<ElseIfToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -43,10 +42,9 @@ namespace Pug.Lexer.Tests
             string input = "else if " + c_expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<ElseIfToken>(new LexerState(source));
             AssertExpressionToken<ElseIfToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression

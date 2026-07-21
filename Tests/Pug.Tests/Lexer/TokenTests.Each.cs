@@ -29,7 +29,7 @@ namespace Pug.Lexer.Tests
 
             EachToken token = AssertExpressionToken<EachToken>
             (
-                AssertTokenizes<EachToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 code
@@ -56,7 +56,7 @@ namespace Pug.Lexer.Tests
 
             EachToken token = AssertExpressionToken<EachToken>
             (
-                AssertTokenizes<EachToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression
@@ -87,7 +87,7 @@ namespace Pug.Lexer.Tests
 
             EachToken token = AssertExpressionToken<EachToken>
             (
-                AssertTokenizes<EachToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, expectedCode.Length + 14),
                 c_code

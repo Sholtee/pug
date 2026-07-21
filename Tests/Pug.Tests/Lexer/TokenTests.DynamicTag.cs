@@ -21,11 +21,9 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<DynamicTagToken>(new LexerState(source));
-
             AssertExpressionToken<DynamicTagToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -39,11 +37,9 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("#{tagName}.class"));
 
-            Token token = AssertTokenizes<DynamicTagToken>(new LexerState(source));
-
             AssertExpressionToken<DynamicTagToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 11),
                 "tagName"

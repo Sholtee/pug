@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
-                AssertTokenizes<RenderedExpressionToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -50,7 +50,7 @@ namespace Pug.Lexer.Tests
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
-                AssertTokenizes<RenderedExpressionToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, expectedValue.Length + 3),
                 c_code

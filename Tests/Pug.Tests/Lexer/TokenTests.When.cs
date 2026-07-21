@@ -24,10 +24,9 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
             AssertExpressionToken<WhenToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -43,10 +42,9 @@ namespace Pug.Lexer.Tests
             string input = "when " + c_expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
             AssertExpressionToken<WhenToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression
@@ -66,10 +64,9 @@ namespace Pug.Lexer.Tests
             string input = statement + lineBreak + "p Administrator";
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
             AssertExpressionToken<WhenToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, statement.Length + 1),
                 c_expression

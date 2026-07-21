@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
-                AssertTokenizes<TextInterpolationToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
-                AssertTokenizes<TextInterpolationToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 8),
                 "name"

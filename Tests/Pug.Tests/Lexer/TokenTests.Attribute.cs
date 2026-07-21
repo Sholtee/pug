@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                AssertTokenizes<AttributeToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 8),
                 "\"checked\""
@@ -53,7 +53,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                AssertTokenizes<AttributeToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 "\"hello\""
@@ -81,7 +81,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                AssertTokenizes<AttributeToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 c_expression
@@ -108,7 +108,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                AssertTokenizes<AttributeToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 "content"
@@ -138,7 +138,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                AssertTokenizes<AttributeToken>(new LexerState(source)),
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 expression

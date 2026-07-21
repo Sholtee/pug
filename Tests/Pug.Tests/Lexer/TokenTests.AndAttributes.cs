@@ -20,10 +20,9 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("&attributes(attrs) text"));
 
-            Token token = AssertTokenizes<AndAttributesToken>(new LexerState(source));
             AssertExpressionToken<AndAttributesToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 19),
                 "attrs"
@@ -54,10 +53,9 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<AndAttributesToken>(new LexerState(source));
             AssertExpressionToken<AndAttributesToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_value
@@ -73,10 +71,9 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<AndAttributesToken>(new LexerState(source));
             AssertExpressionToken<AndAttributesToken>
             (
-                token,
+                new LexerState(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length - 4),
                 c_value

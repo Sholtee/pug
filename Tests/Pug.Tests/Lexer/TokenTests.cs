@@ -43,11 +43,13 @@ namespace Pug.Lexer.Tests
             return source.GetLocation(lineEnd < 0 ? input.Length : lineEnd);
         }
 
-        protected static T AssertExpressionToken<T>(Token token, SourceLocation start, SourceLocation end, string expression) where T : ExpressionToken
+        protected static TToken AssertExpressionToken<TToken>(LexerState state, SourceLocation start, SourceLocation end, string expression) where TToken : ExpressionToken
         {
-            Assert.That(token, Is.TypeOf<T>());
+            Token token = AssertTokenizes<TToken>(state);
 
-            T expressionToken = (T) token;
+            Assert.That(token, Is.TypeOf<TToken>());
+
+            TToken expressionToken = (TToken) token;
 
             Assert.Multiple
             (
