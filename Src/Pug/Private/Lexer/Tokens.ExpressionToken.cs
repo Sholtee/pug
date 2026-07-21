@@ -15,9 +15,9 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Base type for value tokens that read C# expressions.
+    /// Base type for tokens that read C# expressions.
     /// </summary>
-    internal abstract record ExpressionToken : ValueToken
+    internal abstract record ExpressionToken : Token
     {
         #region Private
         private const string
@@ -74,6 +74,37 @@ namespace Pug.Internals
                 return -1;
             }
         }
+
+        private static ExpressionSyntax TrimTrailingWhitespaceTrivia(ExpressionSyntax expression)
+        {
+            SyntaxTriviaList trailingTrivia = expression.GetTrailingTrivia();
+            while (trailingTrivia.Count > 0 && trailingTrivia[^1].IsKind(SyntaxKind.WhitespaceTrivia))
+                trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
+
+            return expression.WithTrailingTrivia(trailingTrivia);
+        }
+
+        private static ExpressionSyntax TrimLeadingWhitespaceTrivia(ExpressionSyntax expression)
+        {
+            SyntaxTriviaList leadingTrivia = expression.GetLeadingTrivia();
+            while (leadingTrivia.Count > 0 && leadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia))
+                leadingTrivia = leadingTrivia.RemoveAt(0);
+
+            return expression.WithLeadingTrivia(leadingTrivia);
+        }
+
+        /// <summary>
+        /// Removes outer whitespace trivia while preserving comments.
+        /// </summary>
+        /// <param name="expression">The expression to trim.</param>
+        /// <returns>The expression without leading or trailing whitespace trivia.</returns>
+        private static ExpressionSyntax TrimOuterWhitespaceTrivia(ExpressionSyntax expression)
+        {
+            expression = TrimLeadingWhitespaceTrivia(expression);
+            expression = TrimTrailingWhitespaceTrivia(expression);
+
+            return expression;
+        }
         #endregion
 
         /// <summary>
@@ -83,14 +114,15 @@ namespace Pug.Internals
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
         /// <param name="consumeFullText">Whether all text before the line boundary must belong to the expression.</param>
-        /// <returns>The parsed expression text.</returns>
+        /// <returns>The parsed expression without outer whitespace trivia.</returns>
         /// <remarks>Expressions cannot contain line breaks.</remarks>
 #if DEBUG
         internal
 #endif
-        protected static string ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
+        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
         {
             string input = source.ReadUntil(start, c_lineEndChars).ToString();
+
             ExpressionSyntax node = ParseExpression
             (
                 source,
@@ -104,13 +136,14 @@ namespace Pug.Internals
             ReadOnlySpan<char> expression = input.AsSpan(parsedExpressionStart, node.FullSpan.End - parsedExpressionStart);
 
             if (!consumeFullText)
+                // Roslyn attaches separator whitespace to a partially consumed expression as trailing
+                // trivia. Exclude it from the token boundary.
                 expression = expression.TrimEnd(c_spaces);
 
             tokenEnd = start + parsedExpressionStart + expression.Length;
 
-            return parsedExpressionStart is 0 && expression.Length == input.Length
-                ? input
-                : expression.ToString();
+            // Outer whitespace remains part of the consumed source but not the parsed expression.
+            return TrimOuterWhitespaceTrivia(node);
         }
 
         /// <summary>
@@ -120,13 +153,14 @@ namespace Pug.Internals
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="terminator">The character that must immediately follow the expression and its trivia.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the terminator.</param>
-        /// <returns>The parsed expression text, including its leading and trailing trivia.</returns>
+        /// <returns>The parsed expression without outer whitespace trivia.</returns>
 #if DEBUG
         internal
 #endif
-        protected static string ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
+        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
         {
             string input = source.ReadUntil(start, c_lineEndChars).ToString();
+
             ExpressionSyntax node = ParseExpression
             (
                 source,
@@ -141,7 +175,13 @@ namespace Pug.Internals
 
             tokenEnd = start + expressionEnd + 1;
 
-            return input[..expressionEnd];
+            // Outer whitespace remains part of the consumed source but not the parsed expression.
+            return TrimOuterWhitespaceTrivia(node);
         }
+
+        /// <summary>
+        /// Gets the <see cref="ExpressionSyntax"/> captured by the token.
+        /// </summary>
+        public required ExpressionSyntax Expression { get; init; }
     }
 }

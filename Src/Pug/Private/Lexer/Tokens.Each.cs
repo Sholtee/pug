@@ -17,14 +17,14 @@ namespace Pug.Internals
     internal sealed record EachToken : ExpressionToken
     {
         /// <summary>
+        /// Gets the value binding.
+        /// </summary>
+        public required string Value { get; init; }
+
+        /// <summary>
         /// Gets the optional key or index binding.
         /// </summary>
         public required string? Key { get; init; }
-
-        /// <summary>
-        /// Gets the C# enumerable expression being iterated.
-        /// </summary>
-        public required string Code { get; init; }
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
@@ -69,7 +69,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value,
                     Key = key,
-                    Code = ReadExpression(source, offset, out offset, consumeFullText: true),
+                    Expression = ReadExpression(source, offset, out offset, consumeFullText: true),
                     End = source.Consume(offset),
                 }
             );

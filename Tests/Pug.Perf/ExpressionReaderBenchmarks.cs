@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using BenchmarkDotNet.Attributes;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Perf
 {
@@ -20,7 +21,7 @@ namespace Pug.Perf
 
         private abstract record ExpressionReader : ExpressionToken
         {
-            public static string Read(SourceReader source, out int tokenEnd) =>
+            public static ExpressionSyntax Read(SourceReader source, out int tokenEnd) =>
                 ReadExpression(source, 0, out tokenEnd, consumeFullText: true);
         }
 
@@ -31,6 +32,6 @@ namespace Pug.Perf
         public void Setup() => _source = new(new StringReader(Expression));
 
         [Benchmark]
-        public string ReadExpression() => ExpressionReader.Read(_source, out _);
+        public ExpressionSyntax ReadExpression() => ExpressionReader.Read(_source, out _);
     }
 }
