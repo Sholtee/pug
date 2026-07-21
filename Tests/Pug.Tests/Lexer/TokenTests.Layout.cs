@@ -13,14 +13,14 @@ namespace Pug.Lexer.Tests
     using Pug.Properties;
 
     [TestFixture]
-    internal sealed class LayoutTokenTests
+    internal sealed class LayoutTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
         {
             SourceReader source = new(new StringReader("  span"));
 
-            TokenTest.AssertRejects(LayoutToken.TryTokenize, new LexerState(source));
+            AssertRejects<LayoutToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("  "));
         }
@@ -31,7 +31,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader($"{lineBreak}span"));
 
-            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new NewlineToken
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("\n\nspan"));
 
-            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new NewlineToken
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader("\n  "));
             LexerState state = new(source);
 
-            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+            Token token = AssertTokenizes<NewlineToken>(state);
 
             Assert.That(
                 token,
@@ -85,8 +85,8 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader("\n\t\n  span"));
             LexerState state = new(source);
 
-            TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
-            Token token = TokenTest.AssertTokenizes(LayoutToken.TryTokenize, state);
+            AssertTokenizes<NewlineToken>(state);
+            Token token = AssertTokenizes<LayoutToken>(state);
 
             Assert.That(token, Is.TypeOf<IndentToken>());
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
@@ -99,10 +99,10 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
             LexerState state = new(source);
 
-            TokenTest.AssertTokenizes(LayoutToken.TryTokenize, state);
+            AssertTokenizes<LayoutToken>(state);
             source.Consume(4);
-            TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
-            Token token = TokenTest.AssertTokenizes(NewlineToken.TryTokenize, state);
+            AssertTokenizes<NewlineToken>(state);
+            Token token = AssertTokenizes<NewlineToken>(state);
 
             Assert.That(token, Is.TypeOf<NewlineToken>());
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
@@ -114,7 +114,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("\n  span"));
 
-            Token token = TokenTest.AssertTokenizes(LayoutToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<LayoutToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IndentToken
@@ -135,7 +135,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize, state);
+            Token[] tokens = AssertTokenizesMany<LayoutToken>(state);
 
             Assert.That(
                 tokens,
@@ -159,7 +159,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize, state);
+            Token[] tokens = AssertTokenizesMany<LayoutToken>(state);
 
             // Each outdent marks one indentation column being closed.
             Assert.That(
@@ -190,7 +190,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.AssertTokenizesMany(LayoutToken.TryTokenize, state)
+                () => AssertTokenizesMany<LayoutToken>(state)
             )!;
 
             Assert.That
@@ -208,7 +208,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(LayoutToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<LayoutToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));

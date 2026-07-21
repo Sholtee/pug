@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class IfTokenTests
+    internal sealed class IfTokenTests : TokenTest
     {
         [TestCase("if user.IsAdmin", "user.IsAdmin")]
         [TestCase("if   user.IsAdmin  ", "user.IsAdmin")]
@@ -21,21 +21,21 @@ namespace Pug.Lexer.Tests
         [TestCase("if(user.IsAdmin)", "(user.IsAdmin)")]
         [TestCase("if controller.getIsAdmin()", "controller.getIsAdmin()")]
         [TestCase("if await controller.getIsAdmin()", "await controller.getIsAdmin()")]
+        [TestCase("if /* leading */ user.IsAdmin /* trailing */  ", "/* leading */ user.IsAdmin /* trailing */")]
         [TestCase("unless user.IsAdmin", "!(user.IsAdmin)")]
         [TestCase("unless(user.IsAdmin)", "!((user.IsAdmin))")]
         public static void TryTokenize_ShouldReturnIfToken(string input, string value)
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<IfToken>(new LexerState(source));
+            AssertExpressionToken<IfToken>
+            (
                 token,
-                Is.EqualTo(new IfToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = value
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -48,15 +48,14 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<IfToken>(new LexerState(source));
+            AssertExpressionToken<IfToken>
+            (
                 token,
-                Is.EqualTo(new IfToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = c_expression
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                c_expression
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -72,15 +71,14 @@ namespace Pug.Lexer.Tests
             string input = statement + lineBreak + "p Admin";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IfToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<IfToken>(new LexerState(source));
+            AssertExpressionToken<IfToken>
+            (
                 token,
-                Is.EqualTo(new IfToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, statement.Length + 1),
-                    Value = c_expression
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, statement.Length + 1),
+                c_expression
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -98,7 +96,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(IfToken.TryTokenize, new LexerState(source));
+            AssertRejects<IfToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -119,11 +117,11 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(IfToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<IfToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(TokenTest.GetLineEndLocation(source, input)));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

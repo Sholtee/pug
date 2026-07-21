@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class DefaultTokenTests
+    internal sealed class DefaultTokenTests : TokenTest
     {
         [TestCase("default")]
         [TestCase("default ")]
@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(DefaultToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DefaultToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DefaultToken
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = "default  \t";
             SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
-            Token token = TokenTest.AssertTokenizes(DefaultToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DefaultToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DefaultToken
@@ -63,7 +63,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DefaultToken.TryTokenize, new LexerState(source));
+            AssertRejects<DefaultToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

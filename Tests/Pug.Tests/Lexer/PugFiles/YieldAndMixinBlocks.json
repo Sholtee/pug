@@ -75,7 +75,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "title",
+    "Expression": "title",
     "Start": {
       "Line": 3,
       "Column": 7

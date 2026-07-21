@@ -2,7 +2,7 @@
   {
     "$type": "Pug.Internals.EachToken",
     "Key": "index",
-    "Code": "await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)])",
+    "Expression": "await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)])",
     "Value": "item",
     "Start": {
       "Line": 1,
@@ -64,7 +64,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-index",
     "MustEscape": true,
-    "Value": "Model.Items[GetIndex(\u0022featured\u0022)].Metadata[\u0022index\u0022] ?? index",
+    "Expression": "Model.Items[GetIndex(\u0022featured\u0022)].Metadata[\u0022index\u0022] ?? index",
     "Start": {
       "Line": 2,
       "Column": 16
@@ -112,7 +112,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "await controller.GetTitle(item.Id)",
+    "Expression": "await controller.GetTitle(item.Id)",
     "Start": {
       "Line": 3,
       "Column": 7
@@ -148,7 +148,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
-    "Value": "formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)",
+    "Expression": "formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)",
     "Start": {
       "Line": 4,
       "Column": 7
@@ -182,7 +182,7 @@
   },
   {
     "$type": "Pug.Internals.CaseToken",
-    "Value": "await controller.GetRole(user.Id)",
+    "Expression": "await controller.GetRole(user.Id)",
     "Start": {
       "Line": 5,
       "Column": 1
@@ -206,7 +206,7 @@
   },
   {
     "$type": "Pug.Internals.WhenToken",
-    "Value": "Role.Admin",
+    "Expression": "Role.Admin",
     "Start": {
       "Line": 6,
       "Column": 3
@@ -265,7 +265,7 @@
   },
   {
     "$type": "Pug.Internals.WhenToken",
-    "Value": "Role.User",
+    "Expression": "Role.User",
     "Start": {
       "Line": 8,
       "Column": 3

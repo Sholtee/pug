@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class DotTokenTests
+    internal sealed class DotTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnDotToken()
@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader(".\n  text"));
             LexerState state = new(source);
 
-            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize, state);
+            Token token = AssertTokenizes<DotToken>(state);
 
             Assert.That(
                 token,
@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(". \t\r\n  text"));
 
-            Token token = TokenTest.AssertTokenizes(DotToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DotToken>(new LexerState(source));
 
             Assert.That(
                 token,
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DotToken.TryTokenize, new LexerState(source));
+            AssertRejects<DotToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

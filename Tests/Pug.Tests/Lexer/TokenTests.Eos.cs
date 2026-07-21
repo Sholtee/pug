@@ -12,14 +12,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class EosTokenTests
+    internal sealed class EosTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputRemains()
         {
             SourceReader source = new(new StringReader("p"));
 
-            TokenTest.AssertRejects(EosToken.TryTokenize, new LexerState(source));
+            AssertRejects<EosToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
         }
@@ -29,7 +29,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(""));
 
-            Token token = TokenTest.AssertTokenizes(EosToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<EosToken>(new LexerState(source));
 
             Assert.That(
                 token,
@@ -50,7 +50,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(EosToken.TryTokenize, state);
+            Token[] tokens = AssertTokenizesMany<EosToken>(state);
 
             // EOF outdents have no line-break prefix to consume, but each span keeps
             // the indentation column being closed.

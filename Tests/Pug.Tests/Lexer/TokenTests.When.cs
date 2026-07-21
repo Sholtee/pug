@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class WhenTokenTests
+    internal sealed class WhenTokenTests : TokenTest
     {
         [TestCase("when Role.Admin", "Role.Admin")]
         [TestCase("when   Role.Admin  ", "Role.Admin")]
@@ -24,15 +24,14 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
+            AssertExpressionToken<WhenToken>
+            (
                 token,
-                Is.EqualTo(new WhenToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = value
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -44,15 +43,14 @@ namespace Pug.Lexer.Tests
             string input = "when " + c_expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
+            AssertExpressionToken<WhenToken>
+            (
                 token,
-                Is.EqualTo(new WhenToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = c_expression
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                c_expression
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -68,15 +66,14 @@ namespace Pug.Lexer.Tests
             string input = statement + lineBreak + "p Administrator";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(WhenToken.TryTokenize, new LexerState(source));
-            Assert.That(
+            Token token = AssertTokenizes<WhenToken>(new LexerState(source));
+            AssertExpressionToken<WhenToken>
+            (
                 token,
-                Is.EqualTo(new WhenToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, statement.Length + 1),
-                    Value = c_expression
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, statement.Length + 1),
+                c_expression
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -93,7 +90,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(WhenToken.TryTokenize, new LexerState(source));
+            AssertRejects<WhenToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -109,11 +106,11 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(WhenToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<WhenToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(TokenTest.GetLineEndLocation(source, input)));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

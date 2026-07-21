@@ -11,7 +11,7 @@ namespace Pug.Lexer.Tests
 {
     using Internals;
     [TestFixture]
-    internal sealed class ElseTokenTests
+    internal sealed class ElseTokenTests : TokenTest
     {
         [TestCase("else")]
         [TestCase("else ")]
@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ElseToken>(new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseToken
             {
                 Start = new SourceLocation(1, 1),
@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = "else  \t";
             SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
-            Token token = TokenTest.AssertTokenizes(ElseToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ElseToken>(new LexerState(source));
             Assert.That(token.End, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ElseToken.TryTokenize, new LexerState(source));
+            AssertRejects<ElseToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

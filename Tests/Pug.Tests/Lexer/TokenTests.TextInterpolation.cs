@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class TextInterpolationTokenTests
+    internal sealed class TextInterpolationTokenTests : TokenTest
     {
         [TestCase("#{name}", "name", true)]
         [TestCase("!{html}", "html", false)]
@@ -21,17 +21,14 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize, new LexerState(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextInterpolationToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = value,
-                    MustEscape = mustEscape
-                }));
+            TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
+            (
+                AssertTokenizes<TextInterpolationToken>(new LexerState(source)),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
+            Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -41,17 +38,14 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("#{name}!"));
 
-            Token token = TokenTest.AssertTokenizes(TextInterpolationToken.TryTokenize, new LexerState(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextInterpolationToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 8),
-                    Value = "name",
-                    MustEscape = true
-                }));
+            TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
+            (
+                AssertTokenizes<TextInterpolationToken>(new LexerState(source)),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 8),
+                "name"
+            );
+            Assert.That(token.MustEscape, Is.True);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 8)));
             Assert.That(source.Peek(0), Is.EqualTo('!'));
         }
@@ -66,7 +60,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(TextInterpolationToken.TryTokenize, new LexerState(source));
+            AssertRejects<TextInterpolationToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -82,7 +76,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(TextInterpolationToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<TextInterpolationToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

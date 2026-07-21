@@ -83,7 +83,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
-    "Value": "name",
+    "Expression": "name",
     "Start": {
       "Line": 3,
       "Column": 13
@@ -108,7 +108,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": false,
-    "Value": "html",
+    "Expression": "html",
     "Start": {
       "Line": 3,
       "Column": 29

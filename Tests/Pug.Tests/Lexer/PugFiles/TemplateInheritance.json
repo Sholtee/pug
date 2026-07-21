@@ -74,7 +74,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "src",
     "MustEscape": true,
-    "Value": "\u0022/app.js\u0022",
+    "Expression": "\u0022/app.js\u0022",
     "Start": {
       "Line": 3,
       "Column": 10

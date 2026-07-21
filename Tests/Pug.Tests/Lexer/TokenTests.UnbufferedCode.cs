@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class UnbufferedCodeTokenTests
+    internal sealed class UnbufferedCodeTokenTests : TokenTest
     {
         [TestCase("- var x = 10", "var x = 10")]
         [TestCase("-   var x = 10", "var x = 10")]
@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -47,7 +47,7 @@ namespace Pug.Lexer.Tests
             string input = "- " + expectedValue + lineBreak + "p= x";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -67,7 +67,7 @@ namespace Pug.Lexer.Tests
             string input = "-" + lineBreak + "  var title = \"Pug\"" + lineBreak + "  Render(title)" + lineBreak + "p";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -86,7 +86,7 @@ namespace Pug.Lexer.Tests
             SourceReader source = new(new StringReader("-\n\tRender()"));
             LexerState state = new(source);
 
-            TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, state);
+            AssertTokenizes<UnbufferedCodeToken>(state);
 
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
         }
@@ -96,7 +96,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("-\n      if (enabled)\n        Render(title)\np"));
 
-            Token token = TokenTest.AssertTokenizes(UnbufferedCodeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new UnbufferedCodeToken
@@ -114,7 +114,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("-"));
 
-            LexerException error = Assert.Throws<LexerException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)))!;
+            LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
@@ -130,7 +130,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>(() => TokenTest.TryTokenize(UnbufferedCodeToken.TryTokenize, new LexerState(source)))!;
+            LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
@@ -144,7 +144,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(UnbufferedCodeToken.TryTokenize, new LexerState(source));
+            AssertRejects<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

@@ -14,7 +14,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "model.Title",
+    "Expression": "model.Title",
     "Start": {
       "Line": 1,
       "Column": 2
@@ -50,7 +50,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": false,
-    "Value": "model.Html",
+    "Expression": "model.Html",
     "Start": {
       "Line": 2,
       "Column": 2
@@ -98,7 +98,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
-    "Value": "model.Name",
+    "Expression": "model.Name",
     "Start": {
       "Line": 3,
       "Column": 9
@@ -146,7 +146,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": false,
-    "Value": "model.Html",
+    "Expression": "model.Html",
     "Start": {
       "Line": 4,
       "Column": 7

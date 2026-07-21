@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class YieldTokenTests
+    internal sealed class YieldTokenTests : TokenTest
     {
         [TestCase("yield")]
         [TestCase("yield ")]
@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(YieldToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<YieldToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new YieldToken
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = "yield  \t";
             SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
 
-            Token token = TokenTest.AssertTokenizes(YieldToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<YieldToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new YieldToken
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(YieldToken.TryTokenize, new LexerState(source));
+            AssertRejects<YieldToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

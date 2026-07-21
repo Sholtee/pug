@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class DynamicTagTokenTests
+    internal sealed class DynamicTagTokenTests : TokenTest
     {
         [TestCase("#{tagName}", "tagName")]
         [TestCase("#{tagFactory(\"section\")}", "tagFactory(\"section\")")]
@@ -21,16 +21,15 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DynamicTagToken>(new LexerState(source));
 
-            Assert.That(
+            AssertExpressionToken<DynamicTagToken>
+            (
                 token,
-                Is.EqualTo(new DynamicTagToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = value
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -40,16 +39,15 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("#{tagName}.class"));
 
-            Token token = TokenTest.AssertTokenizes(DynamicTagToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DynamicTagToken>(new LexerState(source));
 
-            Assert.That(
+            AssertExpressionToken<DynamicTagToken>
+            (
                 token,
-                Is.EqualTo(new DynamicTagToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 11),
-                    Value = "tagName"
-                }));
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 11),
+                "tagName"
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(".class"));
         }
@@ -65,7 +63,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DynamicTagToken.TryTokenize, new LexerState(source));
+            AssertRejects<DynamicTagToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -78,7 +76,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(DynamicTagToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<DynamicTagToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

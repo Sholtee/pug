@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class DoctypeTokenTests
+    internal sealed class DoctypeTokenTests : TokenTest
     {
         [TestCase("doctype html", "html")]
         [TestCase("doctype", "")]
@@ -22,7 +22,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(DoctypeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
@@ -43,7 +43,7 @@ namespace Pug.Lexer.Tests
             string input = c_doctype + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(DoctypeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(DoctypeToken.TryTokenize, new LexerState(source));
+            AssertRejects<DoctypeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

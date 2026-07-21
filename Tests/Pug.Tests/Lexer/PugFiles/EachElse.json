@@ -26,7 +26,7 @@
   {
     "$type": "Pug.Internals.EachToken",
     "Key": "index",
-    "Code": "users",
+    "Expression": "users",
     "Value": "user",
     "Start": {
       "Line": 2,
@@ -76,7 +76,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-index",
     "MustEscape": true,
-    "Value": "index",
+    "Expression": "index",
     "Start": {
       "Line": 3,
       "Column": 8
@@ -100,7 +100,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "user.Name",
+    "Expression": "user.Name",
     "Start": {
       "Line": 3,
       "Column": 25

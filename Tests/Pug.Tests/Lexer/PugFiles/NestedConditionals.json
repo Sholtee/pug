@@ -1,7 +1,7 @@
 [
   {
     "$type": "Pug.Internals.IfToken",
-    "Value": "Model.Items[GetIndex(\u0022featured\u0022)].Any(item =\u003E item.IsVisible \u0026\u0026 item.OwnerId == user.Id)",
+    "Expression": "Model.Items[GetIndex(\u0022featured\u0022)].Any(item =\u003E item.IsVisible \u0026\u0026 item.OwnerId == user.Id)",
     "Start": {
       "Line": 1,
       "Column": 1
@@ -38,7 +38,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "await controller.GetTitle(user.Id)",
+    "Expression": "await controller.GetTitle(user.Id)",
     "Start": {
       "Line": 2,
       "Column": 4
@@ -61,7 +61,7 @@
   },
   {
     "$type": "Pug.Internals.ElseIfToken",
-    "Value": "await controller.CanDisplay(user.Id, section.Id)",
+    "Expression": "await controller.CanDisplay(user.Id, section.Id)",
     "Start": {
       "Line": 3,
       "Column": 1
@@ -109,7 +109,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
-    "Value": "await controller.GetDisplayName(user.Id)",
+    "Expression": "await controller.GetDisplayName(user.Id)",
     "Start": {
       "Line": 4,
       "Column": 11
@@ -203,7 +203,7 @@
   {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
-    "Value": "user.Name ?? formatters.FallbackName(user.Id)",
+    "Expression": "user.Name ?? formatters.FallbackName(user.Id)",
     "Start": {
       "Line": 7,
       "Column": 5

@@ -15,7 +15,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class CallTokenTests
+    internal sealed class CallTokenTests : TokenTest
     {
         [TestCase("+list", "list", null)]
         [TestCase("+ list", "list", null)]
@@ -28,7 +28,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<CallToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new CallToken
@@ -50,7 +50,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<CallToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new CallToken
@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<CallToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new CallToken
@@ -95,7 +95,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(CallToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<CallToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new CallToken
@@ -120,7 +120,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(CallToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
@@ -138,7 +138,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(CallToken.TryTokenize, new LexerState(source));
+            AssertRejects<CallToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -231,7 +231,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(CallToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
@@ -246,7 +246,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(CallToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

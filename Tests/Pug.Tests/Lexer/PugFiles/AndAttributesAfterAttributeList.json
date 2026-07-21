@@ -35,7 +35,7 @@
   },
   {
     "$type": "Pug.Internals.AndAttributesToken",
-    "Value": "attrs",
+    "Expression": "attrs",
     "Start": {
       "Line": 1,
       "Column": 4

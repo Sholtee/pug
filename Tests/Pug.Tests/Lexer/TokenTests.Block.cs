@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class BlockTokenTests
+    internal sealed class BlockTokenTests : TokenTest
     {
         [TestCase("block content", "content", BlockMode.Replace)]
         [TestCase("append content", "content", BlockMode.Append)]
@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(BlockToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -47,7 +47,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(BlockToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -69,7 +69,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(BlockToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -96,7 +96,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(BlockToken.TryTokenize, new LexerState(source));
+            AssertRejects<BlockToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

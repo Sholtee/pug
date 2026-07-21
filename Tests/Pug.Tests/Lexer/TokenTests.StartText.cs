@@ -12,14 +12,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class StartTextTokenTests
+    internal sealed class StartTextTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldConsumeOneLeadingSpaceWithoutReturningToken()
         {
             SourceReader source = new(new StringReader("  Hello"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(StartTextToken.TryTokenize, new LexerState(source));
+            Token[] tokens = AssertTokenizesMany<StartTextToken>(new LexerState(source));
 
             Assert.That(tokens, Is.Empty);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
@@ -35,7 +35,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(StartTextToken.TryTokenize, new LexerState(source));
+            AssertRejects<StartTextToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
