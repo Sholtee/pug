@@ -13,28 +13,26 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class RenderedExpressionTokenTests
+    internal sealed class RenderedExpressionTokenTests : ExpressionTokenTest
     {
         [TestCase("= title", "title", true)]
         [TestCase("!= html", "html", false)]
         [TestCase("=   title", "title", true)]
         [TestCase("!=\thtml", "html", false)]
-        [TestCase("= title ", "title ", true)]
-        [TestCase("!= html\t", "html\t", false)]
+        [TestCase("= title ", "title", true)]
+        [TestCase("!= html\t", "html", false)]
         public static void TryTokenize_ShouldReturnRenderedExpressionToken(string input, string value, bool mustEscape)
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(RenderedExpressionToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new RenderedExpressionToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
-                    Value = value,
-                    MustEscape = mustEscape
-                }));
+            RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
+            Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -50,16 +48,14 @@ namespace Pug.Lexer.Tests
             string input = "= " + expectedValue + lineBreak + "p= title";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(RenderedExpressionToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new RenderedExpressionToken
-                {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, expectedValue.Length + 3),
-                    Value = expectedValue,
-                    MustEscape = true
-                }));
+            RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, expectedValue.Length + 3),
+                c_code
+            );
+            Assert.That(token.MustEscape, Is.True);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -73,7 +69,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(RenderedExpressionToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<RenderedExpressionToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
@@ -95,7 +91,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(RenderedExpressionToken.TryTokenize, new LexerState(source));
+            AssertRejects<RenderedExpressionToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

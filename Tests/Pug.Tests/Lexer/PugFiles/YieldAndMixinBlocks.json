@@ -1,8 +1,8 @@
 [
   {
     "$type": "Pug.Internals.MixinToken",
-    "Parameters": "string title",
-    "Value": "panel",
+    "Parameters": "(string title)",
+    "Name": "panel",
     "Start": {
       "Line": 1,
       "Column": 1
@@ -75,7 +75,7 @@
   {
     "$type": "Pug.Internals.RenderedExpressionToken",
     "MustEscape": true,
-    "Value": "title",
+    "Expression": "title",
     "Start": {
       "Line": 3,
       "Column": 7
@@ -131,8 +131,8 @@
   },
   {
     "$type": "Pug.Internals.CallToken",
-    "Arguments": "\u0022Details\u0022",
-    "Value": "panel",
+    "Arguments": "(\u0022Details\u0022)",
+    "Name": "panel",
     "Start": {
       "Line": 5,
       "Column": 1

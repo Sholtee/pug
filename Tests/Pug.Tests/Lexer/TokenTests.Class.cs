@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class ClassTokenTests
+    internal sealed class ClassTokenTests : TokenTest
     {
         [TestCase(".button", "button")]
         [TestCase(".button-primary", "button-primary")]
@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ClassToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ClassToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ClassToken
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ClassToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ClassToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ClassToken
@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ClassToken.TryTokenize, new LexerState(source));
+            AssertRejects<ClassToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

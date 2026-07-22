@@ -20,14 +20,12 @@ namespace Pug.Internals
             if (source.Peek(0) is not '#' || source.Peek(1) is not '{')
                 return false;
 
-            string value = ReadExpression(source, 2, '}', out int tokenEnd);
-
             tokens.Add
             (
                 new DynamicTagToken
                 {
                     Start = source.Location,
-                    Value = value,
+                    Expression = ReadExpression(source, 2, '}', out int tokenEnd),
                     End = source.Consume(tokenEnd)
                 }
             );

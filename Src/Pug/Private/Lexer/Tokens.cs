@@ -10,6 +10,12 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record Token
     {
+        protected const string
+            c_significantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
+            c_insignificantNameCharacters = "0123456789-",
+            c_wordCharacters = c_significantNameCharacters + "0123456789",
+            c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
+
         /// <summary>
         /// Gets the inclusive source location where the token begins.
         /// </summary>

@@ -14,7 +14,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class TagTokenTests
+    internal sealed class TagTokenTests : TokenTest
     {
         [TestCase("p", "p")]
         [TestCase("div", "div")]
@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -70,7 +70,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(TagToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -94,7 +94,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(TagToken.TryTokenize, new LexerState(source));
+            AssertRejects<TagToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -107,7 +107,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(TagToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<TagToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));

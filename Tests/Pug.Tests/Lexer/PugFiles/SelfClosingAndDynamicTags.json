@@ -50,7 +50,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "charset",
     "MustEscape": true,
-    "Value": "\u0022utf-8\u0022",
+    "Expression": "\u0022utf-8\u0022",
     "Start": {
       "Line": 2,
       "Column": 8
@@ -120,7 +120,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "rel",
     "MustEscape": true,
-    "Value": "\u0022stylesheet\u0022",
+    "Expression": "\u0022stylesheet\u0022",
     "Start": {
       "Line": 3,
       "Column": 8
@@ -134,7 +134,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
     "MustEscape": true,
-    "Value": "styleUrl",
+    "Expression": "styleUrl",
     "Start": {
       "Line": 3,
       "Column": 26
@@ -203,7 +203,7 @@
   },
   {
     "$type": "Pug.Internals.DynamicTagToken",
-    "Value": "componentTag",
+    "Expression": "componentTag",
     "Start": {
       "Line": 5,
       "Column": 3
@@ -228,7 +228,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-id",
     "MustEscape": true,
-    "Value": "item.Id",
+    "Expression": "item.Id",
     "Start": {
       "Line": 5,
       "Column": 19

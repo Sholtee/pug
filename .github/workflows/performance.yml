@@ -1,11 +1,11 @@
 #############################################################################
 #                                                                           #
-# perf.yml                                                                  #
+# performance.yml                                                           #
 #                                                                           #
 # Author: Denes Solti                                                       #
 #                                                                           #
 #############################################################################
-name: Performance test
+name: Run performance tests
 
 on:
   workflow_dispatch:

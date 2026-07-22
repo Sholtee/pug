@@ -12,14 +12,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class PipeTokenTests
+    internal sealed class PipeTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnPipeTokenAndConsumeSeparator()
         {
             SourceReader source = new(new StringReader("| Hello #{name}!"));
 
-            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
 
             Assert.That(
                 token,
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("|Hello"));
 
-            Token token = TokenTest.AssertTokenizes(PipeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
 
             Assert.That(
                 token,
@@ -59,7 +59,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("|\n"));
 
-            Token[] tokens = TokenTest.AssertTokenizesMany(PipeToken.TryTokenize, new LexerState(source));
+            Token[] tokens = AssertTokenizesMany<PipeToken>(new LexerState(source));
 
             Assert.That(
                 tokens,
@@ -82,7 +82,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(PipeToken.TryTokenize, new LexerState(source));
+            AssertRejects<PipeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

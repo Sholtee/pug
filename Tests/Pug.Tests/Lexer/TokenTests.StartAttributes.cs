@@ -12,14 +12,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class StartAttributesTokenTests
+    internal sealed class StartAttributesTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnStartAttributesToken()
         {
             SourceReader source = new(new StringReader("(href=\"/\")"));
 
-            Token token = TokenTest.AssertTokenizes(StartAttributesToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<StartAttributesToken>(new LexerState(source));
 
             Assert.That(
                 token,
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(StartAttributesToken.TryTokenize, new LexerState(source));
+            AssertRejects<StartAttributesToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

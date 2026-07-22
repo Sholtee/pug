@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class ExtendsTokenTests
+    internal sealed class ExtendsTokenTests : TokenTest
     {
         [TestCase("extends layout.pug", "layout.pug")]
         [TestCase("extends  layout.pug  ", "layout.pug")]
@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ExtendsToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ExtendsToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ExtendsToken
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
             string input = c_extendsStatement + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ExtendsToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ExtendsToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ExtendsToken
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ExtendsToken.TryTokenize, new LexerState(source));
+            AssertRejects<ExtendsToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

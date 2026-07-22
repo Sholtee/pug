@@ -144,7 +144,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
     "MustEscape": true,
-    "Value": "\u0022/\u0022",
+    "Expression": "\u0022/\u0022",
     "Start": {
       "Line": 6,
       "Column": 5
@@ -226,7 +226,7 @@
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
     "MustEscape": true,
-    "Value": "\u0022/about\u0022",
+    "Expression": "\u0022/about\u0022",
     "Start": {
       "Line": 8,
       "Column": 5

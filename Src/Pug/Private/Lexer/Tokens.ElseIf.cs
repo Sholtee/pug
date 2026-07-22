@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -24,7 +26,7 @@ namespace Pug.Internals
                 return false;
 
             int ifStart = c_keyword.Length + source.Skip(c_keyword.Length, " \t");
-            if (!TryReadKeywordExpression(source, "if", out string value, out int tokenEnd, ifStart))
+            if (!TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd, ifStart))
                 return false;
 
             tokens.Add
@@ -32,7 +34,7 @@ namespace Pug.Internals
                 new ElseIfToken
                 {
                     Start = source.Location,
-                    Value = value,
+                    Expression = expression,
                     End = source.Consume(tokenEnd)
                 }
             );

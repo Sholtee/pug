@@ -5,6 +5,9 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -17,29 +20,39 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (TryReadKeywordExpression(source, "if", out string value, out int tokenEnd))
+            if (TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd))
             {
-                tokens.Add(CreateToken(value, tokenEnd, negate: false));
+                tokens.Add
+                (
+                    new IfToken
+                    {
+                        Start = source.Location,
+                        Expression = expression,
+                        End = source.Consume(tokenEnd)
+                    }
+                );
                 return true;
             }
 
-            if (TryReadKeywordExpression(source, "unless", out value, out tokenEnd))
+            if (TryReadKeywordExpression(source, "unless", out expression, out tokenEnd))
             {
-                tokens.Add(CreateToken(value, tokenEnd, negate: true));
+                tokens.Add
+                (
+                    new IfToken
+                    {
+                        Start = source.Location,
+                        Expression = SyntaxFactory.PrefixUnaryExpression
+                        (
+                            SyntaxKind.LogicalNotExpression,
+                            SyntaxFactory.ParenthesizedExpression(expression)
+                        ),
+                        End = source.Consume(tokenEnd)
+                    }
+                );
                 return true;
             }
 
             return false;
-
-            IfToken CreateToken(string value, int tokenEnd, bool negate)
-            {
-                return new IfToken
-                {
-                    Start = source.Location,
-                    Value = negate ? $"!({value})" : value,
-                    End = source.Consume(tokenEnd)
-                };
-            }
         }
     }
 }

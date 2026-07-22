@@ -5,6 +5,8 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Internals
 {
     /// <summary>
@@ -17,7 +19,7 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordExpression(source, "when", out string value, out int tokenEnd))
+            if (!TryReadKeywordExpression(source, "when", out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
             tokens.Add
@@ -25,7 +27,7 @@ namespace Pug.Internals
                 new WhenToken
                 {
                     Start = source.Location,
-                    Value = value,
+                    Expression = expression,
                     End = source.Consume(tokenEnd)
                 }
             );

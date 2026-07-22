@@ -13,14 +13,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class ColonTokenTests
+    internal sealed class ColonTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnColonToken()
         {
             SourceReader source = new(new StringReader(":  strong"));
 
-            Token token = TokenTest.AssertTokenizes(ColonToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<ColonToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ColonToken
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ColonToken.TryTokenize, new LexerState(source));
+            AssertRejects<ColonToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

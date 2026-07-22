@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class IncludeTokenTests
+    internal sealed class IncludeTokenTests : TokenTest
     {
         [TestCase("include includes/nav.pug", "includes/nav.pug")]
         [TestCase("include  includes/nav.pug  ", "includes/nav.pug")]
@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IncludeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IncludeToken
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
             string input = c_includeStatement + lineBreak + "p Next";
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(IncludeToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IncludeToken
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(IncludeToken.TryTokenize, new LexerState(source));
+            AssertRejects<IncludeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

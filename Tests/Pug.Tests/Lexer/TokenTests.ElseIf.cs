@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class ElseIfTokenTests
+    internal sealed class ElseIfTokenTests : ExpressionTokenTest
     {
         [TestCase("else if user.IsAdmin", "user.IsAdmin")]
         [TestCase("else   if user.IsAdmin", "user.IsAdmin")]
@@ -25,13 +25,13 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
-            Assert.That(token, Is.EqualTo(new ElseIfToken
-            {
-                Start = new SourceLocation(1, 1),
-                End = new SourceLocation(1, input.Length + 1),
-                Value = value
-            }));
+            AssertExpressionToken<ElseIfToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                value
+            );
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
@@ -42,8 +42,13 @@ namespace Pug.Lexer.Tests
             string input = "else if " + c_expression;
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(ElseIfToken.TryTokenize, new LexerState(source));
-            Assert.That(((ElseIfToken) token).Value, Is.EqualTo(c_expression));
+            AssertExpressionToken<ElseIfToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, input.Length + 1),
+                c_expression
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 
@@ -56,7 +61,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(ElseIfToken.TryTokenize, new LexerState(source));
+            AssertRejects<ElseIfToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -70,11 +75,11 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(ElseIfToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<ElseIfToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(TokenTest.GetLineEndLocation(source, input)));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

@@ -6,6 +6,8 @@
 using System;
 using System.IO;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -14,24 +16,29 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class AttributeTokenTests
+    internal sealed class AttributeTokenTests : ExpressionTokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsValue()
+        public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsStringValue()
         {
             SourceReader source = new(new StringReader("checked disabled"));
 
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 8),
+                "\"checked\""
+            );
+            Assert.Multiple
+            (
+                () =>
                 {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 8),
-                    Name = "checked",
-                    Value = "checked",
-                    MustEscape = false
-                }));
+                    Assert.That(token.Name, Is.EqualTo("checked"));
+                    Assert.That(token.Expression, Is.TypeOf<LiteralExpressionSyntax>());
+                    Assert.That(token.MustEscape, Is.False);
+                }
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 9)));
             Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("disabled"));
         }
@@ -44,17 +51,21 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, tokenEnd + 1),
+                "\"hello\""
+            );
+            Assert.Multiple
+            (
+                () =>
                 {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
-                    Name = "title",
-                    Value = "\"hello\"",
-                    MustEscape = true
-                }));
+                    Assert.That(token.Name, Is.EqualTo("title"));
+                    Assert.That(token.MustEscape, Is.True);
+                }
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
@@ -68,17 +79,21 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, tokenEnd + 1),
+                c_expression
+            );
+            Assert.Multiple
+            (
+                () =>
                 {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
-                    Name = "class",
-                    Value = c_expression,
-                    MustEscape = true
-                }));
+                    Assert.That(token.Name, Is.EqualTo("class"));
+                    Assert.That(token.MustEscape, Is.True);
+                }
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
@@ -91,17 +106,21 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, tokenEnd + 1),
+                "content"
+            );
+            Assert.Multiple
+            (
+                () =>
                 {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
-                    Name = "html",
-                    Value = "content",
-                    MustEscape = false
-                }));
+                    Assert.That(token.Name, Is.EqualTo("html"));
+                    Assert.That(token.MustEscape, Is.False);
+                }
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
@@ -117,17 +136,21 @@ namespace Pug.Lexer.Tests
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(AttributeToken.TryTokenize, new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new AttributeToken
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, tokenEnd + 1),
+                expression
+            );
+            Assert.Multiple
+            (
+                () =>
                 {
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
-                    Name = "class",
-                    Value = expression,
-                    MustEscape = true
-                }));
+                    Assert.That(token.Name, Is.EqualTo("class"));
+                    Assert.That(token.MustEscape, Is.True);
+                }
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
@@ -142,7 +165,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => TokenTest.TryTokenize(AttributeToken.TryTokenize, new LexerState(source))
+                () => TryTokenize<AttributeToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));

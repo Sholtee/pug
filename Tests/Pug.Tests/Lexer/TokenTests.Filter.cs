@@ -12,7 +12,7 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class FilterTokenTests
+    internal sealed class FilterTokenTests : TokenTest
     {
         [TestCase(":markdown", "markdown")]
         [TestCase(":custom-filter", "custom-filter")]
@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = TokenTest.AssertTokenizes(FilterToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<FilterToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new FilterToken
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = ":markdown";
             SourceReader source = new(new StringReader(c_statement + remainder));
 
-            Token token = TokenTest.AssertTokenizes(FilterToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<FilterToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new FilterToken
@@ -64,7 +64,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(FilterToken.TryTokenize, new LexerState(source));
+            AssertRejects<FilterToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

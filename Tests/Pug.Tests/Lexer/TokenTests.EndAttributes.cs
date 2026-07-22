@@ -12,14 +12,14 @@ namespace Pug.Lexer.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class EndAttributesTokenTests
+    internal sealed class EndAttributesTokenTests : TokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnEndAttributesToken()
         {
             SourceReader source = new(new StringReader(") text"));
 
-            Token token = TokenTest.AssertTokenizes(EndAttributesToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<EndAttributesToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EndAttributesToken
@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(" \t\r\n  )text"));
 
-            Token token = TokenTest.AssertTokenizes(EndAttributesToken.TryTokenize, new LexerState(source));
+            Token token = AssertTokenizes<EndAttributesToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EndAttributesToken
@@ -55,7 +55,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            TokenTest.AssertRejects(EndAttributesToken.TryTokenize, new LexerState(source));
+            AssertRejects<EndAttributesToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

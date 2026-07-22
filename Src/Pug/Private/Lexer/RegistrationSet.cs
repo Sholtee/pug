@@ -18,7 +18,29 @@ namespace Pug.Internals
     /// </summary>
     internal sealed class RegistrationSet : ILexerMode
     {
+        #region Private
         private readonly List<Registration> _registrations = [];
+
+        /// <summary>
+        /// Caches the delegate that invokes the static <c>TryTokenize</c> method on
+        /// <typeparamref name="TToken"/>.
+        /// </summary>
+        /// <typeparam name="TToken">The token type whose tokenizer is exposed.</typeparam>
+        private static class Tokenizer<TToken> where TToken : Token
+        {
+            public static TryTokenizeDelegate TryTokenize { get; } = (TryTokenizeDelegate) Delegate.CreateDelegate
+            (
+                typeof(TryTokenizeDelegate),
+                typeof(TToken).GetMethod
+                (
+                    "TryTokenize",
+                    BindingFlags.Public | BindingFlags.Static,
+                    binder: null,
+                    types: [typeof(LexerState), typeof(IList<Token>)],
+                    modifiers: null
+                )!
+            );
+        }
 
         /// <summary>
         /// Describes one tokenization attempt and the registrations enabled after
@@ -30,6 +52,7 @@ namespace Pug.Internals
             ILexerMode NextMode,
             IReadOnlyList<string> ExpectedTokenNames
         );
+        #endregion
 
         /// <inheritdoc />
         public IReadOnlyList<string> ExpectedTokenNames =>
@@ -65,20 +88,9 @@ namespace Pug.Internals
         /// <returns>This registration set.</returns>
         public RegistrationSet Register<TToken>(RegistrationSet next, IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
-            TryTokenizeDelegate tryTokenize = (TryTokenizeDelegate) typeof(TToken)
-                .GetMethod
-                (
-                    "TryTokenize",
-                    BindingFlags.Public | BindingFlags.Static,
-                    binder: null,
-                    types: [typeof(LexerState), typeof(IList<Token>)],
-                    modifiers: null
-                )!
-                .CreateDelegate(typeof(TryTokenizeDelegate));
-
             _registrations.Add
             (
-                new Registration(tryTokenize, next, expectedTokenNames)
+                new Registration(Tokenizer<TToken>.TryTokenize, next, expectedTokenNames)
             );
 
             return this;
