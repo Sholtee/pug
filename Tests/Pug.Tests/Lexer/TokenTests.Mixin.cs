@@ -19,8 +19,10 @@ namespace Pug.Lexer.Tests
     internal sealed class MixinTokenTests : TokenTest
     {
         #region Private
-        private static void AssertMixinToken(Token token, SourceLocation end, string name, string? parameters)
+        private static MixinToken AssertMixinToken(LexerState state, SourceLocation end, string name, string? parameters)
         {
+            Token token = AssertTokenizes<MixinToken>(state);
+
             Assert.That(token, Is.TypeOf<MixinToken>());
 
             MixinToken mixinToken = (MixinToken) token;
@@ -36,6 +38,8 @@ namespace Pug.Lexer.Tests
                     Assert.That(parameterList?.ToString(), Is.EqualTo(parameters is null ? null : $"({parameters})"));
                 }
             );
+
+            return mixinToken;
         }
         #endregion
 
@@ -49,8 +53,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<MixinToken>(new LexerState(source));
-            AssertMixinToken(token, new SourceLocation(1, input.Length + 1), name, parameters);
+            AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), name, parameters);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -63,8 +66,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = AssertTokenizes<MixinToken>(new LexerState(source));
-            AssertMixinToken(token, new SourceLocation(1, tokenEnd + 1), "list", null);
+            AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
@@ -77,8 +79,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(c_input));
 
-            Token token = AssertTokenizes<MixinToken>(new LexerState(source));
-            AssertMixinToken(token, new SourceLocation(1, tokenEnd + 1), "list", "string[] items");
+            AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", "string[] items");
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
         }
@@ -91,8 +92,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<MixinToken>(new LexerState(source));
-            AssertMixinToken(token, new SourceLocation(1, input.Length + 1), "list", c_parameters);
+            AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), "list", c_parameters);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }

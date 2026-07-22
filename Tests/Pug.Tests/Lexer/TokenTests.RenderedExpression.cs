@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class RenderedExpressionTokenTests : TokenTest
+    internal sealed class RenderedExpressionTokenTests : ExpressionTokenTest
     {
         [TestCase("= title", "title", true)]
         [TestCase("!= html", "html", false)]

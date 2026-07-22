@@ -42,27 +42,6 @@ namespace Pug.Lexer.Tests
             return source.GetLocation(lineEnd < 0 ? input.Length : lineEnd);
         }
 
-        protected static TToken AssertExpressionToken<TToken>(LexerState state, SourceLocation start, SourceLocation end, string expression) where TToken : ExpressionToken
-        {
-            Token token = AssertTokenizes<TToken>(state);
-
-            Assert.That(token, Is.TypeOf<TToken>());
-
-            TToken expressionToken = (TToken) token;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(expressionToken.Start, Is.EqualTo(start));
-                    Assert.That(expressionToken.End, Is.EqualTo(end));
-                    Assert.That(expressionToken.Expression.ToFullString(), Is.EqualTo(expression));
-                }
-            );
-
-            return expressionToken;
-        }
-
         protected static Token AssertTokenizes<TToken>(LexerState state) where TToken : Token
         {
             List<Token> tokens = [];
@@ -97,5 +76,29 @@ namespace Pug.Lexer.Tests
 
         protected static bool TryTokenize<TToken>(LexerState state) where TToken : Token =>
             Tokenizer<TToken>.TryTokenize(state, []);
+    }
+
+    internal abstract class ExpressionTokenTest : TokenTest
+    {
+        protected static TToken AssertExpressionToken<TToken>(LexerState state, SourceLocation start, SourceLocation end, string expression) where TToken : ExpressionToken
+        {
+            Token token = AssertTokenizes<TToken>(state);
+
+            Assert.That(token, Is.TypeOf<TToken>());
+
+            TToken expressionToken = (TToken) token;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expressionToken.Start, Is.EqualTo(start));
+                    Assert.That(expressionToken.End, Is.EqualTo(end));
+                    Assert.That(expressionToken.Expression.ToFullString(), Is.EqualTo(expression));
+                }
+            );
+
+            return expressionToken;
+        }
     }
 }

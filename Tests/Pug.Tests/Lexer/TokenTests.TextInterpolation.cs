@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class TextInterpolationTokenTests : TokenTest
+    internal sealed class TextInterpolationTokenTests : ExpressionTokenTest
     {
         [TestCase("#{name}", "name", true)]
         [TestCase("!{html}", "html", false)]

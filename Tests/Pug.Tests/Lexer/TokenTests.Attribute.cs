@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class AttributeTokenTests : TokenTest
+    internal sealed class AttributeTokenTests : ExpressionTokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsStringValue()

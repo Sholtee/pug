@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class AndAttributesTokenTests : TokenTest
+    internal sealed class AndAttributesTokenTests : ExpressionTokenTest
     {
         [Test]
         public static void TryTokenize_ShouldReturnAndAttributesToken()

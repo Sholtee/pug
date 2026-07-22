@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class WhenTokenTests : TokenTest
+    internal sealed class WhenTokenTests : ExpressionTokenTest
     {
         [TestCase("when Role.Admin", "Role.Admin")]
         [TestCase("when   Role.Admin  ", "Role.Admin")]

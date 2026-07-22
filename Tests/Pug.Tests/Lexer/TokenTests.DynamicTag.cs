@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class DynamicTagTokenTests : TokenTest
+    internal sealed class DynamicTagTokenTests : ExpressionTokenTest
     {
         [TestCase("#{tagName}", "tagName")]
         [TestCase("#{tagFactory(\"section\")}", "tagFactory(\"section\")")]

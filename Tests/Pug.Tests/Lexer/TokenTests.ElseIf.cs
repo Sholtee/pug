@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class ElseIfTokenTests : TokenTest
+    internal sealed class ElseIfTokenTests : ExpressionTokenTest
     {
         [TestCase("else if user.IsAdmin", "user.IsAdmin")]
         [TestCase("else   if user.IsAdmin", "user.IsAdmin")]

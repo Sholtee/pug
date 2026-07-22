@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class WhileTokenTests : TokenTest
+    internal sealed class WhileTokenTests : ExpressionTokenTest
     {
         [TestCase("while user.HasItems", "user.HasItems")]
         [TestCase("while   user.HasItems  ", "user.HasItems")]

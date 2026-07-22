@@ -13,7 +13,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class EachTokenTests : TokenTest
+    internal sealed class EachTokenTests : ExpressionTokenTest
     {
         [TestCase("each item in items", "item", null, "items")]
         [TestCase("for item in items", "item", null, "items")]
