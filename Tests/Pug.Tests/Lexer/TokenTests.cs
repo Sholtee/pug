@@ -21,19 +21,18 @@ namespace Pug.Lexer.Tests
 
         private static class Tokenizer<TToken> where TToken : Token
         {
-            public static TryTokenizeDelegate TryTokenize { get; } =
-                (TryTokenizeDelegate) Delegate.CreateDelegate
+            public static TryTokenizeDelegate TryTokenize { get; } = (TryTokenizeDelegate) Delegate.CreateDelegate
+            (
+                typeof(TryTokenizeDelegate),
+                typeof(TToken).GetMethod
                 (
-                    typeof(TryTokenizeDelegate),
-                    typeof(TToken).GetMethod
-                    (
-                        "TryTokenize",
-                        BindingFlags.Public | BindingFlags.Static,
-                        binder: null,
-                        types: [typeof(LexerState), typeof(IList<Token>)],
-                        modifiers: null
-                    )!
-                );
+                    "TryTokenize",
+                    BindingFlags.Public | BindingFlags.Static,
+                    binder: null,
+                    types: [typeof(LexerState), typeof(IList<Token>)],
+                    modifiers: null
+                )!
+            );
         }
         #endregion
 
