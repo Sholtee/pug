@@ -34,11 +34,16 @@ namespace Pug.Internals
                 consumeFullText
             );
 
-            int errorOffset = GetErrorOffset();
+            int? errorOffset = node.IsMissing
+                ? input.Length - input.AsSpan().TrimStart(c_spaces).Length
+                : node
+                    .GetDiagnostics()
+                    .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)?
+                    .Location.SourceSpan.Start;
 
-            if (errorOffset >= 0)
+            if (errorOffset is { } offset)
             {
-                if (consumeFullText && errorOffset is 0 && node.Span.End > 0)
+                if (consumeFullText && offset is 0 && node.Span.End > 0)
                 {
                     ReadOnlySpan<char> trailingInput = input.AsSpan(node.Span.End);
                     int trailingTokenOffset = node.Span.End + trailingInput.Length - trailingInput.TrimStart(c_spaces).Length;
@@ -47,32 +52,18 @@ namespace Pug.Internals
                     // report the diagnostic on the valid expression at offset zero. Point at
                     // the first non-whitespace character after that parsed expression instead.
                     if (trailingTokenOffset < input.Length)
-                        errorOffset = trailingTokenOffset;
+                        offset = trailingTokenOffset;
                 }
 
                 throw new LexerException
                 (
                     Resources.ValueToken_InvalidExpression,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
-                    source.GetLocation(start + errorOffset)
+                    source.GetLocation(start + offset)
                 );
             }
 
             return node;
-
-            int GetErrorOffset()
-            {
-                // Roslyn reports positions relative to input. A missing expression has no useful
-                // diagnostic span, so point at its first non-whitespace position. 
-
-                if (node.IsMissing)
-                    return input.Length - input.AsSpan().TrimStart(c_spaces).Length;
-
-                if (node.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } diagnostic)
-                    return diagnostic.Location.SourceSpan.Start;
-
-                return -1;
-            }
         }
 
         private static ExpressionSyntax TrimTrailingWhitespaceTrivia(ExpressionSyntax expression)
@@ -133,7 +124,9 @@ namespace Pug.Internals
 
             int parsedExpressionStart = consumeFullText ? node.FullSpan.Start : node.Span.Start;
 
-            ReadOnlySpan<char> expression = input.AsSpan(parsedExpressionStart, node.FullSpan.End - parsedExpressionStart);
+            int parsedExpressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
+
+            ReadOnlySpan<char> expression = input.AsSpan(parsedExpressionStart, parsedExpressionEnd - parsedExpressionStart);
 
             if (!consumeFullText)
                 // Roslyn attaches separator whitespace to a partially consumed expression as trailing
@@ -169,7 +162,7 @@ namespace Pug.Internals
                 consumeFullText: false
             );
 
-            int expressionEnd = node.FullSpan.End;
+            int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
             if (source.Peek(start + expressionEnd) != terminator)
                 throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd));
 
