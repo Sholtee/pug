@@ -163,6 +163,39 @@ namespace Pug.Lexer.Tests
             Assert.That(input.IsEndOfLine(), Is.EqualTo(expected));
         }
 
+        [TestCase("a", 1, true, TestName = "IsEndOfLine_ShouldRecognizeEndOfSourceAtOffset")]
+        [TestCase("a\n", 1, true, TestName = "IsEndOfLine_ShouldRecognizeLfAtOffset")]
+        [TestCase("a\r\n", 1, true, TestName = "IsEndOfLine_ShouldRecognizeCrLfAtOffset")]
+        [TestCase("a\r", 1, false, TestName = "IsEndOfLine_ShouldRejectLoneCrAtOffset")]
+        [TestCase("ab", 1, false, TestName = "IsEndOfLine_ShouldRejectRegularCharacterAtOffset")]
+        public static void IsEndOfLine_ShouldHonorOffset(string source, int offset, bool expected)
+        {
+            SourceReader input = new(new StringReader(source));
+
+            Assert.That(input.IsEndOfLine(offset), Is.EqualTo(expected));
+        }
+
+        [TestCase("", 0, TestName = "GetLineBreakLength_ShouldRejectEndOfSource")]
+        [TestCase("\n", 1, TestName = "GetLineBreakLength_ShouldRecognizeLf")]
+        [TestCase("\r\n", 2, TestName = "GetLineBreakLength_ShouldRecognizeCrLf")]
+        [TestCase("\r", 0, TestName = "GetLineBreakLength_ShouldRejectLoneCr")]
+        [TestCase("a", 0, TestName = "GetLineBreakLength_ShouldRejectRegularCharacter")]
+        public static void GetLineBreakLength_ShouldRecognizeSupportedTerminators(string source, int expected)
+        {
+            SourceReader input = new(new StringReader(source));
+
+            Assert.That(input.GetLineBreakLength(), Is.EqualTo(expected));
+        }
+
+        [TestCase("a\n", 1, 1, TestName = "GetLineBreakLength_ShouldRecognizeLfAtOffset")]
+        [TestCase("a\r\n", 1, 2, TestName = "GetLineBreakLength_ShouldRecognizeCrLfAtOffset")]
+        public static void GetLineBreakLength_ShouldHonorOffset(string source, int offset, int expected)
+        {
+            SourceReader input = new(new StringReader(source));
+
+            Assert.That(input.GetLineBreakLength(offset), Is.EqualTo(expected));
+        }
+
         [Test]
         public static void Skip_ShouldCountMatchingLookaheadWithoutConsuming()
         {
@@ -312,6 +345,18 @@ namespace Pug.Lexer.Tests
             Assert.That(location, Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.Peek(0), Is.EqualTo('f'));
+        }
+
+        [Test]
+        public static void ConsumeOneCharacterAtATime_ShouldMaintainLocation()
+        {
+            SourceReader input = new(new StringReader("ab\r\nc"));
+
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(1, 3)));
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(1, 4)));
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(2, 1)));
+            Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(2, 2)));
         }
 
         [TestCase("\n", TestName = "Commit_ShouldMaintainLocation_WithLf")]
