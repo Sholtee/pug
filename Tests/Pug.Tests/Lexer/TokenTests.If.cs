@@ -80,6 +80,32 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldConsumeContinuedLineIndentationAsExpressionWhitespace(string lineBreak)
+        {
+            const string
+                c_firstExpressionLine = "user.IsEnabled`",
+                c_secondExpressionLine = "    && user.CanLogin";
+
+            string
+                expression = c_firstExpressionLine + lineBreak + c_secondExpressionLine,
+                input = "if " + expression + lineBreak + "p Welcome",
+                expected = "user.IsEnabled " + lineBreak + c_secondExpressionLine;
+
+            SourceReader source = new(new StringReader(input));
+
+            AssertExpressionToken<IfToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(2, c_secondExpressionLine.Length + 1),
+                expected
+            );
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, c_secondExpressionLine.Length + 1)));
+            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
         [TestCase("")]
         [TestCase("iff user.IsAdmin")]
         [TestCase("IF user.IsAdmin")]
