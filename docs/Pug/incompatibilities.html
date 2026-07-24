@@ -48,9 +48,24 @@ control flow. PUG evaluates C# expressions in those positions.</p>
 runtime helpers are not expected to work unchanged. The reason is deliberate:
 templates should bind directly to .NET models and use the same expression
 language as the host application.</p>
-<p>C# expressions in PUG templates must remain on one physical line. A line break
-ends the expression even when it appears inside parentheses, brackets, braces,
-or a string literal.</p>
+<p>C# expressions normally end at the next physical line break, even when it
+appears inside parentheses, brackets, or braces. Without an explicit
+continuation, PUG cannot infer whether an indented line belongs to the C#
+condition or describes a nested template node:</p>
+<pre><code class="lang-pug">if user
+  .IsItAClassOrTheConditionContinuation
+  p Welcome
+</code></pre>
+<p>Here the condition ends after <code>user</code>; PUG interprets the following lines as
+template syntax. A backtick immediately followed by an LF or CRLF line break
+makes the member-access line part of the condition instead:</p>
+<pre><code class="lang-pug">if user `
+  .IsItAClassOrTheConditionContinuation
+  p Welcome
+</code></pre>
+<p>The continuation line's leading whitespace belongs to the C# expression and
+does not affect PUG block indentation. The backtick must be the final character
+before the line break; intervening spaces disable continuation.</p>
 <h2 id="typed-mixin-parameters">Typed Mixin Parameters</h2>
 <p>PugJS mixin declarations use untyped JavaScript parameter names:</p>
 <pre><code class="lang-pug">mixin list(items)
@@ -80,8 +95,7 @@ template output.</p>
 instead, keeping any required spaces in the surrounding text nodes:</p>
 <pre><code class="lang-pug">div
   | This is a
-  b
-    span bold
+  b: span: bold
   |  text
 </code></pre>
 <p>The block form is more regular, supports nested structure naturally, and avoids
