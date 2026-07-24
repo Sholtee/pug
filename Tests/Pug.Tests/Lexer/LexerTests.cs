@@ -12,6 +12,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Text.Json.Nodes;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -36,6 +37,22 @@ namespace Pug.Lexer.Tests
 
             public override void Write(Utf8JsonWriter writer, TNode value, JsonSerializerOptions options) =>
                 writer.WriteStringValue(value.ToFullString());
+        }
+
+        private sealed class SyntaxListConverter<TNode> : JsonConverter<SyntaxList<TNode>> where TNode : CSharpSyntaxNode
+        {
+            public override SyntaxList<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+                throw new NotSupportedException();
+
+            public override void Write(Utf8JsonWriter writer, SyntaxList<TNode> value, JsonSerializerOptions options)
+            {
+                writer.WriteStartArray();
+
+                foreach (TNode node in value)
+                    writer.WriteStringValue(node.ToString());
+
+                writer.WriteEndArray();
+            }
         }
 
         private static JsonSerializerOptions CreateOptions()
@@ -76,7 +93,8 @@ namespace Pug.Lexer.Tests
                 {
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),
-                    new SyntaxNodeConverter<ParameterListSyntax>()
+                    new SyntaxNodeConverter<ParameterListSyntax>(),
+                    new SyntaxListConverter<StatementSyntax>()
                 },
                 TypeInfoResolver = resolver,
                 WriteIndented = true

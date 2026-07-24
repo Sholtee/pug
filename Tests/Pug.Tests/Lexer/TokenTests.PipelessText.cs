@@ -226,11 +226,12 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
-            SourceReader source = new(new StringReader("\np"));
+            SourceReader source = new(new StringReader("#{name}\np"));
             LexerState state = new(source);
 
+            AssertTokenizes<TextInterpolationToken>(state);
             AssertRejects<PipelessTextToken>(state);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 8)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 

@@ -60,17 +60,39 @@ the declaration has the same parameter semantics as its generated C# method.
 ## Nonempty Unbuffered Code
 
 PugJS allows a bare `-` line and treats it as an empty unbuffered code block.
-PUG requires unbuffered code to contain either an inline C# statement or a
-nonempty indented C# block:
+PUG requires unbuffered code to contain one or more syntactically valid C#
+statements, either inline or in a nonempty indented block:
 
 ```pug
 - var title = "Pug"
 -
   var title = "Pug";
+  Render(title);
 ```
 
 An empty bare `-` line is rejected because it adds noise without changing the
-template output.
+template output. Compilation-unit constructs such as namespace and type
+declarations are not statements and are also rejected.
+
+The end of an inline unbuffered-code line acts as its C# statement terminator,
+so its final semicolon is optional:
+
+```pug
+- var title = "Pug"
+```
+
+```pug
+- var title = "Pug";
+```
+
+Indented code blocks remain ordinary C# statement lists and therefore require
+their normal semicolons:
+
+```pug
+-
+  var title = "Pug";
+  Render(title);
+```
 
 ## No Tag Interpolation
 

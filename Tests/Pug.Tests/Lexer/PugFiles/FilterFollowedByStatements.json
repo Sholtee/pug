@@ -86,7 +86,9 @@
   },
   {
     "$type": "Pug.Internals.UnbufferedCodeToken",
-    "Value": "var total = await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)]).Count",
+    "Statements": [
+      "var total = await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)]).Count\n;"
+    ],
     "Start": {
       "Line": 4,
       "Column": 1

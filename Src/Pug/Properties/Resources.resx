@@ -138,8 +138,8 @@
   <data name="TextToken_UnsupportedLineEnding" xml:space="preserve">
     <value>Unsupported line ending. Use LF or CRLF.</value>
   </data>
-  <data name="UnbufferedCodeToken_EmptyCode" xml:space="preserve">
-    <value>Unbuffered code requires a statement or an indented code block.</value>
+  <data name="UnbufferedCodeToken_InvalidCode" xml:space="preserve">
+    <value>Unbuffered code must contain valid C# statements only.</value>
   </data>
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>

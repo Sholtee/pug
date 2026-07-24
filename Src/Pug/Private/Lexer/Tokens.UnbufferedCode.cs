@@ -5,7 +5,11 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
@@ -15,8 +19,45 @@ namespace Pug.Internals
     /// Represents an unbuffered C# code token.
     /// </summary>
     /// <example><code><![CDATA[- var title = "Pug"]]></code></example>
-    internal sealed record UnbufferedCodeToken : ValueToken
+    internal sealed record UnbufferedCodeToken : Token
     {
+        #region Private
+        private static SyntaxList<StatementSyntax> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
+        {
+            const string
+                c_blockPrefix = "{\n",
+                c_blockSuffix = "\n}";
+
+            BlockSyntax body = (BlockSyntax) SyntaxFactory.ParseStatement
+            (
+                string.Concat(c_blockPrefix, value, c_blockSuffix),
+                offset: 0,
+                options: CSharpParseOptions.Default,
+                consumeFullText: true
+            );
+
+            Diagnostic? error = body
+                .GetDiagnostics()
+                .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error);
+
+            if (error is not null)
+            {
+                // The parsed value preserves the source character-for-character. Subtract
+                // only the wrapper prefix and clamp parser-only suffix diagnostics to the
+                // real token boundary.
+                int errorOffset = Math.Min
+                (
+                    valueStart + Math.Max(error.Location.SourceSpan.Start - c_blockPrefix.Length, 0),
+                    tokenEnd
+                );
+
+                throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset));
+            }
+
+            return body.Statements;
+        }
+        #endregion
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
@@ -37,27 +78,41 @@ namespace Pug.Internals
             UnbufferedCodeToken TryTokenizeStatement()
             {
                 ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
-                if (value.IsEmpty)
-                    throw new LexerException(Resources.UnbufferedCodeToken_EmptyCode, source.GetLocation(valueStart));
+                int tokenEnd = valueStart + value.Length;
+
+                SyntaxList<StatementSyntax> statements = ParseStatements
+                (
+                    source,
+                    // A PUG line terminates inline unbuffered code, so make that delimiter
+                    // explicit only in Roslyn's input. Put it on its own line so a trailing
+                    // C# line comment cannot consume it. The consumed source remains unchanged.
+                    string.Concat(value.ToString(), "\n;"),
+                    valueStart,
+                    tokenEnd
+                );
+
+                // When the user already supplied the terminator, the parser-only one becomes
+                // a final empty statement. Remove only that artifact and retain every
+                // statement originating from the source.
+                if (statements[^1] is EmptyStatementSyntax)
+                    statements = statements.RemoveAt(statements.Count - 1);
+
+                // For comment-only input, the parser-only terminator is the sole statement.
+                // Removing it must not turn the token into an apparently valid empty list.
+                if (statements.Count is 0)
+                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart));
 
                 return new UnbufferedCodeToken
                 {
                     Start = start,
-                    Value = value.ToString(),
-                    End = source.Consume(valueStart + value.Length)
+                    Statements = statements,
+                    End = source.Consume(tokenEnd)
                 };
             }
 
             UnbufferedCodeToken TryTokenizeBlock()
             {
-                StringBuilder value = new();
-
                 int tokenEnd = valueStart;
-                int? blockIndent = null;
-
-                bool
-                    firstLine = true,
-                    hasCode = false;
 
                 while (LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation))
                 {
@@ -73,52 +128,40 @@ namespace Pug.Internals
                         // <TAB>code
                         //   p
                         state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
-
-                        if (!blockIndent.HasValue)
-                            blockIndent = lineIndentation.Indents;
                     }
 
-                    int contentPrefixLength = lineIndentation.PrefixLength;
+                    int contentStart = tokenEnd + lineIndentation.PrefixLength;
 
-                    if (blockIndent is int indents)
-                        contentPrefixLength = lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, indents);
-
-                    int
-                        contentStart = tokenEnd + contentPrefixLength,
-                        contentLength = source.ReadUntil(contentStart, "\r\n").Length;
-
-                    if (!firstLine)
-                        value.Append('\n');
-
-                    firstLine = false;
-
-                    if (contentLength > 0)
-                    {
-                        ReadOnlySpan<char> line = source.Read(contentStart, contentLength);
-
-                        // Validate without allocating per-line strings that the block contains
-                        // more than whitespace. Once code is found, later lines need no scan.
-                        for (int index = 0; index < line.Length && !hasCode; index++)
-                            hasCode = !char.IsWhiteSpace(line[index]);
-
-                        source.AppendTo(value, contentStart, contentLength);
-                    }
-
-                    tokenEnd = contentStart + contentLength;
+                    tokenEnd = contentStart + source.ReadUntil(contentStart, "\r\n").Length;
                 }
 
-                if (!hasCode)
-                    throw new LexerException(Resources.UnbufferedCodeToken_EmptyCode, source.GetLocation(tokenEnd));
+                SyntaxList<StatementSyntax> statements = ParseStatements
+                (
+                    source,
+                    // Preserve indentation and line endings so Roslyn's character offsets
+                    // map directly back to the consumed source.
+                    source.Read(valueStart, tokenEnd - valueStart).ToString(),
+                    valueStart,
+                    tokenEnd
+                );
+
+                if (statements.Count is 0)
+                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd));
 
                 SourceLocation end = source.Consume(tokenEnd);
 
                 return new UnbufferedCodeToken
                 {
                     Start = start,
-                    Value = value.ToString(),
+                    Statements = statements,
                     End = end
                 };
             }
         }
+
+        /// <summary>
+        /// Gets the parsed C# statements.
+        /// </summary>
+        public required SyntaxList<StatementSyntax> Statements { get; init; }
     }
 }
