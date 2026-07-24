@@ -109,19 +109,19 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldThrowWhenDashHasNoCode()
+        [TestCase("-", 1, 2)]
+        [TestCase("- ", 1, 3)]
+        [TestCase("-\t", 1, 3)]
+        public static void TryTokenize_ShouldThrowWhenDashHasNoCode(string input, int expectedLine, int expectedColumn)
         {
-            SourceReader source = new(new StringReader("-"));
+            SourceReader source = new(new StringReader(input));
 
             LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
 
-        [TestCase("- ", 1, 3)]
-        [TestCase("-\t", 1, 3)]
         [TestCase("-\n", 2, 1)]
         [TestCase("-\n  \n", 3, 1)]
         [TestCase("-\n  \n  \n", 4, 1)]

@@ -359,8 +359,8 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(2, 2)));
         }
 
-        [TestCase("\n", TestName = "Commit_ShouldMaintainLocation_WithLf")]
-        [TestCase("\r\n", TestName = "Commit_ShouldMaintainLocation_WithCrLf")]
+        [TestCase("\n", TestName = "Consume_ShouldMaintainLocation_WithLf")]
+        [TestCase("\r\n", TestName = "Consume_ShouldMaintainLocation_WithCrLf")]
         public static void Consume_ShouldMaintainLocationWithSupportedLineBreaks(string lineBreak)
         {
             string inputText = $"ab{lineBreak}cd{lineBreak}ef";

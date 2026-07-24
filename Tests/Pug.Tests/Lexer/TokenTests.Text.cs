@@ -124,7 +124,6 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Peek(0), Is.EqualTo('\n'));
         }
 
-        [Test]
         [TestCase("Hello #!", 9)]
         [TestCase("#!", 3)]
         [TestCase("#[strong text]", 15)]

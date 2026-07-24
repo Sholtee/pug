@@ -244,11 +244,10 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("#{name", 7)]
-        [TestCase("#{name next}", 8)]
-        public static void ReadExpression_ShouldThrowWithoutExpectedTerminator(string input, int expectedColumn)
+        [Test]
+        public static void ReadExpression_ShouldThrowWithoutExpectedTerminator()
         {
-            SourceReader source = new(new StringReader(input));
+            SourceReader source = new(new StringReader("#{name"));
 
             LexerException error = Assert.Throws<LexerException>
             (
@@ -256,7 +255,23 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [Test]
+        public static void ReadExpression_ShouldThrowForInvalidExpressionBeforeExpectedTerminator()
+        {
+            const string c_input = "#{name next}";
+            SourceReader source = new(new StringReader(c_input));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => ExpressionToken.ReadExpression(source, 2, '}', out _)
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 8)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
