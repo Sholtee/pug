@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Linq;
+using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -21,11 +22,48 @@ namespace Pug.Internals
     {
         #region Private
         private const string
-            c_lineEndChars = "\r\n",
             c_spaces = " \t";
 
-        private static ExpressionSyntax ParseExpression(SourceReader source, int start, string input, bool consumeFullText)
+        private static string ReadExpressionInput(SourceReader source, int start)
         {
+            int lineStart = start;
+            StringBuilder? normalized = null;
+
+            while (true)
+            {
+                ReadOnlySpan<char> line = source.ReadUntil(lineStart, "\r\n");
+
+                int
+                    expressionEnd = lineStart + line.Length,
+                    lineBreakLength = !line.IsEmpty && line[^1] is '`'
+                        ? source.GetLineBreakLength(expressionEnd)
+                        : 0;
+
+                if (lineBreakLength is 0)
+                {
+                    if (normalized is null)
+                        return source.Read(start, expressionEnd - start).ToString();
+
+                    source.AppendTo(normalized, lineStart, line.Length);
+                    return normalized.ToString();
+                }
+
+                normalized ??= new StringBuilder(line.Length + lineBreakLength);
+                source.AppendTo(normalized, lineStart, line.Length - 1);
+
+                // Roslyn does not recognize PUG's continuation marker. Replace it with a
+                // same-width whitespace placeholder instead of removing it so syntax spans,
+                // token boundaries, and diagnostic offsets stay aligned with the source.
+                source.AppendTo(normalized.Append(' '), expressionEnd, lineBreakLength);
+
+                lineStart = expressionEnd + lineBreakLength;
+            }
+        }
+
+        private static ExpressionSyntax ParseExpression(SourceReader source, int start, bool consumeFullText)
+        {
+            string input = ReadExpressionInput(source, start);
+
             ExpressionSyntax node = SyntaxFactory.ParseExpression
             (
                 input,
@@ -99,48 +137,44 @@ namespace Pug.Internals
         #endregion
 
         /// <summary>
-        /// Reads a C# expression from the current line.
+        /// Reads a C# expression, including lines joined by an explicit continuation marker.
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
-        /// <param name="consumeFullText">Whether all text before the line boundary must belong to the expression.</param>
+        /// <param name="consumeFullText">Whether all text before the uncontinued line boundary must belong to the expression.</param>
         /// <returns>The parsed expression without outer whitespace trivia.</returns>
-        /// <remarks>Expressions cannot contain line breaks.</remarks>
+        /// <remarks>A backtick immediately followed by a line break continues the expression on the next physical line.</remarks>
 #if DEBUG
         internal
 #endif
         protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
         {
-            string input = source.ReadUntil(start, c_lineEndChars).ToString();
-
             ExpressionSyntax node = ParseExpression
             (
                 source,
                 start,
-                input,
                 consumeFullText
             );
 
-            int parsedExpressionStart = consumeFullText ? node.FullSpan.Start : node.Span.Start;
-
             int parsedExpressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
 
-            ReadOnlySpan<char> expression = input.AsSpan(parsedExpressionStart, parsedExpressionEnd - parsedExpressionStart);
-
             if (!consumeFullText)
+            {
                 // Roslyn attaches separator whitespace to a partially consumed expression as trailing
                 // trivia. Exclude it from the token boundary.
-                expression = expression.TrimEnd(c_spaces);
+                ReadOnlySpan<char> expression = source.Read(start, parsedExpressionEnd);
+                parsedExpressionEnd -= expression.Length - expression.TrimEnd(c_spaces).Length;
+            }
 
-            tokenEnd = start + parsedExpressionStart + expression.Length;
+            tokenEnd = start + parsedExpressionEnd;
 
             // Outer whitespace remains part of the consumed source but not the parsed expression.
             return TrimOuterWhitespaceTrivia(node);
         }
 
         /// <summary>
-        /// Reads a C# expression followed by the expected terminator from the current line.
+        /// Reads a C# expression followed by the expected terminator, including explicitly continued lines.
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset where the expression starts.</param>
@@ -152,13 +186,10 @@ namespace Pug.Internals
 #endif
         protected static ExpressionSyntax ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
         {
-            string input = source.ReadUntil(start, c_lineEndChars).ToString();
-
             ExpressionSyntax node = ParseExpression
             (
                 source,
                 start,
-                input,
                 consumeFullText: false
             );
 

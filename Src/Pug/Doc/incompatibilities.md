@@ -14,9 +14,30 @@ runtime helpers are not expected to work unchanged. The reason is deliberate:
 templates should bind directly to .NET models and use the same expression
 language as the host application.
 
-C# expressions in PUG templates must remain on one physical line. A line break
-ends the expression even when it appears inside parentheses, brackets, braces,
-or a string literal.
+C# expressions normally end at the next physical line break, even when it
+appears inside parentheses, brackets, or braces. Without an explicit
+continuation, PUG cannot infer whether an indented line belongs to the C#
+condition or describes a nested template node:
+
+```pug
+if user
+  .IsItAClassOrTheConditionContinuation
+  p Welcome
+```
+
+Here the condition ends after `user`; PUG interprets the following lines as
+template syntax. A backtick immediately followed by an LF or CRLF line break
+makes the member-access line part of the condition instead:
+
+```pug
+if user `
+  .IsItAClassOrTheConditionContinuation
+  p Welcome
+```
+
+The continuation line's leading whitespace belongs to the C# expression and
+does not affect PUG block indentation. The backtick must be the final character
+before the line break; intervening spaces disable continuation.
 
 ## Typed Mixin Parameters
 
@@ -66,8 +87,7 @@ instead, keeping any required spaces in the surrounding text nodes:
 ```pug
 div
   | This is a
-  b
-    span bold
+  b: span: bold
   |  text
 ```
 
