@@ -124,11 +124,11 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unbuffered code requires a statement or an indented code block..
+        ///   Looks up a localized string similar to Unbuffered code must contain valid C# statements only..
         /// </summary>
-        internal static string UnbufferedCodeToken_EmptyCode {
+        internal static string UnbufferedCodeToken_InvalidCode {
             get {
-                return ResourceManager.GetString("UnbufferedCodeToken_EmptyCode", resourceCulture);
+                return ResourceManager.GetString("UnbufferedCodeToken_InvalidCode", resourceCulture);
             }
         }
         
