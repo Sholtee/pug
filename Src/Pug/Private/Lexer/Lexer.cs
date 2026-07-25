@@ -15,9 +15,67 @@ namespace Pug.Internals
     internal static class Lexer
     {
         #region Private
+        /// <summary>
+        /// Builds the immutable lexer-mode graph.
+        /// </summary>
+        /// <remarks>
+        /// <code>
+        /// Preamble:
+        ///   Newline | Using                     -&gt; Preamble
+        ///   Doctype                             -&gt; LineEnd
+        ///   otherwise                           -&gt; Default rules
+        ///
+        /// Default:
+        ///   Eos | Layout                        -&gt; Default
+        ///   otherwise                           -&gt; Statement rules
+        ///
+        /// Statement:
+        ///   Class | Id | DynamicTag | Tag       -&gt; Tag
+        ///   Filter                              -&gt; Filter
+        ///   Pipe | StartText                    -&gt; Text
+        ///   otherwise                           -&gt; LineEnd
+        ///
+        /// Tag:
+        ///   Eos | Layout                        -&gt; Default
+        ///   Colon                               -&gt; Statement
+        ///   AndAttributes | Class | Id          -&gt; Tag
+        ///   RenderedExpression | Slash          -&gt; LineEnd
+        ///   StartAttributes                     -&gt; Attributes
+        ///   StartText                           -&gt; Text
+        ///   Dot                                 -&gt; StartPipelessText
+        ///
+        /// Attributes:
+        ///   Attribute                           -&gt; Attributes
+        ///   EndAttributes                       -&gt; Tag
+        ///
+        /// Text:
+        ///   TextInterpolation | Text            -&gt; Text
+        ///   Eos | Layout                        -&gt; Default
+        ///
+        /// StartPipelessText:
+        ///   StartPipelessText                   -&gt; PipelessText
+        ///   Eos | Layout                        -&gt; Default
+        ///
+        /// PipelessText:
+        ///   TextInterpolation | PipelessText    -&gt; PipelessText
+        ///   Eos | Layout                        -&gt; Default
+        ///
+        /// Filter:
+        ///   StartAttributes                     -&gt; FilterAttributes
+        ///   otherwise                           -&gt; StartPipelessText
+        ///
+        /// FilterAttributes:
+        ///   Attribute                           -&gt; FilterAttributes
+        ///   EndAttributes                       -&gt; StartPipelessText
+        ///
+        /// LineEnd:
+        ///   Eos | Layout                        -&gt; Default
+        /// </code>
+        /// </remarks>
         static Lexer()
         {
             RegistrationSet
+                preambleMode = new(),
                 defaultMode = new(),
                 statementMode = new(),
                 tagMode = new(),
@@ -27,12 +85,13 @@ namespace Pug.Internals
                 textMode = new(),
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
+                lineEnd = new();
 
-                // Line-end handling accepts only layout or the physical end of the source.
-                // Both continue with the default registrations.
-                lineEnd = new RegistrationSet()
-                    .Register<EosToken>(defaultMode)
-                    .Register<LayoutToken>(defaultMode, LayoutToken.ExpectedTokenNames);
+            // Line-end handling accepts only layout or the physical end of the source.
+            // Both continue with the default registrations.
+            lineEnd
+                .Register<EosToken>(defaultMode)
+                .Register<LayoutToken>(defaultMode, LayoutToken.ExpectedTokenNames);
 
             // Default registrations include line-end handling so layout can be
             // consumed before the next statement.
@@ -40,6 +99,15 @@ namespace Pug.Internals
 
             RegisterStatementTokens(defaultMode);
             RegisterStatementTokens(statementMode);
+
+            // A direct newline registration preserves the preamble only while indentation
+            // remains unchanged. Other layout transitions fall through to defaultMode and
+            // therefore close the preamble.
+            preambleMode
+                .Register<NewlineToken>(preambleMode, [])
+                .Register<UsingToken>(preambleMode)
+                .Register<DoctypeToken>(lineEnd, [])
+                .Include(defaultMode);
 
             tagMode
                 .Include(lineEnd)
@@ -81,6 +149,7 @@ namespace Pug.Internals
                 .Register<AttributeToken>(filterAttributesMode)
                 .Register<EndAttributesToken>(startPipelessTextMode);
 
+            Preamble = preambleMode;
             Default = defaultMode;
             Statement = statementMode;
             Tag = tagMode;
@@ -123,7 +192,12 @@ namespace Pug.Internals
         #endregion
 
         /// <summary>
-        /// Gets the registrations used at the beginning of a source or after layout.
+        /// Gets the registrations used for namespace imports and the optional doctype at the beginning of a source.
+        /// </summary>
+        public static ILexerMode Preamble { get; }
+
+        /// <summary>
+        /// Gets the registrations used at the beginning of a body statement or after layout.
         /// </summary>
         public static ILexerMode Default { get; }
 
@@ -158,12 +232,12 @@ namespace Pug.Internals
         public static ILexerMode LineEnd { get; }
 
         /// <summary>
-        /// Extracts tokens from the supplied source using <see cref="Default"/> registrations.
+        /// Extracts tokens from the supplied source using <see cref="Preamble"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source) => Tokenize(source, Default);
+        public static IEnumerable<Token> Tokenize(SourceReader source) => Tokenize(source, Preamble);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
@@ -182,7 +256,6 @@ namespace Pug.Internals
                 tokens.Clear();
 
                 if (!mode.TryTokenize(state, tokens, out ILexerMode nextMode))
-                {
                     throw new LexerException
                     (
                         string.Format
@@ -193,7 +266,6 @@ namespace Pug.Internals
                         ),
                         source.Location
                     );
-                }
 
                 for (int index = 0; index < tokens.Count; index++)
                     yield return tokens[index];

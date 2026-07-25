@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents an <c>extends</c> token for template inheritance.
     /// </summary>
     /// <example><code><![CDATA[extends layout.pug]]></code></example>
-    internal sealed record ExtendsToken : KeywordValueToken
+    internal sealed record ExtendsToken : KeywordValueToken<string>
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {

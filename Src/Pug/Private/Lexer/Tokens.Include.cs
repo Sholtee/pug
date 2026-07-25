@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents an <c>include</c> token for including another Pug file.
     /// </summary>
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
-    internal sealed record IncludeToken : KeywordValueToken
+    internal sealed record IncludeToken : KeywordValueToken<string>
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {

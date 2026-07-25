@@ -10,11 +10,15 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for keyword tokens that capture a raw value from their source line.
     /// </summary>
-    internal abstract record KeywordValueToken : ValueToken
+    internal abstract record KeywordValueToken<TValue> : Token
     {
         protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)
+            => TryReadKeywordValue(source, keyword, out value, out _, out tokenEnd);
+
+        protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int valueStart, out int tokenEnd)
         {
             value = string.Empty;
+            valueStart = 0;
             tokenEnd = 0;
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
@@ -24,20 +28,27 @@ namespace Pug.Internals
             {
                 if (source.IsEndOfLine(keyword.Length))
                 {
-                    tokenEnd = keyword.Length;
+                    valueStart = tokenEnd = keyword.Length;
                     return true;
                 }
 
                 return false;
             }
 
-            int valueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
-            ReadOnlySpan<char> rawValue = source.ReadUntil(valueStart, c_lineBreakCharacters);
+            int rawValueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
 
-            value = rawValue.ToString().Trim();
-            tokenEnd = valueStart + rawValue.Length;
+            ReadOnlySpan<char> rawValue = source.ReadUntil(rawValueStart, c_lineBreakCharacters);
+
+            value = rawValue.Trim().ToString();
+            valueStart = rawValueStart + rawValue.Length - rawValue.TrimStart().Length;
+            tokenEnd = rawValueStart + rawValue.Length;
 
             return true;
         }
+
+        /// <summary>
+        /// Gets the value captured by the token.
+        /// </summary>
+        public required TValue Value { get; init; }
     }
 }

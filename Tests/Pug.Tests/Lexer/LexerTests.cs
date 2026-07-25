@@ -93,6 +93,7 @@ namespace Pug.Lexer.Tests
                 {
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),
+                    new SyntaxNodeConverter<NameSyntax>(),
                     new SyntaxNodeConverter<ParameterListSyntax>(),
                     new SyntaxListConverter<StatementSyntax>()
                 },

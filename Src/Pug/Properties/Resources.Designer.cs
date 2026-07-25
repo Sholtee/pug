@@ -131,6 +131,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("UnbufferedCodeToken_InvalidCode", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Using directive must contain a valid C# namespace name..
+        /// </summary>
+        internal static string UsingToken_InvalidNamespace {
+            get {
+                return ResourceManager.GetString("UsingToken_InvalidNamespace", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Invalid expression..
