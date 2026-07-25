@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
             Assert.That(token, Is.TypeOf<MixinToken>());
 
             MixinToken mixinToken = (MixinToken) token;
-            ParameterListSyntax? parameterList = mixinToken.Parameters;
+            ParameterListSyntax? parameterList = mixinToken.InputList;
 
             Assert.Multiple
             (

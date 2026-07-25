@@ -1,7 +1,7 @@
 [
   {
     "$type": "Pug.Internals.MixinToken",
-    "Parameters": "(string title)",
+    "InputList": "(string title)",
     "Name": "panel",
     "Start": {
       "Line": 1,
@@ -131,7 +131,7 @@
   },
   {
     "$type": "Pug.Internals.CallToken",
-    "Arguments": "(\u0022Details\u0022)",
+    "InputList": "(\u0022Details\u0022)",
     "Name": "panel",
     "Start": {
       "Line": 5,

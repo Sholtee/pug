@@ -15,13 +15,8 @@ namespace Pug.Internals
     /// Represents a <c>call</c> token for invoking a mixin.
     /// </summary>
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
-    internal sealed record CallToken : NamedMixinToken
+    internal sealed record CallToken : NamedMixinToken<ArgumentListSyntax>
     {
-        /// <summary>
-        /// Gets the <see cref="ArgumentListSyntax"/> captured by the token, or <see langword="null" /> when none was provided.
-        /// </summary>
-        public required ArgumentListSyntax? Arguments { get; init; }
-
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
@@ -68,7 +63,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Name = name.ToString(),
-                    Arguments = arguments,
+                    InputList = arguments,
                     End = source.Consume(tokenEnd)
                 }
             );

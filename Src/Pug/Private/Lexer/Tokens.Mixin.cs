@@ -15,13 +15,8 @@ namespace Pug.Internals
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
-    internal sealed record MixinToken : NamedMixinToken
+    internal sealed record MixinToken : NamedMixinToken<ParameterListSyntax>
     {
-        /// <summary>
-        /// Gets the <see cref="ParameterListSyntax"/> captured by the token, or <see langword="null" /> when none was provided.
-        /// </summary>
-        public required ParameterListSyntax? Parameters { get; init; }
-
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             const string c_keyword = "mixin";
@@ -65,7 +60,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Name = name.ToString(),
-                    Parameters = parameters,
+                    InputList = parameters,
                     End = source.Consume(tokenEnd)
                 }
             );

@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
             Assert.That(token, Is.TypeOf<CallToken>());
 
             CallToken callToken = (CallToken) token;
-            ArgumentListSyntax? argumentList = callToken.Arguments;
+            ArgumentListSyntax? argumentList = callToken.InputList;
 
             Assert.Multiple
             (

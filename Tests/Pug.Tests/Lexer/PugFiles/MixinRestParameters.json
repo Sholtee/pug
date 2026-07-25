@@ -1,7 +1,7 @@
 [
   {
     "$type": "Pug.Internals.MixinToken",
-    "Parameters": "(string tag, params object[] items)",
+    "InputList": "(string tag, params object[] items)",
     "Name": "list",
     "Start": {
       "Line": 1,
@@ -134,7 +134,7 @@
   },
   {
     "$type": "Pug.Internals.CallToken",
-    "Arguments": "(\u0022ul\u0022, 1, 2, 3)",
+    "InputList": "(\u0022ul\u0022, 1, 2, 3)",
     "Name": "list",
     "Start": {
       "Line": 5,
