@@ -46,4 +46,6 @@ namespace Pug.Internals
             return true;
         }
     }
+
+    internal abstract record KeywordValueToken : KeywordValueToken<string>;
 }

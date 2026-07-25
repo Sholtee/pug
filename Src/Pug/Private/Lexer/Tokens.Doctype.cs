@@ -11,7 +11,7 @@ namespace Pug.Internals
     /// Represents a <c>doctype</c> token.
     /// </summary>
     /// <example><code><![CDATA[doctype html]]></code></example>
-    internal sealed record DoctypeToken : KeywordValueToken<string>
+    internal sealed record DoctypeToken : KeywordValueToken
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
