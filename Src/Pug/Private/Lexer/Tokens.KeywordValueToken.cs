@@ -20,17 +20,15 @@ namespace Pug.Internals
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
                 return false;
 
-            switch (source.Peek(keyword.Length))
+            if (c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(keyword.Length)) < 0)
             {
-                case ' ' or '\t':
-                    break;
-
-                case int _ when source.IsEndOfLine(keyword.Length):
+                if (source.IsEndOfLine(keyword.Length))
+                {
                     tokenEnd = keyword.Length;
                     return true;
+                }
 
-                default:
-                    return false;
+                return false;
             }
 
             int valueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
