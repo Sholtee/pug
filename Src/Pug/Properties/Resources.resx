@@ -141,6 +141,9 @@
   <data name="UnbufferedCodeToken_InvalidCode" xml:space="preserve">
     <value>Unbuffered code must contain valid C# statements only.</value>
   </data>
+  <data name="UsingToken_InvalidNamespace" xml:space="preserve">
+    <value>Using directive must contain a valid C# namespace name.</value>
+  </data>
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>
   </data>

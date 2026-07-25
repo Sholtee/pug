@@ -17,6 +17,7 @@ namespace Pug.Lexer.Tests
     {
         [TestCase(".button", "button")]
         [TestCase(".button-primary", "button-primary")]
+        [TestCase(".button-primary_1", "button-primary_1")]
         [TestCase(".1up", "1up")]
         [TestCase(".-prefixed", "-prefixed")]
         [TestCase("._", "_")]
@@ -64,6 +65,7 @@ namespace Pug.Lexer.Tests
         [TestCase("")]
         [TestCase("button")]
         [TestCase(".")]
+        [TestCase(".@button")]
         [TestCase(".123")]
         [TestCase(".---")]
         [TestCase(".123-")]

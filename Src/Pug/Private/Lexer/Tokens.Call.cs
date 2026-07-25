@@ -15,13 +15,8 @@ namespace Pug.Internals
     /// Represents a <c>call</c> token for invoking a mixin.
     /// </summary>
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
-    internal sealed record CallToken : NamedMixinToken
+    internal sealed record CallToken : NamedMixinToken<ArgumentListSyntax>
     {
-        /// <summary>
-        /// Gets the <see cref="ArgumentListSyntax"/> captured by the token, or <see langword="null" /> when none was provided.
-        /// </summary>
-        public required ArgumentListSyntax? Arguments { get; init; }
-
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
@@ -30,18 +25,17 @@ namespace Pug.Internals
                 return false;
 
             // spaces are allowed between the + and the mixin name
-            int nameStart = source.Skip(1, c_spaces) + 1;
+            int nameStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, c_nameCharacters));
             if (name.IsEmpty)
                 return false;
 
             int tokenEnd = nameStart + name.Length;
-
             ArgumentListSyntax? arguments = null;
 
             // spaces are allowed between the mixin name and (
-            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.Peek(argumentsStart) is '(')
             {
@@ -58,7 +52,7 @@ namespace Pug.Internals
             // Whitespace immediately before a line boundary belongs to the call.
             // Leaving it behind would make the line-end registration reject an
             // otherwise complete mixin invocation.
-            int trailingWhitespaces = source.Skip(tokenEnd, c_spaces);
+            int trailingWhitespaces = source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                 tokenEnd += trailingWhitespaces;
@@ -69,7 +63,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Name = name.ToString(),
-                    Arguments = arguments,
+                    InputList = arguments,
                     End = source.Consume(tokenEnd)
                 }
             );

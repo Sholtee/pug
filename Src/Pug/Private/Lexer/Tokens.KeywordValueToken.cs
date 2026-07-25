@@ -10,36 +10,42 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for keyword tokens that capture a raw value from their source line.
     /// </summary>
-    internal abstract record KeywordValueToken : ValueToken
+    internal abstract record KeywordValueToken<TValue> : ValueToken<TValue>
     {
         protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)
+            => TryReadKeywordValue(source, keyword, out value, out _, out tokenEnd);
+
+        protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int valueStart, out int tokenEnd)
         {
             value = string.Empty;
+            valueStart = 0;
             tokenEnd = 0;
 
             if (!source.Read(0, keyword.Length).Equals(keyword, StringComparison.Ordinal))
                 return false;
 
-            switch (source.Peek(keyword.Length))
+            if (c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(keyword.Length)) < 0)
             {
-                case ' ':
-                    break;
-
-                case int _ when source.IsEndOfLine(keyword.Length):
-                    tokenEnd = keyword.Length;
+                if (source.IsEndOfLine(keyword.Length))
+                {
+                    valueStart = tokenEnd = keyword.Length;
                     return true;
+                }
 
-                default:
-                    return false;
+                return false;
             }
 
-            int valueStart = keyword.Length + source.Skip(keyword.Length, " ");
-            ReadOnlySpan<char> rawValue = source.ReadUntil(valueStart, "\r\n");
+            int rawValueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
 
-            value = rawValue.ToString().Trim();
-            tokenEnd = valueStart + rawValue.Length;
+            ReadOnlySpan<char> rawValue = source.ReadUntil(rawValueStart, c_lineBreakCharacters);
+
+            value = rawValue.Trim().ToString();
+            valueStart = rawValueStart + rawValue.Length - rawValue.TrimStart().Length;
+            tokenEnd = rawValueStart + rawValue.Length;
 
             return true;
         }
     }
+
+    internal abstract record KeywordValueToken : KeywordValueToken<string>;
 }

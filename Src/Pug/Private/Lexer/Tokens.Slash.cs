@@ -20,14 +20,12 @@ namespace Pug.Internals
             if (source.Peek(0) is not '/')
                 return false;
 
-            int tokenEnd = source.Skip(1, " \t") + 1;
-
             tokens.Add
             (
                 new SlashToken
                 {
                     Start = source.Location,
-                    End = source.Consume(tokenEnd)
+                    End = source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
                 }
             );
 

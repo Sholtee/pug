@@ -14,21 +14,21 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record KeywordExpressionToken : ExpressionToken
     {
-        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out ExpressionSyntax expression, out int tokenEnd, int offset = 0)
+        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out ExpressionSyntax expression, out int tokenEnd) =>
+            TryReadKeywordExpression(source, keyword, 0, out expression, out tokenEnd);
+
+        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, int offset, out ExpressionSyntax expression, out int tokenEnd)
         {
-            ReadOnlySpan<char> candidate = source.ReadUntil(offset, " \t(\r\n");
-            if (!candidate.Equals(keyword, StringComparison.Ordinal))
+            if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
             {
                 expression = null!;
                 tokenEnd = 0;
                 return false;
             }
 
-            int
-                keywordEnd = offset + keyword.Length,
-                valueStart = keywordEnd + source.Skip(keywordEnd, " \t");
+            int keywordEnd = offset + keyword.Length;
 
-            expression = ReadExpression(source, valueStart, out tokenEnd, consumeFullText: true);
+            expression = ReadExpression(source, keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters), out tokenEnd, consumeFullText: true);
 
             return true;
         }

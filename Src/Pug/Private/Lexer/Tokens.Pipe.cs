@@ -20,16 +20,18 @@ namespace Pug.Internals
             if (source.Peek(0) is not '|')
                 return false;
 
-            PipeToken token = new()
-            {
-                Start = source.Location,
-                End = source.Consume(1)
-            };
+            tokens.Add
+            (
+                new PipeToken
+                {
+                    Start = source.Location,
+                    End = source.Consume(1)
+                }
+            );
 
             if (source.Peek(0) is ' ')
                 source.Consume(1);
 
-            tokens.Add(token);
             return true;
         }
     }

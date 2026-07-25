@@ -1,0 +1,117 @@
+[
+  {
+    "$type": "Pug.Internals.UsingToken",
+    "Value": "System",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 13
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.UsingToken",
+    "Value": "System.Linq",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 18
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.DoctypeToken",
+    "Value": "html",
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 13
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "using",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 6
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "ordinary tag text",
+    "Start": {
+      "Line": 4,
+      "Column": 7
+    },
+    "End": {
+      "Line": 4,
+      "Column": 24
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 1
+    }
+  }
+]

@@ -21,6 +21,7 @@ namespace Pug.Lexer.Tests
         [TestCase("h1", "h1")]
         [TestCase("_component", "_component")]
         [TestCase("my-tag", "my-tag")]
+        [TestCase("my-tag_1", "my-tag_1")]
         [TestCase("svg:path", "svg:path")]
         [TestCase("my-tag:part_1", "my-tag:part_1")]
         public static void TryTokenize_ShouldReturnTagToken(string input, string value)
@@ -88,6 +89,7 @@ namespace Pug.Lexer.Tests
         [TestCase(":")]
         [TestCase("-tag")]
         [TestCase(":tag")]
+        [TestCase("@tag")]
         [TestCase(".class")]
         [TestCase(" tag")]
         public static void TryTokenize_ShouldRejectNonTagToken(string input)

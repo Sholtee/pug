@@ -16,24 +16,22 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for tokens that name a mixin.
     /// </summary>
-    internal abstract record NamedMixinToken : Token
+    /// <typeparam name="TSyntax">The type of input list syntax captured by the token.</typeparam>
+    internal abstract record NamedMixinToken<TSyntax> : Token where TSyntax : CSharpSyntaxNode
     {
-        protected const string c_spaces = " \t";
-
         /// <summary>
         /// Reads parenthesized C# syntax from the current line.
         /// </summary>
-        /// <typeparam name="TSyntax">The type of syntax to read.</typeparam>
         /// <param name="source">The source reader to inspect.</param>
         /// <param name="start">The offset where the syntax starts.</param>
         /// <param name="parse">The parser used to create the syntax node.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the closing parenthesis.</param>
         /// <returns>The parsed syntax node.</returns>
-        protected static TSyntax ReadParenthesizedSyntax<TSyntax>(SourceReader source, int start, Func<string, int, CSharpParseOptions?, bool, TSyntax> parse, out int tokenEnd) where TSyntax : CSharpSyntaxNode
+        protected static TSyntax ReadParenthesizedSyntax(SourceReader source, int start, Func<string, int, CSharpParseOptions?, bool, TSyntax> parse, out int tokenEnd)
         {
             TSyntax syntax = parse
             (
-                source.ReadUntil(start, "\r\n").ToString(),
+                source.ReadUntil(start, c_lineBreakCharacters).ToString(),
                 0,
                 CSharpParseOptions.Default,
                 false
@@ -60,5 +58,10 @@ namespace Pug.Internals
         /// Gets the mixin name.
         /// </summary>
         public required string Name { get; init; }
+
+        /// <summary>
+        /// Gets the input list captured by the token, or <see langword="null" /> when none was provided.
+        /// </summary>
+        public required TSyntax? InputList { get; init; }
     }
 }

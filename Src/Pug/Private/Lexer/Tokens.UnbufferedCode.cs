@@ -66,7 +66,7 @@ namespace Pug.Internals
                 return false;
 
             SourceLocation start = source.Location;
-            int valueStart = source.Skip(1, " \t") + 1;
+            int valueStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
             tokens.Add
             (
@@ -77,7 +77,7 @@ namespace Pug.Internals
 
             UnbufferedCodeToken TryTokenizeStatement()
             {
-                ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+                ReadOnlySpan<char> value = source.ReadUntil(valueStart, c_lineBreakCharacters);
                 int tokenEnd = valueStart + value.Length;
 
                 SyntaxList<StatementSyntax> statements = ParseStatements
@@ -132,7 +132,7 @@ namespace Pug.Internals
 
                     int contentStart = tokenEnd + lineIndentation.PrefixLength;
 
-                    tokenEnd = contentStart + source.ReadUntil(contentStart, "\r\n").Length;
+                    tokenEnd = contentStart + source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
                 }
 
                 SyntaxList<StatementSyntax> statements = ParseStatements
@@ -148,13 +148,11 @@ namespace Pug.Internals
                 if (statements.Count is 0)
                     throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd));
 
-                SourceLocation end = source.Consume(tokenEnd);
-
                 return new UnbufferedCodeToken
                 {
                     Start = start,
                     Statements = statements,
-                    End = end
+                    End = source.Consume(tokenEnd)
                 };
             }
         }

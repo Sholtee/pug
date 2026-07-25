@@ -21,9 +21,6 @@ namespace Pug.Internals
     internal abstract record ExpressionToken : Token
     {
         #region Private
-        private const string
-            c_spaces = " \t";
-
         private static string ReadExpressionInput(SourceReader source, int start)
         {
             int lineStart = start;
@@ -31,7 +28,7 @@ namespace Pug.Internals
 
             while (true)
             {
-                ReadOnlySpan<char> line = source.ReadUntil(lineStart, "\r\n");
+                ReadOnlySpan<char> line = source.ReadUntil(lineStart, c_lineBreakCharacters);
 
                 int
                     expressionEnd = lineStart + line.Length,
@@ -73,7 +70,7 @@ namespace Pug.Internals
             );
 
             int? errorOffset = node.IsMissing
-                ? input.Length - input.AsSpan().TrimStart(c_spaces).Length
+                ? input.Length - input.AsSpan().TrimStart(c_inlineWhitespaceCharacters).Length
                 : node
                     .GetDiagnostics()
                     .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)?
@@ -84,7 +81,7 @@ namespace Pug.Internals
                 if (consumeFullText && offset is 0 && node.Span.End > 0)
                 {
                     ReadOnlySpan<char> trailingInput = input.AsSpan(node.Span.End);
-                    int trailingTokenOffset = node.Span.End + trailingInput.Length - trailingInput.TrimStart(c_spaces).Length;
+                    int trailingTokenOffset = node.Span.End + trailingInput.Length - trailingInput.TrimStart(c_inlineWhitespaceCharacters).Length;
 
                     // Roslyn may attach an unexpected trailing token as skipped trivia and
                     // report the diagnostic on the valid expression at offset zero. Point at
@@ -164,7 +161,7 @@ namespace Pug.Internals
                 // Roslyn attaches separator whitespace to a partially consumed expression as trailing
                 // trivia. Exclude it from the token boundary.
                 ReadOnlySpan<char> expression = source.Read(start, parsedExpressionEnd);
-                parsedExpressionEnd -= expression.Length - expression.TrimEnd(c_spaces).Length;
+                parsedExpressionEnd -= expression.Length - expression.TrimEnd(c_inlineWhitespaceCharacters).Length;
             }
 
             tokenEnd = start + parsedExpressionEnd;

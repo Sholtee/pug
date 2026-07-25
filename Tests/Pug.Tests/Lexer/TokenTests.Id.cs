@@ -17,6 +17,7 @@ namespace Pug.Lexer.Tests
     {
         [TestCase("#main", "main")]
         [TestCase("#main-link", "main-link")]
+        [TestCase("#main-link_1", "main-link_1")]
         [TestCase("#1up", "1up")]
         [TestCase("#-prefixed", "-prefixed")]
         [TestCase("#_", "_")]
@@ -67,6 +68,7 @@ namespace Pug.Lexer.Tests
         [TestCase("main")]
         [TestCase("#")]
         [TestCase("# name")]
+        [TestCase("#@main")]
         [TestCase("#.class")]
         [TestCase("#:part")]
         [TestCase(".main")]

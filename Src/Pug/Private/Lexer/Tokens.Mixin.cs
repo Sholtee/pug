@@ -15,13 +15,8 @@ namespace Pug.Internals
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
-    internal sealed record MixinToken : NamedMixinToken
+    internal sealed record MixinToken : NamedMixinToken<ParameterListSyntax>
     {
-        /// <summary>
-        /// Gets the <see cref="ParameterListSyntax"/> captured by the token, or <see langword="null" /> when none was provided.
-        /// </summary>
-        public required ParameterListSyntax? Parameters { get; init; }
-
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             const string c_keyword = "mixin";
@@ -31,7 +26,7 @@ namespace Pug.Internals
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword.AsSpan(), StringComparison.Ordinal))
                 return false;
 
-            int nameStart = c_keyword.Length + source.Skip(c_keyword.Length, c_spaces);
+            int nameStart = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
             if (nameStart == c_keyword.Length)
                 return false;
 
@@ -42,7 +37,8 @@ namespace Pug.Internals
             int tokenEnd = nameStart + name.Length;
             ParameterListSyntax? parameters = null;
 
-            int parametersStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+            // spaces are allowed between the mixin name and (
+            int parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.Peek(parametersStart) is '(')
             {
@@ -56,7 +52,7 @@ namespace Pug.Internals
                 tokenEnd = parametersEnd;
             }
 
-            tokenEnd += source.Skip(tokenEnd, c_spaces);
+            tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             tokens.Add
             (
@@ -64,7 +60,7 @@ namespace Pug.Internals
                 {
                     Start = source.Location,
                     Name = name.ToString(),
-                    Parameters = parameters,
+                    InputList = parameters,
                     End = source.Consume(tokenEnd)
                 }
             );

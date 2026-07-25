@@ -23,7 +23,7 @@ namespace Pug.Internals
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
 
-            int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, " \t");
+            int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
             if (!source.IsEndOfLine(tokenEnd))
                 return false;
 

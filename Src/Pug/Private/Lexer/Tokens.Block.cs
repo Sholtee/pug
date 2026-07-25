@@ -69,12 +69,12 @@ namespace Pug.Internals
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
                     return null;
 
-                ReadOnlySpan<char> name = source.ReadUntil(nameStart, " \t\r\n/");
+                ReadOnlySpan<char> name = source.ReadUntil(nameStart, c_whitespaceCharacters + "/");
                 if (name.IsEmpty)
                     return null;
 
                 int tokenEnd = nameStart + name.Length;
-                int trailingWhitespaces = source.Skip(tokenEnd, " \t");
+                int trailingWhitespaces = source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
                 if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                     tokenEnd += trailingWhitespaces;
 

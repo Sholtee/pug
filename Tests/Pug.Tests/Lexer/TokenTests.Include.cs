@@ -17,6 +17,7 @@ namespace Pug.Lexer.Tests
         [TestCase("include includes/nav.pug", "includes/nav.pug")]
         [TestCase("include  includes/nav.pug  ", "includes/nav.pug")]
         [TestCase("include \tincludes/nav.pug\t", "includes/nav.pug")]
+        [TestCase("include\tincludes/nav.pug ", "includes/nav.pug")]
         public static void TryTokenize_ShouldReturnIncludeToken(string input, string value)
         {
             SourceReader source = new(new StringReader(input));
@@ -63,7 +64,6 @@ namespace Pug.Lexer.Tests
         [TestCase("includeincludes/nav.pug")]
         [TestCase("include\n")]
         [TestCase("include\r\n")]
-        [TestCase("include\tincludes/nav.pug")]
         [TestCase(" includes/nav.pug")]
         [TestCase(" include includes/nav.pug")]
         [TestCase("-include includes/nav.pug")]

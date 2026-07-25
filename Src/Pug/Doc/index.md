@@ -6,6 +6,8 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .N
 
 Template expressions use C# syntax and must remain on one physical line.
 
+Templates may begin with `using Namespace.Name` directives followed by an optional doctype. The preamble follows `using* -> doctype? -> template body`; blank lines preserve it, while the doctype or first body token closes it. Namespace directives omit the C# semicolon, and `using` is treated as a tag after the preamble.
+
 Mixin declarations use C# method parameter syntax; every nonempty parameter must include its type and name.
 
 Lexing failures

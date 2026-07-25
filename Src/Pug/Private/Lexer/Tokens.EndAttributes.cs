@@ -16,18 +16,16 @@ namespace Pug.Internals
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
-            int leadingWhitespace = source.Skip(0, " \t\r\n");
+            int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
 
             if (source.Peek(leadingWhitespace) is not ')')
                 return false;
-
-            SourceLocation start = source.Consume(leadingWhitespace);
 
             tokens.Add
             (
                 new EndAttributesToken
                 {
-                    Start = start,
+                    Start = source.Consume(leadingWhitespace),
                     End = source.Consume(1)
                 }
             );
