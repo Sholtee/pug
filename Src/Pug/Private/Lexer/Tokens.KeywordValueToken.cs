@@ -10,7 +10,7 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for keyword tokens that capture a raw value from their source line.
     /// </summary>
-    internal abstract record KeywordValueToken<TValue> : Token
+    internal abstract record KeywordValueToken<TValue> : ValueToken<TValue>
     {
         protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)
             => TryReadKeywordValue(source, keyword, out value, out _, out tokenEnd);
@@ -45,10 +45,5 @@ namespace Pug.Internals
 
             return true;
         }
-
-        /// <summary>
-        /// Gets the value captured by the token.
-        /// </summary>
-        public required TValue Value { get; init; }
     }
 }

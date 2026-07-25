@@ -13,6 +13,9 @@ namespace Pug.Internals
     /// <example><code><![CDATA[ul\n  li One]]></code></example>
     internal sealed record IndentToken : LayoutToken
     {
+        /// <summary>
+        /// Gets the total indentation width, in indentation characters, that identifies the newly opened block.
+        /// </summary>
         public required int Value { get; init; }
 
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
