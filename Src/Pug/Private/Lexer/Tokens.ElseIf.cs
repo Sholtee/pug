@@ -22,7 +22,7 @@ namespace Pug.Internals
 
             const string c_keyword = "else";
 
-            if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || source.Peek(c_keyword.Length) is not (' ' or '\t'))
+            if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(c_keyword.Length)) < 0)
                 return false;
 
             if (!TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd, c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters)))
