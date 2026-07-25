@@ -20,12 +20,12 @@ namespace Pug.Internals
     internal sealed record AttributeToken : RenderedValueToken
     {
         #region Private
-        private const string c_whitespace = " \t\r\n";
+        private const string c_whitespace = c_inlineWhitespaceCharacters + c_lineBreakCharacters;
 
         private static bool TryReadName(SourceReader source, ref int offset, out string name)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\" \t\r\n");
+            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\"" + c_whitespace);
 
             if (value.IsEmpty)
             {

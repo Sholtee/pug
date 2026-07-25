@@ -38,7 +38,7 @@ namespace Pug.Internals
                     return false;
             }
 
-            valueStart += source.Skip(valueStart, " \t");
+            valueStart += source.Skip(valueStart, c_inlineWhitespaceCharacters);
 
             if (source.IsEndOfLine(valueStart))
                 return false;

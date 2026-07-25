@@ -18,8 +18,6 @@ namespace Pug.Internals
     /// </summary>
     internal abstract record NamedMixinToken : Token
     {
-        protected const string c_spaces = " \t";
-
         /// <summary>
         /// Reads parenthesized C# syntax from the current line.
         /// </summary>
@@ -33,7 +31,7 @@ namespace Pug.Internals
         {
             TSyntax syntax = parse
             (
-                source.ReadUntil(start, "\r\n").ToString(),
+                source.ReadUntil(start, c_lineBreakCharacters).ToString(),
                 0,
                 CSharpParseOptions.Default,
                 false

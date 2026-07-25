@@ -78,7 +78,7 @@ namespace Pug.Internals
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
-                value = source.ReadUntil(offset, " \t\r\n");
+                value = source.ReadUntil(offset, c_inlineWhitespaceCharacters + c_lineBreakCharacters);
 
                 if (value.IsEmpty)
                     return false;
@@ -87,7 +87,7 @@ namespace Pug.Internals
                 return true;
             }
 
-            void SkipInlineWhitespaces() => offset += source.Skip(offset, " \t");
+            void SkipInlineWhitespaces() => offset += source.Skip(offset, c_inlineWhitespaceCharacters);
 
             string ReadIdentifier()
             {

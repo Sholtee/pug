@@ -33,8 +33,8 @@ namespace Pug.Internals
                     return false;
             }
 
-            int valueStart = keyword.Length + source.Skip(keyword.Length, " \t");
-            ReadOnlySpan<char> rawValue = source.ReadUntil(valueStart, "\r\n");
+            int valueStart = keyword.Length + source.Skip(keyword.Length, c_inlineWhitespaceCharacters);
+            ReadOnlySpan<char> rawValue = source.ReadUntil(valueStart, c_lineBreakCharacters);
 
             value = rawValue.ToString().Trim();
             tokenEnd = valueStart + rawValue.Length;

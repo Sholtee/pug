@@ -26,7 +26,7 @@ namespace Pug.Internals
 
             while (true)
             {
-                textEnd += source.ReadUntil(textEnd, "\r\n#!").Length;
+                textEnd += source.ReadUntil(textEnd, c_lineBreakCharacters + "#!").Length;
 
                 if (source.IsEndOfLine(textEnd))
                 {

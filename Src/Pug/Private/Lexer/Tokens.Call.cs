@@ -30,7 +30,7 @@ namespace Pug.Internals
                 return false;
 
             // spaces are allowed between the + and the mixin name
-            int nameStart = source.Skip(1, c_spaces) + 1;
+            int nameStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, c_nameCharacters));
             if (name.IsEmpty)
@@ -41,7 +41,7 @@ namespace Pug.Internals
             ArgumentListSyntax? arguments = null;
 
             // spaces are allowed between the mixin name and (
-            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.Peek(argumentsStart) is '(')
             {
@@ -58,7 +58,7 @@ namespace Pug.Internals
             // Whitespace immediately before a line boundary belongs to the call.
             // Leaving it behind would make the line-end registration reject an
             // otherwise complete mixin invocation.
-            int trailingWhitespaces = source.Skip(tokenEnd, c_spaces);
+            int trailingWhitespaces = source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                 tokenEnd += trailingWhitespaces;

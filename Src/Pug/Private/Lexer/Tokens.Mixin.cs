@@ -31,7 +31,7 @@ namespace Pug.Internals
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword.AsSpan(), StringComparison.Ordinal))
                 return false;
 
-            int nameStart = c_keyword.Length + source.Skip(c_keyword.Length, c_spaces);
+            int nameStart = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
             if (nameStart == c_keyword.Length)
                 return false;
 
@@ -42,7 +42,7 @@ namespace Pug.Internals
             int tokenEnd = nameStart + name.Length;
             ParameterListSyntax? parameters = null;
 
-            int parametersStart = tokenEnd + source.Skip(tokenEnd, c_spaces);
+            int parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.Peek(parametersStart) is '(')
             {
@@ -56,7 +56,7 @@ namespace Pug.Internals
                 tokenEnd = parametersEnd;
             }
 
-            tokenEnd += source.Skip(tokenEnd, c_spaces);
+            tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             tokens.Add
             (

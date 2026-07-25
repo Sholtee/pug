@@ -16,8 +16,7 @@ namespace Pug.Internals
     {
         protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out ExpressionSyntax expression, out int tokenEnd, int offset = 0)
         {
-            ReadOnlySpan<char> candidate = source.ReadUntil(offset, " \t(\r\n");
-            if (!candidate.Equals(keyword, StringComparison.Ordinal))
+            if (!source.ReadUntil(offset, c_inlineWhitespaceCharacters + "(" + c_lineBreakCharacters).Equals(keyword, StringComparison.Ordinal))
             {
                 expression = null!;
                 tokenEnd = 0;
@@ -26,7 +25,7 @@ namespace Pug.Internals
 
             int
                 keywordEnd = offset + keyword.Length,
-                valueStart = keywordEnd + source.Skip(keywordEnd, " \t");
+                valueStart = keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters);
 
             expression = ReadExpression(source, valueStart, out tokenEnd, consumeFullText: true);
 

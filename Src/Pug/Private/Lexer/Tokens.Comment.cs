@@ -30,7 +30,7 @@ namespace Pug.Internals
 
             bool isRendered = source.Peek(c_prefix.Length) is not '-';
             int valueStart = isRendered ? c_prefix.Length : c_prefix.Length + 1;
-            ReadOnlySpan<char> value = source.ReadUntil(valueStart, "\r\n");
+            ReadOnlySpan<char> value = source.ReadUntil(valueStart, c_lineBreakCharacters);
 
             tokens.Add
             (

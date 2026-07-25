@@ -11,6 +11,8 @@ namespace Pug.Internals
     internal abstract record Token
     {
         protected const string
+            c_inlineWhitespaceCharacters = " \t",
+            c_lineBreakCharacters = "\r\n",
             c_significantNameCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_",
             c_insignificantNameCharacters = "0123456789-",
             c_wordCharacters = c_significantNameCharacters + "0123456789",
