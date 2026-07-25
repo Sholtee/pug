@@ -78,7 +78,7 @@ namespace Pug.Internals
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
-                value = source.ReadUntil(offset, c_inlineWhitespaceCharacters + c_lineBreakCharacters);
+                value = source.ReadUntil(offset, c_whitespaceCharacters);
 
                 if (value.IsEmpty)
                     return false;

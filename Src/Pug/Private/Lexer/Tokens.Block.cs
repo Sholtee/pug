@@ -69,7 +69,7 @@ namespace Pug.Internals
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
                     return null;
 
-                ReadOnlySpan<char> name = source.ReadUntil(nameStart, c_inlineWhitespaceCharacters + c_lineBreakCharacters + "/");
+                ReadOnlySpan<char> name = source.ReadUntil(nameStart, c_whitespaceCharacters + "/");
                 if (name.IsEmpty)
                     return null;
 

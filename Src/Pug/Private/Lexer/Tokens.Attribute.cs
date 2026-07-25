@@ -20,12 +20,10 @@ namespace Pug.Internals
     internal sealed record AttributeToken : RenderedValueToken
     {
         #region Private
-        private const string c_whitespace = c_inlineWhitespaceCharacters + c_lineBreakCharacters;
-
         private static bool TryReadName(SourceReader source, ref int offset, out string name)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\"" + c_whitespace);
+            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\"" + c_whitespaceCharacters);
 
             if (value.IsEmpty)
             {
@@ -40,7 +38,7 @@ namespace Pug.Internals
 
         private static bool TryReadValue(SourceReader source, ref int offset, out ExpressionSyntax expression, out bool mustEscape)
         {
-            int offsetAfterName = offset + source.Skip(offset, c_whitespace);
+            int offsetAfterName = offset + source.Skip(offset, c_whitespaceCharacters);
 
             switch (source.Peek(offsetAfterName))
             {
@@ -60,13 +58,13 @@ namespace Pug.Internals
                     return false;
             }
 
-            expression = ReadExpression(source, offsetAfterName + source.Skip(offsetAfterName, c_whitespace), out offset);
+            expression = ReadExpression(source, offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters), out offset);
 
             int next = source.Peek(offset);
 
             // End of source is a valid boundary for the expression itself. The surrounding lexer mode
             // remains responsible for requiring EndAttributesToken, so an unclosed attribute list still fails.
-            if (next is not (-1 or ')' or ',') && c_whitespace.IndexOf((char) next) < 0)
+            if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
                 throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset));
 
             return true;
@@ -83,7 +81,7 @@ namespace Pug.Internals
             SourceReader source = state.Source;
 
             int
-                leadingWhitespace = source.Skip(0, c_whitespace),
+                leadingWhitespace = source.Skip(0, c_whitespaceCharacters),
                 offset = leadingWhitespace;
 
             if (!TryReadName(source, ref offset, out string name))
@@ -99,7 +97,7 @@ namespace Pug.Internals
                 mustEscape = false;
             }
 
-            int trailingOffset = offset + source.Skip(offset, c_whitespace);
+            int trailingOffset = offset + source.Skip(offset, c_whitespaceCharacters);
 
             // "," is allowed (but optional) after attributes
             if (source.Peek(trailingOffset) is ',')

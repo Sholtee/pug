@@ -12,6 +12,8 @@ namespace Pug.Internals
     /// </summary>
     internal readonly record struct LineIndentation(int LineBreakLength, int Indents, char? IndentCharacter)
     {
+        public const string InlineWhitespaceCharacters = " \t";
+
         public int PrefixLength { get; } = LineBreakLength + Indents;
 
         public static bool TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
@@ -28,7 +30,7 @@ namespace Pug.Internals
                 return false;
             }
 
-            int indents = source.Skip(offset + lineBreakLength, " \t");
+            int indents = source.Skip(offset + lineBreakLength, InlineWhitespaceCharacters);
 
             // Whitespace on a blank line is not structural indentation.
             if (source.IsEndOfLine(offset + lineBreakLength + indents))

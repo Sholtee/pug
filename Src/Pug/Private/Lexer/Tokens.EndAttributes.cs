@@ -16,7 +16,7 @@ namespace Pug.Internals
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
-            int leadingWhitespace = source.Skip(0, c_inlineWhitespaceCharacters + c_lineBreakCharacters);
+            int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
 
             if (source.Peek(leadingWhitespace) is not ')')
                 return false;
