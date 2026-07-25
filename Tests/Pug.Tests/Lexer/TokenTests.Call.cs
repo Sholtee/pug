@@ -52,6 +52,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+list", "list", null)]
         [TestCase("+ list", "list", null)]
         [TestCase("+\tlist", "list", null)]
+        [TestCase("+list-item_1", "list-item_1", null)]
         [TestCase("+list(items)", "list", "items")]
         [TestCase("+ list(items)", "list", "items")]
         [TestCase("+list  ", "list", null)]
@@ -129,6 +130,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+ ")]
         [TestCase("+\t")]
         [TestCase("+\nlist")]
+        [TestCase("+@list")]
         [TestCase("list")]
         public static void TryTokenize_ShouldRejectNonCallToken(string input)
         {
@@ -149,6 +151,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+button= value", "= value")]
         [TestCase("+button: span", ": span")]
         [TestCase("+button.\n  text", ".\n  text")]
+        [TestCase("+button@invalid", "@invalid")]
         public static void Lexer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)
         {
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);

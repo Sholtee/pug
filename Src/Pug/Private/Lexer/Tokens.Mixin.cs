@@ -42,6 +42,7 @@ namespace Pug.Internals
             int tokenEnd = nameStart + name.Length;
             ParameterListSyntax? parameters = null;
 
+            // spaces are allowed between the mixin name and (
             int parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
             if (source.Peek(parametersStart) is '(')

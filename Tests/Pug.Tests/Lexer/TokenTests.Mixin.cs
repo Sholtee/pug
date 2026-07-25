@@ -46,6 +46,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list", "list", null)]
         [TestCase("mixin  list", "list", null)]
         [TestCase("mixin\tlist", "list", null)]
+        [TestCase("mixin  list-item_1", "list-item_1", null)]
         [TestCase("mixin list()", "list", "")]
         [TestCase("mixin list(string[] items)", "list", "string[] items")]
         [TestCase("mixin list (string[] items)", "list", "string[] items")]
@@ -123,6 +124,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin\nlist")]
         [TestCase("mixinlist")]
         [TestCase("mixin-list")]
+        [TestCase("mixin @list")]
         [TestCase("list")]
         public static void TryTokenize_ShouldRejectNonMixinToken(string input)
         {

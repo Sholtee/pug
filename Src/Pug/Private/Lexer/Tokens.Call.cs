@@ -37,7 +37,6 @@ namespace Pug.Internals
                 return false;
 
             int tokenEnd = nameStart + name.Length;
-
             ArgumentListSyntax? arguments = null;
 
             // spaces are allowed between the mixin name and (
