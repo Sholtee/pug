@@ -148,13 +148,11 @@ namespace Pug.Internals
                 if (statements.Count is 0)
                     throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd));
 
-                SourceLocation end = source.Consume(tokenEnd);
-
                 return new UnbufferedCodeToken
                 {
                     Start = start,
                     Statements = statements,
-                    End = end
+                    End = source.Consume(tokenEnd)
                 };
             }
         }

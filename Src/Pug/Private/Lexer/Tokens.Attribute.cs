@@ -60,9 +60,7 @@ namespace Pug.Internals
                     return false;
             }
 
-            int valueStart = offsetAfterName + source.Skip(offsetAfterName, c_whitespace);
-
-            expression = ReadExpression(source, valueStart, out offset);
+            expression = ReadExpression(source, offsetAfterName + source.Skip(offsetAfterName, c_whitespace), out offset);
 
             int next = source.Peek(offset);
 

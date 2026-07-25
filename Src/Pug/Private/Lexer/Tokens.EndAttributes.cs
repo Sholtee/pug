@@ -21,13 +21,11 @@ namespace Pug.Internals
             if (source.Peek(leadingWhitespace) is not ')')
                 return false;
 
-            SourceLocation start = source.Consume(leadingWhitespace);
-
             tokens.Add
             (
                 new EndAttributesToken
                 {
-                    Start = start,
+                    Start = source.Consume(leadingWhitespace),
                     End = source.Consume(1)
                 }
             );

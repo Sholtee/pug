@@ -25,13 +25,11 @@ namespace Pug.Internals
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
             state.Indentation.PushIndent(lineIndentation.Indents);
 
-            int line = state.Source.Location.Line + 1;
-
             tokens.Add
             (
                 new IndentToken
                 {
-                    Start = new SourceLocation(line, 1),
+                    Start = new SourceLocation(state.Source.Location.Line + 1, 1),
                     End = state.Source.Consume(lineIndentation.PrefixLength),
                     Value = lineIndentation.Indents
                 }

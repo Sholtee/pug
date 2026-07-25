@@ -25,8 +25,7 @@ namespace Pug.Internals
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || source.Peek(c_keyword.Length) is not (' ' or '\t'))
                 return false;
 
-            int ifStart = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
-            if (!TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd, ifStart))
+            if (!TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd, c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters)))
                 return false;
 
             tokens.Add

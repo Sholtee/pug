@@ -5,8 +5,6 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Internals
 {
     /// <summary>
@@ -38,14 +36,12 @@ namespace Pug.Internals
             if (source.Peek(1) is not '{')
                 return false;
 
-            ExpressionSyntax expression = ReadExpression(source, 2, '}', out int tokenEnd);
-
             tokens.Add
             (
                 new TextInterpolationToken
                 {
                     Start = source.Location,
-                    Expression = expression,
+                    Expression = ReadExpression(source, 2, '}', out int tokenEnd),
                     End = source.Consume(tokenEnd),
                     MustEscape = mustEscape
                 }

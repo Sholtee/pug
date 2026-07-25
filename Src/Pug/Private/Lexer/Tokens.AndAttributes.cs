@@ -6,8 +6,6 @@
 using System;
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Internals
 {
     /// <summary>
@@ -24,15 +22,12 @@ namespace Pug.Internals
             if (!source.Read(0, c_attributes.Length).Equals(c_attributes, StringComparison.Ordinal))
                 return false;
 
-            int expressionStart = c_attributes.Length;
-            ExpressionSyntax expression = ReadExpression(source, expressionStart, ')', out int tokenEnd);
-
             tokens.Add
             (
                 new AndAttributesToken
                 {
                     Start = source.Location,
-                    Expression = expression,
+                    Expression = ReadExpression(source, c_attributes.Length, ')', out int tokenEnd),
                     End = source.Consume(tokenEnd),
                 }
             );

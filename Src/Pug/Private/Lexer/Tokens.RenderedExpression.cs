@@ -5,8 +5,6 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Internals
 {
     /// <summary>
@@ -43,14 +41,12 @@ namespace Pug.Internals
             if (source.IsEndOfLine(valueStart))
                 return false;
 
-            ExpressionSyntax expression = ReadExpression(source, valueStart, out int tokenEnd, consumeFullText: true);
-
             tokens.Add
             (
                 new RenderedExpressionToken
                 {
                     Start = source.Location,
-                    Expression = expression,
+                    Expression = ReadExpression(source, valueStart, out int tokenEnd, consumeFullText: true),
                     End = source.Consume(tokenEnd),
                     MustEscape = mustEscape
                 }
