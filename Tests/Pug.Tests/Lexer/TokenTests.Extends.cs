@@ -17,6 +17,7 @@ namespace Pug.Lexer.Tests
         [TestCase("extends layout.pug", "layout.pug")]
         [TestCase("extends  layout.pug  ", "layout.pug")]
         [TestCase("extends \tlayout.pug\t", "layout.pug")]
+        [TestCase("extends\tlayout.pug ", "layout.pug")]
         public static void TryTokenize_ShouldReturnExtendsToken(string input, string value)
         {
             SourceReader source = new(new StringReader(input));
@@ -64,7 +65,6 @@ namespace Pug.Lexer.Tests
         [TestCase("extendslayout.pug")]
         [TestCase("extends\n")]
         [TestCase("extends\r\n")]
-        [TestCase("extends\tlayout.pug")]
         [TestCase(" extends layout.pug")]
         [TestCase("-extends layout.pug")]
         public static void TryTokenize_ShouldRejectNonExtendsToken(string input)

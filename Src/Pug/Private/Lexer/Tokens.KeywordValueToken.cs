@@ -22,7 +22,7 @@ namespace Pug.Internals
 
             switch (source.Peek(keyword.Length))
             {
-                case ' ':
+                case ' ' or '\t':
                     break;
 
                 case int _ when source.IsEndOfLine(keyword.Length):
@@ -33,7 +33,7 @@ namespace Pug.Internals
                     return false;
             }
 
-            int valueStart = keyword.Length + source.Skip(keyword.Length, " ");
+            int valueStart = keyword.Length + source.Skip(keyword.Length, " \t");
             ReadOnlySpan<char> rawValue = source.ReadUntil(valueStart, "\r\n");
 
             value = rawValue.ToString().Trim();
