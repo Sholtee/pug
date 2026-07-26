@@ -61,7 +61,7 @@
   },
   {
     "$type": "Pug.Internals.IndentToken",
-    "IndentationWidth": 2,
+    "Width": 2,
     "Start": {
       "Line": 2,
       "Column": 1

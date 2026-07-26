@@ -16,7 +16,7 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the absolute indentation width, measured in indentation characters from the start of the line, that identifies the newly opened block.
         /// </summary>
-        public required int IndentationWidth { get; init; }
+        public required int Width { get; init; }
 
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
@@ -34,7 +34,7 @@ namespace Pug.Internals
                 {
                     Start = new SourceLocation(state.Source.Location.Line + 1, 1),
                     End = state.Source.Consume(lineIndentation.PrefixLength),
-                    IndentationWidth = lineIndentation.Indents
+                    Width = lineIndentation.Indents
                 }
             );
 
