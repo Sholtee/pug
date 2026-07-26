@@ -46,7 +46,7 @@ namespace Pug.Internals
                 new RenderedExpressionToken
                 {
                     Start = source.Location,
-                    Expression = ReadExpression(source, valueStart, out int tokenEnd, consumeFullText: true),
+                    Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
                     End = source.Consume(tokenEnd),
                     MustEscape = mustEscape
                 }

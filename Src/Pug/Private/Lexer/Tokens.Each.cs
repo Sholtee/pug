@@ -69,7 +69,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value,
                     Key = key,
-                    Expression = ReadExpression(source, offset, out offset, consumeFullText: true),
+                    Expression = ReadExpression(source, offset, consumeFullText: true, out offset),
                     End = source.Consume(offset),
                 }
             );

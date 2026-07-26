@@ -124,14 +124,25 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="expression">The expression to trim.</param>
         /// <returns>The expression without leading or trailing whitespace trivia.</returns>
-        private static ExpressionSyntax TrimOuterWhitespaceTrivia(ExpressionSyntax expression)
-        {
-            expression = TrimLeadingWhitespaceTrivia(expression);
-            expression = TrimTrailingWhitespaceTrivia(expression);
-
-            return expression;
-        }
+        private static ExpressionSyntax TrimOuterWhitespaceTrivia(ExpressionSyntax expression) => TrimTrailingWhitespaceTrivia
+        (
+            TrimLeadingWhitespaceTrivia(expression)
+        );
         #endregion
+
+        /// <summary>
+        /// Reads a C# expression, including lines joined by an explicit continuation marker.
+        /// </summary>
+        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="start">The offset where the expression starts.</param>
+        /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
+        /// <returns>The parsed expression without outer whitespace trivia.</returns>
+        /// <remarks>A backtick immediately followed by a line break continues the expression on the next physical line.</remarks>
+#if DEBUG
+        internal
+#endif
+        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out int tokenEnd) =>
+            ReadExpression(source, start, false, out tokenEnd);
 
         /// <summary>
         /// Reads a C# expression, including lines joined by an explicit continuation marker.
@@ -145,7 +156,7 @@ namespace Pug.Internals
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out int tokenEnd, bool consumeFullText = false)
+        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, bool consumeFullText, out int tokenEnd)
         {
             ExpressionSyntax node = ParseExpression
             (

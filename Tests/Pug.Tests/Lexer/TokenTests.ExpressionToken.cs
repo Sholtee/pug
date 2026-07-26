@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "model.Value + other";
             SourceReader source = new(new StringReader(c_expression));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
+            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
             Assert.That(value.ToFullString(), Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
@@ -103,7 +103,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = " \titems \t";
             SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
+            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
             Assert.That(value.ToFullString(), Is.EqualTo("items"));
             Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
@@ -119,7 +119,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => ExpressionToken.ReadExpression(source, 0, out _, consumeFullText: true)
+                () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
@@ -134,7 +134,7 @@ namespace Pug.Lexer.Tests
 
             LexerException error = Assert.Throws<LexerException>
             (
-                () => ExpressionToken.ReadExpression(source, 0, out _, consumeFullText: true)
+                () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
@@ -186,7 +186,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd, consumeFullText: true);
+            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
             Assert.That(value.ToFullString(), Is.EqualTo(input));
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
