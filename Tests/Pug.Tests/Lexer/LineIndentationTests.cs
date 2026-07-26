@@ -19,8 +19,10 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldRejectInputWithoutLineBreak()
         {
             SourceReader source = new(new StringReader("  span"));
+            LexerState state = new(source);
+            state.Indentation.IndentCharacter = '\t';
 
-            bool result = LineIndentation.TryRead(new LexerState(source), out LineIndentation indentation);
+            bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
             Assert.Multiple
             (
@@ -28,6 +30,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(result, Is.False);
                     Assert.That(indentation, Is.EqualTo(default(LineIndentation)));
+                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -38,8 +41,9 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldReadIndentation(string lineBreak, string indents, int lineBreakLength, char indentCharacter)
         {
             SourceReader source = new(new StringReader($"{lineBreak}{indents}span"));
+            LexerState state = new(source);
 
-            bool result = LineIndentation.TryRead(new LexerState(source), out LineIndentation indentation);
+            bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
             Assert.Multiple
             (
@@ -48,6 +52,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(result, Is.True);
                     Assert.That(indentation, Is.EqualTo(new LineIndentation(lineBreakLength, indents.Length, indentCharacter)));
                     Assert.That(indentation.PrefixLength, Is.EqualTo(lineBreakLength + indents.Length));
+                    Assert.That(state.Indentation.IndentCharacter, Is.Null);
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -113,6 +118,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, expectedColumn)));
+                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(indentCharacter));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

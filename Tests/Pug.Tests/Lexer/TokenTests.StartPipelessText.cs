@@ -1,0 +1,73 @@
+/********************************************************************************
+* TokenTests.StartPipelessText.cs                                               *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class StartPipelessTextTokenTests : TokenTest
+    {
+        [Test]
+        public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
+        {
+            SourceReader source = new(new StringReader("text"));
+            LexerState state = new(source);
+
+            AssertRejects<StartPipelessTextToken>(state);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldRejectEmptyBlock()
+        {
+            SourceReader source = new(new StringReader("\np"));
+            LexerState state = new(source);
+
+            AssertRejects<StartPipelessTextToken>(state);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
+        {
+            SourceReader source = new(new StringReader("\n"));
+            LexerState state = new(source);
+
+            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldStripParentIndent()
+        {
+            SourceReader source = new(new StringReader("\n    text"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+
+            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
+            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("  text"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldEstablishIndentationCharacter()
+        {
+            SourceReader source = new(new StringReader("\n\ttext"));
+            LexerState state = new(source);
+
+            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+
+            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+        }
+    }
+}
