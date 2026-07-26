@@ -10,14 +10,60 @@ namespace Pug.Internals
     /// <summary>
     /// Describes a physical line break and the indentation prefix after it.
     /// </summary>
+    /// <param name="LineBreakLength">The length of the physical line break, in characters.</param>
+    /// <param name="Indents">The number of inline whitespace characters following the line break.</param>
+    /// <param name="IndentCharacter">
+    /// The active indentation character, or <see langword="null"/> when the line does not establish structural indentation.
+    /// </param>
     internal readonly record struct LineIndentation(int LineBreakLength, int Indents, char? IndentCharacter)
     {
+        /// <summary>
+        /// Contains the characters recognized as inline whitespace while reading indentation.
+        /// </summary>
         public const string InlineWhitespaceCharacters = " \t";
 
+        /// <summary>
+        /// Gets the combined length of the physical line break and its following inline whitespace.
+        /// </summary>
         public int PrefixLength { get; } = LineBreakLength + Indents;
 
+        /// <summary>
+        /// Attempts to inspect a physical line break and its indentation prefix at the current source position without consuming it.
+        /// </summary>
+        /// <remarks>
+        /// This method does not modify <paramref name="state"/>. A newly observed indentation character is returned through
+        /// <paramref name="indentation"/> so the caller can commit it after successful tokenization.
+        /// </remarks>
+        /// <param name="state">The lexer state whose source and active indentation character are inspected.</param>
+        /// <param name="indentation">
+        /// When this method returns <see langword="true"/>, contains the inspected line indentation; otherwise, the default value.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> if a physical line break starts at the current source position; otherwise, <see langword="false"/>.
+        /// </returns>
+        /// <exception cref="LexerException">
+        /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
+        /// </exception>
         public static bool TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
 
+        /// <summary>
+        /// Attempts to inspect a physical line break and its indentation prefix at a source offset without consuming it.
+        /// </summary>
+        /// <remarks>
+        /// This method does not modify <paramref name="state"/>. A newly observed indentation character is returned through
+        /// <paramref name="indentation"/> so the caller can commit it after successful tokenization.
+        /// </remarks>
+        /// <param name="state">The lexer state whose source and active indentation character are inspected.</param>
+        /// <param name="offset">The zero-based offset from the current source position.</param>
+        /// <param name="indentation">
+        /// When this method returns <see langword="true"/>, contains the inspected line indentation; otherwise, the default value.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> if a physical line break starts at <paramref name="offset"/>; otherwise, <see langword="false"/>.
+        /// </returns>
+        /// <exception cref="LexerException">
+        /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
+        /// </exception>
         public static bool TryRead(LexerState state, int offset, out LineIndentation indentation)
         {
             SourceReader source = state.Source;
@@ -43,17 +89,15 @@ namespace Pug.Internals
 
             if (indents > 0)
             {
-                char observedIndentCharacter = (char) source.Peek(offset + lineBreakLength);
-
-                indentCharacter ??= observedIndentCharacter;
+                indentCharacter ??= (char) source.Peek(offset + lineBreakLength);
 
                 int matchingIndents = source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value });
 
-                if (observedIndentCharacter != indentCharacter || matchingIndents != indents)
+                if (matchingIndents != indents)
                     throw new LexerException
                     (
                         Resources.IndentToken_MixedIndentation,
-                        source.GetLocation(offset + lineBreakLength + (observedIndentCharacter == indentCharacter ? matchingIndents : 0))
+                        source.GetLocation(offset + lineBreakLength + matchingIndents)
                     );
             }
 
