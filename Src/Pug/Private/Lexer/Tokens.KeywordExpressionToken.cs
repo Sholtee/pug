@@ -28,7 +28,7 @@ namespace Pug.Internals
 
             int keywordEnd = offset + keyword.Length;
 
-            expression = ReadExpression(source, keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters), out tokenEnd, consumeFullText: true);
+            expression = ReadExpression(source, keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters), consumeFullText: true, out tokenEnd);
 
             return true;
         }

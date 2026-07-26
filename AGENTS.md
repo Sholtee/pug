@@ -24,6 +24,8 @@ For internal types and helpers, do not add general input validation or defensive
 
 Remove unused `using` directives. `IDE0005` is enforced as a build error.
 
+Place all `out` parameters after every non-`out` parameter in method declarations.
+
 Use these member naming conventions:
 
 - Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.
