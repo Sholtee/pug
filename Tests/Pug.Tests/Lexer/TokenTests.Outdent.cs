@@ -1,0 +1,123 @@
+/********************************************************************************
+* TokenTests.Outdent.cs                                                         *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    using Internals;
+    using Pug.Properties;
+
+    [TestFixture]
+    internal sealed class OutdentTokenTests : TokenTest
+    {
+        [Test]
+        public static void TryTokenize_ShouldRejectSameIndentation()
+        {
+            SourceReader source = new(new StringReader("\nspan"));
+            LexerState state = new(source);
+            Token[] tokens = [];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 0, null)), Is.False);
+                    Assert.That(tokens, Is.Empty);
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnOutdentTokenForPreviousIndentation()
+        {
+            SourceReader source = new(new StringReader("\n  span"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+
+            Token[] tokens = AssertTokenizesMany<LayoutToken>(state);
+
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new OutdentToken
+                    {
+                        Start = new SourceLocation(2, 4),
+                        End = new SourceLocation(2, 5)
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnMultipleOutdentTokensForMultipleClosedIndentations()
+        {
+            SourceReader source = new(new StringReader("\nspan"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.PushIndent(4);
+
+            Token[] tokens = AssertTokenizesMany<LayoutToken>(state);
+
+            // Each outdent marks one indentation column being closed.
+            Assert.That(
+                tokens,
+                Is.EqualTo(new Token[]
+                {
+                    new OutdentToken
+                    {
+                        Start = new SourceLocation(2, 4),
+                        End = new SourceLocation(2, 5)
+                    },
+                    new OutdentToken
+                    {
+                        Start = new SourceLocation(2, 2),
+                        End = new SourceLocation(2, 3)
+                    }
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForInconsistentIndentation()
+        {
+            SourceReader source = new(new StringReader("\n  span"));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(4);
+            Token[] tokens = [];
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 2, ' '))
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        error.Message,
+                        Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, 0, 4))
+                    );
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(tokens, Is.Empty);
+                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
+                    Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(4));
+                    Assert.That(state.Indentation.NextIndent, Is.Zero);
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+                }
+            );
+        }
+    }
+}
