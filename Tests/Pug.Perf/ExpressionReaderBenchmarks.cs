@@ -22,7 +22,7 @@ namespace Pug.Perf
         private abstract record ExpressionReader : ExpressionToken
         {
             public static ExpressionSyntax Read(SourceReader source, out int tokenEnd) =>
-                ReadExpression(source, 0, out tokenEnd, consumeFullText: true);
+                ReadExpression(source, 0, consumeFullText: true, out tokenEnd);
         }
 
         [Params("model.IsVisible", "model.Items[GetIndex(\"featured\")].Any(item => item.IsVisible)")]
