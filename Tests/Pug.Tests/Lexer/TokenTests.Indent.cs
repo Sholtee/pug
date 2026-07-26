@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 3),
-                    IndentationWidth = 2
+                    Width = 2
                 }));
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
             Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
@@ -77,7 +77,7 @@ namespace Pug.Lexer.Tests
                 {
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 5),
-                    IndentationWidth = 4
+                    Width = 4
                 }));
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
             Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(4));

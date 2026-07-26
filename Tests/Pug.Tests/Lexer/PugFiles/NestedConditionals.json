@@ -13,7 +13,7 @@
   },
   {
     "$type": "Pug.Internals.IndentToken",
-    "IndentationWidth": 2,
+    "Width": 2,
     "Start": {
       "Line": 2,
       "Column": 1
@@ -73,7 +73,7 @@
   },
   {
     "$type": "Pug.Internals.IndentToken",
-    "IndentationWidth": 2,
+    "Width": 2,
     "Start": {
       "Line": 4,
       "Column": 1
@@ -155,7 +155,7 @@
   },
   {
     "$type": "Pug.Internals.IndentToken",
-    "IndentationWidth": 2,
+    "Width": 2,
     "Start": {
       "Line": 6,
       "Column": 1
