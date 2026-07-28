@@ -1,4 +1,5 @@
 #nullable enable
+Pug.Internals.XmlWriterExtensions
 Pug.LexerException
 Pug.LexerException.LexerException(string! message, Pug.SourceLocation location) -> void
 Pug.LexerException.Location.get -> Pug.SourceLocation
@@ -9,3 +10,5 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+static Pug.Internals.XmlWriterExtensions.WriteClass(this System.Xml.XmlWriter! xmlWriter, System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> classes) -> System.Xml.XmlWriter!
+static Pug.Internals.XmlWriterExtensions.WriteStyle(this System.Xml.XmlWriter! xmlWriter, System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> styles) -> System.Xml.XmlWriter!
