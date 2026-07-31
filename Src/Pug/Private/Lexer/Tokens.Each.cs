@@ -5,6 +5,11 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
@@ -13,18 +18,69 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an <c>each</c> token for iterating over a C# expression with <c>in</c>.
     /// </summary>
-    /// <example><code><![CDATA[each item, index in items]]></code></example>
+    /// <example><code><![CDATA[each (T item, int index) in items]]></code></example>
     internal sealed record EachToken : ExpressionToken
     {
-        /// <summary>
-        /// Gets the value binding.
-        /// </summary>
-        public required string Value { get; init; }
+        #region Private
+        private static void ReadDeclarations(SourceReader source, int start, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out int tokenEnd)
+        {
+            if (source.Peek(start) is not '(')
+                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start));
+
+            ParameterListSyntax declarations = SyntaxFactory.ParseParameterList
+            (
+                // Read to the line boundary so Roslyn can find the matching close parenthesis when parameter types contain nested parentheses.
+                source.ReadUntil(start, c_lineBreakCharacters).ToString(),
+                offset: 0,
+                options: CSharpParseOptions.Default,
+                consumeFullText: false
+            );
+
+            if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } error)
+                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + error.Location.SourceSpan.Start));
+
+            SeparatedSyntaxList<ParameterSyntax> parameters = declarations.Parameters;
+            if
+            (
+                parameters.Count is not (1 or 2) ||
+                parameters.Any
+                (
+                    static parameter => parameter is
+                        // ([Attribute] int item)
+                        { AttributeLists.Count: > 0 } or
+
+                        // (ref int item)
+                        { Modifiers.Count: > 0 } or
+
+                        // (var item)
+                        { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
+
+                        // (int item = 0)
+                        { Default: not null }
+                )
+            )
+                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + declarations.OpenParenToken.SpanStart));
+
+            value = ConvertToVariableDeclaration(parameters[0]);
+            key = parameters.Count is 2
+                ? ConvertToVariableDeclaration(parameters[1])
+                : null;
+            tokenEnd = start + declarations.CloseParenToken.Span.End;
+
+            static VariableDeclarationSyntax ConvertToVariableDeclaration(ParameterSyntax parameter) =>
+                SyntaxFactory.VariableDeclaration(parameter.Type!, SyntaxFactory.SingletonSeparatedList(SyntaxFactory.VariableDeclarator(parameter.Identifier)));
+        }
+        #endregion
 
         /// <summary>
-        /// Gets the optional key or index binding.
+        /// Gets the explicitly typed value declaration.
         /// </summary>
-        public required string? Key { get; init; }
+        public required VariableDeclarationSyntax Value { get; init; }
+
+        /// <summary>
+        /// Gets the optional, explicitly typed key or index declaration.
+        /// </summary>
+        public required VariableDeclarationSyntax? Key { get; init; }
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
@@ -37,22 +93,9 @@ namespace Pug.Internals
 
             SkipInlineWhitespaces();
 
-            string value = ReadIdentifier();
+            ReadDeclarations(source, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset);
 
             SkipInlineWhitespaces();
-
-            string? key = null;
-
-            if (source.Peek(offset) is ',')
-            {
-                offset++;
-
-                SkipInlineWhitespaces();
-
-                key = ReadIdentifier();
-
-                SkipInlineWhitespaces();
-            }
 
             // TryReadNext() may modify the offset
             int keywordStart = offset;
@@ -88,16 +131,6 @@ namespace Pug.Internals
             }
 
             void SkipInlineWhitespaces() => offset += source.Skip(offset, c_inlineWhitespaceCharacters);
-
-            string ReadIdentifier()
-            {
-                ReadOnlySpan<char> span = source.Read(offset, source.Skip(offset, c_wordCharacters));
-                if (span.IsEmpty || char.IsDigit(span[0]))
-                    throw new LexerException(Resources.EachToken_InvalidIdentifier, source.GetLocation(offset));
-
-                offset += span.Length;
-                return span.ToString();
-            }
         }
     }
 }

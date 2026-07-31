@@ -61,11 +61,11 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Each loop requires a valid identifier..
+        ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
         /// </summary>
-        internal static string EachToken_InvalidIdentifier {
+        internal static string EachToken_InvalidVariableDeclarations {
             get {
-                return ResourceManager.GetString("EachToken_InvalidIdentifier", resourceCulture);
+                return ResourceManager.GetString("EachToken_InvalidVariableDeclarations", resourceCulture);
             }
         }
         

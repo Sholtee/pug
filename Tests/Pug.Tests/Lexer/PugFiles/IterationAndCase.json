@@ -1,16 +1,16 @@
 [
   {
     "$type": "Pug.Internals.EachToken",
-    "Key": "index",
+    "Key": "int index",
     "Expression": "await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)])",
-    "Value": "item",
+    "Value": "Item item",
     "Start": {
       "Line": 1,
       "Column": 1
     },
     "End": {
       "Line": 1,
-      "Column": 83
+      "Column": 94
     }
   },
   {

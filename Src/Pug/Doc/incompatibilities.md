@@ -57,6 +57,25 @@ mixin list(string[] items)
 An empty parameter list remains valid. Untyped parameter names are rejected so
 the declaration has the same parameter semantics as its generated C# method.
 
+## Typed Each Bindings
+
+PugJS each loops use untyped JavaScript bindings:
+
+```pug
+each item, index in items
+```
+
+PUG requires one or two parenthesized C# variable declarations with explicit
+types:
+
+```pug
+each (Item item, int index) in items
+```
+
+The second key or index declaration remains optional. Untyped bindings and
+`var` are rejected because the generated surrounding C# code may require the
+declared type outside the immediate iteration statement.
+
 ## Nonempty Unbuffered Code
 
 PugJS allows a bare `-` line and treats it as an empty unbuffered code block.

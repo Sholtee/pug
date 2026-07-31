@@ -120,8 +120,8 @@
   <data name="IndentToken_InconsistentIndentation" xml:space="preserve">
     <value>Inconsistent indentation. Expecting either {0} or {1} spaces/tabs.</value>
   </data>
-  <data name="EachToken_InvalidIdentifier" xml:space="preserve">
-    <value>Each loop requires a valid identifier.</value>
+  <data name="EachToken_InvalidVariableDeclarations" xml:space="preserve">
+    <value>Each loop requires one or two parenthesized, explicitly typed variable declarations.</value>
   </data>
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>

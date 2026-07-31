@@ -25,16 +25,16 @@
   },
   {
     "$type": "Pug.Internals.EachToken",
-    "Key": "index",
+    "Key": "int index",
     "Expression": "users",
-    "Value": "user",
+    "Value": "User user",
     "Start": {
       "Line": 2,
       "Column": 3
     },
     "End": {
       "Line": 2,
-      "Column": 28
+      "Column": 39
     }
   },
   {
@@ -181,36 +181,47 @@
     }
   },
   {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 1
+    }
+  },
+  {
     "$type": "Pug.Internals.OutdentToken",
     "Start": {
-      "Line": 5,
+      "Line": 6,
       "Column": 4
     },
     "End": {
-      "Line": 5,
+      "Line": 6,
       "Column": 5
     }
   },
   {
     "$type": "Pug.Internals.OutdentToken",
     "Start": {
-      "Line": 5,
+      "Line": 6,
       "Column": 2
     },
     "End": {
-      "Line": 5,
+      "Line": 6,
       "Column": 3
     }
   },
   {
     "$type": "Pug.Internals.EosToken",
     "Start": {
-      "Line": 5,
-      "Column": 22
+      "Line": 6,
+      "Column": 1
     },
     "End": {
-      "Line": 5,
-      "Column": 22
+      "Line": 6,
+      "Column": 1
     }
   }
 ]

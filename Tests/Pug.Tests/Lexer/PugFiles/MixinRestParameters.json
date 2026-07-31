@@ -52,14 +52,14 @@
     "$type": "Pug.Internals.EachToken",
     "Key": null,
     "Expression": "items",
-    "Value": "item",
+    "Value": "object item",
     "Start": {
       "Line": 3,
       "Column": 5
     },
     "End": {
       "Line": 3,
-      "Column": 23
+      "Column": 32
     }
   },
   {
@@ -146,14 +146,25 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Internals.NewlineToken",
     "Start": {
-      "Line": 5,
-      "Column": 21
+      "Line": 6,
+      "Column": 1
     },
     "End": {
-      "Line": 5,
-      "Column": 21
+      "Line": 6,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 1
     }
   }
 ]
