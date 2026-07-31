@@ -23,7 +23,7 @@ namespace Pug.Internals
         private static bool TryReadName(SourceReader source, ref int offset, out string name)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\"" + c_whitespaceCharacters);
+            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!=" + c_whitespaceCharacters);
 
             if (value.IsEmpty)
             {

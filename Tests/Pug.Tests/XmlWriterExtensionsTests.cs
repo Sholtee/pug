@@ -18,37 +18,18 @@ namespace Pug.Tests
     [TestFixture]
     internal sealed class XmlWriterExtensionsTests
     {
-        #region Private
-        private static string RenderClass(params object[] classes) => RenderClass(ReadOnlySpan<int>.Empty, classes);
-
-        private static string RenderClass(ReadOnlySpan<int> rawValueIndices, params object[] classes)
+        private static string Render(Action<XmlWriter> render)
         {
             using StringWriter output = new(CultureInfo.InvariantCulture);
             using (XmlWriter xmlWriter = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
             {
                 xmlWriter.WriteStartElement("element");
-                xmlWriter.WriteClass(rawValueIndices, classes);
+                render(xmlWriter);
                 xmlWriter.WriteEndElement();
             }
 
             return output.ToString();
         }
-
-        private static string RenderStyle(params object[] styles) => RenderStyle(ReadOnlySpan<int>.Empty, styles);
-
-        private static string RenderStyle(ReadOnlySpan<int> rawValueIndices, params object[] styles)
-        {
-            using StringWriter output = new(CultureInfo.InvariantCulture);
-            using (XmlWriter xmlWriter = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
-            {
-                xmlWriter.WriteStartElement("element");
-                xmlWriter.WriteStyle(rawValueIndices, styles);
-                xmlWriter.WriteEndElement();
-            }
-
-            return output.ToString();
-        }
-        #endregion
 
         [Test]
         public static void WriteClass_ShouldMergeEscapedValues()
@@ -56,7 +37,7 @@ namespace Pug.Tests
             string[] classes = ["safe", "bad\" onclick=\"alert(1)"];
 
             Assert.That(
-                RenderClass((object) classes),
+                Render(xmlWriter => xmlWriter.WriteClass(ReadOnlySpan<int>.Empty, (object) classes)),
                 Is.EqualTo("<element class=\"safe bad&quot; onclick=&quot;alert(1)\" />"));
         }
 
@@ -66,17 +47,62 @@ namespace Pug.Tests
             string[] classes = ["safe", "bad\" onclick=\"alert(1)"];
 
             Assert.That(
-                RenderClass([0], (object) classes),
+                Render(xmlWriter => xmlWriter.WriteClass([0], (object) classes)),
                 Is.EqualTo("<element class=\"safe bad\" onclick=\"alert(1)\" />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldWriteRawAttributesExceptClassAndStyle()
+        {
+            Dictionary<string, object> attributes = new()
+            {
+                ["id"] = "42",
+                ["class"] = "ignored",
+                ["style"] = "ignored",
+                ["title"] = "bad\" data-injected=\"true"
+            };
+
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes(attributes)),
+                Is.EqualTo("<element id=\"42\" title=\"bad\" data-injected=\"true\" />"));
+        }
+
+        [Test]
+        [NonParallelizable]
+        public static void WriteAttributes_ShouldFormatValuesUsingInvariantCulture()
+        {
+            CultureInfo originalCulture = CultureInfo.CurrentCulture;
+
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("hu-HU");
+
+                string result = Render(xmlWriter => xmlWriter.WriteAttributes(new Dictionary<string, object> { ["data-opacity"] = 0.5 }));
+
+                Assert.That(result, Is.EqualTo("<element data-opacity=\"0.5\" />"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
+        }
+
+        [Test]
+        public static void WriteRawAttribute_ShouldWriteUnescapedValue()
+        {
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteRawAttribute("title", "bad\" data-injected=\"true")),
+                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />"));
         }
 
         [Test]
         public static void WriteStyle_ShouldMergeFragmentsAndDictionaryEntries()
         {
-            string style = RenderStyle(
+            string style = Render(xmlWriter => xmlWriter.WriteStyle(
+                ReadOnlySpan<int>.Empty,
                 "color:red",
                 new Dictionary<string, object> { ["display"] = "block" },
-                "width:1px;");
+                "width:1px;"));
 
             Assert.That(style, Is.EqualTo("<element style=\"color:red;display:block;width:1px;\" />"));
         }
@@ -85,7 +111,7 @@ namespace Pug.Tests
         public static void WriteStyle_ShouldNotInsertSemicolonAfterWhitespaceOnlyFragment()
         {
             Assert.That(
-                RenderStyle("  ", "display:block"),
+                Render(xmlWriter => xmlWriter.WriteStyle(ReadOnlySpan<int>.Empty, "  ", "display:block")),
                 Is.EqualTo("<element style=\"  display:block\" />"));
         }
 
@@ -99,7 +125,9 @@ namespace Pug.Tests
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("hu-HU");
 
-                string style = RenderStyle(new Dictionary<string, object> { ["opacity"] = 0.5 });
+                string style = Render(xmlWriter => xmlWriter.WriteStyle(
+                    ReadOnlySpan<int>.Empty,
+                    new Dictionary<string, object> { ["opacity"] = 0.5 }));
 
                 Assert.That(style, Is.EqualTo("<element style=\"opacity:0.5;\" />"));
             }
@@ -115,10 +143,10 @@ namespace Pug.Tests
             Dictionary<string, object> styles = new() { ["color"] = "red\" onclick=\"alert(1)" };
 
             Assert.That(
-                RenderStyle(styles),
+                Render(xmlWriter => xmlWriter.WriteStyle(ReadOnlySpan<int>.Empty, styles)),
                 Is.EqualTo("<element style=\"color:red&quot; onclick=&quot;alert(1);\" />"));
             Assert.That(
-                RenderStyle([0], styles),
+                Render(xmlWriter => xmlWriter.WriteStyle([0], styles)),
                 Is.EqualTo("<element style=\"color:red\" onclick=\"alert(1);\" />"));
         }
     }

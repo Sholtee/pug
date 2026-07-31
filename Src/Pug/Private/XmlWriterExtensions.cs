@@ -15,6 +15,10 @@ namespace Pug.Internals
     /// </summary>
     public static class XmlWriterExtensions
     {
+        private static string Stringify(object value) => value is IFormattable formattable
+            ? formattable.ToString(null, CultureInfo.InvariantCulture)
+            : value.ToString();
+
         /// <summary>
         /// Writes a merged <c>class</c> attribute, optionally without XML escaping selected values.
         /// </summary>
@@ -132,10 +136,8 @@ namespace Pug.Internals
 
                 static string WriteText(XmlWriter xmlWriter, object value, bool writeRaw)
                 {
-                    string text = value is IFormattable formattable
-                        // CultureInfo.InvariantCulture uses . as the decimal separator
-                        ? formattable.ToString(null, CultureInfo.InvariantCulture)
-                        : value.ToString();
+                    // CultureInfo.InvariantCulture uses . as the decimal separator
+                    string text = Stringify(value);
 
                     if (writeRaw)
                         xmlWriter.WriteRaw(text);
@@ -145,6 +147,42 @@ namespace Pug.Internals
                     return text;
                 }
             }
+        }
+
+        /// <summary>
+        /// Writes attributes from a dictionary, excluding the <c>class</c> and <c>style</c> attributes.
+        /// </summary>
+        /// <param name="xmlWriter">The writer receiving the attributes.</param>
+        /// <param name="attributes">The attribute names and values to write without XML escaping.</param>
+        /// <returns><paramref name="xmlWriter"/>.</returns>
+        public static XmlWriter WriteAttributes(this XmlWriter xmlWriter, IDictionary attributes)
+        {
+            foreach (DictionaryEntry entry in attributes)
+            {
+                string key = Stringify(entry.Key);
+                if (key is "class" or "style")
+                    continue;
+
+                xmlWriter.WriteRawAttribute(key, Stringify(entry.Value));
+            }
+
+            return xmlWriter;
+        }
+
+        /// <summary>
+        /// Writes an attribute without XML escaping its value.
+        /// </summary>
+        /// <param name="xmlWriter">The writer receiving the attribute.</param>
+        /// <param name="localName">The local name of the attribute.</param>
+        /// <param name="value">The raw attribute value.</param>
+        /// <returns><paramref name="xmlWriter"/>.</returns>
+        public static XmlWriter WriteRawAttribute(this XmlWriter xmlWriter, string localName, string value)
+        {
+            xmlWriter.WriteStartAttribute(localName);
+            xmlWriter.WriteRaw(value);
+            xmlWriter.WriteEndAttribute();
+
+            return xmlWriter;
         }
     }
 }

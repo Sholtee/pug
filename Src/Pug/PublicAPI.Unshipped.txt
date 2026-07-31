@@ -10,5 +10,7 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+static Pug.Internals.XmlWriterExtensions.WriteAttributes(this System.Xml.XmlWriter! xmlWriter, System.Collections.IDictionary! attributes) -> System.Xml.XmlWriter!
 static Pug.Internals.XmlWriterExtensions.WriteClass(this System.Xml.XmlWriter! xmlWriter, System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> classes) -> System.Xml.XmlWriter!
+static Pug.Internals.XmlWriterExtensions.WriteRawAttribute(this System.Xml.XmlWriter! xmlWriter, string! localName, string! value) -> System.Xml.XmlWriter!
 static Pug.Internals.XmlWriterExtensions.WriteStyle(this System.Xml.XmlWriter! xmlWriter, System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> styles) -> System.Xml.XmlWriter!
