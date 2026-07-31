@@ -1,96 +1,112 @@
+# Generated Parser Output
+
+This document records the C# code that the parser is expected to generate for
+representative PUG constructs. `xmlWriter` is the active `XmlWriter`. The
+attribute examples show only the setup and attribute-writing portion of the
+generated element code.
+
 ## Elements
 
-### Regular
+### Regular element
+
 ```pug
 div
 ```
 
 ```csharp
-writer.WriteStartElement("div");
-//  ...attribute declarations (when any)...
-writer.WriteFullEndElement();
+xmlWriter.WriteStartElement("div");
+// ...attribute declarations (when any)...
+xmlWriter.WriteFullEndElement();
 ```
 
-### Nested
+### Nested elements
+
 ```pug
 div: span
 ```
 
 ```csharp
-writer.WriteStartElement("div");
-writer.WriteStartElement("span");
-...
-writer.WriteFullEndElement();
-writer.WriteFullEndElement();
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteStartElement("span");
+// ...child output...
+xmlWriter.WriteFullEndElement();
+xmlWriter.WriteFullEndElement();
 ```
 
-### Nested with statement
+### Nested element with a code statement
+
 ```pug
 div
-  //- cannot be accessed outside the div block
+  //- str cannot be accessed outside the div block
   - string str = "PUG"
   span
 ```
 
 ```csharp
-writer.WriteStartElement("div");
+xmlWriter.WriteStartElement("div");
 {
-  string str = "PUG";
-  writer.WriteStartElement("span");
-  ...
-  writer.WriteFullEndElement();
+    string str = "PUG";
+    xmlWriter.WriteStartElement("span");
+    // ...child output...
+    xmlWriter.WriteFullEndElement();
 }
-writer.WriteFullEndElement();
+xmlWriter.WriteFullEndElement();
 ```
 
-### Self closing
+### Self-closing element
+
 ```pug
 br/
 ```
 
 ```csharp
-writer.WriteStartElement("br");
-//  ...attribute declarations (when any)...
-writer.WriteEndElement();
+xmlWriter.WriteStartElement("br");
+// ...attribute declarations (when any)...
+xmlWriter.WriteEndElement();
 ```
 
-### Text content
+### Static text content
+
 ```pug
 div Text content
 ```
 
 ```csharp
-writer.WriteStartElement("div");
-writer.WriteString("Text content")
-writer.WriteFullEndElement();
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteString("Text content");
+xmlWriter.WriteFullEndElement();
 ```
 
-### Text content (rendered expression)
+### Escaped expression
+
 ```pug
-div=expression
+div= expression
 ```
 
 ```csharp
-writer.WriteStartElement("div");
-writer.WriteString((expression).ToString())
-writer.WriteFullEndElement();
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteFullEndElement();
 ```
 
-### Text content (raw rendered expression)
+### Unescaped expression
+
 ```pug
-div!=expression
+div!= expression
 ```
 
 ```csharp
-writer.WriteStartElement("div");
-writer.WriteRaw((expression).ToString())
-writer.WriteFullEndElement();
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteRaw((expression).ToString());
+xmlWriter.WriteFullEndElement();
 ```
 
 ## Attributes
 
 ### Class
-Value from `andAttribuges` merged with existing classes
+
+Values supplied through `&attributes(...)` are merged with explicitly declared
+classes.
 
 ```pug
 -
@@ -102,17 +118,28 @@ Value from `andAttribuges` merged with existing classes
 
 ```csharp
 string[] arrayClasses = ["class-2"];
-Dictionary<string, object> andAttrs = new() { ["class"] = "class-3" };
+Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-// The expression within &attributes(...) not necessarily a variable reference. Since we don't want to evaluate the expression
-// every time we use it we store its value in a dedicated variable
-IDictionary andAttrs_XXXlocalNameXXX = andAttrs;
+// Evaluate the &attributes(...) expression once because its value is read
+// more than once.
+IDictionary andAttrs_0 = andAttrs;
 
-xmlWriter.WriteClass(rawValueIndices: [0, 2], classes: ["class-1", arrayClasses, andAttrs_XXXlocalNameXXX.TryGetValue("class", out object cls) ? cls : null])
+xmlWriter.WriteClass(
+    rawValueIndices: [0, 2],
+    classes:
+    [
+        "class-1",
+        arrayClasses,
+        andAttrs_0.TryGetValue("class", out object? classValue)
+            ? classValue
+            : null
+    ]);
 ```
 
 ### Style
-Value from `andAttribuges` merged with existing styles
+
+Values supplied through `&attributes(...)` are merged with explicitly declared
+styles.
 
 ```pug
 -
@@ -123,42 +150,55 @@ div(style=styles)&attributes(andAttrs)
 ```
 
 ```csharp
-Dictionary<string, object> styles = new() { ["width"] = "100%" };
-Dictionary<string, object> andAttrs = new() { ["style"] = "position: absolute;" };
+Dictionary<string, string> styles = new() { ["width"] = "100%" };
+Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-// The expression within &attributes(...) not necessarily a variable reference. Since we don't want to evaluate the expression
-// every time we use it we store its value in a dedicated variable
-IDictionary andAttrs_XXXlocalNameXXX = andAttrs;
+// Evaluate the &attributes(...) expression once because its value is read
+// more than once.
+IDictionary andAttrs_0 = andAttrs;
 
-xmlWriter.WriteStyle(rawValueIndices: [1], styles: [styles, andAttrs_XXXlocalNameXXX.TryGetValue("style", out object stl) ? stl : null])
+xmlWriter.WriteStyle(
+    rawValueIndices: [1],
+    styles:
+    [
+        styles,
+        andAttrs_0.TryGetValue("style", out object? styleValue)
+            ? styleValue
+            : null
+    ]);
 ```
 
-### Regular (+andAttrs)
-Value from `andAttributes` has the priority (unless it is `class` or `style`)
+### Regular attributes with `&attributes`
+
+Values supplied through `&attributes(...)` take precedence over explicitly
+declared attributes with the same name. `class` and `style` are exceptions:
+their values are merged as shown above.
 
 ```pug
 - string attrValue = "xyz"
 
-div(attr-1=attrValue)&attributes(Dictionary<string, string> { ["att-2"] = "value" })
+div(attr-1=attrValue)&attributes(new Dictionary<string, string> { ["attr-2"] = "value" })
 ```
 
 ```csharp
 string attrValue = "xyz";
-IDictionary andAttrs_XXXlocalNameXXX = new Dictionary<string, object> { ["att-2"] = "value" };
+IDictionary andAttrs_0 =
+    new Dictionary<string, string> { ["attr-2"] = "value" };
 
-if (!andAttrs_XXXlocalNameXXX.Contains("attr-1"))
+if (!andAttrs_0.Contains("attr-1"))
 {
-  xmlWriter.WriteAttributeString("attr-1", attrValue)
+    xmlWriter.WriteAttributeString("attr-1", attrValue);
 }
 
-xmlWriter.WriteAttributes(andAttrs_XXXlocalNameXXX);
+xmlWriter.WriteAttributes(andAttrs_0);
 ```
 
-### Regular (+no escape)
+### Unescaped regular attribute
+
 ```pug
 div(attr-1!=attrValue)
 ```
 
 ```csharp
-xmlWriter.WriteRawAttribute("attr-1", attrValue)
+xmlWriter.WriteRawAttribute("attr-1", attrValue);
 ```
