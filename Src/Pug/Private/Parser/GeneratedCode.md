@@ -11,8 +11,20 @@ writer.WriteStartElement("div");
 writer.WriteFullEndElement();
 ```
 
-### Nested with statement
+### Nested
+```pug
+div: span
+```
 
+```csharp
+writer.WriteStartElement("div");
+writer.WriteStartElement("span");
+...
+writer.WriteFullEndElement();
+writer.WriteFullEndElement();
+```
+
+### Nested with statement
 ```pug
 div
   //- cannot be accessed outside the div block
@@ -25,13 +37,13 @@ writer.WriteStartElement("div");
 {
   string str = "PUG";
   writer.WriteStartElement("span");
+  ...
   writer.WriteFullEndElement();
 }
 writer.WriteFullEndElement();
 ```
 
 ### Self closing
-
 ```pug
 br/
 ```
@@ -40,6 +52,39 @@ br/
 writer.WriteStartElement("br");
 //  ...attribute declarations (when any)...
 writer.WriteEndElement();
+```
+
+### Text content
+```pug
+div Text content
+```
+
+```csharp
+writer.WriteStartElement("div");
+writer.WriteString("Text content")
+writer.WriteFullEndElement();
+```
+
+### Text content (rendered expression)
+```pug
+div=expression
+```
+
+```csharp
+writer.WriteStartElement("div");
+writer.WriteString((expression).ToString())
+writer.WriteFullEndElement();
+```
+
+### Text content (raw rendered expression)
+```pug
+div!=expression
+```
+
+```csharp
+writer.WriteStartElement("div");
+writer.WriteRaw((expression).ToString())
+writer.WriteFullEndElement();
 ```
 
 ## Attributes
@@ -101,7 +146,7 @@ div(attr-1=attrValue)&attributes(Dictionary<string, string> { ["att-2"] = "value
 string attrValue = "xyz";
 IDictionary andAttrs_XXXlocalNameXXX = new Dictionary<string, object> { ["att-2"] = "value" };
 
-if (!andAttrs_XXXlocalNameXXX.ContainsKey("attr-1"))
+if (!andAttrs_XXXlocalNameXXX.Contains("attr-1"))
 {
   xmlWriter.WriteAttributeString("attr-1", attrValue)
 }
