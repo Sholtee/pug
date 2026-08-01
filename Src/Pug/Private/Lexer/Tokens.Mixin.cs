@@ -5,12 +5,15 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents a <c>mixin</c> token for declaring a reusable Pug mixin.
     /// </summary>
@@ -49,6 +52,21 @@ namespace Pug.Internals
                     SyntaxFactory.ParseParameterList,
                     out int parametersEnd
                 );
+
+                if
+                (
+                    parameters.Parameters.Any
+                    (
+                        static parameter => parameter is
+                        // ([Attribute] string value)
+                        { AttributeLists.Count: > 0 } or
+
+                        // (ref string value), (params string[] values), etc.
+                        { Modifiers.Count: > 0 }
+                    )
+                )
+                    throw new LexerException(Resources.MixinToken_InvalidParameters, source.GetLocation(parametersStart + parameters.OpenParenToken.SpanStart));
+
                 tokenEnd = parametersEnd;
             }
 

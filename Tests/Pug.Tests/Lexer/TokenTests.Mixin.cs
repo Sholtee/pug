@@ -151,5 +151,26 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
+
+        [TestCase("mixin list([Obsolete] string item)")]
+        [TestCase("mixin list(params string[] items)")]
+        [TestCase("mixin list(ref string item)")]
+        [TestCase("mixin list(out string item)")]
+        [TestCase("mixin list(in string item)")]
+        [TestCase("mixin list(this string item)")]
+        [TestCase("mixin list(scoped string item)")]
+        public static void TryTokenize_ShouldThrowForUnsupportedParameters(string input)
+        {
+            SourceReader source = new(new StringReader(input));
+
+            LexerException error = Assert.Throws<LexerException>
+            (
+                () => TryTokenize<MixinToken>(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
     }
 }

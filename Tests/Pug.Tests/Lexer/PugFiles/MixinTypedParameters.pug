@@ -1,0 +1,5 @@
+mixin list(string tag, object[] items)
+  #{tag}
+    each (object item) in items
+      li= item
++list("ul", new object[] { 1, 2, 3 })

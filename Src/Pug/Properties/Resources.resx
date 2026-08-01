@@ -135,6 +135,9 @@
   <data name="Lexer_TokenizationFailed" xml:space="preserve">
     <value>Failed to tokenize. Supported token types: {0}</value>
   </data>
+  <data name="MixinToken_InvalidParameters" xml:space="preserve">
+    <value>Mixin parameters cannot have attributes or modifiers.</value>
+  </data>
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
     <value>Tag name can contain at most one namespace separator (&quot;:&quot;).</value>
   </data>

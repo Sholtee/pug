@@ -115,6 +115,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
+        /// </summary>
+        internal static string MixinToken_InvalidParameters {
+            get {
+                return ResourceManager.GetString("MixinToken_InvalidParameters", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
         internal static string TagToken_MultipleNamespaceSeparators {

@@ -54,8 +54,10 @@ parameter must include a C# type and name:
 mixin list(string[] items)
 ```
 
-An empty parameter list remains valid. Untyped parameter names are rejected so
-the declaration has the same parameter semantics as its generated C# method.
+An empty parameter list remains valid. Parameters must be ordinary, explicitly
+typed, by-value C# parameters. Parameter attributes and modifiers such as
+`params`, `ref`, `out`, `in`, `this`, and `scoped` are rejected. Default values
+remain supported.
 
 ## Typed Each Bindings
 
