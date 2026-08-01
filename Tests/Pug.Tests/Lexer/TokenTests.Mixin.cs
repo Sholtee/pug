@@ -50,6 +50,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list()", "list", "")]
         [TestCase("mixin list(string[] items)", "list", "string[] items")]
         [TestCase("mixin list (string[] items)", "list", "string[] items")]
+        [TestCase("mixin defaultParam(int i = 0)", "defaultParam", "int i = 0")]
         public static void TryTokenize_ShouldReturnMixinToken(string input, string name, string? parameters)
         {
             SourceReader source = new(new StringReader(input));
