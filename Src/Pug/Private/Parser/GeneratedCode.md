@@ -234,9 +234,9 @@ xmlWriter.WriteRawAttribute("attr-1", attrValue);
 ## Statements
 
 This section covers tokens that lower directly to body-level C# statements.
-Template composition (`mixin`, mixin calls and blocks, `include`, `extends`,
-named inheritance blocks, filters, and `yield`) requires a separate lowering
-contract and is outside this section.
+Mixins are covered separately below. Other template composition (`include`,
+`extends`, named inheritance blocks, filters, and `yield`) requires a separate
+lowering contract and is outside this section.
 
 ### each (with key)
 
@@ -452,5 +452,124 @@ Unlike inline code, normal C# semicolons are required in the PUG source.
 ```csharp
 int count = 0;
 count++;
+```
+
+## Mixins
+
+Mixin declarations become non-static async local functions so their bodies can
+capture `xmlWriter` and the surrounding render state. Mixin parameters are
+ordinary by-value parameters without attributes or modifiers, allowing the
+parser to append an optional caller-block factory to every generated signature.
+
+### Declaration and call
+
+A mixin declaration produces no output by itself. Invoking the mixin awaits its
+local function so asynchronous expressions complete in document order. Calls
+without indented content omit the optional caller-block argument.
+
+```pug
+mixin mixinName(string param_1, int param_2)
+  div= param_1
+
++mixinName("value", 42)
+```
+
+```csharp
+async ValueTask mixinName(
+    string param_1,
+    int param_2,
+    Func<ValueTask>? block_0 = null)
+{
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteString((param_1).ToString());
+    xmlWriter.WriteFullEndElement();
+}
+
+await mixinName("value", 42);
+```
+
+### Caller block and availability
+
+Indented content on a mixin call becomes an async callback passed as the final
+argument. When the mixin evaluates the special `block` identifier, the parser
+declares a local Boolean that records whether that callback was supplied. The
+callback uses a collision-free generated name because `block` itself remains
+available to PUG expressions.
+
+```pug
+mixin wrapper(string title)
+  article
+    h2= title
+    if block
+      block
+    else
+      p No content
+
++wrapper("Empty")
++wrapper("Details")
+  p= await GetBodyAsync()
+```
+
+```csharp
+async ValueTask wrapper(
+    string title,
+    Func<ValueTask>? block_1 = null)
+{
+    bool block = block_1 is not null;
+
+    xmlWriter.WriteStartElement("article");
+
+    xmlWriter.WriteStartElement("h2");
+    xmlWriter.WriteString((title).ToString());
+    xmlWriter.WriteFullEndElement();
+
+    if (block)
+    {
+        await block_1!();
+    }
+    else
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString("No content");
+        xmlWriter.WriteFullEndElement();
+    }
+
+    xmlWriter.WriteFullEndElement();
+}
+
+await wrapper("Empty");
+
+await wrapper(
+    "Details",
+    async () =>
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString((await GetBodyAsync()).ToString());
+        xmlWriter.WriteFullEndElement();
+    });
+```
+
+### Unconditional caller block
+
+A `block` token that is not protected by an availability test treats a missing
+callback as empty content. It therefore checks the generated callback directly
+before awaiting it and does not require the local Boolean.
+
+```pug
+mixin wrapper()
+  div
+    block
+```
+
+```csharp
+async ValueTask wrapper(Func<ValueTask>? block_2 = null)
+{
+    xmlWriter.WriteStartElement("div");
+
+    if (block_2 is not null)
+        await block_2();
+
+    xmlWriter.WriteFullEndElement();
+}
 ```
 
