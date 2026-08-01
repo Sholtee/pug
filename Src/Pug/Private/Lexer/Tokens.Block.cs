@@ -80,6 +80,7 @@ namespace Pug.Internals
 
                 return new BlockToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = name.ToString(),
                     End = source.Consume(tokenEnd),

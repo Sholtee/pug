@@ -27,6 +27,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludeToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = value
@@ -48,6 +49,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludeToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, c_includeStatement.Length + 1),
                     Value = "includes/nav.pug"

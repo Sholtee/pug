@@ -38,6 +38,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(4, 8),
                     Value = "  first\n    second\n  third"
@@ -57,6 +58,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 3),
                     End = new SourceLocation(3, 13),
                     Value = "  first\n    second"
@@ -76,6 +78,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(4, 8),
                     Value = "  first\n\n  third"
@@ -98,6 +101,7 @@ namespace Pug.Lexer.Tests
                 (
                     new PipelessTextToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 1),
                         End = new SourceLocation(3, 7),
                         Value = "\n  text"
@@ -119,6 +123,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 9),
                     Value = "  Hello "
@@ -140,6 +145,7 @@ namespace Pug.Lexer.Tests
                 {
                     new PipelessTextToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 1),
                         End = new SourceLocation(2, 3),
                         Value = "  "
@@ -160,6 +166,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 7),
                     Value = "  text"

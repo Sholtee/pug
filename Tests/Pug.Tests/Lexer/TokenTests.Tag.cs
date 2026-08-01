@@ -33,6 +33,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = value
@@ -54,6 +55,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Value = "p"
@@ -76,6 +78,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, value.Length + 1),
                     Value = value

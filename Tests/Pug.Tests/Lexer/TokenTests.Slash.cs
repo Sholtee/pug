@@ -26,6 +26,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 2)
                 }));
@@ -45,6 +46,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 4)
                 }));
@@ -63,6 +65,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 4)
                 }));
@@ -81,6 +84,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 3)
                 }));
@@ -113,17 +117,20 @@ namespace Pug.Lexer.Tests
                 {
                     new TagToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 3),
                         Value = "br"
                     },
                     new SlashToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 3),
                         End = new SourceLocation(1, 4)
                     },
                     new EosToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 4),
                         End = new SourceLocation(1, 4)
                     }

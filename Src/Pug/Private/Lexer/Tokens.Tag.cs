@@ -44,7 +44,8 @@ namespace Pug.Internals
                     throw new LexerException
                     (
                         Resources.TagToken_MultipleNamespaceSeparators,
-                        source.GetLocation(namespaceSeparator + additionalNamespaceSeparator + 1)
+                        source.GetLocation(namespaceSeparator + additionalNamespaceSeparator + 1),
+                        source.Document
                     );
             }
 
@@ -52,6 +53,7 @@ namespace Pug.Internals
             (
                 new TagToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = tagName.ToString(),
                     End = source.Consume(tokenEnd)

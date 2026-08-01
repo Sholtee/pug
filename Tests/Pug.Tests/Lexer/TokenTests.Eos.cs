@@ -35,6 +35,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EosToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 1)
                 }));
@@ -60,16 +61,19 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 4),
                         End = new SourceLocation(1, 5)
                     },
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 2),
                         End = new SourceLocation(1, 3)
                     },
                     new EosToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 1)
                     }

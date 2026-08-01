@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new IncludeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,
                     End = source.Consume(tokenEnd)

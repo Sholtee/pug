@@ -25,6 +25,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 1)
                 }));
@@ -42,6 +43,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 1)
                 }));
@@ -61,6 +63,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 1)
                 }));

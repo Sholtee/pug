@@ -49,6 +49,7 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 4),
                         End = new SourceLocation(2, 5)
                     }
@@ -74,11 +75,13 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 4),
                         End = new SourceLocation(2, 5)
                     },
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 2),
                         End = new SourceLocation(2, 3)
                     }

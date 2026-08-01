@@ -27,6 +27,7 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
+                        Document = source.Document,
                         Start = new SourceLocation(source.Location.Line, indentation.CurrentIndent),
                         End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
                     }
@@ -36,6 +37,7 @@ namespace Pug.Internals
             (
                 new EosToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Location
                 }

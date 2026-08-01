@@ -31,6 +31,7 @@ namespace Pug.Internals
             (
                 new MixinBlockToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(tokenEnd)
                 }

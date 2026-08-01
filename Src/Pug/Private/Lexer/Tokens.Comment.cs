@@ -36,6 +36,7 @@ namespace Pug.Internals
             (
                 new CommentToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value.ToString(),
                     End = source.Consume(valueStart + value.Length),

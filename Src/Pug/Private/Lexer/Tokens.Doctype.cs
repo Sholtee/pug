@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new DoctypeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,  // empty values are allowed
                     End = source.Consume(tokenEnd)

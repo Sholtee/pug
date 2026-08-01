@@ -51,7 +51,7 @@ namespace Pug.Internals
                     tokenEnd
                 );
 
-                throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset));
+                throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
             }
 
             return body.Statements;
@@ -100,10 +100,11 @@ namespace Pug.Internals
                 // For comment-only input, the parser-only terminator is the sole statement.
                 // Removing it must not turn the token into an apparently valid empty list.
                 if (statements.Count is 0)
-                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart));
+                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart), source.Document);
 
                 return new UnbufferedCodeToken
                 {
+                    Document = source.Document,
                     Start = start,
                     Statements = statements,
                     End = source.Consume(tokenEnd)
@@ -146,10 +147,11 @@ namespace Pug.Internals
                 );
 
                 if (statements.Count is 0)
-                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd));
+                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd), source.Document);
 
                 return new UnbufferedCodeToken
                 {
+                    Document = source.Document,
                     Start = start,
                     Statements = statements,
                     End = source.Consume(tokenEnd)

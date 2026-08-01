@@ -264,7 +264,8 @@ namespace Pug.Internals
                             Resources.Lexer_TokenizationFailed,
                             string.Join(", ", mode.ExpectedTokenNames)
                         ),
-                        source.Location
+                        source.Location,
+                        source.Document
                     );
 
                 for (int index = 0; index < tokens.Count; index++)

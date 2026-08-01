@@ -23,6 +23,7 @@ namespace Pug.Lexer.Tests
             Token token = AssertTokenizes<ElseToken>(new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseToken
             {
+                Document = null,
                 Start = new SourceLocation(1, 1),
                 End = new SourceLocation(1, input.Length + 1)
             }));

@@ -26,6 +26,7 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(
                     new PipeToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 2)
                     }
@@ -46,6 +47,7 @@ namespace Pug.Lexer.Tests
                 Is.EqualTo(
                     new PipeToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 2)
                     }
@@ -67,6 +69,7 @@ namespace Pug.Lexer.Tests
                 {
                     new PipeToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 2)
                     }

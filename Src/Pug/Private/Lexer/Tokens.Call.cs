@@ -61,6 +61,7 @@ namespace Pug.Internals
             (
                 new CallToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Name = name.ToString(),
                     InputList = arguments,

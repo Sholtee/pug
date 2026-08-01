@@ -65,7 +65,7 @@ namespace Pug.Internals
                         { Modifiers.Count: > 0 }
                     )
                 )
-                    throw new LexerException(Resources.MixinToken_InvalidParameters, source.GetLocation(parametersStart + parameters.OpenParenToken.SpanStart));
+                    throw new LexerException(Resources.MixinToken_InvalidParameters, source.GetLocation(parametersStart + parameters.OpenParenToken.SpanStart), source.Document);
 
                 tokenEnd = parametersEnd;
             }
@@ -76,6 +76,7 @@ namespace Pug.Internals
             (
                 new MixinToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Name = name.ToString(),
                     InputList = parameters,

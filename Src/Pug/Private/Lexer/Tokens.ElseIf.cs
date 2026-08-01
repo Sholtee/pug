@@ -32,6 +32,7 @@ namespace Pug.Internals
             (
                 new ElseIfToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = expression,
                     End = source.Consume(tokenEnd)

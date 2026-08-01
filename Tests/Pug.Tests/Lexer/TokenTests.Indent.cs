@@ -50,6 +50,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 3),
                     Width = 2
@@ -75,6 +76,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 5),
                     Width = 4

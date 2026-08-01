@@ -29,6 +29,7 @@ namespace Pug.Internals
             (
                 new DotToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(tokenEnd)
                 }

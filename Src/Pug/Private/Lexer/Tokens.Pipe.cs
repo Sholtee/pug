@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new PipeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(1)
                 }

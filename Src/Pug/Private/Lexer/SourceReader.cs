@@ -14,8 +14,9 @@ namespace Pug.Internals
     /// Reads lexer input forward while retaining already-read text for local rollback.
     /// </summary>
     /// <param name="source">The text source that provides lexer input.</param>
+    /// <param name="document">The optional source document represented by <paramref name="source" />.</param>
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
-    internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
+    internal sealed class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096)
     {
         #region Private
         private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
@@ -108,6 +109,11 @@ namespace Pug.Internals
             }
         }
         #endregion
+
+        /// <summary>
+        /// Gets the source document represented by this reader, if known.
+        /// </summary>
+        public SourceDocument? Document { get; } = document;
 
         /// <summary>
         /// Gets the current source location after committed characters.

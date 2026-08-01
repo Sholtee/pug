@@ -94,7 +94,8 @@ namespace Pug.Internals
                 (
                     Resources.ValueToken_InvalidExpression,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
-                    source.GetLocation(start + offset)
+                    source.GetLocation(start + offset),
+                    source.Document
                 );
             }
 
@@ -203,7 +204,7 @@ namespace Pug.Internals
 
             int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
             if (source.Peek(start + expressionEnd) != terminator)
-                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd));
+                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd), source.Document);
 
             tokenEnd = start + expressionEnd + 1;
 

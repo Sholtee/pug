@@ -20,6 +20,11 @@ namespace Pug.Internals
             c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
 
         /// <summary>
+        /// Gets the source document containing the token, if known.
+        /// </summary>
+        public required SourceDocument? Document { get; init; }
+
+        /// <summary>
         /// Gets the inclusive source location where the token begins.
         /// </summary>
         public required SourceLocation Start { get; init; }

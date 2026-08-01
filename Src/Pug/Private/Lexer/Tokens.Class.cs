@@ -31,6 +31,7 @@ namespace Pug.Internals
             (
                 new ClassToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = source.Read(1, nameLength).ToString(),
                     End = source.Consume(nameLength + 1)

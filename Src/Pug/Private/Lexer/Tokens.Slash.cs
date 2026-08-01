@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new SlashToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
                 }

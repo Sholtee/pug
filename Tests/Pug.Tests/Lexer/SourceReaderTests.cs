@@ -81,6 +81,15 @@ namespace Pug.Lexer.Tests
         #endregion
 
         [Test]
+        public static void Document_ShouldExposeSourceDocument()
+        {
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            SourceReader input = new(new StringReader(string.Empty), document);
+
+            Assert.That(input.Document, Is.SameAs(document));
+        }
+
+        [Test]
         public static void Read_ShouldReadAheadWithoutConsuming()
         {
             ForwardOnlyTextReader source = new("abcdef");

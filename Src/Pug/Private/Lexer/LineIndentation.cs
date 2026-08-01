@@ -97,7 +97,8 @@ namespace Pug.Internals
                     throw new LexerException
                     (
                         Resources.IndentToken_MixedIndentation,
-                        source.GetLocation(offset + lineBreakLength + matchingIndents)
+                        source.GetLocation(offset + lineBreakLength + matchingIndents),
+                        source.Document
                     );
             }
 

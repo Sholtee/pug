@@ -38,7 +38,8 @@ namespace Pug.Internals
                             indentation.NextIndent,
                             indentation.CurrentIndent
                         ),
-                        state.Source.Location
+                        state.Source.Location,
+                        state.Source.Document
                     );
 
                 // Emit before popping so the span marks the indentation column being closed.
@@ -46,6 +47,7 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
+                        Document = state.Source.Document,
                         Start = new SourceLocation(outdentLine, indentation.CurrentIndent),
                         End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
                     }

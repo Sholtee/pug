@@ -7,4 +7,4 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .N
 Lexing failures
 ---------------
 
-Malformed source detected during lexing raises `LexerException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected.
+Malformed source detected during lexing raises `LexerException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected. When the source reader was associated with a `SourceDocument`, the exception's `Document` property identifies that source.

@@ -26,6 +26,7 @@ namespace Pug.Internals
             (
                 new AndAttributesToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = ReadExpression(source, c_attributes.Length, ')', out int tokenEnd),
                     End = source.Consume(tokenEnd),

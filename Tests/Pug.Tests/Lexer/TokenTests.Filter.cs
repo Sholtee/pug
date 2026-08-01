@@ -26,6 +26,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new FilterToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = value
@@ -47,6 +48,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new FilterToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, c_statement.Length + 1),
                     Value = "markdown"

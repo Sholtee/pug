@@ -89,6 +89,7 @@ namespace Pug.Internals
             (
                 new PipelessTextToken
                 {
+                    Document = source.Document,
                     Start = start,
                     End = source.Location,
                     Value = value.ToString()

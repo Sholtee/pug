@@ -26,6 +26,7 @@ namespace Pug.Internals
             (
                 new WhenToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = expression,
                     End = source.Consume(tokenEnd)

@@ -51,19 +51,11 @@ namespace Pug.Internals
                         break;
                     }
 
-                    case IEnumerable<TValue> typedEnum when typeof(TKey) == typeof(int):
-                    {
-                        int i = 0;
-                        foreach (TValue entry in typedEnum)
-                            yield return new KeyValuePair<TKey, TValue>((TKey) (object) i++, entry);
-                        break;
-                    }
-
                     case IEnumerable when typeof(TKey) == typeof(int):
                     {
                         int i = 0;
-                        foreach (object entry in enumerable)
-                            yield return new KeyValuePair<TKey, TValue>((TKey) (object) i++, (TValue) entry);
+                        foreach (TValue entry in enumerable)
+                            yield return new KeyValuePair<TKey, TValue>((TKey) (object) i++, entry);
                         break;
                     }
 

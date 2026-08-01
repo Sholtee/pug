@@ -65,7 +65,7 @@ namespace Pug.Internals
             // End of source is a valid boundary for the expression itself. The surrounding lexer mode
             // remains responsible for requiring EndAttributesToken, so an unclosed attribute list still fails.
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset));
+                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
 
             return true;
         }
@@ -107,6 +107,7 @@ namespace Pug.Internals
             (
                 new AttributeToken
                 {
+                    Document = source.Document,
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(offset - leadingWhitespace),
                     Name = name,

@@ -14,8 +14,15 @@ Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteClass(Sy
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteRawAttribute(string! localName, string! value) -> System.Xml.XmlWriter!
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteStyle(System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> styles) -> System.Xml.XmlWriter!
 Pug.LexerException
-Pug.LexerException.LexerException(string! message, Pug.SourceLocation location) -> void
+Pug.LexerException.Document.get -> Pug.SourceDocument?
+Pug.LexerException.LexerException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document) -> void
 Pug.LexerException.Location.get -> Pug.SourceLocation
+Pug.SourceDocument
+Pug.SourceDocument.FilePath.get -> string?
+Pug.SourceDocument.FilePath.init -> void
+Pug.SourceDocument.Name.get -> string!
+Pug.SourceDocument.Name.init -> void
+Pug.SourceDocument.SourceDocument(string! Name, string? FilePath = null) -> void
 Pug.SourceLocation
 Pug.SourceLocation.Column.get -> int
 Pug.SourceLocation.Column.init -> void

@@ -55,7 +55,8 @@ namespace Pug.Internals
                 (
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
-                    source.GetLocation(valueStart + offset)
+                    source.GetLocation(valueStart + offset),
+                    source.Document
                 );
             }
 
@@ -76,6 +77,7 @@ namespace Pug.Internals
             (
                 new UsingToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = ParseNamespace(source, value, valueStart),
                     End = source.Consume(tokenEnd)

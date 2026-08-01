@@ -30,6 +30,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = name,
@@ -52,6 +53,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Value = "content",
@@ -74,6 +76,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Value = "content",

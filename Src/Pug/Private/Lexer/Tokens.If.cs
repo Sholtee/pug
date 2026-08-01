@@ -26,6 +26,7 @@ namespace Pug.Internals
                 (
                     new IfToken
                     {
+                        Document = source.Document,
                         Start = source.Location,
                         Expression = expression,
                         End = source.Consume(tokenEnd)
@@ -40,6 +41,7 @@ namespace Pug.Internals
                 (
                     new IfToken
                     {
+                        Document = source.Document,
                         Start = source.Location,
                         Expression = SyntaxFactory.PrefixUnaryExpression
                         (

@@ -26,6 +26,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 7),
                     Value = "Hello "
@@ -45,6 +46,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 15),
                     Value = "Hello #{name}"
@@ -64,6 +66,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 10),
                     Value = $"Hello {marker}{{"
@@ -83,6 +86,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 10),
                     Value = $"Hello {marker}{{"
@@ -116,6 +120,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 6),
                     Value = "Hello"
@@ -137,6 +142,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, endColumn),
                     Value = input

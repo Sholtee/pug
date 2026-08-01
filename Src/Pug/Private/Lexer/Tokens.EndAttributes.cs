@@ -25,6 +25,7 @@ namespace Pug.Internals
             (
                 new EndAttributesToken
                 {
+                    Document = source.Document,
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(1)
                 }
