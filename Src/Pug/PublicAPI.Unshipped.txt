@@ -6,6 +6,7 @@ Pug.Internals.IEnumerableExtensions
 Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!)
 Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!).Each<TKey, TValue>() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<TKey, TValue>>!
 Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!).Each<TValue>() -> System.Collections.Generic.IEnumerable<TValue>!
+Pug.Internals.MixinHelpers
 Pug.Internals.XmlWriterExtensions
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!)
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteAttributes(System.Collections.IDictionary! attributes) -> System.Xml.XmlWriter!
@@ -22,3 +23,4 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+static Pug.Internals.MixinHelpers.NoContent.get -> System.Func<System.Threading.Tasks.ValueTask>!

@@ -458,14 +458,18 @@ count++;
 
 Mixin declarations become non-static async local functions so their bodies can
 capture `xmlWriter` and the surrounding render state. Mixin parameters are
-ordinary by-value parameters without attributes or modifiers, allowing the
-parser to append an optional caller-block factory to every generated signature.
+ordinary by-value parameters without attributes or modifiers. When a mixin body
+uses the special `block` keyword, the parser appends a caller-block callback to
+its generated signature. The runtime exposes one stable
+`MixinHelpers.NoContent` callback that completes successfully without producing
+output.
 
 ### Declaration and call
 
 A mixin declaration produces no output by itself. Invoking the mixin awaits its
-local function so asynchronous expressions complete in document order. Calls
-without indented content omit the optional caller-block argument.
+local function so asynchronous expressions complete in document order. Because
+this declaration does not use `block`, its generated signature and calls contain
+only its declared parameters.
 
 ```pug
 mixin mixinName(string param_1, int param_2)
@@ -475,10 +479,7 @@ mixin mixinName(string param_1, int param_2)
 ```
 
 ```csharp
-async ValueTask mixinName(
-    string param_1,
-    int param_2,
-    Func<ValueTask>? block_0 = null)
+async ValueTask mixinName(string param_1, int param_2)
 {
     xmlWriter.WriteStartElement("div");
     xmlWriter.WriteString((param_1).ToString());
@@ -490,11 +491,15 @@ await mixinName("value", 42);
 
 ### Caller block and availability
 
-Indented content on a mixin call becomes an async callback passed as the final
-argument. When the mixin evaluates the special `block` identifier, the parser
-declares a local Boolean that records whether that callback was supplied. The
-callback uses a collision-free generated name because `block` itself remains
-available to PUG expressions.
+For a mixin that uses `block`, indented content on its call becomes an async
+callback passed as the final argument instead of the missing-content sentinel.
+A call without indented content passes `MixinHelpers.NoContent`. When the mixin
+evaluates the special `block` identifier, the parser declares a local Boolean
+that records whether the callback is not that sentinel. The callback uses a
+collision-free generated name because `block` itself remains available to PUG
+expressions. Rendering `block` invokes the callback directly. When no caller
+content was supplied, the sentinel completes without producing output. Mixins
+can test `block` when their output depends on caller-block availability.
 
 ```pug
 mixin wrapper(string title)
@@ -511,11 +516,9 @@ mixin wrapper(string title)
 ```
 
 ```csharp
-async ValueTask wrapper(
-    string title,
-    Func<ValueTask>? block_1 = null)
+async ValueTask wrapper(string title, Func<ValueTask> block_1)
 {
-    bool block = block_1 is not null;
+    bool block = !ReferenceEquals(block_1, MixinHelpers.NoContent);
 
     xmlWriter.WriteStartElement("article");
 
@@ -525,7 +528,7 @@ async ValueTask wrapper(
 
     if (block)
     {
-        await block_1!();
+        await block_1();
     }
     else
     {
@@ -537,7 +540,7 @@ async ValueTask wrapper(
     xmlWriter.WriteFullEndElement();
 }
 
-await wrapper("Empty");
+await wrapper("Empty", MixinHelpers.NoContent);
 
 await wrapper(
     "Details",
@@ -547,29 +550,5 @@ await wrapper(
         xmlWriter.WriteString((await GetBodyAsync()).ToString());
         xmlWriter.WriteFullEndElement();
     });
-```
-
-### Unconditional caller block
-
-A `block` token that is not protected by an availability test treats a missing
-callback as empty content. It therefore checks the generated callback directly
-before awaiting it and does not require the local Boolean.
-
-```pug
-mixin wrapper()
-  div
-    block
-```
-
-```csharp
-async ValueTask wrapper(Func<ValueTask>? block_2 = null)
-{
-    xmlWriter.WriteStartElement("div");
-
-    if (block_2 is not null)
-        await block_2();
-
-    xmlWriter.WriteFullEndElement();
-}
 ```
 
