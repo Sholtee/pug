@@ -126,6 +126,9 @@
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
   </data>
+  <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
+    <value>Only dictionaries support non-integer keys.</value>
+  </data>
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
   </data>

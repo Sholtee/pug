@@ -2,6 +2,10 @@
 Pug.Internals.IDictionaryExtensions
 Pug.Internals.IDictionaryExtensions.extension(System.Collections.IDictionary!)
 Pug.Internals.IDictionaryExtensions.extension(System.Collections.IDictionary!).TryGetValue(object! key, out object? value) -> bool
+Pug.Internals.IEnumerableExtensions
+Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!)
+Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!).Each<TKey, TValue>() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<TKey, TValue>>!
+Pug.Internals.IEnumerableExtensions.extension(System.Collections.IEnumerable!).Each<TValue>() -> System.Collections.Generic.IEnumerable<TValue>!
 Pug.Internals.XmlWriterExtensions
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!)
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteAttributes(System.Collections.IDictionary! attributes) -> System.Xml.XmlWriter!

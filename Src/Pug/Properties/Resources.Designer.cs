@@ -77,6 +77,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("EachToken_MissingInKeyword", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
+        /// </summary>
+        internal static string IEnumerableExtensions_UnsupportedKeyType {
+            get {
+                return ResourceManager.GetString("IEnumerableExtensions_UnsupportedKeyType", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Inconsistent indentation. Expecting either {0} or {1} spaces/tabs..

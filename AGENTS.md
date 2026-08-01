@@ -24,6 +24,8 @@ For internal types and helpers, do not add general input validation or defensive
 
 Remove unused `using` directives. `IDE0005` is enforced as a build error.
 
+Keep exception messages concise. Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
+
 Place all `out` parameters after every non-`out` parameter in method declarations.
 
 Use these member naming conventions:
