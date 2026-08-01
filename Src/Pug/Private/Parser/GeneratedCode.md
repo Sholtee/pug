@@ -1,9 +1,7 @@
 # Generated Parser Output
 
 This document records the C# code that the parser is expected to generate for
-representative PUG constructs. `xmlWriter` is the active `XmlWriter`. The
-attribute examples show only the setup and attribute-writing portion of the
-generated element code.
+representative PUG constructs. `xmlWriter` is the active `XmlWriter`.
 
 ## Elements
 
@@ -202,3 +200,8 @@ div(attr-1!=attrValue)
 ```csharp
 xmlWriter.WriteRawAttribute("attr-1", attrValue);
 ```
+
+## Statements
+
+### each
+
