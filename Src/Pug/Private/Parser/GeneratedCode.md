@@ -1,11 +1,20 @@
 # Generated Parser Output
 
 This document records the C# code that the parser is expected to generate for
-representative PUG constructs. `xmlWriter` is the active `XmlWriter`.
+representative PUG constructs. `xmlWriter` is the active `XmlWriter`. Attribute
+examples show only the setup and attribute-writing portion of the generated
+element code. Ellipsis comments mark where nested or optional output is
+inserted. Names ending in `_0` represent collision-free parser-generated names;
+the actual suffix may differ.
 
 ## Elements
 
+Element tokens emit `XmlWriter` calls in document order, closing each element
+after its attributes and children have been written.
+
 ### Regular element
+
+A regular element is emitted as a start tag followed by a full end tag.
 
 ```pug
 div
@@ -18,6 +27,8 @@ xmlWriter.WriteFullEndElement();
 ```
 
 ### Nested elements
+
+Nested elements are opened from parent to child and closed in reverse order.
 
 ```pug
 div: span
@@ -32,6 +43,9 @@ xmlWriter.WriteFullEndElement();
 ```
 
 ### Nested element with a code statement
+
+When an element body declares C# locals, a generated block limits those locals
+to that element's child-output scope.
 
 ```pug
 div
@@ -53,6 +67,9 @@ xmlWriter.WriteFullEndElement();
 
 ### Self-closing element
 
+A slash-terminated element uses `WriteEndElement`, allowing `XmlWriter` to emit
+the empty-element form.
+
 ```pug
 br/
 ```
@@ -64,6 +81,8 @@ xmlWriter.WriteEndElement();
 ```
 
 ### Static text content
+
+Literal text is passed to `WriteString` so XML-sensitive characters are escaped.
 
 ```pug
 div Text content
@@ -77,6 +96,9 @@ xmlWriter.WriteFullEndElement();
 
 ### Escaped expression
 
+An escaped rendered expression is converted to text and written through
+`WriteString`.
+
 ```pug
 div= expression
 ```
@@ -89,6 +111,9 @@ xmlWriter.WriteFullEndElement();
 
 ### Unescaped expression
 
+An unescaped rendered expression is converted to text and written through
+`WriteRaw`; its value must therefore contain trusted markup.
+
 ```pug
 div!= expression
 ```
@@ -100,6 +125,10 @@ xmlWriter.WriteFullEndElement();
 ```
 
 ## Attributes
+
+`WriteClass` and `WriteStyle` ignore missing values at runtime. The generated
+`null!` expressions bridge those values to the helpers' current non-nullable
+`object` parameter type without producing nullable warnings.
 
 ### Class
 
@@ -128,9 +157,9 @@ xmlWriter.WriteClass(
     [
         "class-1",
         arrayClasses,
-        andAttrs_0.TryGetValue("class", out object? classValue)
-            ? classValue
-            : null
+        IDictionaryExtensions.TryGetValue(andAttrs_0, "class", out object? classValue_0)
+            ? classValue_0!
+            : null!
     ]);
 ```
 
@@ -160,9 +189,9 @@ xmlWriter.WriteStyle(
     styles:
     [
         styles,
-        andAttrs_0.TryGetValue("style", out object? styleValue)
-            ? styleValue
-            : null
+        IDictionaryExtensions.TryGetValue(andAttrs_0, "style", out object? styleValue_0)
+            ? styleValue_0!
+            : null!
     ]);
 ```
 
@@ -191,6 +220,9 @@ xmlWriter.WriteAttributes(andAttrs_0);
 ```
 
 ### Unescaped regular attribute
+
+The `!=` attribute operator writes the value without XML escaping.
+
 ```pug
 div(attr-1!=attrValue)
 ```
@@ -201,34 +233,224 @@ xmlWriter.WriteRawAttribute("attr-1", attrValue);
 
 ## Statements
 
+This section covers tokens that lower directly to body-level C# statements.
+Template composition (`mixin`, mixin calls and blocks, `include`, `extends`,
+named inheritance blocks, filters, and `yield`) requires a separate lowering
+contract and is outside this section.
+
 ### each (with key)
+
+The value declaration comes first in PUG, but `Each<TKey, TValue>` and
+`KeyValuePair<TKey, TValue>` take the key type first. `for` is an alias for
+`each` and generates the same code.
+
 ```pug
-each (string value, string key) in expression
+each (string value, int key) in expression
   div
 ```
 
 ```csharp
-foreach (KeyValuePair<string, string> kvp in IEnumerableExtensions.Each<string, string>(expression))
+foreach (KeyValuePair<int, string> entry_0 in IEnumerableExtensions.Each<int, string>(expression))
 {
-  string value = kvp.Value;
-  string key = kvp.Key;
+    string value = entry_0.Value;
+    int key = entry_0.Key;
 
-  xmlWriter.WriteStartElement("div");
-  xmlWriter.WriteFullEndElement();
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteFullEndElement();
 }
 ```
 
 ### each (without key)
+
+When no key or index is declared, the helper enumerates only source values and
+binds each one directly to the declared variable.
+
 ```pug
 each (string value) in expression
-  div
+  div= value
 ```
 
 ```csharp
 foreach (string value in IEnumerableExtensions.Each<string>(expression))
 {
-  xmlWriter.WriteStartElement("div");
-  xmlWriter.WriteFullEndElement();
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteString((value).ToString());
+    xmlWriter.WriteFullEndElement();
 }
+```
+
+### each / else
+
+An `else` block attached to `each` is rendered only when the source contains no
+items. The source expression is still evaluated exactly once by `foreach`.
+
+```pug
+each (string value) in expression
+  div= value
+else
+  p No values
+```
+
+```csharp
+bool hasValues_0 = false;
+
+foreach (string value in IEnumerableExtensions.Each<string>(expression))
+{
+    hasValues_0 = true;
+
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteString((value).ToString());
+    xmlWriter.WriteFullEndElement();
+}
+
+if (!hasValues_0)
+{
+    xmlWriter.WriteStartElement("p");
+    xmlWriter.WriteString("No values");
+    xmlWriter.WriteFullEndElement();
+}
+```
+
+### if / else if / else
+
+Conditional tokens form one ordinary C# conditional chain, with each PUG body
+emitted inside the corresponding branch.
+
+```pug
+if firstCondition
+  div
+else if secondCondition
+  span
+else
+  p
+```
+
+```csharp
+if (firstCondition)
+{
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteFullEndElement();
+}
+else if (secondCondition)
+{
+    xmlWriter.WriteStartElement("span");
+    xmlWriter.WriteFullEndElement();
+}
+else
+{
+    xmlWriter.WriteStartElement("p");
+    xmlWriter.WriteFullEndElement();
+}
+```
+
+### unless
+
+The lexer normalizes `unless` to a negated expression, so the parser emits an
+ordinary C# `if` statement.
+
+```pug
+unless condition
+  div
+```
+
+```csharp
+if (!(condition))
+{
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteFullEndElement();
+}
+```
+
+### while
+
+A `while` token becomes a C# loop whose body contains the nested PUG output.
+
+```pug
+while condition
+  div
+```
+
+```csharp
+while (condition)
+{
+    xmlWriter.WriteStartElement("div");
+    xmlWriter.WriteFullEndElement();
+}
+```
+
+### case
+
+Each switch section gets its own block so declarations in one `when` or
+`default` branch cannot leak into or conflict with another branch.
+
+```pug
+case role
+  when Role.Admin
+    p Administrator
+  when Role.User
+    p User
+  default
+    p Guest
+```
+
+```csharp
+switch (role)
+{
+    case Role.Admin:
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString("Administrator");
+        xmlWriter.WriteFullEndElement();
+        break;
+    }
+
+    case Role.User:
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString("User");
+        xmlWriter.WriteFullEndElement();
+        break;
+    }
+
+    default:
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString("Guest");
+        xmlWriter.WriteFullEndElement();
+        break;
+    }
+}
+```
+
+### Inline unbuffered code
+
+The lexer supplies parsed C# statements. The parser inserts them without an
+additional wrapper; the surrounding PUG block determines their scope. For an
+inline statement, the physical line ending acts as the final semicolon.
+
+```pug
+- int count = 0
+- count++
+```
+
+```csharp
+int count = 0;
+count++;
+```
+
+### Block unbuffered code
+
+An unbuffered code block is emitted as the statement list parsed by the lexer.
+Unlike inline code, normal C# semicolons are required in the PUG source.
+
+```pug
+-
+  int count = 0;
+  count++;
+```
+
+```csharp
+int count = 0;
+count++;
 ```
 
