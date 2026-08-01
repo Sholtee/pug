@@ -113,6 +113,39 @@ their normal semicolons:
   Render(title);
 ```
 
+## Unbuffered Code Cannot Own PUG Blocks
+
+PugJS allows an unbuffered JavaScript control statement to use an indented Pug
+block as its body:
+
+```pug
+- for (var x = 0; x < 3; x++)
+  li= x
+```
+
+PUG does not attach indented template content to an unbuffered C# statement.
+Unbuffered code supplies complete C# statements; structural control flow over
+rendered content must use PUG constructs. A counting loop can normally be
+expressed with `each`:
+
+```pug
+each (int x) in Enumerable.Range(0, 3)
+  li= x
+```
+
+Stateful iteration can instead use `while` with ordinary unbuffered statements:
+
+```pug
+- int x = 0
+while x < 3
+  li= x
+  - x++
+```
+
+Keeping C# statements separate from template-owned blocks avoids special
+lowering for arbitrary C# constructs such as `for`, `using`, `lock`, and
+`try`/`catch`, including their scoping and clause-association rules.
+
 ## No Tag Interpolation
 
 PugJS supports inline tag interpolation with `#[...]`, for example:
