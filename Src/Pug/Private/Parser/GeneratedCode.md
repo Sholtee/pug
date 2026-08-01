@@ -180,8 +180,7 @@ div(attr-1=attrValue)&attributes(new Dictionary<string, string> { ["attr-2"] = "
 
 ```csharp
 string attrValue = "xyz";
-IDictionary andAttrs_0 =
-    new Dictionary<string, string> { ["attr-2"] = "value" };
+IDictionary andAttrs_0 = new Dictionary<string, string> { ["attr-2"] = "value" };
 
 if (!andAttrs_0.Contains("attr-1"))
 {
@@ -192,7 +191,6 @@ xmlWriter.WriteAttributes(andAttrs_0);
 ```
 
 ### Unescaped regular attribute
-
 ```pug
 div(attr-1!=attrValue)
 ```
@@ -203,5 +201,34 @@ xmlWriter.WriteRawAttribute("attr-1", attrValue);
 
 ## Statements
 
-### each
+### each (with key)
+```pug
+each (string value, string key) in expression
+  div
+```
+
+```csharp
+foreach (KeyValuePair<string, string> kvp in IEnumerableExtensions.Each<string, string>(expression))
+{
+  string value = kvp.Value;
+  string key = kvp.Key;
+
+  xmlWriter.WriteStartElement("div");
+  xmlWriter.WriteFullEndElement();
+}
+```
+
+### each (without key)
+```pug
+each (string value) in expression
+  div
+```
+
+```csharp
+foreach (string value in IEnumerableExtensions.Each<string>(expression))
+{
+  xmlWriter.WriteStartElement("div");
+  xmlWriter.WriteFullEndElement();
+}
+```
 
