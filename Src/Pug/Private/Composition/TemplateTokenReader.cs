@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateTokenReader.cs                                                       *
+* TemplateTokenReader.cs                                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -28,7 +28,7 @@ namespace Pug.Internals
         /// <param name="source">The resolved source represented by the frame.</param>
         /// <param name="tokens">The source's lazy token enumerator.</param>
         /// <param name="isEntry">Whether the frame represents the entry template.</param>
-        private sealed class SourceFrame(ResolvedTemplateSource source, IEnumerator<Token> tokens, bool isEntry)
+        private sealed class SourceFrame(ResolvedTemplateSource source, IEnumerator<Token> tokens, bool isEntry): IDisposable
         {
             public SourceDocument? Document { get; } = source.Reader.Document;
 
@@ -38,7 +38,7 @@ namespace Pug.Internals
 
             public IEnumerator<Token> Tokens { get; } = tokens;
 
-            public void Close()
+            public void Dispose()
             {
                 Tokens.Dispose();
                 source.Dispose();
@@ -111,7 +111,7 @@ namespace Pug.Internals
 
             _sources.RemoveAt(sourceIndex);
             _activeSources.Remove(source.Identity);
-            source.Close();
+            source.Dispose();
         }
 
         private void PushIncludedSource(IncludeToken include)
