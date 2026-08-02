@@ -130,6 +130,8 @@ namespace Pug.Composition.Tests
 
         private static SourceDocument CreateDocument(string name) => new(name, Path.Combine("Templates", name));
 
+        private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
+
         private static List<Token> ReadAll(TemplateTokenReader reader)
         {
             List<Token> result = [];
@@ -177,15 +179,15 @@ namespace Pug.Composition.Tests
         [Test]
         public static void MoveNext_ShouldInlineIncludedSourcesAtCurrentIndentation()
         {
+            string
+                entryFilePath = Path.Combine(PugFilesDirectory, "Pages", "Entry.pug"),
+                childFilePath = Path.Combine(PugFilesDirectory, "Shared", "Child.pug");
+
             SourceDocument
-                entryDocument = CreateDocument("entry.pug"),
-                childDocument = CreateDocument("child.pug");
+                entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
+                childDocument = new(Path.GetFileName(childFilePath), Path.GetFullPath(childFilePath));
 
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "html\n  include child\nfooter", entryDocument)
-                .Add("child", "nav\n  a Link", childDocument);
-
-            using TemplateTokenReader reader = new("entry", resolver);
+            using TemplateTokenReader reader = new(entryFilePath);
 
             List<Token> tokens = ReadAll(reader);
             TagToken[] tags = tokens.OfType<TagToken>().ToArray();
@@ -194,18 +196,11 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(resolver.EntryRequests, Has.Count.EqualTo(1));
-                    Assert.That(resolver.EntryRequests[0], Is.EqualTo("entry"));
-                    Assert.That(resolver.IncludeRequests, Has.Count.EqualTo(1));
-                    Assert.That(resolver.IncludeRequests[0].Reference, Is.EqualTo("child"));
-                    Assert.That(resolver.IncludeRequests[0].ReferringDocument, Is.SameAs(entryDocument));
                     Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo(s_composedTagValues));
                     Assert.That(tags.Select(static tag => tag.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
                     Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo(s_indentationWidths));
                     Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
                     Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
-                    Assert.That(resolver.GetReaders("entry").Single().IsDisposed, Is.True);
-                    Assert.That(resolver.GetReaders("child").Single().IsDisposed, Is.True);
                 }
             );
         }

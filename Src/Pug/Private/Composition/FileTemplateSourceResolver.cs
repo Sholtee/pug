@@ -47,14 +47,14 @@ namespace Pug.Internals
         public static FileTemplateSourceResolver Instance { get; } = new();
 
         /// <inheritdoc />
-        ResolvedTemplateSource ITemplateSourceResolver.ResolveEntry(string reference)
+        public ResolvedTemplateSource ResolveEntry(string reference)
         {
             ValidateReference(reference);
             return OpenSource(reference);
         }
 
         /// <inheritdoc />
-        ResolvedTemplateSource ITemplateSourceResolver.Resolve(string reference, SourceDocument? referringDocument)
+        public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument)
         {
             ValidateReference(reference);
 

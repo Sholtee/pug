@@ -29,6 +29,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Composition\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Lexer\PugFiles\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
