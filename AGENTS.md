@@ -40,6 +40,8 @@ Use these member naming conventions:
 
 Non-constant local variables use `camelCase`. Keep constants at the narrowest useful scope: place a constant in a method when only that method uses it, and promote it to a type-level constant when multiple members use it, derived types share it, or it represents a type-level concept. Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
 
+Keep fields and local variables in a single declaration when their type and modifiers allow them to be declared together; do not spread them across separate declarations. When the declaration spans multiple lines, place the type and modifiers on the first line and list one variable per subsequent line.
+
 Order members within a type from private implementation details toward the inherited and public surface:
 
 1. Private constants.
