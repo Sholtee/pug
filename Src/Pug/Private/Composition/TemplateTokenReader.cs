@@ -6,6 +6,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 
@@ -22,6 +23,13 @@ namespace Pug.Internals
     internal sealed class TemplateTokenReader : IEnumerator<Token>
     {
         #region Private
+        private sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null): KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
+        {
+            protected override TKey GetKeyForItem(TItem item) => getKeyForItem(item);
+
+            public int IndexOfKey(TKey key) => IndexOf(this[key]);
+        }
+
         /// <summary>
         /// Owns the state and resources for one active template source on the composition stack.
         /// </summary>
@@ -45,11 +53,10 @@ namespace Pug.Internals
             }
         }
 
-        private readonly HashSet<TemplateSourceIdentity> _activeSources = [];
         private readonly Stack<int> _indentationWidths = new([0]);
-        private readonly List<SourceFrame> _sources = [];
+        private readonly KeyedList<TemplateSourceIdentity, SourceFrame> _sources = new(static source => source.Identity);
+        private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
         private readonly ITemplateSourceResolver _sourceResolver;
-        private readonly List<NameSyntax> _usings = [];
 
         private bool _disposed;
 
@@ -67,7 +74,7 @@ namespace Pug.Internals
 
             string fullName = @using.ToFullString();
 
-            if (_usings.Find(candidate => candidate.ToFullString() == fullName) is null)
+            if (!_usings.Contains(fullName))
                 _usings.Add(@using);
         }
 
@@ -75,7 +82,7 @@ namespace Pug.Internals
         {
             const string c_arrow = " -> ";
 
-            int firstSourceIndex = _sources.FindIndex(frame => frame.Identity.Equals(source.Identity));
+            int firstSourceIndex = _sources.IndexOfKey(source.Identity);
             StringBuilder referenceChain = new();
 
             for (int index = firstSourceIndex; index < _sources.Count; index++)
@@ -106,12 +113,9 @@ namespace Pug.Internals
 
         private void PopSource()
         {
-            int sourceIndex = _sources.Count - 1;
-            SourceFrame source = _sources[sourceIndex];
+            using SourceFrame source = _sources[^1];
 
-            _sources.RemoveAt(sourceIndex);
-            _activeSources.Remove(source.Identity);
-            source.Dispose();
+            _sources.RemoveAt(_sources.Count - 1);
         }
 
         private void PushIncludedSource(IncludeToken include)
@@ -149,7 +153,7 @@ namespace Pug.Internals
 
         private void PushSource(ResolvedTemplateSource source, int indentationOffset, bool isEntry, IncludeToken? include)
         {
-            if (!_activeSources.Add(source.Identity))
+            if (_sources.Contains(source.Identity))
             {
                 SourceException exception = CreateCircularReferenceException(include!, source);
                 source.Dispose();
@@ -172,15 +176,12 @@ namespace Pug.Internals
             }
             catch
             {
-                _activeSources.Remove(source.Identity);
-
                 tokens?.Dispose();
                 source.Dispose();
 
                 throw;
             }
         }
-
         #endregion
 
         /// <summary>
