@@ -133,6 +133,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The "{0}" keyword requires a value..
+        /// </summary>
+        internal static string KeywordValueToken_MissingValue {
+            get {
+                return ResourceManager.GetString("KeywordValueToken_MissingValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
         /// </summary>
         internal static string MixinToken_InvalidParameters {

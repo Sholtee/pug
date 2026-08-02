@@ -10,6 +10,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class ExtendsTokenTests : TokenTest
@@ -60,13 +61,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("")]
         [TestCase("extend layout.pug")]
-        [TestCase("extends")]
-        [TestCase("extends ")]
-        [TestCase("extends  ")]
-        [TestCase("extends \t")]
         [TestCase("extendslayout.pug")]
-        [TestCase("extends\n")]
-        [TestCase("extends\r\n")]
         [TestCase(" extends layout.pug")]
         [TestCase("-extends layout.pug")]
         public static void TryTokenize_ShouldRejectNonExtendsToken(string input)
@@ -76,6 +71,32 @@ namespace Pug.Lexer.Tests
             AssertRejects<ExtendsToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+        }
+
+        [TestCase("extends", 8)]
+        [TestCase("extends ", 9)]
+        [TestCase("extends  ", 10)]
+        [TestCase("extends \t", 10)]
+        [TestCase("extends\n", 8)]
+        [TestCase("extends\r\n", 8)]
+        public static void TryTokenize_ShouldRejectEmptyValue(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<ExtendsToken>(new LexerState(source))
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "extends")));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

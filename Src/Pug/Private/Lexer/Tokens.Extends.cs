@@ -15,10 +15,14 @@ namespace Pug.Internals
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
+            const string c_keyword = "extends";
+
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, "extends", out string value, out int tokenEnd) || value.Length is 0)
+            if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
                 return false;
+
+            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
             tokens.Add
             (

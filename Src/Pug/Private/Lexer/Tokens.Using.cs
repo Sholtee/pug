@@ -73,6 +73,8 @@ namespace Pug.Internals
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
                 return false;
 
+            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+
             tokens.Add
             (
                 new UsingToken

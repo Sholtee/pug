@@ -73,8 +73,6 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
-        [TestCase("using", 6)]
-        [TestCase("using ", 7)]
         [TestCase("using System;", 13)]
         [TestCase("using static System.Math", 7)]
         [TestCase("using Alias = System.Text", 13)]
@@ -93,6 +91,32 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
+        }
+
+        [TestCase("using", 6)]
+        [TestCase("using ", 7)]
+        [TestCase("using  ", 8)]
+        [TestCase("using \t", 8)]
+        [TestCase("using\n", 6)]
+        [TestCase("using\r\n", 6)]
+        public static void TryTokenize_ShouldRejectEmptyValue(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<UsingToken>(new LexerState(source))
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

@@ -141,6 +141,9 @@
   <data name="Lexer_TokenizationFailed" xml:space="preserve">
     <value>Failed to tokenize. Supported token types: {0}</value>
   </data>
+  <data name="KeywordValueToken_MissingValue" xml:space="preserve">
+    <value>The "{0}" keyword requires a value.</value>
+  </data>
   <data name="MixinToken_InvalidParameters" xml:space="preserve">
     <value>Mixin parameters cannot have attributes or modifiers.</value>
   </data>

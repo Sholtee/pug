@@ -10,6 +10,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class IncludeTokenTests : TokenTest
@@ -59,13 +60,7 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("")]
-        [TestCase("include")]
-        [TestCase("include ")]
-        [TestCase("include  ")]
-        [TestCase("include \t")]
         [TestCase("includeincludes/nav.pug")]
-        [TestCase("include\n")]
-        [TestCase("include\r\n")]
         [TestCase(" includes/nav.pug")]
         [TestCase(" include includes/nav.pug")]
         [TestCase("-include includes/nav.pug")]
@@ -76,6 +71,32 @@ namespace Pug.Lexer.Tests
             AssertRejects<IncludeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+        }
+
+        [TestCase("include", 8)]
+        [TestCase("include ", 9)]
+        [TestCase("include  ", 10)]
+        [TestCase("include \t", 10)]
+        [TestCase("include\n", 8)]
+        [TestCase("include\r\n", 8)]
+        public static void TryTokenize_ShouldRejectEmptyValue(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<IncludeToken>(new LexerState(source))
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "include")));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }
