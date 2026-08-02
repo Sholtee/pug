@@ -35,7 +35,7 @@ namespace Pug.Internals
                     Document = state.Source.Document,
                     Start = new SourceLocation(state.Source.Location.Line + 1, 1),
                     End = state.Source.Consume(lineIndentation.PrefixLength),
-                    Width = lineIndentation.Indents
+                    Width = state.IndentationOffset + lineIndentation.Indents
                 }
             );
 

@@ -13,7 +13,9 @@ pug/
 |   |-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
-|       |   `-- Lexer/                     Lexer orchestration, modes, state, and token rules
+|       |   |-- Composition/               Template resolution and streaming token composition
+|       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
+|       |   `-- Parser/                    Parser design and implementation
 |       |-- Properties/                    Shared project resources
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects

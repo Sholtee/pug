@@ -104,6 +104,24 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("IndentToken_MixedIndentation", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Template reference cannot be empty..
+        /// </summary>
+        internal static string FileTemplateSourceResolver_MissingReference {
+            get {
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Relative include requires a referring file path..
+        /// </summary>
+        internal static string FileTemplateSourceResolver_MissingReferringPath {
+            get {
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Failed to tokenize. Supported token types: {0}.
@@ -129,6 +147,24 @@ namespace Pug.Properties {
         internal static string TagToken_MultipleNamespaceSeparators {
             get {
                 return ResourceManager.GetString("TagToken_MultipleNamespaceSeparators", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Circular template reference: {0}.
+        /// </summary>
+        internal static string TemplateTokenReader_CircularReference {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_CircularReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve included template &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_SourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_SourceResolutionFailed", resourceCulture);
             }
         }
 

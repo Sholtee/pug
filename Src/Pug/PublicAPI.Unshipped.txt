@@ -14,15 +14,17 @@ Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteClass(Sy
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteRawAttribute(string! localName, string! value) -> System.Xml.XmlWriter!
 Pug.Internals.XmlWriterExtensions.extension(System.Xml.XmlWriter!).WriteStyle(System.ReadOnlySpan<int> rawValueIndices, params System.ReadOnlySpan<object!> styles) -> System.Xml.XmlWriter!
 Pug.LexerException
-Pug.LexerException.Document.get -> Pug.SourceDocument?
 Pug.LexerException.LexerException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document) -> void
-Pug.LexerException.Location.get -> Pug.SourceLocation
 Pug.SourceDocument
 Pug.SourceDocument.FilePath.get -> string?
 Pug.SourceDocument.FilePath.init -> void
 Pug.SourceDocument.Name.get -> string!
 Pug.SourceDocument.Name.init -> void
 Pug.SourceDocument.SourceDocument(string! Name, string? FilePath = null) -> void
+Pug.SourceException
+Pug.SourceException.Document.get -> Pug.SourceDocument?
+Pug.SourceException.Location.get -> Pug.SourceLocation
+Pug.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.SourceLocation
 Pug.SourceLocation.Column.get -> int
 Pug.SourceLocation.Column.init -> void
@@ -30,4 +32,6 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+Pug.TemplateCompositionException
+Pug.TemplateCompositionException.TemplateCompositionException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 static Pug.Internals.MixinHelpers.NoContent.get -> System.Func<System.Threading.Tasks.ValueTask>!

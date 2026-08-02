@@ -235,9 +235,11 @@ namespace Pug.Internals
         /// Extracts tokens from the supplied source using <see cref="Preamble"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
+        /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source) => Tokenize(source, Preamble);
+        public static IEnumerable<Token> Tokenize(SourceReader source, int indentationOffset = 0) =>
+            Tokenize(source, Preamble, indentationOffset);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
@@ -246,9 +248,20 @@ namespace Pug.Internals
         /// <param name="mode">The initial lexer mode.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode)
+        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode) =>
+            Tokenize(source, mode, indentationOffset: 0);
+
+        /// <summary>
+        /// Extracts tokens from the supplied source using the specified registrations and indentation offset.
+        /// </summary>
+        /// <param name="source">The source text being tokenized.</param>
+        /// <param name="mode">The initial lexer mode.</param>
+        /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
+        /// <returns>A lazy sequence of extracted tokens.</returns>
+        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode, int indentationOffset)
         {
-            LexerState state = new(source);
+            LexerState state = new(source, indentationOffset);
             List<Token> tokens = [];
 
             while (true)
