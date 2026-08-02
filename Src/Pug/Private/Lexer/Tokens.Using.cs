@@ -51,7 +51,7 @@ namespace Pug.Internals
                         offset = trailingTokenOffset;
                 }
 
-                throw new LexerException
+                throw new SourceException
                 (
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.

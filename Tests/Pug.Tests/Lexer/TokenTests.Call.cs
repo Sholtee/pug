@@ -115,7 +115,7 @@ namespace Pug.Lexer.Tests
 
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
@@ -157,7 +157,7 @@ namespace Pug.Lexer.Tests
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => Lexer.Tokenize(source).ToArray()
             )!;
@@ -218,7 +218,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("+list("));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
@@ -233,7 +233,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("+list(items,, count)"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;

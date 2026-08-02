@@ -29,7 +29,7 @@ namespace Pug.Internals
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
                 if (indentation.NextIndent < lineIndentation.Indents)
-                    throw new LexerException
+                    throw new SourceException
                     (
                         string.Format
                         (

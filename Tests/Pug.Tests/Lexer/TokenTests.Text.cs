@@ -99,7 +99,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("Hello\rnext"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<TextToken>(new LexerState(source))
             )!;

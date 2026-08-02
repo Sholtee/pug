@@ -28,7 +28,7 @@ namespace Pug.Internals
         /// <param name="source">The resolved source represented by the frame.</param>
         /// <param name="tokens">The source's lazy token enumerator.</param>
         /// <param name="isEntry">Whether the frame represents the entry template.</param>
-        private sealed class SourceFrame(ResolvedTemplateSource source, IEnumerator<Token> tokens, bool isEntry): IDisposable
+        private sealed class SourceFrame(ResolvedTemplateSource source, IEnumerator<Token> tokens, bool isEntry) : IDisposable
         {
             public SourceDocument? Document { get; } = source.Reader.Document;
 
@@ -71,7 +71,7 @@ namespace Pug.Internals
                 _usings.Add(@using);
         }
 
-        private TemplateCompositionException CreateCircularReferenceException(IncludeToken include, ResolvedTemplateSource source)
+        private SourceException CreateCircularReferenceException(IncludeToken include, ResolvedTemplateSource source)
         {
             const string c_arrow = " -> ";
 
@@ -91,7 +91,7 @@ namespace Pug.Internals
                 .Append(c_arrow)
                 .Append(source.Reader.Document?.Name ?? source.Identity.FilePath);
 
-            return new TemplateCompositionException
+            return new SourceException
             (
                 string.Format
                 (
@@ -122,9 +122,9 @@ namespace Pug.Internals
             {
                 source = _sourceResolver.Resolve(include.Value, include.Document);
             }
-            catch (TemplateSourceResolutionException exception)
+            catch (Exception exception)
             {
-                throw new TemplateCompositionException
+                throw new SourceException
                 (
                     string.Format
                     (
@@ -134,7 +134,7 @@ namespace Pug.Internals
                     ),
                     include.Start,
                     include.Document,
-                    exception.InnerException
+                    exception
                 );
             }
 
@@ -151,7 +151,7 @@ namespace Pug.Internals
         {
             if (!_activeSources.Add(source.Identity))
             {
-                TemplateCompositionException exception = CreateCircularReferenceException(include!, source);
+                SourceException exception = CreateCircularReferenceException(include!, source);
                 source.Dispose();
 
                 throw exception;

@@ -25,7 +25,7 @@ namespace Pug.Internals
         private static void ReadDeclarations(SourceReader source, int start, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out int tokenEnd)
         {
             if (source.Peek(start) is not '(')
-                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start), source.Document);
+                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start), source.Document);
 
             ParameterListSyntax declarations = SyntaxFactory.ParseParameterList
             (
@@ -37,7 +37,7 @@ namespace Pug.Internals
             );
 
             if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } error)
-                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + error.Location.SourceSpan.Start), source.Document);
+                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + error.Location.SourceSpan.Start), source.Document);
 
             SeparatedSyntaxList<ParameterSyntax> parameters = declarations.Parameters;
             if
@@ -46,20 +46,20 @@ namespace Pug.Internals
                 parameters.Any
                 (
                     static parameter => parameter is
-                        // ([Attribute] int item)
-                        { AttributeLists.Count: > 0 } or
+                    // ([Attribute] int item)
+                    { AttributeLists.Count: > 0 } or
 
-                        // (ref int item)
-                        { Modifiers.Count: > 0 } or
+                    // (ref int item)
+                    { Modifiers.Count: > 0 } or
 
-                        // (var item)
-                        { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
+                    // (var item)
+                    { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
 
-                        // (int item = 0)
-                        { Default: not null }
+                    // (int item = 0)
+                    { Default: not null }
                 )
             )
-                throw new LexerException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + declarations.OpenParenToken.SpanStart), source.Document);
+                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + declarations.OpenParenToken.SpanStart), source.Document);
 
             value = ConvertToVariableDeclaration(parameters[0]);
             key = parameters.Count is 2
@@ -101,7 +101,7 @@ namespace Pug.Internals
             int keywordStart = offset;
 
             if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
-                throw new LexerException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart), source.Document);
+                throw new SourceException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart), source.Document);
 
             SkipInlineWhitespaces();
 

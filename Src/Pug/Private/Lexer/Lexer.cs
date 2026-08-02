@@ -237,7 +237,7 @@ namespace Pug.Internals
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
-        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
         public static IEnumerable<Token> Tokenize(SourceReader source, int indentationOffset = 0) =>
             Tokenize(source, Preamble, indentationOffset);
 
@@ -247,7 +247,7 @@ namespace Pug.Internals
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="mode">The initial lexer mode.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
-        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
         public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode) =>
             Tokenize(source, mode, indentationOffset: 0);
 
@@ -258,7 +258,7 @@ namespace Pug.Internals
         /// <param name="mode">The initial lexer mode.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
-        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
         public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode, int indentationOffset)
         {
             LexerState state = new(source, indentationOffset);
@@ -269,7 +269,7 @@ namespace Pug.Internals
                 tokens.Clear();
 
                 if (!mode.TryTokenize(state, tokens, out ILexerMode nextMode))
-                    throw new LexerException
+                    throw new SourceException
                     (
                         string.Format
                         (

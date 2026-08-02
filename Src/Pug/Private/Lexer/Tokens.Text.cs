@@ -67,7 +67,7 @@ namespace Pug.Internals
                         return true;
 
                     default:
-                        throw new LexerException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd), source.Document);
+                        throw new SourceException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd), source.Document);
                 }
             }
 

@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.LexerException",
+  "$type": "Pug.SourceException",
   "Message": "Each loop requires one or two parenthesized, explicitly typed variable declarations.",
   "Location": {
     "Line": 1,

@@ -128,8 +128,8 @@ namespace Pug.Lexer.Tests
                     [nameof(Exception.Message)] = e.Message,
                 };
 
-                if (e is LexerException lexerException)
-                    jsonObject[nameof(LexerException.Location)] = JsonSerializer.SerializeToNode(lexerException.Location, s_serializerOptions);
+                if (e is SourceException sourceException)
+                    jsonObject[nameof(SourceException.Location)] = JsonSerializer.SerializeToNode(sourceException.Location, s_serializerOptions);
 
                 return jsonObject;
             }

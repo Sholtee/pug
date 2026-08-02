@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("&attributes()"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -95,7 +95,7 @@ namespace Pug.Lexer.Tests
             string input = $"&attributes({value})";
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -128,7 +128,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "&attributes(attrs";
             SourceReader source = new(new StringReader(c_input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -143,7 +143,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("&attributes(first, second)"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;

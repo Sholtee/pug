@@ -15,12 +15,17 @@ namespace Pug.Internals
     /// </summary>
     internal sealed class FileTemplateSourceResolver : ITemplateSourceResolver
     {
-        #region Private
         private FileTemplateSourceResolver() { }
 
-        private static ResolvedTemplateSource OpenSource(string filePath)
+        /// <summary>
+        /// Gets the shared filesystem resolver.
+        /// </summary>
+        public static FileTemplateSourceResolver Instance { get; } = new();
+
+        /// <inheritdoc />
+        public ResolvedTemplateSource ResolveEntry(string reference)
         {
-            TemplateSourceIdentity identity = TemplateSourceIdentity.FromFilePath(filePath);
+            TemplateSourceIdentity identity = TemplateSourceIdentity.FromFilePath(reference);
             string fullFilePath = identity.FilePath!;
 
             return new ResolvedTemplateSource
@@ -34,51 +39,19 @@ namespace Pug.Internals
             );
         }
 
-        private static void ValidateReference(string reference)
-        {
-            if (reference is not { Length: > 0 })
-                throw new ArgumentException(Resources.FileTemplateSourceResolver_MissingReference, nameof(reference));
-        }
-        #endregion
-
-        /// <summary>
-        /// Gets the shared filesystem resolver.
-        /// </summary>
-        public static FileTemplateSourceResolver Instance { get; } = new();
-
         /// <inheritdoc />
-        public ResolvedTemplateSource ResolveEntry(string reference)
-        {
-            ValidateReference(reference);
-            return OpenSource(reference);
-        }
-
-        /// <inheritdoc />
-        public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument)
-        {
-            ValidateReference(reference);
-
-            try
-            {
-                if (Path.IsPathRooted(reference))
-                    return OpenSource(reference);
-
-                return OpenSource
+        public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument) => Path.IsPathRooted(reference)
+            ? ResolveEntry(reference)
+            : ResolveEntry
+            (
+                Path.Combine
                 (
-                    Path.Combine
+                    Path.GetDirectoryName
                     (
-                        Path.GetDirectoryName
-                        (
-                            Path.GetFullPath(referringDocument?.FilePath ?? throw new InvalidOperationException(Resources.FileTemplateSourceResolver_MissingReferringPath))
-                        ),
-                        reference
-                    )
-                );
-            }
-            catch (Exception exception)
-            {
-                throw new TemplateSourceResolutionException(exception);
-            }
-        }
+                        Path.GetFullPath(referringDocument?.FilePath ?? throw new InvalidOperationException(Resources.FileTemplateSourceResolver_MissingReferringPath))
+                    ),
+                    reference
+                )
+            );
     }
 }

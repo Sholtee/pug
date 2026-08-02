@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<LexerException>(() => Lexer.Tokenize(source).ToArray());
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
     }
 }

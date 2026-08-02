@@ -97,31 +97,27 @@ namespace Pug.Composition.Tests
         }
 
         [TestCaseSource(nameof(s_missingReferringDocuments))]
-        public void Resolve_ShouldWrapMissingReferringFilePath(SourceDocument? referringDocument)
+        public void Resolve_ShouldRejectMissingReferringFilePath(SourceDocument? referringDocument)
         {
-            TemplateSourceResolutionException exception = Assert.Throws<TemplateSourceResolutionException>
+            Assert.Throws<InvalidOperationException>
             (
                 () => FileTemplateSourceResolver.Instance.Resolve
                 (
                     "child.pug",
                     referringDocument
                 )
-            )!;
-
-            Assert.That(exception.InnerException, Is.TypeOf<InvalidOperationException>());
+            );
         }
 
         [Test]
-        public void Resolve_ShouldWrapFileOpenFailure()
+        public void Resolve_ShouldPropagateFileOpenFailure()
         {
             string missingFilePath = Path.Combine(PugFilesDirectory, "Missing.pug");
 
-            TemplateSourceResolutionException exception = Assert.Throws<TemplateSourceResolutionException>
+            Assert.Throws<FileNotFoundException>
             (
                 () => FileTemplateSourceResolver.Instance.Resolve(missingFilePath, referringDocument: null)
-            )!;
-
-            Assert.That(exception.InnerException, Is.TypeOf<FileNotFoundException>());
+            );
         }
     }
 }

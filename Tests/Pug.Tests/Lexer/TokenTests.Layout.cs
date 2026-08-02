@@ -30,7 +30,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("\n \tspan"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<LayoutToken>(new LexerState(source))
             )!;

@@ -117,7 +117,7 @@ namespace Pug.Lexer.Tests
             const string c_firstLine = "items.Count > 0` ";
             SourceReader source = new(new StringReader(c_firstLine + lineBreak + "&& enabled"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
@@ -132,7 +132,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("items next"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
@@ -153,7 +153,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 0, out _)
             )!;
@@ -168,7 +168,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("return}"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 0, '}', out _)
             )!;
@@ -249,7 +249,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader("#{name"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;
@@ -265,7 +265,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "#{name next}";
             SourceReader source = new(new StringReader(c_input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;

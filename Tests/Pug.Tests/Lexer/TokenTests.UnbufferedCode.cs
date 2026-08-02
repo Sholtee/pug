@@ -164,7 +164,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
+            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -178,7 +178,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
+            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -193,7 +193,7 @@ namespace Pug.Lexer.Tests
         {
             SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
+            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

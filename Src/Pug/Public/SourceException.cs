@@ -17,7 +17,7 @@ namespace Pug
     /// <param name="location">The source location at which the error was detected.</param>
     /// <param name="document">The source document containing the error, if known.</param>
     /// <param name="innerException">The exception causing this error, if any.</param>
-    public abstract class SourceException(string message, SourceLocation location, SourceDocument? document, Exception? innerException = null) : Exception(message, innerException)
+    public sealed class SourceException(string message, SourceLocation location, SourceDocument? document, Exception? innerException = null) : Exception(message, innerException)
     {
         /// <summary>
         /// Gets the source document containing the error, if known.

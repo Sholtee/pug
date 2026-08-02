@@ -107,7 +107,7 @@ namespace Pug.Lexer.Tests
             LexerState state = new(source);
             state.Indentation.IndentCharacter = indentCharacter;
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => LineIndentation.TryRead(state, out _)
             )!;

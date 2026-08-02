@@ -98,7 +98,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(4);
             Token[] tokens = [];
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 2, ' '))
             )!;

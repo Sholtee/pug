@@ -41,7 +41,7 @@ namespace Pug.Internals
             {
                 int additionalNamespaceSeparator = tagName[(namespaceSeparator + 1)..].IndexOf(':');
                 if (additionalNamespaceSeparator >= 0)
-                    throw new LexerException
+                    throw new SourceException
                     (
                         Resources.TagToken_MultipleNamespaceSeparators,
                         source.GetLocation(namespaceSeparator + additionalNamespaceSeparator + 1),

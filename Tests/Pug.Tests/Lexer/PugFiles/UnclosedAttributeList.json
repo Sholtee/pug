@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.LexerException",
+  "$type": "Pug.SourceException",
   "Message": "Failed to tokenize. Supported token types: AttributeToken, EndAttributesToken",
   "Location": {
     "Line": 1,

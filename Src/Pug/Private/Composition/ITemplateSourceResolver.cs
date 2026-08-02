@@ -23,7 +23,6 @@ namespace Pug.Internals
         /// <param name="reference">The referenced template.</param>
         /// <param name="referringDocument">The source document containing the reference, if known.</param>
         /// <returns>The resolved template source. The caller is responsible for disposing it.</returns>
-        /// <exception cref="TemplateSourceResolutionException">The referenced source could not be resolved.</exception>
         ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument);
     }
 }

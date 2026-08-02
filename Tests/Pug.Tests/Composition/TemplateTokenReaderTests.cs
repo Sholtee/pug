@@ -122,7 +122,7 @@ namespace Pug.Composition.Tests
                 _includeRequests.Add(new IncludeRequest(reference, referringDocument));
 
                 if (_failures.TryGetValue(reference, out Exception? exception))
-                    throw new TemplateSourceResolutionException(exception);
+                    throw exception;
 
                 return Open(reference);
             }
@@ -264,7 +264,7 @@ namespace Pug.Composition.Tests
 
             using TemplateTokenReader reader = new("entry", resolver);
 
-            TemplateCompositionException exception = Assert.Throws<TemplateCompositionException>(() => reader.MoveNext())!;
+            SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
 
             Assert.Multiple
             (
@@ -294,7 +294,7 @@ namespace Pug.Composition.Tests
 
             TemplateTokenReader reader = new("entry", resolver);
 
-            TemplateCompositionException exception = Assert.Throws<TemplateCompositionException>(() => reader.MoveNext())!;
+            SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
             IReadOnlyList<TrackingTextReader>
                 entryReaders = resolver.GetReaders("entry"),
                 childReaders = resolver.GetReaders("child");
