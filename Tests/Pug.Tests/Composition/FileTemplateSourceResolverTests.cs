@@ -45,7 +45,7 @@ namespace Pug.Composition.Tests
         {
             ITemplateSourceResolver resolver = FileTemplateSourceResolver.Instance;
 
-            ArgumentException entryException = Assert.Throws<ArgumentException>(() => resolver.ResolveEntry(reference!))!;
+            ArgumentException entryException = Assert.Throws<ArgumentException>(() => resolver.Resolve(reference!))!;
             ArgumentException includeException = Assert.Throws<ArgumentException>(() => resolver.Resolve(reference!, referringDocument: null))!;
 
             Assert.Multiple
@@ -59,11 +59,11 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public void ResolveEntry_ShouldOpenReferencedFile()
+        public void Resolve_ShouldOpenEntryReference()
         {
             string filePath = Path.Combine(PugFilesDirectory, "Entry.pug");
 
-            using ResolvedTemplateSource source = FileTemplateSourceResolver.Instance.ResolveEntry(filePath);
+            using ResolvedTemplateSource source = FileTemplateSourceResolver.Instance.Resolve(filePath);
 
             AssertResolvedSource(source, filePath);
         }

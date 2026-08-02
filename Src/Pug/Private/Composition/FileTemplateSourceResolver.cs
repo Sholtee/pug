@@ -23,9 +23,10 @@ namespace Pug.Internals
         public static FileTemplateSourceResolver Instance { get; } = new();
 
         /// <inheritdoc />
-        public ResolvedTemplateSource ResolveEntry(string reference)
+        public ResolvedTemplateSource Resolve(string reference)
         {
             TemplateSourceIdentity identity = TemplateSourceIdentity.FromFilePath(reference);
+
             string fullFilePath = identity.FilePath!;
 
             return new ResolvedTemplateSource
@@ -40,11 +41,11 @@ namespace Pug.Internals
         }
 
         /// <inheritdoc />
-        public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument) => Path.IsPathRooted(reference)
-            ? ResolveEntry(reference)
-            : ResolveEntry
-            (
-                Path.Combine
+        public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument) => Resolve
+        (
+            Path.IsPathRooted(reference)
+                ? reference
+                : Path.Combine
                 (
                     Path.GetDirectoryName
                     (
@@ -52,6 +53,6 @@ namespace Pug.Internals
                     ),
                     reference
                 )
-            );
+        );
     }
 }

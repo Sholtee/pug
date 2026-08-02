@@ -194,7 +194,7 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="reference">The entry template reference.</param>
         /// <param name="sourceResolver">The resolver used for the entry and included sources.</param>
-        public TemplateTokenReader(string reference, ITemplateSourceResolver sourceResolver) : this(sourceResolver.ResolveEntry(reference), sourceResolver) { }
+        public TemplateTokenReader(string reference, ITemplateSourceResolver sourceResolver) : this(sourceResolver.Resolve(reference), sourceResolver) { }
 
         /// <summary>
         /// Creates a reader for caller-owned template text.
@@ -229,7 +229,7 @@ namespace Pug.Internals
         /// <summary>
         /// Gets the current composed token, or null when the reader is not positioned on a token.
         /// </summary>
-        public Token? Current { get; private set; }
+        public Token Current { get; private set; } = null!;
 
         /// <summary>
         /// Gets a value indicating whether the entry end-of-source token has been read.
@@ -250,7 +250,7 @@ namespace Pug.Internals
             if (_disposed)
                 throw new ObjectDisposedException(nameof(TemplateTokenReader));
 
-            Current = null;
+            Current = null!;
 
             while (_sources.Count > 0)
             {
@@ -299,7 +299,7 @@ namespace Pug.Internals
                 }
             }
 
-            Current = null;
+            Current = null!;
             IsComplete = true;
             return false;
         }
@@ -313,14 +313,12 @@ namespace Pug.Internals
             while (_sources.Count > 0)
                 PopSource();
 
-            Current = null;
+            Current = null!;
             _disposed = true;
             GC.SuppressFinalize(this);
         }
 
-        Token IEnumerator<Token>.Current => Current!;
-
-        object IEnumerator.Current => Current!;
+        object IEnumerator.Current => Current;
 
         void IEnumerator.Reset() => throw new NotImplementedException();
     }

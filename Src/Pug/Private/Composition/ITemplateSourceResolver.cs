@@ -15,7 +15,7 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="reference">The entry template reference.</param>
         /// <returns>The resolved template source. The caller is responsible for disposing it.</returns>
-        ResolvedTemplateSource ResolveEntry(string reference);
+        ResolvedTemplateSource Resolve(string reference);
 
         /// <summary>
         /// Resolves a template reference relative to another source document.

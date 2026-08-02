@@ -111,7 +111,7 @@ namespace Pug.Composition.Tests
             public IReadOnlyList<TrackingTextReader> GetReaders(string reference) => _readers[reference];
 #pragma warning restore CA1859
 
-            public ResolvedTemplateSource ResolveEntry(string reference)
+            public ResolvedTemplateSource Resolve(string reference)
             {
                 _entryRequests.Add(reference);
                 return Open(reference);
