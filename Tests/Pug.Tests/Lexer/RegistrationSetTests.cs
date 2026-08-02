@@ -24,7 +24,7 @@ namespace Pug.Lexer.Tests
                 registrations = new RegistrationSet()
                     .Register<StartTextToken>(firstContinuation)
                     .Register<TextToken>(secondContinuation);
-            SourceReader source = new(new StringReader(" text"));
+            using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
 
             bool success = registrations.TryTokenize(new LexerState(source), tokens, out ILexerMode nextMode);
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
             RegistrationSet registrations = new RegistrationSet()
                 .Register<ClassToken>(new RegistrationSet())
                 .Register<IdToken>(new RegistrationSet());
-            SourceReader source = new(new StringReader("?"));
+            using SourceReader source = new(new StringReader("?"));
             List<Token> tokens = [];
 
             bool success = registrations.TryTokenize(new LexerState(source), tokens, out ILexerMode nextMode);

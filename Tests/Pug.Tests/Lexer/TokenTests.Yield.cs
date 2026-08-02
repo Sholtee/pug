@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("yield\t  ")]
         public static void TryTokenize_ShouldReturnYieldToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<YieldToken>(new LexerState(source));
             Assert.That(
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
             const string c_statement = "yield  \t";
-            SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
+            using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
 
             Token token = AssertTokenizes<YieldToken>(new LexerState(source));
             Assert.That(
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         [TestCase("yield content")]
         public static void TryTokenize_ShouldRejectNonYieldToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<YieldToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

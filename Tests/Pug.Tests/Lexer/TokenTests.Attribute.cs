@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsStringValue()
         {
-            SourceReader source = new(new StringReader("checked disabled"));
+            using SourceReader source = new(new StringReader("checked disabled"));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -49,7 +49,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "title=\"hello\" next";
             int tokenEnd = c_input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -77,7 +77,7 @@ namespace Pug.Lexer.Tests
             string input = $"class={c_expression} next";
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -104,7 +104,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "html!=content next";
             int tokenEnd = c_input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -134,7 +134,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReadSpacedCSharpExpression(string input, string expression)
         {
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
@@ -161,7 +161,7 @@ namespace Pug.Lexer.Tests
         [TestCase("class=(value\n)", 13)]
         public static void TryTokenize_ShouldThrowForInvalidValue(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

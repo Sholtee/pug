@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
         {
-            SourceReader source = new(new StringReader("  span"));
+            using SourceReader source = new(new StringReader("  span"));
 
             AssertRejects<LayoutToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -28,7 +28,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForMixedIndentationCharacters()
         {
-            SourceReader source = new(new StringReader("\n \tspan"));
+            using SourceReader source = new(new StringReader("\n \tspan"));
 
             SourceException error = Assert.Throws<SourceException>
             (

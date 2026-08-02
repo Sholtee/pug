@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
         [TestCase("extends\tlayout.pug ", "layout.pug")]
         public static void TryTokenize_ShouldReturnExtendsToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<ExtendsToken>(new LexerState(source));
             Assert.That(
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_extendsStatement = "extends layout.pug";
             string input = c_extendsStatement + lineBreak + "p Next";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<ExtendsToken>(new LexerState(source));
             Assert.That(
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         [TestCase("-extends layout.pug")]
         public static void TryTokenize_ShouldRejectNonExtendsToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<ExtendsToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

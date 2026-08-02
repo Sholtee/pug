@@ -53,7 +53,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin defaultParam(int i = 0)", "defaultParam", "int i = 0")]
         public static void TryTokenize_ShouldReturnMixinToken(string input, string name, string? parameters)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), name, parameters);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "mixin list  text";
             int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -79,7 +79,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "mixin list(string[] items)  text";
             int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", "string[] items");
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -92,7 +92,7 @@ namespace Pug.Lexer.Tests
             const string c_parameters = "Dictionary<string, object?> items, string label = \"not )\"";
             string input = $"mixin list({c_parameters})";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), "list", c_parameters);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -106,7 +106,7 @@ namespace Pug.Lexer.Tests
             string parameters = "string[] items" + lineBreak + "string label";
             string input = $"mixin list({parameters})";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -129,7 +129,7 @@ namespace Pug.Lexer.Tests
         [TestCase("list")]
         public static void TryTokenize_ShouldRejectNonMixinToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<MixinToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -141,7 +141,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(items, count)", 17)]
         public static void TryTokenize_ShouldThrowForInvalidParameters(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -162,7 +162,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(scoped string item)")]
         public static void TryTokenize_ShouldThrowForUnsupportedParameters(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

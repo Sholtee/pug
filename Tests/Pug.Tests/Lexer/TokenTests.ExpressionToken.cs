@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "(await GetClassAsync()).Value";
             string input = $"class={c_expression}{separatorWhitespace}next";
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "\"She said \\\"hi\\\"\"";
             string input = $"title={c_expression} next";
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
@@ -57,7 +57,7 @@ namespace Pug.Lexer.Tests
                 c_expression = "model.Item",
                 c_input = c_expression + ", next";
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
 
@@ -70,7 +70,7 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldReadComplexExpression()
         {
             const string c_expression = "model.Value + other";
-            SourceReader source = new(new StringReader(c_expression));
+            using SourceReader source = new(new StringReader(c_expression));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
@@ -87,7 +87,7 @@ namespace Pug.Lexer.Tests
                 expression = $"items.Count > 0`{lineBreak}    && items[0] is not null`{lineBreak}    && enabled",
                 input = $"{expression}{lineBreak}, next";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
 
@@ -101,7 +101,7 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldConsumeFullLineAndTrimOuterWhitespaceTrivia(string lineBreak)
         {
             const string c_expression = " \titems \t";
-            SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
+            using SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
@@ -115,7 +115,7 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldRequireContinuationMarkerImmediatelyBeforeLineBreak(string lineBreak)
         {
             const string c_firstLine = "items.Count > 0` ";
-            SourceReader source = new(new StringReader(c_firstLine + lineBreak + "&& enabled"));
+            using SourceReader source = new(new StringReader(c_firstLine + lineBreak + "&& enabled"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -130,7 +130,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldRejectTrailingTokensWhenConsumingFullLine()
         {
-            SourceReader source = new(new StringReader("items next"));
+            using SourceReader source = new(new StringReader("items next"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -151,7 +151,7 @@ namespace Pug.Lexer.Tests
         [TestCase("(items\nnext)", 7)]
         public static void ReadExpression_ShouldThrowForInvalidCSharp(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -166,7 +166,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldThrowForReservedKeywordBeforeTerminator()
         {
-            SourceReader source = new(new StringReader("return}"));
+            using SourceReader source = new(new StringReader("return}"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -184,7 +184,7 @@ namespace Pug.Lexer.Tests
         [TestCase("this.Value")]
         public static void ReadExpression_ShouldAllowReservedKeywordsInValidExpressions(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
@@ -197,7 +197,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_value = " new { Text = \"not }\" } ";
             string input = $"#{{{c_value}}} tail";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax expression = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
 
@@ -219,7 +219,7 @@ namespace Pug.Lexer.Tests
                 input = "#{" + expression + "} tail",
                 expected = "items.Count > 0 " + lineBreak + c_secondLine;
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
 
@@ -235,7 +235,7 @@ namespace Pug.Lexer.Tests
                 c_expression = "  expression    ",
                 c_input = "(" + c_expression + ") tail";
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             ExpressionSyntax value = ExpressionToken.ReadExpression(source, 1, ')', out int tokenEnd);
 
@@ -247,7 +247,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadExpression_ShouldThrowWithoutExpectedTerminator()
         {
-            SourceReader source = new(new StringReader("#{name"));
+            using SourceReader source = new(new StringReader("#{name"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -263,7 +263,7 @@ namespace Pug.Lexer.Tests
         public static void ReadExpression_ShouldThrowForInvalidExpressionBeforeExpectedTerminator()
         {
             const string c_input = "#{name next}";
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             SourceException error = Assert.Throws<SourceException>
             (

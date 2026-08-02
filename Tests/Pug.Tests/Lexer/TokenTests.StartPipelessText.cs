@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
         {
-            SourceReader source = new(new StringReader("text"));
+            using SourceReader source = new(new StringReader("text"));
             LexerState state = new(source);
 
             AssertRejects<StartPipelessTextToken>(state);
@@ -28,7 +28,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectEmptyBlock()
         {
-            SourceReader source = new(new StringReader("\np"));
+            using SourceReader source = new(new StringReader("\np"));
             LexerState state = new(source);
 
             AssertRejects<StartPipelessTextToken>(state);
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
         {
-            SourceReader source = new(new StringReader("\n"));
+            using SourceReader source = new(new StringReader("\n"));
             LexerState state = new(source);
 
             Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
@@ -50,7 +50,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStripParentIndent()
         {
-            SourceReader source = new(new StringReader("\n    text"));
+            using SourceReader source = new(new StringReader("\n    text"));
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
 
@@ -62,7 +62,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldEstablishIndentationCharacter()
         {
-            SourceReader source = new(new StringReader("\n\ttext"));
+            using SourceReader source = new(new StringReader("\n\ttext"));
             LexerState state = new(source);
 
             Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);

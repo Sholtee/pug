@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnAndAttributesToken()
         {
-            SourceReader source = new(new StringReader("&attributes(attrs) text"));
+            using SourceReader source = new(new StringReader("&attributes(attrs) text"));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -34,7 +34,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForEmptyExpression()
         {
-            SourceReader source = new(new StringReader("&attributes()"));
+            using SourceReader source = new(new StringReader("&attributes()"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -51,7 +51,7 @@ namespace Pug.Lexer.Tests
             const string c_value = "new Dictionary<string, object?> { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
             string input = $"&attributes({c_value})";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -69,7 +69,7 @@ namespace Pug.Lexer.Tests
             const string c_value = "new { title = \"She said \\\"hi)\\\"\" }";
             string input = $"&attributes({c_value}) next";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -93,7 +93,7 @@ namespace Pug.Lexer.Tests
                 "}";
 
             string input = $"&attributes({value})";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -116,7 +116,7 @@ namespace Pug.Lexer.Tests
         [TestCase("text&attributes(attrs)")]
         public static void TryTokenize_ShouldRejectNonAndAttributesToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<AndAttributesToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -126,7 +126,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldThrowForInvalidExpression()
         {
             const string c_input = "&attributes(attrs";
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -141,7 +141,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectMultipleExpressions()
         {
-            SourceReader source = new(new StringReader("&attributes(first, second)"));
+            using SourceReader source = new(new StringReader("&attributes(first, second)"));
 
             SourceException error = Assert.Throws<SourceException>
             (

@@ -22,7 +22,7 @@ namespace Pug.Lexer.Tests
         [TestCase("//--", "-", false)]
         public static void TryTokenize_ShouldReturnCommentToken(string input, string value, bool isRendered)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<CommentToken>(new LexerState(source));
             Assert.That(
@@ -45,7 +45,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_comment = "// comment";
             string input = c_comment + lineBreak + "p Next";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<CommentToken>(new LexerState(source));
             Assert.That(
@@ -70,7 +70,7 @@ namespace Pug.Lexer.Tests
         [TestCase("text")]
         public static void TryTokenize_ShouldRejectNonCommentToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CommentToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

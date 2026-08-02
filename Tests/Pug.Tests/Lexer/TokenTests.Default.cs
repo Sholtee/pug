@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("default\t  ")]
         public static void TryTokenize_ShouldReturnDefaultToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DefaultToken>(new LexerState(source));
             Assert.That(
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
             const string c_statement = "default  \t";
-            SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
+            using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
             Token token = AssertTokenizes<DefaultToken>(new LexerState(source));
             Assert.That(
@@ -63,7 +63,7 @@ namespace Pug.Lexer.Tests
         [TestCase("when Role.Guest")]
         public static void TryTokenize_ShouldRejectNonDefaultToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DefaultToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

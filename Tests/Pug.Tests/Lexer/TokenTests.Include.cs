@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
         [TestCase("include\tincludes/nav.pug ", "includes/nav.pug")]
         public static void TryTokenize_ShouldReturnIncludeToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
             Assert.That(
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_includeStatement = "include includes/nav.pug";
             string input = c_includeStatement + lineBreak + "p Next";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
             Assert.That(
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         [TestCase("-include includes/nav.pug")]
         public static void TryTokenize_ShouldRejectNonIncludeToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<IncludeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

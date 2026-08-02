@@ -111,7 +111,7 @@ namespace Pug.Lexer.Tests
         {
             using TextReader reader = new StreamReader(pugFile);
 
-            SourceReader source = new(reader);
+            using SourceReader source = new(reader);
             List<Token> tokens;
 
             try

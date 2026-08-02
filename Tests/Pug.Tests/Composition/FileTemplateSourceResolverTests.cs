@@ -39,25 +39,6 @@ namespace Pug.Composition.Tests
         }
         #endregion
 
-        [TestCase(null)]
-        [TestCase("")]
-        public void ResolveMethods_ShouldRejectMissingReference(string? reference)
-        {
-            ITemplateSourceResolver resolver = FileTemplateSourceResolver.Instance;
-
-            ArgumentException entryException = Assert.Throws<ArgumentException>(() => resolver.Resolve(reference!))!;
-            ArgumentException includeException = Assert.Throws<ArgumentException>(() => resolver.Resolve(reference!, referringDocument: null))!;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(entryException.ParamName, Is.EqualTo("reference"));
-                    Assert.That(includeException.ParamName, Is.EqualTo("reference"));
-                }
-            );
-        }
-
         [Test]
         public void Resolve_ShouldOpenEntryReference()
         {

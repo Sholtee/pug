@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
         [TestCase("else if(user.IsAdmin)", "(user.IsAdmin)")]
         public static void TryTokenize_ShouldReturnElseIfToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<ElseIfToken>
             (
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_expression = "Model.Items[GetIndex(\"not ]\")].Any(item => item.IsVisible)";
             string input = "else if " + c_expression;
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<ElseIfToken>
             (
@@ -59,7 +59,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" if user.IsAdmin")]
         public static void TryTokenize_ShouldRejectNonElseIfToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<ElseIfToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         [TestCase("else if user.Items[0")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

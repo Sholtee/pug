@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [TestCase("else\t  ")]
         public static void TryTokenize_ShouldReturnElseToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<ElseToken>(new LexerState(source));
             Assert.That(token, Is.EqualTo(new ElseToken
@@ -35,7 +35,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
         {
             const string c_statement = "else  \t";
-            SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
+            using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
             Token token = AssertTokenizes<ElseToken>(new LexerState(source));
             Assert.That(token.End, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
@@ -51,7 +51,7 @@ namespace Pug.Lexer.Tests
         [TestCase("else (condition)")]
         public static void TryTokenize_ShouldRejectNonElseToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<ElseToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

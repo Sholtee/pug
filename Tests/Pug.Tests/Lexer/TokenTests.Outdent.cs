@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectSameIndentation()
         {
-            SourceReader source = new(new StringReader("\nspan"));
+            using SourceReader source = new(new StringReader("\nspan"));
             LexerState state = new(source);
             Token[] tokens = [];
 
@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnOutdentTokenForPreviousIndentation()
         {
-            SourceReader source = new(new StringReader("\n  span"));
+            using SourceReader source = new(new StringReader("\n  span"));
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnMultipleOutdentTokensForMultipleClosedIndentations()
         {
-            SourceReader source = new(new StringReader("\nspan"));
+            using SourceReader source = new(new StringReader("\nspan"));
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
@@ -93,7 +93,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForInconsistentIndentation()
         {
-            SourceReader source = new(new StringReader("\n  span"));
+            using SourceReader source = new(new StringReader("\n  span"));
             LexerState state = new(source);
             state.Indentation.PushIndent(4);
             Token[] tokens = [];

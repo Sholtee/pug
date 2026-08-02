@@ -24,7 +24,7 @@ namespace Pug.Lexer.Tests
         [TestCase(".123_", "123_")]
         public static void TryTokenize_ShouldReturnClassToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<ClassToken>(new LexerState(source));
             Assert.That(
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
         {
             int tokenEnd = input.IndexOf(remaining, StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<ClassToken>(new LexerState(source));
             Assert.That(
@@ -74,7 +74,7 @@ namespace Pug.Lexer.Tests
         [TestCase(". name")]
         public static void TryTokenize_ShouldRejectNonClassToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<ClassToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

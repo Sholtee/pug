@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
         [TestCase("!= html\t", "html", false)]
         public static void TryTokenize_ShouldReturnRenderedExpressionToken(string input, string value, bool mustEscape)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
@@ -46,7 +46,7 @@ namespace Pug.Lexer.Tests
             const string c_code = "title";
             string expectedValue = c_code + trailingWhitespace;
             string input = "= " + expectedValue + lineBreak + "p= title";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
@@ -65,7 +65,7 @@ namespace Pug.Lexer.Tests
         [TestCase("= (items\n)", 9)]
         public static void TryTokenize_ShouldThrowForInvalidCSharpExpression(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -89,7 +89,7 @@ namespace Pug.Lexer.Tests
         [TestCase("text")]
         public static void TryTokenize_ShouldRejectNonRenderedExpressionToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<RenderedExpressionToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

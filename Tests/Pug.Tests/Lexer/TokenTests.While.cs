@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         [TestCase("while(user.HasItems)", "(user.HasItems)")]
         public static void TryTokenize_ShouldReturnWhileToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhileToken>
             (
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_expression = "Model.Items[GetIndex(\"not ]\")].Any(item => item.IsVisible)";
             string input = "while " + c_expression;
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhileToken>
             (
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "user.HasItems";
             string statement = "while " + c_expression + trailingWhitespace;
             string input = statement + lineBreak + "p Item";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhileToken>
             (
@@ -84,7 +84,7 @@ namespace Pug.Lexer.Tests
         [TestCase("if user.HasItems")]
         public static void TryTokenize_ShouldRejectNonWhileToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<WhileToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -98,7 +98,7 @@ namespace Pug.Lexer.Tests
         [TestCase("while user.Items[0")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

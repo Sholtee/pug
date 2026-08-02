@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase(":filter_2", "filter_2")]
         public static void TryTokenize_ShouldReturnFilterToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<FilterToken>(new LexerState(source));
             Assert.That(
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldStopAfterFilterName(string remainder)
         {
             const string c_statement = ":markdown";
-            SourceReader source = new(new StringReader(c_statement + remainder));
+            using SourceReader source = new(new StringReader(c_statement + remainder));
 
             Token token = AssertTokenizes<FilterToken>(new LexerState(source));
             Assert.That(
@@ -64,7 +64,7 @@ namespace Pug.Lexer.Tests
         [TestCase("markdown")]
         public static void TryTokenize_ShouldRejectNonFilterToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<FilterToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

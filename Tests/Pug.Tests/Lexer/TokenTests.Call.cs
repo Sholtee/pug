@@ -59,7 +59,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+list(items)\t ", "list", "items")]
         public static void TryTokenize_ShouldReturnCallToken(string input, string name, string? arguments)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertCallToken(new LexerState(source), new SourceLocation(1, input.Length + 1), name, arguments);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "+list text";
             int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -85,7 +85,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "+list  (items) text";
             int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", "items");
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -99,7 +99,7 @@ namespace Pug.Lexer.Tests
             string input = $"+list({c_arguments}) next";
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", c_arguments);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -113,7 +113,7 @@ namespace Pug.Lexer.Tests
             string arguments = "items" + lineBreak + "next";
             string input = $"+list({arguments})";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -134,7 +134,7 @@ namespace Pug.Lexer.Tests
         [TestCase("list")]
         public static void TryTokenize_ShouldRejectNonCallToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CallToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -155,7 +155,7 @@ namespace Pug.Lexer.Tests
         public static void Lexer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)
         {
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -180,7 +180,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
             const string c_input = "+button(" + c_arguments + ")";
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 
@@ -191,7 +191,7 @@ namespace Pug.Lexer.Tests
         public static void Lexer_ShouldAllowIndentedCallerBlock()
         {
             const string c_input = "+button()\n  p text";
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 
@@ -216,7 +216,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowWhenClosingParenthesisIsMissing()
         {
-            SourceReader source = new(new StringReader("+list("));
+            using SourceReader source = new(new StringReader("+list("));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -231,7 +231,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForInvalidArguments()
         {
-            SourceReader source = new(new StringReader("+list(items,, count)"));
+            using SourceReader source = new(new StringReader("+list(items,, count)"));
 
             SourceException error = Assert.Throws<SourceException>
             (

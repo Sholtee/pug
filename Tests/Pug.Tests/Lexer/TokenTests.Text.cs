@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnOneTextToken()
         {
-            SourceReader source = new(new StringReader("Hello #{name}!"));
+            using SourceReader source = new(new StringReader("Hello #{name}!"));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldUnescapeEscapedInterpolationStart()
         {
-            SourceReader source = new(new StringReader("Hello \\#{name}"));
+            using SourceReader source = new(new StringReader("Hello \\#{name}"));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -58,7 +58,7 @@ namespace Pug.Lexer.Tests
         [TestCase('!')]
         public static void TryTokenize_ShouldNotConsumeLineBreakAfterEscapedInterpolationStart(char marker)
         {
-            SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
+            using SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -78,7 +78,7 @@ namespace Pug.Lexer.Tests
         [TestCase('!')]
         public static void TryTokenize_ShouldNotReadPastEndAfterEscapedInterpolationStart(char marker)
         {
-            SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
+            using SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -97,7 +97,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForUnsupportedLineEnding()
         {
-            SourceReader source = new(new StringReader("Hello\rnext"));
+            using SourceReader source = new(new StringReader("Hello\rnext"));
 
             SourceException error = Assert.Throws<SourceException>
             (
@@ -112,7 +112,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopBeforeLineBreak()
         {
-            SourceReader source = new(new StringReader("Hello\np Next"));
+            using SourceReader source = new(new StringReader("Hello\np Next"));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -134,7 +134,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#[strong text]", 15)]
         public static void TryTokenize_ShouldKeepBareInterpolationPrefixesInText(string input, int endColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TextToken>(new LexerState(source));
 
@@ -156,7 +156,7 @@ namespace Pug.Lexer.Tests
         [TestCase("!{html}")]
         public static void TryTokenize_ShouldRejectNonTextToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TextToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

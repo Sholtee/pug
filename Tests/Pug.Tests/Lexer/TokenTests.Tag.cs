@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
         [TestCase("my-tag:part_1", "my-tag:part_1")]
         public static void TryTokenize_ShouldReturnTagToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "p Hello";
             int tokenEnd = c_input.IndexOf(" Hello", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
@@ -71,7 +71,7 @@ namespace Pug.Lexer.Tests
         [TestCase("svg:path:", "svg:path", ":")]
         public static void TryTokenize_ShouldLeaveTrailingNameSeparators(string input, string value, string remaining)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TagToken>(new LexerState(source));
             Assert.That(
@@ -97,7 +97,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" tag")]
         public static void TryTokenize_ShouldRejectNonTagToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TagToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -108,7 +108,7 @@ namespace Pug.Lexer.Tests
         [TestCase("a:b:c:d", 4)]
         public static void TryTokenize_ShouldThrowForMultipleNamespaceSeparators(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

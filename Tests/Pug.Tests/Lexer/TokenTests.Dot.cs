@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnDotToken()
         {
-            SourceReader source = new(new StringReader(".\n  text"));
+            using SourceReader source = new(new StringReader(".\n  text"));
             LexerState state = new(source);
 
             Token token = AssertTokenizes<DotToken>(state);
@@ -37,7 +37,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak()
         {
-            SourceReader source = new(new StringReader(". \t\r\n  text"));
+            using SourceReader source = new(new StringReader(". \t\r\n  text"));
 
             Token token = AssertTokenizes<DotToken>(new LexerState(source));
 
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" .\n")]
         public static void TryTokenize_ShouldRejectNonDotToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DotToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

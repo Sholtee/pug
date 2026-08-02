@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("!{html}", "html", false)]
         public static void TryTokenize_ShouldReturnTextInterpolationToken(string input, string value, bool mustEscape)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopAfterInterpolation()
         {
-            SourceReader source = new(new StringReader("#{name}!"));
+            using SourceReader source = new(new StringReader("#{name}!"));
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
@@ -58,7 +58,7 @@ namespace Pug.Lexer.Tests
         [TestCase(@"\#{name}")]
         public static void TryTokenize_ShouldRejectNonInterpolationToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TextInterpolationToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
         [TestCase("!{html\r\n}", 7)]
         public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             SourceException error = Assert.Throws<SourceException>
             (

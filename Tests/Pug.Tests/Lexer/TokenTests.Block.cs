@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
         [TestCase("block content  ", "content", BlockMode.Replace)]
         public static void TryTokenize_ShouldReturnBlockToken(string input, string name, BlockMode mode)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
@@ -46,7 +46,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "block content extra";
             int tokenEnd = c_input.IndexOf(" extra", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
@@ -69,7 +69,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "block content // comment";
             int tokenEnd = c_input.IndexOf(" // comment", StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
             Token token = AssertTokenizes<BlockToken>(new LexerState(source));
             Assert.That(
@@ -97,7 +97,7 @@ namespace Pug.Lexer.Tests
         [TestCase("content")]
         public static void TryTokenize_ShouldRejectNonBlockToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<BlockToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

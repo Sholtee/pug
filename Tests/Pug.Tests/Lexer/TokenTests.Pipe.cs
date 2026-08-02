@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnPipeTokenAndConsumeSeparator()
         {
-            SourceReader source = new(new StringReader("| Hello #{name}!"));
+            using SourceReader source = new(new StringReader("| Hello #{name}!"));
 
             Token token = AssertTokenizes<PipeToken>(new LexerState(source));
 
@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldAllowTextWithoutSeparatorAfterPipe()
         {
-            SourceReader source = new(new StringReader("|Hello"));
+            using SourceReader source = new(new StringReader("|Hello"));
 
             Token token = AssertTokenizes<PipeToken>(new LexerState(source));
 
@@ -59,7 +59,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnOnlyPipeTokenWhenPipeLineHasNoText()
         {
-            SourceReader source = new(new StringReader("|\n"));
+            using SourceReader source = new(new StringReader("|\n"));
 
             Token[] tokens = AssertTokenizesMany<PipeToken>(new LexerState(source));
 
@@ -83,7 +83,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" text")]
         public static void TryTokenize_ShouldRejectNonPipeToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<PipeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnNewlineTokenForSameIndentation_WithCrLf")]
         public static void TryTokenize_ShouldReturnNewlineTokenForSameIndentation(string lineBreak)
         {
-            SourceReader source = new(new StringReader($"{lineBreak}span"));
+            using SourceReader source = new(new StringReader($"{lineBreak}span"));
 
             Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
             Assert.That(
@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnNewlineTokenForBlankLine()
         {
-            SourceReader source = new(new StringReader("\n\nspan"));
+            using SourceReader source = new(new StringReader("\n\nspan"));
 
             Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
             Assert.That(
@@ -54,7 +54,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldTreatTrailingWhitespaceAsBlankLine()
         {
-            SourceReader source = new(new StringReader("\n  "));
+            using SourceReader source = new(new StringReader("\n  "));
             LexerState state = new(source);
 
             Token token = AssertTokenizes<NewlineToken>(state);
@@ -74,7 +74,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldNotEstablishIndentationFromBlankLine()
         {
-            SourceReader source = new(new StringReader("\n\t\n  span"));
+            using SourceReader source = new(new StringReader("\n\t\n  span"));
             LexerState state = new(source);
 
             AssertTokenizes<NewlineToken>(state);
@@ -88,7 +88,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldNotValidateIndentationOnBlankLine()
         {
-            SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
+            using SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
             LexerState state = new(source);
 
             AssertTokenizes<LayoutToken>(state);

@@ -33,7 +33,7 @@ namespace Pug.Perf
         [Benchmark]
         public int Tokenize()
         {
-            SourceReader source = new(new StringReader(_source));
+            using SourceReader source = new(new StringReader(_source));
             int tokenCount = 0;
 
             foreach (Token _ in Lexer.Tokenize(source))

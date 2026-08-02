@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeOneLeadingSpaceWithoutReturningToken()
         {
-            SourceReader source = new(new StringReader("  Hello"));
+            using SourceReader source = new(new StringReader("  Hello"));
 
             Token[] tokens = AssertTokenizesMany<StartTextToken>(new LexerState(source));
 
@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#{name}")]
         public static void TryTokenize_ShouldRejectInputWithoutLeadingSpace(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<StartTextToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
