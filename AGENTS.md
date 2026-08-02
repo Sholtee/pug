@@ -30,6 +30,8 @@ Place all `out` parameters after every non-`out` parameter in method declaration
 
 Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
 
+Use primary constructors where possible.
+
 Use these member naming conventions:
 
 - Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.
