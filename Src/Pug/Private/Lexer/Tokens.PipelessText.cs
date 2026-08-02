@@ -41,8 +41,7 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a plain-text segment inside an indentation-delimited pipeless text block.
     /// </summary>
-    /// <example><code><![CDATA[script.
-    ///   const ready = true;]]></code></example>
+    /// <example><code><![CDATA[script.\n  const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
         public new static bool TryTokenize(LexerState state, IList<Token> tokens)

@@ -124,6 +124,68 @@ xmlWriter.WriteRaw((expression).ToString());
 xmlWriter.WriteFullEndElement();
 ```
 
+### Text interpolation
+
+Text containing interpolations is emitted as an ordered sequence of literal and
+interpolated segments. Escaped interpolations use `WriteString`; unescaped
+interpolations use `WriteRaw` and must contain trusted markup.
+
+```pug
+div Text #{expression} and !{trustedMarkup}
+```
+
+```csharp
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteString("Text ");
+xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString(" and ");
+xmlWriter.WriteRaw((trustedMarkup).ToString());
+xmlWriter.WriteFullEndElement();
+```
+
+### Piped text
+
+Piped text emits its literal, interpolated, and nested element segments in
+document order. The space separating `|` from its content is syntax and is not
+emitted; whitespace within the content is preserved. Escaped interpolations are
+written through `WriteString`.
+
+```pug
+div
+  | Some text #{expression}
+  br/
+  | Suffix
+```
+
+```csharp
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteString("Some text ");
+xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteStartElement("br");
+xmlWriter.WriteEndElement();
+xmlWriter.WriteString("Suffix");
+xmlWriter.WriteFullEndElement();
+```
+
+### Dotted content
+
+A period after an element switches its indented content block to text mode.
+Common indentation is removed and line breaks within the block are preserved.
+
+```pug
+div.
+  Some text #{expression}
+  Suffix
+```
+
+```csharp
+xmlWriter.WriteStartElement("div");
+xmlWriter.WriteString("Some text ");
+xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString("\nSuffix");
+xmlWriter.WriteFullEndElement();
+```
+
 ## Attributes
 
 `WriteClass` and `WriteStyle` ignore missing values at runtime. The generated
