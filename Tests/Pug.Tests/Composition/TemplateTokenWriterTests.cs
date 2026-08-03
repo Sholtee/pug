@@ -55,6 +55,14 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
+        public static void Write_ShouldPreserveTrailingLineBreakAfterNestedContent()
+        {
+            const string c_source = "div\n  p Hello\n";
+
+            Assert.That(Serialize(c_source), Is.EqualTo(c_source));
+        }
+
+        [Test]
         public static void Write_ShouldNormalizeUnbufferedCodeInsideNestedBlock()
         {
             const string c_source = "div\n  - Foo(); Bar()";

@@ -183,7 +183,8 @@ namespace Pug.Composition.Tests
         {
             string
                 entryFilePath = Path.Combine(PugFilesDirectory, "Pages", "Entry.pug"),
-                childFilePath = Path.Combine(PugFilesDirectory, "Shared", "Child.pug");
+                childFilePath = Path.Combine(PugFilesDirectory, "Shared", "Child.pug"),
+                expectedFilePath = Path.Combine(PugFilesDirectory, "Pages", "Expanded.pug");
 
             SourceDocument
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
@@ -194,10 +195,14 @@ namespace Pug.Composition.Tests
             List<Token> tokens = ReadAll(reader);
             TagToken[] tags = tokens.OfType<TagToken>().ToArray();
 
+            using StringWriter output = new() { NewLine = "\n" };
+            new TemplateTokenWriter(output).Write(tokens);
+
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath)));
                     Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo(s_composedTagValues));
                     Assert.That(tags.Select(static tag => tag.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
                     Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo(s_indentationWidths));

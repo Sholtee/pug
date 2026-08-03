@@ -113,7 +113,10 @@ namespace Pug.Internals
         internal void WriteLayout(int width)
         {
             _indentationWidth = width;
-            _lineState = LineState.BreakPending;
+
+            if (_lineState is not LineState.Start)
+                _lineState = LineState.BreakPending;
+
             ResetTextState();
         }
 
