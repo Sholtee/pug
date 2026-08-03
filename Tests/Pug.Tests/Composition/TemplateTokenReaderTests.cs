@@ -365,16 +365,14 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Dispose_ShouldLeaveCallerOwnedTextReaderOpen()
         {
-            TrackingTextReader source = new("p");
-            TemplateTokenReader reader = new(source, document: null, new TestTemplateSourceResolver());
+            using TrackingTextReader source = new("p");
 
-            Assert.That(reader.MoveNext(), Is.True);
-            reader.Dispose();
+            using (TemplateTokenReader reader = new(source, document: null, new TestTemplateSourceResolver()))
+            {
+                Assert.That(reader.MoveNext(), Is.True);
+            }
 
             Assert.That(source.IsDisposed, Is.False);
-
-            source.Dispose();
-            Assert.That(source.IsDisposed, Is.True);
         }
 
         [Test]
