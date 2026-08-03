@@ -163,5 +163,23 @@ namespace Pug.Internals
         /// Gets the parsed C# statements.
         /// </summary>
         public required SyntaxList<StatementSyntax> Statements { get; init; }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("-");
+            writer.WriteLineBreak();
+
+            for (int index = 0; index < Statements.Count; index++)
+            {
+                if (index > 0)
+                    writer.WriteLineBreak();
+
+                string value = Statements[index]
+                    .NormalizeWhitespace(indentation: "  ", eol: writer.NewLine)
+                    .ToFullString();
+
+                writer.WriteNestedMultiline(value);
+            }
+        }
     }
 }

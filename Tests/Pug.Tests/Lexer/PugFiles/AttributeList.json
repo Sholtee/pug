@@ -25,6 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -39,6 +40,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "disabled",
+    "HasTrailingSeparator": false,
     "MustEscape": false,
     "Expression": "\u0022disabled\u0022",
     "Start": {
@@ -59,6 +61,17 @@
     "End": {
       "Line": 1,
       "Column": 22
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 1,
+      "Column": 22
+    },
+    "End": {
+      "Line": 1,
+      "Column": 23
     }
   },
   {

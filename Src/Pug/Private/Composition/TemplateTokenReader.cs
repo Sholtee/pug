@@ -23,7 +23,7 @@ namespace Pug.Internals
     internal sealed class TemplateTokenReader : IEnumerator<Token>
     {
         #region Private
-        private sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null): KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
+        private sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null) : KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
         {
             protected override TKey GetKeyForItem(TItem item) => getKeyForItem(item);
 
@@ -53,11 +53,11 @@ namespace Pug.Internals
             }
         }
 
-        private readonly Stack<int> _indentationWidths = new([0]);
         private readonly KeyedList<TemplateSourceIdentity, SourceFrame> _sources = new(static source => source.Identity);
         private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
         private readonly ITemplateSourceResolver _sourceResolver;
 
+        private int _indentationWidth;
         private bool _disposed;
 
         private TemplateTokenReader(ResolvedTemplateSource source, ITemplateSourceResolver sourceResolver)
@@ -145,7 +145,7 @@ namespace Pug.Internals
             PushSource
             (
                 source,
-                _indentationWidths.Peek(),
+                _indentationWidth,
                 isEntry: false,
                 include
             );
@@ -276,11 +276,11 @@ namespace Pug.Internals
                         continue;
 
                     case IndentToken indentToken:
-                        _indentationWidths.Push(indentToken.Width);
+                        _indentationWidth = indentToken.Width;
                         return true;
 
-                    case OutdentToken:
-                        _indentationWidths.Pop();
+                    case OutdentToken outdentToken:
+                        _indentationWidth = outdentToken.Width;
                         return true;
 
                     case EosToken:

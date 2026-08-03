@@ -71,5 +71,14 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("+");
+            writer.WriteInline(Name);
+
+            if (InputList is { } arguments)
+                writer.WriteInline(arguments.ToFullString());
+        }
     }
 }

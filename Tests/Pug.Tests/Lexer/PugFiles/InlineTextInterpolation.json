@@ -12,6 +12,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 1,
+      "Column": 2
+    },
+    "End": {
+      "Line": 1,
+      "Column": 3
+    }
+  },
+  {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
     "Expression": "name",

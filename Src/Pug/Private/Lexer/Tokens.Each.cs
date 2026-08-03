@@ -133,5 +133,20 @@ namespace Pug.Internals
 
             void SkipInlineWhitespaces() => offset += source.Skip(offset, c_inlineWhitespaceCharacters);
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("each (");
+            writer.WriteInline(Value.ToFullString());
+
+            if (Key is { } key)
+            {
+                writer.WriteInline(", ");
+                writer.WriteInline(key.ToFullString());
+            }
+
+            writer.WriteInline(") in ");
+            writer.WriteInline(Expression.ToFullString());
+        }
     }
 }

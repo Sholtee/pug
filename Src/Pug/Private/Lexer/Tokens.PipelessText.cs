@@ -33,9 +33,20 @@ namespace Pug.Internals
             //   p
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
-            source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
+            tokens.Add
+            (
+                new StartPipelessTextToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    End = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
+                }
+            );
+
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.BeginPipelessText();
     }
 
     /// <summary>
@@ -97,5 +108,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.WriteMultiline(EscapeInterpolations(Value));
     }
 }

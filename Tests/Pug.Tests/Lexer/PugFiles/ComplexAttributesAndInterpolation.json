@@ -37,6 +37,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-section",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "1",
     "Start": {
@@ -81,6 +82,17 @@
     "End": {
       "Line": 2,
       "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 2,
+      "Column": 5
+    },
+    "End": {
+      "Line": 2,
+      "Column": 6
     }
   },
   {
@@ -129,6 +141,17 @@
     "End": {
       "Line": 3,
       "Column": 12
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 3,
+      "Column": 12
+    },
+    "End": {
+      "Line": 3,
+      "Column": 13
     }
   },
   {
@@ -205,6 +228,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B navigation.Home.Slug",
     "Start": {
@@ -219,6 +243,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-id",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -233,6 +258,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "aria-label",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "formatters.Localize(\u0022Home\u0022, user.Culture)",
     "Start": {
@@ -247,6 +273,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "class",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "user.IsAdmin ? \u0022admin\u0022 : \u0022guest\u0022",
     "Start": {
@@ -267,6 +294,17 @@
     "End": {
       "Line": 4,
       "Column": 183
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 4,
+      "Column": 183
+    },
+    "End": {
+      "Line": 4,
+      "Column": 184
     }
   },
   {
@@ -354,6 +392,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-path",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B section.Slug",
     "Start": {
@@ -368,6 +407,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-value",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -382,6 +422,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-kind",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "section.IsActive ? \u0022active\u0022 : \u0022inactive\u0022",
     "Start": {
@@ -429,6 +470,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 6,
       "Column": 2

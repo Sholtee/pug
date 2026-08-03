@@ -33,5 +33,11 @@ namespace Pug.Internals
         /// Gets the exclusive source location where the token ends.
         /// </summary>
         public required SourceLocation End { get; init; }
+
+        /// <summary>
+        /// Writes this token to a canonical Pug template.
+        /// </summary>
+        /// <param name="writer">The template writer that owns the stream state.</param>
+        public abstract void WriteTo(TemplateTokenWriter writer);
     }
 }

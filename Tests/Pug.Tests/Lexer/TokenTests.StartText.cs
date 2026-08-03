@@ -15,13 +15,22 @@ namespace Pug.Lexer.Tests
     internal sealed class StartTextTokenTests : TokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldConsumeOneLeadingSpaceWithoutReturningToken()
+        public static void TryTokenize_ShouldReturnTokenForOneLeadingSpace()
         {
             using SourceReader source = new(new StringReader("  Hello"));
 
-            Token[] tokens = AssertTokenizesMany<StartTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartTextToken>(new LexerState(source));
 
-            Assert.That(tokens, Is.Empty);
+            Assert.That
+            (
+                token,
+                Is.EqualTo(new StartTextToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, 2)
+                })
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" Hello"));
         }

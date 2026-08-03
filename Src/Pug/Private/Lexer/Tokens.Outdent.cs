@@ -13,7 +13,7 @@ namespace Pug.Internals
     /// Represents an <c>outdent</c> token emitted when a nested block ends.
     /// </summary>
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
-    internal sealed record OutdentToken : LayoutToken
+    internal sealed record OutdentToken : IndentationToken
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
@@ -49,7 +49,8 @@ namespace Pug.Internals
                     {
                         Document = state.Source.Document,
                         Start = new SourceLocation(outdentLine, indentation.CurrentIndent),
-                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
+                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1),
+                        Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
             }

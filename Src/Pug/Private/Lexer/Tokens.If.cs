@@ -56,5 +56,11 @@ namespace Pug.Internals
 
             return false;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("if ");
+            writer.WriteInline(Expression.ToFullString());
+        }
     }
 }

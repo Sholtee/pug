@@ -1,8 +1,8 @@
 [
   {
     "$type": "Pug.Internals.MixinToken",
-    "InputList": "(string title)",
     "Name": "panel",
+    "InputList": "(string title)",
     "Start": {
       "Line": 1,
       "Column": 1
@@ -109,6 +109,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 5,
       "Column": 4
@@ -120,6 +121,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 5,
       "Column": 2
@@ -131,8 +133,8 @@
   },
   {
     "$type": "Pug.Internals.CallToken",
-    "InputList": "(\u0022Details\u0022)",
     "Name": "panel",
+    "InputList": "(\u0022Details\u0022)",
     "Start": {
       "Line": 5,
       "Column": 1
@@ -167,6 +169,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 6,
+      "Column": 4
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Body",
     "Start": {
@@ -180,6 +193,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 7,
       "Column": 2

@@ -25,7 +25,9 @@ namespace Pug.Composition.Tests
             s_usingNames = ["System.Text", "System.Collections.Generic", "System.IO"],
             s_usingTagValues = ["span", "p"];
 
-        private static readonly int[] s_indentationWidths = [2, 4];
+        private static readonly int[]
+            s_indentationWidths = [2, 4],
+            s_outdentWidths = [2, 0];
 
         private sealed class IncludeRequest(string reference, SourceDocument? referringDocument)
         {
@@ -199,6 +201,7 @@ namespace Pug.Composition.Tests
                     Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo(s_composedTagValues));
                     Assert.That(tags.Select(static tag => tag.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
                     Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo(s_indentationWidths));
+                    Assert.That(tokens.OfType<OutdentToken>().Select(static outdent => outdent.Width), Is.EqualTo(s_outdentWidths));
                     Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
                     Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
                 }

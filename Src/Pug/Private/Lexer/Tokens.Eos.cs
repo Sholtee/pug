@@ -29,7 +29,8 @@ namespace Pug.Internals
                     {
                         Document = source.Document,
                         Start = new SourceLocation(source.Location.Line, indentation.CurrentIndent),
-                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
+                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1),
+                        Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
 
@@ -45,5 +46,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.Complete();
     }
 }

@@ -76,6 +76,15 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
+        /// <summary>
+        /// Gets a value indicating whether a trailing separator is followed by non-closing content.
+        /// </summary>
+        /// <remarks>
+        /// The following content has not yet been tokenized, so a value of <see langword="true" />
+        /// does not guarantee that it forms another valid attribute.
+        /// </remarks>
+        public required bool HasTrailingSeparator { get; init; }
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
@@ -108,6 +117,7 @@ namespace Pug.Internals
                 new AttributeToken
                 {
                     Document = source.Document,
+                    HasTrailingSeparator = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(offset - leadingWhitespace),
                     Name = name,
@@ -119,6 +129,16 @@ namespace Pug.Internals
             source.Consume(trailingOffset - offset);
 
             return true;
+        }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline(Name);
+            writer.WriteInline(MustEscape ? "=" : "!=");
+            writer.WriteInline(Expression.ToFullString());
+
+            if (HasTrailingSeparator)
+                writer.WriteInline(" ");
         }
     }
 }

@@ -47,5 +47,7 @@ namespace Pug.Internals
 
             return TryTokenize(state, tokens, lineIndentation);
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.WriteNewline();
     }
 }

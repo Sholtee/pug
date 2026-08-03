@@ -33,5 +33,16 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("doctype");
+
+            if (Value.Length > 0)
+            {
+                writer.WriteInline(" ");
+                writer.WriteInline(Value);
+            }
+        }
     }
 }

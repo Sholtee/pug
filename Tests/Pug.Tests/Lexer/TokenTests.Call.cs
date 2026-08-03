@@ -205,6 +205,7 @@ namespace Pug.Lexer.Tests
                         typeof(CallToken),
                         typeof(IndentToken),
                         typeof(TagToken),
+                        typeof(StartTextToken),
                         typeof(TextToken),
                         typeof(OutdentToken),
                         typeof(EosToken)

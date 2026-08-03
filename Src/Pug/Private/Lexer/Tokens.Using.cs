@@ -88,5 +88,11 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("using ");
+            writer.WriteInline(Value.ToFullString());
+        }
     }
 }

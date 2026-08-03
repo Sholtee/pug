@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -16,6 +17,38 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Inline text]]></code></example>
     internal record TextToken : ValueToken
     {
+        protected static string EscapeInterpolations(string value)
+        {
+            StringBuilder? escaped = null;
+            ReadOnlySpan<char> remaining = value.AsSpan();
+            int remainingStart = 0, valueStart = 0;
+
+            while (remaining.Length > 1)
+            {
+                int relativeIndex = remaining[..^1].IndexOfAny("#!");
+                if (relativeIndex < 0)
+                    break;
+
+                int index = remainingStart + relativeIndex;
+                remainingStart = index + 1;
+                remaining = value.AsSpan(remainingStart);
+
+                if (value[index + 1] is not '{')
+                    continue;
+
+                escaped ??= new StringBuilder(value.Length + 1);
+                escaped.Append(value, valueStart, index - valueStart);
+                escaped.Append('\\');
+                valueStart = index;
+            }
+
+            if (escaped is null)
+                return value;
+
+            escaped.Append(value, valueStart, value.Length - valueStart);
+            return escaped.ToString();
+        }
+
         protected static bool TryReadText(SourceReader source, out string value, out int textEnd)
         {
             value = null!;
@@ -107,5 +140,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.WriteInline(EscapeInterpolations(Value));
     }
 }

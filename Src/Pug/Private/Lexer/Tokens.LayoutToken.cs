@@ -20,10 +20,23 @@ namespace Pug.Internals
             LineIndentation.TryRead(state, out LineIndentation lineIndentation) &&
             (
                 NewlineToken.TryTokenize(state, tokens, lineIndentation) ||
-                IndentToken.TryTokenize(state, tokens, lineIndentation)  ||
+                IndentToken.TryTokenize(state, tokens, lineIndentation) ||
                 OutdentToken.TryTokenize(state, tokens, lineIndentation)
             );
 
         public static IReadOnlyList<string> ExpectedTokenNames { get; } = [typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name];
+    }
+
+    /// <summary>
+    /// Represents a transition to an absolute indentation width.
+    /// </summary>
+    internal abstract record IndentationToken : LayoutToken
+    {
+        /// <summary>
+        /// Gets the absolute indentation width after the transition.
+        /// </summary>
+        public required int Width { get; init; }
+
+        public sealed override void WriteTo(TemplateTokenWriter writer) => writer.WriteLayout(Width);
     }
 }

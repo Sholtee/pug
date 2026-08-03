@@ -25,6 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "method",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "\u0022post\u0022",
     "Start": {
@@ -39,6 +40,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "action",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "targetUrl",
     "Start": {
@@ -53,6 +55,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-valid",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "isValid",
     "Start": {
@@ -113,6 +116,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "type",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "\u0022text\u0022",
     "Start": {
@@ -127,6 +131,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "name",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "\u0022query\u0022",
     "Start": {
@@ -141,8 +146,9 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "required",
+    "HasTrailingSeparator": false,
     "MustEscape": false,
-      "Expression": "\u0022required\u0022",
+    "Expression": "\u0022required\u0022",
     "Start": {
       "Line": 9,
       "Column": 5
@@ -176,6 +182,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 10,
       "Column": 2

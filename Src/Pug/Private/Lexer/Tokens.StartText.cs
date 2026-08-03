@@ -20,8 +20,19 @@ namespace Pug.Internals
             if (source.Peek(0) is not ' ')
                 return false;
 
-            source.Consume(1);
+            tokens.Add
+            (
+                new StartTextToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    End = source.Consume(1)
+                }
+            );
+
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer) => writer.WriteInline(" ");
     }
 }

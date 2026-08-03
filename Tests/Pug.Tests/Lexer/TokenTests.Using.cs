@@ -145,13 +145,14 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(tokens, Has.Length.EqualTo(5));
+                    Assert.That(tokens, Has.Length.EqualTo(6));
                     Assert.That(tokens[0], Is.TypeOf<UsingToken>());
                     Assert.That(tokens[1], Is.TypeOf<UsingToken>());
                     Assert.That(tokens[2], Is.TypeOf<DoctypeToken>());
                     Assert.That(tokens[3], Is.TypeOf<TagToken>());
                     Assert.That(((TagToken) tokens[3]).Value, Is.EqualTo("using"));
-                    Assert.That(tokens[4], Is.TypeOf<TextToken>());
+                    Assert.That(tokens[4], Is.TypeOf<StartTextToken>());
+                    Assert.That(tokens[5], Is.TypeOf<TextToken>());
                 }
             );
         }

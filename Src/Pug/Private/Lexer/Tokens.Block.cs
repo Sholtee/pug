@@ -103,5 +103,20 @@ namespace Pug.Internals
                 return true;
             }
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline
+            (
+                Mode switch
+                {
+                    BlockMode.Replace => "block ",
+                    BlockMode.Prepend => "block prepend ",
+                    BlockMode.Append => "block append ",
+                    _ => throw new NotSupportedException(Mode.ToString())
+                }
+            );
+            writer.WriteInline(Value);
+        }
     }
 }

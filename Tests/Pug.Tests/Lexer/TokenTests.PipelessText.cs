@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
 
-            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
 
             return state;
         }

@@ -49,6 +49,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "charset",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "\u0022utf-8\u0022",
     "Start": {
@@ -119,6 +120,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "rel",
+    "HasTrailingSeparator": true,
     "MustEscape": true,
     "Expression": "\u0022stylesheet\u0022",
     "Start": {
@@ -133,6 +135,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "styleUrl",
     "Start": {
@@ -168,6 +171,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 4,
       "Column": 2
@@ -227,6 +231,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-id",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "item.Id",
     "Start": {
@@ -262,6 +267,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 5,
       "Column": 2

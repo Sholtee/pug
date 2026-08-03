@@ -37,12 +37,21 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnEmptySuccessAfterConsumingOpeningLineBreak()
+        public static void TryTokenize_ShouldReturnTokenAfterConsumingOpeningLineBreak()
         {
             using SourceReader source = new(new StringReader("\n"));
             LexerState state = new(source);
 
-            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That
+            (
+                AssertTokenizes<StartPipelessTextToken>(state),
+                Is.EqualTo(new StartPipelessTextToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(2, 1)
+                })
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -54,7 +63,16 @@ namespace Pug.Lexer.Tests
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
 
-            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That
+            (
+                AssertTokenizes<StartPipelessTextToken>(state),
+                Is.EqualTo(new StartPipelessTextToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(2, 3)
+                })
+            );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("  text"));
         }
@@ -65,7 +83,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("\n\ttext"));
             LexerState state = new(source);
 
-            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
 
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
         }

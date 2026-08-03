@@ -81,6 +81,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 4,
+      "Column": 6
+    },
+    "End": {
+      "Line": 4,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "ordinary tag text",
     "Start": {

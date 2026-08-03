@@ -61,6 +61,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 3,
+      "Column": 6
+    },
+    "End": {
+      "Line": 3,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Inside rendered comment",
     "Start": {
@@ -74,6 +85,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 4,
       "Column": 4
@@ -121,6 +133,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 5,
+      "Column": 6
+    },
+    "End": {
+      "Line": 5,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Inside silent comment",
     "Start": {
@@ -134,6 +157,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 6,
       "Column": 4
@@ -156,6 +180,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 6,
+      "Column": 4
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Outside",
     "Start": {
@@ -169,6 +204,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 6,
       "Column": 2

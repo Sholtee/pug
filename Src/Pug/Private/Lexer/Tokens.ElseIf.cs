@@ -41,5 +41,11 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(TemplateTokenWriter writer)
+        {
+            writer.WriteInline("else if ");
+            writer.WriteInline(Expression.ToFullString());
+        }
     }
 }

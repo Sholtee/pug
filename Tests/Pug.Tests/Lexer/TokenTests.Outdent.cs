@@ -51,7 +51,8 @@ namespace Pug.Lexer.Tests
                     {
                         Document = null,
                         Start = new SourceLocation(2, 4),
-                        End = new SourceLocation(2, 5)
+                        End = new SourceLocation(2, 5),
+                        Width = 2
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
@@ -77,13 +78,15 @@ namespace Pug.Lexer.Tests
                     {
                         Document = null,
                         Start = new SourceLocation(2, 4),
-                        End = new SourceLocation(2, 5)
+                        End = new SourceLocation(2, 5),
+                        Width = 2
                     },
                     new OutdentToken
                     {
                         Document = null,
                         Start = new SourceLocation(2, 2),
-                        End = new SourceLocation(2, 3)
+                        End = new SourceLocation(2, 3),
+                        Width = 0
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
