@@ -46,7 +46,7 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer) => writer.BeginPipelessText();
+        public override void WriteTo(ITemplateOutput output) => output.BeginPipelessText();
     }
 
     /// <summary>
@@ -109,6 +109,6 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer) => writer.WriteMultiline(EscapeInterpolations(Value));
+        public override void WriteTo(ITemplateOutput output) => output.WriteMultiline(EscapeInterpolations(Value));
     }
 }

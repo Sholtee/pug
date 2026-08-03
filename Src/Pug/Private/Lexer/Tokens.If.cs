@@ -57,10 +57,10 @@ namespace Pug.Internals
             return false;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline("if ");
-            writer.WriteInline(Expression.ToFullString());
+            output.WriteInline("if ");
+            output.WriteInline(Expression.ToFullString());
         }
     }
 }

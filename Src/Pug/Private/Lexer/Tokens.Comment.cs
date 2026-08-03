@@ -47,10 +47,10 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline(IsRendered ? "//" : "//-");
-            writer.WriteInline(Value);
+            output.WriteInline(IsRendered ? "//" : "//-");
+            output.WriteInline(Value);
         }
     }
 }

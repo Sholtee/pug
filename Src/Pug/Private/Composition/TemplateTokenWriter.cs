@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -11,7 +12,7 @@ namespace Pug.Internals
     /// <summary>
     /// Provides the stream state used by tokens to write a canonical Pug template.
     /// </summary>
-    internal sealed class TemplateTokenWriter(TextWriter writer)
+    internal sealed class TemplateTokenWriter(TextWriter writer) : ITemplateOutput
     {
         #region Private
         private const int c_nestedIndentationWidth = 2;
@@ -48,16 +49,23 @@ namespace Pug.Internals
             _lineState = LineState.Content;
         }
 
+        private void WriteLineBreak()
+        {
+            _writer.WriteLine();
+            _lineState = LineState.Start;
+        }
+
         private void WriteMultiline(string value, int indentationWidth)
         {
             int valueStart = 0;
 
             while (valueStart < value.Length)
             {
-                int valueEnd = valueStart;
-
-                while (valueEnd < value.Length && value[valueEnd] is not ('\r' or '\n'))
-                    valueEnd++;
+                int
+                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
+                    valueEnd = relativeValueEnd < 0
+                        ? value.Length
+                        : valueStart + relativeValueEnd;
 
                 if (valueEnd > valueStart)
                 {
@@ -80,8 +88,10 @@ namespace Pug.Internals
         }
         #endregion
 
-        #region Token output
-        internal void BeginPipelessText()
+        #region ITemplateOutput
+        string ITemplateOutput.NewLine => _writer.NewLine;
+
+        void ITemplateOutput.BeginPipelessText()
         {
             if (_lineState is not LineState.Start)
                 WriteLineBreak();
@@ -89,7 +99,7 @@ namespace Pug.Internals
             _inPipelessText = true;
         }
 
-        internal void BeginTextInterpolation()
+        void ITemplateOutput.BeginTextInterpolation()
         {
             if (_inPipelessText)
             {
@@ -102,15 +112,13 @@ namespace Pug.Internals
             }
         }
 
-        internal void Complete()
+        void ITemplateOutput.Complete()
         {
             if (_lineState is not LineState.Start)
                 WriteLineBreak();
         }
 
-        internal string NewLine => _writer.NewLine;
-
-        internal void WriteLayout(int width)
+        void ITemplateOutput.WriteLayout(int width)
         {
             _indentationWidth = width;
 
@@ -120,35 +128,30 @@ namespace Pug.Internals
             ResetTextState();
         }
 
-        internal void WriteInline(string value)
+        void ITemplateOutput.WriteInline(string value)
         {
             PrepareInline();
             _writer.Write(value);
         }
 
-        internal void WriteLineBreak()
-        {
-            _writer.WriteLine();
-            _lineState = LineState.Start;
-        }
+        void ITemplateOutput.WriteLineBreak() => WriteLineBreak();
 
-        internal void WriteMultiline(string value) => WriteMultiline(value, _indentationWidth);
+        void ITemplateOutput.WriteMultiline(string value) => WriteMultiline(value, _indentationWidth);
 
-        internal void WriteNestedMultiline(string value) => WriteMultiline(value, _indentationWidth + c_nestedIndentationWidth);
+        void ITemplateOutput.WriteNestedMultiline(string value) => WriteMultiline(value, _indentationWidth + c_nestedIndentationWidth);
 
-        internal void WriteNewline()
+        void ITemplateOutput.WriteNewline()
         {
             WriteLineBreak();
             ResetTextState();
         }
-
         #endregion
 
         /// <summary>
         /// Writes all tokens in enumeration order.
         /// </summary>
         /// <param name="tokens">The tokens to write.</param>
-        public void Write(IEnumerable<Token> tokens)
+        public void Write(params IEnumerable<Token> tokens)
         {
             foreach (Token token in tokens)
                 token.WriteTo(this);

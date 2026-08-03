@@ -87,13 +87,13 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline("mixin ");
-            writer.WriteInline(Name);
+            output.WriteInline("mixin ");
+            output.WriteInline(Name);
 
             if (InputList is { } parameters)
-                writer.WriteInline(parameters.ToFullString());
+                output.WriteInline(parameters.ToFullString());
         }
     }
 }

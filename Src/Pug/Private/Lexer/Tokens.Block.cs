@@ -104,9 +104,9 @@ namespace Pug.Internals
             }
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline
+            output.WriteInline
             (
                 Mode switch
                 {
@@ -116,7 +116,7 @@ namespace Pug.Internals
                     _ => throw new NotSupportedException(Mode.ToString())
                 }
             );
-            writer.WriteInline(Value);
+            output.WriteInline(Value);
         }
     }
 }

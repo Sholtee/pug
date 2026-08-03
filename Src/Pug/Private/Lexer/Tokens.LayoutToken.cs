@@ -37,6 +37,6 @@ namespace Pug.Internals
         /// </summary>
         public required int Width { get; init; }
 
-        public sealed override void WriteTo(TemplateTokenWriter writer) => writer.WriteLayout(Width);
+        public sealed override void WriteTo(ITemplateOutput output) => output.WriteLayout(Width);
     }
 }

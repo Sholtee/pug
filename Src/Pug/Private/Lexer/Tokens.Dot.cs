@@ -38,9 +38,9 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline(".");
+            output.WriteInline(".");
         }
     }
 }

@@ -34,14 +34,14 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(TemplateTokenWriter writer)
+        public override void WriteTo(ITemplateOutput output)
         {
-            writer.WriteInline("doctype");
+            output.WriteInline("doctype");
 
             if (Value.Length > 0)
             {
-                writer.WriteInline(" ");
-                writer.WriteInline(Value);
+                output.WriteInline(" ");
+                output.WriteInline(Value);
             }
         }
     }
