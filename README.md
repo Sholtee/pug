@@ -15,7 +15,8 @@ pug/
 |       |-- Private/                       Internal implementation details
 |       |   |-- Composition/               Template resolution and streaming token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
-|       |   `-- Parser/                    Parser design and implementation
+|       |   |-- Parser/                    Parser design and implementation
+|       |   `-- Runtime/                   Runtime helper implementations
 |       |-- Properties/                    Shared project resources
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects
@@ -24,8 +25,11 @@ pug/
     |-- Pug.Tests/                         Unit tests
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver fixtures
+        |       |-- Pages/                 Page templates used by resolver fixtures
+        |       `-- Shared/                Shared templates used by resolver fixtures
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
-            |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        `-- Runtime/                       Runtime helper tests
 ```
 
 ## Projects
