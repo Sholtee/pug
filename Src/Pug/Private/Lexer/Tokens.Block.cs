@@ -104,9 +104,9 @@ namespace Pug.Internals
             }
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline
+            output.Write
             (
                 Mode switch
                 {
@@ -116,7 +116,7 @@ namespace Pug.Internals
                     _ => throw new NotSupportedException(Mode.ToString())
                 }
             );
-            output.WriteInline(Value);
+            output.Write(Value);
         }
     }
 }

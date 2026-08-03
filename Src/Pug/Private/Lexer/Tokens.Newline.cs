@@ -48,6 +48,6 @@ namespace Pug.Internals
             return TryTokenize(state, tokens, lineIndentation);
         }
 
-        public override void WriteTo(ITemplateOutput output) => output.WriteNewline();
+        public override void WriteTo(ITextOutput output) => output.WriteLine();
     }
 }

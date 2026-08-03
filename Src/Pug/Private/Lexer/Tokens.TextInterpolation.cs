@@ -51,12 +51,11 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.BeginTextInterpolation();
-            output.WriteInline(MustEscape ? "#{" : "!{");
-            output.WriteInline(Expression.ToFullString());
-            output.WriteInline("}");
+            output.Write(MustEscape ? "#{" : "!{");
+            output.Write(Expression.ToFullString());
+            output.Write("}");
         }
     }
 }

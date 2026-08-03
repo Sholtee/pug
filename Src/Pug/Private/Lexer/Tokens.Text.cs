@@ -141,6 +141,6 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output) => output.WriteInline(EscapeInterpolations(Value));
+        public override void WriteTo(ITextOutput output) => output.Write(EscapeInterpolations(Value));
     }
 }

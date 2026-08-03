@@ -33,7 +33,7 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output)
-            => output.WriteInline("(");
+        public override void WriteTo(ITextOutput output)
+            => output.Write("(");
     }
 }

@@ -36,10 +36,10 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline("while ");
-            output.WriteInline(Expression.ToFullString());
+            output.Write("while ");
+            output.Write(Expression.ToFullString());
         }
     }
 }

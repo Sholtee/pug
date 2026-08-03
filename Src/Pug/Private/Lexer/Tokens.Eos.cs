@@ -47,6 +47,8 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output) => output.Complete();
+        public override void WriteTo(ITextOutput output)
+        {
+        }
     }
 }

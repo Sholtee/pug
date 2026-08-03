@@ -89,10 +89,10 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline("using ");
-            output.WriteInline(Value.ToFullString());
+            output.Write("using ");
+            output.Write(Value.ToFullString());
         }
     }
 }

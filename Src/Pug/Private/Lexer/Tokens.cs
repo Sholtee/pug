@@ -37,7 +37,7 @@ namespace Pug.Internals
         /// <summary>
         /// Writes this token to a canonical Pug template.
         /// </summary>
-        /// <param name="output">The template output that owns the stream state.</param>
-        public abstract void WriteTo(ITemplateOutput output);
+        /// <param name="output">The text output to write to.</param>
+        public abstract void WriteTo(ITextOutput output);
     }
 }

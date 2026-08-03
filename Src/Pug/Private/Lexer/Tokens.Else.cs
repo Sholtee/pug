@@ -40,6 +40,6 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output) => output.WriteInline("else");
+        public override void WriteTo(ITextOutput output) => output.Write("else");
     }
 }

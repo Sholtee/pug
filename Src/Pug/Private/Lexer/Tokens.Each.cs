@@ -134,19 +134,19 @@ namespace Pug.Internals
             void SkipInlineWhitespaces() => offset += source.Skip(offset, c_inlineWhitespaceCharacters);
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline("each (");
-            output.WriteInline(Value.ToFullString());
+            output.Write("each (");
+            output.Write(Value.ToFullString());
 
             if (Key is { } key)
             {
-                output.WriteInline(", ");
-                output.WriteInline(key.ToFullString());
+                output.Write(", ");
+                output.Write(key.ToFullString());
             }
 
-            output.WriteInline(") in ");
-            output.WriteInline(Expression.ToFullString());
+            output.Write(") in ");
+            output.Write(Expression.ToFullString());
         }
     }
 }

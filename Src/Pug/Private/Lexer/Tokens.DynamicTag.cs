@@ -34,11 +34,11 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline("#{");
-            output.WriteInline(Expression.ToFullString());
-            output.WriteInline("}");
+            output.Write("#{");
+            output.Write(Expression.ToFullString());
+            output.Write("}");
         }
     }
 }

@@ -22,6 +22,8 @@ namespace Pug.Internals
     internal sealed record UnbufferedCodeToken : Token
     {
         #region Private
+        private const string c_nestedIndentation = "  ";
+
         private static SyntaxList<StatementSyntax> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
         {
             const string
@@ -55,6 +57,35 @@ namespace Pug.Internals
             }
 
             return body.Statements;
+        }
+
+        private static void WriteNested(ITextOutput output, string value)
+        {
+            int valueStart = 0;
+
+            while (valueStart < value.Length)
+            {
+                int
+                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
+                    valueEnd = relativeValueEnd < 0
+                        ? value.Length
+                        : valueStart + relativeValueEnd;
+
+                if (valueEnd > valueStart)
+                {
+                    output.Write(c_nestedIndentation);
+                    output.Write(value.Substring(valueStart, valueEnd - valueStart));
+                }
+
+                if (valueEnd == value.Length)
+                    break;
+
+                if (value[valueEnd] is '\r' && valueEnd + 1 < value.Length && value[valueEnd + 1] is '\n')
+                    valueEnd++;
+
+                output.WriteLine();
+                valueStart = valueEnd + 1;
+            }
         }
         #endregion
 
@@ -164,21 +195,21 @@ namespace Pug.Internals
         /// </summary>
         public required SyntaxList<StatementSyntax> Statements { get; init; }
 
-        public override void WriteTo(ITemplateOutput output)
+        public override void WriteTo(ITextOutput output)
         {
-            output.WriteInline("-");
-            output.WriteLineBreak();
+            output.Write("-");
+            output.WriteLine();
 
             for (int index = 0; index < Statements.Count; index++)
             {
                 if (index > 0)
-                    output.WriteLineBreak();
+                    output.WriteLine();
 
                 string value = Statements[index]
-                    .NormalizeWhitespace(indentation: "  ", eol: output.NewLine)
+                    .NormalizeWhitespace(indentation: c_nestedIndentation, eol: output.NewLine)
                     .ToFullString();
 
-                output.WriteNestedMultiline(value);
+                WriteNested(output, value);
             }
         }
     }
