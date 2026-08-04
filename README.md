@@ -1,7 +1,5 @@
 # PUG ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
 
-PUG is a new .NET project scaffold.
-
 ## Directory Structure
 
 ```text
@@ -21,19 +19,19 @@ pug/
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
-    |   `-- PugFiles/                      Representative lexer benchmark inputs
+    |   |-- PugFiles/                      Representative lexer benchmark inputs
     |-- Pug.Tests/                         Unit tests
         |-- Composition/                   Template source composition tests
-        |   `-- PugFiles/                  Physical-file resolver fixtures
+        |   |-- PugFiles/                  Physical-file resolver fixtures
         |       |-- Pages/                 Page templates used by resolver fixtures
-        |       `-- Shared/                Shared templates used by resolver fixtures
+        |       |-- Shared/                Shared templates used by resolver fixtures
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
-        |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
-        `-- Runtime/                       Runtime helper tests
+        |   |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |-- Runtime/                       Runtime helper tests
 ```
 
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
-- `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for future performance tests.
+- `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
