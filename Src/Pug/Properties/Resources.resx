@@ -126,6 +126,18 @@
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
   </data>
+  <data name="ExtendsTokenProcessor_ExtendsMustBeTopLevel" xml:space="preserve">
+    <value>The "extends" directive must appear at the template's top level.</value>
+  </data>
+  <data name="ExtendsTokenProcessor_InvalidTopLevelToken" xml:space="preserve">
+    <value>Only named blocks, mixins, using directives, and unrendered comments may appear at the top level of an extending template.</value>
+  </data>
+  <data name="ExtendsTokenProcessor_MultipleExtends" xml:space="preserve">
+    <value>A template may contain only one "extends" directive.</value>
+  </data>
+  <data name="ExtendsTokenProcessor_SourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve extended template "{0}".</value>
+  </data>
   <data name="FileTemplateSourceResolver_MissingReference" xml:space="preserve">
     <value>Template reference cannot be empty.</value>
   </data>

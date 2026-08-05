@@ -79,6 +79,42 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The &quot;extends&quot; directive must appear at the template&apos;s top level..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_ExtendsMustBeTopLevel {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_ExtendsMustBeTopLevel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only named blocks, mixins, using directives, and unrendered comments may appear at the top level of an extending template..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_InvalidTopLevelToken {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_InvalidTopLevelToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A template may contain only one &quot;extends&quot; directive..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_MultipleExtends {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_MultipleExtends", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve extended template &quot;{0}&quot;..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_SourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_SourceResolutionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
         /// </summary>
         internal static string IEnumerableExtensions_UnsupportedKeyType {
