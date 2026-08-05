@@ -98,5 +98,30 @@ namespace Pug.Lexer.Tests
                 }
             );
         }
+
+        [Test]
+        public static void TryTokenize_ShouldRejectNestedExtends()
+        {
+            const string c_input = "extends layout.pug";
+            using SourceReader source = new(new StringReader(c_input));
+            LexerState state = new(source);
+            state.Indentation.PushIndent(2);
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<ExtendsToken>(state)
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ExtendsTokenProcessor_ExtendsMustBeTopLevel));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(source.Read(0, c_input.Length).ToString(), Is.EqualTo(c_input));
+                }
+            );
+        }
     }
 }

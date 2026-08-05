@@ -7,6 +7,8 @@ using System.Collections.Generic;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>extends</c> token for template inheritance.
     /// </summary>
@@ -23,6 +25,9 @@ namespace Pug.Internals
                 return false;
 
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+
+            if (state.Indentation.CurrentIndent > 0)
+                throw new SourceException(Resources.ExtendsTokenProcessor_ExtendsMustBeTopLevel, source.Location, source.Document);
 
             tokens.Add
             (
