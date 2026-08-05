@@ -182,7 +182,6 @@ namespace Pug.Internals
                     .Register<DynamicTagToken>(tagMode)
                     .Register<MixinBlockToken>(lineEnd)
                     .Register<WhileToken>(lineEnd)
-                    .Register<YieldToken>(lineEnd)
                     .Register<WhenToken>(lineEnd)
                     .Register<TagToken>(tagMode)
                     .Register<PipeToken>(textMode)

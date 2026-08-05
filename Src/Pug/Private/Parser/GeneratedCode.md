@@ -297,7 +297,7 @@ xmlWriter.WriteRawAttribute("attr-1", attrValue);
 
 This section covers tokens that lower directly to body-level C# statements.
 Mixins are covered separately below. Other template composition (`include`,
-`extends`, named inheritance blocks, filters, and `yield`) requires a separate
+`extends`, named inheritance blocks, and filters) requires a separate
 lowering contract and is outside this section.
 
 ### each (with key)

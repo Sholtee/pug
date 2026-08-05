@@ -192,6 +192,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 7,
+      "Column": 1
+    },
+    "End": {
+      "Line": 7,
+      "Column": 1
+    }
+  },
+  {
     "$type": "Pug.Internals.OutdentToken",
     "Width": 0,
     "Start": {
@@ -204,25 +215,14 @@
     }
   },
   {
-    "$type": "Pug.Internals.YieldToken",
+    "$type": "Pug.Internals.EosToken",
     "Start": {
       "Line": 7,
       "Column": 1
     },
     "End": {
       "Line": 7,
-      "Column": 6
-    }
-  },
-  {
-    "$type": "Pug.Internals.EosToken",
-    "Start": {
-      "Line": 7,
-      "Column": 6
-    },
-    "End": {
-      "Line": 7,
-      "Column": 6
+      "Column": 1
     }
   }
 ]
