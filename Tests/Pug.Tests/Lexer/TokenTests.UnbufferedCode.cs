@@ -126,14 +126,14 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenizeBlock_ShouldEstablishIndentationCharacter()
+        public static void TryTokenizeBlock_ShouldNotEstablishIndentationCharacter()
         {
             using SourceReader source = new(new StringReader("-\n\tRender();"));
             LexerState state = new(source);
 
             AssertTokenizes<UnbufferedCodeToken>(state);
 
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
         [TestCase("\n", TestName = "TryTokenize_ShouldPreserveBlockSourceFormatting_WithLf")]

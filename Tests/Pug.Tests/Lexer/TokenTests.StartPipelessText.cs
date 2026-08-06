@@ -78,14 +78,14 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldEstablishIndentationCharacter()
+        public static void TryTokenize_ShouldNotEstablishIndentationCharacter()
         {
             using SourceReader source = new(new StringReader("\n\ttext"));
             LexerState state = new(source);
 
             Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
 
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
     }
 }

@@ -175,14 +175,14 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldEstablishIndentationCharacterAfterLeadingBlankLine()
+        public static void TryTokenize_ShouldNotEstablishIndentationCharacterAfterLeadingBlankLine()
         {
             using SourceReader source = new(new StringReader("\n\n\ttext"));
             LexerState state = CreateState(source);
 
             AssertTokenizes<PipelessTextToken>(state);
 
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
         [Test]

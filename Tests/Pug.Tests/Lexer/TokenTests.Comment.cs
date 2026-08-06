@@ -93,6 +93,7 @@ namespace Pug.Lexer.Tests
                     }
                 )
             );
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 13)));
             Assert.That(source.Read(0, lineBreak.Length + 9).ToString(), Is.EqualTo(lineBreak + "  sibling"));
         }
@@ -207,8 +208,9 @@ namespace Pug.Lexer.Tests
         {
             string input = "//- comment" + lineBreak + "  first" + lineBreak + "    second" + lineBreak + "sibling";
             using SourceReader source = new(new StringReader(input));
+            LexerState state = new(source);
 
-            Token token = AssertTokenizes<SilentCommentToken>(new LexerState(source));
+            Token token = AssertTokenizes<SilentCommentToken>(state);
 
             Assert.That
             (
@@ -224,6 +226,7 @@ namespace Pug.Lexer.Tests
                     }
                 )
             );
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 11)));
             Assert.That(source.Read(0, lineBreak.Length + 7).ToString(), Is.EqualTo(lineBreak + "sibling"));
         }

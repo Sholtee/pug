@@ -31,9 +31,6 @@ namespace Pug.Internals
                 if (!blankLine && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                     break;
 
-                if (!blankLine)
-                    state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
-
                 int contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
                 ReadOnlySpan<char> content = state.Source.ReadUntil(contentStart, c_lineBreakCharacters);
 

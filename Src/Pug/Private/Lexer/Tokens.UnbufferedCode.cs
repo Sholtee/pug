@@ -152,14 +152,6 @@ namespace Pug.Internals
                     {
                         if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
                             break;
-
-                        // Block code consumes line prefixes without producing layout tokens.
-                        // Record its first nonblank indentation so a later space-indented line
-                        // cannot silently follow an unrecorded tab, as in:
-                        // -
-                        // <TAB>code
-                        //   p
-                        state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
                     }
 
                     int contentStart = tokenEnd + lineIndentation.PrefixLength;
