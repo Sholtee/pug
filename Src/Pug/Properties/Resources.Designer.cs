@@ -77,43 +77,25 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("EachToken_MissingInKeyword", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to The &quot;extends&quot; directive must appear at the template&apos;s top level..
+        ///   Looks up a localized string similar to Template reference cannot be empty..
         /// </summary>
-        internal static string ExtendsTokenProcessor_ExtendsMustBeTopLevel {
+        internal static string FileTemplateSourceResolver_MissingReference {
             get {
-                return ResourceManager.GetString("ExtendsTokenProcessor_ExtendsMustBeTopLevel", resourceCulture);
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to Only named blocks, mixins, using directives, and unrendered comments may appear at the top level of an extending template..
+        ///   Looks up a localized string similar to Relative include requires a referring file path..
         /// </summary>
-        internal static string ExtendsTokenProcessor_InvalidTopLevelToken {
+        internal static string FileTemplateSourceResolver_MissingReferringPath {
             get {
-                return ResourceManager.GetString("ExtendsTokenProcessor_InvalidTopLevelToken", resourceCulture);
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to A template may contain only one &quot;extends&quot; directive..
-        /// </summary>
-        internal static string ExtendsTokenProcessor_MultipleExtends {
-            get {
-                return ResourceManager.GetString("ExtendsTokenProcessor_MultipleExtends", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Failed to resolve extended template &quot;{0}&quot;..
-        /// </summary>
-        internal static string ExtendsTokenProcessor_SourceResolutionFailed {
-            get {
-                return ResourceManager.GetString("ExtendsTokenProcessor_SourceResolutionFailed", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
         /// </summary>
@@ -140,22 +122,13 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("IndentToken_MixedIndentation", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to Template reference cannot be empty..
+        ///   Looks up a localized string similar to The &quot;{0}&quot; keyword requires a value..
         /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReference {
+        internal static string KeywordValueToken_MissingValue {
             get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Relative include requires a referring file path..
-        /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReferringPath {
-            get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
+                return ResourceManager.GetString("KeywordValueToken_MissingValue", resourceCulture);
             }
         }
         
@@ -167,16 +140,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Lexer_TokenizationFailed", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The "{0}" keyword requires a value..
-        /// </summary>
-        internal static string KeywordValueToken_MissingValue {
-            get {
-                return ResourceManager.GetString("KeywordValueToken_MissingValue", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
         /// </summary>
@@ -185,7 +149,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("MixinToken_InvalidParameters", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
@@ -194,7 +158,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("TagToken_MultipleNamespaceSeparators", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Circular template reference: {0}.
         /// </summary>
@@ -203,7 +167,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("TemplateTokenReader_CircularReference", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Failed to resolve included template &quot;{0}&quot;..
         /// </summary>
@@ -212,7 +176,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("TemplateTokenReader_SourceResolutionFailed", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unsupported line ending. Use LF or CRLF..
         /// </summary>
@@ -230,7 +194,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("UnbufferedCodeToken_InvalidCode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Using directive must contain a valid C# namespace name..
         /// </summary>
@@ -248,6 +212,5 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
             }
         }
-        
     }
 }
