@@ -123,8 +123,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CommentToken",
-    "IsRendered": false,
+    "$type": "Pug.Internals.SilentCommentToken",
     "Value": " Dashboard benchmark section",
     "Start": {
       "Line": 5,

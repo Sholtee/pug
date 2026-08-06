@@ -21,7 +21,7 @@ namespace Pug.Internals
         /// <remarks>
         /// <code>
         /// Preamble:
-        ///   Newline | Using                     -&gt; Preamble
+        ///   Newline | SilentComment | Using     -&gt; Preamble
         ///   Doctype                             -&gt; LineEnd
         ///   otherwise                           -&gt; Default rules
         ///
@@ -33,6 +33,7 @@ namespace Pug.Internals
         ///   Class | Id | DynamicTag | Tag       -&gt; Tag
         ///   Filter                              -&gt; Filter
         ///   Pipe | StartText                    -&gt; Text
+        ///   RenderedComment | SilentComment     -&gt; LineEnd
         ///   otherwise                           -&gt; LineEnd
         ///
         /// Tag:
@@ -105,6 +106,7 @@ namespace Pug.Internals
             // therefore close the preamble.
             preambleMode
                 .Register<NewlineToken>(preambleMode, [])
+                .Register<SilentCommentToken>(preambleMode, [])
                 .Register<UsingToken>(preambleMode)
                 .Register<DoctypeToken>(lineEnd, [])
                 .Include(defaultMode);
@@ -168,7 +170,8 @@ namespace Pug.Internals
                     .Register<CaseToken>(lineEnd)
                     .Register<ClassToken>(tagMode)
                     .Register<RenderedExpressionToken>(lineEnd)
-                    .Register<CommentToken>(lineEnd)
+                    .Register<RenderedCommentToken>(lineEnd)
+                    .Register<SilentCommentToken>(lineEnd)
                     .Register<DefaultToken>(lineEnd)
                     .Register<DoctypeToken>(lineEnd)
                     .Register<EachToken>(lineEnd)

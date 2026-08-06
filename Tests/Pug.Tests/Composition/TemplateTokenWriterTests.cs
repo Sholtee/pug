@@ -55,6 +55,14 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
+        public static void Write_ShouldPreserveMultilineComments()
+        {
+            const string c_source = "main\n  // Rendered\n    first\n      second\n  //- Silent\n    ignored\n  p Outside";
+
+            Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
+        }
+
+        [Test]
         public static void Write_ShouldPreserveTrailingLineBreakAfterNestedContent()
         {
             const string c_source = "div\n  p Hello\n";

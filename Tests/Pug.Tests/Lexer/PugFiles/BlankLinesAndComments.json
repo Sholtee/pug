@@ -34,8 +34,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CommentToken",
-    "IsRendered": true,
+    "$type": "Pug.Internals.RenderedCommentToken",
     "Value": " Main navigation",
     "Start": {
       "Line": 3,
@@ -94,8 +93,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CommentToken",
-    "IsRendered": false,
+    "$type": "Pug.Internals.SilentCommentToken",
     "Value": " The current page is selected by the renderer",
     "Start": {
       "Line": 5,
