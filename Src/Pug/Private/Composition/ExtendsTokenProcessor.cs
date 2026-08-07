@@ -1,10 +1,11 @@
 /********************************************************************************
-* ExtendsTokenProcessor.cs                                                     *
+* ExtendsTokenProcessor.cs                                                      *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
@@ -33,12 +34,12 @@ namespace Pug.Internals
         /// Represents one ordinary token sequence in a layout.
         /// </summary>
         /// <param name="tokens">The source tokens in this part.</param>
-        private sealed class ContentPart(ReadOnlyMemory<Token> tokens) : LayoutPart
+        private sealed class ContentPart(IReadOnlyList<Token> tokens) : LayoutPart
         {
             /// <summary>
             /// Gets the source tokens in this part.
             /// </summary>
-            public ReadOnlyMemory<Token> Tokens { get; } = tokens;
+            public IReadOnlyList<Token> Tokens { get; } = tokens;
         }
 
         /// <summary>
@@ -226,7 +227,7 @@ namespace Pug.Internals
                     if (contentCount is 0)
                         return;
 
-                    parts.Add(new ContentPart(contentStart[..contentCount]));
+                    parts.Add(new ContentPart(contentStart[..contentCount].ToArray()));
                     contentCount = 0;
                 }
             }
@@ -477,89 +478,81 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Consumes a pending block boundary and creates a newline when adjacent content would otherwise merge.
-        /// </summary>
-        /// <param name="token">The next token to emit.</param>
-        /// <param name="previous">The previously emitted token, if any.</param>
-        /// <param name="boundary">The pending block boundary, if any.</param>
-        /// <returns>A separating newline when one is required; otherwise, <see langword="null"/>.</returns>
-        private static NewlineToken? ConsumeBoundary(Token token, Token? previous, ref Token? boundary)
-        {
-            if (boundary is not { } lineBoundary)
-                return null;
-
-            boundary = null;
-
-            if (token is LayoutToken or EosToken || previous is null or LayoutToken)
-                return null;
-
-            return new NewlineToken
-            {
-                Document = lineBoundary.Document,
-                Start = lineBoundary.Start,
-                End = lineBoundary.End
-            };
-        }
-
-        /// <summary>
         /// Streams a recursive layout rebased to the supplied indentation.
         /// </summary>
-        /// <param name="layout">The layout to emit.</param>
-        /// <param name="indentationWidth">The target indentation for the layout.</param>
-        /// <returns>The composed tokens in source order.</returns>
         private static IEnumerable<Token> Emit(Layout layout, int indentationWidth)
         {
-            Token? boundary = null;
-            Token? previous = null;
+            Token?
+                boundary = null,
+                previous = null;
+
             int indentationDelta = indentationWidth - layout.IndentationWidth;
 
-            for (int partIndex = 0; partIndex < layout.Parts.Count; partIndex++)
+            for (int partIndex = 0; partIndex < layout.Parts.Count; partIndex++) switch (layout.Parts[partIndex])
+                {
+                    case ContentPart content:
+                        for (int tokenIndex = 0; tokenIndex < content.Tokens.Count; tokenIndex++)
+                        {
+                            Token token = content.Tokens[tokenIndex];
+
+                            if (indentationDelta is not 0 && token is IndentationToken indentation)
+                                token = indentation with { Width = indentation.Width + indentationDelta };
+
+                            if (ConsumeBoundary(token, previous, ref boundary) is { } newline)
+                                yield return newline;
+
+                            yield return token;
+                            previous = token;
+                        }
+
+                        break;
+
+                    case BlockPart block:
+                        int blockIndentationWidth = block.IndentationWidth + indentationDelta;
+
+                        for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
+                        {
+                            BlockBody body = block.Bodies[bodyIndex];
+                            Token? lastBodyToken = null;
+
+                            foreach (Token token in Emit(body.Layout, blockIndentationWidth))
+                            {
+                                lastBodyToken = token;
+
+                                if (ConsumeBoundary(token, previous, ref boundary) is { } newline)
+                                    yield return newline;
+
+                                yield return token;
+                                previous = token;
+                            }
+
+                            if (lastBodyToken is not null)
+                                boundary = body.Boundary ?? lastBodyToken;
+                        }
+
+                        break;
+
+                    default:
+                        Debug.Fail("Unknown part");
+                        break;
+                }
+
+            static NewlineToken? ConsumeBoundary(Token token, Token? previous, ref Token? boundary)
             {
-                LayoutPart part = layout.Parts[partIndex];
+                if (boundary is not { } lineBoundary)
+                    return null;
 
-                if (part is ContentPart content)
+                boundary = null;
+
+                if (token is LayoutToken or EosToken || previous is null or LayoutToken)
+                    return null;
+
+                return new NewlineToken
                 {
-                    ReadOnlyMemory<Token> tokens = content.Tokens;
-
-                    for (int tokenIndex = 0; tokenIndex < tokens.Length; tokenIndex++)
-                    {
-                        Token token = tokens.Span[tokenIndex];
-
-                        if (indentationDelta is not 0 && token is IndentationToken indentation)
-                            token = indentation with { Width = indentation.Width + indentationDelta };
-
-                        if (ConsumeBoundary(token, previous, ref boundary) is { } newline)
-                            yield return newline;
-
-                        yield return token;
-                        previous = token;
-                    }
-
-                    continue;
-                }
-
-                BlockPart block = (BlockPart) part;
-                int blockIndentationWidth = block.IndentationWidth + indentationDelta;
-
-                for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
-                {
-                    BlockBody body = block.Bodies[bodyIndex];
-                    Token? lastBodyToken = null;
-
-                    foreach (Token token in Emit(body.Layout, blockIndentationWidth))
-                    {
-                        lastBodyToken = token;
-
-                        if (ConsumeBoundary(token, previous, ref boundary) is { } newline)
-                            yield return newline;
-
-                        yield return token;
-                        previous = token;
-                    }
-
-                    if (lastBodyToken is not null)
-                        boundary = body.Boundary ?? lastBodyToken;
-                }
+                    Document = lineBoundary.Document,
+                    Start = lineBoundary.Start,
+                    End = lineBoundary.End
+                };
             }
         }
 
