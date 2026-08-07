@@ -14,6 +14,7 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Internals;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class TemplateTokenReaderTests
@@ -202,7 +203,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath)));
+                    Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
                     Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo(s_composedTagValues));
                     Assert.That(tags.Select(static tag => tag.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
                     Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo(s_indentationWidths));

@@ -488,7 +488,8 @@ namespace Pug.Internals
 
             int indentationDelta = indentationWidth - layout.IndentationWidth;
 
-            for (int partIndex = 0; partIndex < layout.Parts.Count; partIndex++) switch (layout.Parts[partIndex])
+            for (int partIndex = 0; partIndex < layout.Parts.Count; partIndex++)
+                switch (layout.Parts[partIndex])
                 {
                     case ContentPart content:
                         for (int tokenIndex = 0; tokenIndex < content.Tokens.Count; tokenIndex++)

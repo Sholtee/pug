@@ -1,0 +1,1 @@
+Circular template reference: first.pug -> second.pug -> first.pug
