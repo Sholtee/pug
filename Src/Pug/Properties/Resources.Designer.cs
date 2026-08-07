@@ -79,6 +79,60 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Duplicate active block &quot;{0}&quot;..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_DuplicateBlock {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_DuplicateBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate block operation for &quot;{0}&quot;..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_DuplicateOperation {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_DuplicateOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;extends&quot; directive must appear at the template&apos;s top level..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_ExtendsMustBeTopLevel {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_ExtendsMustBeTopLevel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;extends&quot; directive must immediately follow the template header..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_InvalidExtends {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_InvalidExtends", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve extended template &quot;{0}&quot;..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_SourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_SourceResolutionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown block &quot;{0}&quot;..
+        /// </summary>
+        internal static string ExtendsTokenProcessor_UnknownBlock {
+            get {
+                return ResourceManager.GetString("ExtendsTokenProcessor_UnknownBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Template reference cannot be empty..
         /// </summary>
         internal static string FileTemplateSourceResolver_MissingReference {
