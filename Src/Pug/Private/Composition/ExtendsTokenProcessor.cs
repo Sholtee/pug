@@ -32,13 +32,13 @@ namespace Pug.Internals
         /// <summary>
         /// Represents one ordinary token sequence in a layout.
         /// </summary>
-        /// <param name="tokens">The tokens in source order.</param>
-        private sealed class ContentPart(IReadOnlyList<Token> tokens) : LayoutPart
+        /// <param name="tokens">The source tokens in this part.</param>
+        private sealed class ContentPart(ReadOnlyMemory<Token> tokens) : LayoutPart
         {
             /// <summary>
-            /// Gets the tokens in this part.
+            /// Gets the source tokens in this part.
             /// </summary>
-            public IReadOnlyList<Token> Tokens { get; } = tokens;
+            public ReadOnlyMemory<Token> Tokens { get; } = tokens;
         }
 
         /// <summary>
@@ -78,11 +78,15 @@ namespace Pug.Internals
             /// </summary>
             /// <param name="mode">The operation to apply.</param>
             /// <param name="operationBody">The body supplied by the operation.</param>
-            public void Apply(BlockMode mode, BlockBody operationBody)
+            /// <param name="activeBlocks">The active block index to update.</param>
+            public void Apply(BlockMode mode, BlockBody operationBody, Dictionary<string, BlockPart> activeBlocks)
             {
                 switch (mode)
                 {
                     case BlockMode.Replace:
+                        for (int bodyIndex = 0; bodyIndex < _bodies.Count; bodyIndex++)
+                            _bodies[bodyIndex].Layout.RemoveBlocks(activeBlocks);
+
                         _bodies.Clear();
                         _bodies.Add(operationBody);
                         break;
@@ -95,6 +99,8 @@ namespace Pug.Internals
                         _bodies.Add(operationBody);
                         break;
                 }
+
+                operationBody.Layout.AddBlocks(activeBlocks);
             }
         }
 
@@ -107,9 +113,9 @@ namespace Pug.Internals
             /// <summary>
             /// Reads the body following a block declaration.
             /// </summary>
-            private static BlockBody ReadBlockBody(int currentIndentationWidth, ref ReadOnlySpan<Token> tokens)
+            private static BlockBody ReadBlockBody(int currentIndentationWidth, ref ReadOnlyMemory<Token> tokens)
             {
-                if (tokens.IsEmpty || tokens[0] is not IndentToken indent || indent.Width <= currentIndentationWidth)
+                if (tokens.IsEmpty || tokens.Span[0] is not IndentToken indent || indent.Width <= currentIndentationWidth)
                 {
                     // No indented body:
                     //
@@ -117,13 +123,13 @@ namespace Pug.Internals
                     // p sibling
                     //
                     // Return an empty body without consuming "p sibling".
-                    return new BlockBody(new Layout([], currentIndentationWidth), null);
+                    return new BlockBody(new Layout(currentIndentationWidth), null);
                 }
 
                 tokens = tokens[1..];
 
                 Layout layout = new(ref tokens, indent.Width);
-                OutdentToken boundary = (OutdentToken) tokens[0];
+                OutdentToken boundary = (OutdentToken) tokens.Span[0];
 
                 tokens = tokens[1..];
 
@@ -139,9 +145,18 @@ namespace Pug.Internals
             }
 
             /// <summary>
-            /// Parses a layout while advancing the supplied token span.
+            /// Parses a layout while advancing the supplied token memory.
             /// </summary>
-            private Layout(ref ReadOnlySpan<Token> tokens, int indentationWidth)
+            private Layout(int indentationWidth)
+            {
+                IndentationWidth = indentationWidth;
+                Parts = [];
+            }
+
+            /// <summary>
+            /// Parses a layout while advancing the supplied token memory.
+            /// </summary>
+            private Layout(ref ReadOnlyMemory<Token> tokens, int indentationWidth)
             {
                 // For this Pug:
                 //
@@ -161,15 +176,17 @@ namespace Pug.Internals
                 // outer constructor to process the sibling.
                 List<LayoutPart> parts = [];
 
-                List<Token> content = [];
+                ReadOnlyMemory<Token> contentStart = tokens;
 
-                int currentIndentationWidth = indentationWidth;
+                int
+                    contentCount = 0,
+                    currentIndentationWidth = indentationWidth;
 
                 IndentationWidth = indentationWidth;
 
                 while (!tokens.IsEmpty)
                 {
-                    Token token = tokens[0];
+                    Token token = tokens.Span[0];
 
                     if (token is OutdentToken outdent && outdent.Width < IndentationWidth)
                         break;
@@ -190,10 +207,11 @@ namespace Pug.Internals
                         if (body.Boundary is { } boundary)
                             currentIndentationWidth = boundary.Width;
 
+                        contentStart = tokens;
                         continue;
                     }
 
-                    content.Add(token);
+                    contentCount++;
 
                     if (token is IndentationToken indentation)
                         currentIndentationWidth = indentation.Width;
@@ -205,43 +223,12 @@ namespace Pug.Internals
 
                 void FlushContent()
                 {
-                    if (content.Count == 0)
+                    if (contentCount is 0)
                         return;
 
-                    parts.Add(new ContentPart(content));
-                    content = [];
+                    parts.Add(new ContentPart(contentStart[..contentCount]));
+                    contentCount = 0;
                 }
-            }
-
-            /// <summary>
-            /// Adds the named blocks in this layout and its descendants to the supplied index.
-            /// </summary>
-            /// <param name="blocks">The block index to populate.</param>
-            private void AddBlocks(Dictionary<string, BlockPart> blocks)
-            {
-                for (int i = 0; i < Parts.Count; i++)
-                {
-                    if (Parts[i] is not BlockPart block)
-                        continue;
-
-                    string name = block.Declaration.Value;
-
-                    if (blocks.ContainsKey(name))
-                        RaiseBlockException(Resources.ExtendsTokenProcessor_DuplicateBlock, block.Declaration);
-
-                    blocks.Add(name, block);
-
-                    for (int j = 0; i < block.Bodies.Count; j++)
-                        block.Bodies[j].Layout.AddBlocks(blocks);
-                }
-            }
-
-            private Dictionary<string, BlockPart> CreateBlockIndex()
-            {
-                Dictionary<string, BlockPart> result = new(StringComparer.Ordinal);
-
-                AddBlocks(result);
-                return result;
             }
 
             [DoesNotReturn]
@@ -258,7 +245,7 @@ namespace Pug.Internals
             /// </summary>
             /// <param name="tokens">The source tokens beginning at the layout content.</param>
             /// <param name="indentationWidth">The indentation against which stored tokens are based.</param>
-            protected Layout(ReadOnlySpan<Token> tokens, int indentationWidth) : this(ref tokens, indentationWidth)
+            protected Layout(ReadOnlyMemory<Token> tokens, int indentationWidth) : this(ref tokens, indentationWidth)
             {
             }
 
@@ -273,12 +260,36 @@ namespace Pug.Internals
             public IReadOnlyList<LayoutPart> Parts { get; }
 
             /// <summary>
+            /// Adds the named blocks in this layout and its descendants to the supplied index.
+            /// </summary>
+            /// <param name="blocks">The block index to populate.</param>
+            public void AddBlocks(Dictionary<string, BlockPart> blocks)
+            {
+                for (int i = 0; i < Parts.Count; i++)
+                {
+                    if (Parts[i] is not BlockPart block)
+                        continue;
+
+                    string name = block.Declaration.Value;
+
+                    if (blocks.ContainsKey(name))
+                        RaiseBlockException(Resources.ExtendsTokenProcessor_DuplicateBlock, block.Declaration);
+
+                    blocks.Add(name, block);
+
+                    for (int j = 0; j < block.Bodies.Count; j++)
+                        block.Bodies[j].Layout.AddBlocks(blocks);
+                }
+            }
+
+            /// <summary>
             /// Applies the inheritance layers from the root's direct child to this layout.
             /// </summary>
             /// <param name="layers">The layers stacked from the requested template toward the root.</param>
             public void ApplyLayers(Stack<IReadOnlyList<BlockOperation>> layers)
             {
-                Dictionary<string, BlockPart> activeBlocks = CreateBlockIndex();
+                Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
+                AddBlocks(activeBlocks);
 
                 while (layers.Count > 0)
                 {
@@ -291,9 +302,26 @@ namespace Pug.Internals
                         if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
                             RaiseBlockException(Resources.ExtendsTokenProcessor_UnknownBlock, declaration);
 
-                        block.Apply(declaration.Mode, operations[i].Body);
-                        activeBlocks = CreateBlockIndex();
+                        block.Apply(declaration.Mode, operations[i].Body, activeBlocks);
                     }
+                }
+            }
+
+            /// <summary>
+            /// Removes the named blocks in this layout and its descendants from the supplied index.
+            /// </summary>
+            /// <param name="blocks">The block index to update.</param>
+            public void RemoveBlocks(Dictionary<string, BlockPart> blocks)
+            {
+                for (int i = 0; i < Parts.Count; i++)
+                {
+                    if (Parts[i] is not BlockPart block)
+                        continue;
+
+                    blocks.Remove(block.Declaration.Value);
+
+                    for (int j = 0; j < block.Bodies.Count; j++)
+                        block.Bodies[j].Layout.RemoveBlocks(blocks);
                 }
             }
 
@@ -328,7 +356,7 @@ namespace Pug.Internals
             /// <summary>
             /// Creates template content from its parsed header and tokenized body.
             /// </summary>
-            private TemplateContent(ReadOnlySpan<Token> tokens, ExtendsToken? extends, IReadOnlyList<UsingToken> usings, int indentationWidth) : base(tokens, indentationWidth)
+            private TemplateContent(ReadOnlyMemory<Token> tokens, ExtendsToken? extends, IReadOnlyList<UsingToken> usings, int indentationWidth) : base(tokens, indentationWidth)
             {
                 Extends = extends;
                 Usings = usings;
@@ -367,7 +395,7 @@ namespace Pug.Internals
                 else if (index > 0)
                     index = directiveIndex;
 
-                return new TemplateContent(tokens.AsSpan(index), extends, usings, indentationWidth);
+                return new TemplateContent(tokens.AsMemory(index), extends, usings, indentationWidth);
 
                 int SkipPreambleTrivia(int startIndex)
                 {
@@ -491,9 +519,14 @@ namespace Pug.Internals
 
                 if (part is ContentPart content)
                 {
-                    for (int tokenIndex = 0; tokenIndex < content.Tokens.Count; tokenIndex++)
+                    ReadOnlyMemory<Token> tokens = content.Tokens;
+
+                    for (int tokenIndex = 0; tokenIndex < tokens.Length; tokenIndex++)
                     {
-                        Token token = Rebase(content.Tokens[tokenIndex], indentationDelta);
+                        Token token = tokens.Span[tokenIndex];
+
+                        if (indentationDelta is not 0 && token is IndentationToken indentation)
+                            token = indentation with { Width = indentation.Width + indentationDelta };
 
                         if (ConsumeBoundary(token, previous, ref boundary) is { } newline)
                             yield return newline;
@@ -529,17 +562,6 @@ namespace Pug.Internals
                 }
             }
         }
-
-        /// <summary>
-        /// Rebases one indentation token while leaving all other tokens unchanged.
-        /// </summary>
-        /// <param name="token">The token to rebase.</param>
-        /// <param name="indentationDelta">The indentation adjustment.</param>
-        /// <returns>The adjusted token.</returns>
-        private static Token Rebase(Token token, int indentationDelta) =>
-            token is IndentationToken indentation
-                ? indentation with { Width = indentation.Width + indentationDelta }
-                : token;
 
         /// <summary>
         /// Adds a normalized namespace when it has not already been collected.
