@@ -16,7 +16,7 @@ namespace Pug.Composition.Tests
     internal sealed class FileTemplateSourceResolverTests
     {
         #region Private
-        private static readonly SourceDocument?[] s_missingReferringDocuments = [null, new SourceDocument("entry.pug")];
+        private static readonly SourceDocument?[] s_missingReferringDocuments = [null, new SourceDocument("Entry.pug")];
 
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
 
@@ -63,10 +63,10 @@ namespace Pug.Composition.Tests
         public void Resolve_ShouldResolveRelativeReferenceFromReferringDocument()
         {
             string
-                referringFilePath = Path.Combine(PugFilesDirectory, "Pages", "Entry.pug"),
-                referencedFilePath = Path.Combine(PugFilesDirectory, "Shared", "Child.pug");
+                referringFilePath = Path.Combine(PugFilesDirectory, nameof(TemplateTokenReader), "Includes", "Pages", "Entry.pug"),
+                referencedFilePath = Path.Combine(PugFilesDirectory, nameof(TemplateTokenReader), "Includes", "Shared", "Child.pug");
 
-            SourceDocument referringDocument = new("entry.pug", referringFilePath);
+            SourceDocument referringDocument = new("Entry.pug", referringFilePath);
 
             using ResolvedTemplateSource source = FileTemplateSourceResolver.Instance.Resolve
             (
@@ -84,7 +84,7 @@ namespace Pug.Composition.Tests
             (
                 () => FileTemplateSourceResolver.Instance.Resolve
                 (
-                    "child.pug",
+                    "Child.pug",
                     referringDocument
                 )
             );

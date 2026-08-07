@@ -6,6 +6,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 
@@ -17,35 +18,28 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Enumerates a composed token stream while resolving included templates lazily.
+    /// Enumerates a composed token stream while resolving inheritance eagerly and included templates lazily.
     /// </summary>
-    internal sealed class TemplateTokenReader : IEnumerator<Token>
+    internal sealed partial class TemplateTokenReader : IEnumerator<Token>
     {
         #region Private
         /// <summary>
-        /// Owns the state and resources for one active template source on the composition stack.
+        /// Provides ordered list semantics with dictionary-backed lookup by a key selected from each item.
         /// </summary>
-        /// <param name="source">The resolved source represented by the frame.</param>
-        /// <param name="tokens">The source's lazy token enumerator.</param>
-        /// <param name="isEntry">Whether the frame represents the entry template.</param>
-        private sealed class SourceFrame(ResolvedTemplateSource source, IEnumerator<Token> tokens, bool isEntry) : IDisposable
+        private sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null) : KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
         {
-            public SourceDocument? Document { get; } = source.Reader.Document;
+            protected override TKey GetKeyForItem(TItem item) => getKeyForItem(item);
 
-            public TemplateSourceIdentity Identity { get; } = source.Identity;
-
-            public bool IsEntry { get; } = isEntry;
-
-            public IEnumerator<Token> Tokens { get; } = tokens;
-
-            public void Dispose()
-            {
-                Tokens.Dispose();
-                source.Dispose();
-            }
+            public int IndexOfKey(TKey key) => IndexOf(this[key]);
         }
 
-        private readonly KeyedList<TemplateSourceIdentity, SourceFrame> _sources = new(static source => source.Identity);
+        /// <summary>
+        /// Retains source metadata used to describe a circular template reference.
+        /// </summary>
+        private sealed record SourceReference(TemplateSourceIdentity Identity, SourceDocument? Document);
+
+        private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
+        private readonly List<SourceFrame> _sources = [];
         private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
         private readonly ITemplateSourceResolver _sourceResolver;
 
@@ -55,7 +49,7 @@ namespace Pug.Internals
         private TemplateTokenReader(ResolvedTemplateSource source, ITemplateSourceResolver sourceResolver)
         {
             _sourceResolver = sourceResolver;
-            PushSource(source, indentationOffset: 0, isEntry: true, include: null);
+            PushSource(source, indentationOffset: 0, isEntry: true, reference: null);
         }
 
         private void AddUsing(UsingToken token)
@@ -70,20 +64,20 @@ namespace Pug.Internals
                 _usings.Add(@using);
         }
 
-        private SourceException CreateCircularReferenceException(IncludeToken include, ResolvedTemplateSource source)
+        private SourceException CreateCircularReferenceException(KeywordValueToken reference, ResolvedTemplateSource source)
         {
             const string c_arrow = " -> ";
 
-            int firstSourceIndex = _sources.IndexOfKey(source.Identity);
+            int firstSourceIndex = _references.IndexOfKey(source.Identity);
             StringBuilder referenceChain = new();
 
-            for (int index = firstSourceIndex; index < _sources.Count; index++)
+            for (int index = firstSourceIndex; index < _references.Count; index++)
             {
                 if (referenceChain.Length > 0)
                     referenceChain.Append(c_arrow);
 
-                SourceFrame frame = _sources[index];
-                referenceChain.Append(frame.Document?.Name ?? frame.Identity.FilePath);
+                SourceReference sourceReference = _references[index];
+                referenceChain.Append(sourceReference.Document?.Name ?? sourceReference.Identity.FilePath);
             }
 
             referenceChain
@@ -98,25 +92,22 @@ namespace Pug.Internals
                     Resources.TemplateTokenReader_CircularReference,
                     referenceChain
                 ),
-                include.Start,
-                include.Document
+                reference.Start,
+                reference.Document
             );
         }
 
-        private void PopSource()
+        private void RemoveSourceReferences(int firstReferenceIndex)
         {
-            using SourceFrame source = _sources[^1];
-
-            _sources.RemoveAt(_sources.Count - 1);
+            while (_references.Count > firstReferenceIndex)
+                _references.RemoveAt(_references.Count - 1);
         }
 
-        private void PushIncludedSource(IncludeToken include)
+        private ResolvedTemplateSource ResolveReferencedSource(KeywordValueToken reference, string resolutionFailureMessage)
         {
-            ResolvedTemplateSource source;
-
             try
             {
-                source = _sourceResolver.Resolve(include.Value, include.Document);
+                return _sourceResolver.Resolve(reference.Value, reference.Document);
             }
             catch (Exception exception)
             {
@@ -125,53 +116,13 @@ namespace Pug.Internals
                     string.Format
                     (
                         Resources.Culture,
-                        Resources.TemplateTokenReader_SourceResolutionFailed,
-                        include.Value
+                        resolutionFailureMessage,
+                        reference.Value
                     ),
-                    include.Start,
-                    include.Document,
+                    reference.Start,
+                    reference.Document,
                     exception
                 );
-            }
-
-            PushSource
-            (
-                source,
-                _indentationWidth,
-                isEntry: false,
-                include
-            );
-        }
-
-        private void PushSource(ResolvedTemplateSource source, int indentationOffset, bool isEntry, IncludeToken? include)
-        {
-            if (_sources.Contains(source.Identity))
-            {
-                SourceException exception = CreateCircularReferenceException(include!, source);
-                source.Dispose();
-
-                throw exception;
-            }
-
-            IEnumerator<Token>? tokens = null;
-
-            try
-            {
-                tokens = Lexer
-                    .Tokenize(source.Reader, indentationOffset)
-                    .GetEnumerator();
-
-                _sources.Add
-                (
-                    new SourceFrame(source, tokens, isEntry)
-                );
-            }
-            catch
-            {
-                tokens?.Dispose();
-                source.Dispose();
-
-                throw;
             }
         }
         #endregion
@@ -186,7 +137,7 @@ namespace Pug.Internals
         /// Creates a reader for an entry template resolved by the supplied resolver.
         /// </summary>
         /// <param name="reference">The entry template reference.</param>
-        /// <param name="sourceResolver">The resolver used for the entry and included sources.</param>
+        /// <param name="sourceResolver">The resolver used for the entry, included, and extended sources.</param>
         public TemplateTokenReader(string reference, ITemplateSourceResolver sourceResolver) : this(sourceResolver.Resolve(reference), sourceResolver) { }
 
         /// <summary>
@@ -197,11 +148,11 @@ namespace Pug.Internals
         public TemplateTokenReader(TextReader source, SourceDocument? document = null) : this(source, document, FileTemplateSourceResolver.Instance) { }
 
         /// <summary>
-        /// Creates a reader for caller-owned template text using the supplied resolver for included sources.
+        /// Creates a reader for caller-owned template text using the supplied resolver for included and extended sources.
         /// </summary>
         /// <param name="source">The entry template text. The reader remains open after this instance is disposed.</param>
         /// <param name="document">The entry source document, if known.</param>
-        /// <param name="sourceResolver">The resolver used for included sources.</param>
+        /// <param name="sourceResolver">The resolver used for included and extended sources.</param>
         public TemplateTokenReader(TextReader source, SourceDocument? document, ITemplateSourceResolver sourceResolver)
         {
             _sourceResolver = sourceResolver;
@@ -215,7 +166,7 @@ namespace Pug.Internals
                 ),
                 indentationOffset: 0,
                 isEntry: true,
-                include: null
+                reference: null
             );
         }
 
@@ -267,12 +218,8 @@ namespace Pug.Internals
                         PushIncludedSource(includeToken);
                         continue;
 
-                    case IndentToken indentToken:
-                        _indentationWidth = indentToken.Width;
-                        return true;
-
-                    case OutdentToken outdentToken:
-                        _indentationWidth = outdentToken.Width;
+                    case IndentationToken indentation:
+                        _indentationWidth = indentation.Width;
                         return true;
 
                     case EosToken:

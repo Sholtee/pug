@@ -30,62 +30,60 @@ namespace Pug.Composition.Tests
             s_indentationWidths = [2, 4],
             s_outdentWidths = [2, 0];
 
-        private sealed class IncludeRequest(string reference, SourceDocument? referringDocument)
+        private sealed class ReferenceRequest(string reference, SourceDocument? referringDocument)
         {
             public SourceDocument? ReferringDocument { get; } = referringDocument;
 
             public string Reference { get; } = reference;
         }
 
-        private sealed class SourceDefinition(string content, SourceDocument document)
+        private sealed class TrackingTextReader(string filePath) : TextReader
         {
-            public string Content { get; } = content;
+            private readonly TextReader _source = File.OpenText(filePath);
 
-            public SourceDocument Document { get; } = document;
-        }
-
-        private sealed class TrackingTextReader(string source) : StringReader(source)
-        {
             public bool IsDisposed { get; private set; }
+
+            public override int Read(char[] buffer, int index, int count) => _source.Read(buffer, index, count);
 
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
+                {
                     IsDisposed = true;
+                    _source.Dispose();
+                }
 
                 base.Dispose(disposing);
             }
         }
 
-        private sealed class TestTemplateSourceResolver : ITemplateSourceResolver
+        private sealed class TrackingTemplateSourceResolver : ITemplateSourceResolver
         {
-            private readonly Dictionary<string, SourceDefinition> _definitions = new(StringComparer.Ordinal);
             private readonly Dictionary<string, Exception> _failures = new(StringComparer.Ordinal);
             private readonly Dictionary<string, List<TrackingTextReader>> _readers = new(StringComparer.Ordinal);
-            private readonly List<string> _entryRequests = [];
-            private readonly List<IncludeRequest> _includeRequests = [];
+            private readonly List<ReferenceRequest> _referenceRequests = [];
 
-            private ResolvedTemplateSource Open(string reference)
+            private ResolvedTemplateSource Open(string filePath)
             {
-                SourceDefinition definition = _definitions[reference];
-                TrackingTextReader reader = new(definition.Content);
+                string fullFilePath = Path.GetFullPath(filePath);
+                TrackingTextReader reader = new(fullFilePath);
 
-                if (!_readers.TryGetValue(reference, out List<TrackingTextReader>? readers))
+                if (!_readers.TryGetValue(fullFilePath, out List<TrackingTextReader>? readers))
                 {
                     readers = [];
-                    _readers.Add(reference, readers);
+                    _readers.Add(fullFilePath, readers);
                 }
 
                 readers.Add(reader);
 #pragma warning disable CA2000 // Ownership is transferred to the returned ResolvedTemplateSource.
-                SourceReader sourceReader = new(reader, definition.Document);
+                SourceReader sourceReader = new(reader, new SourceDocument(Path.GetFileName(fullFilePath), fullFilePath));
 #pragma warning restore CA2000
 
                 try
                 {
                     return new ResolvedTemplateSource
                     (
-                        TemplateSourceIdentity.FromDocument(definition.Document),
+                        TemplateSourceIdentity.FromFilePath(fullFilePath),
                         sourceReader
                     );
                 }
@@ -97,43 +95,53 @@ namespace Pug.Composition.Tests
             }
 
 #pragma warning disable CA1859 // Expose request history without allowing tests to mutate it.
-            public IReadOnlyList<string> EntryRequests => _entryRequests;
-
-            public IReadOnlyList<IncludeRequest> IncludeRequests => _includeRequests;
+            public IReadOnlyList<ReferenceRequest> ReferenceRequests => _referenceRequests;
 #pragma warning restore CA1859
-
-            public TestTemplateSourceResolver Add(string reference, string content, SourceDocument document)
-            {
-                _definitions.Add(reference, new SourceDefinition(content, document));
-                return this;
-            }
 
             public void Fail(string reference, Exception exception) => _failures.Add(reference, exception);
 
 #pragma warning disable CA1859 // Expose opened readers without allowing tests to mutate the collection.
-            public IReadOnlyList<TrackingTextReader> GetReaders(string reference) => _readers[reference];
+            public IReadOnlyList<TrackingTextReader> GetReaders(string filePath) => _readers[Path.GetFullPath(filePath)];
 #pragma warning restore CA1859
 
-            public ResolvedTemplateSource Resolve(string reference)
-            {
-                _entryRequests.Add(reference);
-                return Open(reference);
-            }
+            public ResolvedTemplateSource Resolve(string reference) => Open(reference);
 
             public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument)
             {
-                _includeRequests.Add(new IncludeRequest(reference, referringDocument));
+                _referenceRequests.Add(new ReferenceRequest(reference, referringDocument));
 
                 if (_failures.TryGetValue(reference, out Exception? exception))
                     throw exception;
 
-                return Open(reference);
+                return Open
+                (
+                    Path.IsPathRooted(reference)
+                        ? reference
+                        : Path.Combine(Path.GetDirectoryName(referringDocument!.FilePath!)!, reference)
+                );
             }
         }
 
-        private static SourceDocument CreateDocument(string name) => new(name, Path.Combine("Templates", name));
-
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
+
+        private static string TemplateTokenReaderPugFilesDirectory => Path.Combine(PugFilesDirectory, nameof(TemplateTokenReader));
+
+        private static string FixtureDirectory(string category, string fixture) => Path.Combine(TemplateTokenReaderPugFilesDirectory, category, fixture);
+
+        private static string FixtureFile(string category, string fixture, string fileName) => Path.Combine(FixtureDirectory(category, fixture), fileName);
+
+        private static string Process(string category, string fixture, out string[] usings)
+        {
+            using TemplateTokenReader reader = new(FixtureFile(category, fixture, "Entry.pug"));
+            using StringWriter output = new() { NewLine = "\n" };
+
+            new TemplateTokenWriter(output).Write(ReadAll(reader));
+            usings = [.. reader.Usings.Select(static @using => @using.ToFullString())];
+
+            return output.ToString();
+        }
+
+        private static string Process(string category, string fixture) => Process(category, fixture, out _);
 
         private static List<Token> ReadAll(TemplateTokenReader reader)
         {
@@ -144,14 +152,16 @@ namespace Pug.Composition.Tests
 
             return result;
         }
+
+        private static string ReadExpected(string category, string fixture, string fileName) =>
+            File.ReadAllText(FixtureFile(category, fixture, fileName)).NormalizeLineEndings();
         #endregion
 
         [Test]
         public static void MoveNext_ShouldCompleteAtEntryEndOfSource()
         {
-            SourceDocument document = CreateDocument("entry.pug");
-            using StringReader source = new("p Hello");
-            using TemplateTokenReader reader = new(source, document, new TestTemplateSourceResolver());
+            string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
+            using TemplateTokenReader reader = new(entryFilePath);
 
             Assert.Multiple
             (
@@ -164,6 +174,7 @@ namespace Pug.Composition.Tests
             );
 
             List<Token> tokens = ReadAll(reader);
+            SourceDocument? document = tokens[0].Document;
 
             Assert.Multiple
             (
@@ -172,6 +183,7 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.Last(), Is.TypeOf<EosToken>());
                     Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
                     Assert.That(tokens.All(token => token.Document == document), Is.True);
+                    Assert.That(document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(reader.Current, Is.Null);
                     Assert.That(reader.IsComplete, Is.True);
                     Assert.That(reader.MoveNext(), Is.False);
@@ -183,9 +195,9 @@ namespace Pug.Composition.Tests
         public static void MoveNext_ShouldInlineIncludedSourcesAtCurrentIndentation()
         {
             string
-                entryFilePath = Path.Combine(PugFilesDirectory, "Pages", "Entry.pug"),
-                childFilePath = Path.Combine(PugFilesDirectory, "Shared", "Child.pug"),
-                expectedFilePath = Path.Combine(PugFilesDirectory, "Pages", "Expanded.pug");
+                entryFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
+                childFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Shared", "Child.pug"),
+                expectedFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
 
             SourceDocument
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
@@ -217,15 +229,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void MoveNext_ShouldCollectDistinctNormalizedUsings()
         {
-            SourceDocument
-                entryDocument = CreateDocument("entry.pug"),
-                childDocument = CreateDocument("child.pug");
-
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "using System.Text\nusing System.Collections.Generic\nusing System.Text\ninclude child\np", entryDocument)
-                .Add("child", "using System . Text\nusing System.IO\nspan", childDocument);
-
-            using TemplateTokenReader reader = new("entry", resolver);
+            using TemplateTokenReader reader = new(FixtureFile("Includes", "DistinctUsings", "Entry.pug"));
 
             List<Token> tokens = ReadAll(reader);
 
@@ -243,11 +247,12 @@ namespace Pug.Composition.Tests
         [Test]
         public static void MoveNext_ShouldAllowSequentialIncludesOfTheSameSource()
         {
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "include shared\ninclude shared", CreateDocument("entry.pug"))
-                .Add("shared", "span", CreateDocument("shared.pug"));
+            string
+                entryFilePath = FixtureFile("Includes", "SequentialIncludes", "Entry.pug"),
+                sharedFilePath = FixtureFile("Includes", "SequentialIncludes", "Shared.pug");
 
-            using TemplateTokenReader reader = new("entry", resolver);
+            TrackingTemplateSourceResolver resolver = new();
+            using TemplateTokenReader reader = new(entryFilePath, resolver);
 
             List<Token> tokens = ReadAll(reader);
 
@@ -256,8 +261,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo(s_repeatedTagValues));
-                    Assert.That(resolver.GetReaders("shared").Count, Is.EqualTo(2));
-                    Assert.That(resolver.GetReaders("shared").All(static source => source.IsDisposed), Is.True);
+                    Assert.That(resolver.GetReaders(sharedFilePath).Count, Is.EqualTo(2));
+                    Assert.That(resolver.GetReaders(sharedFilePath).All(static source => source.IsDisposed), Is.True);
                 }
             );
         }
@@ -265,13 +270,12 @@ namespace Pug.Composition.Tests
         [Test]
         public static void MoveNext_ShouldWrapSourceResolutionFailures()
         {
-            SourceDocument entryDocument = CreateDocument("entry.pug");
+            string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
             IOException innerException = new("Source not found.");
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "include missing", entryDocument);
-            resolver.Fail("missing", innerException);
+            TrackingTemplateSourceResolver resolver = new();
+            resolver.Fail("Missing.pug", innerException);
 
-            using TemplateTokenReader reader = new("entry", resolver);
+            using TemplateTokenReader reader = new(entryFilePath, resolver);
 
             SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
 
@@ -279,13 +283,13 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"missing\"."));
+                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
                     Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document, Is.SameAs(entryDocument));
+                    Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
-                    Assert.That(resolver.IncludeRequests, Has.Count.EqualTo(1));
-                    Assert.That(resolver.IncludeRequests[0].Reference, Is.EqualTo("missing"));
-                    Assert.That(resolver.IncludeRequests[0].ReferringDocument, Is.SameAs(entryDocument));
+                    Assert.That(resolver.ReferenceRequests, Has.Count.EqualTo(1));
+                    Assert.That(resolver.ReferenceRequests[0].Reference, Is.EqualTo("Missing.pug"));
+                    Assert.That(resolver.ReferenceRequests[0].ReferringDocument, Is.SameAs(exception.Document));
                 }
             );
         }
@@ -293,28 +297,25 @@ namespace Pug.Composition.Tests
         [Test]
         public static void MoveNext_ShouldRejectCircularReferences()
         {
-            SourceDocument
-                entryDocument = CreateDocument("entry.pug"),
-                childDocument = CreateDocument("child.pug");
+            string
+                entryFilePath = FixtureFile("Includes", "CircularReferences", "Entry.pug"),
+                childFilePath = FixtureFile("Includes", "CircularReferences", "Child.pug");
 
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "include child", entryDocument)
-                .Add("child", "include entry", childDocument);
-
-            TemplateTokenReader reader = new("entry", resolver);
+            TrackingTemplateSourceResolver resolver = new();
+            TemplateTokenReader reader = new(entryFilePath, resolver);
 
             SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
             IReadOnlyList<TrackingTextReader>
-                entryReaders = resolver.GetReaders("entry"),
-                childReaders = resolver.GetReaders("child");
+                entryReaders = resolver.GetReaders(entryFilePath),
+                childReaders = resolver.GetReaders(childFilePath);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Circular template reference: entry.pug -> child.pug -> entry.pug"));
+                    Assert.That(exception.Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
                     Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document, Is.SameAs(childDocument));
+                    Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(childFilePath)));
                     Assert.That(entryReaders.Count, Is.EqualTo(2));
                     Assert.That(entryReaders[0].IsDisposed, Is.False);
                     Assert.That(entryReaders[1].IsDisposed, Is.True);
@@ -337,16 +338,17 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Dispose_ShouldDisposeAllOwnedSourcesAndRejectFurtherReads()
         {
-            TestTemplateSourceResolver resolver = new TestTemplateSourceResolver()
-                .Add("entry", "include child", CreateDocument("entry.pug"))
-                .Add("child", "span", CreateDocument("child.pug"));
+            string
+                entryFilePath = FixtureFile("Includes", "OwnedSources", "Entry.pug"),
+                childFilePath = FixtureFile("Includes", "OwnedSources", "Child.pug");
 
-            TemplateTokenReader reader = new("entry", resolver);
+            TrackingTemplateSourceResolver resolver = new();
+            TemplateTokenReader reader = new(entryFilePath, resolver);
             Assert.That(reader.MoveNext(), Is.True);
 
             TrackingTextReader
-                entryReader = resolver.GetReaders("entry").Single(),
-                childReader = resolver.GetReaders("child").Single();
+                entryReader = resolver.GetReaders(entryFilePath).Single(),
+                childReader = resolver.GetReaders(childFilePath).Single();
 
             reader.Dispose();
             reader.Dispose();
@@ -366,9 +368,9 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Dispose_ShouldLeaveCallerOwnedTextReaderOpen()
         {
-            using TrackingTextReader source = new("p");
+            using TrackingTextReader source = new(FixtureFile("Includes", "EntryEnd", "Entry.pug"));
 
-            using (TemplateTokenReader reader = new(source, document: null, new TestTemplateSourceResolver()))
+            using (TemplateTokenReader reader = new(source))
             {
                 Assert.That(reader.MoveNext(), Is.True);
             }
@@ -376,10 +378,87 @@ namespace Pug.Composition.Tests
             Assert.That(source.IsDisposed, Is.False);
         }
 
+        [TestCase("Extends", "PassThrough")]
+        [TestCase("Extends", "RootBlocks")]
+        [TestCase("Extends", "LayerOperations")]
+        [TestCase("Extends", "IndentedReplacement")]
+        [TestCase("Extends", "NestedReplacement")]
+        [TestCase("Extends", "EmptyBodies")]
+        [TestCase("Extends", "DerivedContent")]
+        [TestCase("Extends", "PreambleAndUsings")]
+        [TestCase("Extends", "RenderedCommentPreamble")]
+        [TestCase("Mixed", "IncludedExtends")]
+        [TestCase("Mixed", "ExtendsIncludes")]
+        public static void MoveNext_ShouldMatchExpectedPhysicalComposition(string category, string fixture)
+        {
+            Assert.That(Process(category, fixture), Is.EqualTo(ReadExpected(category, fixture, "Expected.pug")));
+        }
+
+        [TestCase("Extends", "PreambleAndUsings", TestName = "MoveNext_ShouldCollectUsingsSeparatedBySilentComments")]
+        [TestCase("Extends", "RenderedCommentPreamble", TestName = "MoveNext_ShouldStopCollectingUsingsAfterRenderedComment")]
+        [TestCase("Mixed", "IncludedExtends", TestName = "MoveNext_ShouldCollectUsingsAcrossIncludeAndExtends")]
+        public static void MoveNext_ShouldMatchExpectedPhysicalUsings(string category, string fixture)
+        {
+            Process(category, fixture, out string[] usings);
+
+            Assert.That
+            (
+                usings,
+                Is.EqualTo(File.ReadAllLines(Path.Combine(FixtureDirectory(category, fixture), "Expected.Usings.txt")))
+            );
+        }
+
+        [Test]
+        public static void Usings_ShouldBeScopedToOneReader()
+        {
+            Process("Extends", "PreambleAndUsings", out string[] firstUsings);
+            Process("Extends", "PassThrough", out string[] secondUsings);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(firstUsings, Is.Not.Empty);
+                    Assert.That(secondUsings, Is.Empty);
+                }
+            );
+        }
+
+        [TestCase("Extends", "UnknownBlock", "Entry.pug", false)]
+        [TestCase("Extends", "RemovedNestedBlock", "Entry.pug", false)]
+        [TestCase("Extends", "DuplicateRootBlock", "Root.pug", false)]
+        [TestCase("Extends", "DuplicateOperation", "Entry.pug", false)]
+        [TestCase("Extends", "DuplicateIntroducedBlock", "Entry.pug", false)]
+        [TestCase("Extends", "InvalidExtendsHeader", "Entry.pug", false)]
+        [TestCase("Extends", "NestedExtends", "Entry.pug", false)]
+        [TestCase("Extends", "MissingParent", "Entry.pug", true)]
+        [TestCase("Extends", "CircularSelf", "Entry.pug", false)]
+        [TestCase("Extends", "CircularChain", "Second.pug", false)]
+        [TestCase("Mixed", "IncludeExtendsCycle", "Child.pug", false)]
+        [TestCase("Mixed", "ExtendsIncludeCycle", "Root.pug", false)]
+        public static void MoveNext_ShouldRejectInvalidPhysicalComposition(string category, string fixture, string expectedDocument, bool hasInnerException)
+        {
+            SourceException? error = Assert.Throws<SourceException>(() => Process(category, fixture));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error!.Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
+                    Assert.That
+                    (
+                        error.Document!.FilePath,
+                        Is.EqualTo(Path.GetFullPath(Path.Combine(FixtureDirectory(category, fixture), expectedDocument)))
+                    );
+                    Assert.That(error.InnerException is not null, Is.EqualTo(hasInnerException));
+                }
+            );
+        }
+
         [Test]
         public static void Reset_ShouldThrowNotImplementedException()
         {
-            using StringReader source = new("p");
+            using StreamReader source = File.OpenText(FixtureFile("Includes", "EntryEnd", "Entry.pug"));
             using TemplateTokenReader reader = new(source);
 
             Assert.Throws<NotImplementedException>(() => ((IEnumerator) reader).Reset());

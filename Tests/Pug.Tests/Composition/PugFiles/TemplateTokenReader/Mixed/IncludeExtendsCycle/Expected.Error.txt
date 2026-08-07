@@ -1,0 +1,1 @@
+Circular template reference: Entry.pug -> Child.pug -> Entry.pug

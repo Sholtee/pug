@@ -27,7 +27,7 @@ namespace Pug.Internals
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
             if (state.Indentation.CurrentIndent > 0)
-                throw new SourceException(Resources.ExtendsTokenProcessor_ExtendsMustBeTopLevel, source.Location, source.Document);
+                throw new SourceException(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
 
             tokens.Add
             (

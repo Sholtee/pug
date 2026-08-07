@@ -22,9 +22,11 @@ pug/
     |   |-- PugFiles/                      Representative lexer benchmark inputs
     |-- Pug.Tests/                         Unit tests
         |-- Composition/                   Template source composition tests
-        |   |-- PugFiles/                  Physical-file resolver fixtures
-        |       |-- Pages/                 Page templates used by resolver fixtures
-        |       |-- Shared/                Shared templates used by resolver fixtures
+        |   |-- PugFiles/                  Physical-file resolver and token-reader fixtures
+        |       |-- TemplateTokenReader/   Template composition scenarios
+        |           |-- Extends/           Template inheritance scenarios
+        |           |-- Includes/          Template inclusion scenarios
+        |           `-- Mixed/             Combined inclusion and inheritance scenarios
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
         |   |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Runtime/                       Runtime helper tests

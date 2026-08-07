@@ -116,7 +116,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ExtendsTokenProcessor_ExtendsMustBeTopLevel));
+                    Assert.That(error.Message, Is.EqualTo(Resources.TemplateTokenReader_ExtendsMustBeTopLevel));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Read(0, c_input.Length).ToString(), Is.EqualTo(c_input));

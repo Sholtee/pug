@@ -126,22 +126,22 @@
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
   </data>
-  <data name="ExtendsTokenProcessor_DuplicateBlock" xml:space="preserve">
+  <data name="TemplateTokenReader_DuplicateBlock" xml:space="preserve">
     <value>Duplicate active block "{0}".</value>
   </data>
-  <data name="ExtendsTokenProcessor_DuplicateOperation" xml:space="preserve">
+  <data name="TemplateTokenReader_DuplicateOperation" xml:space="preserve">
     <value>Duplicate block operation for "{0}".</value>
   </data>
-  <data name="ExtendsTokenProcessor_ExtendsMustBeTopLevel" xml:space="preserve">
+  <data name="TemplateTokenReader_ExtendsMustBeTopLevel" xml:space="preserve">
     <value>The "extends" directive must appear at the template's top level.</value>
   </data>
-  <data name="ExtendsTokenProcessor_InvalidExtends" xml:space="preserve">
+  <data name="TemplateTokenReader_InvalidExtends" xml:space="preserve">
     <value>The "extends" directive must immediately follow the template header.</value>
   </data>
-  <data name="ExtendsTokenProcessor_SourceResolutionFailed" xml:space="preserve">
+  <data name="TemplateTokenReader_ExtendsSourceResolutionFailed" xml:space="preserve">
     <value>Failed to resolve extended template "{0}".</value>
   </data>
-  <data name="ExtendsTokenProcessor_UnknownBlock" xml:space="preserve">
+  <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
   <data name="FileTemplateSourceResolver_MissingReference" xml:space="preserve">
@@ -171,7 +171,7 @@
   <data name="TemplateTokenReader_CircularReference" xml:space="preserve">
     <value>Circular template reference: {0}</value>
   </data>
-  <data name="TemplateTokenReader_SourceResolutionFailed" xml:space="preserve">
+  <data name="TemplateTokenReader_IncludeSourceResolutionFailed" xml:space="preserve">
     <value>Failed to resolve included template "{0}".</value>
   </data>
   <data name="TextToken_UnsupportedLineEnding" xml:space="preserve">
