@@ -22,15 +22,22 @@ namespace Pug.Internals
     {
         #region Private
         /// <summary>
+        /// Provides a common base for ordered layout parts.
+        /// </summary>
+        private abstract class LayoutPart
+        {
+        }
+
+        /// <summary>
         /// Represents one ordinary token sequence in a layout.
         /// </summary>
         /// <param name="tokens">The tokens in source order.</param>
-        private sealed class ContentPart(List<Token> tokens) : LayoutPart
+        private sealed class ContentPart(IReadOnlyList<Token> tokens) : LayoutPart
         {
             /// <summary>
             /// Gets the tokens in this part.
             /// </summary>
-            public List<Token> Tokens { get; } = tokens;
+            public IReadOnlyList<Token> Tokens { get; } = tokens;
         }
 
         /// <summary>
@@ -48,10 +55,12 @@ namespace Pug.Internals
         /// <param name="body">The block's initial body.</param>
         private sealed class BlockPart(BlockToken declaration, int indentationWidth, BlockBody body) : LayoutPart
         {
+            private readonly List<BlockBody> _bodies = [body];
+
             /// <summary>
             /// Gets the effective bodies in source order.
             /// </summary>
-            public List<BlockBody> Bodies { get; } = [body];
+            public IReadOnlyList<BlockBody> Bodies => _bodies;
 
             /// <summary>
             /// Gets the token declaring the block.
@@ -73,46 +82,27 @@ namespace Pug.Internals
                 switch (mode)
                 {
                     case BlockMode.Replace:
-                        Bodies.Clear();
-                        Bodies.Add(operationBody);
+                        _bodies.Clear();
+                        _bodies.Add(operationBody);
                         break;
 
                     case BlockMode.Prepend:
-                        Bodies.Insert(0, operationBody);
+                        _bodies.Insert(0, operationBody);
                         break;
 
                     case BlockMode.Append:
-                        Bodies.Add(operationBody);
+                        _bodies.Add(operationBody);
                         break;
                 }
             }
         }
 
         /// <summary>
-        /// Provides a common base for ordered layout parts.
-        /// </summary>
-        private abstract class LayoutPart
-        {
-        }
-
-        /// <summary>
-        /// Associates a block declaration with the body supplied by an extending template.
-        /// </summary>
-        /// <param name="Declaration">The block operation token.</param>
-        /// <param name="Body">The operation body.</param>
-        private sealed record BlockOperation(BlockToken Declaration, BlockBody Body);
-
-        /// <summary>
-        /// Stores the ordered block operations declared by one template.
-        /// </summary>
-        /// <param name="Operations">The operations in source order.</param>
-        private sealed record InheritanceLayer(List<BlockOperation> Operations);
-
-        /// <summary>
         /// Stores one recursive layout and its source indentation.
         /// </summary>
         private class Layout
         {
+            #region Private
             /// <summary>
             /// Reads the body following a block declaration.
             /// </summary>
@@ -196,6 +186,30 @@ namespace Pug.Internals
             }
 
             /// <summary>
+            /// Adds the named blocks in this layout and its descendants to the supplied index.
+            /// </summary>
+            /// <param name="blocks">The block index to populate.</param>
+            private void AddBlocks(Dictionary<string, BlockPart> blocks)
+            {
+                foreach (LayoutPart part in Parts)
+                {
+                    if (part is not BlockPart block)
+                        continue;
+
+                    string name = block.Declaration.Value;
+
+                    if (blocks.ContainsKey(name))
+                        throw CreateBlockException(Resources.ExtendsTokenProcessor_DuplicateBlock, block.Declaration);
+
+                    blocks.Add(name, block);
+
+                    foreach (BlockBody body in block.Bodies)
+                        body.Layout.AddBlocks(blocks);
+                }
+            }
+            #endregion
+
+            /// <summary>
             /// Parses a layout from the supplied token span.
             /// </summary>
             /// <param name="tokens">The source tokens beginning at the layout content.</param>
@@ -213,6 +227,37 @@ namespace Pug.Internals
             /// Gets the ordered layout parts.
             /// </summary>
             public IReadOnlyList<LayoutPart> Parts { get; }
+
+            /// <summary>
+            /// Applies the inheritance layers from the root's direct child to this layout.
+            /// </summary>
+            /// <param name="layers">The layers stacked from the requested template toward the root.</param>
+            public void ApplyLayers(Stack<InheritanceLayer> layers)
+            {
+                Dictionary<string, BlockPart> activeBlocks = CreateBlockIndex();
+
+                while (layers.Count > 0)
+                {
+                    foreach (BlockOperation operation in layers.Pop().Operations)
+                    {
+                        BlockToken declaration = operation.Declaration;
+
+                        if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
+                            throw CreateBlockException(Resources.ExtendsTokenProcessor_UnknownBlock, declaration);
+
+                        block.Apply(declaration.Mode, operation.Body);
+                        activeBlocks = CreateBlockIndex();
+                    }
+                }
+
+                Dictionary<string, BlockPart> CreateBlockIndex()
+                {
+                    Dictionary<string, BlockPart> result = new(StringComparer.Ordinal);
+
+                    AddBlocks(result);
+                    return result;
+                }
+            }
         }
 
         /// <summary>
@@ -285,6 +330,19 @@ namespace Pug.Internals
         }
 
         /// <summary>
+        /// Associates a block declaration with the body supplied by an extending template.
+        /// </summary>
+        /// <param name="Declaration">The block operation token.</param>
+        /// <param name="Body">The operation body.</param>
+        private sealed record BlockOperation(BlockToken Declaration, BlockBody Body);
+
+        /// <summary>
+        /// Stores the ordered block operations declared by one template.
+        /// </summary>
+        /// <param name="Operations">The operations in source order.</param>
+        private sealed record InheritanceLayer(IReadOnlyList<BlockOperation> Operations);
+
+        /// <summary>
         /// Retains source metadata used to describe an inheritance cycle.
         /// </summary>
         /// <param name="Identity">The canonical source identity.</param>
@@ -295,57 +353,6 @@ namespace Pug.Internals
         /// Stores the ordered, distinct namespaces required by the inheritance chain.
         /// </summary>
         private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
-
-        /// <summary>
-        /// Applies the inheritance layers from the root's direct child to the requested template.
-        /// </summary>
-        /// <param name="layout">The root layout to transform.</param>
-        /// <param name="layers">The layers stacked from the requested template toward the root.</param>
-        private static void ApplyLayers(Layout layout, Stack<InheritanceLayer> layers)
-        {
-            Dictionary<string, BlockPart> activeBlocks = CreateBlockIndex(layout);
-
-            while (layers.Count > 0)
-            {
-                foreach (BlockOperation operation in layers.Pop().Operations)
-                {
-                    BlockToken declaration = operation.Declaration;
-
-                    if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
-                        throw CreateBlockException(Resources.ExtendsTokenProcessor_UnknownBlock, declaration);
-
-                    block.Apply(declaration.Mode, operation.Body);
-                    activeBlocks = CreateBlockIndex(layout);
-                }
-            }
-
-            static Dictionary<string, BlockPart> CreateBlockIndex(Layout layout)
-            {
-                Dictionary<string, BlockPart> result = new(StringComparer.Ordinal);
-
-                AddBlocks(layout, result);
-                return result;
-            }
-
-            static void AddBlocks(Layout layout, Dictionary<string, BlockPart> blocks)
-            {
-                foreach (LayoutPart part in layout.Parts)
-                {
-                    if (part is not BlockPart block)
-                        continue;
-
-                    string name = block.Declaration.Value;
-
-                    if (blocks.ContainsKey(name))
-                        throw CreateBlockException(Resources.ExtendsTokenProcessor_DuplicateBlock, block.Declaration);
-
-                    blocks.Add(name, block);
-
-                    foreach (BlockBody body in block.Bodies)
-                        AddBlocks(body.Layout, blocks);
-                }
-            }
-        }
 
         /// <summary>
         /// Creates a source exception for a named block validation failure.
@@ -595,7 +602,7 @@ namespace Pug.Internals
 
                     if (template.Extends is not { } extends)
                     {
-                        ApplyLayers(template, layers);
+                        template.ApplyLayers(layers);
                         return Emit(template, indentationWidth);
                     }
 
