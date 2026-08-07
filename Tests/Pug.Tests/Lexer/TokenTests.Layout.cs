@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -37,6 +38,21 @@ namespace Pug.Lexer.Tests
 
             Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+        }
+
+        [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]
+        [TestCase("script.\n\ttext\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterPipelessText")]
+        [TestCase("-\n\tRender();\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterUnbufferedCode")]
+        public static void Tokenize_ShouldEstablishStructuralIndentationAfterBlockContent(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            IndentToken indent = Lexer
+                .Tokenize(source)
+                .OfType<IndentToken>()
+                .Single();
+
+            Assert.That(indent.Width, Is.EqualTo(2));
         }
     }
 }
