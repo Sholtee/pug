@@ -12,7 +12,6 @@ namespace Pug.Internals
 
     internal sealed partial class TemplateTokenReader
     {
-        #region Private
         /// <summary>
         /// Owns the state and resources for one active template source on the composition stack.
         /// </summary>
@@ -84,6 +83,5 @@ namespace Pug.Internals
                 throw;
             }
         }
-        #endregion
     }
 }
