@@ -71,13 +71,13 @@ namespace Pug.Internals
             /// <param name="mode">The operation to apply.</param>
             /// <param name="operationBody">The body supplied by the operation.</param>
             /// <param name="activeBlocks">The active block index to update.</param>
-            public void Apply(BlockMode mode, BlockBody operationBody, Dictionary<string, BlockPart> activeBlocks)
+            public void Apply(BlockMode mode, BlockBody operationBody, IDictionary<string, BlockPart> activeBlocks)
             {
                 switch (mode)
                 {
                     case BlockMode.Replace:
                         for (int bodyIndex = 0; bodyIndex < _bodies.Count; bodyIndex++)
-                            _bodies[bodyIndex].Layout.RemoveBlocks(activeBlocks);
+                            _bodies[bodyIndex].Layout.RemoveBlocksFrom(activeBlocks);
 
                         _bodies.Clear();
                         _bodies.Add(operationBody);
@@ -92,7 +92,7 @@ namespace Pug.Internals
                         break;
                 }
 
-                operationBody.Layout.AddBlocks(activeBlocks);
+                operationBody.Layout.AddBlocksTo(activeBlocks);
             }
         }
 
@@ -255,7 +255,7 @@ namespace Pug.Internals
             /// Adds the named blocks in this layout and its descendants to the supplied index.
             /// </summary>
             /// <param name="blocks">The block index to populate.</param>
-            public void AddBlocks(Dictionary<string, BlockPart> blocks)
+            public void AddBlocksTo(IDictionary<string, BlockPart> blocks)
             {
                 for (int i = 0; i < Parts.Count; i++)
                 {
@@ -270,7 +270,7 @@ namespace Pug.Internals
                     blocks.Add(name, block);
 
                     for (int j = 0; j < block.Bodies.Count; j++)
-                        block.Bodies[j].Layout.AddBlocks(blocks);
+                        block.Bodies[j].Layout.AddBlocksTo(blocks);
                 }
             }
 
@@ -281,7 +281,7 @@ namespace Pug.Internals
             public void ApplyLayers(Stack<IReadOnlyList<BlockOperation>> layers)
             {
                 Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
-                AddBlocks(activeBlocks);
+                AddBlocksTo(activeBlocks);
 
                 while (layers.Count > 0)
                 {
@@ -303,7 +303,7 @@ namespace Pug.Internals
             /// Removes the named blocks in this layout and its descendants from the supplied index.
             /// </summary>
             /// <param name="blocks">The block index to update.</param>
-            public void RemoveBlocks(Dictionary<string, BlockPart> blocks)
+            public void RemoveBlocksFrom(IDictionary<string, BlockPart> blocks)
             {
                 for (int i = 0; i < Parts.Count; i++)
                 {
@@ -313,7 +313,7 @@ namespace Pug.Internals
                     blocks.Remove(block.Declaration.Value);
 
                     for (int j = 0; j < block.Bodies.Count; j++)
-                        block.Bodies[j].Layout.RemoveBlocks(blocks);
+                        block.Bodies[j].Layout.RemoveBlocksFrom(blocks);
                 }
             }
 
@@ -499,6 +499,22 @@ namespace Pug.Internals
         /// <param name="Body">The operation body.</param>
         private sealed record BlockOperation(BlockToken Declaration, BlockBody Body);
 
+        private TemplateContent ResolveExtendedTemplate(ExtendsToken extends, int indentationWidth)
+        {
+            using ResolvedTemplateSource source = ResolveReferencedSource
+            (
+                extends,
+                Resources.TemplateTokenReader_ExtendsSourceResolutionFailed
+            );
+
+            if (_references.Contains(source.Identity))
+                throw CreateCircularReferenceException(extends, source);
+
+            _references.Add(new SourceReference(source.Identity, extends.Document));
+
+            return TemplateContent.Create(source, indentationWidth);
+        }
+
         /// <summary>
         /// Resolves and composes the inheritance chain rooted at the supplied source.
         /// </summary>
@@ -508,48 +524,21 @@ namespace Pug.Internals
         private IEnumerable<Token> ComposeExtends(ResolvedTemplateSource source, int indentationWidth)
         {
             Stack<IReadOnlyList<BlockOperation>> layers = new();
-            ResolvedTemplateSource? ownedSource = null;
+            TemplateContent template = TemplateContent.Create(source, indentationWidth);
 
-            try
+            while (true)
             {
-                while (true)
+                for (int usingIndex = 0; usingIndex < template.Usings.Count; usingIndex++)
+                    AddUsing(template.Usings[usingIndex]);
+
+                if (template.Extends is not { } extends)
                 {
-                    TemplateContent template = TemplateContent.Create(ownedSource ?? source, indentationWidth);
-
-                    for (int usingIndex = 0; usingIndex < template.Usings.Count; usingIndex++)
-                        AddUsing(template.Usings[usingIndex]);
-
-                    if (template.Extends is not { } extends)
-                    {
-                        template.ApplyLayers(layers);
-                        return template.Emit(indentationWidth);
-                    }
-
-                    layers.Push(template.ReadLayer());
-
-                    ResolvedTemplateSource parentSource = ResolveReferencedSource
-                    (
-                        extends,
-                        Resources.TemplateTokenReader_ExtendsSourceResolutionFailed
-                    );
-
-                    if (_references.Contains(parentSource.Identity))
-                    {
-                        SourceException exception = CreateCircularReferenceException(extends, parentSource);
-                        parentSource.Dispose();
-
-                        throw exception;
-                    }
-
-                    ownedSource?.Dispose();
-                    ownedSource = parentSource;
-
-                    _references.Add(new SourceReference(parentSource.Identity, parentSource.Reader.Document));
+                    template.ApplyLayers(layers);
+                    return template.Emit(indentationWidth);
                 }
-            }
-            finally
-            {
-                ownedSource?.Dispose();
+
+                layers.Push(template.ReadLayer());
+                template = ResolveExtendedTemplate(extends, indentationWidth);
             }
         }
     }
