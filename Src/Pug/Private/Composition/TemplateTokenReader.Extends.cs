@@ -70,15 +70,11 @@ namespace Pug.Internals
             /// </summary>
             /// <param name="mode">The operation to apply.</param>
             /// <param name="operationBody">The body supplied by the operation.</param>
-            /// <param name="activeBlocks">The active block index to update.</param>
-            public void Apply(BlockMode mode, BlockBody operationBody, IDictionary<string, BlockPart> activeBlocks)
+            public void Apply(BlockMode mode, BlockBody operationBody)
             {
                 switch (mode)
                 {
                     case BlockMode.Replace:
-                        for (int bodyIndex = 0; bodyIndex < _bodies.Count; bodyIndex++)
-                            _bodies[bodyIndex].Layout.RemoveBlocksFrom(activeBlocks);
-
                         _bodies.Clear();
                         _bodies.Add(operationBody);
                         break;
@@ -91,8 +87,6 @@ namespace Pug.Internals
                         _bodies.Add(operationBody);
                         break;
                 }
-
-                operationBody.Layout.AddBlocksTo(activeBlocks);
             }
         }
 
@@ -294,26 +288,11 @@ namespace Pug.Internals
                         if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
                             RaiseBlockException(Resources.TemplateTokenReader_UnknownBlock, declaration);
 
-                        block.Apply(declaration.Mode, operations[i].Body, activeBlocks);
+                        block.Apply(declaration.Mode, operations[i].Body);
+
+                        activeBlocks.Clear();
+                        AddBlocksTo(activeBlocks);
                     }
-                }
-            }
-
-            /// <summary>
-            /// Removes the named blocks in this layout and its descendants from the supplied index.
-            /// </summary>
-            /// <param name="blocks">The block index to update.</param>
-            public void RemoveBlocksFrom(IDictionary<string, BlockPart> blocks)
-            {
-                for (int i = 0; i < Parts.Count; i++)
-                {
-                    if (Parts[i] is not BlockPart block)
-                        continue;
-
-                    blocks.Remove(block.Declaration.Value);
-
-                    for (int j = 0; j < block.Bodies.Count; j++)
-                        block.Bodies[j].Layout.RemoveBlocksFrom(blocks);
                 }
             }
 
