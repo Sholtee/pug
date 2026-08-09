@@ -49,7 +49,9 @@ namespace Pug.Internals
         private TemplateTokenReader(ResolvedTemplateSource source, ITemplateSourceResolver sourceResolver)
         {
             _sourceResolver = sourceResolver;
-            PushSource(source, indentationOffset: 0, isEntry: true, reference: null);
+
+            using (source)
+                PushSource(source, indentationOffset: 0, isEntry: true, reference: null);
         }
 
         private void AddUsing(UsingToken token)
@@ -157,13 +159,15 @@ namespace Pug.Internals
         {
             _sourceResolver = sourceResolver;
 
+            using ResolvedTemplateSource resolvedSource = new
+            (
+                TemplateSourceIdentity.FromDocument(document),
+                new SourceReader(source, document, leaveOpen: true)
+            );
+
             PushSource
             (
-                new ResolvedTemplateSource
-                (
-                    TemplateSourceIdentity.FromDocument(document),
-                    new SourceReader(source, document, leaveOpen: true)
-                ),
+                resolvedSource,
                 indentationOffset: 0,
                 isEntry: true,
                 reference: null
@@ -200,13 +204,13 @@ namespace Pug.Internals
             {
                 SourceFrame source = _sources[^1];
 
-                if (!source.Tokens.MoveNext())
+                if (!source.MoveNext())
                 {
                     PopSource();
                     continue;
                 }
 
-                Current = source.Tokens.Current;
+                Current = source.Current;
 
                 switch (Current)
                 {
@@ -250,12 +254,11 @@ namespace Pug.Internals
             if (_disposed)
                 return;
 
-            while (_sources.Count > 0)
-                PopSource();
+            _sources.Clear();
+            _references.Clear();
 
             Current = null!;
             _disposed = true;
-            GC.SuppressFinalize(this);
         }
 
         object IEnumerator.Current => Current;

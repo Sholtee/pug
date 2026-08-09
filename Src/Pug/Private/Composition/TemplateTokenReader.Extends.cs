@@ -579,7 +579,7 @@ namespace Pug.Internals
             if (_references.Contains(source.Identity))
                 throw CreateCircularReferenceException(extends, source);
 
-            _references.Add(new SourceReference(source.Identity, extends.Document));
+            _references.Add(new SourceReference(source.Identity, source.Reader.Document));
 
             return TemplateContent.Create(source, indentationWidth);
         }

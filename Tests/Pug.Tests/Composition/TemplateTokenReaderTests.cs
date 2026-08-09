@@ -302,7 +302,7 @@ namespace Pug.Composition.Tests
                 childFilePath = FixtureFile("Includes", "CircularReferences", "Child.pug");
 
             TrackingTemplateSourceResolver resolver = new();
-            TemplateTokenReader reader = new(entryFilePath, resolver);
+            using TemplateTokenReader reader = new(entryFilePath, resolver);
 
             SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
             IReadOnlyList<TrackingTextReader>
@@ -317,38 +317,39 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(childFilePath)));
                     Assert.That(entryReaders.Count, Is.EqualTo(2));
-                    Assert.That(entryReaders[0].IsDisposed, Is.False);
+                    Assert.That(entryReaders[0].IsDisposed, Is.True);
                     Assert.That(entryReaders[1].IsDisposed, Is.True);
-                    Assert.That(childReaders.Single().IsDisposed, Is.False);
-                }
-            );
-
-            reader.Dispose();
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(entryReaders.All(static source => source.IsDisposed), Is.True);
                     Assert.That(childReaders.Single().IsDisposed, Is.True);
                 }
             );
         }
 
         [Test]
-        public static void Dispose_ShouldDisposeAllOwnedSourcesAndRejectFurtherReads()
+        public static void OwnedSources_ShouldBeDisposedAfterEagerComposition()
         {
             string
                 entryFilePath = FixtureFile("Includes", "OwnedSources", "Entry.pug"),
                 childFilePath = FixtureFile("Includes", "OwnedSources", "Child.pug");
 
             TrackingTemplateSourceResolver resolver = new();
-            TemplateTokenReader reader = new(entryFilePath, resolver);
+            using TemplateTokenReader reader = new(entryFilePath, resolver);
+
+            TrackingTextReader entryReader = resolver.GetReaders(entryFilePath).Single();
+            Assert.That(entryReader.IsDisposed, Is.True);
+
             Assert.That(reader.MoveNext(), Is.True);
 
-            TrackingTextReader
-                entryReader = resolver.GetReaders(entryFilePath).Single(),
-                childReader = resolver.GetReaders(childFilePath).Single();
+            TrackingTextReader childReader = resolver.GetReaders(childFilePath).Single();
+            Assert.That(childReader.IsDisposed, Is.True);
+        }
+
+        [Test]
+        public static void Dispose_ShouldClearCurrentAndRejectFurtherReads()
+        {
+            using StringReader source = new("p");
+            TemplateTokenReader reader = new(source);
+
+            Assert.That(reader.MoveNext(), Is.True);
 
             reader.Dispose();
             reader.Dispose();
@@ -357,8 +358,6 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(entryReader.IsDisposed, Is.True);
-                    Assert.That(childReader.IsDisposed, Is.True);
                     Assert.That(reader.Current, Is.Null);
                     Assert.Throws<ObjectDisposedException>(() => reader.MoveNext());
                 }
