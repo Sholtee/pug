@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 
 using BenchmarkDotNet.Attributes;
 
@@ -19,9 +20,20 @@ namespace Pug.Perf
     public class TemplateTokenReaderBenchmarks
     {
         #region Private
-
-        private sealed class InMemoryTemplateSourceResolver(IReadOnlyDictionary<string, string> sources) : ITemplateSourceResolver
+        private sealed class InMemoryTemplateSourceResolver(params IEnumerable<string> resources) : ITemplateSourceResolver
         {
+#pragma warning disable CA1859
+            private readonly IReadOnlyDictionary<string, string> _resources = resources.ToDictionary(x => x, LoadSource, StringComparer.Ordinal);
+#pragma warning restore CA1859
+
+            private static string LoadSource(string fileName)
+            {
+                using Stream resource = typeof(TemplateTokenReaderBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{fileName}")!;
+                using StreamReader reader = new(resource);
+
+                return reader.ReadToEnd();
+            }
+
             private ResolvedTemplateSource Resolve(string reference, string? referringFilePath)
             {
                 string filePath = Path.GetFullPath
@@ -34,7 +46,7 @@ namespace Pug.Perf
 #pragma warning disable CA2000 // Ownership is transferred to the returned ResolvedTemplateSource.
                 SourceReader reader = new
                 (
-                    new StringReader(sources[Path.GetFileName(filePath)]),
+                    new StringReader(_resources[Path.GetFileName(filePath)]),
                     new SourceDocument(Path.GetFileName(filePath), filePath)
                 );
 #pragma warning restore CA2000
@@ -48,26 +60,14 @@ namespace Pug.Perf
         }
 
         private InMemoryTemplateSourceResolver _sourceResolver = null!;
-
-        private static string LoadSource(string fileName)
-        {
-            using Stream resource = typeof(TemplateTokenReaderBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{fileName}")!;
-            using StreamReader reader = new(resource);
-
-            return reader.ReadToEnd();
-        }
-
         #endregion
 
         [GlobalSetup]
         public void Setup() => _sourceResolver = new InMemoryTemplateSourceResolver
         (
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["Mixed.Child.pug"] = LoadSource("Mixed.Child.pug"),
-                ["Mixed.Entry.pug"] = LoadSource("Mixed.Entry.pug"),
-                ["Mixed.Layout.pug"] = LoadSource("Mixed.Layout.pug")
-            }
+            "Mixed.Child.pug",
+            "Mixed.Entry.pug",
+            "Mixed.Layout.pug"
         );
 
         [Benchmark]
