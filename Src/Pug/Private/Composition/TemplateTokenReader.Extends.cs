@@ -338,6 +338,18 @@ namespace Pug.Internals
 
                 for (int i = 0; i < Parts.Count; i++)
                 {
+                    // Layout recurses into block bodies, but not through ordinary Pug indentation. For example:
+                    //
+                    // extends Root.pug
+                    // div
+                    //   block nested
+                    //     p Ignored as a layer operation
+                    // block content
+                    //   p Applied as a layer operation
+                    //
+                    // The outer Layout has width 0 and contains both BlockParts: "nested" has width 2, while
+                    // "content" has width 0. Only blocks mounted at the Layout's base indentation are top-level
+                    // operations belonging to the current inheritance layer.
                     if (Parts[i] is not BlockPart block || block.IndentationWidth != IndentationWidth)
                         continue;
 
@@ -372,6 +384,8 @@ namespace Pug.Internals
                     switch (Parts[partIndex])
                     {
                         case ContentPart content:
+                            // Ordinary tokens keep their source order. Only structural indentation is rebased;
+                            // directives such as IncludeToken remain in the stream for MoveNext() to process later.
                             for (int tokenIndex = 0; tokenIndex < content.Tokens.Count; tokenIndex++)
                             {
                                 Token token = content.Tokens[tokenIndex];
@@ -389,6 +403,8 @@ namespace Pug.Internals
                             break;
 
                         case BlockPart block:
+                            // The BlockToken declaration itself is omitted. Emit each effective body recursively at
+                            // the block's mounted indentation, in replace/prepend/append order.
                             int blockIndentationWidth = block.IndentationWidth + indentationDelta;
 
                             for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
@@ -410,6 +426,9 @@ namespace Pug.Internals
                                 if (lastBodyToken is not null)
                                 {
                                     Debug.Assert(body.Boundary is not null, "Boundary should not be null here");
+
+                                    // ReadBlockBody() consumed this closing outdent. Retain it until the next emitted
+                                    // token determines whether its lost line boundary needs to become a newline.
                                     boundary = body.Boundary;
                                 }
                             }
@@ -417,10 +436,33 @@ namespace Pug.Internals
                             break;
 
                         default:
+                            // LayoutPart is closed to this implementation: every concrete part must be handled above.
                             Debug.Fail("Unknown part");
                             break;
                     }
 
+                // ReadBlockBody() consumes the IndentToken and OutdentToken surrounding each block body, while
+                // Emit() omits the BlockToken declaration. For example:
+                //
+                // Root.pug:
+                // block content
+                //   p Default
+                // p After
+                //
+                // Entry.pug:
+                // extends Root.pug
+                // block append content
+                //   p Appended
+                //
+                // The effective stream must remain three separate lines:
+                //
+                // p Default
+                // p Appended
+                // p After
+                //
+                // After each body, the next ordinary token has no LayoutToken separating it from the previous
+                // ordinary token. ConsumeBoundary() restores a NewlineToken at that point. If either side already
+                // supplies a LayoutToken, or the stream is ending, no synthetic newline is needed.
                 NewlineToken? ConsumeBoundary(Token token)
                 {
                     if (boundary is not { } lineBoundary)
