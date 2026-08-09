@@ -12,6 +12,11 @@ namespace Pug.Internals
     /// <summary>
     /// Identifies one resolved template source during composition.
     /// </summary>
+    /// <remarks>
+    /// File-backed identities compare the absolute paths produced by <see cref="Path.GetFullPath(string)"/>.
+    /// The comparison is case-insensitive on Windows and case-sensitive on other platforms. File-system
+    /// aliases such as symbolic links, junctions, bind mounts, and hard links are not resolved.
+    /// </remarks>
     internal sealed class TemplateSourceIdentity(string? filePath) : IEquatable<TemplateSourceIdentity>
     {
         private static readonly StringComparer s_filePathComparer = Path.DirectorySeparatorChar is '\\'
@@ -36,7 +41,7 @@ namespace Pug.Internals
         /// Creates an identity from a physical file path.
         /// </summary>
         /// <param name="filePath">The physical file path.</param>
-        /// <returns>The canonical file identity.</returns>
+        /// <returns>An identity containing the absolute, lexically normalized file path.</returns>
         public static TemplateSourceIdentity FromFilePath(string filePath) => new(Path.GetFullPath(filePath));
 
         /// <inheritdoc />
