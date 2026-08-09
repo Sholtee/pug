@@ -7,6 +7,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
+#pragma warning disable RS0016 // Pug.Internals members are not public API; public accessibility is required by generated code.
+
 namespace Pug.Internals
 {
     using Properties;
@@ -86,3 +88,5 @@ namespace Pug.Internals
         }
     }
 }
+
+#pragma warning restore RS0016
