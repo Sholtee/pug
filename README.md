@@ -19,7 +19,7 @@ pug/
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
-    |   |-- PugFiles/                      Representative lexer benchmark inputs
+    |   |-- PugFiles/                      Representative benchmark inputs
     |-- Pug.Tests/                         Unit tests
         |-- Composition/                   Template source composition tests
         |   |-- PugFiles/                  Physical-file resolver and token-reader fixtures
