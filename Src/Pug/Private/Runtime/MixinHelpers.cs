@@ -13,6 +13,10 @@ namespace Pug.Internals
     /// <summary>
     /// Provides runtime values used by generated mixin code.
     /// </summary>
+    /// <remarks>
+    /// This type is public so generated code can access it, but it is an implementation detail and is not part of
+    /// the supported public API.
+    /// </remarks>
     public static class MixinHelpers
     {
         /// <summary>

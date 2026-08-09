@@ -16,6 +16,10 @@ namespace Pug.Internals
     /// <summary>
     /// Provides helpers for enumerating runtime collection values.
     /// </summary>
+    /// <remarks>
+    /// This type is public so generated code can access it, but it is an implementation detail and is not part of
+    /// the supported public API.
+    /// </remarks>
     public static class IEnumerableExtensions
     {
         extension(IEnumerable enumerable)

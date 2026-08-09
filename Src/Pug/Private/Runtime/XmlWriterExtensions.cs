@@ -15,6 +15,10 @@ namespace Pug.Internals
     /// <summary>
     /// Provides extension methods for the <see cref="XmlWriter"/> class.
     /// </summary>
+    /// <remarks>
+    /// This type is public so generated code can access it, but it is an implementation detail and is not part of
+    /// the supported public API.
+    /// </remarks>
     public static class XmlWriterExtensions
     {
         private static string Stringify(object value) => value is IFormattable formattable
