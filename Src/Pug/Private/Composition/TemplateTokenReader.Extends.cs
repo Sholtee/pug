@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Pug.Internals
 {
@@ -15,16 +14,16 @@ namespace Pug.Internals
     internal sealed partial class TemplateTokenReader
     {
         /// <summary>
-        /// Provides a common base for ordered layout parts.
+        /// Provides the common base for ordinary content and named blocks stored in a layout.
         /// </summary>
         private abstract class LayoutPart
         {
         }
 
         /// <summary>
-        /// Represents one ordinary token sequence in a layout.
+        /// Represents one contiguous token sequence that inheritance composition does not interpret.
         /// </summary>
-        /// <param name="tokens">The source tokens in this part.</param>
+        /// <param name="tokens">The ordinary source tokens stored in this part.</param>
         private sealed class ContentPart(IReadOnlyList<Token> tokens) : LayoutPart
         {
             /// <summary>
@@ -34,18 +33,11 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Represents the body of a named block and its consumed closing boundary.
+        /// Represents one named extension point at a fixed position in a layout.
         /// </summary>
-        /// <param name="Layout">The recursive body layout.</param>
-        /// <param name="Boundary">The outdent consumed after the body, if it has one.</param>
-        private sealed record BlockBody(Layout Layout, OutdentToken? Boundary);
-
-        /// <summary>
-        /// Represents one named extension point in a layout.
-        /// </summary>
-        /// <param name="declaration">The token declaring the block.</param>
-        /// <param name="indentationWidth">The absolute indentation of the declaration.</param>
-        /// <param name="body">The block's initial body.</param>
+        /// <param name="declaration">The token declaring the block name and initial operation mode.</param>
+        /// <param name="indentationWidth">The source indentation at which the block is mounted.</param>
+        /// <param name="body">The block's initial effective body.</param>
         private sealed class BlockPart(BlockToken declaration, int indentationWidth, BlockBody body) : LayoutPart
         {
             private readonly List<BlockBody> _bodies = [body];
@@ -91,14 +83,44 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Stores one recursive layout and its source indentation.
+        /// Couples one recursive block-body layout with its consumed closing boundary.
         /// </summary>
+        /// <param name="Layout">The recursive body layout.</param>
+        /// <param name="Boundary">The outdent consumed after the body, or <see langword="null" /> for an empty body.</param>
+        private sealed record BlockBody(Layout Layout, OutdentToken? Boundary);
+
+        /// <summary>
+        /// Stores the ordered content and named blocks at one source indentation.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// A layout is a recursive container, while a <see cref="LayoutPart" /> is one ordered item in that
+        /// container. A complete tokenized template adds its extracted header through <see cref="TemplateContent" />.
+        /// </para>
+        /// <code>
+        /// TemplateContent : Layout                 one whole tokenized .pug file
+        /// |-- Extends                              extracted header directive, if any
+        /// |-- Usings                               extracted header directives
+        /// `-- Parts : IReadOnlyList&lt;LayoutPart&gt;    top-level body, in source order
+        ///     |-- ContentPart : LayoutPart         contiguous ordinary tokens
+        ///     `-- BlockPart : LayoutPart           named extension point
+        ///         `-- Bodies : List&lt;BlockBody&gt;     effective replace/prepend/append bodies
+        ///             `-- Layout                   recursive contents of one block body
+        /// </code>
+        /// <para>
+        /// A <see cref="BlockOperation" /> is not part of this tree. It temporarily carries a derived template's
+        /// block declaration and body while <see cref="ApplyLayers" /> updates the matching <see cref="BlockPart" />.
+        /// </para>
+        /// </remarks>
         private class Layout
         {
             #region Private
             /// <summary>
             /// Reads the body following a block declaration.
             /// </summary>
+            /// <param name="currentIndentationWidth">The indentation at which the block declaration was read.</param>
+            /// <param name="tokens">The remaining tokens, advanced past the body and closing outdent when present.</param>
+            /// <returns>The parsed recursive body and its consumed closing boundary.</returns>
             private static BlockBody ReadBlockBody(int currentIndentationWidth, ref ReadOnlyMemory<Token> tokens)
             {
                 if (tokens.IsEmpty || tokens.Span[0] is not IndentToken indent || indent.Width <= currentIndentationWidth)
@@ -131,8 +153,9 @@ namespace Pug.Internals
             }
 
             /// <summary>
-            /// Parses a layout while advancing the supplied token memory.
+            /// Creates an empty layout based at the supplied indentation.
             /// </summary>
+            /// <param name="indentationWidth">The source indentation against which the empty layout is based.</param>
             private Layout(int indentationWidth)
             {
                 IndentationWidth = indentationWidth;
@@ -142,6 +165,8 @@ namespace Pug.Internals
             /// <summary>
             /// Parses a layout while advancing the supplied token memory.
             /// </summary>
+            /// <param name="tokens">The remaining tokens, advanced to the first token outside this layout.</param>
+            /// <param name="indentationWidth">The source indentation against which the layout is based.</param>
             private Layout(ref ReadOnlyMemory<Token> tokens, int indentationWidth)
             {
                 // For this Pug:
@@ -216,21 +241,13 @@ namespace Pug.Internals
                     contentCount = 0;
                 }
             }
-
-            [DoesNotReturn]
-            private static void RaiseBlockException(string message, BlockToken block) => throw new SourceException
-            (
-                string.Format(Resources.Culture, message, block.Value),
-                block.Start,
-                block.Document
-            );
             #endregion
 
             /// <summary>
             /// Parses a layout from the supplied token span.
             /// </summary>
             /// <param name="tokens">The source tokens beginning at the layout content.</param>
-            /// <param name="indentationWidth">The indentation against which stored tokens are based.</param>
+            /// <param name="indentationWidth">The source indentation against which the layout is based.</param>
             protected Layout(ReadOnlyMemory<Token> tokens, int indentationWidth) : this(ref tokens, indentationWidth)
             {
             }
@@ -246,9 +263,10 @@ namespace Pug.Internals
             public IReadOnlyList<LayoutPart> Parts { get; }
 
             /// <summary>
-            /// Adds the named blocks in this layout and its descendants to the supplied index.
+            /// Adds every named block in this layout and its effective descendant bodies to an index.
             /// </summary>
-            /// <param name="blocks">The block index to populate.</param>
+            /// <param name="blocks">The block-name index to populate.</param>
+            /// <exception cref="SourceException">The effective layout contains duplicate block names.</exception>
             public void AddBlocksTo(IDictionary<string, BlockPart> blocks)
             {
                 for (int i = 0; i < Parts.Count; i++)
@@ -259,7 +277,12 @@ namespace Pug.Internals
                     string name = block.Declaration.Value;
 
                     if (blocks.ContainsKey(name))
-                        RaiseBlockException(Resources.TemplateTokenReader_DuplicateBlock, block.Declaration);
+                        throw new SourceException
+                        (
+                            string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, block.Declaration.Value),
+                            block.Declaration.Start,
+                            block.Declaration.Document
+                        );
 
                     blocks.Add(name, block);
 
@@ -269,9 +292,12 @@ namespace Pug.Internals
             }
 
             /// <summary>
-            /// Applies the inheritance layers from the root's direct child to this layout.
+            /// Applies inheritance layers from the root's direct child toward the requested template.
             /// </summary>
             /// <param name="layers">The layers stacked from the requested template toward the root.</param>
+            /// <exception cref="SourceException">
+            /// A layer targets an unknown block, or applying an operation creates duplicate active block names.
+            /// </exception>
             public void ApplyLayers(Stack<IReadOnlyList<BlockOperation>> layers)
             {
                 Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
@@ -286,7 +312,12 @@ namespace Pug.Internals
                         BlockToken declaration = operations[i].Declaration;
 
                         if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
-                            RaiseBlockException(Resources.TemplateTokenReader_UnknownBlock, declaration);
+                            throw new SourceException
+                            (
+                                string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
+                                declaration.Start,
+                                declaration.Document
+                            );
 
                         block.Apply(declaration.Mode, operations[i].Body);
 
@@ -299,7 +330,8 @@ namespace Pug.Internals
             /// <summary>
             /// Reads the block operations declared by one extending template.
             /// </summary>
-            /// <returns>The block operations in source order.</returns>
+            /// <returns>The top-level block operations in source order.</returns>
+            /// <exception cref="SourceException">The template declares multiple operations for one block name.</exception>
             public IReadOnlyList<BlockOperation> ReadLayer()
             {
                 KeyedList<string, BlockOperation> operations = new(static operation => operation.Declaration.Value, StringComparer.Ordinal);
@@ -310,7 +342,12 @@ namespace Pug.Internals
                         continue;
 
                     if (operations.Contains(block.Declaration.Value))
-                        RaiseBlockException(Resources.TemplateTokenReader_DuplicateOperation, block.Declaration);
+                        throw new SourceException
+                        (
+                            string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
+                            block.Declaration.Start,
+                            block.Declaration.Document
+                        );
 
                     operations.Add(new BlockOperation(block.Declaration, block.Bodies[0]));
                 }
@@ -321,6 +358,8 @@ namespace Pug.Internals
             /// <summary>
             /// Streams this layout rebased to the supplied indentation.
             /// </summary>
+            /// <param name="indentationWidth">The absolute indentation at which to mount the layout.</param>
+            /// <returns>The effective content tokens with block declarations omitted.</returns>
             public IEnumerable<Token> Emit(int indentationWidth)
             {
                 Token?
@@ -419,9 +458,9 @@ namespace Pug.Internals
             /// <summary>
             /// Tokenizes and parses one template source.
             /// </summary>
-            /// <param name="source">The template source to read.</param>
-            /// <param name="indentationWidth">The absolute indentation applied to the source.</param>
-            /// <returns>The parsed template content.</returns>
+            /// <param name="source">The resolved template source to consume.</param>
+            /// <param name="indentationWidth">The absolute indentation applied while tokenizing the source.</param>
+            /// <returns>The extracted header and parsed body layout.</returns>
             public static TemplateContent Create(ResolvedTemplateSource source, int indentationWidth)
             {
                 Token[] tokens = [.. Lexer.Tokenize(source.Reader, indentationWidth)];
@@ -478,6 +517,13 @@ namespace Pug.Internals
         /// <param name="Body">The operation body.</param>
         private sealed record BlockOperation(BlockToken Declaration, BlockBody Body);
 
+        /// <summary>
+        /// Resolves, validates, and parses the parent referenced by an <c>extends</c> directive.
+        /// </summary>
+        /// <param name="extends">The directive identifying the parent template.</param>
+        /// <param name="indentationWidth">The absolute indentation applied to the parent.</param>
+        /// <returns>The parsed parent template content.</returns>
+        /// <exception cref="SourceException">The parent cannot be resolved or would create a circular reference.</exception>
         private TemplateContent ResolveExtendedTemplate(ExtendsToken extends, int indentationWidth)
         {
             using ResolvedTemplateSource source = ResolveReferencedSource
@@ -497,9 +543,12 @@ namespace Pug.Internals
         /// <summary>
         /// Resolves and composes the inheritance chain rooted at the supplied source.
         /// </summary>
-        /// <param name="source">The source represented by the active frame. The method does not dispose it.</param>
-        /// <param name="indentationWidth">The absolute indentation applied to the source.</param>
+        /// <param name="source">The source represented by the active frame. This method does not dispose it.</param>
+        /// <param name="indentationWidth">The absolute indentation applied to the source and its inheritance chain.</param>
         /// <returns>A deferred token sequence containing the effective root layout.</returns>
+        /// <exception cref="SourceException">
+        /// The inheritance chain is invalid, circular, cannot be resolved, or contains invalid block operations.
+        /// </exception>
         private IEnumerable<Token> ComposeExtends(ResolvedTemplateSource source, int indentationWidth)
         {
             Stack<IReadOnlyList<BlockOperation>> layers = new();
