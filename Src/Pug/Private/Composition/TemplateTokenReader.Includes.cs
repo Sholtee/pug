@@ -75,10 +75,10 @@ namespace Pug.Internals
         /// </summary>
         private void PopSource()
         {
-            SourceFrame source = _sources[^1];
+            int sourceReferenceCount = _sources[^1].ReferenceCount;
 
             _sources.RemoveAt(_sources.Count - 1);
-            RemoveSourceReferences(_references.Count - source.ReferenceCount);
+            RemoveSourceReferences(_references.Count - sourceReferenceCount);
         }
 
         /// <summary>
@@ -124,13 +124,11 @@ namespace Pug.Internals
 
                 _references.Add(new SourceReference(source.Identity, source.Reader.Document));
 
-                IReadOnlyList<Token> tokens = [.. ComposeExtends(source, indentationOffset)];
-
                 _sources.Add
                 (
                     new SourceFrame
                     (
-                        tokens,
+                        [.. ComposeExtends(source, indentationOffset)],
                         isEntry,
                         _references.Count - firstReferenceIndex
                     )
