@@ -294,18 +294,20 @@ namespace Pug.Internals
             /// <summary>
             /// Applies inheritance layers from the root's direct child toward the requested template.
             /// </summary>
-            /// <param name="layers">The layers stacked from the requested template toward the root.</param>
+            /// <param name="layers">
+            /// The layers ordered from the requested template toward the root. The collection is not modified.
+            /// </param>
             /// <exception cref="SourceException">
             /// A layer targets an unknown block, or applying an operation creates duplicate active block names.
             /// </exception>
-            public void ApplyLayers(Stack<IReadOnlyList<BlockOperation>> layers)
+            public void ApplyLayers(IReadOnlyList<IReadOnlyList<BlockOperation>> layers)
             {
                 Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
                 AddBlocksTo(activeBlocks);
 
-                while (layers.Count > 0)
+                for (int layerIndex = layers.Count - 1; layerIndex >= 0; layerIndex--)
                 {
-                    IReadOnlyList<BlockOperation> operations = layers.Pop();
+                    IReadOnlyList<BlockOperation> operations = layers[layerIndex];
 
                     for (int i = 0; i < operations.Count; i++)
                     {
@@ -593,7 +595,7 @@ namespace Pug.Internals
         /// </exception>
         private IEnumerable<Token> ComposeExtends(ResolvedTemplateSource source, int indentationWidth)
         {
-            Stack<IReadOnlyList<BlockOperation>> layers = new();
+            List<IReadOnlyList<BlockOperation>> layers = [];
             TemplateContent template = TemplateContent.Create(source, indentationWidth);
 
             while (true)
@@ -607,7 +609,7 @@ namespace Pug.Internals
                     return template.Emit(indentationWidth);
                 }
 
-                layers.Push(template.ReadLayer());
+                layers.Add(template.ReadLayer());
                 template = ResolveExtendedTemplate(extends, indentationWidth);
             }
         }
