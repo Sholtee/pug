@@ -346,8 +346,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Dispose_ShouldClearCurrentAndRejectFurtherReads()
         {
-            using StringReader source = new("p");
-            TemplateTokenReader reader = new(source);
+            TemplateTokenReader reader = new(FixtureFile("Includes", "EntryEnd", "Entry.pug"));
 
             Assert.That(reader.MoveNext(), Is.True);
 
@@ -395,6 +394,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("Extends", "PreambleAndUsings", TestName = "MoveNext_ShouldCollectUsingsSeparatedBySilentComments")]
         [TestCase("Extends", "RenderedCommentPreamble", TestName = "MoveNext_ShouldStopCollectingUsingsAfterRenderedComment")]
+        [TestCase("Includes", "WhitespaceSeparatedUsings", TestName = "MoveNext_ShouldCollectUsingsSeparatedByWhitespace")]
         [TestCase("Mixed", "IncludedExtends", TestName = "MoveNext_ShouldCollectUsingsAcrossIncludeAndExtends")]
         public static void MoveNext_ShouldMatchExpectedPhysicalUsings(string category, string fixture)
         {
