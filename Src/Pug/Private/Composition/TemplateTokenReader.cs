@@ -161,7 +161,7 @@ namespace Pug.Internals
 
             using ResolvedTemplateSource resolvedSource = new
             (
-                TemplateSourceIdentity.FromDocument(document),
+                new TemplateSourceIdentity(document),
                 new SourceReader(source, document, leaveOpen: true)
             );
 

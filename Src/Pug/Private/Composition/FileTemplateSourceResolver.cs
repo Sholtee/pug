@@ -25,7 +25,7 @@ namespace Pug.Internals
         /// <inheritdoc />
         public ResolvedTemplateSource Resolve(string reference)
         {
-            TemplateSourceIdentity identity = TemplateSourceIdentity.FromFilePath(reference);
+            TemplateSourceIdentity identity = new(reference);
 
             string fullFilePath = identity.FilePath!;
 

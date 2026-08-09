@@ -83,7 +83,7 @@ namespace Pug.Composition.Tests
                 {
                     return new ResolvedTemplateSource
                     (
-                        TemplateSourceIdentity.FromFilePath(fullFilePath),
+                        new TemplateSourceIdentity(fullFilePath),
                         sourceReader
                     );
                 }

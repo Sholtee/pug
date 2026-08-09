@@ -17,6 +17,7 @@ namespace Pug.Internals
     /// The comparison is case-insensitive on Windows and case-sensitive on other platforms. File-system
     /// aliases such as symbolic links, junctions, bind mounts, and hard links are not resolved.
     /// </remarks>
+    /// <param name="filePath">The source file path. A <see langword="null"/> or empty value creates an anonymous identity.</param>
     internal sealed class TemplateSourceIdentity(string? filePath) : IEquatable<TemplateSourceIdentity>
     {
         private static readonly StringComparer s_filePathComparer = Path.DirectorySeparatorChar is '\\'
@@ -24,25 +25,19 @@ namespace Pug.Internals
             : StringComparer.Ordinal;
 
         /// <summary>
-        /// Gets the canonical file path represented by this identity, if any.
+        /// Creates an identity from a source document.
         /// </summary>
-        public string? FilePath { get; } = filePath;
+        /// <param name="document">The source document, if known. A document without a file path creates an anonymous identity.</param>
+        public TemplateSourceIdentity(SourceDocument? document) : this(document?.FilePath)
+        {
+        }
 
         /// <summary>
-        /// Creates an identity for a source document.
+        /// Gets the absolute, lexically normalized file path, or <see langword="null"/> for an anonymous identity.
         /// </summary>
-        /// <param name="document">The source document, if known.</param>
-        /// <returns>A file identity when the document has a path; otherwise, a unique anonymous identity.</returns>
-        public static TemplateSourceIdentity FromDocument(SourceDocument? document) => document?.FilePath is { } filePath
-            ? FromFilePath(filePath)
-            : new TemplateSourceIdentity(null);
-
-        /// <summary>
-        /// Creates an identity from a physical file path.
-        /// </summary>
-        /// <param name="filePath">The physical file path.</param>
-        /// <returns>An identity containing the absolute, lexically normalized file path.</returns>
-        public static TemplateSourceIdentity FromFilePath(string filePath) => new(Path.GetFullPath(filePath));
+        public string? FilePath { get; } = filePath is { Length: > 0 }
+            ? Path.GetFullPath(filePath)
+            : null;
 
         /// <inheritdoc />
         public bool Equals(TemplateSourceIdentity? other) => ReferenceEquals(this, other) ||
