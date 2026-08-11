@@ -266,7 +266,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Administrator",
     "Start": {
       "Line": 7,
@@ -337,7 +337,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "User",
     "Start": {
       "Line": 9,
@@ -407,7 +407,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Guest",
     "Start": {
       "Line": 11,

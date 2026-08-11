@@ -80,7 +80,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Done",
     "Start": {
       "Line": 4,

@@ -93,7 +93,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Outside",
     "Start": {
       "Line": 6,

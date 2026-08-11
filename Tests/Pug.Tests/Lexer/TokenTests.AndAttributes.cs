@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -151,6 +152,21 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 18)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("div&attributes(attrs).tail")]
+        [TestCase("div&attributes(attrs)#tail")]
+        [TestCase("div&attributes(attrs)(title=value)")]
+        [TestCase("div&attributes(attrs)&attributes(other)")]
+        [TestCase("p #[span&attributes(attrs).tail]")]
+        [TestCase("p #[span&attributes(attrs)#tail]")]
+        [TestCase("p #[span&attributes(attrs)(title=value)]")]
+        [TestCase("p #[span&attributes(attrs)&attributes(other)]")]
+        public static void Lexer_ShouldRejectTagModifierAfterAndAttributes(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
     }
 }

@@ -35,7 +35,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Escaped #{name} and !{html}",
     "Start": {
       "Line": 2,
@@ -69,7 +69,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Escaped ",
     "Start": {
       "Line": 3,
@@ -94,7 +94,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": " and raw ",
     "Start": {
       "Line": 3,

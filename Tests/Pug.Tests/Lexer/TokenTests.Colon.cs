@@ -54,5 +54,16 @@ namespace Pug.Lexer.Tests
 
             Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
+
+        [TestCase("p: +card()")]
+        [TestCase("p: = value")]
+        [TestCase("p: | text")]
+        [TestCase("p: - code")]
+        public static void Lexer_ShouldRejectNonTagBlockExpansion(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+        }
     }
 }

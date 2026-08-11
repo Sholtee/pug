@@ -133,6 +133,26 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldKeepTagInterpolationSyntaxAsText()
+        {
+            using SourceReader source = new(new StringReader("\n  Hello #[strong name]"));
+            LexerState state = CreateState(source);
+
+            Token token = AssertTokenizes<PipelessTextToken>(state);
+
+            Assert.That(
+                token,
+                Is.EqualTo(new PipelessTextToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 23),
+                    Value = "  Hello #[strong name]"
+                }));
+            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldPreserveIndentBeforeTextInterpolation()
         {
             using SourceReader source = new(new StringReader("\n  #{name}"));

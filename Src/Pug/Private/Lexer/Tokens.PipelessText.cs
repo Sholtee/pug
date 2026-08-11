@@ -48,7 +48,7 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
-        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
@@ -57,7 +57,7 @@ namespace Pug.Internals
 
             while (true)
             {
-                if (TryReadText(source, out string text, out int textEnd))
+                if (TryReadText(source, allowTagInterpolation: false, terminator: null, out string text, out int textEnd))
                 {
                     tokenStart ??= source.Location;
                     value.Append(text);
@@ -98,6 +98,6 @@ namespace Pug.Internals
             return true;
         }
 
-        public override void WriteTo(ITextOutput output) => output.Write(EscapeInterpolations(Value));
+        public override void WriteTo(ITextOutput output) => output.Write(EscapeTokenStarts(Value, allowTagInterpolation: false));
     }
 }

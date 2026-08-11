@@ -148,28 +148,30 @@ Keeping C# statements separate from template-owned blocks avoids special
 lowering for arbitrary C# constructs such as `for`, `using`, `lock`, and
 `try`/`catch`, including their scoping and clause-association rules.
 
-## No Tag Interpolation
+## Tag Interpolation
 
-PugJS supports inline tag interpolation with `#[...]`, for example:
-
-```pug
-div This is a #[b bold] text
-```
-
-PUG does not support this syntax as a structural feature. Inside text content,
-`#[...]` is treated as ordinary text. Use regular child nodes and piped text
-instead, keeping any required spaces in the surrounding text nodes:
+PUG supports inline tag interpolation with `#[...]`, for example:
 
 ```pug
-div
-  | This is a
-  b: span: bold
-  |  text
+div This is #[span(class=importance): strong important] text
 ```
 
-The block form is more regular, supports nested structure naturally, and avoids
-extra parser complexity for a feature that is only shorthand for markup that can
-already be expressed with existing syntax.
+Interpolation content must start with a tag. Normal tag-local syntax remains
+available, including attributes, class and ID shorthand, dynamic tag names,
+`&attributes`, self-closing tags, inline text, and value interpolation. Colon
+expansion provides inline tag nesting:
+
+```pug
+div #[span(data-kind=kind): strong Hello #{name}]
+```
+
+Tag interpolation does not accept layout tokens, so indentation-based nesting
+is not available. C# expressions within attributes, dynamic tag names, and value
+interpolation may use explicit continuation markers. Rendered expressions,
+statement constructs, piped text, mixin calls, pipeless content, and nested
+`#[...]` interpolation are not recognized in this mode. A word that is also a
+PUG keyword is treated as a tag name here because the interpolation grammar is
+tag-only.
 
 ## No Raw HTML Lines
 

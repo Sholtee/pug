@@ -95,7 +95,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Deep one",
     "Start": {
       "Line": 4,
@@ -141,7 +141,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Deep two",
     "Start": {
       "Line": 5,
@@ -200,7 +200,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Internals.TagInterpolationTextToken",
     "Value": "Last",
     "Start": {
       "Line": 6,
