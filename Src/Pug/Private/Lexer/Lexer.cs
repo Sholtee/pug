@@ -31,7 +31,10 @@ namespace Pug.Internals
         ///   Filter                              -&gt; Filter
         ///   Pipe | StartText                    -&gt; Text
         ///   RenderedComment | SilentComment     -&gt; LineEnd
-        ///   otherwise                           -&gt; LineEnd
+        ///   Block | UnbufferedCode | Call        -&gt; LineEnd
+        ///   Mixin | Case | Default | Each        -&gt; LineEnd
+        ///   ElseIf | Else | Extends | If         -&gt; LineEnd
+        ///   Include | MixinBlock | While | When  -&gt; LineEnd
         ///
         /// Tag:
         ///   Eos | Layout                        -&gt; Statement
@@ -104,7 +107,8 @@ namespace Pug.Internals
         ///
         /// Filter:
         ///   StartAttributes                     -&gt; FilterAttributes
-        ///   otherwise                           -&gt; StartPipelessText
+        ///   StartPipelessText                   -&gt; PipelessText
+        ///   Eos | Layout                        -&gt; Statement
         ///
         /// FilterAttributes:
         ///   Attribute                           -&gt; FilterAttributes
