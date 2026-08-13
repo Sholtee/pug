@@ -134,7 +134,9 @@ namespace Pug.Internals
                     name = new PugStaticElementName("div");
                     break;
 
-                default: throw parser.Unexpected(token);
+                default:
+                    parser.Unexpected(token);
+                    break;
             };
 
             bool selfClosing = false;

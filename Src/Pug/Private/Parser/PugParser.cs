@@ -38,7 +38,7 @@ namespace Pug.Internals
         {
             Token token = _tokens.Consume();
 
-            return token switch
+            PugNode? result = token switch
             {
                 TagToken or DynamicTagToken or ClassToken or IdToken => PugElementNode.Parse(this, token),
                 PipeToken pipe => PugOutputNode.Parse(this, pipe),
@@ -54,8 +54,13 @@ namespace Pug.Internals
                 CallToken call => PugMixinCallNode.Parse(this, call),
                 MixinBlockToken block => PugMixinBlockNode.Parse(block),
                 FilterToken filter => PugFilterNode.Parse(this, filter),
-                _ => throw Unexpected(token)
+                _ => null
             };
+
+            if (result is null)
+                Unexpected(token);
+
+            return result;
         }
 
         private bool TryParseOptionalBody<TResult>(Func<TResult> parse, out TResult result)
@@ -134,16 +139,6 @@ namespace Pug.Internals
         public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) => ParseBody(owner, parse);
 
         /// <summary>
-        /// Creates an exception for an unexpected token.
-        /// </summary>
-        public SourceException Unexpected(Token token) => new
-        (
-            string.Format(Resources.Culture, Resources.PugParser_UnexpectedToken, token.GetType().Name),
-            token.Start,
-            token.Document
-        );
-
-        /// <summary>
         /// Parses the complete composed token stream.
         /// </summary>
         public PugDocument Parse()
@@ -154,7 +149,7 @@ namespace Pug.Internals
             Consume<EosToken>();
 
             if (_tokens.HasCurrent)
-                throw Unexpected(_tokens.Current);
+                Unexpected(_tokens.Current);
 
             return new PugDocument([.. source.Usings], body);
         }
@@ -186,5 +181,16 @@ namespace Pug.Internals
                 token?.Document ?? owner?.Document
             );
         }
+
+        /// <summary>
+        /// Creates an exception for an unexpected token.
+        /// </summary>
+        [DoesNotReturn]
+        public void Unexpected(Token token) => throw new SourceException
+        (
+            string.Format(Resources.Culture, Resources.PugParser_UnexpectedToken, token.GetType().Name),
+            token.Start,
+            token.Document
+        );
     }
 }

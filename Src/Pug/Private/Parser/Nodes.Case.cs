@@ -66,7 +66,8 @@ namespace Pug.Internals
                             break;
 
                         default:
-                            throw parser.Unexpected(parser.Current);
+                            parser.Unexpected(parser.Current);
+                            break;
                     }
                 }
             });
