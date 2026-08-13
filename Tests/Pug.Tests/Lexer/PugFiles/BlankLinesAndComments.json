@@ -34,8 +34,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CommentToken",
-    "IsRendered": true,
+    "$type": "Pug.Internals.RenderedCommentToken",
     "Value": " Main navigation",
     "Start": {
       "Line": 3,
@@ -94,8 +93,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CommentToken",
-    "IsRendered": false,
+    "$type": "Pug.Internals.SilentCommentToken",
     "Value": " The current page is selected by the renderer",
     "Start": {
       "Line": 5,
@@ -143,6 +141,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -163,6 +162,17 @@
     "End": {
       "Line": 6,
       "Column": 14
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 6,
+      "Column": 14
+    },
+    "End": {
+      "Line": 6,
+      "Column": 15
     }
   },
   {
@@ -225,6 +235,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "\u0022/about\u0022",
     "Start": {
@@ -248,6 +259,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 8,
+      "Column": 19
+    },
+    "End": {
+      "Line": 8,
+      "Column": 20
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "About",
     "Start": {
@@ -261,6 +283,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 8,
       "Column": 2

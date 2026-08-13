@@ -47,7 +47,7 @@ namespace Pug.Internals
                     .Location.SourceSpan.Start;
 
             if (errorOffset is { } offset)
-                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + offset));
+                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + offset), source.Document);
 
             tokenEnd = start + close.Span.End;
 

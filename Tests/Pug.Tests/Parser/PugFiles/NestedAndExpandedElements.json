@@ -1,0 +1,160 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugElementNode",
+      "Name": {
+        "$type": "PugStaticElementName",
+        "Value": "ul"
+      },
+      "Attributes": [
+        {
+          "Source": "NestedAndExpandedElements.pug@1:3-1:8",
+          "Name": "class",
+          "Value": {
+            "$type": "PugStaticAttributeValue",
+            "Value": "menu"
+          },
+          "MustEscape": false
+        }
+      ],
+      "AdditionalAttributes": [],
+      "IsSelfClosing": false,
+      "Body": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "li"
+          },
+          "Attributes": [],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "a"
+              },
+              "Attributes": [
+                {
+                  "Source": "NestedAndExpandedElements.pug@2:9-2:17",
+                  "Name": "href",
+                  "Value": {
+                    "$type": "PugExpressionAttributeValue",
+                    "Expression": "\u0022/\u0022"
+                  },
+                  "MustEscape": true
+                }
+              ],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Home",
+                  "Source": "NestedAndExpandedElements.pug@2:19-2:23"
+                }
+              ],
+              "Source": "NestedAndExpandedElements.pug@2:7-2:8"
+            }
+          ],
+          "Source": "NestedAndExpandedElements.pug@2:3-2:5"
+        },
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "li"
+          },
+          "Attributes": [
+            {
+              "Source": "NestedAndExpandedElements.pug@3:5-3:12",
+              "Name": "class",
+              "Value": {
+                "$type": "PugStaticAttributeValue",
+                "Value": "active"
+              },
+              "MustEscape": false
+            }
+          ],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "a"
+              },
+              "Attributes": [
+                {
+                  "Source": "NestedAndExpandedElements.pug@3:15-3:23",
+                  "Name": "id",
+                  "Value": {
+                    "$type": "PugStaticAttributeValue",
+                    "Value": "current"
+                  },
+                  "MustEscape": false
+                },
+                {
+                  "Source": "NestedAndExpandedElements.pug@3:24-3:36",
+                  "Name": "href",
+                  "Value": {
+                    "$type": "PugExpressionAttributeValue",
+                    "Expression": "\u0022/docs\u0022"
+                  },
+                  "MustEscape": true
+                }
+              ],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Docs",
+                  "Source": "NestedAndExpandedElements.pug@3:38-3:42"
+                }
+              ],
+              "Source": "NestedAndExpandedElements.pug@3:14-3:15"
+            }
+          ],
+          "Source": "NestedAndExpandedElements.pug@3:3-3:5"
+        },
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "li"
+          },
+          "Attributes": [],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "span"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Nested",
+                  "Source": "NestedAndExpandedElements.pug@5:10-5:16"
+                }
+              ],
+              "Source": "NestedAndExpandedElements.pug@5:5-5:9"
+            }
+          ],
+          "Source": "NestedAndExpandedElements.pug@4:3-4:5"
+        }
+      ],
+      "Source": "NestedAndExpandedElements.pug@1:1-1:3"
+    }
+  ]
+}

@@ -22,7 +22,7 @@ namespace Pug.Lexer.Tests
         [TestCase("when \"admin\"", "\"admin\"")]
         public static void TryTokenize_ShouldReturnWhenToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhenToken>
             (
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_expression = "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)";
             string input = "when " + c_expression;
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhenToken>
             (
@@ -62,7 +62,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "Role.Admin";
             string statement = "when " + c_expression + trailingWhitespace;
             string input = statement + lineBreak + "p Administrator";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<WhenToken>
             (
@@ -85,7 +85,7 @@ namespace Pug.Lexer.Tests
         [TestCase("case user.Role")]
         public static void TryTokenize_ShouldRejectNonWhenToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<WhenToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -99,9 +99,9 @@ namespace Pug.Lexer.Tests
         [TestCase("when Model.Items[0")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<WhenToken>(new LexerState(source))
             )!;

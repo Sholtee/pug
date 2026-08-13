@@ -7,11 +7,26 @@ using System;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Base type for keyword tokens that capture a raw value from their source line.
     /// </summary>
     internal abstract record KeywordValueToken<TValue> : ValueToken<TValue>
     {
+        protected static void EnsureKeywordValueNotEmpty(SourceReader source, string keyword, string value, int valueStart)
+        {
+            if (value.Length is not 0)
+                return;
+
+            throw new SourceException
+            (
+                string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, keyword),
+                source.GetLocation(valueStart),
+                source.Document
+            );
+        }
+
         protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)
             => TryReadKeywordValue(source, keyword, out value, out _, out tokenEnd);
 

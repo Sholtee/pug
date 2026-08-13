@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new PipeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(1)
                 }
@@ -33,6 +34,11 @@ namespace Pug.Internals
                 source.Consume(1);
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("| ");
         }
     }
 }

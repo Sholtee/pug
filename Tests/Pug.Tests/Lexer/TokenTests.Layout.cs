@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -18,7 +19,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
         {
-            SourceReader source = new(new StringReader("  span"));
+            using SourceReader source = new(new StringReader("  span"));
 
             AssertRejects<LayoutToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -28,15 +29,30 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForMixedIndentationCharacters()
         {
-            SourceReader source = new(new StringReader("\n \tspan"));
+            using SourceReader source = new(new StringReader("\n \tspan"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<LayoutToken>(new LexerState(source))
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+        }
+
+        [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]
+        [TestCase("script.\n\ttext\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterPipelessText")]
+        [TestCase("-\n\tRender();\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterUnbufferedCode")]
+        public static void Tokenize_ShouldEstablishStructuralIndentationAfterBlockContent(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            IndentToken indent = Lexer
+                .Tokenize(source)
+                .OfType<IndentToken>()
+                .Single();
+
+            Assert.That(indent.Width, Is.EqualTo(2));
         }
     }
 }

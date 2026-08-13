@@ -1,0 +1,9 @@
+{
+  "$type": "Pug.SourceException",
+  "Message": "Unexpected token: WhenToken",
+  "Location": {
+    "Line": 4,
+    "Column": 3
+  },
+  "Document": "CaseBranchAfterDefault.pug"
+}

@@ -120,11 +120,38 @@
   <data name="IndentToken_InconsistentIndentation" xml:space="preserve">
     <value>Inconsistent indentation. Expecting either {0} or {1} spaces/tabs.</value>
   </data>
-  <data name="EachToken_InvalidIdentifier" xml:space="preserve">
-    <value>Each loop requires a valid identifier.</value>
+  <data name="EachToken_InvalidVariableDeclarations" xml:space="preserve">
+    <value>Each loop requires one or two parenthesized, explicitly typed variable declarations.</value>
   </data>
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
+  </data>
+  <data name="TemplateTokenReader_DuplicateBlock" xml:space="preserve">
+    <value>Duplicate active block "{0}".</value>
+  </data>
+  <data name="TemplateTokenReader_DuplicateOperation" xml:space="preserve">
+    <value>Duplicate block operation for "{0}".</value>
+  </data>
+  <data name="TemplateTokenReader_ExtendsMustBeTopLevel" xml:space="preserve">
+    <value>The "extends" directive must appear at the template's top level.</value>
+  </data>
+  <data name="TemplateTokenReader_InvalidExtends" xml:space="preserve">
+    <value>The "extends" directive must immediately follow the template header.</value>
+  </data>
+  <data name="TemplateTokenReader_ExtendsSourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve extended template "{0}".</value>
+  </data>
+  <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
+    <value>Unknown block "{0}".</value>
+  </data>
+  <data name="FileTemplateSourceResolver_MissingReference" xml:space="preserve">
+    <value>Template reference cannot be empty.</value>
+  </data>
+  <data name="FileTemplateSourceResolver_MissingReferringPath" xml:space="preserve">
+    <value>Relative include requires a referring file path.</value>
+  </data>
+  <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
+    <value>Only dictionaries support non-integer keys.</value>
   </data>
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
@@ -132,8 +159,20 @@
   <data name="Lexer_TokenizationFailed" xml:space="preserve">
     <value>Failed to tokenize. Supported token types: {0}</value>
   </data>
+  <data name="KeywordValueToken_MissingValue" xml:space="preserve">
+    <value>The "{0}" keyword requires a value.</value>
+  </data>
+  <data name="MixinToken_InvalidParameters" xml:space="preserve">
+    <value>Mixin parameters cannot have attributes or modifiers.</value>
+  </data>
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
-    <value>Tag name can contain at most one namespace separator (&quot;:&quot;).</value>
+    <value>Tag name can contain at most one namespace separator (":").</value>
+  </data>
+  <data name="TemplateTokenReader_CircularReference" xml:space="preserve">
+    <value>Circular template reference: {0}</value>
+  </data>
+  <data name="TemplateTokenReader_IncludeSourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve included template "{0}".</value>
   </data>
   <data name="TextToken_UnsupportedLineEnding" xml:space="preserve">
     <value>Unsupported line ending. Use LF or CRLF.</value>
@@ -146,5 +185,11 @@
   </data>
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>
+  </data>
+  <data name="PugParser_ExpectedToken" xml:space="preserve">
+    <value>Expected token: {0}</value>
+  </data>
+  <data name="PugParser_UnexpectedToken" xml:space="preserve">
+    <value>Unexpected token: {0}</value>
   </data>
 </root>

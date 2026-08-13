@@ -15,15 +15,20 @@ namespace Pug.Internals
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
+            const string c_keyword = "include";
+
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, "include", out string value, out int tokenEnd) || value.Length is 0)
+            if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
                 return false;
+
+            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
             tokens.Add
             (
                 new IncludeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,
                     End = source.Consume(tokenEnd)
@@ -31,6 +36,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("include ");
+            output.Write(Value);
         }
     }
 }

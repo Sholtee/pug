@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new StartAttributesToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(1)
                 }
@@ -31,5 +32,8 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(ITextOutput output)
+            => output.Write("(");
     }
 }

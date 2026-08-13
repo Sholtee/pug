@@ -84,6 +84,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 4,
+      "Column": 11
+    },
+    "End": {
+      "Line": 4,
+      "Column": 12
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Deep one",
     "Start": {
@@ -119,6 +130,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 5,
+      "Column": 11
+    },
+    "End": {
+      "Line": 5,
+      "Column": 12
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Deep two",
     "Start": {
@@ -132,6 +154,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 4,
     "Start": {
       "Line": 6,
       "Column": 8
@@ -143,6 +166,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 6,
       "Column": 4
@@ -165,6 +189,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 6,
+      "Column": 5
+    },
+    "End": {
+      "Line": 6,
+      "Column": 6
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Last",
     "Start": {
@@ -178,6 +213,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 6,
       "Column": 2

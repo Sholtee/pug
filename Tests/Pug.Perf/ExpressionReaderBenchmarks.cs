@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
@@ -15,7 +16,7 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class ExpressionReaderBenchmarks
+    public sealed class ExpressionReaderBenchmarks : IDisposable
     {
         private SourceReader _source = null!;
 
@@ -33,5 +34,12 @@ namespace Pug.Perf
 
         [Benchmark]
         public ExpressionSyntax ReadExpression() => ExpressionReader.Read(_source, out _);
+
+        [GlobalCleanup]
+        public void Dispose()
+        {
+            _source.Dispose();
+            GC.SuppressFinalize(this);
+        }
     }
 }

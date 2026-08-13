@@ -81,10 +81,19 @@ namespace Pug.Lexer.Tests
         #endregion
 
         [Test]
+        public static void Document_ShouldExposeSourceDocument()
+        {
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            using SourceReader input = new(new StringReader(string.Empty), document);
+
+            Assert.That(input.Document, Is.SameAs(document));
+        }
+
+        [Test]
         public static void Read_ShouldReadAheadWithoutConsuming()
         {
             ForwardOnlyTextReader source = new("abcdef");
-            SourceReader input = new(source);
+            using SourceReader input = new(source);
 
             AssertRead(input.Read(0, 3), "abc");
             AssertRead(input.Read(1, 3), "bcd");
@@ -97,7 +106,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Read_ShouldNotExposeUnusedCapacityPastEndOfSource()
         {
-            SourceReader input = new(new StringReader("abc"));
+            using SourceReader input = new(new StringReader("abc"));
 
             AssertRead(input.Read(0, 10), "abc");
             AssertRead(input.Read(3, 1), string.Empty);
@@ -107,7 +116,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Read_ShouldNotExposeDiscardedDataAfterConsume()
         {
-            SourceReader input = new(new StringReader("abcdef"));
+            using SourceReader input = new(new StringReader("abcdef"));
 
             AssertRead(input.Read(0, 6), "abcdef");
             Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(1, 4)));
@@ -119,7 +128,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Read_ShouldContinueAcrossShortReads()
         {
-            SourceReader input = new(new ChunkedTextReader("abcdef", chunkLength: 2));
+            using SourceReader input = new(new ChunkedTextReader("abcdef", chunkLength: 2));
 
             AssertRead(input.Read(1, 4), "bcde");
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -129,7 +138,7 @@ namespace Pug.Lexer.Tests
         public static void Peek_ShouldReadAheadWithoutConsuming()
         {
             ForwardOnlyTextReader source = new("abc");
-            SourceReader input = new(source);
+            using SourceReader input = new(source);
 
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             Assert.That(input.Peek(1), Is.EqualTo('b'));
@@ -143,7 +152,7 @@ namespace Pug.Lexer.Tests
         public static void Peek_ShouldContinueAcrossShortReads()
         {
             ChunkedTextReader source = new("abcdef", chunkLength: 2);
-            SourceReader input = new(source);
+            using SourceReader input = new(source);
 
             Assert.That(input.Peek(5), Is.EqualTo('f'));
             Assert.That(source.Position, Is.EqualTo(6));
@@ -158,7 +167,7 @@ namespace Pug.Lexer.Tests
         [TestCase("a", false, TestName = "IsEndOfLine_ShouldRejectRegularCharacter")]
         public static void IsEndOfLine_ShouldRecognizeSupportedTerminators(string source, bool expected)
         {
-            SourceReader input = new(new StringReader(source));
+            using SourceReader input = new(new StringReader(source));
 
             Assert.That(input.IsEndOfLine(), Is.EqualTo(expected));
         }
@@ -170,7 +179,7 @@ namespace Pug.Lexer.Tests
         [TestCase("ab", 1, false, TestName = "IsEndOfLine_ShouldRejectRegularCharacterAtOffset")]
         public static void IsEndOfLine_ShouldHonorOffset(string source, int offset, bool expected)
         {
-            SourceReader input = new(new StringReader(source));
+            using SourceReader input = new(new StringReader(source));
 
             Assert.That(input.IsEndOfLine(offset), Is.EqualTo(expected));
         }
@@ -182,7 +191,7 @@ namespace Pug.Lexer.Tests
         [TestCase("a", 0, TestName = "GetLineBreakLength_ShouldRejectRegularCharacter")]
         public static void GetLineBreakLength_ShouldRecognizeSupportedTerminators(string source, int expected)
         {
-            SourceReader input = new(new StringReader(source));
+            using SourceReader input = new(new StringReader(source));
 
             Assert.That(input.GetLineBreakLength(), Is.EqualTo(expected));
         }
@@ -191,7 +200,7 @@ namespace Pug.Lexer.Tests
         [TestCase("a\r\n", 1, 2, TestName = "GetLineBreakLength_ShouldRecognizeCrLfAtOffset")]
         public static void GetLineBreakLength_ShouldHonorOffset(string source, int offset, int expected)
         {
-            SourceReader input = new(new StringReader(source));
+            using SourceReader input = new(new StringReader(source));
 
             Assert.That(input.GetLineBreakLength(offset), Is.EqualTo(expected));
         }
@@ -199,7 +208,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Skip_ShouldCountMatchingLookaheadWithoutConsuming()
         {
-            SourceReader input = new(new StringReader(" \t\n  value"));
+            using SourceReader input = new(new StringReader(" \t\n  value"));
 
             Assert.That(input.Skip(0, s_spaces), Is.EqualTo(2));
             Assert.That(input.Skip(3, s_spaces), Is.EqualTo(2));
@@ -210,7 +219,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lookahead_ShouldUseLogicalOffsetsAfterConsume()
         {
-            SourceReader input = new(new StringReader("ab  name;tail"), minReadBufferLength: 8);
+            using SourceReader input = new(new StringReader("ab  name;tail"), minReadBufferLength: 8);
 
             AssertRead(input.Read(0, 8), "ab  name");
             Assert.That(input.Consume(2), Is.EqualTo(new SourceLocation(1, 3)));
@@ -224,7 +233,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Read_ShouldPreserveBorrowedSpanAcrossGrowth()
         {
-            SourceReader input = new(new StringReader("xxname" + new string(' ', 20)), minReadBufferLength: 8);
+            using SourceReader input = new(new StringReader("xxname" + new string(' ', 20)), minReadBufferLength: 8);
 
             AssertRead(input.Read(0, 8), "xxname  ");
             input.Consume(2);
@@ -240,7 +249,7 @@ namespace Pug.Lexer.Tests
         public static void AppendTo_ShouldAppendRequestedLookaheadAcrossShortReads()
         {
             ChunkedTextReader source = new("abcdef", chunkLength: 2);
-            SourceReader input = new(source, minReadBufferLength: 2);
+            using SourceReader input = new(source, minReadBufferLength: 2);
             StringBuilder value = new("prefix:");
 
             input.AppendTo(value, offset: 1, count: 4);
@@ -253,7 +262,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void AppendTo_ShouldClampAtEndOfSource()
         {
-            SourceReader input = new(new StringReader("abc"), minReadBufferLength: 2);
+            using SourceReader input = new(new StringReader("abc"), minReadBufferLength: 2);
             StringBuilder value = new();
 
             input.AppendTo(value, offset: 1, count: 10);
@@ -267,7 +276,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ReadUntil_ShouldReadUntilFirstDelimiterWithoutConsuming()
         {
-            SourceReader input = new(new StringReader("name=value;tail"));
+            using SourceReader input = new(new StringReader("name=value;tail"));
 
             AssertRead(input.ReadUntil(0, "=;"), "name");
             AssertRead(input.ReadUntil(5, ";"), "value");
@@ -279,7 +288,7 @@ namespace Pug.Lexer.Tests
         public static void ReadUntil_ShouldReadAcrossBufferedChunks()
         {
             ForwardOnlyTextReader source = new("abcd,ef");
-            SourceReader input = new(source, minReadBufferLength: 2);
+            using SourceReader input = new(source, minReadBufferLength: 2);
 
             AssertRead(input.ReadUntil(0, ",;"), "abcd");
             AssertRead(input.Read(4, 1), ",");
@@ -292,7 +301,7 @@ namespace Pug.Lexer.Tests
         public static void ReadUntil_ShouldReadToEndWhenDelimiterIsMissing()
         {
             ForwardOnlyTextReader source = new("abcdef");
-            SourceReader input = new(source, minReadBufferLength: 2);
+            using SourceReader input = new(source, minReadBufferLength: 2);
 
             AssertRead(input.ReadUntil(0, ";"), "abcdef");
             AssertRead(input.Read(0, 6), "abcdef");
@@ -305,7 +314,7 @@ namespace Pug.Lexer.Tests
         public static void GetLocation_ShouldCalculateLookaheadLocationWithoutConsuming(string lineBreak)
         {
             string sourceText = $"ab{lineBreak}cd{lineBreak}ef";
-            SourceReader input = new(new StringReader(sourceText));
+            using SourceReader input = new(new StringReader(sourceText));
 
             Assert.That(input.GetLocation(sourceText.Length - 1), Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -315,7 +324,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void GetLocation_ShouldUseOffsetsRelativeToPreviousConsumption()
         {
-            SourceReader input = new(new StringReader("ab\ncd\nef"));
+            using SourceReader input = new(new StringReader("ab\ncd\nef"));
 
             Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(input.GetLocation(3), Is.EqualTo(new SourceLocation(3, 1)));
@@ -325,7 +334,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void GetLocation_ShouldReturnEndOfSourceInsertionPosition()
         {
-            SourceReader input = new(new StringReader("-"));
+            using SourceReader input = new(new StringReader("-"));
 
             Assert.That(input.GetLocation(1), Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -334,7 +343,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Consume_ShouldMaintainLocation()
         {
-            SourceReader input = new(new StringReader("ab\ncd\nef"));
+            using SourceReader input = new(new StringReader("ab\ncd\nef"));
 
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
             AssertRead(input.Read(0, 7), "ab\ncd\ne");
@@ -350,7 +359,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ConsumeOneCharacterAtATime_ShouldMaintainLocation()
         {
-            SourceReader input = new(new StringReader("ab\r\nc"));
+            using SourceReader input = new(new StringReader("ab\r\nc"));
 
             Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(1, 3)));
@@ -364,7 +373,7 @@ namespace Pug.Lexer.Tests
         public static void Consume_ShouldMaintainLocationWithSupportedLineBreaks(string lineBreak)
         {
             string inputText = $"ab{lineBreak}cd{lineBreak}ef";
-            SourceReader input = new(new StringReader(inputText));
+            using SourceReader input = new(new StringReader(inputText));
 
             AssertRead(input.Read(0, inputText.Length), inputText);
 
@@ -378,7 +387,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Peek_ShouldBufferOneChunkAtATime()
         {
-            SourceReader input = new(new StringReader(new string('a', 4097)));
+            using SourceReader input = new(new StringReader(new string('a', 4097)));
 
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             Assert.That(input.RetainedLength, Is.EqualTo(4096));
@@ -392,7 +401,7 @@ namespace Pug.Lexer.Tests
         public static void Consume_ShouldDiscardConsumedSegmentAndKeepReadAhead()
         {
             ForwardOnlyTextReader source = new("abcdef");
-            SourceReader input = new(source);
+            using SourceReader input = new(source);
 
             Assert.That(input.Peek(0), Is.EqualTo('a'));
             AssertRead(input.Read(0, 2), "ab");
@@ -410,7 +419,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Consume_ShouldMaintainRetainedWindowAcrossRefills()
         {
-            SourceReader input = new(new ForwardOnlyTextReader("ab\ncdef\ngh"), minReadBufferLength: 4);
+            using SourceReader input = new(new ForwardOnlyTextReader("ab\ncdef\ngh"), minReadBufferLength: 4);
 
             AssertRead(input.Read(0, 4), "ab\nc");
 

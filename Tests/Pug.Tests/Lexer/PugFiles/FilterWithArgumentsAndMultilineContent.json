@@ -25,6 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "addStart",
+    "HasTrailingSeparator": true,
     "MustEscape": false,
     "Expression": "\u0022addStart\u0022",
     "Start": {
@@ -39,6 +40,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "addEnd",
+    "HasTrailingSeparator": false,
     "MustEscape": false,
     "Expression": "\u0022addEnd\u0022",
     "Start": {
@@ -59,6 +61,17 @@
     "End": {
       "Line": 1,
       "Column": 32
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartPipelessTextToken",
+    "Start": {
+      "Line": 1,
+      "Column": 32
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
     }
   },
   {

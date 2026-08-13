@@ -32,6 +32,7 @@ namespace Pug.Internals
             (
                 new ElseIfToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = expression,
                     End = source.Consume(tokenEnd)
@@ -39,6 +40,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("else if ");
+            output.Write(Expression.ToFullString());
         }
     }
 }

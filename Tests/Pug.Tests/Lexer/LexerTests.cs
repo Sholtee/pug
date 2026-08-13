@@ -61,20 +61,24 @@ namespace Pug.Lexer.Tests
 
             resolver.Modifiers.Add(typeInfo =>
             {
+                if (typeof(Token).IsAssignableFrom(typeInfo.Type))
+                {
+                    JsonPropertyInfo document = typeInfo.Properties.Single(static property => property.Name == nameof(Token.Document));
+                    typeInfo.Properties.Remove(document);
+                }
+
                 if (typeInfo.Type != typeof(Token))
                     return;
-
-                IEnumerable<Type> derivedTypes = typeof(Token)
-                    .Assembly
-                    .GetTypes()
-                    .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type));
 
                 typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
                 {
                     TypeDiscriminatorPropertyName = c_typeName
                 };
 
-                foreach (Type derivedType in derivedTypes)
+                foreach (Type derivedType in typeof(Token)
+                    .Assembly
+                    .GetTypes()
+                    .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type)))
                 {
                     typeInfo.PolymorphismOptions.DerivedTypes.Add
                     (
@@ -95,6 +99,7 @@ namespace Pug.Lexer.Tests
                     new SyntaxNodeConverter<ExpressionSyntax>(),
                     new SyntaxNodeConverter<NameSyntax>(),
                     new SyntaxNodeConverter<ParameterListSyntax>(),
+                    new SyntaxNodeConverter<VariableDeclarationSyntax>(),
                     new SyntaxListConverter<StatementSyntax>()
                 },
                 TypeInfoResolver = resolver,
@@ -106,7 +111,7 @@ namespace Pug.Lexer.Tests
         {
             using TextReader reader = new StreamReader(pugFile);
 
-            SourceReader source = new(reader);
+            using SourceReader source = new(reader);
             List<Token> tokens;
 
             try
@@ -123,8 +128,8 @@ namespace Pug.Lexer.Tests
                     [nameof(Exception.Message)] = e.Message,
                 };
 
-                if (e is LexerException lexerException)
-                    jsonObject[nameof(LexerException.Location)] = JsonSerializer.SerializeToNode(lexerException.Location, s_serializerOptions);
+                if (e is SourceException sourceException)
+                    jsonObject[nameof(SourceException.Location)] = JsonSerializer.SerializeToNode(sourceException.Location, s_serializerOptions);
 
                 return jsonObject;
             }
@@ -141,7 +146,6 @@ namespace Pug.Lexer.Tests
                     yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
             }
         }
-
 
         [TestCaseSource(nameof(Cases))]
         public void Tokenize(string pugFile)

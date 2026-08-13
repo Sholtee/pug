@@ -24,25 +24,28 @@ namespace Pug.Internals
             if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                 return false;
 
-            // Pipeless blocks consume line prefixes without producing layout tokens, so
-            // their first nonblank line must establish the document's indentation style.
-            // Otherwise the following would accept spaces after an unrecorded tab:
-            //
-            // script.
-            // <TAB>code
-            //   p
-            state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
+            tokens.Add
+            (
+                new StartPipelessTextToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    End = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
+                }
+            );
 
-            source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
         }
     }
 
     /// <summary>
     /// Represents a plain-text segment inside an indentation-delimited pipeless text block.
     /// </summary>
-    /// <example><code><![CDATA[script.
-    ///   const ready = true;]]></code></example>
+    /// <example><code><![CDATA[script.\n  const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
         public new static bool TryTokenize(LexerState state, IList<Token> tokens)
@@ -54,7 +57,7 @@ namespace Pug.Internals
 
             while (true)
             {
-                if (TryReadText(source, out string text, out int textEnd))
+                if (TryReadText(source, terminator: null, out string text, out int textEnd))
                 {
                     tokenStart ??= source.Location;
                     value.Append(text);
@@ -68,10 +71,6 @@ namespace Pug.Internals
 
                 if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                     break;
-
-                // The opening line may have been blank, so a later nonblank line can be
-                // the first meaningful indentation observed for this pipeless block.
-                state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
                 tokenStart ??= source.Location;
                 value.Append('\n');
@@ -89,6 +88,7 @@ namespace Pug.Internals
             (
                 new PipelessTextToken
                 {
+                    Document = source.Document,
                     Start = start,
                     End = source.Location,
                     Value = value.ToString()

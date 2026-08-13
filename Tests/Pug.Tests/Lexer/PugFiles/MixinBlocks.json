@@ -1,0 +1,228 @@
+[
+  {
+    "$type": "Pug.Internals.MixinToken",
+    "Name": "panel",
+    "InputList": "(string title)",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 26
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Width": 2,
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "section",
+    "Start": {
+      "Line": 2,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 10
+    }
+  },
+  {
+    "$type": "Pug.Internals.ClassToken",
+    "Value": "panel",
+    "Start": {
+      "Line": 2,
+      "Column": 10
+    },
+    "End": {
+      "Line": 2,
+      "Column": 16
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Width": 4,
+    "Start": {
+      "Line": 3,
+      "Column": 1
+    },
+    "End": {
+      "Line": 3,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "h2",
+    "Start": {
+      "Line": 3,
+      "Column": 5
+    },
+    "End": {
+      "Line": 3,
+      "Column": 7
+    }
+  },
+  {
+    "$type": "Pug.Internals.RenderedExpressionToken",
+    "MustEscape": true,
+    "Expression": "title",
+    "Start": {
+      "Line": 3,
+      "Column": 7
+    },
+    "End": {
+      "Line": 3,
+      "Column": 14
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 4,
+      "Column": 1
+    },
+    "End": {
+      "Line": 4,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.MixinBlockToken",
+    "Start": {
+      "Line": 4,
+      "Column": 5
+    },
+    "End": {
+      "Line": 4,
+      "Column": 10
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
+    "Start": {
+      "Line": 5,
+      "Column": 4
+    },
+    "End": {
+      "Line": 5,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
+    "Start": {
+      "Line": 5,
+      "Column": 2
+    },
+    "End": {
+      "Line": 5,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.CallToken",
+    "Name": "panel",
+    "InputList": "(\u0022Details\u0022)",
+    "Start": {
+      "Line": 5,
+      "Column": 1
+    },
+    "End": {
+      "Line": 5,
+      "Column": 18
+    }
+  },
+  {
+    "$type": "Pug.Internals.IndentToken",
+    "Width": 2,
+    "Start": {
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "p",
+    "Start": {
+      "Line": 6,
+      "Column": 3
+    },
+    "End": {
+      "Line": 6,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 6,
+      "Column": 4
+    },
+    "End": {
+      "Line": 6,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.TextToken",
+    "Value": "Body",
+    "Start": {
+      "Line": 6,
+      "Column": 5
+    },
+    "End": {
+      "Line": 6,
+      "Column": 9
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 7,
+      "Column": 1
+    },
+    "End": {
+      "Line": 7,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
+    "Start": {
+      "Line": 7,
+      "Column": 2
+    },
+    "End": {
+      "Line": 7,
+      "Column": 3
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 7,
+      "Column": 1
+    },
+    "End": {
+      "Line": 7,
+      "Column": 1
+    }
+  }
+]

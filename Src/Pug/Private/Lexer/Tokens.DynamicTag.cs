@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new DynamicTagToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = ReadExpression(source, 2, '}', out int tokenEnd),
                     End = source.Consume(tokenEnd)
@@ -31,6 +32,13 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("#{");
+            output.Write(Expression.ToFullString());
+            output.Write("}");
         }
     }
 }

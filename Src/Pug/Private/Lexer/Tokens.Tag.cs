@@ -41,10 +41,11 @@ namespace Pug.Internals
             {
                 int additionalNamespaceSeparator = tagName[(namespaceSeparator + 1)..].IndexOf(':');
                 if (additionalNamespaceSeparator >= 0)
-                    throw new LexerException
+                    throw new SourceException
                     (
                         Resources.TagToken_MultipleNamespaceSeparators,
-                        source.GetLocation(namespaceSeparator + additionalNamespaceSeparator + 1)
+                        source.GetLocation(namespaceSeparator + additionalNamespaceSeparator + 1),
+                        source.Document
                     );
             }
 
@@ -52,6 +53,7 @@ namespace Pug.Internals
             (
                 new TagToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = tagName.ToString(),
                     End = source.Consume(tokenEnd)
@@ -60,5 +62,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(ITextOutput output) => output.Write(Value);
     }
 }

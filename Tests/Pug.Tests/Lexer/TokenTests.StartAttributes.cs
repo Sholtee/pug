@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnStartAttributesToken()
         {
-            SourceReader source = new(new StringReader("(href=\"/\")"));
+            using SourceReader source = new(new StringReader("(href=\"/\")"));
 
             Token token = AssertTokenizes<StartAttributesToken>(new LexerState(source));
 
@@ -25,6 +25,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new StartAttributesToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 2)
                 }));
@@ -37,7 +38,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" href")]
         public static void TryTokenize_ShouldRejectNonStartAttributesToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<StartAttributesToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

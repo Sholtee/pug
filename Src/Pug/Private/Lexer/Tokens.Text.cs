@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,12 +12,16 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Represents a <c>text</c> token for plain text content.
+    /// Represents plain text that recognizes expression and inline tag interpolation.
     /// </summary>
-    /// <example><code><![CDATA[p Inline text]]></code></example>
+    /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
     internal record TextToken : ValueToken
     {
-        protected static bool TryReadText(SourceReader source, out string value, out int textEnd)
+        private static bool IsTokenStart(int marker, int delimiter) =>
+            (delimiter is '{' && marker is '#' or '!') ||
+            (marker is '#' && delimiter is '[');
+
+        protected static bool TryReadText(SourceReader source, char? terminator, out string value, out int textEnd)
         {
             value = null!;
             textEnd = 0;
@@ -24,9 +29,15 @@ namespace Pug.Internals
             StringBuilder? valueBuilder = null;
             int valueStart = 0;
 
+            const string c_stopCharacters = c_lineBreakCharacters + "#!";
+
+            ReadOnlySpan<char> stopCharacters = terminator is { } terminatorCharacter
+                ? [.. c_stopCharacters, terminatorCharacter]
+                : c_stopCharacters;
+
             while (true)
             {
-                textEnd += source.ReadUntil(textEnd, c_lineBreakCharacters + "#!").Length;
+                textEnd += source.ReadUntil(textEnd, stopCharacters).Length;
 
                 if (source.IsEndOfLine(textEnd))
                 {
@@ -37,38 +48,43 @@ namespace Pug.Internals
                     return true;
                 }
 
-                switch (source.Peek(textEnd))
+                if (source.Peek(textEnd) is '\r')
+                    throw new SourceException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd), source.Document);
+
+                if (terminator is { } end && source.Peek(textEnd) == end)
                 {
-                    case '#' or '!':
-                        if (source.Peek(textEnd + 1) is not '{')
-                        {
-                            textEnd++;
-                            continue;
-                        }
+                    if (textEnd is 0)
+                        return false;
 
-                        // escaped interpolation: \#{..}
-                        if (textEnd > 0 && source.Peek(textEnd - 1) is '\\')
-                        {
-                            valueBuilder ??= new StringBuilder();
-
-                            AppendText(valueStart, textEnd - valueStart - 1);
-                            AppendText(textEnd, 2);
-
-                            valueStart = textEnd + 2;
-                            textEnd += 2;
-
-                            continue;
-                        }
-
-                        if (textEnd is 0)
-                            return false;
-
-                        value = ReadTextValue(valueStart, textEnd);
-                        return true;
-
-                    default:
-                        throw new LexerException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd));
+                    value = ReadTextValue(valueStart, textEnd);
+                    return true;
                 }
+
+                if (!IsTokenStart(source.Peek(textEnd), source.Peek(textEnd + 1)))
+                {
+                    textEnd++;
+                    continue;
+                }
+
+                // An escaped token start is text content, without its escape character.
+                if (textEnd > 0 && source.Peek(textEnd - 1) is '\\')
+                {
+                    valueBuilder ??= new StringBuilder();
+
+                    AppendText(valueStart, textEnd - valueStart - 1);
+                    AppendText(textEnd, 2);
+
+                    valueStart = textEnd + 2;
+                    textEnd += 2;
+
+                    continue;
+                }
+
+                if (textEnd is 0)
+                    return false;
+
+                value = ReadTextValue(valueStart, textEnd);
+                return true;
             }
 
             string ReadTextValue(int valueStart, int textEnd)
@@ -91,13 +107,14 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (!TryReadText(source, out string value, out int textEnd))
+            if (!TryReadText(source, terminator: null, out string value, out int textEnd))
                 return false;
 
             tokens.Add
             (
                 new TextToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,
                     End = source.Consume(textEnd)
@@ -105,6 +122,41 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            StringBuilder? escaped = null;
+            ReadOnlySpan<char> remaining = Value.AsSpan();
+            int remainingStart = 0, valueStart = 0;
+
+            while (!remaining.IsEmpty)
+            {
+                int relativeIndex = remaining.IndexOfAny("#!");
+                if (relativeIndex < 0)
+                    break;
+
+                int index = remainingStart + relativeIndex;
+                remainingStart = index + 1;
+                remaining = Value.AsSpan(remainingStart);
+
+                if (index + 1 >= Value.Length || !IsTokenStart(Value[index], Value[index + 1]))
+                    continue;
+
+                escaped ??= new StringBuilder(Value.Length + 1);
+                escaped.Append(Value, valueStart, index - valueStart);
+                escaped.Append('\\');
+                valueStart = index;
+            }
+
+            if (escaped is null)
+            {
+                output.Write(Value);
+                return;
+            }
+
+            escaped.Append(Value, valueStart, Value.Length - valueStart);
+            output.Write(escaped.ToString());
         }
     }
 }

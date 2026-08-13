@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
 
-            Assert.That(AssertTokenizesMany<StartPipelessTextToken>(state), Is.Empty);
+            Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
 
             return state;
         }
@@ -29,7 +29,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnMultilineTextAndLeaveDedentingLineBreak()
         {
-            SourceReader source = new(new StringReader("\n  first\n    second\n  third\np"));
+            using SourceReader source = new(new StringReader("\n  first\n    second\n  third\np"));
             LexerState state = CreateState(source);
 
             Token token = AssertTokenizes<PipelessTextToken>(state);
@@ -38,6 +38,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(4, 8),
                     Value = "  first\n    second\n  third"
@@ -49,7 +50,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStripHolderIndent()
         {
-            SourceReader source = new(new StringReader("\n    first\n      second\n  sibling"));
+            using SourceReader source = new(new StringReader("\n    first\n      second\n  sibling"));
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source, 2));
 
@@ -57,6 +58,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 3),
                     End = new SourceLocation(3, 13),
                     Value = "  first\n    second"
@@ -68,7 +70,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldPreserveBlankLines()
         {
-            SourceReader source = new(new StringReader("\n  first\n\n  third\np"));
+            using SourceReader source = new(new StringReader("\n  first\n\n  third\np"));
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
 
@@ -76,6 +78,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(4, 8),
                     Value = "  first\n\n  third"
@@ -87,7 +90,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldPreserveLeadingBlankLineAfterStart()
         {
-            SourceReader source = new(new StringReader("\n\n  text"));
+            using SourceReader source = new(new StringReader("\n\n  text"));
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
 
@@ -98,6 +101,7 @@ namespace Pug.Lexer.Tests
                 (
                     new PipelessTextToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 1),
                         End = new SourceLocation(3, 7),
                         Value = "\n  text"
@@ -110,7 +114,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopBeforeTextInterpolation()
         {
-            SourceReader source = new(new StringReader("\n  Hello #{name}"));
+            using SourceReader source = new(new StringReader("\n  Hello #{name}"));
             LexerState state = CreateState(source);
 
             Token token = AssertTokenizes<PipelessTextToken>(state);
@@ -119,6 +123,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 9),
                     Value = "  Hello "
@@ -128,9 +133,30 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldStopBeforeTagInterpolation()
+        {
+            using SourceReader source = new(new StringReader("\n  Hello #[strong name]"));
+            LexerState state = CreateState(source);
+
+            Token token = AssertTokenizes<PipelessTextToken>(state);
+
+            Assert.That(
+                token,
+                Is.EqualTo(new PipelessTextToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(2, 1),
+                    End = new SourceLocation(2, 9),
+                    Value = "  Hello "
+                }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
+            Assert.That(source.Read(0, 14).ToString(), Is.EqualTo("#[strong name]"));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldPreserveIndentBeforeTextInterpolation()
         {
-            SourceReader source = new(new StringReader("\n  #{name}"));
+            using SourceReader source = new(new StringReader("\n  #{name}"));
 
             Token[] tokens = AssertTokenizesMany<PipelessTextToken>(CreateState(source));
 
@@ -140,6 +166,7 @@ namespace Pug.Lexer.Tests
                 {
                     new PipelessTextToken
                     {
+                        Document = null,
                         Start = new SourceLocation(2, 1),
                         End = new SourceLocation(2, 3),
                         Value = "  "
@@ -152,7 +179,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldAcceptCrLfAndTrailingEndOfSource()
         {
-            SourceReader source = new(new StringReader("\r\n  text"));
+            using SourceReader source = new(new StringReader("\r\n  text"));
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
 
@@ -160,6 +187,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 7),
                     Value = "  text"
@@ -168,20 +196,20 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldEstablishIndentationCharacterAfterLeadingBlankLine()
+        public static void TryTokenize_ShouldNotEstablishIndentationCharacterAfterLeadingBlankLine()
         {
-            SourceReader source = new(new StringReader("\n\n\ttext"));
+            using SourceReader source = new(new StringReader("\n\n\ttext"));
             LexerState state = CreateState(source);
 
             AssertTokenizes<PipelessTextToken>(state);
 
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
+            Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
         [Test]
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
-            SourceReader source = new(new StringReader("#{name}\np"));
+            using SourceReader source = new(new StringReader("#{name}\np"));
             LexerState state = new(source);
 
             AssertTokenizes<TextInterpolationToken>(state);
@@ -190,21 +218,22 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldRejectTextInterpolationWithoutConsumingIt()
+        [TestCase("#{name}")]
+        [TestCase("#[strong name]")]
+        public static void TryTokenize_ShouldRejectInterpolationWithoutConsumingIt(string input)
         {
-            SourceReader source = new(new StringReader("#{name}"));
+            using SourceReader source = new(new StringReader(input));
             LexerState state = new(source);
 
             AssertRejects<PipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
         [Test]
         public static void TryTokenize_ShouldRejectEndOfSource()
         {
-            SourceReader source = new(new StringReader(string.Empty));
+            using SourceReader source = new(new StringReader(string.Empty));
             LexerState state = new(source);
 
             AssertRejects<PipelessTextToken>(state);

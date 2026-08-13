@@ -61,11 +61,11 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Each loop requires a valid identifier..
+        ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
         /// </summary>
-        internal static string EachToken_InvalidIdentifier {
+        internal static string EachToken_InvalidVariableDeclarations {
             get {
-                return ResourceManager.GetString("EachToken_InvalidIdentifier", resourceCulture);
+                return ResourceManager.GetString("EachToken_InvalidVariableDeclarations", resourceCulture);
             }
         }
         
@@ -75,6 +75,87 @@ namespace Pug.Properties {
         internal static string EachToken_MissingInKeyword {
             get {
                 return ResourceManager.GetString("EachToken_MissingInKeyword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate active block &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_DuplicateBlock {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_DuplicateBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate block operation for &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_DuplicateOperation {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_DuplicateOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;extends&quot; directive must appear at the template&apos;s top level..
+        /// </summary>
+        internal static string TemplateTokenReader_ExtendsMustBeTopLevel {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_ExtendsMustBeTopLevel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;extends&quot; directive must immediately follow the template header..
+        /// </summary>
+        internal static string TemplateTokenReader_InvalidExtends {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_InvalidExtends", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve extended template &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_ExtendsSourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_ExtendsSourceResolutionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown block &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_UnknownBlock {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_UnknownBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Template reference cannot be empty..
+        /// </summary>
+        internal static string FileTemplateSourceResolver_MissingReference {
+            get {
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Relative include requires a referring file path..
+        /// </summary>
+        internal static string FileTemplateSourceResolver_MissingReferringPath {
+            get {
+                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
+        /// </summary>
+        internal static string IEnumerableExtensions_UnsupportedKeyType {
+            get {
+                return ResourceManager.GetString("IEnumerableExtensions_UnsupportedKeyType", resourceCulture);
             }
         }
         
@@ -97,6 +178,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The &quot;{0}&quot; keyword requires a value..
+        /// </summary>
+        internal static string KeywordValueToken_MissingValue {
+            get {
+                return ResourceManager.GetString("KeywordValueToken_MissingValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Failed to tokenize. Supported token types: {0}.
         /// </summary>
         internal static string Lexer_TokenizationFailed {
@@ -104,7 +194,34 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Lexer_TokenizationFailed", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
+        /// </summary>
+        internal static string MixinToken_InvalidParameters {
+            get {
+                return ResourceManager.GetString("MixinToken_InvalidParameters", resourceCulture);
+            }
+        }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Expected token: {0}.
+        /// </summary>
+        internal static string PugParser_ExpectedToken {
+            get {
+                return ResourceManager.GetString("PugParser_ExpectedToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unexpected token: {0}.
+        /// </summary>
+        internal static string PugParser_UnexpectedToken {
+            get {
+                return ResourceManager.GetString("PugParser_UnexpectedToken", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
@@ -113,7 +230,25 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("TagToken_MultipleNamespaceSeparators", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Circular template reference: {0}.
+        /// </summary>
+        internal static string TemplateTokenReader_CircularReference {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_CircularReference", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve included template &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateTokenReader_IncludeSourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_IncludeSourceResolutionFailed", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Unsupported line ending. Use LF or CRLF..
         /// </summary>
@@ -131,7 +266,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("UnbufferedCodeToken_InvalidCode", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Using directive must contain a valid C# namespace name..
         /// </summary>
@@ -149,6 +284,5 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
             }
         }
-        
     }
 }

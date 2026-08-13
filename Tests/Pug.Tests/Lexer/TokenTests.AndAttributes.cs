@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -18,7 +19,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnAndAttributesToken()
         {
-            SourceReader source = new(new StringReader("&attributes(attrs) text"));
+            using SourceReader source = new(new StringReader("&attributes(attrs) text"));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -34,9 +35,9 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldThrowForEmptyExpression()
         {
-            SourceReader source = new(new StringReader("&attributes()"));
+            using SourceReader source = new(new StringReader("&attributes()"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -51,7 +52,7 @@ namespace Pug.Lexer.Tests
             const string c_value = "new Dictionary<string, object?> { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
             string input = $"&attributes({c_value})";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -69,7 +70,7 @@ namespace Pug.Lexer.Tests
             const string c_value = "new { title = \"She said \\\"hi)\\\"\" }";
             string input = $"&attributes({c_value}) next";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<AndAttributesToken>
             (
@@ -93,9 +94,9 @@ namespace Pug.Lexer.Tests
                 "}";
 
             string input = $"&attributes({value})";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -116,7 +117,7 @@ namespace Pug.Lexer.Tests
         [TestCase("text&attributes(attrs)")]
         public static void TryTokenize_ShouldRejectNonAndAttributesToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<AndAttributesToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -126,9 +127,9 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldThrowForInvalidExpression()
         {
             const string c_input = "&attributes(attrs";
-            SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(c_input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -141,9 +142,9 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectMultipleExpressions()
         {
-            SourceReader source = new(new StringReader("&attributes(first, second)"));
+            using SourceReader source = new(new StringReader("&attributes(first, second)"));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<AndAttributesToken>(new LexerState(source))
             )!;
@@ -151,6 +152,21 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 18)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("div&attributes(attrs).tail")]
+        [TestCase("div&attributes(attrs)#tail")]
+        [TestCase("div&attributes(attrs)(title=value)")]
+        [TestCase("div&attributes(attrs)&attributes(other)")]
+        [TestCase("p #[span&attributes(attrs).tail]")]
+        [TestCase("p #[span&attributes(attrs)#tail]")]
+        [TestCase("p #[span&attributes(attrs)(title=value)]")]
+        [TestCase("p #[span&attributes(attrs)&attributes(other)]")]
+        public static void Lexer_ShouldRejectTagModifierAfterAndAttributes(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
     }
 }

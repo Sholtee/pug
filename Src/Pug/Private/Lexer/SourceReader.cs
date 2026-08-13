@@ -14,8 +14,10 @@ namespace Pug.Internals
     /// Reads lexer input forward while retaining already-read text for local rollback.
     /// </summary>
     /// <param name="source">The text source that provides lexer input.</param>
+    /// <param name="document">The optional source document represented by <paramref name="source" />.</param>
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
-    internal sealed class SourceReader(TextReader source, int minReadBufferLength = 4096)
+    /// <param name="leaveOpen"><see langword="true" /> to leave <paramref name="source" /> open when this instance is disposed; otherwise, <see langword="false" />.</param>
+    internal sealed class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096, bool leaveOpen = false) : IDisposable
     {
         #region Private
         private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
@@ -110,6 +112,11 @@ namespace Pug.Internals
         #endregion
 
         /// <summary>
+        /// Gets the source document represented by this reader, if known.
+        /// </summary>
+        public SourceDocument? Document { get; } = document;
+
+        /// <summary>
         /// Gets the current source location after committed characters.
         /// </summary>
         public SourceLocation Location { get; private set; } = new(1, 1);
@@ -141,7 +148,7 @@ namespace Pug.Internals
 
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
-                traversed = traversed.Slice(nextLineBreak + 1);
+                traversed = traversed[(nextLineBreak + 1)..];
             }
 
             return new SourceLocation
@@ -288,9 +295,7 @@ namespace Pug.Internals
 
                     // EnsureBuffered reached EOF. Return only the scanned logical window.
                     if (availableChars <= count)
-                        return availableChars <= 0
-                            ? default
-                            : _buffer.AsSpan(_bufferStart + offset, count);
+                        return availableChars <= 0 ? default : _buffer.AsSpan(_bufferStart + offset, count);
                 }
 
                 int delimiterIndex = _buffer
@@ -306,6 +311,15 @@ namespace Pug.Internals
         /// Gets a value indicating whether the underlying source has no more characters to read.
         /// </summary>
         public bool EndOfSource { get; private set; }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (!leaveOpen)
+                source.Dispose();
+
+            GC.SuppressFinalize(this);
+        }
     }
 
     internal static class SourceReaderExtensions

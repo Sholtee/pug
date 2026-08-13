@@ -29,6 +29,7 @@ namespace Pug.Internals
             (
                 new ColonToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(1 + spaces)
                 }
@@ -36,5 +37,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(ITextOutput output) => output.Write(": ");
     }
 }

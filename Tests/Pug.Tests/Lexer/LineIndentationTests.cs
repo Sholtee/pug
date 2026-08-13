@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryRead_ShouldRejectInputWithoutLineBreak()
         {
-            SourceReader source = new(new StringReader("  span"));
+            using SourceReader source = new(new StringReader("  span"));
             LexerState state = new(source);
             state.Indentation.IndentCharacter = '\t';
 
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", "\t\t", 2, '\t', TestName = "TryRead_ShouldReadTabIndentation_WithCrLf")]
         public static void TryRead_ShouldReadIndentation(string lineBreak, string indents, int lineBreakLength, char indentCharacter)
         {
-            SourceReader source = new(new StringReader($"{lineBreak}{indents}span"));
+            using SourceReader source = new(new StringReader($"{lineBreak}{indents}span"));
             LexerState state = new(source);
 
             bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
@@ -63,7 +63,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_prefix = "prefix";
 
-            SourceReader source = new(new StringReader($"{c_prefix}\n  span"));
+            using SourceReader source = new(new StringReader($"{c_prefix}\n  span"));
 
             bool result = LineIndentation.TryRead(new LexerState(source), c_prefix.Length, out LineIndentation indentation);
 
@@ -82,7 +82,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n\t \r\n", 2)]
         public static void TryRead_ShouldIgnoreMixedWhitespaceOnBlankLines(string input, int lineBreakLength)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
             LexerState state = new(source);
             state.Indentation.IndentCharacter = ' ';
 
@@ -103,11 +103,11 @@ namespace Pug.Lexer.Tests
         [TestCase("\n\tspan", ' ', 1, TestName = "TryRead_ShouldRejectIndentationCharacterChange")]
         public static void TryRead_ShouldRejectMixedIndentation(string input, char? indentCharacter, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
             LexerState state = new(source);
             state.Indentation.IndentCharacter = indentCharacter;
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => LineIndentation.TryRead(state, out _)
             )!;

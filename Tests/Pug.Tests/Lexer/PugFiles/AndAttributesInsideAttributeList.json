@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.LexerException",
+  "$type": "Pug.SourceException",
   "Message": "Failed to tokenize. Supported token types: EosToken, IndentToken, NewlineToken, OutdentToken, ColonToken, AndAttributesToken, ClassToken, RenderedExpressionToken, IdToken, SlashToken, StartAttributesToken, TextToken, DotToken",
   "Location": {
     "Line": 1,

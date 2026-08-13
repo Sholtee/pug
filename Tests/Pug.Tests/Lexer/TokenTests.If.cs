@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
         [TestCase("unless(user.IsAdmin)", "!((user.IsAdmin))")]
         public static void TryTokenize_ShouldReturnIfToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<IfToken>
             (
@@ -45,7 +45,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "Model.Items[GetIndex(\"not ]\")].Any(item => item.IsVisible)";
             string input = "if " + c_expression;
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<IfToken>
             (
@@ -67,7 +67,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "user.IsAdmin";
             string statement = "if " + c_expression + trailingWhitespace;
             string input = statement + lineBreak + "p Admin";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<IfToken>
             (
@@ -93,7 +93,7 @@ namespace Pug.Lexer.Tests
                 input = "if " + expression + lineBreak + "p Welcome",
                 expected = "user.IsEnabled " + lineBreak + c_secondExpressionLine;
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<IfToken>
             (
@@ -117,7 +117,7 @@ namespace Pug.Lexer.Tests
         [TestCase("else if user.IsAdmin")]
         public static void TryTokenize_ShouldRejectNonIfToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<IfToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -136,9 +136,9 @@ namespace Pug.Lexer.Tests
         [TestCase("unless(user\r\n)")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<IfToken>(new LexerState(source))
             )!;

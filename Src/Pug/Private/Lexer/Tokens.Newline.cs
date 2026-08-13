@@ -30,6 +30,7 @@ namespace Pug.Internals
             (
                 new NewlineToken
                 {
+                    Document = state.Source.Document,
                     Start = new SourceLocation(line, 1),
                     End = new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
                 }
@@ -46,5 +47,7 @@ namespace Pug.Internals
 
             return TryTokenize(state, tokens, lineIndentation);
         }
+
+        public override void WriteTo(ITextOutput output) => output.WriteLine();
     }
 }

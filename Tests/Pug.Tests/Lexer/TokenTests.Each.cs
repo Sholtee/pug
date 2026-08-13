@@ -15,17 +15,17 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class EachTokenTests : ExpressionTokenTest
     {
-        [TestCase("each item in items", "item", null, "items")]
-        [TestCase("for item in items", "item", null, "items")]
-        [TestCase("for item in items\t", "item", null, "items")]
-        [TestCase("for item in (await GetItems()) ", "item", null, "(await GetItems())")]
-        [TestCase("each item, index in items", "item", "index", "items")]
-        [TestCase("for item,\tindex in items", "item", "index", "items")]
-        [TestCase("for item, index in items\t", "item", "index", "items")]
-        [TestCase("for item,index in (await GetItems()) ", "item", "index", "(await GetItems())")]
+        [TestCase("each (Item item) in items", "Item item", null, "items")]
+        [TestCase("for (Item item) in items", "Item item", null, "items")]
+        [TestCase("for (Item item) in items\t", "Item item", null, "items")]
+        [TestCase("for (Item item) in (await GetItems()) ", "Item item", null, "(await GetItems())")]
+        [TestCase("each (Item item, int index) in items", "Item item", "int index", "items")]
+        [TestCase("for (Item item,\tint index) in items", "Item item", "int index", "items")]
+        [TestCase("for (Item item, int index) in items\t", "Item item", "int index", "items")]
+        [TestCase("for (Dictionary<string, Item> item, long index) in (await GetItems()) ", "Dictionary<string, Item> item", "long index", "(await GetItems())")]
         public static void TryTokenize_ShouldReturnEachToken(string input, string value, string? key, string code)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             EachToken token = AssertExpressionToken<EachToken>
             (
@@ -38,8 +38,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Value, Is.EqualTo(value));
-                    Assert.That(token.Key, Is.EqualTo(key));
+                    Assert.That(token.Value.ToString(), Is.EqualTo(value));
+                    Assert.That(token.Key?.ToString(), Is.EqualTo(key));
                 }
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -50,9 +50,9 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReadNestedExpression()
         {
             const string c_expression = "GetItems(Model[GetIndex(\"not ]\")], \"not )\")";
-            string input = $"each _item, index0 in {c_expression}";
+            string input = $"each (Item _item, int index0) in {c_expression}";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             EachToken token = AssertExpressionToken<EachToken>
             (
@@ -65,8 +65,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Value, Is.EqualTo("_item"));
-                    Assert.That(token.Key, Is.EqualTo("index0"));
+                    Assert.That(token.Value.ToString(), Is.EqualTo("Item _item"));
+                    Assert.That(token.Key?.ToString(), Is.EqualTo("int index0"));
                 }
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -81,26 +81,26 @@ namespace Pug.Lexer.Tests
         {
             const string c_code = "items";
             string expectedCode = c_code + trailingWhitespace;
-            string input = "each item in " + expectedCode + lineBreak + "p= item";
+            string input = "each (Item item) in " + expectedCode + lineBreak + "p= item";
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             EachToken token = AssertExpressionToken<EachToken>
             (
                 new LexerState(source),
                 new SourceLocation(1, 1),
-                new SourceLocation(1, expectedCode.Length + 14),
+                new SourceLocation(1, expectedCode.Length + 21),
                 c_code
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Value, Is.EqualTo("item"));
+                    Assert.That(token.Value.ToString(), Is.EqualTo("Item item"));
                     Assert.That(token.Key, Is.Null);
                 }
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedCode.Length + 14)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedCode.Length + 21)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
@@ -109,7 +109,7 @@ namespace Pug.Lexer.Tests
         [TestCase("item in items")]
         public static void TryTokenize_ShouldRejectNonEachToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<EachToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -118,7 +118,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopKeywordLookaheadAtLineBreak()
         {
-            SourceReader source = new(new StringReader("div\ndiv"), minReadBufferLength: 1);
+            using SourceReader source = new(new StringReader("div\ndiv"), minReadBufferLength: 1);
 
             AssertRejects<EachToken>(new LexerState(source));
 
@@ -128,36 +128,41 @@ namespace Pug.Lexer.Tests
         [TestCase("each", 5)]
         [TestCase("each\n", 5)]
         [TestCase("each ", 6)]
-        [TestCase("each 1item in items", 6)]
+        [TestCase("each Item item in items", 6)]
         [TestCase("for", 4)]
         [TestCase("for\n", 4)]
         [TestCase("for ", 5)]
-        [TestCase("for 1item in items", 5)]
-        [TestCase("each item, 1index in items", 12)]
-        [TestCase("for item, 1index in items", 11)]
-        public static void TryTokenize_ShouldThrowForInvalidIdentifier(string input, int expectedColumn)
+        [TestCase("for Item item in items", 5)]
+        [TestCase("each (int item", 15)]
+        [TestCase("each () in items", 6)]
+        [TestCase("each (var item) in items", 6)]
+        [TestCase("each (int 1item) in items", 11)]
+        [TestCase("each (int item, int index, int other) in items", 6)]
+        [TestCase("each (ref int item) in items", 6)]
+        [TestCase("each (int item = 0) in items", 6)]
+        public static void TryTokenize_ShouldThrowForInvalidVariableDeclarations(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<EachToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidIdentifier));
+            Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidVariableDeclarations));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("each item of items", 11)]
-        [TestCase("each item, index items", 18)]
-        [TestCase("for item of items", 10)]
-        [TestCase("for item, index items", 17)]
+        [TestCase("each (Item item) of items", 18)]
+        [TestCase("each (Item item, int index) items", 29)]
+        [TestCase("for (Item item) of items", 17)]
+        [TestCase("for (Item item, int index) items", 28)]
         public static void TryTokenize_ShouldThrowForMissingInKeyword(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<EachToken>(new LexerState(source))
             )!;
@@ -167,15 +172,15 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("each item in", 13)]
-        [TestCase("each item in ", 14)]
-        [TestCase("each item in items[0", 21)]
-        [TestCase("each item in (items\n)", 20)]
+        [TestCase("each (Item item) in", 20)]
+        [TestCase("each (Item item) in ", 21)]
+        [TestCase("each (Item item) in items[0", 28)]
+        [TestCase("each (Item item) in (items\n)", 27)]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<EachToken>(new LexerState(source))
             )!;

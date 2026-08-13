@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [TestCase(1, TestName = "TryTokenize_ShouldRejectLowerIndentationWithoutChangingState")]
         public static void TryTokenize_ShouldRejectSameOrLowerIndentationWithoutChangingState(int indents)
         {
-            SourceReader source = new(new StringReader($"\n{new string(' ', indents)}span"));
+            using SourceReader source = new(new StringReader($"\n{new string(' ', indents)}span"));
             LexerState state = new(source);
             state.Indentation.IndentCharacter = ' ';
             state.Indentation.PushIndent(2);
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnIndentTokenAndUpdateStateForGreaterIndentation()
         {
-            SourceReader source = new(new StringReader("\n  span"));
+            using SourceReader source = new(new StringReader("\n  span"));
             LexerState state = new(source);
 
             Token token = AssertTokenizes<LayoutToken>(state);
@@ -50,6 +50,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 3),
                     Width = 2
@@ -64,7 +65,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldPushIndentWithoutReplacingEstablishedCharacter()
         {
-            SourceReader source = new(new StringReader("\n    span"));
+            using SourceReader source = new(new StringReader("\n    span"));
             LexerState state = new(source);
             state.Indentation.IndentCharacter = ' ';
             state.Indentation.PushIndent(2);
@@ -75,6 +76,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
+                    Document = null,
                     Start = new SourceLocation(2, 1),
                     End = new SourceLocation(2, 5),
                     Width = 4

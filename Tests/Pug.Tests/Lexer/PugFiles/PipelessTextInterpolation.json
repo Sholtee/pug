@@ -23,6 +23,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartPipelessTextToken",
+    "Start": {
+      "Line": 1,
+      "Column": 3
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
+    }
+  },
+  {
     "$type": "Pug.Internals.PipelessTextToken",
     "Value": "  ",
     "Start": {

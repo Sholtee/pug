@@ -26,6 +26,7 @@ namespace Pug.Internals
             (
                 new AndAttributesToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = ReadExpression(source, c_attributes.Length, ')', out int tokenEnd),
                     End = source.Consume(tokenEnd),
@@ -33,6 +34,13 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("&attributes(");
+            output.Write(Expression.ToFullString());
+            output.Write(")");
         }
     }
 }

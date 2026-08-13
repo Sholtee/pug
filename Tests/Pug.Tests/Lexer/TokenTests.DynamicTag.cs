@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#{tagFactory(\"section\")}", "tagFactory(\"section\")")]
         public static void TryTokenize_ShouldReturnDynamicTagToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<DynamicTagToken>
             (
@@ -35,7 +35,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldStopAfterInterpolation()
         {
-            SourceReader source = new(new StringReader("#{tagName}.class"));
+            using SourceReader source = new(new StringReader("#{tagName}.class"));
 
             AssertExpressionToken<DynamicTagToken>
             (
@@ -57,7 +57,7 @@ namespace Pug.Lexer.Tests
         [TestCase("!{tagName}")]
         public static void TryTokenize_ShouldRejectNonDynamicTagToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DynamicTagToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -68,9 +68,9 @@ namespace Pug.Lexer.Tests
         [TestCase("#{tagName\n}", 10)]
         public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input, int expectedColumn)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<DynamicTagToken>(new LexerState(source))
             )!;

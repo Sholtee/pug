@@ -54,8 +54,29 @@ parameter must include a C# type and name:
 mixin list(string[] items)
 ```
 
-An empty parameter list remains valid. Untyped parameter names are rejected so
-the declaration has the same parameter semantics as its generated C# method.
+An empty parameter list remains valid. Parameters must be ordinary, explicitly
+typed, by-value C# parameters. Parameter attributes and modifiers such as
+`params`, `ref`, `out`, `in`, `this`, and `scoped` are rejected. Default values
+remain supported.
+
+## Typed Each Bindings
+
+PugJS each loops use untyped JavaScript bindings:
+
+```pug
+each item, index in items
+```
+
+PUG requires one or two parenthesized C# variable declarations with explicit
+types:
+
+```pug
+each (Item item, int index) in items
+```
+
+The second key or index declaration remains optional. Untyped bindings and
+`var` are rejected because the generated surrounding C# code may require the
+declared type outside the immediate iteration statement.
 
 ## Nonempty Unbuffered Code
 
@@ -94,28 +115,63 @@ their normal semicolons:
   Render(title);
 ```
 
-## No Tag Interpolation
+## Unbuffered Code Cannot Own PUG Blocks
 
-PugJS supports inline tag interpolation with `#[...]`, for example:
-
-```pug
-div This is a #[b bold] text
-```
-
-PUG does not support this syntax as a structural feature. Inside text content,
-`#[...]` is treated as ordinary text. Use regular child nodes and piped text
-instead, keeping any required spaces in the surrounding text nodes:
+PugJS allows an unbuffered JavaScript control statement to use an indented Pug
+block as its body:
 
 ```pug
-div
-  | This is a
-  b: span: bold
-  |  text
+- for (var x = 0; x < 3; x++)
+  li= x
 ```
 
-The block form is more regular, supports nested structure naturally, and avoids
-extra parser complexity for a feature that is only shorthand for markup that can
-already be expressed with existing syntax.
+PUG does not attach indented template content to an unbuffered C# statement.
+Unbuffered code supplies complete C# statements; structural control flow over
+rendered content must use PUG constructs. A counting loop can normally be
+expressed with `each`:
+
+```pug
+each (int x) in Enumerable.Range(0, 3)
+  li= x
+```
+
+Stateful iteration can instead use `while` with ordinary unbuffered statements:
+
+```pug
+- int x = 0
+while x < 3
+  li= x
+  - x++
+```
+
+Keeping C# statements separate from template-owned blocks avoids special
+lowering for arbitrary C# constructs such as `for`, `using`, `lock`, and
+`try`/`catch`, including their scoping and clause-association rules.
+
+## Tag Interpolation
+
+PUG supports inline tag interpolation with `#[...]`, for example:
+
+```pug
+div This is #[span(class=importance): strong important] text
+```
+
+Interpolation content must start with a tag. Normal tag-local syntax remains
+available, including attributes, class and ID shorthand, dynamic tag names,
+`&attributes`, self-closing tags, inline text, and value interpolation. Colon
+expansion provides inline tag nesting:
+
+```pug
+div #[span(data-kind=kind): strong Hello #{name}]
+```
+
+Tag interpolation does not accept layout tokens, so indentation-based nesting
+is not available. C# expressions within attributes, dynamic tag names, and value
+interpolation may use explicit continuation markers. Rendered expressions,
+statement constructs, piped text, mixin calls, pipeless content, and nested
+`#[...]` interpolation are not recognized in this mode. A word that is also a
+PUG keyword is treated as a tag name here because the interpolation grammar is
+tag-only.
 
 ## No Raw HTML Lines
 

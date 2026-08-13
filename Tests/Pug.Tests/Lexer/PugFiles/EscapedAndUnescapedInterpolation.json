@@ -120,6 +120,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 3,
       "Column": 2

@@ -21,7 +21,7 @@ namespace Pug.Lexer.Tests
         [TestCase("case(user.Role)", "(user.Role)")]
         public static void TryTokenize_ShouldReturnCaseToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<CaseToken>
             (
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         {
             const string c_expression = "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)";
             string input = "case " + c_expression;
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<CaseToken>
             (
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
             const string c_expression = "user.Role";
             string statement = "case " + c_expression + trailingWhitespace;
             string input = statement + lineBreak + "when Role.Admin";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<CaseToken>
             (
@@ -84,7 +84,7 @@ namespace Pug.Lexer.Tests
         [TestCase("when Role.Admin")]
         public static void TryTokenize_ShouldRejectNonCaseToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CaseToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -98,9 +98,9 @@ namespace Pug.Lexer.Tests
         [TestCase("case user.Items[0")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => TryTokenize<CaseToken>(new LexerState(source))
             )!;

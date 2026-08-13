@@ -1,7 +1,14 @@
 #nullable enable
-Pug.LexerException
-Pug.LexerException.LexerException(string! message, Pug.SourceLocation location) -> void
-Pug.LexerException.Location.get -> Pug.SourceLocation
+Pug.SourceDocument
+Pug.SourceDocument.FilePath.get -> string?
+Pug.SourceDocument.FilePath.init -> void
+Pug.SourceDocument.Name.get -> string!
+Pug.SourceDocument.Name.init -> void
+Pug.SourceDocument.SourceDocument(string! Name, string? FilePath = null) -> void
+Pug.SourceException
+Pug.SourceException.Document.get -> Pug.SourceDocument?
+Pug.SourceException.Location.get -> Pug.SourceLocation
+Pug.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.SourceLocation
 Pug.SourceLocation.Column.get -> int
 Pug.SourceLocation.Column.init -> void

@@ -18,13 +18,14 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnColonToken()
         {
-            SourceReader source = new(new StringReader(":  strong"));
+            using SourceReader source = new(new StringReader(":  strong"));
 
             Token token = AssertTokenizes<ColonToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ColonToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 4)
                 }));
@@ -39,7 +40,7 @@ namespace Pug.Lexer.Tests
         [TestCase("text")]
         public static void TryTokenize_ShouldRejectNonColonToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<ColonToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -49,9 +50,20 @@ namespace Pug.Lexer.Tests
         [TestCase("p: \n  span")]
         public static void Lexer_ShouldRequireAStatementAfterColon(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<LexerException>(() => Lexer.Tokenize(source).ToArray());
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+        }
+
+        [TestCase("p: +card()")]
+        [TestCase("p: = value")]
+        [TestCase("p: | text")]
+        [TestCase("p: - code")]
+        public static void Lexer_ShouldRejectNonTagBlockExpansion(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
     }
 }

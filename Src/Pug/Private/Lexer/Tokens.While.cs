@@ -26,6 +26,7 @@ namespace Pug.Internals
             (
                 new WhileToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = expression,
                     End = source.Consume(tokenEnd)
@@ -33,6 +34,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("while ");
+            output.Write(Expression.ToFullString());
         }
     }
 }

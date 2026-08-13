@@ -80,6 +80,7 @@ namespace Pug.Internals
 
                 return new BlockToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = name.ToString(),
                     End = source.Consume(tokenEnd),
@@ -101,6 +102,21 @@ namespace Pug.Internals
                 nextOffset = offset + keyword.Length + spaces;
                 return true;
             }
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write
+            (
+                Mode switch
+                {
+                    BlockMode.Replace => "block ",
+                    BlockMode.Prepend => "block prepend ",
+                    BlockMode.Append => "block append ",
+                    _ => throw new NotSupportedException(Mode.ToString())
+                }
+            );
+            output.Write(Value);
         }
     }
 }

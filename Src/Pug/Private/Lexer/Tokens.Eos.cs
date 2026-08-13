@@ -27,8 +27,10 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
+                        Document = source.Document,
                         Start = new SourceLocation(source.Location.Line, indentation.CurrentIndent),
-                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
+                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1),
+                        Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
 
@@ -36,12 +38,17 @@ namespace Pug.Internals
             (
                 new EosToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Location
                 }
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
         }
     }
 }

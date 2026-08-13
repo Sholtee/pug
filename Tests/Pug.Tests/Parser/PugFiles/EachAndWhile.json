@@ -1,0 +1,89 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugEachNode",
+      "Value": "Item item",
+      "Key": "int index",
+      "Items": "items",
+      "Body": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "p"
+          },
+          "Attributes": [
+            {
+              "Source": "EachAndWhile.pug@2:5-2:21",
+              "Name": "data-index",
+              "Value": {
+                "$type": "PugExpressionAttributeValue",
+                "Expression": "index"
+              },
+              "MustEscape": true
+            }
+          ],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugExpressionNode",
+              "Expression": "item.Name",
+              "MustEscape": true,
+              "Source": "EachAndWhile.pug@2:22-2:33"
+            }
+          ],
+          "Source": "EachAndWhile.pug@2:3-2:4"
+        }
+      ],
+      "ElseBody": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "p"
+          },
+          "Attributes": [],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugTextNode",
+              "Value": "Empty",
+              "Source": "EachAndWhile.pug@4:5-4:10"
+            }
+          ],
+          "Source": "EachAndWhile.pug@4:3-4:4"
+        }
+      ],
+      "Source": "EachAndWhile.pug@1:1-1:37"
+    },
+    {
+      "$type": "PugWhileNode",
+      "Condition": "enumerator.MoveNext()",
+      "Body": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "p"
+          },
+          "Attributes": [],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugExpressionNode",
+              "Expression": "enumerator.Current",
+              "MustEscape": true,
+              "Source": "EachAndWhile.pug@6:4-6:24"
+            }
+          ],
+          "Source": "EachAndWhile.pug@6:3-6:4"
+        }
+      ],
+      "Source": "EachAndWhile.pug@5:1-5:28"
+    }
+  ]
+}

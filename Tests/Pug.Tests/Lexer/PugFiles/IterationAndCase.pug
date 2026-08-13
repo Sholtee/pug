@@ -1,4 +1,4 @@
-each item, index in await controller.GetItems(Model.Filters[GetIndex("featured")])
+each (Item item, int index) in await controller.GetItems(Model.Filters[GetIndex("featured")])
   article.card(data-index=Model.Items[GetIndex("featured")].Metadata["index"] ?? index)
     h3= await controller.GetTitle(item.Id)
     p #{formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)}

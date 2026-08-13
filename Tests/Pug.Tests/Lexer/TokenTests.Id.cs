@@ -25,13 +25,14 @@ namespace Pug.Lexer.Tests
         [TestCase("#---", "---")]
         public static void TryTokenize_ShouldReturnIdToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<IdToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IdToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = value
@@ -49,13 +50,14 @@ namespace Pug.Lexer.Tests
         {
             int tokenEnd = input.IndexOf(remaining, StringComparison.Ordinal);
 
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<IdToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IdToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, tokenEnd + 1),
                     Value = value
@@ -74,7 +76,7 @@ namespace Pug.Lexer.Tests
         [TestCase(".main")]
         public static void TryTokenize_ShouldRejectNonIdToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<IdToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

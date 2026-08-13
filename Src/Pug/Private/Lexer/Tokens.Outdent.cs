@@ -13,7 +13,7 @@ namespace Pug.Internals
     /// Represents an <c>outdent</c> token emitted when a nested block ends.
     /// </summary>
     /// <example><code><![CDATA[ul\n  li One\np Outside]]></code></example>
-    internal sealed record OutdentToken : LayoutToken
+    internal sealed record OutdentToken : IndentationToken
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
@@ -29,7 +29,7 @@ namespace Pug.Internals
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
                 if (indentation.NextIndent < lineIndentation.Indents)
-                    throw new LexerException
+                    throw new SourceException
                     (
                         string.Format
                         (
@@ -38,7 +38,8 @@ namespace Pug.Internals
                             indentation.NextIndent,
                             indentation.CurrentIndent
                         ),
-                        state.Source.Location
+                        state.Source.Location,
+                        state.Source.Document
                     );
 
                 // Emit before popping so the span marks the indentation column being closed.
@@ -46,8 +47,10 @@ namespace Pug.Internals
                 (
                     new OutdentToken
                     {
+                        Document = state.Source.Document,
                         Start = new SourceLocation(outdentLine, indentation.CurrentIndent),
-                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
+                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1),
+                        Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
             }

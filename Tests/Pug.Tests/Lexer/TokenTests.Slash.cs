@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnSlashToken()
         {
-            SourceReader source = new(new StringReader("/text"));
+            using SourceReader source = new(new StringReader("/text"));
 
             Token token = AssertTokenizes<SlashToken>(new LexerState(source));
 
@@ -26,6 +26,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 2)
                 }));
@@ -37,7 +38,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak_WithCrLf")]
         public static void TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak(string lineBreak)
         {
-            SourceReader source = new(new StringReader("/ \t" + lineBreak + "text"));
+            using SourceReader source = new(new StringReader("/ \t" + lineBreak + "text"));
 
             Token token = AssertTokenizes<SlashToken>(new LexerState(source));
 
@@ -45,6 +46,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 4)
                 }));
@@ -55,7 +57,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeTrailingWhitespaceAtEndOfSource()
         {
-            SourceReader source = new(new StringReader("/ \t"));
+            using SourceReader source = new(new StringReader("/ \t"));
 
             Token token = AssertTokenizes<SlashToken>(new LexerState(source));
 
@@ -63,6 +65,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 4)
                 }));
@@ -73,7 +76,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldConsumeWhitespaceBeforeText()
         {
-            SourceReader source = new(new StringReader("/ text"));
+            using SourceReader source = new(new StringReader("/ text"));
 
             Token token = AssertTokenizes<SlashToken>(new LexerState(source));
 
@@ -81,6 +84,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 3)
                 }));
@@ -93,7 +97,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" /")]
         public static void TryTokenize_ShouldRejectNonSlashToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<SlashToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -103,7 +107,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldRecognizeExplicitSelfClosingTag()
         {
-            SourceReader source = new(new StringReader("br/"));
+            using SourceReader source = new(new StringReader("br/"));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 
@@ -113,17 +117,20 @@ namespace Pug.Lexer.Tests
                 {
                     new TagToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 3),
                         Value = "br"
                     },
                     new SlashToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 3),
                         End = new SourceLocation(1, 4)
                     },
                     new EosToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 4),
                         End = new SourceLocation(1, 4)
                     }
@@ -135,7 +142,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldRecognizeExplicitSelfClosingTagBeforeLineBreak()
         {
-            SourceReader source = new(new StringReader("br/\np"));
+            using SourceReader source = new(new StringReader("br/\np"));
 
             Token[] tokens = Lexer.Tokenize(source).ToArray();
 
@@ -164,9 +171,9 @@ namespace Pug.Lexer.Tests
         [TestCase("br/= value", "= value", 4)]
         public static void Lexer_ShouldRejectTagContinuationsAfterSlash(string input, string remaining, int column)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
-            LexerException error = Assert.Throws<LexerException>
+            SourceException error = Assert.Throws<SourceException>
             (
                 () => Lexer.Tokenize(source).ToArray()
             )!;

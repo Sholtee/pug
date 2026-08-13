@@ -25,6 +25,7 @@ namespace Pug.Internals
             (
                 new EndAttributesToken
                 {
+                    Document = source.Document,
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(1)
                 }
@@ -32,5 +33,8 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(ITextOutput output)
+            => output.Write(")");
     }
 }

@@ -22,6 +22,8 @@ namespace Pug.Internals
     internal sealed record UnbufferedCodeToken : Token
     {
         #region Private
+        private const string c_nestedIndentation = "  ";
+
         private static SyntaxList<StatementSyntax> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
         {
             const string
@@ -51,10 +53,39 @@ namespace Pug.Internals
                     tokenEnd
                 );
 
-                throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset));
+                throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
             }
 
             return body.Statements;
+        }
+
+        private static void WriteNested(ITextOutput output, string value)
+        {
+            int valueStart = 0;
+
+            while (valueStart < value.Length)
+            {
+                int
+                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
+                    valueEnd = relativeValueEnd < 0
+                        ? value.Length
+                        : valueStart + relativeValueEnd;
+
+                if (valueEnd > valueStart)
+                {
+                    output.Write(c_nestedIndentation);
+                    output.Write(value.Substring(valueStart, valueEnd - valueStart));
+                }
+
+                if (valueEnd == value.Length)
+                    break;
+
+                if (value[valueEnd] is '\r' && valueEnd + 1 < value.Length && value[valueEnd + 1] is '\n')
+                    valueEnd++;
+
+                output.WriteLine();
+                valueStart = valueEnd + 1;
+            }
         }
         #endregion
 
@@ -100,10 +131,11 @@ namespace Pug.Internals
                 // For comment-only input, the parser-only terminator is the sole statement.
                 // Removing it must not turn the token into an apparently valid empty list.
                 if (statements.Count is 0)
-                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart));
+                    throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart), source.Document);
 
                 return new UnbufferedCodeToken
                 {
+                    Document = source.Document,
                     Start = start,
                     Statements = statements,
                     End = source.Consume(tokenEnd)
@@ -120,14 +152,6 @@ namespace Pug.Internals
                     {
                         if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
                             break;
-
-                        // Block code consumes line prefixes without producing layout tokens.
-                        // Record its first nonblank indentation so a later space-indented line
-                        // cannot silently follow an unrecorded tab, as in:
-                        // -
-                        // <TAB>code
-                        //   p
-                        state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
                     }
 
                     int contentStart = tokenEnd + lineIndentation.PrefixLength;
@@ -146,10 +170,11 @@ namespace Pug.Internals
                 );
 
                 if (statements.Count is 0)
-                    throw new LexerException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd));
+                    throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd), source.Document);
 
                 return new UnbufferedCodeToken
                 {
+                    Document = source.Document,
                     Start = start,
                     Statements = statements,
                     End = source.Consume(tokenEnd)
@@ -161,5 +186,23 @@ namespace Pug.Internals
         /// Gets the parsed C# statements.
         /// </summary>
         public required SyntaxList<StatementSyntax> Statements { get; init; }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("-");
+            output.WriteLine();
+
+            for (int index = 0; index < Statements.Count; index++)
+            {
+                if (index > 0)
+                    output.WriteLine();
+
+                string value = Statements[index]
+                    .NormalizeWhitespace(indentation: c_nestedIndentation, eol: output.NewLine)
+                    .ToFullString();
+
+                WriteNested(output, value);
+            }
+        }
     }
 }

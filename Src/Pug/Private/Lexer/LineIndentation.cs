@@ -41,7 +41,7 @@ namespace Pug.Internals
         /// <returns>
         /// <see langword="true"/> if a physical line break starts at the current source position; otherwise, <see langword="false"/>.
         /// </returns>
-        /// <exception cref="LexerException">
+        /// <exception cref="SourceException">
         /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
         /// </exception>
         public static bool TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
@@ -61,7 +61,7 @@ namespace Pug.Internals
         /// <returns>
         /// <see langword="true"/> if a physical line break starts at <paramref name="offset"/>; otherwise, <see langword="false"/>.
         /// </returns>
-        /// <exception cref="LexerException">
+        /// <exception cref="SourceException">
         /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
         /// </exception>
         public static bool TryRead(LexerState state, int offset, out LineIndentation indentation)
@@ -94,10 +94,11 @@ namespace Pug.Internals
                 int matchingIndents = source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value });
 
                 if (matchingIndents != indents)
-                    throw new LexerException
+                    throw new SourceException
                     (
                         Resources.IndentToken_MixedIndentation,
-                        source.GetLocation(offset + lineBreakLength + matchingIndents)
+                        source.GetLocation(offset + lineBreakLength + matchingIndents),
+                        source.Document
                     );
             }
 

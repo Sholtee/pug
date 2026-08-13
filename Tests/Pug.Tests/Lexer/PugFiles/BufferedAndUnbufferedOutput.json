@@ -84,6 +84,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 3,
+      "Column": 2
+    },
+    "End": {
+      "Line": 3,
+      "Column": 3
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Hello ",
     "Start": {
@@ -129,6 +140,17 @@
     "End": {
       "Line": 4,
       "Column": 2
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 4,
+      "Column": 2
+    },
+    "End": {
+      "Line": 4,
+      "Column": 3
     }
   },
   {

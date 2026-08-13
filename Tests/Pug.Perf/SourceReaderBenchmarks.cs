@@ -28,7 +28,7 @@ namespace Pug.Perf
         [Benchmark]
         public int ConsumeOneCharacterAtATime()
         {
-            SourceReader reader = new(new StringReader(_source));
+            using SourceReader reader = new(new StringReader(_source));
 
             while (reader.Peek(0) is not -1)
                 reader.Consume(1);
@@ -53,7 +53,7 @@ namespace Pug.Perf
         [Benchmark]
         public int ReadUntilMissingDelimiter()
         {
-            SourceReader reader = new(new StringReader(_source));
+            using SourceReader reader = new(new StringReader(_source));
 
             return reader.ReadUntil(0, ";").Length;
         }

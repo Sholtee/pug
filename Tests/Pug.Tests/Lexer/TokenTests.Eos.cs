@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldRejectWhenInputRemains()
         {
-            SourceReader source = new(new StringReader("p"));
+            using SourceReader source = new(new StringReader("p"));
 
             AssertRejects<EosToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnEosTokenAtEndOfSource()
         {
-            SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader(""));
 
             Token token = AssertTokenizes<EosToken>(new LexerState(source));
 
@@ -35,6 +35,7 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EosToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, 1)
                 }));
@@ -45,7 +46,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnOutdentTokensBeforeEosToken()
         {
-            SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader(""));
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
@@ -60,16 +61,21 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 4),
-                        End = new SourceLocation(1, 5)
+                        End = new SourceLocation(1, 5),
+                        Width = 2
                     },
                     new OutdentToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 2),
-                        End = new SourceLocation(1, 3)
+                        End = new SourceLocation(1, 3),
+                        Width = 0
                     },
                     new EosToken
                     {
+                        Document = null,
                         Start = new SourceLocation(1, 1),
                         End = new SourceLocation(1, 1)
                     }

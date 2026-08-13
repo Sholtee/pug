@@ -25,16 +25,16 @@
   },
   {
     "$type": "Pug.Internals.EachToken",
-    "Key": "index",
+    "Value": "User user",
+    "Key": "int index",
     "Expression": "users",
-    "Value": "user",
     "Start": {
       "Line": 2,
       "Column": 3
     },
     "End": {
       "Line": 2,
-      "Column": 28
+      "Column": 39
     }
   },
   {
@@ -75,6 +75,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-index",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "index",
     "Start": {
@@ -112,6 +113,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 4,
       "Column": 4
@@ -169,6 +171,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 5,
+      "Column": 13
+    },
+    "End": {
+      "Line": 5,
+      "Column": 14
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "No users",
     "Start": {
@@ -181,36 +194,49 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Internals.NewlineToken",
     "Start": {
-      "Line": 5,
+      "Line": 6,
+      "Column": 1
+    },
+    "End": {
+      "Line": 6,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
+    "Start": {
+      "Line": 6,
       "Column": 4
     },
     "End": {
-      "Line": 5,
+      "Line": 6,
       "Column": 5
     }
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
-      "Line": 5,
+      "Line": 6,
       "Column": 2
     },
     "End": {
-      "Line": 5,
+      "Line": 6,
       "Column": 3
     }
   },
   {
     "$type": "Pug.Internals.EosToken",
     "Start": {
-      "Line": 5,
-      "Column": 22
+      "Line": 6,
+      "Column": 1
     },
     "End": {
-      "Line": 5,
-      "Column": 22
+      "Line": 6,
+      "Column": 1
     }
   }
 ]

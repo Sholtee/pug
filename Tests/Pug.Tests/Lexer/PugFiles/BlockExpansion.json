@@ -84,6 +84,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -104,6 +105,17 @@
     "End": {
       "Line": 2,
       "Column": 18
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 2,
+      "Column": 18
+    },
+    "End": {
+      "Line": 2,
+      "Column": 19
     }
   },
   {
@@ -202,6 +214,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "\u0022/docs\u0022",
     "Start": {
@@ -225,6 +238,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 3,
+      "Column": 37
+    },
+    "End": {
+      "Line": 3,
+      "Column": 38
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Docs",
     "Start": {
@@ -238,6 +262,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 3,
       "Column": 2

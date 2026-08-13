@@ -20,6 +20,11 @@ namespace Pug.Internals
             c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
 
         /// <summary>
+        /// Gets the source document containing the token, if known.
+        /// </summary>
+        public required SourceDocument? Document { get; init; }
+
+        /// <summary>
         /// Gets the inclusive source location where the token begins.
         /// </summary>
         public required SourceLocation Start { get; init; }
@@ -28,5 +33,11 @@ namespace Pug.Internals
         /// Gets the exclusive source location where the token ends.
         /// </summary>
         public required SourceLocation End { get; init; }
+
+        /// <summary>
+        /// Writes this token to a canonical Pug template.
+        /// </summary>
+        /// <param name="output">The text output to write to.</param>
+        public abstract void WriteTo(ITextOutput output);
     }
 }

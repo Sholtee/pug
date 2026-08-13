@@ -1,0 +1,9 @@
+{
+  "$type": "Pug.SourceException",
+  "Message": "Expected token: IndentationToken",
+  "Location": {
+    "Line": 2,
+    "Column": 1
+  },
+  "Document": "MissingRequiredBody.pug"
+}

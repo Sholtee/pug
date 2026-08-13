@@ -1,7 +1,5 @@
 # PUG ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
 
-PUG is a new .NET project scaffold.
-
 ## Directory Structure
 
 ```text
@@ -13,19 +11,31 @@ pug/
 |   |-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
-|       |   `-- Lexer/                     Lexer orchestration, modes, state, and token rules
+|       |   |-- Composition/               Template resolution and streaming token composition
+|       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
+|       |   |-- Parser/                    Parser design and implementation
+|       |   `-- Runtime/                   Runtime helper implementations
 |       |-- Properties/                    Shared project resources
 |       |-- Public/                        Public API surface
 |-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
-    |   `-- PugFiles/                      Representative lexer benchmark inputs
+    |   |-- PugFiles/                      Representative benchmark inputs
     |-- Pug.Tests/                         Unit tests
+        |-- Composition/                   Template source composition tests
+        |   |-- PugFiles/                  Physical-file resolver and token-reader fixtures
+        |       |-- TemplateTokenReader/   Template composition scenarios
+        |           |-- Extends/           Template inheritance scenarios
+        |           |-- Includes/          Template inclusion scenarios
+        |           `-- Mixed/             Combined inclusion and inheritance scenarios
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
-            |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |   |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |-- Parser/                        Parser IR and diagnostic snapshot tests
+        |   |-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        |-- Runtime/                       Runtime helper tests
 ```
 
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
-- `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for future performance tests.
+- `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.

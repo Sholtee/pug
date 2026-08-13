@@ -23,7 +23,7 @@ namespace Pug.Internals
         private static bool TryReadName(SourceReader source, ref int offset, out string name)
         {
             // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!='\"" + c_whitespaceCharacters);
+            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!=" + c_whitespaceCharacters);
 
             if (value.IsEmpty)
             {
@@ -65,7 +65,7 @@ namespace Pug.Internals
             // End of source is a valid boundary for the expression itself. The surrounding lexer mode
             // remains responsible for requiring EndAttributesToken, so an unclosed attribute list still fails.
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-                throw new LexerException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset));
+                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
 
             return true;
         }
@@ -75,6 +75,15 @@ namespace Pug.Internals
         /// Gets the attribute name.
         /// </summary>
         public required string Name { get; init; }
+
+        /// <summary>
+        /// Gets a value indicating whether a trailing separator is followed by non-closing content.
+        /// </summary>
+        /// <remarks>
+        /// The following content has not yet been tokenized, so a value of <see langword="true" />
+        /// does not guarantee that it forms another valid attribute.
+        /// </remarks>
+        public required bool HasTrailingSeparator { get; init; }
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
@@ -107,6 +116,8 @@ namespace Pug.Internals
             (
                 new AttributeToken
                 {
+                    Document = source.Document,
+                    HasTrailingSeparator = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(offset - leadingWhitespace),
                     Name = name,
@@ -118,6 +129,16 @@ namespace Pug.Internals
             source.Consume(trailingOffset - offset);
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write(Name);
+            output.Write(MustEscape ? "=" : "!=");
+            output.Write(Expression.ToFullString());
+
+            if (HasTrailingSeparator)
+                output.Write(" ");
         }
     }
 }

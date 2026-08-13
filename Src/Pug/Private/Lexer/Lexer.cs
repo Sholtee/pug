@@ -21,26 +21,38 @@ namespace Pug.Internals
         /// <remarks>
         /// <code>
         /// Preamble:
-        ///   Newline | Using                     -&gt; Preamble
+        ///   Newline | SilentComment | Using     -&gt; Preamble
         ///   Doctype                             -&gt; LineEnd
-        ///   otherwise                           -&gt; Default rules
-        ///
-        /// Default:
-        ///   Eos | Layout                        -&gt; Default
         ///   otherwise                           -&gt; Statement rules
         ///
         /// Statement:
+        ///   Eos | Layout                        -&gt; Statement
         ///   Class | Id | DynamicTag | Tag       -&gt; Tag
         ///   Filter                              -&gt; Filter
         ///   Pipe | StartText                    -&gt; Text
-        ///   otherwise                           -&gt; LineEnd
+        ///   RenderedComment | SilentComment     -&gt; LineEnd
+        ///   Block | UnbufferedCode | Call        -&gt; LineEnd
+        ///   Mixin | Case | Default | Each        -&gt; LineEnd
+        ///   ElseIf | Else | Extends | If         -&gt; LineEnd
+        ///   Include | MixinBlock | While | When  -&gt; LineEnd
         ///
         /// Tag:
-        ///   Eos | Layout                        -&gt; Default
-        ///   Colon                               -&gt; Statement
-        ///   AndAttributes | Class | Id          -&gt; Tag
+        ///   Eos | Layout                        -&gt; Statement
+        ///   Colon                               -&gt; TagExpansion
+        ///   AndAttributes                       -&gt; TagAfterAndAttributes
+        ///   Class | Id                          -&gt; Tag
         ///   RenderedExpression | Slash          -&gt; LineEnd
         ///   StartAttributes                     -&gt; Attributes
+        ///   StartText                           -&gt; Text
+        ///   Dot                                 -&gt; StartPipelessText
+        ///
+        /// TagExpansion:
+        ///   Class | Id | DynamicTag | Tag       -&gt; Tag
+        ///
+        /// TagAfterAndAttributes:
+        ///   Eos | Layout                        -&gt; Statement
+        ///   Colon                               -&gt; TagExpansion
+        ///   RenderedExpression | Slash          -&gt; LineEnd
         ///   StartText                           -&gt; Text
         ///   Dot                                 -&gt; StartPipelessText
         ///
@@ -49,34 +61,67 @@ namespace Pug.Internals
         ///   EndAttributes                       -&gt; Tag
         ///
         /// Text:
-        ///   TextInterpolation | Text            -&gt; Text
-        ///   Eos | Layout                        -&gt; Default
+        ///   StartTagInterpolation               -&gt; TagInterpolation
+        ///   TextInterpolation | Text
+        ///                                       -&gt; Text
+        ///   Eos | Layout                        -&gt; Statement
+        ///
+        /// TagInterpolation:
+        ///   Class | Id | DynamicTag | Tag       -&gt; TagInterpolationTag
+        ///
+        /// TagInterpolationTag:
+        ///   EndTagInterpolation                 -&gt; Text
+        ///   Colon                               -&gt; TagInterpolation
+        ///   AndAttributes                       -&gt; TagInterpolationAfterAndAttributes
+        ///   Class | Id                          -&gt; TagInterpolationTag
+        ///   Slash                               -&gt; TagInterpolationEnd
+        ///   StartAttributes                     -&gt; TagInterpolationAttributes
+        ///   StartText                           -&gt; TagInterpolationText
+        ///
+        /// TagInterpolationAfterAndAttributes:
+        ///   EndTagInterpolation                 -&gt; Text
+        ///   Colon                               -&gt; TagInterpolation
+        ///   Slash                               -&gt; TagInterpolationEnd
+        ///   StartText                           -&gt; TagInterpolationText
+        ///
+        /// TagInterpolationAttributes:
+        ///   Attribute                           -&gt; TagInterpolationAttributes
+        ///   EndAttributes                       -&gt; TagInterpolationTag
+        ///
+        /// TagInterpolationText:
+        ///   EndTagInterpolation                 -&gt; Text
+        ///   TextInterpolation | TagInterpolationText
+        ///                                       -&gt; TagInterpolationText
+        ///
+        /// TagInterpolationEnd:
+        ///   EndTagInterpolation                 -&gt; Text
         ///
         /// StartPipelessText:
         ///   StartPipelessText                   -&gt; PipelessText
-        ///   Eos | Layout                        -&gt; Default
+        ///   Eos | Layout                        -&gt; Statement
         ///
         /// PipelessText:
+        ///   StartTagInterpolation               -&gt; TagInterpolation returning to PipelessText
         ///   TextInterpolation | PipelessText    -&gt; PipelessText
-        ///   Eos | Layout                        -&gt; Default
+        ///   Eos | Layout                        -&gt; Statement
         ///
         /// Filter:
         ///   StartAttributes                     -&gt; FilterAttributes
-        ///   otherwise                           -&gt; StartPipelessText
+        ///   StartPipelessText                   -&gt; PipelessText
+        ///   Eos | Layout                        -&gt; Statement
         ///
         /// FilterAttributes:
         ///   Attribute                           -&gt; FilterAttributes
         ///   EndAttributes                       -&gt; StartPipelessText
         ///
         /// LineEnd:
-        ///   Eos | Layout                        -&gt; Default
+        ///   Eos | Layout                        -&gt; Statement
         /// </code>
         /// </remarks>
         static Lexer()
         {
             RegistrationSet
                 preambleMode = new(),
-                defaultMode = new(),
                 statementMode = new(),
                 tagMode = new(),
                 attributesMode = new(),
@@ -85,34 +130,67 @@ namespace Pug.Internals
                 textMode = new(),
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
-                lineEnd = new();
+                lineEnd = new(),
+
+                tagInterpolationMode = CreateTagInterpolationMode(textMode),
+                pipelessTagInterpolationMode = CreateTagInterpolationMode(pipelessTextMode);
 
             // Line-end handling accepts only layout or the physical end of the source.
-            // Both continue with the default registrations.
+            // Both continue with the statement registrations.
             lineEnd
-                .Register<EosToken>(defaultMode)
-                .Register<LayoutToken>(defaultMode, LayoutToken.ExpectedTokenNames);
+                .Register<EosToken>(statementMode)
+                .Register<LayoutToken>(statementMode, LayoutToken.ExpectedTokenNames);
 
-            // Default registrations include line-end handling so layout can be
-            // consumed before the next statement.
-            defaultMode.Include(lineEnd);
-
-            RegisterStatementTokens(defaultMode);
-            RegisterStatementTokens(statementMode);
+            statementMode
+                .Include(lineEnd)
+                .Register<BlockToken>(lineEnd)
+                .Register<UnbufferedCodeToken>(lineEnd)
+                .Register<CallToken>(lineEnd)
+                .Register<MixinToken>(lineEnd)
+                .Register<CaseToken>(lineEnd)
+                .Register<ClassToken>(tagMode)
+                .Register<RenderedCommentToken>(lineEnd)
+                .Register<SilentCommentToken>(lineEnd)
+                .Register<DefaultToken>(lineEnd)
+                .Register<EachToken>(lineEnd)
+                .Register<ElseIfToken>(lineEnd)
+                .Register<ElseToken>(lineEnd)
+                .Register<ExtendsToken>(lineEnd)
+                .Register<FilterToken>(filterMode)
+                .Register<IdToken>(tagMode)
+                .Register<IfToken>(lineEnd)
+                .Register<IncludeToken>(lineEnd)
+                .Register<DynamicTagToken>(tagMode)
+                .Register<MixinBlockToken>(lineEnd)
+                .Register<WhileToken>(lineEnd)
+                .Register<WhenToken>(lineEnd)
+                .Register<TagToken>(tagMode)
+                .Register<PipeToken>(textMode)
+                .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
 
             // A direct newline registration preserves the preamble only while indentation
-            // remains unchanged. Other layout transitions fall through to defaultMode and
+            // remains unchanged. Other layout transitions fall through to statementMode and
             // therefore close the preamble.
             preambleMode
                 .Register<NewlineToken>(preambleMode, [])
+                .Register<SilentCommentToken>(preambleMode, [])
                 .Register<UsingToken>(preambleMode)
                 .Register<DoctypeToken>(lineEnd, [])
-                .Include(defaultMode);
+                .Include(statementMode);
 
             tagMode
                 .Include(lineEnd)
-                .Register<ColonToken>(statementMode)
-                .Register<AndAttributesToken>(tagMode)
+                .Register<ColonToken>(CreateTagMode(tagMode))
+                .Register<AndAttributesToken>
+                (
+                    next => next
+                        .Include(lineEnd)
+                        .Register<ColonToken>(CreateTagMode(tagMode))
+                        .Register<RenderedExpressionToken>(lineEnd)
+                        .Register<SlashToken>(lineEnd)
+                        .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
+                        .Register<DotToken>(startPipelessTextMode)
+                )
                 .Register<ClassToken>(tagMode)
                 .Register<RenderedExpressionToken>(lineEnd)
                 .Register<IdToken>(tagMode)
@@ -129,6 +207,7 @@ namespace Pug.Internals
             // omit StartTextToken because leading spaces here are text content.
             textMode
                 .Include(lineEnd)
+                .Register<StartTagInterpolationToken>(tagInterpolationMode)
                 .Register<TextInterpolationToken>(textMode)
                 .Register<TextToken>(textMode);
 
@@ -137,6 +216,7 @@ namespace Pug.Internals
                 .Include(lineEnd);
 
             pipelessTextMode
+                .Register<StartTagInterpolationToken>(pipelessTagInterpolationMode)
                 .Register<TextInterpolationToken>(pipelessTextMode)
                 .Register<PipelessTextToken>(pipelessTextMode)
                 .Include(lineEnd);
@@ -150,43 +230,58 @@ namespace Pug.Internals
                 .Register<EndAttributesToken>(startPipelessTextMode);
 
             Preamble = preambleMode;
-            Default = defaultMode;
             Statement = statementMode;
             Tag = tagMode;
             Attributes = attributesMode;
             Text = textMode;
+            TagInterpolation = tagInterpolationMode;
             PipelessText = startPipelessTextMode;
             LineEnd = lineEnd;
 
-            void RegisterStatementTokens(RegistrationSet registrations)
+            static RegistrationSet CreateTagMode(RegistrationSet next) => new RegistrationSet()
+                .Register<ClassToken>(next)
+                .Register<IdToken>(next)
+                .Register<DynamicTagToken>(next)
+                .Register<TagToken>(next);
+
+            static RegistrationSet CreateTagInterpolationMode(RegistrationSet continuation)
             {
-                registrations
-                    .Register<BlockToken>(lineEnd)
-                    .Register<UnbufferedCodeToken>(lineEnd)
-                    .Register<CallToken>(lineEnd)
-                    .Register<MixinToken>(lineEnd)
-                    .Register<CaseToken>(lineEnd)
+                RegistrationSet
+                    tagMode = new(),
+                    attributesMode = new(),
+                    textMode = new(),
+                    endMode = new(),
+                    interpolationMode = CreateTagMode(tagMode);
+
+                tagMode
+                    .Register<EndTagInterpolationToken>(continuation)
+                    .Register<ColonToken>(interpolationMode)
+                    .Register<AndAttributesToken>
+                    (
+                        next => next
+                            .Register<EndTagInterpolationToken>(continuation)
+                            .Register<ColonToken>(interpolationMode)
+                            .Register<SlashToken>(endMode)
+                            .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name])
+                    )
                     .Register<ClassToken>(tagMode)
-                    .Register<RenderedExpressionToken>(lineEnd)
-                    .Register<CommentToken>(lineEnd)
-                    .Register<DefaultToken>(lineEnd)
-                    .Register<DoctypeToken>(lineEnd)
-                    .Register<EachToken>(lineEnd)
-                    .Register<ElseIfToken>(lineEnd)
-                    .Register<ElseToken>(lineEnd)
-                    .Register<ExtendsToken>(lineEnd)
-                    .Register<FilterToken>(filterMode)
                     .Register<IdToken>(tagMode)
-                    .Register<IfToken>(lineEnd)
-                    .Register<IncludeToken>(lineEnd)
-                    .Register<DynamicTagToken>(tagMode)
-                    .Register<MixinBlockToken>(lineEnd)
-                    .Register<WhileToken>(lineEnd)
-                    .Register<YieldToken>(lineEnd)
-                    .Register<WhenToken>(lineEnd)
-                    .Register<TagToken>(tagMode)
-                    .Register<PipeToken>(textMode)
-                    .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
+                    .Register<SlashToken>(endMode)
+                    .Register<StartAttributesToken>(attributesMode)
+                    .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name]);
+
+                attributesMode
+                    .Register<AttributeToken>(attributesMode)
+                    .Register<EndAttributesToken>(tagMode);
+
+                textMode
+                    .Register<EndTagInterpolationToken>(continuation)
+                    .Register<TextInterpolationToken>(textMode)
+                    .Register<TagInterpolationTextToken>(textMode);
+
+                endMode.Register<EndTagInterpolationToken>(continuation);
+
+                return interpolationMode;
             }
         }
         #endregion
@@ -198,11 +293,6 @@ namespace Pug.Internals
 
         /// <summary>
         /// Gets the registrations used at the beginning of a body statement or after layout.
-        /// </summary>
-        public static ILexerMode Default { get; }
-
-        /// <summary>
-        /// Gets the registrations used at the beginning of a statement.
         /// </summary>
         public static ILexerMode Statement { get; }
 
@@ -222,6 +312,11 @@ namespace Pug.Internals
         public static ILexerMode Text { get; }
 
         /// <summary>
+        /// Gets the registrations used after an inline tag-interpolation opener.
+        /// </summary>
+        public static ILexerMode TagInterpolation { get; }
+
+        /// <summary>
         /// Gets the registrations used to enter a pipeless text block.
         /// </summary>
         public static ILexerMode PipelessText { get; }
@@ -235,9 +330,11 @@ namespace Pug.Internals
         /// Extracts tokens from the supplied source using <see cref="Preamble"/> registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
+        /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
-        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source) => Tokenize(source, Preamble);
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source, int indentationOffset = 0) =>
+            Tokenize(source, Preamble, indentationOffset);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
@@ -245,10 +342,21 @@ namespace Pug.Internals
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="mode">The initial lexer mode.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
-        /// <exception cref="LexerException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode)
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode) =>
+            Tokenize(source, mode, indentationOffset: 0);
+
+        /// <summary>
+        /// Extracts tokens from the supplied source using the specified registrations and indentation offset.
+        /// </summary>
+        /// <param name="source">The source text being tokenized.</param>
+        /// <param name="mode">The initial lexer mode.</param>
+        /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
+        /// <returns>A lazy sequence of extracted tokens.</returns>
+        /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
+        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode, int indentationOffset)
         {
-            LexerState state = new(source);
+            LexerState state = new(source, indentationOffset);
             List<Token> tokens = [];
 
             while (true)
@@ -256,7 +364,7 @@ namespace Pug.Internals
                 tokens.Clear();
 
                 if (!mode.TryTokenize(state, tokens, out ILexerMode nextMode))
-                    throw new LexerException
+                    throw new SourceException
                     (
                         string.Format
                         (
@@ -264,7 +372,8 @@ namespace Pug.Internals
                             Resources.Lexer_TokenizationFailed,
                             string.Join(", ", mode.ExpectedTokenNames)
                         ),
-                        source.Location
+                        source.Location,
+                        source.Document
                     );
 
                 for (int index = 0; index < tokens.Count; index++)

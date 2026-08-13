@@ -1,0 +1,114 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugElementNode",
+      "Name": {
+        "$type": "PugStaticElementName",
+        "Value": "p"
+      },
+      "Attributes": [],
+      "AdditionalAttributes": [],
+      "IsSelfClosing": false,
+      "Body": [
+        {
+          "$type": "PugTextNode",
+          "Value": "Before ",
+          "Source": "TextAndInterpolation.pug@1:3-1:10"
+        },
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "strong"
+          },
+          "Attributes": [
+            {
+              "Source": "TextAndInterpolation.pug@1:19-1:33",
+              "Name": "data-kind",
+              "Value": {
+                "$type": "PugExpressionAttributeValue",
+                "Expression": "kind"
+              },
+              "MustEscape": true
+            }
+          ],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugTextNode",
+              "Value": "important ",
+              "Source": "TextAndInterpolation.pug@1:35-1:45"
+            },
+            {
+              "$type": "PugExpressionNode",
+              "Expression": "name",
+              "MustEscape": true,
+              "Source": "TextAndInterpolation.pug@1:45-1:52"
+            }
+          ],
+          "Source": "TextAndInterpolation.pug@1:12-1:18"
+        },
+        {
+          "$type": "PugTextNode",
+          "Value": " after",
+          "Source": "TextAndInterpolation.pug@1:53-1:59"
+        }
+      ],
+      "Source": "TextAndInterpolation.pug@1:1-1:2"
+    },
+    {
+      "$type": "PugOutputNode",
+      "Content": [
+        {
+          "$type": "PugTextNode",
+          "Value": "Hello ",
+          "Source": "TextAndInterpolation.pug@2:3-2:9"
+        },
+        {
+          "$type": "PugExpressionNode",
+          "Expression": "name",
+          "MustEscape": true,
+          "Source": "TextAndInterpolation.pug@2:9-2:16"
+        },
+        {
+          "$type": "PugTextNode",
+          "Value": "; raw ",
+          "Source": "TextAndInterpolation.pug@2:16-2:22"
+        },
+        {
+          "$type": "PugExpressionNode",
+          "Expression": "html",
+          "MustEscape": false,
+          "Source": "TextAndInterpolation.pug@2:22-2:29"
+        },
+        {
+          "$type": "PugTextNode",
+          "Value": ".",
+          "Source": "TextAndInterpolation.pug@2:29-2:30"
+        }
+      ],
+      "Source": "TextAndInterpolation.pug@2:1-2:2"
+    },
+    {
+      "$type": "PugElementNode",
+      "Name": {
+        "$type": "PugStaticElementName",
+        "Value": "p"
+      },
+      "Attributes": [],
+      "AdditionalAttributes": [],
+      "IsSelfClosing": false,
+      "Body": [
+        {
+          "$type": "PugExpressionNode",
+          "Expression": "await controller.GetTitle()",
+          "MustEscape": true,
+          "Source": "TextAndInterpolation.pug@3:2-3:31"
+        }
+      ],
+      "Source": "TextAndInterpolation.pug@3:1-3:2"
+    }
+  ]
+}

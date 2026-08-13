@@ -31,6 +31,7 @@ namespace Pug.Internals
             (
                 new ElseToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(tokenEnd)
                 }
@@ -38,5 +39,7 @@ namespace Pug.Internals
 
             return true;
         }
+
+        public override void WriteTo(ITextOutput output) => output.Write("else");
     }
 }

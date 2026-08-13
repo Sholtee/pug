@@ -1,26 +1,8 @@
-[
-  {
-    "$type": "Pug.Internals.RenderedExpressionToken",
-    "MustEscape": true,
-    "Expression": "title",
-    "Start": {
-      "Line": 1,
-      "Column": 1
-    },
-    "End": {
-      "Line": 1,
-      "Column": 8
-    }
-  },
-  {
-    "$type": "Pug.Internals.EosToken",
-    "Start": {
-      "Line": 1,
-      "Column": 8
-    },
-    "End": {
-      "Line": 1,
-      "Column": 8
-    }
+{
+  "$type": "Pug.SourceException",
+  "Message": "Failed to tokenize. Supported token types: UsingToken, EosToken, IndentToken, NewlineToken, OutdentToken, BlockToken, UnbufferedCodeToken, CallToken, MixinToken, CaseToken, ClassToken, RenderedCommentToken, SilentCommentToken, DefaultToken, EachToken, ElseIfToken, ElseToken, ExtendsToken, FilterToken, IdToken, IfToken, IncludeToken, DynamicTagToken, MixinBlockToken, WhileToken, WhenToken, TagToken, PipeToken, TextToken",
+  "Location": {
+    "Line": 1,
+    "Column": 1
   }
-]
+}

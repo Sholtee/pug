@@ -1,0 +1,92 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugMixinDeclarationNode",
+      "Name": "panel",
+      "Parameters": "(string title)",
+      "Body": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "section"
+          },
+          "Attributes": [
+            {
+              "Source": "Mixins.pug@2:10-2:16",
+              "Name": "class",
+              "Value": {
+                "$type": "PugStaticAttributeValue",
+                "Value": "panel"
+              },
+              "MustEscape": false
+            }
+          ],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "h2"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugExpressionNode",
+                  "Expression": "title",
+                  "MustEscape": true,
+                  "Source": "Mixins.pug@3:7-3:14"
+                }
+              ],
+              "Source": "Mixins.pug@3:5-3:7"
+            },
+            {
+              "$type": "PugMixinBlockNode",
+              "Source": "Mixins.pug@4:5-4:10"
+            }
+          ],
+          "Source": "Mixins.pug@2:3-2:10"
+        }
+      ],
+      "Source": "Mixins.pug@1:1-1:26"
+    },
+    {
+      "$type": "PugMixinCallNode",
+      "Name": "panel",
+      "Arguments": "(\u0022Details\u0022)",
+      "Body": [
+        {
+          "$type": "PugElementNode",
+          "Name": {
+            "$type": "PugStaticElementName",
+            "Value": "p"
+          },
+          "Attributes": [],
+          "AdditionalAttributes": [],
+          "IsSelfClosing": false,
+          "Body": [
+            {
+              "$type": "PugTextNode",
+              "Value": "Caller body",
+              "Source": "Mixins.pug@6:5-6:16"
+            }
+          ],
+          "Source": "Mixins.pug@6:3-6:4"
+        }
+      ],
+      "Source": "Mixins.pug@5:1-5:18"
+    },
+    {
+      "$type": "PugMixinCallNode",
+      "Name": "panel",
+      "Arguments": null,
+      "Body": [],
+      "Source": "Mixins.pug@7:1-7:7"
+    }
+  ]
+}

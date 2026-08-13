@@ -1,16 +1,16 @@
 [
   {
     "$type": "Pug.Internals.EachToken",
-    "Key": "index",
+    "Value": "Item item",
+    "Key": "int index",
     "Expression": "await controller.GetItems(Model.Filters[GetIndex(\u0022featured\u0022)])",
-    "Value": "item",
     "Start": {
       "Line": 1,
       "Column": 1
     },
     "End": {
       "Line": 1,
-      "Column": 83
+      "Column": 94
     }
   },
   {
@@ -63,6 +63,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-index",
+    "HasTrailingSeparator": false,
     "MustEscape": true,
     "Expression": "Model.Items[GetIndex(\u0022featured\u0022)].Metadata[\u0022index\u0022] ?? index",
     "Start": {
@@ -146,6 +147,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 4,
+      "Column": 6
+    },
+    "End": {
+      "Line": 4,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextInterpolationToken",
     "MustEscape": true,
     "Expression": "formatters.Display(item.Description, user.Culture ?? CultureInfo.InvariantCulture)",
@@ -160,6 +172,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 5,
       "Column": 4
@@ -171,6 +184,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 5,
       "Column": 2
@@ -241,6 +255,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 7,
+      "Column": 6
+    },
+    "End": {
+      "Line": 7,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Administrator",
     "Start": {
@@ -254,6 +279,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 8,
       "Column": 4
@@ -300,6 +326,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 9,
+      "Column": 6
+    },
+    "End": {
+      "Line": 9,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "User",
     "Start": {
@@ -313,6 +350,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 10,
       "Column": 4
@@ -358,6 +396,17 @@
     }
   },
   {
+    "$type": "Pug.Internals.StartTextToken",
+    "Start": {
+      "Line": 11,
+      "Column": 6
+    },
+    "End": {
+      "Line": 11,
+      "Column": 7
+    }
+  },
+  {
     "$type": "Pug.Internals.TextToken",
     "Value": "Guest",
     "Start": {
@@ -382,6 +431,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 2,
     "Start": {
       "Line": 12,
       "Column": 4
@@ -393,6 +443,7 @@
   },
   {
     "$type": "Pug.Internals.OutdentToken",
+    "Width": 0,
     "Start": {
       "Line": 12,
       "Column": 2

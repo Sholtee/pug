@@ -28,6 +28,7 @@ namespace Pug.Internals
             (
                 new IdToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = source.Read(1, nameLength).ToString(),
                     End = source.Consume(nameLength + 1)
@@ -35,6 +36,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("#");
+            output.Write(Value);
         }
     }
 }

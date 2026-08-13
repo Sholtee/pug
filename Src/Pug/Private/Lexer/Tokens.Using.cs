@@ -51,11 +51,12 @@ namespace Pug.Internals
                         offset = trailingTokenOffset;
                 }
 
-                throw new LexerException
+                throw new SourceException
                 (
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
-                    source.GetLocation(valueStart + offset)
+                    source.GetLocation(valueStart + offset),
+                    source.Document
                 );
             }
 
@@ -72,10 +73,13 @@ namespace Pug.Internals
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
                 return false;
 
+            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+
             tokens.Add
             (
                 new UsingToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = ParseNamespace(source, value, valueStart),
                     End = source.Consume(tokenEnd)
@@ -83,6 +87,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("using ");
+            output.Write(Value.ToFullString());
         }
     }
 }

@@ -7,6 +7,8 @@ using System.Collections.Generic;
 
 namespace Pug.Internals
 {
+    using Properties;
+
     /// <summary>
     /// Represents an <c>extends</c> token for template inheritance.
     /// </summary>
@@ -15,15 +17,23 @@ namespace Pug.Internals
     {
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
+            const string c_keyword = "extends";
+
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, "extends", out string value, out int tokenEnd) || value.Length is 0)
+            if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
                 return false;
+
+            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+
+            if (state.Indentation.CurrentIndent > 0)
+                throw new SourceException(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
 
             tokens.Add
             (
                 new ExtendsToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,
                     End = source.Consume(tokenEnd)
@@ -31,6 +41,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("extends ");
+            output.Write(Value);
         }
     }
 }

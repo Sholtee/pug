@@ -61,6 +61,7 @@ namespace Pug.Internals
             (
                 new CallToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Name = name.ToString(),
                     InputList = arguments,
@@ -69,6 +70,15 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("+");
+            output.Write(Name);
+
+            if (InputList is { } arguments)
+                output.Write(arguments.ToFullString());
         }
     }
 }

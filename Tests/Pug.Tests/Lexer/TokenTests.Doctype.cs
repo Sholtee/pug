@@ -20,13 +20,14 @@ namespace Pug.Lexer.Tests
         [TestCase("doctype    xml", "xml")]
         public static void TryTokenize_ShouldReturnDoctypeToken(string input, string value)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, input.Length + 1),
                     Value = value
@@ -41,13 +42,14 @@ namespace Pug.Lexer.Tests
         {
             const string c_doctype = "doctype html";
             string input = c_doctype + lineBreak + "p Next";
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
                 {
+                    Document = null,
                     Start = new SourceLocation(1, 1),
                     End = new SourceLocation(1, c_doctype.Length + 1),
                     Value = "html"
@@ -64,7 +66,7 @@ namespace Pug.Lexer.Tests
         [TestCase("-doctype html")]
         public static void TryTokenize_ShouldRejectNonDoctypeToken(string input)
         {
-            SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DoctypeToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

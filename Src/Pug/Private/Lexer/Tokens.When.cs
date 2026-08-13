@@ -26,6 +26,7 @@ namespace Pug.Internals
             (
                 new WhenToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Expression = expression,
                     End = source.Consume(tokenEnd)
@@ -33,6 +34,12 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("when ");
+            output.Write(Expression.ToFullString());
         }
     }
 }

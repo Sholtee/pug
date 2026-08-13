@@ -24,6 +24,7 @@ namespace Pug.Internals
             (
                 new DoctypeToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     Value = value,  // empty values are allowed
                     End = source.Consume(tokenEnd)
@@ -31,6 +32,17 @@ namespace Pug.Internals
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("doctype");
+
+            if (Value.Length > 0)
+            {
+                output.Write(" ");
+                output.Write(Value);
+            }
         }
     }
 }

@@ -29,12 +29,18 @@ namespace Pug.Internals
             (
                 new DotToken
                 {
+                    Document = source.Document,
                     Start = source.Location,
                     End = source.Consume(tokenEnd)
                 }
             );
 
             return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write(".");
         }
     }
 }

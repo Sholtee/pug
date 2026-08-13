@@ -24,7 +24,13 @@ For internal types and helpers, do not add general input validation or defensive
 
 Remove unused `using` directives. `IDE0005` is enforced as a build error.
 
+Keep exception messages concise. Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
+
 Place all `out` parameters after every non-`out` parameter in method declarations.
+
+Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
+
+Use primary constructors where possible.
 
 Use these member naming conventions:
 
@@ -33,6 +39,8 @@ Use these member naming conventions:
 - Private and internal instance fields use `_camelCase`.
 
 Non-constant local variables use `camelCase`. Keep constants at the narrowest useful scope: place a constant in a method when only that method uses it, and promote it to a type-level constant when multiple members use it, derived types share it, or it represents a type-level concept. Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
+
+Keep fields and local variables in a single declaration when their type and modifiers allow them to be declared together; do not spread them across separate declarations. When the declaration spans multiple lines, place the type and modifiers on the first line and list one variable per subsequent line.
 
 Order members within a type from private implementation details toward the inherited and public surface:
 

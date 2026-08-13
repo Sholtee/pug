@@ -26,6 +26,7 @@ namespace Pug.Internals
                 (
                     new IfToken
                     {
+                        Document = source.Document,
                         Start = source.Location,
                         Expression = expression,
                         End = source.Consume(tokenEnd)
@@ -40,6 +41,7 @@ namespace Pug.Internals
                 (
                     new IfToken
                     {
+                        Document = source.Document,
                         Start = source.Location,
                         Expression = SyntaxFactory.PrefixUnaryExpression
                         (
@@ -53,6 +55,12 @@ namespace Pug.Internals
             }
 
             return false;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            output.Write("if ");
+            output.Write(Expression.ToFullString());
         }
     }
 }
