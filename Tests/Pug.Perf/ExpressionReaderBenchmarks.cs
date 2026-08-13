@@ -16,7 +16,7 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public sealed class ExpressionReaderBenchmarks : IDisposable
+    public class ExpressionReaderBenchmarks : IDisposable
     {
         private SourceReader _source = null!;
 
@@ -24,6 +24,12 @@ namespace Pug.Perf
         {
             public static ExpressionSyntax Read(SourceReader source, out int tokenEnd) =>
                 ReadExpression(source, 0, consumeFullText: true, out tokenEnd);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposing)
+                _source.Dispose();
         }
 
         [Params("model.IsVisible", "model.Items[GetIndex(\"featured\")].Any(item => item.IsVisible)")]
@@ -38,7 +44,7 @@ namespace Pug.Perf
         [GlobalCleanup]
         public void Dispose()
         {
-            _source.Dispose();
+            Dispose(disposing: true);
             GC.SuppressFinalize(this);
         }
     }
