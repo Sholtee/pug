@@ -29,6 +29,8 @@ pug/
         |           `-- Mixed/             Combined inclusion and inheritance scenarios
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
         |   |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |-- Parser/                        Parser IR and diagnostic snapshot tests
+        |   |-- PugFiles/                  Parser inputs and expected IR JSON snapshots
         |-- Runtime/                       Runtime helper tests
 ```
 

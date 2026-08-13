@@ -1,0 +1,48 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugFilterNode",
+      "Name": "markdown",
+      "Arguments": [
+        {
+          "Source": "Filter.pug@1:11-1:30",
+          "Name": "flavor",
+          "Value": {
+            "$type": "PugExpressionAttributeValue",
+            "Expression": "\u0022commonmark\u0022"
+          },
+          "MustEscape": true
+        },
+        {
+          "Source": "Filter.pug@1:31-1:44",
+          "Name": "sanitize",
+          "Value": {
+            "$type": "PugExpressionAttributeValue",
+            "Expression": "true"
+          },
+          "MustEscape": true
+        }
+      ],
+      "Content": [
+        {
+          "$type": "PugTextNode",
+          "Value": "  # Heading\n  Welcome ",
+          "Source": "Filter.pug@2:1-3:11"
+        },
+        {
+          "$type": "PugExpressionNode",
+          "Expression": "name",
+          "MustEscape": true,
+          "Source": "Filter.pug@3:11-3:18"
+        },
+        {
+          "$type": "PugTextNode",
+          "Value": "\n",
+          "Source": "Filter.pug@3:18-4:1"
+        }
+      ],
+      "Source": "Filter.pug@1:1-1:10"
+    }
+  ]
+}

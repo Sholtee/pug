@@ -1,0 +1,6 @@
+if model.IsVisible
+  p Visible
+else if model.CanRender
+  | Pending #{model.Name}
+else
+  p Hidden

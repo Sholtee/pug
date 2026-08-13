@@ -1,0 +1,84 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugCaseNode",
+      "Value": "model.State",
+      "Sections": [
+        {
+          "Source": "Case.pug@2:3-2:19",
+          "Value": "State.Ready",
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Ready",
+                  "Source": "Case.pug@3:7-3:12"
+                }
+              ],
+              "Source": "Case.pug@3:5-3:6"
+            }
+          ]
+        },
+        {
+          "Source": "Case.pug@4:3-4:21",
+          "Value": "State.Pending",
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Pending",
+                  "Source": "Case.pug@5:7-5:14"
+                }
+              ],
+              "Source": "Case.pug@5:5-5:6"
+            }
+          ]
+        },
+        {
+          "Source": "Case.pug@6:3-6:10",
+          "Value": null,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Unknown",
+                  "Source": "Case.pug@7:7-7:14"
+                }
+              ],
+              "Source": "Case.pug@7:5-7:6"
+            }
+          ]
+        }
+      ],
+      "Source": "Case.pug@1:1-1:17"
+    }
+  ]
+}
