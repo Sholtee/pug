@@ -103,9 +103,7 @@ namespace Pug.Internals
                 }
             }
 
-            return content.Count is 0
-                ? PugBlock.Empty
-                : new PugBlock(content);
+            return content.Count is 0 ? PugBlock.Empty : new PugBlock(content);
         }
     }
 }

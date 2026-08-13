@@ -33,6 +33,87 @@ namespace Pug.Composition.Tests
         public static void Write_ShouldPreserveExplicitInlineTextBoundaries(string source, string expected) =>
             Assert.That(Serialize(source), Is.EqualTo(expected));
 
+        [TestCase("block content")]
+        [TestCase("block prepend content")]
+        [TestCase("block append content")]
+        [TestCase("each (Item item) in items")]
+        [TestCase("each (Item item, int index) in items")]
+        [TestCase("mixin list")]
+        [TestCase("mixin list(string[] items)")]
+        [TestCase("+list")]
+        [TestCase("+list(items)")]
+        [TestCase("case user.Role")]
+        [TestCase("when Role.Admin")]
+        [TestCase("default")]
+        [TestCase("if user.IsAdmin")]
+        [TestCase("else if user.IsAdmin")]
+        [TestCase("else")]
+        [TestCase("while user.HasItems")]
+        [TestCase("using System.Collections.Generic")]
+        [TestCase(":markdown")]
+        [TestCase("p= title")]
+        [TestCase("p!= html")]
+        [TestCase("#{tagName}")]
+        [TestCase(".button")]
+        [TestCase("#main")]
+        [TestCase("div&attributes(attrs)")]
+        [TestCase("extends layout.pug")]
+        [TestCase("include includes/nav.pug")]
+        [TestCase("p: strong")]
+        [TestCase("br/")]
+        [TestCase("p #[span]")]
+        public static void Write_ShouldSerializeCanonicalStatements(string source) =>
+            Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
+
+        [Test]
+        public static void TextOutput_ShouldNormalizeEmbeddedLineBreaks()
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+            ITextOutput writer = new TemplateTokenWriter(output);
+
+            writer.Write("");
+            writer.Write("first\r\n\rsecond\nthird");
+            writer.Write("");
+
+            Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird"));
+        }
+
+        [Test]
+        public static void TokenWriteTo_ShouldHandleStructuralTokens()
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+            ITextOutput writer = new TemplateTokenWriter(output);
+            SourceLocation location = new(1, 1);
+
+            Token[] tokens =
+            [
+                new IndentToken
+                {
+                    Document = null,
+                    Start = location,
+                    End = location,
+                    Width = 2
+                },
+                new StartPipelessTextToken
+                {
+                    Document = null,
+                    Start = location,
+                    End = location
+                },
+                new MixinBlockToken
+                {
+                    Document = null,
+                    Start = location,
+                    End = location
+                }
+            ];
+
+            foreach (Token token in tokens)
+                token.WriteTo(writer);
+
+            Assert.That(output.ToString(), Is.EqualTo("block"));
+        }
+
         [Test]
         public static void Write_ShouldEscapeLiteralInterpolationMarkers() =>
             Assert.That(Serialize(@"p \#{name} \!{html}"), Is.EqualTo("p \\#{name} \\!{html}\n"));
