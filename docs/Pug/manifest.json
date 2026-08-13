@@ -4,17 +4,101 @@
   "files": [
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.LexerException.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.Internals.IDictionaryExtensions.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.LexerException.html"
+          "relative_path": "Pug.Internals.IDictionaryExtensions.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.LexerException",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.LexerException.yml\" sourcestartlinenumber=\"1\">Represents an error detected while lexing a Pug source document.</p>\n"
+      "Title": "Pug.Internals.IDictionaryExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.IDictionaryExtensions.yml\" sourcestartlinenumber=\"1\">Provides convenience methods for non-generic dictionaries.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Internals.IEnumerableExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Internals.IEnumerableExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Internals.IEnumerableExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.IEnumerableExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for enumerating runtime collection values.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Internals.MixinHelpers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Internals.MixinHelpers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Internals.MixinHelpers",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.MixinHelpers.yml\" sourcestartlinenumber=\"1\">Provides runtime values used by generated mixin code.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Internals.XmlWriterExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Internals.XmlWriterExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Internals.XmlWriterExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.XmlWriterExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for the <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref> class.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Internals.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Internals.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Internals",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.SourceDocument.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.SourceDocument.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.SourceDocument",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.SourceDocument.yml\" sourcestartlinenumber=\"1\">Identifies a Pug source document.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.SourceException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.SourceException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.SourceException",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.SourceException.yml\" sourcestartlinenumber=\"1\">Represents an error associated with a template source location.</p>\n"
     },
     {
       "type": "ManagedReference",

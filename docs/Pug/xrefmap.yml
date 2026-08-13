@@ -7,42 +7,240 @@ references:
   commentId: N:Pug
   fullName: Pug
   nameWithType: Pug
-- uid: Pug.LexerException
-  name: LexerException
-  href: Pug.LexerException.html
-  commentId: T:Pug.LexerException
-  fullName: Pug.LexerException
-  nameWithType: LexerException
-- uid: Pug.LexerException.#ctor(System.String,Pug.SourceLocation)
-  name: LexerException(string, SourceLocation)
-  href: Pug.LexerException.html#Pug_LexerException__ctor_System_String_Pug_SourceLocation_
-  commentId: M:Pug.LexerException.#ctor(System.String,Pug.SourceLocation)
-  name.vb: New(String, SourceLocation)
-  fullName: Pug.LexerException.LexerException(string, Pug.SourceLocation)
-  fullName.vb: Pug.LexerException.New(String, Pug.SourceLocation)
-  nameWithType: LexerException.LexerException(string, SourceLocation)
-  nameWithType.vb: LexerException.New(String, SourceLocation)
-- uid: Pug.LexerException.#ctor*
-  name: LexerException
-  href: Pug.LexerException.html#Pug_LexerException__ctor_
-  commentId: Overload:Pug.LexerException.#ctor
+- uid: Pug.Internals
+  name: Pug.Internals
+  href: Pug.Internals.html
+  commentId: N:Pug.Internals
+  fullName: Pug.Internals
+  nameWithType: Pug.Internals
+- uid: Pug.Internals.IDictionaryExtensions
+  name: IDictionaryExtensions
+  href: Pug.Internals.IDictionaryExtensions.html
+  commentId: T:Pug.Internals.IDictionaryExtensions
+  fullName: Pug.Internals.IDictionaryExtensions
+  nameWithType: IDictionaryExtensions
+- uid: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary,System.Object,System.Object@)
+  name: TryGetValue(IDictionary, object, out object?)
+  href: Pug.Internals.IDictionaryExtensions.html#Pug_Internals_IDictionaryExtensions_TryGetValue_System_Collections_IDictionary_System_Object_System_Object__
+  commentId: M:Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary,System.Object,System.Object@)
+  name.vb: TryGetValue(IDictionary, Object, Object)
+  fullName: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary, object, out object?)
+  fullName.vb: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary, Object, Object)
+  nameWithType: IDictionaryExtensions.TryGetValue(IDictionary, object, out object?)
+  nameWithType.vb: IDictionaryExtensions.TryGetValue(IDictionary, Object, Object)
+- uid: Pug.Internals.IDictionaryExtensions.TryGetValue*
+  name: TryGetValue
+  href: Pug.Internals.IDictionaryExtensions.html#Pug_Internals_IDictionaryExtensions_TryGetValue_
+  commentId: Overload:Pug.Internals.IDictionaryExtensions.TryGetValue
+  fullName: Pug.Internals.IDictionaryExtensions.TryGetValue
+  nameWithType: IDictionaryExtensions.TryGetValue
+- uid: Pug.Internals.IEnumerableExtensions
+  name: IEnumerableExtensions
+  href: Pug.Internals.IEnumerableExtensions.html
+  commentId: T:Pug.Internals.IEnumerableExtensions
+  fullName: Pug.Internals.IEnumerableExtensions
+  nameWithType: IEnumerableExtensions
+- uid: Pug.Internals.IEnumerableExtensions.Each*
+  name: Each
+  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each_
+  commentId: Overload:Pug.Internals.IEnumerableExtensions.Each
+  fullName: Pug.Internals.IEnumerableExtensions.Each
+  nameWithType: IEnumerableExtensions.Each
+- uid: Pug.Internals.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
+  name: Each<TValue>(IEnumerable)
+  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each__1_System_Collections_IEnumerable_
+  commentId: M:Pug.Internals.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
+  name.vb: Each(Of TValue)(IEnumerable)
+  fullName: Pug.Internals.IEnumerableExtensions.Each<TValue>(System.Collections.IEnumerable)
+  fullName.vb: Pug.Internals.IEnumerableExtensions.Each(Of TValue)(System.Collections.IEnumerable)
+  nameWithType: IEnumerableExtensions.Each<TValue>(IEnumerable)
+  nameWithType.vb: IEnumerableExtensions.Each(Of TValue)(IEnumerable)
+- uid: Pug.Internals.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
+  name: Each<TKey, TValue>(IEnumerable)
+  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each__2_System_Collections_IEnumerable_
+  commentId: M:Pug.Internals.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
+  name.vb: Each(Of TKey, TValue)(IEnumerable)
+  fullName: Pug.Internals.IEnumerableExtensions.Each<TKey, TValue>(System.Collections.IEnumerable)
+  fullName.vb: Pug.Internals.IEnumerableExtensions.Each(Of TKey, TValue)(System.Collections.IEnumerable)
+  nameWithType: IEnumerableExtensions.Each<TKey, TValue>(IEnumerable)
+  nameWithType.vb: IEnumerableExtensions.Each(Of TKey, TValue)(IEnumerable)
+- uid: Pug.Internals.MixinHelpers
+  name: MixinHelpers
+  href: Pug.Internals.MixinHelpers.html
+  commentId: T:Pug.Internals.MixinHelpers
+  fullName: Pug.Internals.MixinHelpers
+  nameWithType: MixinHelpers
+- uid: Pug.Internals.MixinHelpers.NoContent
+  name: NoContent
+  href: Pug.Internals.MixinHelpers.html#Pug_Internals_MixinHelpers_NoContent
+  commentId: P:Pug.Internals.MixinHelpers.NoContent
+  fullName: Pug.Internals.MixinHelpers.NoContent
+  nameWithType: MixinHelpers.NoContent
+- uid: Pug.Internals.MixinHelpers.NoContent*
+  name: NoContent
+  href: Pug.Internals.MixinHelpers.html#Pug_Internals_MixinHelpers_NoContent_
+  commentId: Overload:Pug.Internals.MixinHelpers.NoContent
+  fullName: Pug.Internals.MixinHelpers.NoContent
+  nameWithType: MixinHelpers.NoContent
+- uid: Pug.Internals.XmlWriterExtensions
+  name: XmlWriterExtensions
+  href: Pug.Internals.XmlWriterExtensions.html
+  commentId: T:Pug.Internals.XmlWriterExtensions
+  fullName: Pug.Internals.XmlWriterExtensions
+  nameWithType: XmlWriterExtensions
+- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)
+  name: WriteAttributes(XmlWriter, IDictionary)
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_Collections_IDictionary_
+  commentId: M:Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)
+  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.Collections.IDictionary)
+  nameWithType: XmlWriterExtensions.WriteAttributes(XmlWriter, IDictionary)
+- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes*
+  name: WriteAttributes
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_
+  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteAttributes
+  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes
+  nameWithType: XmlWriterExtensions.WriteAttributes
+- uid: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name: WriteClass(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteClass_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
+  commentId: M:Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name.vb: WriteClass(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
+  fullName: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
+  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
+  nameWithType: XmlWriterExtensions.WriteClass(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  nameWithType.vb: XmlWriterExtensions.WriteClass(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
+- uid: Pug.Internals.XmlWriterExtensions.WriteClass*
+  name: WriteClass
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteClass_
+  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteClass
+  fullName: Pug.Internals.XmlWriterExtensions.WriteClass
+  nameWithType: XmlWriterExtensions.WriteClass
+- uid: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter,System.String,System.String)
+  name: WriteRawAttribute(XmlWriter, string, string)
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteRawAttribute_System_Xml_XmlWriter_System_String_System_String_
+  commentId: M:Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter,System.String,System.String)
+  name.vb: WriteRawAttribute(XmlWriter, String, String)
+  fullName: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter, string, string)
+  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter, String, String)
+  nameWithType: XmlWriterExtensions.WriteRawAttribute(XmlWriter, string, string)
+  nameWithType.vb: XmlWriterExtensions.WriteRawAttribute(XmlWriter, String, String)
+- uid: Pug.Internals.XmlWriterExtensions.WriteRawAttribute*
+  name: WriteRawAttribute
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteRawAttribute_
+  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteRawAttribute
+  fullName: Pug.Internals.XmlWriterExtensions.WriteRawAttribute
+  nameWithType: XmlWriterExtensions.WriteRawAttribute
+- uid: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name: WriteStyle(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteStyle_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
+  commentId: M:Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name.vb: WriteStyle(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
+  fullName: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
+  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
+  nameWithType: XmlWriterExtensions.WriteStyle(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  nameWithType.vb: XmlWriterExtensions.WriteStyle(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
+- uid: Pug.Internals.XmlWriterExtensions.WriteStyle*
+  name: WriteStyle
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteStyle_
+  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteStyle
+  fullName: Pug.Internals.XmlWriterExtensions.WriteStyle
+  nameWithType: XmlWriterExtensions.WriteStyle
+- uid: Pug.SourceDocument
+  name: SourceDocument
+  href: Pug.SourceDocument.html
+  commentId: T:Pug.SourceDocument
+  fullName: Pug.SourceDocument
+  nameWithType: SourceDocument
+- uid: Pug.SourceDocument.#ctor(System.String,System.String)
+  name: SourceDocument(string, string?)
+  href: Pug.SourceDocument.html#Pug_SourceDocument__ctor_System_String_System_String_
+  commentId: M:Pug.SourceDocument.#ctor(System.String,System.String)
+  name.vb: New(String, String)
+  fullName: Pug.SourceDocument.SourceDocument(string, string?)
+  fullName.vb: Pug.SourceDocument.New(String, String)
+  nameWithType: SourceDocument.SourceDocument(string, string?)
+  nameWithType.vb: SourceDocument.New(String, String)
+- uid: Pug.SourceDocument.#ctor*
+  name: SourceDocument
+  href: Pug.SourceDocument.html#Pug_SourceDocument__ctor_
+  commentId: Overload:Pug.SourceDocument.#ctor
   name.vb: New
-  fullName: Pug.LexerException.LexerException
-  fullName.vb: Pug.LexerException.New
-  nameWithType: LexerException.LexerException
-  nameWithType.vb: LexerException.New
-- uid: Pug.LexerException.Location
+  fullName: Pug.SourceDocument.SourceDocument
+  fullName.vb: Pug.SourceDocument.New
+  nameWithType: SourceDocument.SourceDocument
+  nameWithType.vb: SourceDocument.New
+- uid: Pug.SourceDocument.FilePath
+  name: FilePath
+  href: Pug.SourceDocument.html#Pug_SourceDocument_FilePath
+  commentId: P:Pug.SourceDocument.FilePath
+  fullName: Pug.SourceDocument.FilePath
+  nameWithType: SourceDocument.FilePath
+- uid: Pug.SourceDocument.FilePath*
+  name: FilePath
+  href: Pug.SourceDocument.html#Pug_SourceDocument_FilePath_
+  commentId: Overload:Pug.SourceDocument.FilePath
+  fullName: Pug.SourceDocument.FilePath
+  nameWithType: SourceDocument.FilePath
+- uid: Pug.SourceDocument.Name
+  name: Name
+  href: Pug.SourceDocument.html#Pug_SourceDocument_Name
+  commentId: P:Pug.SourceDocument.Name
+  fullName: Pug.SourceDocument.Name
+  nameWithType: SourceDocument.Name
+- uid: Pug.SourceDocument.Name*
+  name: Name
+  href: Pug.SourceDocument.html#Pug_SourceDocument_Name_
+  commentId: Overload:Pug.SourceDocument.Name
+  fullName: Pug.SourceDocument.Name
+  nameWithType: SourceDocument.Name
+- uid: Pug.SourceException
+  name: SourceException
+  href: Pug.SourceException.html
+  commentId: T:Pug.SourceException
+  fullName: Pug.SourceException
+  nameWithType: SourceException
+- uid: Pug.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)
+  name: SourceException(string, SourceLocation, SourceDocument?, Exception?)
+  href: Pug.SourceException.html#Pug_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception_
+  commentId: M:Pug.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)
+  name.vb: New(String, SourceLocation, SourceDocument, Exception)
+  fullName: Pug.SourceException.SourceException(string, Pug.SourceLocation, Pug.SourceDocument?, System.Exception?)
+  fullName.vb: Pug.SourceException.New(String, Pug.SourceLocation, Pug.SourceDocument, System.Exception)
+  nameWithType: SourceException.SourceException(string, SourceLocation, SourceDocument?, Exception?)
+  nameWithType.vb: SourceException.New(String, SourceLocation, SourceDocument, Exception)
+- uid: Pug.SourceException.#ctor*
+  name: SourceException
+  href: Pug.SourceException.html#Pug_SourceException__ctor_
+  commentId: Overload:Pug.SourceException.#ctor
+  name.vb: New
+  fullName: Pug.SourceException.SourceException
+  fullName.vb: Pug.SourceException.New
+  nameWithType: SourceException.SourceException
+  nameWithType.vb: SourceException.New
+- uid: Pug.SourceException.Document
+  name: Document
+  href: Pug.SourceException.html#Pug_SourceException_Document
+  commentId: P:Pug.SourceException.Document
+  fullName: Pug.SourceException.Document
+  nameWithType: SourceException.Document
+- uid: Pug.SourceException.Document*
+  name: Document
+  href: Pug.SourceException.html#Pug_SourceException_Document_
+  commentId: Overload:Pug.SourceException.Document
+  fullName: Pug.SourceException.Document
+  nameWithType: SourceException.Document
+- uid: Pug.SourceException.Location
   name: Location
-  href: Pug.LexerException.html#Pug_LexerException_Location
-  commentId: P:Pug.LexerException.Location
-  fullName: Pug.LexerException.Location
-  nameWithType: LexerException.Location
-- uid: Pug.LexerException.Location*
+  href: Pug.SourceException.html#Pug_SourceException_Location
+  commentId: P:Pug.SourceException.Location
+  fullName: Pug.SourceException.Location
+  nameWithType: SourceException.Location
+- uid: Pug.SourceException.Location*
   name: Location
-  href: Pug.LexerException.html#Pug_LexerException_Location_
-  commentId: Overload:Pug.LexerException.Location
-  fullName: Pug.LexerException.Location
-  nameWithType: LexerException.Location
+  href: Pug.SourceException.html#Pug_SourceException_Location_
+  commentId: Overload:Pug.SourceException.Location
+  fullName: Pug.SourceException.Location
+  nameWithType: SourceException.Location
 - uid: Pug.SourceLocation
   name: SourceLocation
   href: Pug.SourceLocation.html

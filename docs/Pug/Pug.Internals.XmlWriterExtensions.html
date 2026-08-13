@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>Class XmlWriterExtensions | PUG </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="Class XmlWriterExtensions | PUG ">
+    
+    <meta name="description" content="Provides extension methods for the  class.">
+      <link rel="shortcut icon" href="favicon.ico">
+      <link rel="stylesheet" href="styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="styles/docfx.css">
+      <link rel="stylesheet" href="styles/main.css">
+      <meta property="docfx:navrel" content="toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
+    
+    
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        <div class="article row grid">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="Pug.Internals.XmlWriterExtensions">
+
+
+
+  <h1 id="Pug_Internals_XmlWriterExtensions" data-uid="Pug.Internals.XmlWriterExtensions" class="text-break">Class XmlWriterExtensions</h1>
+  <div class="markdown level0 summary"><p>Provides extension methods for the <span class="xref">System.Xml.XmlWriter</span> class.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">XmlWriterExtensions</span></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="Pug.html">Pug</a>.<a class="xref" href="Pug.Internals.html">Internals</a></h6>
+  <h6><strong>Assembly</strong>: Pug.dll</h6>
+  <h5 id="Pug_Internals_XmlWriterExtensions_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class XmlWriterExtensions</code></pre>
+  </div>
+  <h5 id="Pug_Internals_XmlWriterExtensions_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>This type is public so generated code can access it, but it is an implementation detail and is not part of
+the supported public API.</p>
+</div>
+  <h3 id="methods">Methods
+</h3>
+  <a id="Pug_Internals_XmlWriterExtensions_WriteAttributes_" data-uid="Pug.Internals.XmlWriterExtensions.WriteAttributes*"></a>
+  <h4 id="Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_Collections_IDictionary_" data-uid="Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)">WriteAttributes(XmlWriter, IDictionary)</h4>
+  <div class="markdown level1 summary"><p>Writes attributes from a dictionary, excluding the <code>class</code> and <code>style</code> attributes.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static XmlWriter WriteAttributes(this XmlWriter xmlWriter, IDictionary attributes)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><span class="parametername">xmlWriter</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.idictionary">IDictionary</a></td>
+        <td><span class="parametername">attributes</span></td>
+        <td><p>The attribute names and values to write without XML escaping.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><p><code class="paramref">xmlWriter</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="Pug_Internals_XmlWriterExtensions_WriteClass_" data-uid="Pug.Internals.XmlWriterExtensions.WriteClass*"></a>
+  <h4 id="Pug_Internals_XmlWriterExtensions_WriteClass_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__" data-uid="Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})">WriteClass(XmlWriter, ReadOnlySpan&lt;int&gt;, params ReadOnlySpan&lt;object&gt;)</h4>
+  <div class="markdown level1 summary"><p>Writes a merged <code>class</code> attribute, optionally without XML escaping selected values.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static XmlWriter WriteClass(this XmlWriter xmlWriter, ReadOnlySpan&lt;int&gt; rawValueIndices, params ReadOnlySpan&lt;object&gt; classes)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><span class="parametername">xmlWriter</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">rawValueIndices</span></td>
+        <td><p>Indices of values that should be written without XML escaping.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
+        <td><span class="parametername">classes</span></td>
+        <td><p>Class values to merge.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><p><code class="paramref">xmlWriter</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="Pug_Internals_XmlWriterExtensions_WriteRawAttribute_" data-uid="Pug.Internals.XmlWriterExtensions.WriteRawAttribute*"></a>
+  <h4 id="Pug_Internals_XmlWriterExtensions_WriteRawAttribute_System_Xml_XmlWriter_System_String_System_String_" data-uid="Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter,System.String,System.String)">WriteRawAttribute(XmlWriter, string, string)</h4>
+  <div class="markdown level1 summary"><p>Writes an attribute without XML escaping its value.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static XmlWriter WriteRawAttribute(this XmlWriter xmlWriter, string localName, string value)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><span class="parametername">xmlWriter</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">localName</span></td>
+        <td><p>The local name of the attribute.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">value</span></td>
+        <td><p>The raw attribute value.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><p><code class="paramref">xmlWriter</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="Pug_Internals_XmlWriterExtensions_WriteStyle_" data-uid="Pug.Internals.XmlWriterExtensions.WriteStyle*"></a>
+  <h4 id="Pug_Internals_XmlWriterExtensions_WriteStyle_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__" data-uid="Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})">WriteStyle(XmlWriter, ReadOnlySpan&lt;int&gt;, params ReadOnlySpan&lt;object&gt;)</h4>
+  <div class="markdown level1 summary"><p>Writes a merged <code>style</code> attribute, optionally without XML escaping selected values.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static XmlWriter WriteStyle(this XmlWriter xmlWriter, ReadOnlySpan&lt;int&gt; rawValueIndices, params ReadOnlySpan&lt;object&gt; styles)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><span class="parametername">xmlWriter</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">rawValueIndices</span></td>
+        <td><p>Indices of values that should be written without XML escaping.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
+        <td><span class="parametername">styles</span></td>
+        <td><p>CSS fragments or dictionaries containing CSS property names and values.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">XmlWriter</span></td>
+        <td><p><code class="paramref">xmlWriter</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="styles/docfx.js"></script>
+    <script type="text/javascript" src="styles/main.js"></script>
+  </body>
+</html>
