@@ -35,7 +35,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "hello",
     "Start": {
       "Line": 2,

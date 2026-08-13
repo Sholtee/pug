@@ -8,16 +8,18 @@ using System.Collections.Generic;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Represents plain text that recognizes expression and inline tag interpolation.
+    /// Represents plain text inside an inline tag interpolation.
     /// </summary>
-    /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
+    /// <example><code><![CDATA[#[strong important #{name}]]]></code></example>
     internal sealed record TagInterpolationTextToken : TextToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            if (!TryReadText(source, allowTagInterpolation: true, terminator: null, out string value, out int textEnd))
+            // Recognize "#[" as a token start so it is not consumed as interpolation text.
+            // This mode does not handle that token, causing nested tag interpolation to be rejected.
+            if (!TryReadText(source, ']', out string value, out int textEnd))
                 return false;
 
             tokens.Add
@@ -33,7 +35,5 @@ namespace Pug.Internals
 
             return true;
         }
-
-        public override void WriteTo(ITextOutput output) => output.Write(EscapeTokenStarts(Value, allowTagInterpolation: true));
     }
 }

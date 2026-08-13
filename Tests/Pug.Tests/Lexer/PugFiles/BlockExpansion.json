@@ -119,7 +119,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "Home",
     "Start": {
       "Line": 2,
@@ -249,7 +249,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "Docs",
     "Start": {
       "Line": 3,

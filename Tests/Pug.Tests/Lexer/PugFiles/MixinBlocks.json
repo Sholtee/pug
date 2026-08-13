@@ -180,7 +180,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "Body",
     "Start": {
       "Line": 6,

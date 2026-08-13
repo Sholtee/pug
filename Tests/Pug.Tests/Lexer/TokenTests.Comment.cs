@@ -140,7 +140,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(tokens[1], Is.TypeOf<TagToken>());
                     Assert.That(((TagToken) tokens[1]).Value, Is.EqualTo("using"));
                     Assert.That(tokens[2], Is.TypeOf<StartTextToken>());
-                    Assert.That(tokens[3], Is.TypeOf<TagInterpolationTextToken>());
+                    Assert.That(tokens[3], Is.TypeOf<TextToken>());
                 }
             );
         }

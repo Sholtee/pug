@@ -182,7 +182,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "No users",
     "Start": {
       "Line": 5,

@@ -75,7 +75,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "Home",
     "Start": {
       "Line": 1,

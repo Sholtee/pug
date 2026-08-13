@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
                 secondContinuation = new(),
                 registrations = new RegistrationSet()
                     .Register<StartTextToken>(firstContinuation)
-                    .Register<TagInterpolationTextToken>(secondContinuation);
+                    .Register<TextToken>(secondContinuation);
             using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
 
@@ -44,7 +44,7 @@ namespace Pug.Lexer.Tests
             RegistrationSet registrations = new RegistrationSet()
                 .Register<StartTextToken>
                 (
-                    next => next.Register<TagInterpolationTextToken>(finalContinuation)
+                    next => next.Register<TextToken>(finalContinuation)
                 );
             using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
@@ -60,7 +60,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(secondSuccess, Is.True);
                     Assert.That(tokens, Has.Count.EqualTo(2));
                     Assert.That(tokens[0], Is.TypeOf<StartTextToken>());
-                    Assert.That(tokens[1], Is.TypeOf<TagInterpolationTextToken>());
+                    Assert.That(tokens[1], Is.TypeOf<TextToken>());
                     Assert.That(finalMode, Is.SameAs(finalContinuation));
                     Assert.That(source.Peek(0), Is.EqualTo(-1));
                 }

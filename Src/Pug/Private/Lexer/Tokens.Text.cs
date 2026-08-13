@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Internals
@@ -11,53 +12,16 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Provides neutral extraction and escaping logic for plain-text tokens.
+    /// Represents plain text that recognizes expression and inline tag interpolation.
     /// </summary>
-    internal abstract record TextToken : ValueToken
+    /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
+    internal record TextToken : ValueToken
     {
-        private static bool IsTokenStart(int marker, int delimiter, bool allowTagInterpolation) =>
+        private static bool IsTokenStart(int marker, int delimiter) =>
             (delimiter is '{' && marker is '#' or '!') ||
-            (allowTagInterpolation && marker is '#' && delimiter is '[');
+            (marker is '#' && delimiter is '[');
 
-        private static bool IsTokenStart(SourceReader source, int offset, bool allowTagInterpolation) =>
-            IsTokenStart(source.Peek(offset), source.Peek(offset + 1), allowTagInterpolation);
-
-        private static bool IsTokenStart(string value, int offset, bool allowTagInterpolation) =>
-            offset + 1 < value.Length && IsTokenStart(value[offset], value[offset + 1], allowTagInterpolation);
-
-        protected static string EscapeTokenStarts(string value, bool allowTagInterpolation)
-        {
-            StringBuilder? escaped = null;
-            ReadOnlySpan<char> remaining = value.AsSpan();
-            int remainingStart = 0, valueStart = 0;
-
-            while (!remaining.IsEmpty)
-            {
-                int relativeIndex = remaining.IndexOfAny("#!");
-                if (relativeIndex < 0)
-                    break;
-
-                int index = remainingStart + relativeIndex;
-                remainingStart = index + 1;
-                remaining = value.AsSpan(remainingStart);
-
-                if (!IsTokenStart(value, index, allowTagInterpolation))
-                    continue;
-
-                escaped ??= new StringBuilder(value.Length + 1);
-                escaped.Append(value, valueStart, index - valueStart);
-                escaped.Append('\\');
-                valueStart = index;
-            }
-
-            if (escaped is null)
-                return value;
-
-            escaped.Append(value, valueStart, value.Length - valueStart);
-            return escaped.ToString();
-        }
-
-        protected static bool TryReadText(SourceReader source, bool allowTagInterpolation, char? terminator, out string value, out int textEnd)
+        protected static bool TryReadText(SourceReader source, char? terminator, out string value, out int textEnd)
         {
             value = null!;
             textEnd = 0;
@@ -65,9 +29,11 @@ namespace Pug.Internals
             StringBuilder? valueBuilder = null;
             int valueStart = 0;
 
-            string stopCharacters = c_lineBreakCharacters + "#!";
-            if (terminator is { } terminatorCharacter)
-                stopCharacters += terminatorCharacter;
+            const string c_stopCharacters = c_lineBreakCharacters + "#!";
+
+            ReadOnlySpan<char> stopCharacters = terminator is { } terminatorCharacter
+                ? [.. c_stopCharacters, terminatorCharacter]
+                : c_stopCharacters;
 
             while (true)
             {
@@ -94,7 +60,7 @@ namespace Pug.Internals
                     return true;
                 }
 
-                if (!IsTokenStart(source, textEnd, allowTagInterpolation))
+                if (!IsTokenStart(source.Peek(textEnd), source.Peek(textEnd + 1)))
                 {
                     textEnd++;
                     continue;
@@ -135,6 +101,62 @@ namespace Pug.Internals
                 if (length > 0)
                     source.AppendTo(valueBuilder, start, length);
             }
+        }
+
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            SourceReader source = state.Source;
+
+            if (!TryReadText(source, terminator: null, out string value, out int textEnd))
+                return false;
+
+            tokens.Add
+            (
+                new TextToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    Value = value,
+                    End = source.Consume(textEnd)
+                }
+            );
+
+            return true;
+        }
+
+        public override void WriteTo(ITextOutput output)
+        {
+            StringBuilder? escaped = null;
+            ReadOnlySpan<char> remaining = Value.AsSpan();
+            int remainingStart = 0, valueStart = 0;
+
+            while (!remaining.IsEmpty)
+            {
+                int relativeIndex = remaining.IndexOfAny("#!");
+                if (relativeIndex < 0)
+                    break;
+
+                int index = remainingStart + relativeIndex;
+                remainingStart = index + 1;
+                remaining = Value.AsSpan(remainingStart);
+
+                if (index + 1 >= Value.Length || !IsTokenStart(Value[index], Value[index + 1]))
+                    continue;
+
+                escaped ??= new StringBuilder(Value.Length + 1);
+                escaped.Append(Value, valueStart, index - valueStart);
+                escaped.Append('\\');
+                valueStart = index;
+            }
+
+            if (escaped is null)
+            {
+                output.Write(Value);
+                return;
+            }
+
+            escaped.Append(Value, valueStart, Value.Length - valueStart);
+            output.Write(escaped.ToString());
         }
     }
 }

@@ -68,7 +68,7 @@ namespace Pug.Lexer.Tests
                 {
                     typeof(TagToken),
                     typeof(StartTextToken),
-                    typeof(TagInterpolationTextToken),
+                    typeof(TextToken),
                     typeof(StartTagInterpolationToken),
                     typeof(TagToken),
                     typeof(StartAttributesToken),
@@ -77,10 +77,38 @@ namespace Pug.Lexer.Tests
                     typeof(ColonToken),
                     typeof(TagToken),
                     typeof(StartTextToken),
-                    typeof(InterpolationTextToken),
+                    typeof(TagInterpolationTextToken),
                     typeof(TextInterpolationToken),
                     typeof(EndTagInterpolationToken),
+                    typeof(TextToken),
+                    typeof(EosToken)
+                }));
+        }
+
+        [Test]
+        public static void Lexer_ShouldTokenizeTagInterpolationInPipelessText()
+        {
+            using SourceReader source = new(new StringReader("p.\n  Before #[strong content] after"));
+
+            Type[] tokenTypes = Lexer
+                .Tokenize(source)
+                .Select(static token => token.GetType())
+                .ToArray();
+
+            Assert.That(
+                tokenTypes,
+                Is.EqualTo(new[]
+                {
+                    typeof(TagToken),
+                    typeof(DotToken),
+                    typeof(StartPipelessTextToken),
+                    typeof(PipelessTextToken),
+                    typeof(StartTagInterpolationToken),
+                    typeof(TagToken),
+                    typeof(StartTextToken),
                     typeof(TagInterpolationTextToken),
+                    typeof(EndTagInterpolationToken),
+                    typeof(PipelessTextToken),
                     typeof(EosToken)
                 }));
         }
@@ -101,7 +129,7 @@ namespace Pug.Lexer.Tests
                 {
                     typeof(TagToken),
                     typeof(StartTextToken),
-                    typeof(InterpolationTextToken),
+                    typeof(TagInterpolationTextToken),
                     typeof(EndTagInterpolationToken),
                     typeof(EosToken)
                 }));

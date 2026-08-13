@@ -133,7 +133,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldKeepTagInterpolationSyntaxAsText()
+        public static void TryTokenize_ShouldStopBeforeTagInterpolation()
         {
             using SourceReader source = new(new StringReader("\n  Hello #[strong name]"));
             LexerState state = CreateState(source);
@@ -146,10 +146,11 @@ namespace Pug.Lexer.Tests
                 {
                     Document = null,
                     Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 23),
-                    Value = "  Hello #[strong name]"
+                    End = new SourceLocation(2, 9),
+                    Value = "  Hello "
                 }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
+            Assert.That(source.Read(0, 14).ToString(), Is.EqualTo("#[strong name]"));
         }
 
         [Test]
@@ -217,15 +218,16 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldRejectTextInterpolationWithoutConsumingIt()
+        [TestCase("#{name}")]
+        [TestCase("#[strong name]")]
+        public static void TryTokenize_ShouldRejectInterpolationWithoutConsumingIt(string input)
         {
-            using SourceReader source = new(new StringReader("#{name}"));
+            using SourceReader source = new(new StringReader(input));
             LexerState state = new(source);
 
             AssertRejects<PipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
         [Test]

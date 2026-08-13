@@ -59,7 +59,7 @@ namespace Pug.Internals
         ///
         /// Text:
         ///   StartTagInterpolation               -&gt; TagInterpolation
-        ///   TextInterpolation | TagInterpolationText
+        ///   TextInterpolation | Text
         ///                                       -&gt; Text
         ///   Eos | Layout                        -&gt; Statement
         ///
@@ -87,7 +87,7 @@ namespace Pug.Internals
         ///
         /// TagInterpolationText:
         ///   EndTagInterpolation                 -&gt; Text
-        ///   TextInterpolation | InterpolationText
+        ///   TextInterpolation | TagInterpolationText
         ///                                       -&gt; TagInterpolationText
         ///
         /// TagInterpolationEnd:
@@ -98,6 +98,7 @@ namespace Pug.Internals
         ///   Eos | Layout                        -&gt; Statement
         ///
         /// PipelessText:
+        ///   StartTagInterpolation               -&gt; TagInterpolation returning to PipelessText
         ///   TextInterpolation | PipelessText    -&gt; PipelessText
         ///   Eos | Layout                        -&gt; Statement
         ///
@@ -126,11 +127,9 @@ namespace Pug.Internals
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
                 lineEnd = new(),
-                tagInterpolationTagMode = new(),
-                tagInterpolationAttributesMode = new(),
-                tagInterpolationTextMode = new(),
-                tagInterpolationEndMode = new(),
-                tagInterpolationMode = CreateTagMode(tagInterpolationTagMode);
+
+                tagInterpolationMode = CreateTagInterpolationMode(textMode),
+                pipelessTagInterpolationMode = CreateTagInterpolationMode(pipelessTextMode);
 
             // Line-end handling accepts only layout or the physical end of the source.
             // Both continue with the statement registrations.
@@ -146,11 +145,9 @@ namespace Pug.Internals
                 .Register<MixinToken>(lineEnd)
                 .Register<CaseToken>(lineEnd)
                 .Register<ClassToken>(tagMode)
-                .Register<RenderedExpressionToken>(lineEnd)
                 .Register<RenderedCommentToken>(lineEnd)
                 .Register<SilentCommentToken>(lineEnd)
                 .Register<DefaultToken>(lineEnd)
-                .Register<DoctypeToken>(lineEnd)
                 .Register<EachToken>(lineEnd)
                 .Register<ElseIfToken>(lineEnd)
                 .Register<ElseToken>(lineEnd)
@@ -202,48 +199,20 @@ namespace Pug.Internals
                 .Register<AttributeToken>(attributesMode)
                 .Register<EndAttributesToken>(tagMode);
 
-            tagInterpolationTagMode
-                .Register<EndTagInterpolationToken>(textMode)
-                .Register<ColonToken>(tagInterpolationMode)
-                .Register<AndAttributesToken>
-                (
-                    next => next
-                        .Register<EndTagInterpolationToken>(textMode)
-                        .Register<ColonToken>(tagInterpolationMode)
-                        .Register<SlashToken>(tagInterpolationEndMode)
-                        .Register<StartTextToken>(tagInterpolationTextMode, [typeof(InterpolationTextToken).Name])
-                )
-                .Register<ClassToken>(tagInterpolationTagMode)
-                .Register<IdToken>(tagInterpolationTagMode)
-                .Register<SlashToken>(tagInterpolationEndMode)
-                .Register<StartAttributesToken>(tagInterpolationAttributesMode)
-                .Register<StartTextToken>(tagInterpolationTextMode, [typeof(InterpolationTextToken).Name]);
-
-            tagInterpolationAttributesMode
-                .Register<AttributeToken>(tagInterpolationAttributesMode)
-                .Register<EndAttributesToken>(tagInterpolationTagMode);
-
-            tagInterpolationTextMode
-                .Register<EndTagInterpolationToken>(textMode)
-                .Register<TextInterpolationToken>(tagInterpolationTextMode)
-                .Register<InterpolationTextToken>(tagInterpolationTextMode);
-
-            tagInterpolationEndMode
-                .Register<EndTagInterpolationToken>(textMode);
-
             // These are the steady-state registrations for inline text. They intentionally
             // omit StartTextToken because leading spaces here are text content.
             textMode
                 .Include(lineEnd)
                 .Register<StartTagInterpolationToken>(tagInterpolationMode)
                 .Register<TextInterpolationToken>(textMode)
-                .Register<TagInterpolationTextToken>(textMode, [typeof(TextToken).Name]);
+                .Register<TextToken>(textMode);
 
             startPipelessTextMode
                 .Register<StartPipelessTextToken>(pipelessTextMode, [typeof(PipelessTextToken).Name])
                 .Include(lineEnd);
 
             pipelessTextMode
+                .Register<StartTagInterpolationToken>(pipelessTagInterpolationMode)
                 .Register<TextInterpolationToken>(pipelessTextMode)
                 .Register<PipelessTextToken>(pipelessTextMode)
                 .Include(lineEnd);
@@ -270,6 +239,46 @@ namespace Pug.Internals
                 .Register<IdToken>(next)
                 .Register<DynamicTagToken>(next)
                 .Register<TagToken>(next);
+
+            static RegistrationSet CreateTagInterpolationMode(RegistrationSet continuation)
+            {
+                RegistrationSet
+                    tagMode = new(),
+                    attributesMode = new(),
+                    textMode = new(),
+                    endMode = new(),
+                    interpolationMode = CreateTagMode(tagMode);
+
+                tagMode
+                    .Register<EndTagInterpolationToken>(continuation)
+                    .Register<ColonToken>(interpolationMode)
+                    .Register<AndAttributesToken>
+                    (
+                        next => next
+                            .Register<EndTagInterpolationToken>(continuation)
+                            .Register<ColonToken>(interpolationMode)
+                            .Register<SlashToken>(endMode)
+                            .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name])
+                    )
+                    .Register<ClassToken>(tagMode)
+                    .Register<IdToken>(tagMode)
+                    .Register<SlashToken>(endMode)
+                    .Register<StartAttributesToken>(attributesMode)
+                    .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name]);
+
+                attributesMode
+                    .Register<AttributeToken>(attributesMode)
+                    .Register<EndAttributesToken>(tagMode);
+
+                textMode
+                    .Register<EndTagInterpolationToken>(continuation)
+                    .Register<TextInterpolationToken>(textMode)
+                    .Register<TagInterpolationTextToken>(textMode);
+
+                endMode.Register<EndTagInterpolationToken>(continuation);
+
+                return interpolationMode;
+            }
         }
         #endregion
 

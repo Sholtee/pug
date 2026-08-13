@@ -96,7 +96,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "Hello ",
     "Start": {
       "Line": 4,
@@ -121,7 +121,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagInterpolationTextToken",
+    "$type": "Pug.Internals.TextToken",
     "Value": "!",
     "Start": {
       "Line": 4,
