@@ -148,7 +148,7 @@ namespace Pug.Internals
 
                 lineBreaks++;
                 lastLineBreak += nextLineBreak + 1;
-                traversed = traversed.Slice(nextLineBreak + 1);
+                traversed = traversed[(nextLineBreak + 1)..];
             }
 
             return new SourceLocation
@@ -295,9 +295,7 @@ namespace Pug.Internals
 
                     // EnsureBuffered reached EOF. Return only the scanned logical window.
                     if (availableChars <= count)
-                        return availableChars <= 0
-                            ? default
-                            : _buffer.AsSpan(_bufferStart + offset, count);
+                        return availableChars <= 0 ? default : _buffer.AsSpan(_bufferStart + offset, count);
                 }
 
                 int delimiterIndex = _buffer
