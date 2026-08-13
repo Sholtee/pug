@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Pug.Perf.SourceReaderConsumeBenchmark-20260813-185924</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33158/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 7763 2.44GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.400
+  [Host]     : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method              </th><th>SourceLength</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Median</th><th>Gen0</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>ConsumeOneCharacterAtATime</td><td>4095</td><td>19.56 &mu;s</td><td>0.113 &mu;s</td><td>0.088 &mu;s</td><td>19.54 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4096</td><td>19.56 &mu;s</td><td>0.127 &mu;s</td><td>0.099 &mu;s</td><td>19.51 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>4097</td><td>20.11 &mu;s</td><td>0.400 &mu;s</td><td>0.780 &mu;s</td><td>19.67 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeOneCharacterAtATime</td><td>65536</td><td>316.82 &mu;s</td><td>6.319 &mu;s</td><td>8.649 &mu;s</td><td>316.42 &mu;s</td><td>0.4883</td><td>8.12 KB</td>
+</tr></tbody></table>
+</body>
+</html>

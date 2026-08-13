@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Pug.Perf.LexerBenchmarks-20260813-185641</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33158/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 7763 2.44GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.400
+  [Host]     : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Input</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Median</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Tokenize</td><td>Large.pug</td><td>33,205.1 &mu;s</td><td>976.89 &mu;s</td><td>2,771.27 &mu;s</td><td>31,881.7 &mu;s</td><td>500.0000</td><td>-</td><td>16188.56 KB</td>
+</tr><tr><td>Tokenize</td><td>Medium.pug</td><td>4,865.0 &mu;s</td><td>96.44 &mu;s</td><td>163.76 &mu;s</td><td>4,831.4 &mu;s</td><td>117.1875</td><td>23.4375</td><td>2034.49 KB</td>
+</tr><tr><td>Tokenize</td><td>Small.pug</td><td>310.8 &mu;s</td><td>6.19 &mu;s</td><td>8.47 &mu;s</td><td>310.7 &mu;s</td><td>7.8125</td><td>1.9531</td><td>139.02 KB</td>
+</tr></tbody></table>
+</body>
+</html>
