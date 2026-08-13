@@ -203,6 +203,24 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("MixinToken_InvalidParameters", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Expected token: {0}.
+        /// </summary>
+        internal static string PugParser_ExpectedToken {
+            get {
+                return ResourceManager.GetString("PugParser_ExpectedToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unexpected token: {0}.
+        /// </summary>
+        internal static string PugParser_UnexpectedToken {
+            get {
+                return ResourceManager.GetString("PugParser_UnexpectedToken", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..

@@ -186,4 +186,10 @@
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>
   </data>
+  <data name="PugParser_ExpectedToken" xml:space="preserve">
+    <value>Expected token: {0}</value>
+  </data>
+  <data name="PugParser_UnexpectedToken" xml:space="preserve">
+    <value>Unexpected token: {0}</value>
+  </data>
 </root>

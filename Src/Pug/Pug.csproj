@@ -22,6 +22,9 @@
     <Compile Update="Private\Lexer\Tokens.*.cs">
       <DependentUpon>Tokens.cs</DependentUpon>
     </Compile>
+    <Compile Update="Private\Parser\Nodes.*.cs">
+      <DependentUpon>Nodes.cs</DependentUpon>
+    </Compile>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute" Condition="'$(Configuration)'=='Debug'">
       <_Parameter1>Pug.Tests</_Parameter1>
     </AssemblyAttribute>
