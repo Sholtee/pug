@@ -112,7 +112,7 @@ namespace Pug.Internals
             List<PugAttribute> attributes = [];
             List<PugAdditionalAttributes> additionalAttributes = [];
 
-            PugElementName name;
+            PugElementName name = null!;
             
             switch (token)
             {
