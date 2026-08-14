@@ -97,12 +97,11 @@ namespace Pug.Internals
                         break;
 
                     default:
-                        return content.Count is 0
-                            ? PugBlock.Empty
-                            : new PugBlock(content.ToArray());
+                        goto Return;
                 }
             }
 
+        Return:
             return content.Count is 0 ? PugBlock.Empty : new PugBlock(content);
         }
     }
