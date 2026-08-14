@@ -217,6 +217,9 @@ namespace Pug.Internals
                 attributes,
                 additionalAttributes,
                 selfClosing,
+                // PugJS accepts an indented body after inline content, but the
+                // combination is undocumented. Treat inline content as the complete
+                // body unless it becomes part of the official language.
                 inlineBody ?? (interpolated || selfClosing ? PugBlock.Empty : parser.ParseOptionalBody())
             );
         }

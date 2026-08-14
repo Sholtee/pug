@@ -173,6 +173,28 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.
 
+## Inline Content Ends the Tag Body
+
+PugJS currently accepts inline content followed by an indented body:
+
+```pug
+p Hello
+  strong world
+```
+
+This combination is not described by the official Pug language documentation.
+PUG therefore treats the inline content as the complete tag body and rejects the
+following indentation. Express both parts through an indented body instead:
+
+```pug
+p
+  | Hello
+  strong world
+```
+
+If the combined form becomes part of the official language, PUG may support it
+in a future version.
+
 ## No Raw HTML Lines
 
 PugJS accepts unprefixed HTML-looking lines such as:
