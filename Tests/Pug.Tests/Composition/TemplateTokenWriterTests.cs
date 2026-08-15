@@ -5,6 +5,8 @@
 ********************************************************************************/
 using System.IO;
 
+using Microsoft.CodeAnalysis.CSharp;
+
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
@@ -15,11 +17,11 @@ namespace Pug.Composition.Tests
     internal sealed class TemplateTokenWriterTests
     {
         #region Private
-        private static string Serialize(string value)
+        private static string Serialize(string value, string newLine = "\n")
         {
             using StringReader sourceText = new(value);
             using SourceReader source = new(sourceText);
-            using StringWriter output = new() { NewLine = "\n" };
+            using StringWriter output = new() { NewLine = newLine };
 
             new TemplateTokenWriter(output).Write(Lexer.Tokenize(source));
             return output.ToString();
@@ -119,6 +121,10 @@ namespace Pug.Composition.Tests
             Assert.That(Serialize(@"p \#{name} \!{html}"), Is.EqualTo("p \\#{name} \\!{html}\n"));
 
         [Test]
+        public static void Write_ShouldPreserveBareInterpolationMarkers() =>
+            Assert.That(Serialize("p #!"), Is.EqualTo("p #!\n"));
+
+        [Test]
         public static void Write_ShouldSeparateAttributesWithoutCommas()
         {
             string result = Serialize("p(class=\"a\" id=\"b\")");
@@ -133,6 +139,42 @@ namespace Pug.Composition.Tests
             const string c_source = "div\n  script.\n    hello\n    #{name}";
 
             Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldIndentInitialPipelessInterpolation()
+        {
+            const string c_source = "script.\n  #{name}";
+
+            Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldIndentPipelessInterpolationToken()
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+            SourceLocation location = new(1, 1);
+            Token[] tokens =
+            [
+                new StartPipelessTextToken
+                {
+                    Document = null,
+                    Start = location,
+                    End = location
+                },
+                new TextInterpolationToken
+                {
+                    Document = null,
+                    Start = location,
+                    End = location,
+                    Expression = SyntaxFactory.IdentifierName("name"),
+                    MustEscape = true
+                }
+            ];
+
+            new TemplateTokenWriter(output).Write(tokens);
+
+            Assert.That(output.ToString(), Is.EqualTo("  #{name}\n"));
         }
 
         [Test]
@@ -158,6 +200,15 @@ namespace Pug.Composition.Tests
             const string c_expected = "div\n  -\n    Foo();\n    Bar();\n";
 
             Assert.That(Serialize(c_source), Is.EqualTo(c_expected));
+        }
+
+        [Test]
+        public static void Write_ShouldNormalizeMultilineUnbufferedCodeWithCrLf()
+        {
+            const string c_source = "-\r\n      if (enabled)\r\n        Render(title);";
+            const string c_expected = "-\r\n  if (enabled)\r\n    Render(title);\r\n";
+
+            Assert.That(Serialize(c_source, "\r\n"), Is.EqualTo(c_expected));
         }
     }
 }
