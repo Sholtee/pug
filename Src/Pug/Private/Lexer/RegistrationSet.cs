@@ -55,8 +55,11 @@ namespace Pug.Internals
         #endregion
 
         /// <inheritdoc />
-        public IReadOnlyList<string> ExpectedTokenNames =>
-            _registrations.SelectMany(static registration => registration.ExpectedTokenNames).ToList();
+        public IReadOnlyList<string> ExpectedTokenNames => _registrations
+            .SelectMany(static registration => registration.ExpectedTokenNames)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(static tokenName => tokenName, StringComparer.Ordinal)
+            .ToList();
 
         /// <summary>
         /// Appends the registrations in <paramref name="registrations"/> while
@@ -78,19 +81,6 @@ namespace Pug.Internals
         /// <returns>This registration set.</returns>
         public RegistrationSet Register<TToken>(RegistrationSet next) where TToken : Token =>
             Register<TToken>(next, [typeof(TToken).Name]);
-
-        /// <summary>
-        /// Registers a token and configures a new registration set to enable after a successful match.
-        /// </summary>
-        /// <typeparam name="TToken">The token type to register.</typeparam>
-        /// <param name="setupNext">The action that configures the registrations enabled after a successful match.</param>
-        /// <returns>This registration set.</returns>
-        public RegistrationSet Register<TToken>(Action<RegistrationSet> setupNext) where TToken : Token
-        {
-            RegistrationSet next = new();
-            setupNext(next);
-            return Register<TToken>(next);
-        }
 
         /// <summary>
         /// Registers a token with the supplied failure-diagnostic names.

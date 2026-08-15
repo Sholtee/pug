@@ -1,6 +1,6 @@
 {
   "$type": "Pug.SourceException",
-  "Message": "Expected token: ColonToken, EosToken, IndentToken, NewlineToken, OutdentToken, AndAttributesToken, ClassToken, RenderedExpressionToken, IdToken, SlashToken, StartAttributesToken, TextToken, DotToken",
+  "Message": "Expected token: AndAttributesToken, ClassToken, ColonToken, DotToken, EosToken, IdToken, IndentToken, NewlineToken, OutdentToken, RenderedExpressionToken, SlashToken, StartAttributesToken, TextToken",
   "Location": {
     "Line": 1,
     "Column": 21

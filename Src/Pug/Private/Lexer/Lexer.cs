@@ -134,6 +134,7 @@ namespace Pug.Internals
                 preambleMode = new(),
                 statementMode = new(),
                 tagMode = new(),
+                tagAfterAndAttributesMode = new(),
                 attributesMode = new(),
                 blockEndMode = new(),
                 blockExpansionMode = new(),
@@ -157,8 +158,8 @@ namespace Pug.Internals
                 .Register<ColonToken>(blockExpansionMode)
                 .Include(lineEnd);
 
-            // Block expansion accepts exactly one ordinary parsed statement. Composition
-            // directives and structural layout remain unavailable in this mode.
+            // Block expansion is the shared ordinary parsed-statement subset. Composition
+            // directives and structural layout remain available only in statementMode.
             blockExpansionMode
                 .Register<UnbufferedCodeToken>(lineEnd)
                 .Register<CallToken>(blockEndMode)
@@ -180,51 +181,35 @@ namespace Pug.Internals
             statementMode
                 .Include(lineEnd)
                 .Register<BlockToken>(lineEnd)
-                .Register<UnbufferedCodeToken>(lineEnd)
-                .Register<CallToken>(blockEndMode)
-                .Register<MixinToken>(blockEndMode)
-                .Register<CaseToken>(lineEnd)
-                .Register<ClassToken>(tagMode)
-                .Register<RenderedCommentToken>(lineEnd)
-                .Register<SilentCommentToken>(lineEnd)
                 .Register<DefaultToken>(blockEndMode)
-                .Register<EachToken>(blockEndMode)
                 .Register<ElseIfToken>(blockEndMode)
                 .Register<ElseToken>(blockEndMode)
                 .Register<ExtendsToken>(lineEnd)
-                .Register<FilterToken>(filterMode)
-                .Register<IdToken>(tagMode)
-                .Register<IfToken>(blockEndMode)
                 .Register<IncludeToken>(lineEnd)
-                .Register<DynamicTagToken>(tagMode)
-                .Register<MixinBlockToken>(lineEnd)
-                .Register<WhileToken>(blockEndMode)
                 .Register<WhenToken>(blockEndMode)
-                .Register<TagToken>(tagMode)
-                .Register<PipeToken>(textMode)
+                .Include(blockExpansionMode)
                 .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
 
             // A direct newline registration preserves the preamble only while indentation
             // remains unchanged. Other layout transitions fall through to statementMode and
             // therefore close the preamble.
             preambleMode
-                .Register<NewlineToken>(preambleMode, [])
-                .Register<SilentCommentToken>(preambleMode, [])
+                .Register<NewlineToken>(preambleMode)
+                .Register<SilentCommentToken>(preambleMode)
                 .Register<UsingToken>(preambleMode)
                 .Register<DoctypeToken>(lineEnd)
                 .Include(statementMode);
 
+            tagAfterAndAttributesMode
+                .Include(blockEndMode)
+                .Register<RenderedExpressionToken>(lineEnd)
+                .Register<SlashToken>(lineEnd)
+                .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
+                .Register<DotToken>(startPipelessTextMode);
+
             tagMode
                 .Include(blockEndMode)
-                .Register<AndAttributesToken>
-                (
-                    next => next
-                        .Include(blockEndMode)
-                        .Register<RenderedExpressionToken>(lineEnd)
-                        .Register<SlashToken>(lineEnd)
-                        .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
-                        .Register<DotToken>(startPipelessTextMode)
-                )
+                .Register<AndAttributesToken>(tagAfterAndAttributesMode)
                 .Register<ClassToken>(tagMode)
                 .Register<RenderedExpressionToken>(lineEnd)
                 .Register<IdToken>(tagMode)
@@ -279,23 +264,23 @@ namespace Pug.Internals
                     attributesMode = new(),
                     textMode = new(),
                     endMode = new(),
+                    afterAndAttributesMode = new(),
                     interpolationMode = new RegistrationSet()
                         .Register<ClassToken>(tagMode)
                         .Register<IdToken>(tagMode)
                         .Register<DynamicTagToken>(tagMode)
                         .Register<TagToken>(tagMode);
 
+                afterAndAttributesMode
+                    .Register<EndTagInterpolationToken>(continuation)
+                    .Register<ColonToken>(interpolationMode)
+                    .Register<SlashToken>(endMode)
+                    .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name]);
+
                 tagMode
                     .Register<EndTagInterpolationToken>(continuation)
                     .Register<ColonToken>(interpolationMode)
-                    .Register<AndAttributesToken>
-                    (
-                        next => next
-                            .Register<EndTagInterpolationToken>(continuation)
-                            .Register<ColonToken>(interpolationMode)
-                            .Register<SlashToken>(endMode)
-                            .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name])
-                    )
+                    .Register<AndAttributesToken>(afterAndAttributesMode)
                     .Register<ClassToken>(tagMode)
                     .Register<IdToken>(tagMode)
                     .Register<SlashToken>(endMode)

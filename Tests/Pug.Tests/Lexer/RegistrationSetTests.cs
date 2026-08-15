@@ -38,33 +38,18 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Register_ShouldConfigureNewContinuation()
+        public static void ExpectedTokenNames_ShouldSortAndRemoveDuplicatesFromIncludedRegistrations()
         {
-            RegistrationSet finalContinuation = new();
+            RegistrationSet continuation = new();
+            RegistrationSet included = new RegistrationSet()
+                .Register<IdToken>(continuation)
+                .Register<ClassToken>(continuation);
             RegistrationSet registrations = new RegistrationSet()
-                .Register<StartTextToken>
-                (
-                    next => next.Register<TextToken>(finalContinuation)
-                );
-            using SourceReader source = new(new StringReader(" text"));
-            List<Token> tokens = [];
+                .Register<IdToken>(continuation)
+                .Include(included)
+                .Register<ClassToken>(continuation);
 
-            bool firstSuccess = registrations.TryTokenize(new LexerState(source), tokens, out ILexerMode nextMode);
-            bool secondSuccess = nextMode.TryTokenize(new LexerState(source), tokens, out ILexerMode finalMode);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(firstSuccess, Is.True);
-                    Assert.That(secondSuccess, Is.True);
-                    Assert.That(tokens, Has.Count.EqualTo(2));
-                    Assert.That(tokens[0], Is.TypeOf<StartTextToken>());
-                    Assert.That(tokens[1], Is.TypeOf<TextToken>());
-                    Assert.That(finalMode, Is.SameAs(finalContinuation));
-                    Assert.That(source.Peek(0), Is.EqualTo(-1));
-                }
-            );
+            Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));
         }
 
         [Test]
