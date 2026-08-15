@@ -396,7 +396,7 @@ namespace Pug.Internals
                         string.Format
                         (
                             Resources.Culture,
-                            Resources.Lexer_TokenizationFailed,
+                            Resources.Token_Expected,
                             string.Join(", ", mode.ExpectedTokenNames)
                         ),
                         source.Location,

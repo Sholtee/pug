@@ -9,4 +9,4 @@ Source failures
 
 Source-located failures raise `SourceException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected. When the source reader was associated with a `SourceDocument`, the exception's `Document` property identifies that source.
 
-This includes malformed source detected during lexing and failures encountered while composing included template sources. Source-resolution failures retain their underlying exception as `InnerException`.
+This includes malformed source detected during lexing, invalid token sequences detected during parsing, and failures encountered while composing included template sources. Missing expected token types use the same `Expected token: ...` diagnostic during lexing and parsing. Source-resolution failures retain their underlying exception as `InnerException`.

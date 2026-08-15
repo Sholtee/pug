@@ -1,6 +1,6 @@
 {
   "$type": "Pug.SourceException",
-  "Message": "Failed to tokenize. Supported token types: AttributeToken, EndAttributesToken",
+  "Message": "Expected token: AttributeToken, EndAttributesToken",
   "Location": {
     "Line": 1,
     "Column": 11

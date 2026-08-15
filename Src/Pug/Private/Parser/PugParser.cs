@@ -202,7 +202,7 @@ namespace Pug.Internals
 
             throw new SourceException
             (
-                string.Format(Resources.Culture, Resources.PugParser_ExpectedToken, typeof(TToken).Name),
+                string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
                 location,
                 token?.Document ?? owner?.Document
             );

@@ -187,15 +187,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to tokenize. Supported token types: {0}.
-        /// </summary>
-        internal static string Lexer_TokenizationFailed {
-            get {
-                return ResourceManager.GetString("Lexer_TokenizationFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
         /// </summary>
         internal static string MixinToken_InvalidParameters {
@@ -207,9 +198,9 @@ namespace Pug.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Expected token: {0}.
         /// </summary>
-        internal static string PugParser_ExpectedToken {
+        internal static string Token_Expected {
             get {
-                return ResourceManager.GetString("PugParser_ExpectedToken", resourceCulture);
+                return ResourceManager.GetString("Token_Expected", resourceCulture);
             }
         }
 
