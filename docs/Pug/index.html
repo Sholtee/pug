@@ -42,7 +42,7 @@
 <p>PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .NET semantics or simpler syntax fit better. See <a href="incompatibilities.html">known incompatibilities</a>.</p>
 <h2 id="source-failures">Source failures</h2>
 <p>Source-located failures raise <code>SourceException</code>. Its <code>Location</code> property contains a one-based <code>SourceLocation</code> identifying the offending character or the position where a missing element was expected. When the source reader was associated with a <code>SourceDocument</code>, the exception's <code>Document</code> property identifies that source.</p>
-<p>This includes malformed source detected during lexing and failures encountered while composing included template sources. Source-resolution failures retain their underlying exception as <code>InnerException</code>.</p>
+<p>This includes malformed source detected during lexing, invalid token sequences detected during parsing, and failures encountered while composing included template sources. Missing expected token types use the same <code>Expected token: ...</code> diagnostic during lexing and parsing. Source-resolution failures retain their underlying exception as <code>InnerException</code>.</p>
 
 </article>
           </div>

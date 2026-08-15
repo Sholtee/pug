@@ -152,6 +152,29 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 <code>#[...]</code> interpolation are not recognized in this mode. A word that is also a
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.</p>
+<h2 id="attributes-ends-the-tag-modifier-list"><code>&amp;attributes</code> Ends the Tag Modifier List</h2>
+<p>PugJS permits class and ID shorthand, another parenthesized attribute list, or
+another <code>&amp;attributes(...)</code> block after an <code>&amp;attributes(...)</code> block. PUG treats
+<code>&amp;attributes(...)</code> as the final tag modifier in both ordinary tags and tag
+interpolation. Place every ordinary modifier before it:</p>
+<pre><code class="lang-pug">div.primary#content(title=title)&amp;attributes(additionalAttributes)
+</code></pre>
+<p>Self-closing syntax, inline content, rendered expressions on ordinary tags,
+and colon expansion may still follow the final <code>&amp;attributes(...)</code> block.</p>
+<h2 id="inline-content-ends-the-tag-body">Inline Content Ends the Tag Body</h2>
+<p>PugJS currently accepts inline content followed by an indented body:</p>
+<pre><code class="lang-pug">p Hello
+  strong world
+</code></pre>
+<p>This combination is not described by the official Pug language documentation.
+PUG therefore treats the inline content as the complete tag body and rejects the
+following indentation. Express both parts through an indented body instead:</p>
+<pre><code class="lang-pug">p
+  | Hello
+  strong world
+</code></pre>
+<p>If the combined form becomes part of the official language, PUG may support it
+in a future version.</p>
 <h2 id="no-raw-html-lines">No Raw HTML Lines</h2>
 <p>PugJS accepts unprefixed HTML-looking lines such as:</p>
 <pre><code class="lang-pug">&lt;strong&gt;Raw HTML&lt;/strong&gt;
@@ -167,19 +190,21 @@ an unescaped expression instead:</p>
 or sanitized.</p>
 <p>This keeps templates in one syntax and avoids a separate parsing path for an
 escape hatch whose markup can already be represented directly.</p>
-<h2 id="mixin-calls-end-at-the-line-boundary">Mixin Calls End at the Line Boundary</h2>
+<h2 id="mixin-calls-do-not-accept-tag-decorations">Mixin Calls Do Not Accept Tag Decorations</h2>
 <p>PugJS allows a tag-style attribute list to follow a mixin call:</p>
 <pre><code class="lang-pug">+button('Save')(class='primary large' id='save-btn' data-action='save')
 </code></pre>
-<p>PUG treats the mixin invocation as complete after its ordinary argument list.
-Only the end of the source or line layout may follow it. In particular, PUG
-does not accept a second parenthesized attribute list, <code>.class</code> or <code>#id</code>
-shorthand, <code>&amp;attributes(...)</code>, colon expansion, inline text or rendered
-expressions, or a dot/pipeless-text continuation. Pass attribute values and
-content as regular parameters instead:</p>
+<p>PUG treats the mixin invocation as complete after its ordinary argument list,
+apart from an optional caller block. It does not accept a second parenthesized
+attribute list, <code>.class</code> or <code>#id</code> shorthand, <code>&amp;attributes(...)</code>, inline text,
+rendered expressions, or a dot/pipeless-text continuation. Pass attribute
+values as regular parameters instead:</p>
 <pre><code class="lang-pug">+button(&quot;Save&quot;, &quot;primary large&quot;, &quot;save-btn&quot;, &quot;save&quot;)
 </code></pre>
-<p>An indented caller block remains available for structured child content:</p>
+<p>A caller block may use colon expansion for one statement:</p>
+<pre><code class="lang-pug">+button(&quot;Save&quot;, &quot;primary large&quot;, &quot;save-btn&quot;, &quot;save&quot;): span Additional content
+</code></pre>
+<p>An indented caller block remains available for multiple statements:</p>
 <pre><code class="lang-pug">+button(&quot;Save&quot;, &quot;primary large&quot;, &quot;save-btn&quot;, &quot;save&quot;)
   span Additional content
 </code></pre>
