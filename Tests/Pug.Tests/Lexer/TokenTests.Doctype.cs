@@ -72,5 +72,9 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
+
+        [Test]
+        public static void Lexer_ShouldAdvertiseDoctypeInPreamble() =>
+            Assert.That(Lexer.Preamble.ExpectedTokenNames, Does.Contain(nameof(DoctypeToken)));
     }
 }

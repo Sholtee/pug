@@ -80,5 +80,23 @@ namespace Pug.Lexer.Tests
 
             Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
         }
+
+        [Test]
+        public static void Lexer_ShouldTreatDoctypeAsTagInBlockExpansion()
+        {
+            using SourceReader source = new(new StringReader("p: doctype html"));
+
+            Assert.That(
+                Lexer.Tokenize(source).Select(static token => token.GetType()),
+                Is.EqualTo(new[]
+                {
+                    typeof(TagToken),
+                    typeof(ColonToken),
+                    typeof(TagToken),
+                    typeof(StartTextToken),
+                    typeof(TextToken),
+                    typeof(EosToken)
+                }));
+        }
     }
 }

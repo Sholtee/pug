@@ -173,6 +173,20 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.
 
+## `&attributes` Ends the Tag Modifier List
+
+PugJS permits class and ID shorthand, another parenthesized attribute list, or
+another `&attributes(...)` block after an `&attributes(...)` block. PUG treats
+`&attributes(...)` as the final tag modifier in both ordinary tags and tag
+interpolation. Place every ordinary modifier before it:
+
+```pug
+div.primary#content(title=title)&attributes(additionalAttributes)
+```
+
+Self-closing syntax, inline content, rendered expressions on ordinary tags,
+and colon expansion may still follow the final `&attributes(...)` block.
+
 ## Inline Content Ends the Tag Body
 
 PugJS currently accepts inline content followed by an indented body:
