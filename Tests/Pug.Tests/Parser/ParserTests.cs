@@ -1,5 +1,5 @@
 /********************************************************************************
-* PugParserTests.cs                                                             *
+* ParserTests.cs                                                                *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -23,7 +23,7 @@ namespace Pug.Parser.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class PugParserTests
+    internal sealed class ParserTests
     {
         #region Private
         private const string c_typeName = "$type";
@@ -62,7 +62,7 @@ namespace Pug.Parser.Tests
 
             resolver.Modifiers.Add(typeInfo =>
             {
-                if (typeInfo.Type != typeof(PugNode) && typeInfo.Type != typeof(PugElementName) && typeInfo.Type != typeof(PugAttributeValue))
+                if (typeInfo.Type != typeof(Node) && typeInfo.Type != typeof(ElementName) && typeInfo.Type != typeof(AttributeValue))
                 {
                     return;
                 }
@@ -72,7 +72,7 @@ namespace Pug.Parser.Tests
                     TypeDiscriminatorPropertyName = c_typeName
                 };
 
-                foreach (Type derivedType in typeof(PugNode)
+                foreach (Type derivedType in typeof(Node)
                     .Assembly
                     .GetTypes()
                     .Where(type => !type.IsAbstract && typeInfo.Type.IsAssignableFrom(type)))
@@ -85,11 +85,11 @@ namespace Pug.Parser.Tests
             {
                 Converters =
                 {
-                    new CustomJsonConverter<PugBlock>
+                    new CustomJsonConverter<Block>
                     (
                         static (writer, value, options) => JsonSerializer.Serialize(writer, value.Nodes, options)
                     ),
-                    new CustomJsonConverter<PugSourceSpan>
+                    new CustomJsonConverter<SourceSpan>
                     (
                         static (writer, value, _) => writer.WriteStringValue
                         (
@@ -117,7 +117,7 @@ namespace Pug.Parser.Tests
             try
             {
                 using TemplateTokenReader reader = new(pugFile);
-                return JsonSerializer.SerializeToNode(new PugParser(reader).Parse(), s_serializerOptions);
+                return JsonSerializer.SerializeToNode(new Parser(reader).Parse(), s_serializerOptions);
             }
 #pragma warning disable CA1031
             catch (Exception exception)

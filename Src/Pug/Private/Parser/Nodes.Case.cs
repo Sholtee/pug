@@ -12,24 +12,24 @@ namespace Pug.Internals
     /// <summary>
     /// Represents one <c>when</c> or <c>default</c> section. A null body falls through to the next section.
     /// </summary>
-    internal sealed record PugCaseSection(PugSourceSpan Source, ExpressionSyntax? Value, PugBlock? Body);
+    internal sealed record CaseSection(SourceSpan Source, ExpressionSyntax? Value, Block? Body);
 
     /// <summary>
     /// Represents a PUG case statement.
     /// </summary>
-    internal sealed record PugCaseNode(PugSourceSpan Source, ExpressionSyntax Value, IReadOnlyList<PugCaseSection> Sections) : PugNode(Source)
+    internal sealed record CaseNode(SourceSpan Source, ExpressionSyntax Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
     {
-        private static PugBlock? ParseSectionBody(PugParser parser) =>
-            parser.TryParseOptionalBody(out PugBlock body) ? body : null;
+        private static Block? ParseSectionBody(Parser parser) =>
+            parser.TryParseOptionalBody(out Block body) ? body : null;
 
         /// <summary>
         /// Parses a case statement after its introducing token has been consumed.
         /// </summary>
-        public static PugCaseNode Parse(PugParser parser, CaseToken token)
+        public static CaseNode Parse(Parser parser, CaseToken token)
         {
-            IReadOnlyList<PugCaseSection> sections = parser.ParseRequiredBody(token, () =>
+            IReadOnlyList<CaseSection> sections = parser.ParseRequiredBody(token, () =>
             {
-                List<PugCaseSection> result = [];
+                List<CaseSection> result = [];
                 bool hasDefault = false;
 
                 while (true)
@@ -45,9 +45,9 @@ namespace Pug.Internals
                             parser.Consume<WhenToken>();
                             result.Add
                             (
-                                new PugCaseSection
+                                new CaseSection
                                 (
-                                    PugSourceSpan.From(branch),
+                                    SourceSpan.From(branch),
                                     branch.Expression,
                                     ParseSectionBody(parser)
                                 )
@@ -59,9 +59,9 @@ namespace Pug.Internals
                             hasDefault = true;
                             result.Add
                             (
-                                new PugCaseSection
+                                new CaseSection
                                 (
-                                    PugSourceSpan.From(@default),
+                                    SourceSpan.From(@default),
                                     null,
                                     ParseSectionBody(parser)
                                 )
@@ -75,7 +75,7 @@ namespace Pug.Internals
                 }
             });
 
-            return new PugCaseNode(PugSourceSpan.From(token), token.Expression, sections);
+            return new CaseNode(SourceSpan.From(token), token.Expression, sections);
         }
     }
 }

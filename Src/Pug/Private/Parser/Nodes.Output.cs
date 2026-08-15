@@ -12,7 +12,7 @@ namespace Pug.Internals
     /// <summary>
     /// Identifies the lexer text mode consumed by an output sequence.
     /// </summary>
-    internal enum PugTextMode
+    internal enum TextMode
     {
         Inline,
         InterpolatedTag,
@@ -22,25 +22,25 @@ namespace Pug.Internals
     /// <summary>
     /// Represents literal output.
     /// </summary>
-    internal sealed record PugTextNode(PugSourceSpan Source, string Value) : PugNode(Source)
+    internal sealed record TextNode(SourceSpan Source, string Value) : Node(Source)
     {
         /// <summary>
         /// Creates a literal-output node from a text token.
         /// </summary>
-        public static PugTextNode Parse(TextToken token) => new(PugSourceSpan.From(token), token.Value);
+        public static TextNode Parse(TextToken token) => new(SourceSpan.From(token), token.Value);
     }
 
     /// <summary>
     /// Represents an expression rendered into the output.
     /// </summary>
-    internal sealed record PugExpressionNode(PugSourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : PugNode(Source)
+    internal sealed record ExpressionNode(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : Node(Source)
     {
         /// <summary>
         /// Creates a rendered-expression node.
         /// </summary>
-        public static PugExpressionNode Parse(RenderedValueToken token) => new
+        public static ExpressionNode Parse(RenderedValueToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Expression,
             token.MustEscape
         );
@@ -49,51 +49,51 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a PUG output statement such as piped text.
     /// </summary>
-    internal sealed record PugOutputNode(PugSourceSpan Source, PugBlock Content) : PugNode(Source)
+    internal sealed record OutputNode(SourceSpan Source, Block Content) : Node(Source)
     {
         /// <summary>
         /// Parses a piped output statement.
         /// </summary>
-        public static PugOutputNode Parse(PugParser parser, PipeToken token) => new
+        public static OutputNode Parse(Parser parser, PipeToken token) => new
         (
-            PugSourceSpan.From(token),
-            ParseContent(parser, PugTextMode.Inline)
+            SourceSpan.From(token),
+            ParseContent(parser, TextMode.Inline)
         );
 
         /// <summary>
         /// Parses an ordered output sequence in the requested lexer text mode.
         /// </summary>
-        public static PugBlock ParseContent(PugParser parser, PugTextMode mode)
+        public static Block ParseContent(Parser parser, TextMode mode)
         {
-            List<PugNode> content = [];
+            List<Node> content = [];
 
             while (parser.HasCurrent)
             {
                 switch (parser.Current)
                 {
-                    case PipelessTextToken text when mode is PugTextMode.Pipeless:
+                    case PipelessTextToken text when mode is TextMode.Pipeless:
                         parser.Consume<PipelessTextToken>();
-                        content.Add(PugTextNode.Parse(text));
+                        content.Add(TextNode.Parse(text));
                         break;
 
-                    case TagInterpolationTextToken text when mode is PugTextMode.InterpolatedTag:
+                    case TagInterpolationTextToken text when mode is TextMode.InterpolatedTag:
                         parser.Consume<TagInterpolationTextToken>();
-                        content.Add(PugTextNode.Parse(text));
+                        content.Add(TextNode.Parse(text));
                         break;
 
-                    case TextToken text when mode is PugTextMode.Inline && text is not (PipelessTextToken or TagInterpolationTextToken):
+                    case TextToken text when mode is TextMode.Inline && text is not (PipelessTextToken or TagInterpolationTextToken):
                         parser.Consume<TextToken>();
-                        content.Add(PugTextNode.Parse(text));
+                        content.Add(TextNode.Parse(text));
                         break;
 
                     case TextInterpolationToken expression:
                         parser.Consume<TextInterpolationToken>();
-                        content.Add(PugExpressionNode.Parse(expression));
+                        content.Add(ExpressionNode.Parse(expression));
                         break;
 
-                    case StartTagInterpolationToken start when mode is not PugTextMode.InterpolatedTag:
+                    case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:
                         parser.Consume<StartTagInterpolationToken>();
-                        content.Add(PugElementNode.ParseInterpolated(parser, start));
+                        content.Add(ElementNode.ParseInterpolated(parser, start));
                         break;
 
                     default:
@@ -102,7 +102,7 @@ namespace Pug.Internals
             }
 
         Return:
-            return content.Count is 0 ? PugBlock.Empty : new PugBlock(content);
+            return content.Count is 0 ? Block.Empty : new Block(content);
         }
     }
 }

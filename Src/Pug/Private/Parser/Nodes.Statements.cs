@@ -11,52 +11,52 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a document type declaration.
     /// </summary>
-    internal sealed record PugDoctypeNode(PugSourceSpan Source, string Value) : PugNode(Source)
+    internal sealed record DoctypeNode(SourceSpan Source, string Value) : Node(Source)
     {
         /// <summary>
         /// Parses a document type declaration.
         /// </summary>
-        public static PugDoctypeNode Parse(DoctypeToken token) => new(PugSourceSpan.From(token), token.Value);
+        public static DoctypeNode Parse(DoctypeToken token) => new(SourceSpan.From(token), token.Value);
     }
 
     /// <summary>
     /// Represents a rendered or silent PUG comment.
     /// </summary>
-    internal sealed record PugCommentNode(PugSourceSpan Source, string Value, bool IsRendered) : PugNode(Source)
+    internal sealed record CommentNode(SourceSpan Source, string Value, bool IsRendered) : Node(Source)
     {
         /// <summary>
         /// Parses a rendered comment.
         /// </summary>
-        public static PugCommentNode Parse(RenderedCommentToken token) => new(PugSourceSpan.From(token), token.Value, true);
+        public static CommentNode Parse(RenderedCommentToken token) => new(SourceSpan.From(token), token.Value, true);
 
         /// <summary>
         /// Parses a silent comment.
         /// </summary>
-        public static PugCommentNode Parse(SilentCommentToken token) => new(PugSourceSpan.From(token), token.Value, false);
+        public static CommentNode Parse(SilentCommentToken token) => new(SourceSpan.From(token), token.Value, false);
     }
 
     /// <summary>
     /// Represents unbuffered C# statements.
     /// </summary>
-    internal sealed record PugCodeNode(PugSourceSpan Source, SyntaxList<StatementSyntax> Statements) : PugNode(Source)
+    internal sealed record CodeNode(SourceSpan Source, SyntaxList<StatementSyntax> Statements) : Node(Source)
     {
         /// <summary>
         /// Parses an unbuffered code token.
         /// </summary>
-        public static PugCodeNode Parse(UnbufferedCodeToken token) => new(PugSourceSpan.From(token), token.Statements);
+        public static CodeNode Parse(UnbufferedCodeToken token) => new(SourceSpan.From(token), token.Statements);
     }
 
     /// <summary>
     /// Represents a PUG while loop.
     /// </summary>
-    internal sealed record PugWhileNode(PugSourceSpan Source, ExpressionSyntax Condition, PugBlock Body) : PugNode(Source)
+    internal sealed record WhileNode(SourceSpan Source, ExpressionSyntax Condition, Block Body) : Node(Source)
     {
         /// <summary>
         /// Parses a while loop after its introducing token has been consumed.
         /// </summary>
-        public static PugWhileNode Parse(PugParser parser, WhileToken token) => new
+        public static WhileNode Parse(Parser parser, WhileToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Expression,
             parser.ParseRequiredBody(token)
         );
@@ -65,11 +65,11 @@ namespace Pug.Internals
     /// <summary>
     /// Represents the special mixin caller-block output statement.
     /// </summary>
-    internal sealed record PugMixinBlockNode(PugSourceSpan Source) : PugNode(Source)
+    internal sealed record MixinBlockNode(SourceSpan Source) : Node(Source)
     {
         /// <summary>
         /// Parses a mixin caller-block output statement.
         /// </summary>
-        public static PugMixinBlockNode Parse(MixinBlockToken token) => new(PugSourceSpan.From(token));
+        public static MixinBlockNode Parse(MixinBlockToken token) => new(SourceSpan.From(token));
     }
 }

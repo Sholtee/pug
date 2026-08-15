@@ -6,7 +6,7 @@
   ],
   "Body": [
     {
-      "$type": "PugDoctypeNode",
+      "$type": "DoctypeNode",
       "Value": "html",
       "Source": "Usings.pug@4:1-4:13"
     }

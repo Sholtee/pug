@@ -1,5 +1,5 @@
 /********************************************************************************
-* PugParserBenchmarks.cs                                                        *
+* ParserBenchmarks.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -14,7 +14,7 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class PugParserBenchmarks
+    public class ParserBenchmarks
     {
         private string _source = null!;
 
@@ -24,7 +24,7 @@ namespace Pug.Perf
         [GlobalSetup]
         public void Setup()
         {
-            using Stream resource = typeof(PugParserBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{Input}")!;
+            using Stream resource = typeof(ParserBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{Input}")!;
             using StreamReader reader = new(resource);
 
             _source = reader.ReadToEnd();
@@ -36,7 +36,7 @@ namespace Pug.Perf
             using StringReader source = new(_source);
             using TemplateTokenReader tokens = new(source);
 
-            return new PugParser(tokens).Parse();
+            return new Parser(tokens).Parse();
         }
     }
 }

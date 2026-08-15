@@ -2,7 +2,7 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugCaseNode",
+      "$type": "CaseNode",
       "Value": "model.State",
       "Sections": [
         {
@@ -10,9 +10,9 @@
           "Value": null,
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "p"
               },
               "Attributes": [],
@@ -20,7 +20,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Unknown",
                   "Source": "CaseBranchAfterDefault.pug@3:7-3:14"
                 }
@@ -34,9 +34,9 @@
           "Value": "State.Ready",
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "p"
               },
               "Attributes": [],
@@ -44,7 +44,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Ready",
                   "Source": "CaseBranchAfterDefault.pug@5:7-5:12"
                 }

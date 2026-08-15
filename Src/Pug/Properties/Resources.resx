@@ -186,7 +186,7 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
-  <data name="PugParser_UnexpectedToken" xml:space="preserve">
+  <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
 </root>

@@ -2,9 +2,9 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "p"
       },
       "Attributes": [],
@@ -12,14 +12,14 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "Before ",
           "Source": "TextAndInterpolation.pug@1:3-1:10"
         },
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "strong"
           },
           "Attributes": [
@@ -27,7 +27,7 @@
               "Source": "TextAndInterpolation.pug@1:19-1:33",
               "Name": "data-kind",
               "Value": {
-                "$type": "PugExpressionAttributeValue",
+                "$type": "ExpressionAttributeValue",
                 "Expression": "kind"
               },
               "MustEscape": true
@@ -37,12 +37,12 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "important ",
               "Source": "TextAndInterpolation.pug@1:35-1:45"
             },
             {
-              "$type": "PugExpressionNode",
+              "$type": "ExpressionNode",
               "Expression": "name",
               "MustEscape": true,
               "Source": "TextAndInterpolation.pug@1:45-1:52"
@@ -51,7 +51,7 @@
           "Source": "TextAndInterpolation.pug@1:12-1:18"
         },
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": " after",
           "Source": "TextAndInterpolation.pug@1:53-1:59"
         }
@@ -59,32 +59,32 @@
       "Source": "TextAndInterpolation.pug@1:1-1:2"
     },
     {
-      "$type": "PugOutputNode",
+      "$type": "OutputNode",
       "Content": [
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "Hello ",
           "Source": "TextAndInterpolation.pug@2:3-2:9"
         },
         {
-          "$type": "PugExpressionNode",
+          "$type": "ExpressionNode",
           "Expression": "name",
           "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:9-2:16"
         },
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "; raw ",
           "Source": "TextAndInterpolation.pug@2:16-2:22"
         },
         {
-          "$type": "PugExpressionNode",
+          "$type": "ExpressionNode",
           "Expression": "html",
           "MustEscape": false,
           "Source": "TextAndInterpolation.pug@2:22-2:29"
         },
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": ".",
           "Source": "TextAndInterpolation.pug@2:29-2:30"
         }
@@ -92,9 +92,9 @@
       "Source": "TextAndInterpolation.pug@2:1-2:2"
     },
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "p"
       },
       "Attributes": [],
@@ -102,7 +102,7 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugExpressionNode",
+          "$type": "ExpressionNode",
           "Expression": "await controller.GetTitle()",
           "MustEscape": true,
           "Source": "TextAndInterpolation.pug@3:2-3:31"

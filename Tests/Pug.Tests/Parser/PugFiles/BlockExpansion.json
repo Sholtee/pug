@@ -2,14 +2,14 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugConditionalNode",
+      "$type": "ConditionalNode",
       "Branches": [
         {
           "Source": "BlockExpansion.pug@1:1-1:19",
           "Condition": "model.IsVisible",
           "Body": [
             {
-              "$type": "PugMixinCallNode",
+              "$type": "MixinCallNode",
               "Name": "panel",
               "Arguments": "()",
               "Body": [],
@@ -22,10 +22,10 @@
           "Condition": "model.CanRender",
           "Body": [
             {
-              "$type": "PugOutputNode",
+              "$type": "OutputNode",
               "Content": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Pending",
                   "Source": "BlockExpansion.pug@2:28-2:35"
                 }
@@ -39,9 +39,9 @@
           "Condition": null,
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "p"
               },
               "Attributes": [],
@@ -49,7 +49,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Hidden",
                   "Source": "BlockExpansion.pug@3:9-3:15"
                 }
@@ -62,13 +62,13 @@
       "Source": "BlockExpansion.pug@1:1-1:19"
     },
     {
-      "$type": "PugEachNode",
+      "$type": "EachNode",
       "Value": "Item item",
       "Key": null,
       "Items": "items",
       "Body": [
         {
-          "$type": "PugCodeNode",
+          "$type": "CodeNode",
           "Statements": [
             "Consume(item);"
           ],
@@ -77,9 +77,9 @@
       ],
       "ElseBody": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [],
@@ -87,7 +87,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "Empty",
               "Source": "BlockExpansion.pug@5:9-5:14"
             }
@@ -98,13 +98,13 @@
       "Source": "BlockExpansion.pug@4:1-4:26"
     },
     {
-      "$type": "PugWhileNode",
+      "$type": "WhileNode",
       "Condition": "enumerator.MoveNext()",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [],
@@ -112,7 +112,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugExpressionNode",
+              "$type": "ExpressionNode",
               "Expression": "enumerator.Current",
               "MustEscape": true,
               "Source": "BlockExpansion.pug@6:31-6:51"
@@ -124,14 +124,14 @@
       "Source": "BlockExpansion.pug@6:1-6:28"
     },
     {
-      "$type": "PugMixinDeclarationNode",
+      "$type": "MixinDeclarationNode",
       "Name": "panel",
       "Parameters": "(string title)",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "section"
           },
           "Attributes": [
@@ -139,7 +139,7 @@
               "Source": "BlockExpansion.pug@7:35-7:41",
               "Name": "class",
               "Value": {
-                "$type": "PugStaticAttributeValue",
+                "$type": "StaticAttributeValue",
                 "Value": "panel"
               },
               "MustEscape": false
@@ -154,14 +154,14 @@
       "Source": "BlockExpansion.pug@7:1-7:26"
     },
     {
-      "$type": "PugMixinCallNode",
+      "$type": "MixinCallNode",
       "Name": "panel",
       "Arguments": "(\u0022Details\u0022)",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "strong"
           },
           "Attributes": [],
@@ -169,7 +169,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "Caller body",
               "Source": "BlockExpansion.pug@8:27-8:38"
             }
@@ -180,9 +180,9 @@
       "Source": "BlockExpansion.pug@8:1-8:18"
     },
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "p"
       },
       "Attributes": [],
@@ -190,16 +190,16 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugConditionalNode",
+          "$type": "ConditionalNode",
           "Branches": [
             {
               "Source": "BlockExpansion.pug@9:4-9:21",
               "Condition": "model.IsNested",
               "Body": [
                 {
-                  "$type": "PugElementNode",
+                  "$type": "ElementNode",
                   "Name": {
-                    "$type": "PugStaticElementName",
+                    "$type": "StaticElementName",
                     "Value": "span"
                   },
                   "Attributes": [],
@@ -207,7 +207,7 @@
                   "IsSelfClosing": false,
                   "Body": [
                     {
-                      "$type": "PugTextNode",
+                      "$type": "TextNode",
                       "Value": "Nested",
                       "Source": "BlockExpansion.pug@9:28-9:34"
                     }
@@ -223,7 +223,7 @@
       "Source": "BlockExpansion.pug@9:1-9:2"
     },
     {
-      "$type": "PugCaseNode",
+      "$type": "CaseNode",
       "Value": "model.State",
       "Sections": [
         {
@@ -231,10 +231,10 @@
           "Value": "State.Ready",
           "Body": [
             {
-              "$type": "PugOutputNode",
+              "$type": "OutputNode",
               "Content": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Ready",
                   "Source": "BlockExpansion.pug@11:23-11:28"
                 }
@@ -248,7 +248,7 @@
           "Value": null,
           "Body": [
             {
-              "$type": "PugCodeNode",
+              "$type": "CodeNode",
               "Statements": [
                 "HandleDefault();"
               ],
