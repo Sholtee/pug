@@ -158,7 +158,7 @@ namespace Pug.Internals
             /// <summary>
             /// Writes attributes from a dictionary, excluding the <c>class</c> and <c>style</c> attributes.
             /// </summary>
-            /// <param name="attributes">The attribute names and values to write without XML escaping.</param>
+            /// <param name="attributes">The attribute names and values to write with XML escaping.</param>
             /// <returns><paramref name="xmlWriter"/>.</returns>
             public XmlWriter WriteAttributes(IDictionary attributes)
             {
@@ -168,7 +168,7 @@ namespace Pug.Internals
                     if (key is "class" or "style")
                         continue;
 
-                    xmlWriter.WriteRawAttribute(key, Stringify(entry.Value));
+                    xmlWriter.WriteAttributeString(key, Stringify(entry.Value));
                 }
 
                 return xmlWriter;
