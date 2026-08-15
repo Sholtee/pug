@@ -1,0 +1,65 @@
+{
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "PugCaseNode",
+      "Value": "state",
+      "Sections": [
+        {
+          "Source": "CaseFallThrough.pug@2:3-2:21",
+          "Value": "State.Unknown",
+          "Body": null
+        },
+        {
+          "Source": "CaseFallThrough.pug@3:3-3:19",
+          "Value": "State.Ready",
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Ready",
+                  "Source": "CaseFallThrough.pug@3:23-3:28"
+                }
+              ],
+              "Source": "CaseFallThrough.pug@3:21-3:22"
+            }
+          ]
+        },
+        {
+          "Source": "CaseFallThrough.pug@4:3-4:10",
+          "Value": null,
+          "Body": [
+            {
+              "$type": "PugElementNode",
+              "Name": {
+                "$type": "PugStaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "PugTextNode",
+                  "Value": "Unknown",
+                  "Source": "CaseFallThrough.pug@4:14-4:21"
+                }
+              ],
+              "Source": "CaseFallThrough.pug@4:12-4:13"
+            }
+          ]
+        }
+      ],
+      "Source": "CaseFallThrough.pug@1:1-1:11"
+    }
+  ]
+}
