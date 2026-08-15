@@ -156,9 +156,15 @@ namespace Pug.Parser.Tests
         [TestCaseSource(nameof(Cases))]
         public void Parse(string pugFile)
         {
-            JsonNode? actual = CreateSnapshot(pugFile);
-            string expectedFile = Path.ChangeExtension(pugFile, ".json");
-            JsonNode? expected = JsonNode.Parse(File.ReadAllText(expectedFile));
+            JsonNode?
+                actual = CreateSnapshot(pugFile),
+                expected = JsonNode.Parse
+                (
+                    File.ReadAllText
+                    (
+                        Path.ChangeExtension(pugFile, ".json")
+                    )
+                );
 
             Assert.That
             (

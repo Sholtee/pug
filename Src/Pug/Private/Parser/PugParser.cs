@@ -144,7 +144,8 @@ namespace Pug.Internals
         /// <summary>
         /// Parses an optional inline block expansion or indented body.
         /// </summary>
-        public PugBlock ParseOptionalBody() => TryParseOptionalBody(out PugBlock block) ? block : PugBlock.Empty;
+        public PugBlock ParseOptionalBody() =>
+            TryParseOptionalBody(out PugBlock block) ? block : PugBlock.Empty;
 
         /// <summary>
         /// Parses a required inline block expansion or indented body.
@@ -160,7 +161,8 @@ namespace Pug.Internals
         /// <summary>
         /// Parses construct-specific content enclosed by a required indentation pair.
         /// </summary>
-        public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) => ParseBody(owner, parse);
+        public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) =>
+            ParseBody(owner, parse);
 
         /// <summary>
         /// Parses the complete composed token stream.
