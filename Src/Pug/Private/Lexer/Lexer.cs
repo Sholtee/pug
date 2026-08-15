@@ -30,15 +30,15 @@ namespace Pug.Internals
         ///   Class | Id | DynamicTag | Tag       -&gt; Tag
         ///   Filter                              -&gt; Filter
         ///   Pipe | StartText                    -&gt; Text
-        ///   RenderedComment | SilentComment     -&gt; LineEnd
-        ///   Block | UnbufferedCode | Call        -&gt; LineEnd
-        ///   Mixin | Case | Default | Each        -&gt; LineEnd
-        ///   ElseIf | Else | Extends | If         -&gt; LineEnd
-        ///   Include | MixinBlock | While | When  -&gt; LineEnd
+        ///   Block | UnbufferedCode | Case        -&gt; LineEnd
+        ///   RenderedComment | SilentComment      -&gt; LineEnd
+        ///   Extends | Include | MixinBlock       -&gt; LineEnd
+        ///   Call | Mixin | Default | Each        -&gt; BlockEnd
+        ///   ElseIf | Else | If | While | When    -&gt; BlockEnd
         ///
         /// Tag:
         ///   Eos | Layout                        -&gt; Statement
-        ///   Colon                               -&gt; TagExpansion
+        ///   Colon                               -&gt; BlockExpansion
         ///   AndAttributes                       -&gt; TagAfterAndAttributes
         ///   Class | Id                          -&gt; Tag
         ///   RenderedExpression | Slash          -&gt; LineEnd
@@ -46,12 +46,16 @@ namespace Pug.Internals
         ///   StartText                           -&gt; Text
         ///   Dot                                 -&gt; StartPipelessText
         ///
-        /// TagExpansion:
-        ///   Class | Id | DynamicTag | Tag       -&gt; Tag
+        /// BlockEnd:
+        ///   Eos | Layout                        -&gt; Statement
+        ///   Colon                               -&gt; BlockExpansion
+        ///
+        /// BlockExpansion:
+        ///   statement-start token               -&gt; token-specific mode
         ///
         /// TagAfterAndAttributes:
         ///   Eos | Layout                        -&gt; Statement
-        ///   Colon                               -&gt; TagExpansion
+        ///   Colon                               -&gt; BlockExpansion
         ///   RenderedExpression | Slash          -&gt; LineEnd
         ///   StartText                           -&gt; Text
         ///   Dot                                 -&gt; StartPipelessText
@@ -125,6 +129,8 @@ namespace Pug.Internals
                 statementMode = new(),
                 tagMode = new(),
                 attributesMode = new(),
+                blockEndMode = new(),
+                blockExpansionMode = new(),
                 filterMode = new(),
                 filterAttributesMode = new(),
                 textMode = new(),
@@ -141,29 +147,54 @@ namespace Pug.Internals
                 .Register<EosToken>(statementMode)
                 .Register<LayoutToken>(statementMode, LayoutToken.ExpectedTokenNames);
 
-            statementMode
-                .Include(lineEnd)
-                .Register<BlockToken>(lineEnd)
+            blockEndMode
+                .Register<ColonToken>(blockExpansionMode)
+                .Include(lineEnd);
+
+            // Block expansion accepts exactly one ordinary parsed statement. Composition
+            // directives and structural layout remain unavailable in this mode.
+            blockExpansionMode
                 .Register<UnbufferedCodeToken>(lineEnd)
-                .Register<CallToken>(lineEnd)
-                .Register<MixinToken>(lineEnd)
+                .Register<CallToken>(blockEndMode)
+                .Register<MixinToken>(blockEndMode)
                 .Register<CaseToken>(lineEnd)
                 .Register<ClassToken>(tagMode)
                 .Register<RenderedCommentToken>(lineEnd)
                 .Register<SilentCommentToken>(lineEnd)
-                .Register<DefaultToken>(lineEnd)
-                .Register<EachToken>(lineEnd)
-                .Register<ElseIfToken>(lineEnd)
-                .Register<ElseToken>(lineEnd)
+                .Register<DoctypeToken>(lineEnd)
+                .Register<EachToken>(blockEndMode)
+                .Register<FilterToken>(filterMode)
+                .Register<IdToken>(tagMode)
+                .Register<IfToken>(blockEndMode)
+                .Register<DynamicTagToken>(tagMode)
+                .Register<MixinBlockToken>(lineEnd)
+                .Register<WhileToken>(blockEndMode)
+                .Register<TagToken>(tagMode)
+                .Register<PipeToken>(textMode);
+
+            statementMode
+                .Include(lineEnd)
+                .Register<BlockToken>(lineEnd)
+                .Register<UnbufferedCodeToken>(lineEnd)
+                .Register<CallToken>(blockEndMode)
+                .Register<MixinToken>(blockEndMode)
+                .Register<CaseToken>(lineEnd)
+                .Register<ClassToken>(tagMode)
+                .Register<RenderedCommentToken>(lineEnd)
+                .Register<SilentCommentToken>(lineEnd)
+                .Register<DefaultToken>(blockEndMode)
+                .Register<EachToken>(blockEndMode)
+                .Register<ElseIfToken>(blockEndMode)
+                .Register<ElseToken>(blockEndMode)
                 .Register<ExtendsToken>(lineEnd)
                 .Register<FilterToken>(filterMode)
                 .Register<IdToken>(tagMode)
-                .Register<IfToken>(lineEnd)
+                .Register<IfToken>(blockEndMode)
                 .Register<IncludeToken>(lineEnd)
                 .Register<DynamicTagToken>(tagMode)
                 .Register<MixinBlockToken>(lineEnd)
-                .Register<WhileToken>(lineEnd)
-                .Register<WhenToken>(lineEnd)
+                .Register<WhileToken>(blockEndMode)
+                .Register<WhenToken>(blockEndMode)
                 .Register<TagToken>(tagMode)
                 .Register<PipeToken>(textMode)
                 .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
@@ -179,13 +210,11 @@ namespace Pug.Internals
                 .Include(statementMode);
 
             tagMode
-                .Include(lineEnd)
-                .Register<ColonToken>(CreateTagMode(tagMode))
+                .Include(blockEndMode)
                 .Register<AndAttributesToken>
                 (
                     next => next
-                        .Include(lineEnd)
-                        .Register<ColonToken>(CreateTagMode(tagMode))
+                        .Include(blockEndMode)
                         .Register<RenderedExpressionToken>(lineEnd)
                         .Register<SlashToken>(lineEnd)
                         .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
@@ -238,12 +267,6 @@ namespace Pug.Internals
             PipelessText = startPipelessTextMode;
             LineEnd = lineEnd;
 
-            static RegistrationSet CreateTagMode(RegistrationSet next) => new RegistrationSet()
-                .Register<ClassToken>(next)
-                .Register<IdToken>(next)
-                .Register<DynamicTagToken>(next)
-                .Register<TagToken>(next);
-
             static RegistrationSet CreateTagInterpolationMode(RegistrationSet continuation)
             {
                 RegistrationSet
@@ -251,7 +274,11 @@ namespace Pug.Internals
                     attributesMode = new(),
                     textMode = new(),
                     endMode = new(),
-                    interpolationMode = CreateTagMode(tagMode);
+                    interpolationMode = new RegistrationSet()
+                        .Register<ClassToken>(tagMode)
+                        .Register<IdToken>(tagMode)
+                        .Register<DynamicTagToken>(tagMode)
+                        .Register<TagToken>(tagMode);
 
                 tagMode
                     .Register<EndTagInterpolationToken>(continuation)

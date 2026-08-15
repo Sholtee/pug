@@ -113,7 +113,7 @@ namespace Pug.Internals
             List<PugAdditionalAttributes> additionalAttributes = [];
 
             PugElementName name = null!;
-            
+
             switch (token)
             {
                 case TagToken tag:
@@ -137,7 +137,7 @@ namespace Pug.Internals
                 default:
                     parser.Unexpected(token);
                     break;
-            };
+            }
 
             bool selfClosing = false;
             PugBlock? inlineBody = null;
@@ -197,11 +197,13 @@ namespace Pug.Internals
                             : PugBlock.Empty;
                         goto Parsed;
 
-                    case ColonToken:
+                    // Tag interpolation deliberately supports only element-to-element
+                    // nesting and never enters the normal statement grammar.
+                    case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
                         Token child = parser.Current;
                         parser.Consume<Token>();
-                        inlineBody = new PugBlock([Parse(parser, child, interpolated)]);
+                        inlineBody = new PugBlock([Parse(parser, child, true)]);
                         goto Parsed;
 
                     default:

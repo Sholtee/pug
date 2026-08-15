@@ -222,7 +222,7 @@ or sanitized.
 This keeps templates in one syntax and avoids a separate parsing path for an
 escape hatch whose markup can already be represented directly.
 
-## Mixin Calls End at the Line Boundary
+## Mixin Calls Do Not Accept Tag Decorations
 
 PugJS allows a tag-style attribute list to follow a mixin call:
 
@@ -230,18 +230,23 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 +button('Save')(class='primary large' id='save-btn' data-action='save')
 ```
 
-PUG treats the mixin invocation as complete after its ordinary argument list.
-Only the end of the source or line layout may follow it. In particular, PUG
-does not accept a second parenthesized attribute list, `.class` or `#id`
-shorthand, `&attributes(...)`, colon expansion, inline text or rendered
-expressions, or a dot/pipeless-text continuation. Pass attribute values and
-content as regular parameters instead:
+PUG treats the mixin invocation as complete after its ordinary argument list,
+apart from an optional caller block. It does not accept a second parenthesized
+attribute list, `.class` or `#id` shorthand, `&attributes(...)`, inline text,
+rendered expressions, or a dot/pipeless-text continuation. Pass attribute
+values as regular parameters instead:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")
 ```
 
-An indented caller block remains available for structured child content:
+A caller block may use colon expansion for one statement:
+
+```pug
++button("Save", "primary large", "save-btn", "save"): span Additional content
+```
+
+An indented caller block remains available for multiple statements:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")

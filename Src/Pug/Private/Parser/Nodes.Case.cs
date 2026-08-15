@@ -10,15 +10,18 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Represents one <c>when</c> or <c>default</c> section.
+    /// Represents one <c>when</c> or <c>default</c> section. A null body falls through to the next section.
     /// </summary>
-    internal sealed record PugCaseSection(PugSourceSpan Source, ExpressionSyntax? Value, PugBlock Body);
+    internal sealed record PugCaseSection(PugSourceSpan Source, ExpressionSyntax? Value, PugBlock? Body);
 
     /// <summary>
     /// Represents a PUG case statement.
     /// </summary>
     internal sealed record PugCaseNode(PugSourceSpan Source, ExpressionSyntax Value, IReadOnlyList<PugCaseSection> Sections) : PugNode(Source)
     {
+        private static PugBlock? ParseSectionBody(PugParser parser) =>
+            parser.TryParseOptionalBody(out PugBlock body) ? body : null;
+
         /// <summary>
         /// Parses a case statement after its introducing token has been consumed.
         /// </summary>
@@ -38,7 +41,7 @@ namespace Pug.Internals
 
                     switch (parser.Current)
                     {
-                        case WhenToken branch when !hasDefault:
+                        case WhenToken branch:
                             parser.Consume<WhenToken>();
                             result.Add
                             (
@@ -46,7 +49,7 @@ namespace Pug.Internals
                                 (
                                     PugSourceSpan.From(branch),
                                     branch.Expression,
-                                    parser.ParseRequiredBody(branch)
+                                    ParseSectionBody(parser)
                                 )
                             );
                             break;
@@ -60,7 +63,7 @@ namespace Pug.Internals
                                 (
                                     PugSourceSpan.From(@default),
                                     null,
-                                    parser.ParseRequiredBody(@default)
+                                    ParseSectionBody(parser)
                                 )
                             );
                             break;

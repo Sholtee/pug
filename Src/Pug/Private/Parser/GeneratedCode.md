@@ -443,21 +443,22 @@ while (condition)
 ### case
 
 Each switch section gets its own block so declarations in one `when` or
-`default` branch cannot leak into or conflict with another branch.
+`default` branch cannot leak into or conflict with another branch. A branch
+without a body falls through to the next section. A single statement may be
+expanded after a colon instead of placing it in an indented body.
 
 ```pug
 case role
-  when Role.Admin
-    p Administrator
-  when Role.User
-    p User
-  default
-    p Guest
+  when Role.Owner
+  when Role.Admin: p Administrator
+  default: p Guest
+  when Role.User: p User
 ```
 
 ```csharp
 switch (role)
 {
+    case Role.Owner:
     case Role.Admin:
     {
         xmlWriter.WriteStartElement("p");
@@ -478,6 +479,14 @@ switch (role)
     {
         xmlWriter.WriteStartElement("p");
         xmlWriter.WriteString("Guest");
+        xmlWriter.WriteFullEndElement();
+        break;
+    }
+
+    case Role.User:
+    {
+        xmlWriter.WriteStartElement("p");
+        xmlWriter.WriteString("User");
         xmlWriter.WriteFullEndElement();
         break;
     }

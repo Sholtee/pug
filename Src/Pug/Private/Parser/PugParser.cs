@@ -63,7 +63,19 @@ namespace Pug.Internals
             return result;
         }
 
-        private bool TryParseOptionalBody<TResult>(Func<TResult> parse, out TResult result)
+        private bool TryParseBlockExpansion(out PugBlock result)
+        {
+            if (!_tokens.TryConsume<ColonToken>(out _))
+            {
+                result = default!;
+                return false;
+            }
+
+            result = new PugBlock([ParseNode()]);
+            return true;
+        }
+
+        private bool TryParseIndentedBody<TResult>(Func<TResult> parse, out TResult result)
         {
             SkipNewlines();
 
@@ -80,7 +92,7 @@ namespace Pug.Internals
 
         private TResult ParseBody<TResult>(Token owner, Func<TResult> parse)
         {
-            if (!TryParseOptionalBody(parse, out TResult result))
+            if (!TryParseIndentedBody(parse, out TResult result))
                 Expected<IndentationToken>(owner);
 
             return result;
@@ -124,14 +136,26 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Parses an optional indented body.
+        /// Tries to parse an inline block expansion or an indented body.
         /// </summary>
-        public PugBlock ParseOptionalBody() => TryParseOptionalBody(ParseBlock, out PugBlock block) ? block : PugBlock.Empty;
+        public bool TryParseOptionalBody(out PugBlock body) =>
+            TryParseBlockExpansion(out body) || TryParseIndentedBody(ParseBlock, out body);
 
         /// <summary>
-        /// Parses a required indented body.
+        /// Parses an optional inline block expansion or indented body.
         /// </summary>
-        public PugBlock ParseRequiredBody(Token owner) => ParseBody(owner, ParseBlock);
+        public PugBlock ParseOptionalBody() => TryParseOptionalBody(out PugBlock block) ? block : PugBlock.Empty;
+
+        /// <summary>
+        /// Parses a required inline block expansion or indented body.
+        /// </summary>
+        public PugBlock ParseRequiredBody(Token owner)
+        {
+            if (!TryParseOptionalBody(out PugBlock result))
+                Expected<IndentationToken>(owner);
+
+            return result;
+        }
 
         /// <summary>
         /// Parses construct-specific content enclosed by a required indentation pair.
@@ -158,7 +182,7 @@ namespace Pug.Internals
         /// Creates an exception when an expected token is missing.
         /// </summary>
         [DoesNotReturn]
-        public void Expected<TToken>(Token? owner = null) where TToken: Token
+        public void Expected<TToken>(Token? owner = null) where TToken : Token
         {
             Token? token;
             SourceLocation location;

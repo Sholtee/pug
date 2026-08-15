@@ -53,6 +53,23 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
+        [Test]
+        public static void TryTokenize_ShouldStopBeforeBlockExpansion()
+        {
+            const string c_expression = "condition ? Role.Admin : Role.User";
+            string input = "when " + c_expression + ": p User";
+            using SourceReader source = new(new StringReader(input));
+
+            AssertExpressionToken<WhenToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, c_expression.Length + 6),
+                c_expression
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(':'));
+        }
+
         [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
         [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
         [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
@@ -108,6 +125,22 @@ namespace Pug.Lexer.Tests
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldThrowForTrailingContent()
+        {
+            const string c_input = "when Role.Admin garbage";
+            using SourceReader source = new(new StringReader(c_input));
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<WhenToken>(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 17)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
