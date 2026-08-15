@@ -19,7 +19,7 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordExpression(source, "while", out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadBlockKeywordExpression(source, "while", out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
             tokens.Add

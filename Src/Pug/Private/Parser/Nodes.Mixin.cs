@@ -10,14 +10,14 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a mixin declaration.
     /// </summary>
-    internal sealed record PugMixinDeclarationNode(PugSourceSpan Source, string Name, ParameterListSyntax? Parameters, PugBlock Body) : PugNode(Source)
+    internal sealed record MixinDeclarationNode(SourceSpan Source, string Name, ParameterListSyntax? Parameters, Block Body) : Node(Source)
     {
         /// <summary>
         /// Parses a mixin declaration after its introducing token has been consumed.
         /// </summary>
-        public static PugMixinDeclarationNode Parse(PugParser parser, MixinToken token) => new
+        public static MixinDeclarationNode Parse(Parser parser, MixinToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Name,
             token.InputList,
             parser.ParseRequiredBody(token)
@@ -27,14 +27,14 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a mixin invocation and its optional caller block.
     /// </summary>
-    internal sealed record PugMixinCallNode(PugSourceSpan Source, string Name, ArgumentListSyntax? Arguments, PugBlock Body) : PugNode(Source)
+    internal sealed record MixinCallNode(SourceSpan Source, string Name, ArgumentListSyntax? Arguments, Block Body) : Node(Source)
     {
         /// <summary>
         /// Parses a mixin invocation after its introducing token has been consumed.
         /// </summary>
-        public static PugMixinCallNode Parse(PugParser parser, CallToken token) => new
+        public static MixinCallNode Parse(Parser parser, CallToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Name,
             token.InputList,
             parser.ParseOptionalBody()

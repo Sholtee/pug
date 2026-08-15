@@ -173,6 +173,42 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.
 
+## `&attributes` Ends the Tag Modifier List
+
+PugJS permits class and ID shorthand, another parenthesized attribute list, or
+another `&attributes(...)` block after an `&attributes(...)` block. PUG treats
+`&attributes(...)` as the final tag modifier in both ordinary tags and tag
+interpolation. Place every ordinary modifier before it:
+
+```pug
+div.primary#content(title=title)&attributes(additionalAttributes)
+```
+
+Self-closing syntax, inline content, rendered expressions on ordinary tags,
+and colon expansion may still follow the final `&attributes(...)` block.
+
+## Inline Content Ends the Tag Body
+
+PugJS currently accepts inline content followed by an indented body:
+
+```pug
+p Hello
+  strong world
+```
+
+This combination is not described by the official Pug language documentation.
+PUG therefore treats the inline content as the complete tag body and rejects the
+following indentation. Express both parts through an indented body instead:
+
+```pug
+p
+  | Hello
+  strong world
+```
+
+If the combined form becomes part of the official language, PUG may support it
+in a future version.
+
 ## No Raw HTML Lines
 
 PugJS accepts unprefixed HTML-looking lines such as:
@@ -200,7 +236,7 @@ or sanitized.
 This keeps templates in one syntax and avoids a separate parsing path for an
 escape hatch whose markup can already be represented directly.
 
-## Mixin Calls End at the Line Boundary
+## Mixin Calls Do Not Accept Tag Decorations
 
 PugJS allows a tag-style attribute list to follow a mixin call:
 
@@ -208,18 +244,23 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 +button('Save')(class='primary large' id='save-btn' data-action='save')
 ```
 
-PUG treats the mixin invocation as complete after its ordinary argument list.
-Only the end of the source or line layout may follow it. In particular, PUG
-does not accept a second parenthesized attribute list, `.class` or `#id`
-shorthand, `&attributes(...)`, colon expansion, inline text or rendered
-expressions, or a dot/pipeless-text continuation. Pass attribute values and
-content as regular parameters instead:
+PUG treats the mixin invocation as complete after its ordinary argument list,
+apart from an optional caller block. It does not accept a second parenthesized
+attribute list, `.class` or `#id` shorthand, `&attributes(...)`, inline text,
+rendered expressions, or a dot/pipeless-text continuation. Pass attribute
+values as regular parameters instead:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")
 ```
 
-An indented caller block remains available for structured child content:
+A caller block may use colon expansion for one statement:
+
+```pug
++button("Save", "primary large", "save-btn", "save"): span Additional content
+```
+
+An indented caller block remains available for multiple statements:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")

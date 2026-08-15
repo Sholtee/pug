@@ -2,9 +2,9 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "p"
       },
       "Attributes": [],
@@ -12,25 +12,25 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "  First line\n  Welcome ",
           "Source": "PipelessText.pug@2:1-3:11"
         },
         {
-          "$type": "PugExpressionNode",
+          "$type": "ExpressionNode",
           "Expression": "name",
           "MustEscape": true,
           "Source": "PipelessText.pug@3:11-3:18"
         },
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "\n  Before ",
           "Source": "PipelessText.pug@3:18-4:10"
         },
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "strong"
           },
           "Attributes": [],
@@ -38,7 +38,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "important",
               "Source": "PipelessText.pug@4:19-4:28"
             }
@@ -46,7 +46,7 @@
           "Source": "PipelessText.pug@4:12-4:18"
         },
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": " after",
           "Source": "PipelessText.pug@4:29-4:35"
         }
@@ -54,9 +54,9 @@
       "Source": "PipelessText.pug@1:1-1:2"
     },
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "span"
       },
       "Attributes": [],
@@ -64,7 +64,7 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugTextNode",
+          "$type": "TextNode",
           "Value": "After",
           "Source": "PipelessText.pug@5:6-5:11"
         }

@@ -1,6 +1,6 @@
 {
   "$type": "Pug.SourceException",
-  "Message": "Failed to tokenize. Supported token types: UsingToken, EosToken, IndentToken, NewlineToken, OutdentToken, BlockToken, UnbufferedCodeToken, CallToken, MixinToken, CaseToken, ClassToken, RenderedCommentToken, SilentCommentToken, DefaultToken, EachToken, ElseIfToken, ElseToken, ExtendsToken, FilterToken, IdToken, IfToken, IncludeToken, DynamicTagToken, MixinBlockToken, WhileToken, WhenToken, TagToken, PipeToken, TextToken",
+  "Message": "Expected token: BlockToken, CallToken, CaseToken, ClassToken, DefaultToken, DoctypeToken, DynamicTagToken, EachToken, ElseIfToken, ElseToken, EosToken, ExtendsToken, FilterToken, IdToken, IfToken, IncludeToken, IndentToken, MixinBlockToken, MixinToken, NewlineToken, OutdentToken, PipeToken, RenderedCommentToken, SilentCommentToken, TagToken, TextToken, UnbufferedCodeToken, UsingToken, WhenToken, WhileToken",
   "Location": {
     "Line": 1,
     "Column": 1

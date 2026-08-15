@@ -2,15 +2,15 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugEachNode",
+      "$type": "EachNode",
       "Value": "Item item",
       "Key": "int index",
       "Items": "items",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [
@@ -18,7 +18,7 @@
               "Source": "EachAndWhile.pug@2:5-2:21",
               "Name": "data-index",
               "Value": {
-                "$type": "PugExpressionAttributeValue",
+                "$type": "ExpressionAttributeValue",
                 "Expression": "index"
               },
               "MustEscape": true
@@ -28,7 +28,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugExpressionNode",
+              "$type": "ExpressionNode",
               "Expression": "item.Name",
               "MustEscape": true,
               "Source": "EachAndWhile.pug@2:22-2:33"
@@ -39,9 +39,9 @@
       ],
       "ElseBody": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [],
@@ -49,7 +49,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "Empty",
               "Source": "EachAndWhile.pug@4:5-4:10"
             }
@@ -60,13 +60,13 @@
       "Source": "EachAndWhile.pug@1:1-1:37"
     },
     {
-      "$type": "PugWhileNode",
+      "$type": "WhileNode",
       "Condition": "enumerator.MoveNext()",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [],
@@ -74,7 +74,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugExpressionNode",
+              "$type": "ExpressionNode",
               "Expression": "enumerator.Current",
               "MustEscape": true,
               "Source": "EachAndWhile.pug@6:4-6:24"

@@ -1,5 +1,5 @@
 /********************************************************************************
-* PugParser.cs                                                                  *
+* Parser.cs                                                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -14,14 +14,14 @@ namespace Pug.Internals
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
-    internal sealed class PugParser(TemplateTokenReader source)
+    internal sealed class Parser(TemplateTokenReader source)
     {
         #region Private
         private readonly TokenCursor _tokens = new(source);
 
-        private PugBlock ParseBlock()
+        private Block ParseBlock()
         {
-            List<PugNode> nodes = [];
+            List<Node> nodes = [];
 
             SkipNewlines();
 
@@ -31,29 +31,29 @@ namespace Pug.Internals
                 SkipNewlines();
             }
 
-            return nodes.Count is 0 ? PugBlock.Empty : new PugBlock(nodes);
+            return nodes.Count is 0 ? Block.Empty : new Block(nodes);
         }
 
-        private PugNode ParseNode()
+        private Node ParseNode()
         {
             Token token = _tokens.Consume();
 
-            PugNode? result = token switch
+            Node? result = token switch
             {
-                TagToken or DynamicTagToken or ClassToken or IdToken => PugElementNode.Parse(this, token),
-                PipeToken pipe => PugOutputNode.Parse(this, pipe),
-                DoctypeToken doctype => PugDoctypeNode.Parse(doctype),
-                RenderedCommentToken comment => PugCommentNode.Parse(comment),
-                SilentCommentToken comment => PugCommentNode.Parse(comment),
-                UnbufferedCodeToken code => PugCodeNode.Parse(code),
-                IfToken condition => PugConditionalNode.Parse(this, condition),
-                EachToken each => PugEachNode.Parse(this, each),
-                WhileToken @while => PugWhileNode.Parse(this, @while),
-                CaseToken @case => PugCaseNode.Parse(this, @case),
-                MixinToken mixin => PugMixinDeclarationNode.Parse(this, mixin),
-                CallToken call => PugMixinCallNode.Parse(this, call),
-                MixinBlockToken block => PugMixinBlockNode.Parse(block),
-                FilterToken filter => PugFilterNode.Parse(this, filter),
+                TagToken or DynamicTagToken or ClassToken or IdToken => ElementNode.Parse(this, token),
+                PipeToken pipe => OutputNode.Parse(this, pipe),
+                DoctypeToken doctype => DoctypeNode.Parse(doctype),
+                RenderedCommentToken comment => CommentNode.Parse(comment),
+                SilentCommentToken comment => CommentNode.Parse(comment),
+                UnbufferedCodeToken code => CodeNode.Parse(code),
+                IfToken condition => ConditionalNode.Parse(this, condition),
+                EachToken each => EachNode.Parse(this, each),
+                WhileToken @while => WhileNode.Parse(this, @while),
+                CaseToken @case => CaseNode.Parse(this, @case),
+                MixinToken mixin => MixinDeclarationNode.Parse(this, mixin),
+                CallToken call => MixinCallNode.Parse(this, call),
+                MixinBlockToken block => MixinBlockNode.Parse(block),
+                FilterToken filter => FilterNode.Parse(this, filter),
                 _ => null
             };
 
@@ -63,7 +63,19 @@ namespace Pug.Internals
             return result;
         }
 
-        private bool TryParseOptionalBody<TResult>(Func<TResult> parse, out TResult result)
+        private bool TryParseBlockExpansion(out Block result)
+        {
+            if (!_tokens.TryConsume<ColonToken>(out _))
+            {
+                result = default!;
+                return false;
+            }
+
+            result = new Block([ParseNode()]);
+            return true;
+        }
+
+        private bool TryParseIndentedBody<TResult>(Func<TResult> parse, out TResult result)
         {
             SkipNewlines();
 
@@ -80,7 +92,7 @@ namespace Pug.Internals
 
         private TResult ParseBody<TResult>(Token owner, Func<TResult> parse)
         {
-            if (!TryParseOptionalBody(parse, out TResult result))
+            if (!TryParseIndentedBody(parse, out TResult result))
                 Expected<IndentationToken>(owner);
 
             return result;
@@ -124,41 +136,55 @@ namespace Pug.Internals
         }
 
         /// <summary>
-        /// Parses an optional indented body.
+        /// Tries to parse an inline block expansion or an indented body.
         /// </summary>
-        public PugBlock ParseOptionalBody() => TryParseOptionalBody(ParseBlock, out PugBlock block) ? block : PugBlock.Empty;
+        public bool TryParseOptionalBody(out Block body) =>
+            TryParseBlockExpansion(out body) || TryParseIndentedBody(ParseBlock, out body);
 
         /// <summary>
-        /// Parses a required indented body.
+        /// Parses an optional inline block expansion or indented body.
         /// </summary>
-        public PugBlock ParseRequiredBody(Token owner) => ParseBody(owner, ParseBlock);
+        public Block ParseOptionalBody() =>
+            TryParseOptionalBody(out Block block) ? block : Block.Empty;
+
+        /// <summary>
+        /// Parses a required inline block expansion or indented body.
+        /// </summary>
+        public Block ParseRequiredBody(Token owner)
+        {
+            if (!TryParseOptionalBody(out Block result))
+                Expected<IndentationToken>(owner);
+
+            return result;
+        }
 
         /// <summary>
         /// Parses construct-specific content enclosed by a required indentation pair.
         /// </summary>
-        public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) => ParseBody(owner, parse);
+        public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) =>
+            ParseBody(owner, parse);
 
         /// <summary>
         /// Parses the complete composed token stream.
         /// </summary>
-        public PugDocument Parse()
+        public Document Parse()
         {
             _tokens.MoveNext();
 
-            PugBlock body = ParseBlock();
+            Block body = ParseBlock();
             Consume<EosToken>();
 
             if (_tokens.HasCurrent)
                 Unexpected(_tokens.Current);
 
-            return new PugDocument([.. source.Usings], body);
+            return new Document([.. source.Usings], body);
         }
 
         /// <summary>
         /// Creates an exception when an expected token is missing.
         /// </summary>
         [DoesNotReturn]
-        public void Expected<TToken>(Token? owner = null) where TToken: Token
+        public void Expected<TToken>(Token? owner = null) where TToken : Token
         {
             Token? token;
             SourceLocation location;
@@ -176,7 +202,7 @@ namespace Pug.Internals
 
             throw new SourceException
             (
-                string.Format(Resources.Culture, Resources.PugParser_ExpectedToken, typeof(TToken).Name),
+                string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
                 location,
                 token?.Document ?? owner?.Document
             );
@@ -188,7 +214,7 @@ namespace Pug.Internals
         [DoesNotReturn]
         public void Unexpected(Token token) => throw new SourceException
         (
-            string.Format(Resources.Culture, Resources.PugParser_UnexpectedToken, token.GetType().Name),
+            string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, token.GetType().Name),
             token.Start,
             token.Document
         );

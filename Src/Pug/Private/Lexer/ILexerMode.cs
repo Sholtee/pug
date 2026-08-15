@@ -13,7 +13,7 @@ namespace Pug.Internals
     internal interface ILexerMode
     {
         /// <summary>
-        /// Gets the token names expected by this mode.
+        /// Gets the distinct token names expected by this mode in ordinal order.
         /// </summary>
         IReadOnlyList<string> ExpectedTokenNames { get; }
 

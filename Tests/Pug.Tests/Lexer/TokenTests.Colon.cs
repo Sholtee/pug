@@ -56,14 +56,47 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("p: +card()")]
-        [TestCase("p: = value")]
         [TestCase("p: | text")]
-        [TestCase("p: - code")]
-        public static void Lexer_ShouldRejectNonTagBlockExpansion(string input)
+        [TestCase("p: - Execute();")]
+        [TestCase("p: if isVisible: span Visible")]
+        [TestCase("if isVisible: p Visible\nelse if canRender: p Pending\nelse: p Hidden")]
+        [TestCase("each (Item item) in items: p= item.Name\nelse: p Empty")]
+        [TestCase("while enumerator.MoveNext(): p= enumerator.Current")]
+        [TestCase("mixin card(): p Card")]
+        [TestCase("+card(): p Body")]
+        [TestCase("case role\n  when Role.Admin: +card()")]
+        [TestCase("case role\n  default: | Guest")]
+        public static void Lexer_ShouldAllowStatementBlockExpansion(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Assert.DoesNotThrow(() => Lexer.Tokenize(source).ToArray());
+        }
+
+        [TestCase("p: = value")]
+        public static void Lexer_ShouldRejectUnsupportedBlockExpansionStatement(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+        }
+
+        [Test]
+        public static void Lexer_ShouldTreatDoctypeAsTagInBlockExpansion()
+        {
+            using SourceReader source = new(new StringReader("p: doctype html"));
+
+            Assert.That(
+                Lexer.Tokenize(source).Select(static token => token.GetType()),
+                Is.EqualTo(new[]
+                {
+                    typeof(TagToken),
+                    typeof(ColonToken),
+                    typeof(TagToken),
+                    typeof(StartTextToken),
+                    typeof(TextToken),
+                    typeof(EosToken)
+                }));
         }
     }
 }

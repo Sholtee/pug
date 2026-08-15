@@ -20,6 +20,9 @@
     <Compile Update="Lexer\TokenTests.*.cs">
       <DependentUpon>TokenTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Parser\NodeTests.*.cs">
+      <DependentUpon>NodeTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>

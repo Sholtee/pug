@@ -10,34 +10,34 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a filter invocation pending a filter-specific lowering contract.
     /// </summary>
-    internal sealed record PugFilterNode(PugSourceSpan Source, string Name, IReadOnlyList<PugAttribute> Arguments, PugBlock Content) : PugNode(Source)
+    internal sealed record FilterNode(SourceSpan Source, string Name, IReadOnlyList<ElementAttribute> Arguments, Block Content) : Node(Source)
     {
         /// <summary>
         /// Parses a filter invocation after its introducing token has been consumed.
         /// </summary>
-        public static PugFilterNode Parse(PugParser parser, FilterToken token)
+        public static FilterNode Parse(Parser parser, FilterToken token)
         {
-            List<PugAttribute> arguments = [];
+            List<ElementAttribute> arguments = [];
 
             if (parser.TryConsume<StartAttributesToken>(out _))
             {
                 while (parser.Current is AttributeToken argument)
                 {
                     parser.Consume<AttributeToken>();
-                    arguments.Add(PugAttribute.Parse(argument));
+                    arguments.Add(ElementAttribute.Parse(argument));
                 }
 
                 parser.Consume<EndAttributesToken>();
             }
 
-            return new PugFilterNode
+            return new FilterNode
             (
-                PugSourceSpan.From(token),
+                SourceSpan.From(token),
                 token.Value,
                 arguments,
                 parser.TryConsume<StartPipelessTextToken>(out _)
-                    ? PugOutputNode.ParseContent(parser, PugTextMode.Pipeless)
-                    : PugBlock.Empty
+                    ? OutputNode.ParseContent(parser, TextMode.Pipeless)
+                    : Block.Empty
             );
         }
     }

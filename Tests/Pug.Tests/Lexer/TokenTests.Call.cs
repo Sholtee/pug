@@ -149,7 +149,6 @@ namespace Pug.Lexer.Tests
         [TestCase("+button&attributes(attrs)", "&attributes")]
         [TestCase("+button text", " text")]
         [TestCase("+button= value", "= value")]
-        [TestCase("+button: span", ": span")]
         [TestCase("+button.\n  text", ".\n  text")]
         [TestCase("+button@invalid", "@invalid")]
         public static void Lexer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)

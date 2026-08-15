@@ -176,6 +176,7 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item) in ", 21)]
         [TestCase("each (Item item) in items[0", 28)]
         [TestCase("each (Item item) in (items\n)", 27)]
+        [TestCase("each (Item item) in items trailing", 27)]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));

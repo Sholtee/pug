@@ -2,14 +2,14 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugMixinDeclarationNode",
+      "$type": "MixinDeclarationNode",
       "Name": "panel",
       "Parameters": "(string title)",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "section"
           },
           "Attributes": [
@@ -17,7 +17,7 @@
               "Source": "Mixins.pug@2:10-2:16",
               "Name": "class",
               "Value": {
-                "$type": "PugStaticAttributeValue",
+                "$type": "StaticAttributeValue",
                 "Value": "panel"
               },
               "MustEscape": false
@@ -27,9 +27,9 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "h2"
               },
               "Attributes": [],
@@ -37,7 +37,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugExpressionNode",
+                  "$type": "ExpressionNode",
                   "Expression": "title",
                   "MustEscape": true,
                   "Source": "Mixins.pug@3:7-3:14"
@@ -46,7 +46,7 @@
               "Source": "Mixins.pug@3:5-3:7"
             },
             {
-              "$type": "PugMixinBlockNode",
+              "$type": "MixinBlockNode",
               "Source": "Mixins.pug@4:5-4:10"
             }
           ],
@@ -56,14 +56,14 @@
       "Source": "Mixins.pug@1:1-1:26"
     },
     {
-      "$type": "PugMixinCallNode",
+      "$type": "MixinCallNode",
       "Name": "panel",
       "Arguments": "(\u0022Details\u0022)",
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "p"
           },
           "Attributes": [],
@@ -71,7 +71,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "Caller body",
               "Source": "Mixins.pug@6:5-6:16"
             }
@@ -82,7 +82,7 @@
       "Source": "Mixins.pug@5:1-5:18"
     },
     {
-      "$type": "PugMixinCallNode",
+      "$type": "MixinCallNode",
       "Name": "panel",
       "Arguments": null,
       "Body": [],

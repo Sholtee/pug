@@ -12,68 +12,68 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for an element name.
     /// </summary>
-    internal abstract record PugElementName;
+    internal abstract record ElementName;
 
     /// <summary>
     /// Represents a statically named element.
     /// </summary>
-    internal sealed record PugStaticElementName(string Value) : PugElementName;
+    internal sealed record StaticElementName(string Value) : ElementName;
 
     /// <summary>
     /// Represents an element whose name is evaluated at render time.
     /// </summary>
-    internal sealed record PugDynamicElementName(ExpressionSyntax Expression) : PugElementName;
+    internal sealed record DynamicElementName(ExpressionSyntax Expression) : ElementName;
 
     /// <summary>
     /// Base type for a PUG attribute value.
     /// </summary>
-    internal abstract record PugAttributeValue;
+    internal abstract record AttributeValue;
 
     /// <summary>
     /// Represents a static shorthand attribute value.
     /// </summary>
-    internal sealed record PugStaticAttributeValue(string Value) : PugAttributeValue;
+    internal sealed record StaticAttributeValue(string Value) : AttributeValue;
 
     /// <summary>
     /// Represents an attribute value evaluated at render time.
     /// </summary>
-    internal sealed record PugExpressionAttributeValue(ExpressionSyntax Expression) : PugAttributeValue;
+    internal sealed record ExpressionAttributeValue(ExpressionSyntax Expression) : AttributeValue;
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record PugAttribute(PugSourceSpan Source, string Name, PugAttributeValue Value, bool MustEscape)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, AttributeValue Value, bool MustEscape)
     {
         /// <summary>
         /// Parses a lexer attribute.
         /// </summary>
-        public static PugAttribute Parse(AttributeToken token) => new
+        public static ElementAttribute Parse(AttributeToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Name,
-            new PugExpressionAttributeValue(token.Expression),
+            new ExpressionAttributeValue(token.Expression),
             token.MustEscape
         );
 
         /// <summary>
         /// Parses a class shorthand.
         /// </summary>
-        public static PugAttribute Parse(ClassToken token) => new
+        public static ElementAttribute Parse(ClassToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             "class",
-            new PugStaticAttributeValue(token.Value),
+            new StaticAttributeValue(token.Value),
             false
         );
 
         /// <summary>
         /// Parses an identifier shorthand.
         /// </summary>
-        public static PugAttribute Parse(IdToken token) => new
+        public static ElementAttribute Parse(IdToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             "id",
-            new PugStaticAttributeValue(token.Value),
+            new StaticAttributeValue(token.Value),
             false
         );
     }
@@ -81,14 +81,14 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an <c>&amp;attributes</c> expression.
     /// </summary>
-    internal sealed record PugAdditionalAttributes(PugSourceSpan Source, ExpressionSyntax Expression)
+    internal sealed record AttributeExpansion(SourceSpan Source, ExpressionSyntax Expression)
     {
         /// <summary>
         /// Parses an additional-attributes token.
         /// </summary>
-        public static PugAdditionalAttributes Parse(AndAttributesToken token) => new
+        public static AttributeExpansion Parse(AndAttributesToken token) => new
         (
-            PugSourceSpan.From(token),
+            SourceSpan.From(token),
             token.Expression
         );
     }
@@ -96,51 +96,51 @@ namespace Pug.Internals
     /// <summary>
     /// Represents a statically or dynamically named element.
     /// </summary>
-    internal sealed record PugElementNode
+    internal sealed record ElementNode
     (
-        PugSourceSpan Source,
-        PugElementName Name,
-        IReadOnlyList<PugAttribute> Attributes,
-        IReadOnlyList<PugAdditionalAttributes> AdditionalAttributes,
+        SourceSpan Source,
+        ElementName Name,
+        IReadOnlyList<ElementAttribute> Attributes,
+        IReadOnlyList<AttributeExpansion> AdditionalAttributes,
         bool IsSelfClosing,
-        PugBlock Body
-    ) : PugNode(Source)
+        Block Body
+    ) : Node(Source)
     {
         #region Private
-        private static PugElementNode Parse(PugParser parser, Token token, bool interpolated)
+        private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
-            List<PugAttribute> attributes = [];
-            List<PugAdditionalAttributes> additionalAttributes = [];
+            List<ElementAttribute> attributes = [];
+            List<AttributeExpansion> additionalAttributes = [];
 
-            PugElementName name = null!;
-            
+            ElementName name = null!;
+
             switch (token)
             {
                 case TagToken tag:
-                    name = new PugStaticElementName(tag.Value);
+                    name = new StaticElementName(tag.Value);
                     break;
 
                 case DynamicTagToken tag:
-                    name = new PugDynamicElementName(tag.Expression);
+                    name = new DynamicElementName(tag.Expression);
                     break;
 
                 case ClassToken @class:
-                    attributes.Add(PugAttribute.Parse(@class));
-                    name = new PugStaticElementName("div");
+                    attributes.Add(ElementAttribute.Parse(@class));
+                    name = new StaticElementName("div");
                     break;
 
                 case IdToken id:
-                    attributes.Add(PugAttribute.Parse(id));
-                    name = new PugStaticElementName("div");
+                    attributes.Add(ElementAttribute.Parse(id));
+                    name = new StaticElementName("div");
                     break;
 
                 default:
                     parser.Unexpected(token);
                     break;
-            };
+            }
 
             bool selfClosing = false;
-            PugBlock? inlineBody = null;
+            Block? inlineBody = null;
 
             while (parser.HasCurrent)
             {
@@ -148,12 +148,12 @@ namespace Pug.Internals
                 {
                     case ClassToken @class:
                         parser.Consume<ClassToken>();
-                        attributes.Add(PugAttribute.Parse(@class));
+                        attributes.Add(ElementAttribute.Parse(@class));
                         break;
 
                     case IdToken id:
                         parser.Consume<IdToken>();
-                        attributes.Add(PugAttribute.Parse(id));
+                        attributes.Add(ElementAttribute.Parse(id));
                         break;
 
                     case StartAttributesToken:
@@ -161,14 +161,14 @@ namespace Pug.Internals
                         while (parser.Current is AttributeToken attribute)
                         {
                             parser.Consume<AttributeToken>();
-                            attributes.Add(PugAttribute.Parse(attribute));
+                            attributes.Add(ElementAttribute.Parse(attribute));
                         }
                         parser.Consume<EndAttributesToken>();
                         break;
 
                     case AndAttributesToken additional:
                         parser.Consume<AndAttributesToken>();
-                        additionalAttributes.Add(PugAdditionalAttributes.Parse(additional));
+                        additionalAttributes.Add(AttributeExpansion.Parse(additional));
                         break;
 
                     case SlashToken:
@@ -178,30 +178,32 @@ namespace Pug.Internals
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new PugBlock([PugExpressionNode.Parse(expression)]);
+                        inlineBody = new Block([ExpressionNode.Parse(expression)]);
                         goto Parsed;
 
                     case StartTextToken:
                         parser.Consume<StartTextToken>();
-                        inlineBody = PugOutputNode.ParseContent
+                        inlineBody = OutputNode.ParseContent
                         (
                             parser,
-                            interpolated ? PugTextMode.InterpolatedTag : PugTextMode.Inline
+                            interpolated ? TextMode.InterpolatedTag : TextMode.Inline
                         );
                         goto Parsed;
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
                         inlineBody = parser.TryConsume<StartPipelessTextToken>(out _)
-                            ? PugOutputNode.ParseContent(parser, PugTextMode.Pipeless)
-                            : PugBlock.Empty;
+                            ? OutputNode.ParseContent(parser, TextMode.Pipeless)
+                            : Block.Empty;
                         goto Parsed;
 
-                    case ColonToken:
+                    // Tag interpolation deliberately supports only element-to-element
+                    // nesting and never enters the normal statement grammar.
+                    case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
                         Token child = parser.Current;
                         parser.Consume<Token>();
-                        inlineBody = new PugBlock([Parse(parser, child, interpolated)]);
+                        inlineBody = new Block([Parse(parser, child, true)]);
                         goto Parsed;
 
                     default:
@@ -210,14 +212,17 @@ namespace Pug.Internals
             }
 
         Parsed:
-            return new PugElementNode
+            return new ElementNode
             (
-                PugSourceSpan.From(token),
+                SourceSpan.From(token),
                 name,
                 attributes,
                 additionalAttributes,
                 selfClosing,
-                inlineBody ?? (interpolated || selfClosing ? PugBlock.Empty : parser.ParseOptionalBody())
+                // PugJS accepts an indented body after inline content, but the
+                // combination is undocumented. Treat inline content as the complete
+                // body unless it becomes part of the official language.
+                inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody())
             );
         }
         #endregion
@@ -225,12 +230,12 @@ namespace Pug.Internals
         /// <summary>
         /// Parses a regular element after its introducing token has been consumed.
         /// </summary>
-        public static PugElementNode Parse(PugParser parser, Token token) => Parse(parser, token, false);
+        public static ElementNode Parse(Parser parser, Token token) => Parse(parser, token, false);
 
         /// <summary>
         /// Parses an element embedded in a text interpolation.
         /// </summary>
-        public static PugElementNode ParseInterpolated(PugParser parser, StartTagInterpolationToken start)
+        public static ElementNode ParseInterpolated(Parser parser, StartTagInterpolationToken start)
         {
             if (!parser.HasCurrent)
                 parser.Expected<TagToken>(start);
@@ -238,7 +243,7 @@ namespace Pug.Internals
             Token token = parser.Current;
             parser.Consume<Token>();
 
-            PugElementNode result = Parse(parser, token, true);
+            ElementNode result = Parse(parser, token, true);
             parser.Consume<EndTagInterpolationToken>();
             return result;
         }

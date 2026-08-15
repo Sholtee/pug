@@ -1,9 +1,60 @@
 {
-  "$type": "Pug.SourceException",
-  "Message": "Unexpected token: WhenToken",
-  "Location": {
-    "Line": 4,
-    "Column": 3
-  },
-  "Document": "CaseBranchAfterDefault.pug"
+  "Usings": [],
+  "Body": [
+    {
+      "$type": "CaseNode",
+      "Value": "model.State",
+      "Sections": [
+        {
+          "Source": "CaseBranchAfterDefault.pug@2:3-2:10",
+          "Value": null,
+          "Body": [
+            {
+              "$type": "ElementNode",
+              "Name": {
+                "$type": "StaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "TextNode",
+                  "Value": "Unknown",
+                  "Source": "CaseBranchAfterDefault.pug@3:7-3:14"
+                }
+              ],
+              "Source": "CaseBranchAfterDefault.pug@3:5-3:6"
+            }
+          ]
+        },
+        {
+          "Source": "CaseBranchAfterDefault.pug@4:3-4:19",
+          "Value": "State.Ready",
+          "Body": [
+            {
+              "$type": "ElementNode",
+              "Name": {
+                "$type": "StaticElementName",
+                "Value": "p"
+              },
+              "Attributes": [],
+              "AdditionalAttributes": [],
+              "IsSelfClosing": false,
+              "Body": [
+                {
+                  "$type": "TextNode",
+                  "Value": "Ready",
+                  "Source": "CaseBranchAfterDefault.pug@5:7-5:12"
+                }
+              ],
+              "Source": "CaseBranchAfterDefault.pug@5:5-5:6"
+            }
+          ]
+        }
+      ],
+      "Source": "CaseBranchAfterDefault.pug@1:1-1:17"
+    }
+  ]
 }

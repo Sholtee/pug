@@ -10,32 +10,32 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an <c>each</c> loop and its optional empty-source body.
     /// </summary>
-    internal sealed record PugEachNode
+    internal sealed record EachNode
     (
-        PugSourceSpan Source,
+        SourceSpan Source,
         VariableDeclarationSyntax Value,
         VariableDeclarationSyntax? Key,
         ExpressionSyntax Items,
-        PugBlock Body,
-        PugBlock? ElseBody
-    ) : PugNode(Source)
+        Block Body,
+        Block? ElseBody
+    ) : Node(Source)
     {
         /// <summary>
         /// Parses an <c>each</c> loop after its introducing token has been consumed.
         /// </summary>
-        public static PugEachNode Parse(PugParser parser, EachToken token)
+        public static EachNode Parse(Parser parser, EachToken token)
         {
-            PugBlock body = parser.ParseRequiredBody(token);
-            PugBlock? elseBody = null;
+            Block body = parser.ParseRequiredBody(token);
+            Block? elseBody = null;
 
             parser.SkipNewlines();
 
             if (parser.TryConsume(out ElseToken @else))
                 elseBody = parser.ParseRequiredBody(@else);
 
-            return new PugEachNode
+            return new EachNode
             (
-                PugSourceSpan.From(token),
+                SourceSpan.From(token),
                 token.Value,
                 token.Key,
                 token.Expression,

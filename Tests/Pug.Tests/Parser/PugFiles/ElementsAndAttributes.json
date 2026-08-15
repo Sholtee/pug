@@ -2,9 +2,9 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugStaticElementName",
+        "$type": "StaticElementName",
         "Value": "section"
       },
       "Attributes": [
@@ -12,7 +12,7 @@
           "Source": "ElementsAndAttributes.pug@1:8-1:18",
           "Name": "class",
           "Value": {
-            "$type": "PugStaticAttributeValue",
+            "$type": "StaticAttributeValue",
             "Value": "dashboard"
           },
           "MustEscape": false
@@ -21,7 +21,7 @@
           "Source": "ElementsAndAttributes.pug@1:18-1:26",
           "Name": "id",
           "Value": {
-            "$type": "PugStaticAttributeValue",
+            "$type": "StaticAttributeValue",
             "Value": "content"
           },
           "MustEscape": false
@@ -30,7 +30,7 @@
           "Source": "ElementsAndAttributes.pug@1:27-1:42",
           "Name": "data-id",
           "Value": {
-            "$type": "PugExpressionAttributeValue",
+            "$type": "ExpressionAttributeValue",
             "Expression": "item.Id"
           },
           "MustEscape": true
@@ -39,7 +39,7 @@
           "Source": "ElementsAndAttributes.pug@1:43-1:49",
           "Name": "hidden",
           "Value": {
-            "$type": "PugExpressionAttributeValue",
+            "$type": "ExpressionAttributeValue",
             "Expression": "\u0022hidden\u0022"
           },
           "MustEscape": false
@@ -54,9 +54,9 @@
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "a"
           },
           "Attributes": [
@@ -64,7 +64,7 @@
               "Source": "ElementsAndAttributes.pug@2:5-2:17",
               "Name": "href",
               "Value": {
-                "$type": "PugExpressionAttributeValue",
+                "$type": "ExpressionAttributeValue",
                 "Expression": "\u0022/docs\u0022"
               },
               "MustEscape": true
@@ -74,7 +74,7 @@
           "IsSelfClosing": false,
           "Body": [
             {
-              "$type": "PugTextNode",
+              "$type": "TextNode",
               "Value": "Documentation",
               "Source": "ElementsAndAttributes.pug@2:19-2:32"
             }
@@ -82,9 +82,9 @@
           "Source": "ElementsAndAttributes.pug@2:3-2:4"
         },
         {
-          "$type": "PugElementNode",
+          "$type": "ElementNode",
           "Name": {
-            "$type": "PugStaticElementName",
+            "$type": "StaticElementName",
             "Value": "img"
           },
           "Attributes": [
@@ -92,7 +92,7 @@
               "Source": "ElementsAndAttributes.pug@3:7-3:19",
               "Name": "src",
               "Value": {
-                "$type": "PugExpressionAttributeValue",
+                "$type": "ExpressionAttributeValue",
                 "Expression": "imageUrl"
               },
               "MustEscape": true
@@ -107,9 +107,9 @@
       "Source": "ElementsAndAttributes.pug@1:1-1:8"
     },
     {
-      "$type": "PugElementNode",
+      "$type": "ElementNode",
       "Name": {
-        "$type": "PugDynamicElementName",
+        "$type": "DynamicElementName",
         "Expression": "componentTag"
       },
       "Attributes": [
@@ -117,7 +117,7 @@
           "Source": "ElementsAndAttributes.pug@4:17-4:34",
           "Name": "data-key",
           "Value": {
-            "$type": "PugExpressionAttributeValue",
+            "$type": "ExpressionAttributeValue",
             "Expression": "item.Key"
           },
           "MustEscape": true

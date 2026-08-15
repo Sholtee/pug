@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Represents the <c>:</c> token used by inline tag nesting.
+    /// Represents the <c>:</c> token used by inline block expansion or interpolated element nesting.
     /// </summary>
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token

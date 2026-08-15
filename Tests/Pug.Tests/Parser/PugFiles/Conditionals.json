@@ -2,16 +2,16 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugConditionalNode",
+      "$type": "ConditionalNode",
       "Branches": [
         {
           "Source": "Conditionals.pug@1:1-1:19",
           "Condition": "model.IsVisible",
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "p"
               },
               "Attributes": [],
@@ -19,7 +19,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Visible",
                   "Source": "Conditionals.pug@2:5-2:12"
                 }
@@ -33,15 +33,15 @@
           "Condition": "model.CanRender",
           "Body": [
             {
-              "$type": "PugOutputNode",
+              "$type": "OutputNode",
               "Content": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Pending ",
                   "Source": "Conditionals.pug@4:5-4:13"
                 },
                 {
-                  "$type": "PugExpressionNode",
+                  "$type": "ExpressionNode",
                   "Expression": "model.Name",
                   "MustEscape": true,
                   "Source": "Conditionals.pug@4:13-4:26"
@@ -56,9 +56,9 @@
           "Condition": null,
           "Body": [
             {
-              "$type": "PugElementNode",
+              "$type": "ElementNode",
               "Name": {
-                "$type": "PugStaticElementName",
+                "$type": "StaticElementName",
                 "Value": "p"
               },
               "Attributes": [],
@@ -66,7 +66,7 @@
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "PugTextNode",
+                  "$type": "TextNode",
                   "Value": "Hidden",
                   "Source": "Conditionals.pug@6:5-6:11"
                 }

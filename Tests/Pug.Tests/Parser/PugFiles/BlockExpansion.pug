@@ -1,0 +1,12 @@
+if model.IsVisible: +panel()
+else if model.CanRender: | Pending
+else: p Hidden
+each (Item item) in items: - Consume(item);
+else: p Empty
+while enumerator.MoveNext(): p= enumerator.Current
+mixin panel(string title): section.panel
++panel("Details"): strong Caller body
+p: if model.IsNested: span Nested
+case model.State
+  when State.Ready: | Ready
+  default: - HandleDefault();

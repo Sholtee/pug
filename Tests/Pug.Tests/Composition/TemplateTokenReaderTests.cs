@@ -460,6 +460,9 @@ namespace Pug.Composition.Tests
             using StreamReader source = File.OpenText(FixtureFile("Includes", "EntryEnd", "Entry.pug"));
             using TemplateTokenReader reader = new(source);
 
+            Assert.That(reader.MoveNext(), Is.True);
+            Assert.That(((IEnumerator) reader).Current, Is.SameAs(reader.Current));
+
             Assert.Throws<NotImplementedException>(() => ((IEnumerator) reader).Reset());
         }
     }

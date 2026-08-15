@@ -12,21 +12,21 @@ namespace Pug.Internals
     /// <summary>
     /// Represents one branch of a conditional chain.
     /// </summary>
-    internal sealed record PugConditionalBranch(PugSourceSpan Source, ExpressionSyntax? Condition, PugBlock Body);
+    internal sealed record ConditionalBranch(SourceSpan Source, ExpressionSyntax? Condition, Block Body);
 
     /// <summary>
     /// Represents a complete <c>if</c>/<c>else if</c>/<c>else</c> chain.
     /// </summary>
-    internal sealed record PugConditionalNode(PugSourceSpan Source, IReadOnlyList<PugConditionalBranch> Branches) : PugNode(Source)
+    internal sealed record ConditionalNode(SourceSpan Source, IReadOnlyList<ConditionalBranch> Branches) : Node(Source)
     {
         /// <summary>
         /// Parses a conditional chain after its <c>if</c> token has been consumed.
         /// </summary>
-        public static PugConditionalNode Parse(PugParser parser, IfToken token)
+        public static ConditionalNode Parse(Parser parser, IfToken token)
         {
-            List<PugConditionalBranch> branches =
+            List<ConditionalBranch> branches =
             [
-                new(PugSourceSpan.From(token), token.Expression, parser.ParseRequiredBody(token))
+                new(SourceSpan.From(token), token.Expression, parser.ParseRequiredBody(token))
             ];
 
             parser.SkipNewlines();
@@ -35,9 +35,9 @@ namespace Pug.Internals
             {
                 branches.Add
                 (
-                    new PugConditionalBranch
+                    new ConditionalBranch
                     (
-                        PugSourceSpan.From(elseIf),
+                        SourceSpan.From(elseIf),
                         elseIf.Expression,
                         parser.ParseRequiredBody(elseIf)
                     )
@@ -50,16 +50,16 @@ namespace Pug.Internals
             {
                 branches.Add
                 (
-                    new PugConditionalBranch
+                    new ConditionalBranch
                     (
-                        PugSourceSpan.From(@else),
+                        SourceSpan.From(@else),
                         null,
                         parser.ParseRequiredBody(@else)
                     )
                 );
             }
 
-            return new PugConditionalNode(PugSourceSpan.From(token), branches);
+            return new ConditionalNode(SourceSpan.From(token), branches);
         }
     }
 }

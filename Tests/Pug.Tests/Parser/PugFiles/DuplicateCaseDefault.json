@@ -1,0 +1,9 @@
+{
+  "$type": "Pug.SourceException",
+  "Message": "Unexpected token: DefaultToken",
+  "Location": {
+    "Line": 3,
+    "Column": 3
+  },
+  "Document": "DuplicateCaseDefault.pug"
+}

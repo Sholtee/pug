@@ -20,7 +20,7 @@ namespace Pug.Internals
         {
             SourceReader source = state.Source;
 
-            if (TryReadKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd))
+            if (TryReadBlockKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd))
             {
                 tokens.Add
                 (
@@ -35,7 +35,7 @@ namespace Pug.Internals
                 return true;
             }
 
-            if (TryReadKeywordExpression(source, "unless", out expression, out tokenEnd))
+            if (TryReadBlockKeywordExpression(source, "unless", out expression, out tokenEnd))
             {
                 tokens.Add
                 (

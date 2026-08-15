@@ -24,7 +24,7 @@ namespace Pug.Internals
                 return false;
 
             int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
-            if (!source.IsEndOfLine(tokenEnd))
+            if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
                 return false;
 
             tokens.Add

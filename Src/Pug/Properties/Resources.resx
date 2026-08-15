@@ -156,9 +156,6 @@
   <data name="IndentToken_MixedIndentation" xml:space="preserve">
     <value>Invalid indentation, you can use tabs or spaces but not both.</value>
   </data>
-  <data name="Lexer_TokenizationFailed" xml:space="preserve">
-    <value>Failed to tokenize. Supported token types: {0}</value>
-  </data>
   <data name="KeywordValueToken_MissingValue" xml:space="preserve">
     <value>The "{0}" keyword requires a value.</value>
   </data>
@@ -186,10 +183,10 @@
   <data name="ValueToken_InvalidExpression" xml:space="preserve">
     <value>Invalid expression.</value>
   </data>
-  <data name="PugParser_ExpectedToken" xml:space="preserve">
+  <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
-  <data name="PugParser_UnexpectedToken" xml:space="preserve">
+  <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
 </root>

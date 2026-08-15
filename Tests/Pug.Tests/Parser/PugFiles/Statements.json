@@ -2,31 +2,31 @@
   "Usings": [],
   "Body": [
     {
-      "$type": "PugDoctypeNode",
+      "$type": "DoctypeNode",
       "Value": "html",
       "Source": "Statements.pug@1:1-1:13"
     },
     {
-      "$type": "PugCommentNode",
+      "$type": "CommentNode",
       "Value": " Rendered comment",
       "IsRendered": true,
       "Source": "Statements.pug@2:1-2:20"
     },
     {
-      "$type": "PugCommentNode",
+      "$type": "CommentNode",
       "Value": " Silent comment",
       "IsRendered": false,
       "Source": "Statements.pug@3:1-3:19"
     },
     {
-      "$type": "PugCodeNode",
+      "$type": "CodeNode",
       "Statements": [
         "var x = 10\n;"
       ],
       "Source": "Statements.pug@4:1-4:13"
     },
     {
-      "$type": "PugCodeNode",
+      "$type": "CodeNode",
       "Statements": [
         "x\u002B\u002B;",
         "Consume(x);"

@@ -105,6 +105,12 @@ namespace Pug.Internals
 
             SkipInlineWhitespaces();
 
+            ExpressionSyntax expression = ReadExpression(source, offset, consumeFullText: false, out offset);
+            offset += source.Skip(offset, c_inlineWhitespaceCharacters);
+
+            if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
+                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
+
             tokens.Add
             (
                 new EachToken
@@ -113,7 +119,7 @@ namespace Pug.Internals
                     Start = source.Location,
                     Value = value,
                     Key = key,
-                    Expression = ReadExpression(source, offset, consumeFullText: true, out offset),
+                    Expression = expression,
                     End = source.Consume(offset),
                 }
             );

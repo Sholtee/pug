@@ -54,6 +54,27 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
+        [TestCase("default: p Guest", 8)]
+        [TestCase("default : p Guest", 9)]
+        public static void TryTokenize_ShouldStopBeforeBlockExpansion(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Token token = AssertTokenizes<DefaultToken>(new LexerState(source));
+            Assert.That
+            (
+                token,
+                Is.EqualTo(new DefaultToken
+                {
+                    Document = null,
+                    Start = new SourceLocation(1, 1),
+                    End = new SourceLocation(1, expectedColumn)
+                })
+            );
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(source.Peek(0), Is.EqualTo(':'));
+        }
+
         [TestCase("")]
         [TestCase("defaults")]
         [TestCase("DEFAULT")]

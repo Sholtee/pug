@@ -4,9 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
-
-#pragma warning disable RS0016 // Pug.Internals members are not public API; public accessibility is required by generated code.
 
 namespace Pug.Internals
 {
@@ -17,6 +16,7 @@ namespace Pug.Internals
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
     /// </remarks>
+    [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Pug.Internals members are not public API; public accessibility is required by generated code.")]
     public static class MixinHelpers
     {
         /// <summary>
@@ -26,5 +26,3 @@ namespace Pug.Internals
         public static Func<ValueTask> NoContent { get; } = static () => default;
     }
 }
-
-#pragma warning restore RS0016
