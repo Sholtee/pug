@@ -85,13 +85,14 @@ the supported public API.</p>
   <h3 id="methods">Methods
 </h3>
   <a id="Pug_Internals_XmlWriterExtensions_WriteAttributes_" data-uid="Pug.Internals.XmlWriterExtensions.WriteAttributes*"></a>
-  <h4 id="Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_Collections_IDictionary_" data-uid="Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)">WriteAttributes(XmlWriter, IDictionary)</h4>
-  <div class="markdown level1 summary"><p>Writes attributes from a dictionary, excluding the <code>class</code> and <code>style</code> attributes.</p>
+  <h4 id="Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__" data-uid="Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})">WriteAttributes(XmlWriter, ReadOnlySpan&lt;int&gt;, params ReadOnlySpan&lt;object&gt;)</h4>
+  <div class="markdown level1 summary"><p>Writes an ordered sequence of explicit attributes and attribute spreads, applying later ordinary
+attribute values over earlier values with the same name.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static XmlWriter WriteAttributes(this XmlWriter xmlWriter, IDictionary attributes)</code></pre>
+    <pre><code class="lang-csharp hljs">public static XmlWriter WriteAttributes(this XmlWriter xmlWriter, ReadOnlySpan&lt;int&gt; rawValueIndices, params ReadOnlySpan&lt;object&gt; attributes)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -109,9 +110,17 @@ the supported public API.</p>
         <td></td>
       </tr>
       <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.idictionary">IDictionary</a></td>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">rawValueIndices</span></td>
+        <td><p>Indices of explicit <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.dictionaryentry">DictionaryEntry</a> items whose values should be written without XML
+escaping.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
         <td><span class="parametername">attributes</span></td>
-        <td><p>The attribute names and values to write without XML escaping.</p>
+        <td><p>The ordered attribute items. A <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.dictionaryentry">DictionaryEntry</a> represents an explicit attribute and an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.idictionary">IDictionary</a> represents an attribute spread.</p>
 </td>
       </tr>
     </tbody>
@@ -132,6 +141,10 @@ the supported public API.</p>
       </tr>
     </tbody>
   </table>
+  <h5 id="Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object___remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The <code>class</code> and <code>style</code> attributes are excluded because generated code merges them through
+<code>WriteClass</code> and <code>WriteStyle</code>.</p>
+</div>
   <a id="Pug_Internals_XmlWriterExtensions_WriteClass_" data-uid="Pug.Internals.XmlWriterExtensions.WriteClass*"></a>
   <h4 id="Pug_Internals_XmlWriterExtensions_WriteClass_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__" data-uid="Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})">WriteClass(XmlWriter, ReadOnlySpan&lt;int&gt;, params ReadOnlySpan&lt;object&gt;)</h4>
   <div class="markdown level1 summary"><p>Writes a merged <code>class</code> attribute, optionally without XML escaping selected values.</p>

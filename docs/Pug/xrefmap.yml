@@ -88,12 +88,15 @@ references:
   commentId: T:Pug.Internals.XmlWriterExtensions
   fullName: Pug.Internals.XmlWriterExtensions
   nameWithType: XmlWriterExtensions
-- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)
-  name: WriteAttributes(XmlWriter, IDictionary)
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_Collections_IDictionary_
-  commentId: M:Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.Collections.IDictionary)
-  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.Collections.IDictionary)
-  nameWithType: XmlWriterExtensions.WriteAttributes(XmlWriter, IDictionary)
+- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name: WriteAttributes(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
+  commentId: M:Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
+  name.vb: WriteAttributes(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
+  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
+  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
+  nameWithType: XmlWriterExtensions.WriteAttributes(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
+  nameWithType.vb: XmlWriterExtensions.WriteAttributes(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
 - uid: Pug.Internals.XmlWriterExtensions.WriteAttributes*
   name: WriteAttributes
   href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_

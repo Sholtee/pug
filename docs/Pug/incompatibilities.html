@@ -141,8 +141,8 @@ lowering for arbitrary C# constructs such as <code>for</code>, <code>using</code
 </code></pre>
 <p>Interpolation content must start with a tag. Normal tag-local syntax remains
 available, including attributes, class and ID shorthand, dynamic tag names,
-<code>&amp;attributes</code>, self-closing tags, inline text, and value interpolation. Colon
-expansion provides inline tag nesting:</p>
+attribute spreads, self-closing tags, inline text, and value interpolation.
+Colon expansion provides inline tag nesting:</p>
 <pre><code class="lang-pug">div #[span(data-kind=kind): strong Hello #{name}]
 </code></pre>
 <p>Tag interpolation does not accept layout tokens, so indentation-based nesting
@@ -152,15 +152,30 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 <code>#[...]</code> interpolation are not recognized in this mode. A word that is also a
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.</p>
-<h2 id="attributes-ends-the-tag-modifier-list"><code>&amp;attributes</code> Ends the Tag Modifier List</h2>
-<p>PugJS permits class and ID shorthand, another parenthesized attribute list, or
-another <code>&amp;attributes(...)</code> block after an <code>&amp;attributes(...)</code> block. PUG treats
-<code>&amp;attributes(...)</code> as the final tag modifier in both ordinary tags and tag
-interpolation. Place every ordinary modifier before it:</p>
-<pre><code class="lang-pug">div.primary#content(title=title)&amp;attributes(additionalAttributes)
+<h2 id="attribute-spreads">Attribute Spreads</h2>
+<p>PugJS expands an attribute object with a separate <code>&amp;attributes(...)</code> tag
+modifier. PUG instead represents a spread as an ordered item inside the normal
+parenthesized attribute list, introduced by <code>@spread(...)</code>:</p>
+<pre><code class="lang-pug">//- PugJS
+div(attr=value)&amp;attributes(dynamicAttributes)
+
+//- PUG
+div(attr=value @spread(dynamicAttributes))
 </code></pre>
-<p>Self-closing syntax, inline content, rendered expressions on ordinary tags,
-and colon expansion may still follow the final <code>&amp;attributes(...)</code> block.</p>
+<p>Spreads and ordinary attributes may be interleaved and are applied from left to
+right. This makes base values and later overrides explicit in one list:</p>
+<pre><code class="lang-pug">div(@spread(base) attr=value @spread(overrides))
+</code></pre>
+<p>Here <code>base</code> is applied first, the explicit <code>attr</code> follows it, and <code>overrides</code> is
+applied last. Multiple spreads are allowed. Commas remain optional, but can be
+used when a preceding C# construct could otherwise treat the next spread marker
+as an invalid continuation:</p>
+<pre><code class="lang-pug">div(attr=(Type), @spread(overrides))
+</code></pre>
+<p>An <code>@</code> inside an attribute value remains part of the C# expression, so a
+verbatim identifier is not mistaken for a spread:</p>
+<pre><code class="lang-pug">div(attr=@value)
+</code></pre>
 <h2 id="inline-content-ends-the-tag-body">Inline Content Ends the Tag Body</h2>
 <p>PugJS currently accepts inline content followed by an indented body:</p>
 <pre><code class="lang-pug">p Hello
@@ -196,9 +211,9 @@ escape hatch whose markup can already be represented directly.</p>
 </code></pre>
 <p>PUG treats the mixin invocation as complete after its ordinary argument list,
 apart from an optional caller block. It does not accept a second parenthesized
-attribute list, <code>.class</code> or <code>#id</code> shorthand, <code>&amp;attributes(...)</code>, inline text,
-rendered expressions, or a dot/pipeless-text continuation. Pass attribute
-values as regular parameters instead:</p>
+attribute list, <code>.class</code> or <code>#id</code> shorthand, an <code>@spread(attributes)</code> spread, inline
+text, rendered expressions, or a dot/pipeless-text continuation. Pass
+attribute values as regular parameters instead:</p>
 <pre><code class="lang-pug">+button(&quot;Save&quot;, &quot;primary large&quot;, &quot;save-btn&quot;, &quot;save&quot;)
 </code></pre>
 <p>A caller block may use colon expansion for one statement:</p>
