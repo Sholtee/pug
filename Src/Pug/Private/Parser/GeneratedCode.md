@@ -192,6 +192,12 @@ xmlWriter.WriteFullEndElement();
 `null!` expressions bridge those values to the helpers' current non-nullable
 `object` parameter type without producing nullable warnings.
 
+When an element contains a spread, generated code evaluates its runtime
+attribute values and spread expressions once, from left to right, into locals
+before writing any attributes. The locals preserve C# side-effect order and let
+the same spread supply its `class`, `style`, and ordinary attribute values
+without evaluating the spread expression again.
+
 ### Class
 
 Values supplied through attribute spreads are merged with explicitly declared
@@ -209,8 +215,7 @@ classes in source order.
 string[] arrayClasses = ["class-2"];
 Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-// Evaluate the @spread(andAttrs) expression once because its value is read
-// more than once.
+object arrayClasses_0 = arrayClasses;
 IDictionary andAttrs_0 = andAttrs;
 
 xmlWriter.WriteClass(
@@ -218,7 +223,7 @@ xmlWriter.WriteClass(
     classes:
     [
         "class-1",
-        arrayClasses,
+        arrayClasses_0,
         IDictionaryExtensions.TryGetValue(andAttrs_0, "class", out object? classValue_0)
             ? classValue_0!
             : null!
@@ -242,15 +247,14 @@ div(style=styles @spread(andAttrs))
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-// Evaluate the @spread(andAttrs) expression once because its value is read
-// more than once.
+object styles_0 = styles;
 IDictionary andAttrs_0 = andAttrs;
 
 xmlWriter.WriteStyle(
     rawValueIndices: [1],
     styles:
     [
-        styles,
+        styles_0,
         IDictionaryExtensions.TryGetValue(andAttrs_0, "style", out object? styleValue_0)
             ? styleValue_0!
             : null!
@@ -261,28 +265,61 @@ xmlWriter.WriteStyle(
 
 Ordinary attributes and spreads are applied in source order. A later value takes
 precedence when a regular attribute name is repeated; `class` and `style` are
-exceptions whose values are merged as shown above. The following spread is
-therefore allowed to override `attr-1` as well as add `attr-2`.
+exceptions whose values are merged as shown above.
+
+`XmlWriter` cannot replace an attribute after writing it. Generated code
+therefore passes the evaluated attribute items to the ordered `WriteAttributes`
+overload in source order. An `IDictionary` item represents a spread; a
+`DictionaryEntry` represents an explicit ordinary attribute. The helper
+resolves all repeated names before it writes anything, retaining only the last
+value and the escaping mode belonging to that winning item. This also prevents
+multiple spreads containing the same name from producing duplicate XML
+attributes.
 
 ```pug
 -
   string attrValue = "xyz";
-  Dictionary<string, string> attrs = new() { ["attr-2"] = "value" };
+  Dictionary<string, string> defaults = new()
+  {
+    ["attr-1"] = "default",
+    ["attr-2"] = "base"
+  };
+  Dictionary<string, string> overrides = new()
+  {
+    ["attr-2"] = "override",
+    ["attr-3"] = "added"
+  };
 
-div(attr-1=attrValue @spread(attrs))
+div(@spread(defaults) attr-1=attrValue @spread(overrides) attr-2!="raw")
 ```
 
 ```csharp
 string attrValue = "xyz";
-Dictionary<string, string> attrs = new() { ["attr-2"] = "value" };
-IDictionary attrs_0 = attrs;
-
-if (!attrs_0.Contains("attr-1"))
+Dictionary<string, string> defaults = new()
 {
-    xmlWriter.WriteAttributeString("attr-1", attrValue);
-}
+    ["attr-1"] = "default",
+    ["attr-2"] = "base"
+};
+Dictionary<string, string> overrides = new()
+{
+    ["attr-2"] = "override",
+    ["attr-3"] = "added"
+};
 
-xmlWriter.WriteAttributes(attrs_0);
+// Preserve evaluation order: spread, explicit value, then spread.
+IDictionary defaults_0 = defaults;
+object attrValue_0 = attrValue;
+IDictionary overrides_0 = overrides;
+
+xmlWriter.WriteAttributes(
+    rawValueIndices: [3],
+    attributes:
+    [
+        defaults_0,
+        new DictionaryEntry("attr-1", attrValue_0),
+        overrides_0,
+        new DictionaryEntry("attr-2", "raw")
+    ]);
 ```
 
 ### Unescaped regular attribute

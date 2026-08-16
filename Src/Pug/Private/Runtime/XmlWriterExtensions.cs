@@ -11,6 +11,8 @@ using System.Xml;
 
 namespace Pug.Internals
 {
+    using ResolvedAttributes = KeyedList<string, (string Name, object Value, bool WriteRaw)>;
+
     /// <summary>
     /// Provides extension methods for the <see cref="XmlWriter"/> class.
     /// </summary>
@@ -156,22 +158,62 @@ namespace Pug.Internals
             }
 
             /// <summary>
-            /// Writes attributes from a dictionary, excluding the <c>class</c> and <c>style</c> attributes.
+            /// Writes an ordered sequence of explicit attributes and attribute spreads, applying later ordinary
+            /// attribute values over earlier values with the same name.
             /// </summary>
-            /// <param name="attributes">The attribute names and values to write with XML escaping.</param>
+            /// <param name="rawValueIndices">
+            /// Indices of explicit <see cref="DictionaryEntry" /> items whose values should be written without XML
+            /// escaping.
+            /// </param>
+            /// <param name="attributes">
+            /// The ordered attribute items. A <see cref="DictionaryEntry" /> represents an explicit attribute and an
+            /// <see cref="IDictionary" /> represents an attribute spread.
+            /// </param>
             /// <returns><paramref name="xmlWriter"/>.</returns>
-            public XmlWriter WriteAttributes(IDictionary attributes)
+            /// <remarks>
+            /// The <c>class</c> and <c>style</c> attributes are excluded because generated code merges them through
+            /// <c>WriteClass</c> and <c>WriteStyle</c>.
+            /// </remarks>
+            public XmlWriter WriteAttributes(ReadOnlySpan<int> rawValueIndices, params ReadOnlySpan<object> attributes)
             {
-                foreach (DictionaryEntry entry in attributes)
-                {
-                    string key = Stringify(entry.Key);
-                    if (key is "class" or "style")
-                        continue;
+                ResolvedAttributes resolvedAttributes = new(static attribute => attribute.Name);
 
-                    xmlWriter.WriteAttributeString(key, Stringify(entry.Value));
+                for (int i = 0; i < attributes.Length; i++)
+                {
+                    if (attributes[i] is IDictionary spread)
+                    {
+                        foreach (DictionaryEntry entry in spread)
+                            Resolve(resolvedAttributes, entry, false);
+
+                        continue;
+                    }
+
+                    Resolve(resolvedAttributes, (DictionaryEntry) attributes[i], rawValueIndices.IndexOf(i) >= 0);
+                }
+
+                for (int i = 0; i < resolvedAttributes.Count; i++)
+                {
+                    (string name, object value, bool writeRaw) = resolvedAttributes[i];
+
+                    string text = Stringify(value);
+
+                    if (writeRaw)
+                        xmlWriter.WriteRawAttribute(name, text);
+                    else
+                        xmlWriter.WriteAttributeString(name, text);
                 }
 
                 return xmlWriter;
+
+                static void Resolve(ResolvedAttributes resolvedAttributes, DictionaryEntry entry, bool writeRaw)
+                {
+                    string name = Stringify(entry.Key);
+                    if (name is "class" or "style")
+                        return;
+
+                    resolvedAttributes.Remove(name);
+                    resolvedAttributes.Add((name, entry.Value, writeRaw));
+                }
             }
 
             /// <summary>
