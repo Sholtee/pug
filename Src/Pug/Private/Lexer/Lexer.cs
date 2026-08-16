@@ -241,11 +241,13 @@ namespace Pug.Internals
                     attributesMode = new(),
                     textMode = new(),
                     endMode = new(),
-                    interpolationMode = new RegistrationSet()
-                        .Register<ClassToken>(tagMode)
-                        .Register<IdToken>(tagMode)
-                        .Register<DynamicTagToken>(tagMode)
-                        .Register<TagToken>(tagMode);
+                    interpolationMode = new();
+                
+                interpolationMode
+                    .Register<ClassToken>(tagMode)
+                    .Register<IdToken>(tagMode)
+                    .Register<DynamicTagToken>(tagMode)
+                    .Register<TagToken>(tagMode);
 
                 tagMode
                     .Register<EndTagInterpolationToken>(continuation)

@@ -19,34 +19,34 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldReturnAttributeSpreadToken()
         {
-            using SourceReader source = new(new StringReader("@(attrs) next"));
+            using SourceReader source = new(new StringReader("@spread(attrs) next"));
 
             AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
             (
                 new LexerState(source),
                 new SourceLocation(1, 1),
-                new SourceLocation(1, 9),
+                new SourceLocation(1, 15),
                 "attrs"
             );
             Assert.That(token.HasFollowingItem, Is.True);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 10)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 16)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
         [Test]
         public static void TryTokenize_ShouldRecognizeClosingAttributeList()
         {
-            using SourceReader source = new(new StringReader("@(attrs))"));
+            using SourceReader source = new(new StringReader("@spread(attrs))"));
 
             AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
             (
                 new LexerState(source),
                 new SourceLocation(1, 1),
-                new SourceLocation(1, 9),
+                new SourceLocation(1, 15),
                 "attrs"
             );
             Assert.That(token.HasFollowingItem, Is.False);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 9)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 15)));
             Assert.That(source.Peek(0), Is.EqualTo(')'));
         }
 
@@ -54,7 +54,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldHandleObjectCreationExpression()
         {
             const string c_value = "new Dictionary<object, object>() { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
-            string input = $"@({c_value})";
+            string input = $"@spread({c_value})";
 
             using SourceReader source = new(new StringReader(input));
 
@@ -73,7 +73,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectLineBreaksInCSharpExpression(string lineBreak)
         {
             string value =
-                "@(GetAttributes(" + lineBreak +
+                "@spread(GetAttributes(" + lineBreak +
                 "    new Dictionary<string, object?>()" + lineBreak +
                 "))";
 
@@ -94,6 +94,7 @@ namespace Pug.Lexer.Tests
         [TestCase("@")]
         [TestCase("@attrs")]
         [TestCase("@ (attrs)")]
+        [TestCase("@(attrs)")]
         [TestCase("attrs")]
         [TestCase("&attributes(attrs)")]
         [TestCase("text@(attrs)")]
@@ -106,8 +107,16 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("@()", 3)]
-        [TestCase("@(value;next)", 8)]
+        [Test]
+        public static void Lexer_ShouldRejectLegacyAttributeSpreadSyntax()
+        {
+            using SourceReader source = new(new StringReader("div(@(attrs))"));
+
+            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+        }
+
+        [TestCase("@spread()", 9)]
+        [TestCase("@spread(value;next)", 14)]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
@@ -122,9 +131,9 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("div(@(first) @(second))")]
-        [TestCase("div(@(first), @(second))")]
-        [TestCase("p #[span(@(first) @(second))]")]
+        [TestCase("div(@spread(first) @spread(second))")]
+        [TestCase("div(@spread(first), @spread(second))")]
+        [TestCase("p #[span(@spread(first) @spread(second))]")]
         public static void Lexer_ShouldAllowMultipleAttributeSpreads(string input)
         {
             using SourceReader source = new(new StringReader(input));
@@ -150,7 +159,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Lexer_ShouldPreserveAttributeItemOrder()
         {
-            using SourceReader source = new(new StringReader("div(first=one @(firstSpread) second=two, @(secondSpread))"));
+            using SourceReader source = new(new StringReader("div(first=one @spread(firstSpread) second=two, @spread(secondSpread))"));
 
             Token[] attributes = Lexer
                 .Tokenize(source)

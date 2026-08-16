@@ -15,10 +15,10 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an attribute spread that expands an object into element attributes.
     /// </summary>
-    /// <example><code><![CDATA[div#foo(attr-1="foo" @(dynamicAttrs))]]></code></example>
+    /// <example><code><![CDATA[div#foo(attr-1="foo" @spread(dynamicAttrs))]]></code></example>
     internal sealed record AttributeSpreadToken : ExpressionToken
     {
-        private const string c_operator = "@(";
+        private const string c_operator = "@spread(";
 
         /// <summary>
         /// Gets a value indicating whether a trailing separator is followed by non-closing content.
@@ -47,6 +47,8 @@ namespace Pug.Internals
                 throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(expressionEnd), source.Document);
 
             int trailingOffset = expressionEnd + source.Skip(expressionEnd, c_whitespaceCharacters);
+
+            // "," is allowed (but optional) after attributes
             if (source.Peek(trailingOffset) is ',')
                 trailingOffset++;
 

@@ -122,7 +122,7 @@ namespace Pug.Parser.Tests
         {
             ElementNode node = AssertParses<ElementNode>
             (
-                "section.card#content(title=model.Title hidden @(additional))/"
+                "section.card#content(title=model.Title hidden @spread(additional))/"
             );
 
             Assert.Multiple
@@ -157,7 +157,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveAttributeItemOrder()
         {
-            ElementNode node = AssertParses<ElementNode>("div(@(base) attr=@value @(overrides))");
+            ElementNode node = AssertParses<ElementNode>("div(@spread(base) attr=@value @spread(overrides))");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(3));
             Assert.Multiple
@@ -196,7 +196,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldAllowCommaBeforeAmbiguousAttributeSpread()
         {
-            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @(overrides))");
+            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @spread(overrides))");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
             Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[0]).Value).Expression.ToFullString(), Is.EqualTo("(Type)"));

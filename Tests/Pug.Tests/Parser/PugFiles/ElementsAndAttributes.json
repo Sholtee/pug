@@ -51,7 +51,7 @@
         {
           "$type": "ElementAttributeSpread",
           "Expression": "attributes",
-          "Source": "ElementsAndAttributes.pug@1:50-1:63"
+          "Source": "ElementsAndAttributes.pug@1:50-1:69"
         }
       ],
       "IsSelfClosing": false,

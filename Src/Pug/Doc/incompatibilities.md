@@ -177,21 +177,21 @@ tag-only.
 
 PugJS expands an attribute object with a separate `&attributes(...)` tag
 modifier. PUG instead represents a spread as an ordered item inside the normal
-parenthesized attribute list, introduced by `@(...)`:
+parenthesized attribute list, introduced by `@spread(...)`:
 
 ```pug
 //- PugJS
 div(attr=value)&attributes(dynamicAttributes)
 
 //- PUG
-div(attr=value @(dynamicAttributes))
+div(attr=value @spread(dynamicAttributes))
 ```
 
 Spreads and ordinary attributes may be interleaved and are applied from left to
 right. This makes base values and later overrides explicit in one list:
 
 ```pug
-div(@(base) attr=value @(overrides))
+div(@spread(base) attr=value @spread(overrides))
 ```
 
 Here `base` is applied first, the explicit `attr` follows it, and `overrides` is
@@ -200,7 +200,7 @@ used when a preceding C# construct could otherwise treat the next spread marker
 as an invalid continuation:
 
 ```pug
-div(attr=(Type), @(overrides))
+div(attr=(Type), @spread(overrides))
 ```
 
 An `@` inside an attribute value remains part of the C# expression, so a
@@ -269,7 +269,7 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 
 PUG treats the mixin invocation as complete after its ordinary argument list,
 apart from an optional caller block. It does not accept a second parenthesized
-attribute list, `.class` or `#id` shorthand, an `@(attributes)` spread, inline
+attribute list, `.class` or `#id` shorthand, an `@spread(attributes)` spread, inline
 text, rendered expressions, or a dot/pipeless-text continuation. Pass
 attribute values as regular parameters instead:
 

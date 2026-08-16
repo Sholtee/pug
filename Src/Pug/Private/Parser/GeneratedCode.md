@@ -202,14 +202,14 @@ classes in source order.
   string[] arrayClasses = ["class-2"];
   Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-.class-1(class=arrayClasses @(andAttrs))
+.class-1(class=arrayClasses @spread(andAttrs))
 ```
 
 ```csharp
 string[] arrayClasses = ["class-2"];
 Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-// Evaluate the @(andAttrs) expression once because its value is read
+// Evaluate the @spread(andAttrs) expression once because its value is read
 // more than once.
 IDictionary andAttrs_0 = andAttrs;
 
@@ -235,14 +235,14 @@ styles in source order.
   Dictionary<string, string> styles = new() { ["width"] = "100%" };
   Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-div(style=styles @(andAttrs))
+div(style=styles @spread(andAttrs))
 ```
 
 ```csharp
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-// Evaluate the @(andAttrs) expression once because its value is read
+// Evaluate the @spread(andAttrs) expression once because its value is read
 // more than once.
 IDictionary andAttrs_0 = andAttrs;
 
@@ -269,7 +269,7 @@ therefore allowed to override `attr-1` as well as add `attr-2`.
   string attrValue = "xyz";
   Dictionary<string, string> attrs = new() { ["attr-2"] = "value" };
 
-div(attr-1=attrValue @(attrs))
+div(attr-1=attrValue @spread(attrs))
 ```
 
 ```csharp

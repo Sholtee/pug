@@ -444,18 +444,18 @@
     },
     "End": {
       "Line": 5,
-      "Column": 176
+      "Column": 182
     }
   },
   {
     "$type": "Pug.Internals.EndAttributesToken",
     "Start": {
       "Line": 5,
-      "Column": 176
+      "Column": 182
     },
     "End": {
       "Line": 5,
-      "Column": 177
+      "Column": 183
     }
   },
   {
