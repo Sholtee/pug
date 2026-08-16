@@ -102,5 +102,22 @@ namespace Pug.Lexer.Tests
             AssertRejects<BlockToken>(new LexerState(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
+
+        [Test]
+        public static void WriteTo_ShouldRejectUnsupportedMode()
+        {
+            using StringWriter output = new();
+            SourceLocation location = new(1, 1);
+            BlockToken token = new()
+            {
+                Document = null,
+                Start = location,
+                End = location,
+                Value = "content",
+                Mode = (BlockMode) int.MaxValue
+            };
+
+            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TemplateTokenWriter(output)));
+        }
     }
 }

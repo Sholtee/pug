@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnMultilineComment_WithCrLf")]
         public static void TryTokenize_ShouldReturnMultilineComment(string lineBreak)
         {
-            string input = "// comment" + lineBreak + "    first" + lineBreak + "      second" + lineBreak + "  sibling";
+            string input = "// comment" + lineBreak + "    first" + lineBreak + lineBreak + "      second" + lineBreak + "  sibling";
             using SourceReader source = new(new StringReader(input));
             LexerState state = new(source);
             state.Indentation.PushIndent(2);
@@ -88,13 +88,13 @@ namespace Pug.Lexer.Tests
                     {
                         Document = null,
                         Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(3, 13),
-                        Value = " comment\n  first\n    second"
+                        End = new SourceLocation(4, 13),
+                        Value = " comment\n  first\n\n    second"
                     }
                 )
             );
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 13)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 13)));
             Assert.That(source.Read(0, lineBreak.Length + 9).ToString(), Is.EqualTo(lineBreak + "  sibling"));
         }
 

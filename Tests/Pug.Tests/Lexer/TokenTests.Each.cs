@@ -155,6 +155,7 @@ namespace Pug.Lexer.Tests
         }
 
         [TestCase("each (Item item) of items", 18)]
+        [TestCase("each (Item item)", 17)]
         [TestCase("each (Item item, int index) items", 29)]
         [TestCase("for (Item item) of items", 17)]
         [TestCase("for (Item item, int index) items", 28)]

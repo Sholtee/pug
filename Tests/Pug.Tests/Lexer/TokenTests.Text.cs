@@ -189,6 +189,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("Hello #!", 9)]
         [TestCase("#!", 3)]
+        [TestCase("!text", 6)]
         public static void TryTokenize_ShouldKeepBareInterpolationPrefixesInText(string input, int endColumn)
         {
             using SourceReader source = new(new StringReader(input));

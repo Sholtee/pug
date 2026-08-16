@@ -64,6 +64,9 @@ namespace Pug.Composition.Tests
         [TestCase("p: strong")]
         [TestCase("br/")]
         [TestCase("p #[span]")]
+        [TestCase("p !{html}")]
+        [TestCase("p(title!=html)")]
+        [TestCase("div(@spread(attrs) id=\"value\")")]
         public static void Write_ShouldSerializeCanonicalStatements(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 

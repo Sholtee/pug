@@ -57,7 +57,7 @@ namespace Pug.Composition.Tests
             }
         }
 
-        private sealed class TrackingTemplateSourceResolver : ITemplateSourceResolver
+        private sealed class TrackingTemplateSourceResolver(bool omitDocumentNames = false) : ITemplateSourceResolver
         {
             private readonly Dictionary<string, Exception> _failures = new(StringComparer.Ordinal);
             private readonly Dictionary<string, List<TrackingTextReader>> _readers = new(StringComparer.Ordinal);
@@ -76,7 +76,11 @@ namespace Pug.Composition.Tests
 
                 readers.Add(reader);
 #pragma warning disable CA2000 // Ownership is transferred to the returned ResolvedTemplateSource.
-                SourceReader sourceReader = new(reader, new SourceDocument(Path.GetFileName(fullFilePath), fullFilePath));
+                SourceReader sourceReader = new
+                (
+                    reader,
+                    new SourceDocument(omitDocumentNames ? null! : Path.GetFileName(fullFilePath), fullFilePath)
+                );
 #pragma warning restore CA2000
 
                 try
@@ -321,6 +325,25 @@ namespace Pug.Composition.Tests
                     Assert.That(entryReaders[1].IsDisposed, Is.True);
                     Assert.That(childReaders.Single().IsDisposed, Is.True);
                 }
+            );
+        }
+
+        [Test]
+        public static void MoveNext_ShouldDescribeUnnamedCircularReferencesByPath()
+        {
+            string
+                entryFilePath = FixtureFile("Includes", "CircularReferences", "Entry.pug"),
+                childFilePath = FixtureFile("Includes", "CircularReferences", "Child.pug");
+
+            TrackingTemplateSourceResolver resolver = new(omitDocumentNames: true);
+            using TemplateTokenReader reader = new(entryFilePath, resolver);
+
+            SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
+
+            Assert.That
+            (
+                exception.Message,
+                Is.EqualTo($"Circular template reference: {Path.GetFullPath(entryFilePath)} -> {Path.GetFullPath(childFilePath)} -> {Path.GetFullPath(entryFilePath)}")
             );
         }
 

@@ -117,6 +117,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("@spread()", 9)]
         [TestCase("@spread(value;next)", 14)]
+        [TestCase("@spread(attrs)x", 15)]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
