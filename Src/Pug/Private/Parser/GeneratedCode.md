@@ -198,6 +198,13 @@ before writing any attributes. The locals preserve C# side-effect order and let
 the same spread supply its `class`, `style`, and ordinary attribute values
 without evaluating the spread expression again.
 
+Each spread contributes a separate `class` lookup and a separate `style` lookup
+at its position in the source attribute list. A missing key contributes `null`;
+it does not stop later spreads from contributing their values. When at least one
+spread is present, generated code emits both `WriteClass` and `WriteStyle` even
+if there is no explicit attribute with that name, because the keys supplied by
+a spread are known only at runtime.
+
 ### Class
 
 Values supplied through attribute spreads are merged with explicitly declared
@@ -205,27 +212,33 @@ classes in source order.
 
 ```pug
 -
-  string[] arrayClasses = ["class-2"];
-  Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
+  Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
+  string[] arrayClasses = ["class-3"];
+  Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
-.class-1(class=arrayClasses @spread(andAttrs))
+.class-1(@spread(defaults) class=arrayClasses @spread(overrides))
 ```
 
 ```csharp
-string[] arrayClasses = ["class-2"];
-Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
+Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
+string[] arrayClasses = ["class-3"];
+Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
+IDictionary defaults_0 = defaults;
 object arrayClasses_0 = arrayClasses;
-IDictionary andAttrs_0 = andAttrs;
+IDictionary overrides_0 = overrides;
 
 xmlWriter.WriteClass(
-    rawValueIndices: [0, 2],
+    rawValueIndices: [0, 1, 3],
     classes:
     [
         "class-1",
-        arrayClasses_0,
-        IDictionaryExtensions.TryGetValue(andAttrs_0, "class", out object? classValue_0)
+        IDictionaryExtensions.TryGetValue(defaults_0, "class", out object? classValue_0)
             ? classValue_0!
+            : null!,
+        arrayClasses_0,
+        IDictionaryExtensions.TryGetValue(overrides_0, "class", out object? classValue_1)
+            ? classValue_1!
             : null!
     ]);
 ```
@@ -237,26 +250,32 @@ styles in source order.
 
 ```pug
 -
+  Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
   Dictionary<string, string> styles = new() { ["width"] = "100%" };
-  Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
+  Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
-div(style=styles @spread(andAttrs))
+div(@spread(defaults) style=styles @spread(overrides))
 ```
 
 ```csharp
+Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
-Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
+Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
+IDictionary defaults_0 = defaults;
 object styles_0 = styles;
-IDictionary andAttrs_0 = andAttrs;
+IDictionary overrides_0 = overrides;
 
 xmlWriter.WriteStyle(
-    rawValueIndices: [1],
+    rawValueIndices: [0, 2],
     styles:
     [
-        styles_0,
-        IDictionaryExtensions.TryGetValue(andAttrs_0, "style", out object? styleValue_0)
+        IDictionaryExtensions.TryGetValue(defaults_0, "style", out object? styleValue_0)
             ? styleValue_0!
+            : null!,
+        styles_0,
+        IDictionaryExtensions.TryGetValue(overrides_0, "style", out object? styleValue_1)
+            ? styleValue_1!
             : null!
     ]);
 ```
