@@ -15,10 +15,10 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an attribute spread that expands an object into element attributes.
     /// </summary>
-    /// <example><code><![CDATA[div#foo(attr-1="foo" @dynamicAttrs)]]></code></example>
+    /// <example><code><![CDATA[div#foo(attr-1="foo" @(dynamicAttrs))]]></code></example>
     internal sealed record AttributeSpreadToken : ExpressionToken
     {
-        private const string c_operator = "@";
+        private const string c_operator = "@(";
 
         /// <summary>
         /// Gets a value indicating whether a trailing separator is followed by non-closing content.
@@ -40,7 +40,7 @@ namespace Pug.Internals
             int expressionStart = leadingWhitespace + c_operator.Length;
             expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
 
-            ExpressionSyntax expression = ReadExpression(source, expressionStart, out int expressionEnd);
+            ExpressionSyntax expression = ReadExpression(source, expressionStart, ')', out int expressionEnd);
 
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
@@ -71,6 +71,7 @@ namespace Pug.Internals
         {
             output.Write(c_operator);
             output.Write(Expression.ToFullString());
+            output.Write(")");
 
             if (HasFollowingItem)
                 output.Write(" ");

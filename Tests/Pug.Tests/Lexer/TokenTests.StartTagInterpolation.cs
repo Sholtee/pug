@@ -138,7 +138,7 @@ namespace Pug.Lexer.Tests
         [TestCase("p #[span]")]
         [TestCase("p #[.message]")]
         [TestCase("p #[#message]")]
-        [TestCase("p #[#{tagName}&attributes(values)/]")]
+        [TestCase("p #[#{tagName}(@(values))/]")]
         [TestCase("p #[span(title=\"]\") text]")]
         [TestCase("p #[span(attr=value): strong content]")]
         [TestCase("p #[span Hello #{name}]")]

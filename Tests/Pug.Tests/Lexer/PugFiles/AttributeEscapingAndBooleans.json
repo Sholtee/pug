@@ -25,7 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "type",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "\u0022checkbox\u0022",
     "Start": {
@@ -40,7 +40,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "checked",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": false,
     "Expression": "\u0022checked\u0022",
     "Start": {
@@ -55,7 +55,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-model",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "model",
     "Start": {
@@ -126,7 +126,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-html",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": false,
     "Expression": "rawHtml",
     "Start": {
@@ -141,7 +141,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "class",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "classes",
     "Start": {

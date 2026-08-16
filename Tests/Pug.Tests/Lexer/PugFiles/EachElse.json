@@ -75,7 +75,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-index",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "index",
     "Start": {

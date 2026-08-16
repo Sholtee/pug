@@ -8,7 +8,7 @@
         "Value": "p"
       },
       "Attributes": [],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": false,
       "Body": [
         {
@@ -34,7 +34,7 @@
             "Value": "strong"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -60,7 +60,7 @@
         "Value": "span"
       },
       "Attributes": [],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": false,
       "Body": [
         {

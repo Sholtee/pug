@@ -194,22 +194,22 @@ xmlWriter.WriteFullEndElement();
 
 ### Class
 
-Values supplied through `&attributes(...)` are merged with explicitly declared
-classes.
+Values supplied through attribute spreads are merged with explicitly declared
+classes in source order.
 
 ```pug
 -
   string[] arrayClasses = ["class-2"];
   Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-.class-1(class=arrayClasses)&attributes(andAttrs)
+.class-1(class=arrayClasses @(andAttrs))
 ```
 
 ```csharp
 string[] arrayClasses = ["class-2"];
 Dictionary<string, string> andAttrs = new() { ["class"] = "class-3" };
 
-// Evaluate the &attributes(...) expression once because its value is read
+// Evaluate the @(andAttrs) expression once because its value is read
 // more than once.
 IDictionary andAttrs_0 = andAttrs;
 
@@ -227,22 +227,22 @@ xmlWriter.WriteClass(
 
 ### Style
 
-Values supplied through `&attributes(...)` are merged with explicitly declared
-styles.
+Values supplied through attribute spreads are merged with explicitly declared
+styles in source order.
 
 ```pug
 -
   Dictionary<string, string> styles = new() { ["width"] = "100%" };
   Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-div(style=styles)&attributes(andAttrs)
+div(style=styles @(andAttrs))
 ```
 
 ```csharp
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> andAttrs = new() { ["style"] = "position: absolute;" };
 
-// Evaluate the &attributes(...) expression once because its value is read
+// Evaluate the @(andAttrs) expression once because its value is read
 // more than once.
 IDictionary andAttrs_0 = andAttrs;
 
@@ -257,28 +257,32 @@ xmlWriter.WriteStyle(
     ]);
 ```
 
-### Regular attributes with `&attributes`
+### Regular attributes with spreads
 
-Values supplied through `&attributes(...)` take precedence over explicitly
-declared attributes with the same name. `class` and `style` are exceptions:
-their values are merged as shown above.
+Ordinary attributes and spreads are applied in source order. A later value takes
+precedence when a regular attribute name is repeated; `class` and `style` are
+exceptions whose values are merged as shown above. The following spread is
+therefore allowed to override `attr-1` as well as add `attr-2`.
 
 ```pug
-- string attrValue = "xyz"
+-
+  string attrValue = "xyz";
+  Dictionary<string, string> attrs = new() { ["attr-2"] = "value" };
 
-div(attr-1=attrValue)&attributes(new Dictionary<string, string> { ["attr-2"] = "value" })
+div(attr-1=attrValue @(attrs))
 ```
 
 ```csharp
 string attrValue = "xyz";
-IDictionary andAttrs_0 = new Dictionary<string, string> { ["attr-2"] = "value" };
+Dictionary<string, string> attrs = new() { ["attr-2"] = "value" };
+IDictionary attrs_0 = attrs;
 
-if (!andAttrs_0.Contains("attr-1"))
+if (!attrs_0.Contains("attr-1"))
 {
     xmlWriter.WriteAttributeString("attr-1", attrValue);
 }
 
-xmlWriter.WriteAttributes(andAttrs_0);
+xmlWriter.WriteAttributes(attrs_0);
 ```
 
 ### Unescaped regular attribute

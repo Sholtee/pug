@@ -60,15 +60,38 @@
     }
   },
   {
-    "$type": "Pug.Internals.AndAttributesToken",
-    "Expression": "attrs",
+    "$type": "Pug.Internals.StartAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 25
     },
     "End": {
       "Line": 1,
-      "Column": 43
+      "Column": 26
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeSpreadToken",
+    "HasFollowingItem": false,
+    "Expression": "attrs",
+    "Start": {
+      "Line": 1,
+      "Column": 26
+    },
+    "End": {
+      "Line": 1,
+      "Column": 34
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 1,
+      "Column": 34
+    },
+    "End": {
+      "Line": 1,
+      "Column": 35
     }
   },
   {

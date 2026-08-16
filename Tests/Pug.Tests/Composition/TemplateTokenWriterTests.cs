@@ -58,7 +58,7 @@ namespace Pug.Composition.Tests
         [TestCase("#{tagName}")]
         [TestCase(".button")]
         [TestCase("#main")]
-        [TestCase("div&attributes(attrs)")]
+        [TestCase("div(@(attrs))")]
         [TestCase("extends layout.pug")]
         [TestCase("include includes/nav.pug")]
         [TestCase("p: strong")]

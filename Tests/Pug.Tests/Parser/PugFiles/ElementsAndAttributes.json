@@ -9,6 +9,7 @@
       },
       "Attributes": [
         {
+          "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:8-1:18",
           "Name": "class",
           "Value": {
@@ -18,6 +19,7 @@
           "MustEscape": false
         },
         {
+          "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:18-1:26",
           "Name": "id",
           "Value": {
@@ -27,6 +29,7 @@
           "MustEscape": false
         },
         {
+          "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:27-1:42",
           "Name": "data-id",
           "Value": {
@@ -36,6 +39,7 @@
           "MustEscape": true
         },
         {
+          "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:43-1:49",
           "Name": "hidden",
           "Value": {
@@ -43,12 +47,11 @@
             "Expression": "\u0022hidden\u0022"
           },
           "MustEscape": false
-        }
-      ],
-      "AdditionalAttributes": [
+        },
         {
-          "Source": "ElementsAndAttributes.pug@1:50-1:73",
-          "Expression": "attributes"
+          "$type": "ElementAttributeSpread",
+          "Expression": "attributes",
+          "Source": "ElementsAndAttributes.pug@1:50-1:63"
         }
       ],
       "IsSelfClosing": false,
@@ -61,6 +64,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "ElementsAndAttributes.pug@2:5-2:17",
               "Name": "href",
               "Value": {
@@ -70,7 +74,7 @@
               "MustEscape": true
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -89,6 +93,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "ElementsAndAttributes.pug@3:7-3:19",
               "Name": "src",
               "Value": {
@@ -98,7 +103,7 @@
               "MustEscape": true
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": true,
           "Body": [],
           "Source": "ElementsAndAttributes.pug@3:3-3:6"
@@ -114,6 +119,7 @@
       },
       "Attributes": [
         {
+          "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@4:17-4:34",
           "Name": "data-key",
           "Value": {
@@ -123,7 +129,7 @@
           "MustEscape": true
         }
       ],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": true,
       "Body": [],
       "Source": "ElementsAndAttributes.pug@4:1-4:16"

@@ -1,0 +1,73 @@
+[
+  {
+    "$type": "Pug.Internals.TagToken",
+    "Value": "div",
+    "Start": {
+      "Line": 1,
+      "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 4
+    }
+  },
+  {
+    "$type": "Pug.Internals.StartAttributesToken",
+    "Start": {
+      "Line": 1,
+      "Column": 4
+    },
+    "End": {
+      "Line": 1,
+      "Column": 5
+    }
+  },
+  {
+    "$type": "Pug.Internals.AttributeToken",
+    "Name": "attr",
+    "HasFollowingItem": false,
+    "MustEscape": true,
+    "Expression": "@value",
+    "Start": {
+      "Line": 1,
+      "Column": 5
+    },
+    "End": {
+      "Line": 1,
+      "Column": 16
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 1,
+      "Column": 16
+    },
+    "End": {
+      "Line": 1,
+      "Column": 17
+    }
+  },
+  {
+    "$type": "Pug.Internals.NewlineToken",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
+    }
+  },
+  {
+    "$type": "Pug.Internals.EosToken",
+    "Start": {
+      "Line": 2,
+      "Column": 1
+    },
+    "End": {
+      "Line": 2,
+      "Column": 1
+    }
+  }
+]

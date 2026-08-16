@@ -37,7 +37,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-section",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "1",
     "Start": {
@@ -228,7 +228,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B navigation.Home.Slug",
     "Start": {
@@ -243,7 +243,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-id",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -258,7 +258,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "aria-label",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "formatters.Localize(\u0022Home\u0022, user.Culture)",
     "Start": {
@@ -273,7 +273,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "class",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "user.IsAdmin ? \u0022admin\u0022 : \u0022guest\u0022",
     "Start": {
@@ -392,7 +392,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-path",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "routes.BasePath \u002B \u0022/\u0022 \u002B section.Slug",
     "Start": {
@@ -407,7 +407,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-value",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "await controller.GetData()",
     "Start": {
@@ -422,7 +422,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "data-kind",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": true,
     "MustEscape": true,
     "Expression": "section.IsActive ? \u0022active\u0022 : \u0022inactive\u0022",
     "Start": {
@@ -435,18 +435,8 @@
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
-    "Start": {
-      "Line": 5,
-      "Column": 167
-    },
-    "End": {
-      "Line": 5,
-      "Column": 168
-    }
-  },
-  {
-    "$type": "Pug.Internals.AndAttributesToken",
+    "$type": "Pug.Internals.AttributeSpreadToken",
+    "HasFollowingItem": false,
     "Expression": "attrs",
     "Start": {
       "Line": 5,
@@ -454,7 +444,18 @@
     },
     "End": {
       "Line": 5,
-      "Column": 186
+      "Column": 176
+    }
+  },
+  {
+    "$type": "Pug.Internals.EndAttributesToken",
+    "Start": {
+      "Line": 5,
+      "Column": 176
+    },
+    "End": {
+      "Line": 5,
+      "Column": 177
     }
   },
   {

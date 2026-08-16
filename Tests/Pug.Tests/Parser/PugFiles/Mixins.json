@@ -14,6 +14,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "Mixins.pug@2:10-2:16",
               "Name": "class",
               "Value": {
@@ -23,7 +24,7 @@
               "MustEscape": false
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -33,7 +34,7 @@
                 "Value": "h2"
               },
               "Attributes": [],
-              "AdditionalAttributes": [],
+
               "IsSelfClosing": false,
               "Body": [
                 {
@@ -67,7 +68,7 @@
             "Value": "p"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {

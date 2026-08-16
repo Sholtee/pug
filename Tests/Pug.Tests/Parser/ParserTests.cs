@@ -62,7 +62,13 @@ namespace Pug.Parser.Tests
 
             resolver.Modifiers.Add(typeInfo =>
             {
-                if (typeInfo.Type != typeof(Node) && typeInfo.Type != typeof(ElementName) && typeInfo.Type != typeof(AttributeValue))
+                if
+                (
+                    typeInfo.Type != typeof(Node) &&
+                    typeInfo.Type != typeof(ElementName) &&
+                    typeInfo.Type != typeof(AttributeValue) &&
+                    typeInfo.Type != typeof(ElementAttributeItem)
+                )
                 {
                     return;
                 }

@@ -52,7 +52,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void WriteAttributes_ShouldWriteRawAttributesExceptClassAndStyle()
+        public static void WriteAttributes_ShouldEscapeAttributesExceptClassAndStyle()
         {
             Dictionary<string, object> attributes = new()
             {
@@ -64,7 +64,7 @@ namespace Pug.Tests
 
             Assert.That(
                 Render(xmlWriter => xmlWriter.WriteAttributes(attributes)),
-                Is.EqualTo("<element id=\"42\" title=\"bad\" data-injected=\"true\" />"));
+                Is.EqualTo("<element id=\"42\" title=\"bad&quot; data-injected=&quot;true\" />"));
         }
 
         [Test]

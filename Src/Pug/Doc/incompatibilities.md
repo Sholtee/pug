@@ -158,8 +158,8 @@ div This is #[span(class=importance): strong important] text
 
 Interpolation content must start with a tag. Normal tag-local syntax remains
 available, including attributes, class and ID shorthand, dynamic tag names,
-`&attributes`, self-closing tags, inline text, and value interpolation. Colon
-expansion provides inline tag nesting:
+attribute spreads, self-closing tags, inline text, and value interpolation.
+Colon expansion provides inline tag nesting:
 
 ```pug
 div #[span(data-kind=kind): strong Hello #{name}]
@@ -173,19 +173,42 @@ statement constructs, piped text, mixin calls, pipeless content, and nested
 PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.
 
-## `&attributes` Ends the Tag Modifier List
+## Attribute Spreads
 
-PugJS permits class and ID shorthand, another parenthesized attribute list, or
-another `&attributes(...)` block after an `&attributes(...)` block. PUG treats
-`&attributes(...)` as the final tag modifier in both ordinary tags and tag
-interpolation. Place every ordinary modifier before it:
+PugJS expands an attribute object with a separate `&attributes(...)` tag
+modifier. PUG instead represents a spread as an ordered item inside the normal
+parenthesized attribute list, introduced by `@(...)`:
 
 ```pug
-div.primary#content(title=title)&attributes(additionalAttributes)
+//- PugJS
+div(attr=value)&attributes(dynamicAttributes)
+
+//- PUG
+div(attr=value @(dynamicAttributes))
 ```
 
-Self-closing syntax, inline content, rendered expressions on ordinary tags,
-and colon expansion may still follow the final `&attributes(...)` block.
+Spreads and ordinary attributes may be interleaved and are applied from left to
+right. This makes base values and later overrides explicit in one list:
+
+```pug
+div(@(base) attr=value @(overrides))
+```
+
+Here `base` is applied first, the explicit `attr` follows it, and `overrides` is
+applied last. Multiple spreads are allowed. Commas remain optional, but can be
+used when a preceding C# construct could otherwise treat the next spread marker
+as an invalid continuation:
+
+```pug
+div(attr=(Type), @(overrides))
+```
+
+An `@` inside an attribute value remains part of the C# expression, so a
+verbatim identifier is not mistaken for a spread:
+
+```pug
+div(attr=@value)
+```
 
 ## Inline Content Ends the Tag Body
 
@@ -246,9 +269,9 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 
 PUG treats the mixin invocation as complete after its ordinary argument list,
 apart from an optional caller block. It does not accept a second parenthesized
-attribute list, `.class` or `#id` shorthand, `&attributes(...)`, inline text,
-rendered expressions, or a dot/pipeless-text continuation. Pass attribute
-values as regular parameters instead:
+attribute list, `.class` or `#id` shorthand, an `@(attributes)` spread, inline
+text, rendered expressions, or a dot/pipeless-text continuation. Pass
+attribute values as regular parameters instead:
 
 ```pug
 +button("Save", "primary large", "save-btn", "save")
