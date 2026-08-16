@@ -58,12 +58,15 @@ namespace Pug.Composition.Tests
         [TestCase("#{tagName}")]
         [TestCase(".button")]
         [TestCase("#main")]
-        [TestCase("div&attributes(attrs)")]
+        [TestCase("div(@spread(attrs))")]
         [TestCase("extends layout.pug")]
         [TestCase("include includes/nav.pug")]
         [TestCase("p: strong")]
         [TestCase("br/")]
         [TestCase("p #[span]")]
+        [TestCase("p !{html}")]
+        [TestCase("p(title!=html)")]
+        [TestCase("div(@spread(attrs) id=\"value\")")]
         public static void Write_ShouldSerializeCanonicalStatements(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 

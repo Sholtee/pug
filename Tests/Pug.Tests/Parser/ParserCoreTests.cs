@@ -1,0 +1,137 @@
+/********************************************************************************
+* ParserCoreTests.cs                                                            *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Parser.Tests
+{
+    using Internals;
+
+    [TestFixture]
+    internal sealed class ParserCoreTests
+    {
+        private static EosToken CreateOwner(SourceDocument? document = null) => new()
+        {
+            Document = document,
+            Start = new SourceLocation(2, 3),
+            End = new SourceLocation(2, 7)
+        };
+
+        [Test]
+        public static void Consume_ShouldReportMissingTokenBeforeParsingStarts()
+        {
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+
+            SourceException exception = Assert.Throws<SourceException>(() => parser.Consume<TagToken>())!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Location, Is.EqualTo(default(SourceLocation)));
+                    Assert.That(exception.Document, Is.Null);
+                }
+            );
+        }
+
+        [Test]
+        public static void Expected_ShouldUseOwnerAtUnstartedEndOfStream()
+        {
+            SourceDocument document = new("Owner.pug");
+            EosToken owner = CreateOwner(document);
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+
+            SourceException exception = Assert.Throws<SourceException>(() => parser.Expected<TagToken>(owner))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Location, Is.EqualTo(owner.End));
+                    Assert.That(exception.Document, Is.SameAs(document));
+                }
+            );
+        }
+
+        [Test]
+        public static void Expected_ShouldPreferPreviousTokenAndFallBackToOwnerDocument()
+        {
+            SourceDocument ownerDocument = new("Owner.pug");
+            EosToken owner = CreateOwner(ownerDocument);
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+            Document document = parser.Parse();
+
+            SourceException exception = Assert.Throws<SourceException>(() => parser.Expected<TagToken>(owner))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(document.Body, Is.SameAs(Block.Empty));
+                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Document, Is.SameAs(ownerDocument));
+                }
+            );
+        }
+
+        [Test]
+        public static void RequiredBodyParsers_ShouldReportMissingIndentation()
+        {
+            EosToken owner = CreateOwner();
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+
+            Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner));
+            Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner, static () => 0));
+        }
+
+        [Test]
+        public static void ParseContent_ShouldReturnEmptyBlockBeforeParsingStarts()
+        {
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+
+            Assert.That(OutputNode.ParseContent(parser, TextMode.Inline), Is.SameAs(Block.Empty));
+        }
+
+        [Test]
+        public static void ElementParsers_ShouldRejectMissingOrUnsupportedInterpolatedContent()
+        {
+            SourceDocument document = new("Owner.pug");
+            StartTagInterpolationToken start = new()
+            {
+                Document = document,
+                Start = new SourceLocation(1, 1),
+                End = new SourceLocation(1, 3)
+            };
+            EosToken unsupported = CreateOwner(document);
+            using StringReader source = new("");
+            using TemplateTokenReader tokens = new(source);
+            Parser parser = new(tokens);
+
+            Assert.Throws<SourceException>(() => ElementNode.ParseInterpolated(parser, start));
+            Assert.Throws<SourceException>(() => ElementNode.Parse(parser, unsupported));
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectUnsupportedRootToken()
+        {
+            using StringReader source = new("else");
+            using TemplateTokenReader tokens = new(source);
+
+            Assert.Throws<SourceException>(() => new Parser(tokens).Parse());
+        }
+    }
+}

@@ -8,7 +8,7 @@
         "Value": "p"
       },
       "Attributes": [],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": false,
       "Body": [
         {
@@ -24,6 +24,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "TextAndInterpolation.pug@1:19-1:33",
               "Name": "data-kind",
               "Value": {
@@ -33,7 +34,7 @@
               "MustEscape": true
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -98,7 +99,7 @@
         "Value": "p"
       },
       "Attributes": [],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": false,
       "Body": [
         {

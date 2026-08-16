@@ -15,6 +15,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "EachAndWhile.pug@2:5-2:21",
               "Name": "data-index",
               "Value": {
@@ -24,7 +25,7 @@
               "MustEscape": true
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -45,7 +46,7 @@
             "Value": "p"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -70,7 +71,7 @@
             "Value": "p"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {

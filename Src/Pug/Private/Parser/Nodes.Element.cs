@@ -40,9 +40,14 @@ namespace Pug.Internals
     internal sealed record ExpressionAttributeValue(ExpressionSyntax Expression) : AttributeValue;
 
     /// <summary>
+    /// Base type for an item in an element attribute list.
+    /// </summary>
+    internal abstract record ElementAttributeItem(SourceSpan Source);
+
+    /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute(SourceSpan Source, string Name, AttributeValue Value, bool MustEscape)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, AttributeValue Value, bool MustEscape) : ElementAttributeItem(Source)
     {
         /// <summary>
         /// Parses a lexer attribute.
@@ -79,14 +84,14 @@ namespace Pug.Internals
     }
 
     /// <summary>
-    /// Represents an <c>&amp;attributes</c> expression.
+    /// Represents an expression that expands an object into element attributes.
     /// </summary>
-    internal sealed record AttributeExpansion(SourceSpan Source, ExpressionSyntax Expression)
+    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression) : ElementAttributeItem(Source)
     {
         /// <summary>
-        /// Parses an additional-attributes token.
+        /// Parses an attribute-spread token.
         /// </summary>
-        public static AttributeExpansion Parse(AndAttributesToken token) => new
+        public static ElementAttributeSpread Parse(AttributeSpreadToken token) => new
         (
             SourceSpan.From(token),
             token.Expression
@@ -100,8 +105,7 @@ namespace Pug.Internals
     (
         SourceSpan Source,
         ElementName Name,
-        IReadOnlyList<ElementAttribute> Attributes,
-        IReadOnlyList<AttributeExpansion> AdditionalAttributes,
+        IReadOnlyList<ElementAttributeItem> Attributes,
         bool IsSelfClosing,
         Block Body
     ) : Node(Source)
@@ -109,8 +113,7 @@ namespace Pug.Internals
         #region Private
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
-            List<ElementAttribute> attributes = [];
-            List<AttributeExpansion> additionalAttributes = [];
+            List<ElementAttributeItem> attributes = [];
 
             ElementName name = null!;
 
@@ -158,17 +161,22 @@ namespace Pug.Internals
 
                     case StartAttributesToken:
                         parser.Consume<StartAttributesToken>();
-                        while (parser.Current is AttributeToken attribute)
+                        while (parser.Current is AttributeToken or AttributeSpreadToken)
                         {
-                            parser.Consume<AttributeToken>();
-                            attributes.Add(ElementAttribute.Parse(attribute));
+                            switch (parser.Current)
+                            {
+                                case AttributeToken attribute:
+                                    parser.Consume<AttributeToken>();
+                                    attributes.Add(ElementAttribute.Parse(attribute));
+                                    break;
+
+                                case AttributeSpreadToken spread:
+                                    parser.Consume<AttributeSpreadToken>();
+                                    attributes.Add(ElementAttributeSpread.Parse(spread));
+                                    break;
+                            }
                         }
                         parser.Consume<EndAttributesToken>();
-                        break;
-
-                    case AndAttributesToken additional:
-                        parser.Consume<AndAttributesToken>();
-                        additionalAttributes.Add(AttributeExpansion.Parse(additional));
                         break;
 
                     case SlashToken:
@@ -217,7 +225,6 @@ namespace Pug.Internals
                 SourceSpan.From(token),
                 name,
                 attributes,
-                additionalAttributes,
                 selfClosing,
                 // PugJS accepts an indented body after inline content, but the
                 // combination is undocumented. Treat inline content as the complete

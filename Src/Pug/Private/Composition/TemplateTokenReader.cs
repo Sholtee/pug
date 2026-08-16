@@ -6,7 +6,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 
@@ -23,16 +22,6 @@ namespace Pug.Internals
     internal sealed partial class TemplateTokenReader : IEnumerator<Token>
     {
         #region Private
-        /// <summary>
-        /// Provides ordered list semantics with dictionary-backed lookup by a key selected from each item.
-        /// </summary>
-        private sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null) : KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
-        {
-            protected override TKey GetKeyForItem(TItem item) => getKeyForItem(item);
-
-            public int IndexOfKey(TKey key) => IndexOf(this[key]);
-        }
-
         /// <summary>
         /// Retains source metadata used to describe a circular template reference.
         /// </summary>

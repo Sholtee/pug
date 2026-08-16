@@ -45,7 +45,7 @@
                 "Value": "p"
               },
               "Attributes": [],
-              "AdditionalAttributes": [],
+
               "IsSelfClosing": false,
               "Body": [
                 {
@@ -83,7 +83,7 @@
             "Value": "p"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -108,7 +108,7 @@
             "Value": "p"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -136,6 +136,7 @@
           },
           "Attributes": [
             {
+              "$type": "ElementAttribute",
               "Source": "BlockExpansion.pug@7:35-7:41",
               "Name": "class",
               "Value": {
@@ -145,7 +146,7 @@
               "MustEscape": false
             }
           ],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [],
           "Source": "BlockExpansion.pug@7:28-7:35"
@@ -165,7 +166,7 @@
             "Value": "strong"
           },
           "Attributes": [],
-          "AdditionalAttributes": [],
+
           "IsSelfClosing": false,
           "Body": [
             {
@@ -186,7 +187,7 @@
         "Value": "p"
       },
       "Attributes": [],
-      "AdditionalAttributes": [],
+
       "IsSelfClosing": false,
       "Body": [
         {
@@ -203,7 +204,7 @@
                     "Value": "span"
                   },
                   "Attributes": [],
-                  "AdditionalAttributes": [],
+
                   "IsSelfClosing": false,
                   "Body": [
                     {

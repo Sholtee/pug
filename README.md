@@ -5,10 +5,10 @@
 ```text
 pug/
 |-- .github/
-|   |-- workflows/                         GitHub Actions workflows
+|   `-- workflows/                         GitHub Actions workflows
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
-|   |-- Pug/                               Library project
+|   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
 |       |   |-- Composition/               Template resolution and streaming token composition
@@ -16,22 +16,22 @@ pug/
 |       |   |-- Parser/                    Parser design and implementation
 |       |   `-- Runtime/                   Runtime helper implementations
 |       |-- Properties/                    Shared project resources
-|       |-- Public/                        Public API surface
-|-- Tests/                                 Unit and performance test projects
+|       `-- Public/                        Public API surface
+`-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
-    |   |-- PugFiles/                      Representative benchmark inputs
-    |-- Pug.Tests/                         Unit tests
+    |   `-- PugFiles/                      Representative benchmark inputs
+    `-- Pug.Tests/                         Unit tests
         |-- Composition/                   Template source composition tests
-        |   |-- PugFiles/                  Physical-file resolver and token-reader fixtures
-        |       |-- TemplateTokenReader/   Template composition scenarios
+        |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
+        |       `-- TemplateTokenReader/   Template composition scenarios
         |           |-- Extends/           Template inheritance scenarios
         |           |-- Includes/          Template inclusion scenarios
         |           `-- Mixed/             Combined inclusion and inheritance scenarios
         |-- Lexer/                         Lexer registration, state, token, and orchestration tests
-        |   |-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
+        |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
-        |   |-- PugFiles/                  Parser inputs and expected IR JSON snapshots
-        |-- Runtime/                       Runtime helper tests
+        |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        `-- Runtime/                       Runtime helper tests
 ```
 
 ## Projects

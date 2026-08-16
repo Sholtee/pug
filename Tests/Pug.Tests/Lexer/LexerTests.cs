@@ -160,7 +160,12 @@ namespace Pug.Lexer.Tests
                     )
                 );
 
-            Assert.That(JsonNode.DeepEquals(actual, expected));
+            Assert.That
+            (
+                JsonNode.DeepEquals(actual, expected),
+                Is.True,
+                () => $"Actual snapshot:{Environment.NewLine}{actual?.ToJsonString(s_serializerOptions)}"
+            );
         }
     }
 }

@@ -145,12 +145,11 @@ namespace Pug.Lexer.Tests
         [TestCase("+button.primary", ".primary")]
         [TestCase("+button()#save-btn", "#save-btn")]
         [TestCase("+button#save-btn", "#save-btn")]
-        [TestCase("+button()&attributes(attrs)", "&attributes")]
-        [TestCase("+button&attributes(attrs)", "&attributes")]
+        [TestCase("+button()@attrs", "@attrs")]
+        [TestCase("+button@attrs", "@attrs")]
         [TestCase("+button text", " text")]
         [TestCase("+button= value", "= value")]
         [TestCase("+button.\n  text", ".\n  text")]
-        [TestCase("+button@invalid", "@invalid")]
         public static void Lexer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)
         {
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);

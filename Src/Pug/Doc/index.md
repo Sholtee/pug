@@ -4,6 +4,15 @@ PUG is an early-stage .NET implementation of the Pug template language. Public A
 
 PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .NET semantics or simpler syntax fit better. See [known incompatibilities](incompatibilities.md).
 
+Attribute spreads
+-----------------
+
+Use `@spread(expression)` inside an attribute list to expand an attribute object. Attribute items are applied from left to right, so explicit values and multiple spreads can override earlier values:
+
+```pug
+div(@spread(defaults) class="selected" @spread(overrides))
+```
+
 Source failures
 ---------------
 

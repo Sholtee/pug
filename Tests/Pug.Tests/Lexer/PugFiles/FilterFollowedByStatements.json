@@ -25,7 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "addStart",
-    "HasTrailingSeparator": true,
+    "HasFollowingItem": true,
     "MustEscape": false,
     "Expression": "\u0022addStart\u0022",
     "Start": {
@@ -40,7 +40,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "addEnd",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": false,
     "Expression": "\u0022addEnd\u0022",
     "Start": {

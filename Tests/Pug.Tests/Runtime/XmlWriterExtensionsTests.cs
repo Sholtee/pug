@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -52,7 +53,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void WriteAttributes_ShouldWriteRawAttributesExceptClassAndStyle()
+        public static void WriteAttributes_ShouldEscapeAttributesExceptClassAndStyle()
         {
             Dictionary<string, object> attributes = new()
             {
@@ -63,8 +64,8 @@ namespace Pug.Tests
             };
 
             Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(attributes)),
-                Is.EqualTo("<element id=\"42\" title=\"bad\" data-injected=\"true\" />"));
+                Render(xmlWriter => xmlWriter.WriteAttributes([], attributes)),
+                Is.EqualTo("<element id=\"42\" title=\"bad&quot; data-injected=&quot;true\" />"));
         }
 
         [Test]
@@ -77,7 +78,7 @@ namespace Pug.Tests
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("hu-HU");
 
-                string result = Render(xmlWriter => xmlWriter.WriteAttributes(new Dictionary<string, object> { ["data-opacity"] = 0.5 }));
+                string result = Render(xmlWriter => xmlWriter.WriteAttributes([], new Dictionary<string, object> { ["data-opacity"] = 0.5 }));
 
                 Assert.That(result, Is.EqualTo("<element data-opacity=\"0.5\" />"));
             }
@@ -85,6 +86,52 @@ namespace Pug.Tests
             {
                 CultureInfo.CurrentCulture = originalCulture;
             }
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldApplyOrderedOverrides()
+        {
+            Dictionary<string, object> defaults = new()
+            {
+                ["id"] = "default",
+                ["title"] = "default",
+                ["data-base"] = "base",
+                ["class"] = "ignored"
+            };
+            Dictionary<string, object> overrides = new()
+            {
+                ["id"] = "spread",
+                ["data-extra"] = "extra",
+                ["style"] = "ignored"
+            };
+
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes(
+                    [],
+                    defaults,
+                    new DictionaryEntry("id", "explicit"),
+                    overrides,
+                    new DictionaryEntry("title", "final"))),
+                Is.EqualTo("<element data-base=\"base\" id=\"spread\" data-extra=\"extra\" title=\"final\" />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldUseWinningAttributeEscaping()
+        {
+            const string c_unsafeValue = "bad\" data-injected=\"true";
+
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes(
+                    [0],
+                    new DictionaryEntry("title", c_unsafeValue),
+                    new DictionaryEntry("title", c_unsafeValue))),
+                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />"));
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes(
+                    [1],
+                    new DictionaryEntry("title", c_unsafeValue),
+                    new DictionaryEntry("title", c_unsafeValue))),
+                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />"));
         }
 
         [Test]

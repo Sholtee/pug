@@ -84,7 +84,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "\u0022/\u0022",
     "Start": {
@@ -214,7 +214,7 @@
   {
     "$type": "Pug.Internals.AttributeToken",
     "Name": "href",
-    "HasTrailingSeparator": false,
+    "HasFollowingItem": false,
     "MustEscape": true,
     "Expression": "\u0022/docs\u0022",
     "Start": {

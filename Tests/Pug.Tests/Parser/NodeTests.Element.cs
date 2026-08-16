@@ -25,7 +25,7 @@ namespace Pug.Parser.Tests
                 Start = new SourceLocation(2, 3),
                 End = new SourceLocation(2, 20),
                 Expression = expression,
-                HasTrailingSeparator = false,
+                HasFollowingItem = false,
                 MustEscape = true,
                 Name = "title"
             };
@@ -86,28 +86,29 @@ namespace Pug.Parser.Tests
     }
 
     [TestFixture]
-    internal sealed class AttributeExpansionTests : NodeTest
+    internal sealed class ElementAttributeSpreadTests : NodeTest
     {
         [Test]
         public static void Parse_ShouldPreserveExpressionAndSource()
         {
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
-            AndAttributesToken token = new()
+            AttributeSpreadToken token = new()
             {
                 Document = TestDocument,
                 Start = new SourceLocation(3, 5),
-                End = new SourceLocation(3, 38),
+                End = new SourceLocation(3, 26),
+                HasFollowingItem = false,
                 Expression = expression
             };
 
-            AttributeExpansion expansion = AttributeExpansion.Parse(token);
+            ElementAttributeSpread spread = ElementAttributeSpread.Parse(token);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(expansion.Source, Is.EqualTo(Source(3, 5, 38)));
-                    Assert.That(expansion.Expression, Is.SameAs(expression));
+                    Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
+                    Assert.That(spread.Expression, Is.SameAs(expression));
                 }
             );
         }
@@ -121,7 +122,7 @@ namespace Pug.Parser.Tests
         {
             ElementNode node = AssertParses<ElementNode>
             (
-                "section.card#content(title=model.Title hidden)&attributes(additional)/"
+                "section.card#content(title=model.Title hidden @spread(additional))/"
             );
 
             Assert.Multiple
@@ -130,8 +131,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 8)));
                     Assert.That(node.Name, Is.EqualTo(new StaticElementName("section")));
-                    Assert.That(node.Attributes, Has.Count.EqualTo(4));
-                    Assert.That(node.AdditionalAttributes, Has.Count.EqualTo(1));
+                    Assert.That(node.Attributes, Has.Count.EqualTo(5));
                     Assert.That(node.IsSelfClosing, Is.True);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));
                 }
@@ -143,15 +143,64 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(node.Attributes[0], Is.EqualTo(new ElementAttribute(Source(1, 8, 13), "class", new StaticAttributeValue("card"), false)));
                     Assert.That(node.Attributes[1], Is.EqualTo(new ElementAttribute(Source(1, 13, 21), "id", new StaticAttributeValue("content"), false)));
-                    Assert.That(node.Attributes[2].Name, Is.EqualTo("title"));
-                    Assert.That(((ExpressionAttributeValue) node.Attributes[2].Value).Expression.ToFullString(), Is.EqualTo("model.Title"));
-                    Assert.That(node.Attributes[2].MustEscape, Is.True);
-                    Assert.That(node.Attributes[3].Name, Is.EqualTo("hidden"));
-                    Assert.That(((ExpressionAttributeValue) node.Attributes[3].Value).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
-                    Assert.That(node.Attributes[3].MustEscape, Is.False);
-                    Assert.That(node.AdditionalAttributes[0].Expression.ToFullString(), Is.EqualTo("additional"));
+                    Assert.That(((ElementAttribute) node.Attributes[2]).Name, Is.EqualTo("title"));
+                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[2]).Value).Expression.ToFullString(), Is.EqualTo("model.Title"));
+                    Assert.That(((ElementAttribute) node.Attributes[2]).MustEscape, Is.True);
+                    Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("hidden"));
+                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[3]).Value).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
+                    Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
+                    Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
                 }
             );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveAttributeItemOrder()
+        {
+            ElementNode node = AssertParses<ElementNode>("div(@spread(base) attr=@value @spread(overrides))");
+
+            Assert.That(node.Attributes, Has.Count.EqualTo(3));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
+                    Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
+                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[1]).Value).Expression.ToFullString(), Is.EqualTo("@value"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
+                }
+            );
+        }
+
+        [TestCase("div(attr=@value)", "@value", true)]
+        [TestCase("div(attr!=@value)", "@value", false)]
+        [TestCase("div(attr=GetValue(@value))", "GetValue(@value)", true)]
+        public static void Parse_ShouldKeepAtSignInsideAttributeExpression(string input, string expression, bool mustEscape)
+        {
+            ElementNode node = AssertParses<ElementNode>(input);
+
+            Assert.That(node.Attributes, Has.Count.EqualTo(1));
+            ElementAttribute attribute = (ElementAttribute) node.Attributes[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attribute.Name, Is.EqualTo("attr"));
+                    Assert.That(((ExpressionAttributeValue) attribute.Value).Expression.ToFullString(), Is.EqualTo(expression));
+                    Assert.That(attribute.MustEscape, Is.EqualTo(mustEscape));
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldAllowCommaBeforeAmbiguousAttributeSpread()
+        {
+            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @spread(overrides))");
+
+            Assert.That(node.Attributes, Has.Count.EqualTo(2));
+            Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[0]).Value).Expression.ToFullString(), Is.EqualTo("(Type)"));
+            Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("overrides"));
         }
 
         [TestCase(".card", "class", "card")]
@@ -169,7 +218,6 @@ namespace Pug.Parser.Tests
                     {
                         new ElementAttribute(Source(1, 1, input.Length + 1), attributeName, new StaticAttributeValue(attributeValue), false)
                     }));
-                    Assert.That(node.AdditionalAttributes, Is.Empty);
                     Assert.That(node.IsSelfClosing, Is.False);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));
                 }

@@ -58,7 +58,12 @@ namespace Pug.Internals
                     return false;
             }
 
-            expression = ReadExpression(source, offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters), out offset);
+            expression = ReadExpression
+            (
+                source,
+                offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
+                out offset
+            );
 
             int next = source.Peek(offset);
 
@@ -83,7 +88,7 @@ namespace Pug.Internals
         /// The following content has not yet been tokenized, so a value of <see langword="true" />
         /// does not guarantee that it forms another valid attribute.
         /// </remarks>
-        public required bool HasTrailingSeparator { get; init; }
+        public required bool HasFollowingItem { get; init; }
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
@@ -117,7 +122,7 @@ namespace Pug.Internals
                 new AttributeToken
                 {
                     Document = source.Document,
-                    HasTrailingSeparator = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                    HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
                     Start = source.Consume(leadingWhitespace),
                     End = source.Consume(offset - leadingWhitespace),
                     Name = name,
@@ -137,7 +142,7 @@ namespace Pug.Internals
             output.Write(MustEscape ? "=" : "!=");
             output.Write(Expression.ToFullString());
 
-            if (HasTrailingSeparator)
+            if (HasFollowingItem)
                 output.Write(" ");
         }
     }
