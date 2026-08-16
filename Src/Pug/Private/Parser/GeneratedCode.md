@@ -26,6 +26,21 @@ xmlWriter.WriteStartElement("div");
 xmlWriter.WriteFullEndElement();
 ```
 
+### Dynamic element
+
+A dynamic element name is evaluated and converted to text when the start tag is
+written. Closing the element does not evaluate the name again.
+
+```pug
+#{elementName}
+```
+
+```csharp
+xmlWriter.WriteStartElement((elementName).ToString());
+// ...attribute declarations (when any)...
+xmlWriter.WriteFullEndElement();
+```
+
 ### Nested elements
 
 Nested elements are opened from parent to child and closed in reverse order.
@@ -359,6 +374,40 @@ This section covers tokens that lower directly to body-level C# statements.
 Mixins are covered separately below. Other template composition (`include`,
 `extends`, named inheritance blocks, and filters) requires a separate
 lowering contract and is outside this section.
+
+### Doctype
+
+A doctype declaration writes its parsed name without a public or system
+identifier.
+
+```pug
+doctype html
+```
+
+```csharp
+xmlWriter.WriteDocType("html", null, null, null);
+```
+
+### Rendered comment
+
+A rendered comment preserves the text following its `//` marker and writes it
+to the output document.
+
+```pug
+// Rendered comment
+```
+
+```csharp
+xmlWriter.WriteComment(" Rendered comment");
+```
+
+### Silent comment
+
+A silent comment produces neither generated C# nor document output.
+
+```pug
+//- Silent comment
+```
 
 ### each (with key)
 
