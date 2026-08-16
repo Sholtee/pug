@@ -7,6 +7,24 @@ element code. Ellipsis comments mark where nested or optional output is
 inserted. Names ending in `_0` represent collision-free parser-generated names;
 the actual suffix may differ.
 
+## Usings
+
+Template `using` headers produce no document output. The composed template
+collects distinct namespaces in first-discovery order, and the generated C#
+compilation unit emits them as ordinary using directives in that order.
+
+```pug
+using System
+using System.Collections.Generic
+using System.Linq
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+```
+
 ## Elements
 
 Element tokens emit `XmlWriter` calls in document order, closing each element
@@ -220,6 +238,49 @@ spread is present, generated code emits both `WriteClass` and `WriteStyle` even
 if there is no explicit attribute with that name, because the keys supplied by
 a spread are known only at runtime.
 
+### Basic attributes
+
+When an element has no spreads or repeated ordinary attribute names, ordinary
+attributes are written directly in source order. Class and style values still
+use their merge helpers because a single declaration can supply a sequence or
+dictionary. Class and ID shorthand values and valueless attributes are static,
+unescaped values; the default `=` operator escapes its value. An element may
+declare `id` only once, through either shorthand or an ordinary attribute; the
+parser rejects a second declaration before lowering.
+
+```pug
+-
+  string[] classes = ["class-2"];
+  Dictionary<string, string> styles = new() { ["width"] = "100%" };
+  string attrValue = "xyz";
+
+.class-1#identifier(class=classes style=styles attr-1=attrValue disabled)
+```
+
+```csharp
+string[] classes = ["class-2"];
+Dictionary<string, string> styles = new() { ["width"] = "100%" };
+string attrValue = "xyz";
+
+xmlWriter.WriteStartElement("div");
+
+xmlWriter.WriteClass(
+    rawValueIndices: [0],
+    classes: ["class-1", classes]);
+
+xmlWriter.WriteRawAttribute("id", "identifier");
+
+xmlWriter.WriteStyle(
+    rawValueIndices: [],
+    styles: [styles]);
+
+xmlWriter.WriteAttributeString("attr-1", attrValue);
+xmlWriter.WriteRawAttribute("disabled", "disabled");
+
+// ...child output...
+xmlWriter.WriteFullEndElement();
+```
+
 ### Class
 
 Values supplied through attribute spreads are merged with explicitly declared
@@ -295,11 +356,15 @@ xmlWriter.WriteStyle(
     ]);
 ```
 
-### Regular attributes with spreads
+### Regular attribute resolution
 
-Ordinary attributes and spreads are applied in source order. A later value takes
-precedence when a regular attribute name is repeated; `class` and `style` are
-exceptions whose values are merged as shown above.
+Ordinary attributes and spreads are applied in source order. Whenever an element
+contains a spread or repeats a non-`id` ordinary attribute name, generated code
+resolves its ordinary attributes as one ordered collection. A later value takes
+precedence when a name is repeated; `class` and `style` are exceptions whose
+values are merged as shown above. Spread keys are known only at runtime, so an
+`id` supplied by a spread participates in this resolution instead of the parser's
+single-declaration check.
 
 `XmlWriter` cannot replace an attribute after writing it. Generated code
 therefore passes the evaluated attribute items to the ordered `WriteAttributes`
