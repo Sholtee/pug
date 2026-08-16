@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Parser.Tests
 {
     using Internals;
+    using Properties;
 
     [TestFixture]
     internal sealed class ElementAttributeTests : NodeTest
@@ -150,6 +151,24 @@ namespace Pug.Parser.Tests
                     Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[3]).Value).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
                     Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
+                }
+            );
+        }
+
+        [TestCase("div#first#second", nameof(IdToken), 10)]
+        [TestCase("div#first(id=\"second\")", nameof(AttributeToken), 11)]
+        [TestCase("div(id=\"first\" id=\"second\")", nameof(AttributeToken), 16)]
+        public static void Parse_ShouldRejectMultipleIds(string input, string tokenName, int column)
+        {
+            SourceException error = AssertParseThrows(input);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(error.Document, Is.SameAs(TestDocument));
                 }
             );
         }

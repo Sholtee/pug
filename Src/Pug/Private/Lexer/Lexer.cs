@@ -242,7 +242,7 @@ namespace Pug.Internals
                     textMode = new(),
                     endMode = new(),
                     interpolationMode = new();
-                
+
                 interpolationMode
                     .Register<ClassToken>(tagMode)
                     .Register<IdToken>(tagMode)

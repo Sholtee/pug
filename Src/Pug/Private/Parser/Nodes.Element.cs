@@ -116,6 +116,7 @@ namespace Pug.Internals
             List<ElementAttributeItem> attributes = [];
 
             ElementName name = null!;
+            bool hasId = false;
 
             switch (token)
             {
@@ -135,6 +136,7 @@ namespace Pug.Internals
                 case IdToken id:
                     attributes.Add(ElementAttribute.Parse(id));
                     name = new StaticElementName("div");
+                    hasId = true;
                     break;
 
                 default:
@@ -155,8 +157,12 @@ namespace Pug.Internals
                         break;
 
                     case IdToken id:
+                        if (hasId)
+                            parser.Unexpected(id);
+
                         parser.Consume<IdToken>();
                         attributes.Add(ElementAttribute.Parse(id));
+                        hasId = true;
                         break;
 
                     case StartAttributesToken:
@@ -166,6 +172,14 @@ namespace Pug.Internals
                             switch (parser.Current)
                             {
                                 case AttributeToken attribute:
+                                    if (attribute.Name is "id")
+                                    {
+                                        if (hasId)
+                                            parser.Unexpected(attribute);
+
+                                        hasId = true;
+                                    }
+
                                     parser.Consume<AttributeToken>();
                                     attributes.Add(ElementAttribute.Parse(attribute));
                                     break;
