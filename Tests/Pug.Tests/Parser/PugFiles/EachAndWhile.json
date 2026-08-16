@@ -9,19 +9,13 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
               "Source": "EachAndWhile.pug@2:5-2:21",
               "Name": "data-index",
-              "Value": {
-                "$type": "ExpressionAttributeValue",
-                "Expression": "index"
-              },
+              "Value": "index",
               "MustEscape": true
             }
           ],
@@ -41,10 +35,7 @@
       "ElseBody": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,
@@ -66,10 +57,7 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,

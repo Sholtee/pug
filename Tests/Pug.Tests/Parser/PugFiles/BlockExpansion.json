@@ -40,10 +40,7 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
 
               "IsSelfClosing": false,
@@ -78,10 +75,7 @@
       "ElseBody": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,
@@ -103,10 +97,7 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,
@@ -130,19 +121,13 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "section"
-          },
+          "Name": "\u0022section\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
               "Source": "BlockExpansion.pug@7:35-7:41",
               "Name": "class",
-              "Value": {
-                "$type": "StaticAttributeValue",
-                "Value": "panel"
-              },
+              "Value": "\u0022panel\u0022",
               "MustEscape": false
             }
           ],
@@ -161,10 +146,7 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "strong"
-          },
+          "Name": "\u0022strong\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,
@@ -182,10 +164,7 @@
     },
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
 
       "IsSelfClosing": false,
@@ -199,10 +178,7 @@
               "Body": [
                 {
                   "$type": "ElementNode",
-                  "Name": {
-                    "$type": "StaticElementName",
-                    "Value": "span"
-                  },
+                  "Name": "\u0022span\u0022",
                   "Attributes": [],
 
                   "IsSelfClosing": false,

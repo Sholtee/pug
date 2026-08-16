@@ -3,10 +3,7 @@
   "Body": [
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
 
       "IsSelfClosing": false,
@@ -18,19 +15,13 @@
         },
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "strong"
-          },
+          "Name": "\u0022strong\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
               "Source": "TextAndInterpolation.pug@1:19-1:33",
               "Name": "data-kind",
-              "Value": {
-                "$type": "ExpressionAttributeValue",
-                "Expression": "kind"
-              },
+              "Value": "kind",
               "MustEscape": true
             }
           ],
@@ -94,10 +85,7 @@
     },
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
 
       "IsSelfClosing": false,

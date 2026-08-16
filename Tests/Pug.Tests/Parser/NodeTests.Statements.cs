@@ -95,7 +95,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Condition.ToFullString(), Is.EqualTo("enumerator.MoveNext()"));
-                    Assert.That(AssertSingle<ElementNode>(node.Body).Name, Is.EqualTo(new StaticElementName("p")));
+                    Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
                 }
             );
         }

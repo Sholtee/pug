@@ -17,7 +17,7 @@ namespace Pug.Parser.Tests
     internal sealed class ElementAttributeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldCreateExpressionAttribute()
+        public static void Parse_ShouldPreserveExpressionAttributeValue()
         {
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Title");
             AttributeToken token = new()
@@ -39,8 +39,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
                     Assert.That(attribute.Name, Is.EqualTo("title"));
-                    Assert.That(attribute.Value, Is.TypeOf<ExpressionAttributeValue>());
-                    Assert.That(((ExpressionAttributeValue) attribute.Value).Expression, Is.SameAs(expression));
+                    Assert.That(attribute.Value, Is.SameAs(expression));
                     Assert.That(attribute.MustEscape, Is.True);
                 }
             );
@@ -48,7 +47,7 @@ namespace Pug.Parser.Tests
 
         [TestCase(true, "class", "card")]
         [TestCase(false, "id", "content")]
-        public static void Parse_ShouldCreateStaticShorthand(bool isClass, string name, string value)
+        public static void Parse_ShouldCreateShorthandValueExpression(bool isClass, string name, string value)
         {
             ValueToken token = isClass
                 ? new ClassToken
@@ -79,7 +78,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, value.Length + 2)));
                     Assert.That(attribute.Name, Is.EqualTo(name));
-                    Assert.That(attribute.Value, Is.EqualTo(new StaticAttributeValue(value)));
+                    Assert.That(attribute.Value.ToFullString(), Is.EqualTo($"\"{value}\""));
                     Assert.That(attribute.MustEscape, Is.False);
                 }
             );
@@ -125,13 +124,16 @@ namespace Pug.Parser.Tests
             (
                 "section.card#content(title=model.Title hidden @spread(additional))/"
             );
+            ElementAttribute
+                classAttribute = (ElementAttribute) node.Attributes[0],
+                idAttribute = (ElementAttribute) node.Attributes[1];
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 8)));
-                    Assert.That(node.Name, Is.EqualTo(new StaticElementName("section")));
+                    Assert.That(node.Name.ToFullString(), Is.EqualTo("\"section\""));
                     Assert.That(node.Attributes, Has.Count.EqualTo(5));
                     Assert.That(node.IsSelfClosing, Is.True);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));
@@ -142,13 +144,19 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(node.Attributes[0], Is.EqualTo(new ElementAttribute(Source(1, 8, 13), "class", new StaticAttributeValue("card"), false)));
-                    Assert.That(node.Attributes[1], Is.EqualTo(new ElementAttribute(Source(1, 13, 21), "id", new StaticAttributeValue("content"), false)));
+                    Assert.That(classAttribute.Source, Is.EqualTo(Source(1, 8, 13)));
+                    Assert.That(classAttribute.Name, Is.EqualTo("class"));
+                    Assert.That(classAttribute.Value.ToFullString(), Is.EqualTo("\"card\""));
+                    Assert.That(classAttribute.MustEscape, Is.False);
+                    Assert.That(idAttribute.Source, Is.EqualTo(Source(1, 13, 21)));
+                    Assert.That(idAttribute.Name, Is.EqualTo("id"));
+                    Assert.That(idAttribute.Value.ToFullString(), Is.EqualTo("\"content\""));
+                    Assert.That(idAttribute.MustEscape, Is.False);
                     Assert.That(((ElementAttribute) node.Attributes[2]).Name, Is.EqualTo("title"));
-                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[2]).Value).Expression.ToFullString(), Is.EqualTo("model.Title"));
+                    Assert.That(((ElementAttribute) node.Attributes[2]).Value.ToFullString(), Is.EqualTo("model.Title"));
                     Assert.That(((ElementAttribute) node.Attributes[2]).MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("hidden"));
-                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[3]).Value).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
+                    Assert.That(((ElementAttribute) node.Attributes[3]).Value.ToFullString(), Is.EqualTo("\"hidden\""));
                     Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
                 }
@@ -185,7 +193,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
                     Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
-                    Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[1]).Value).Expression.ToFullString(), Is.EqualTo("@value"));
+                    Assert.That(((ElementAttribute) node.Attributes[1]).Value.ToFullString(), Is.EqualTo("@value"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
                 }
             );
@@ -206,7 +214,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(attribute.Name, Is.EqualTo("attr"));
-                    Assert.That(((ExpressionAttributeValue) attribute.Value).Expression.ToFullString(), Is.EqualTo(expression));
+                    Assert.That(attribute.Value.ToFullString(), Is.EqualTo(expression));
                     Assert.That(attribute.MustEscape, Is.EqualTo(mustEscape));
                 }
             );
@@ -218,7 +226,7 @@ namespace Pug.Parser.Tests
             ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @spread(overrides))");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
-            Assert.That(((ExpressionAttributeValue) ((ElementAttribute) node.Attributes[0]).Value).Expression.ToFullString(), Is.EqualTo("(Type)"));
+            Assert.That(((ElementAttribute) node.Attributes[0]).Value.ToFullString(), Is.EqualTo("(Type)"));
             Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("overrides"));
         }
 
@@ -227,16 +235,18 @@ namespace Pug.Parser.Tests
         public static void Parse_ShouldUseDivForShorthandElement(string input, string attributeName, string attributeValue)
         {
             ElementNode node = AssertParses<ElementNode>(input);
+            ElementAttribute attribute = (ElementAttribute) node.Attributes[0];
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(node.Name, Is.EqualTo(new StaticElementName("div")));
-                    Assert.That(node.Attributes, Is.EqualTo(new[]
-                    {
-                        new ElementAttribute(Source(1, 1, input.Length + 1), attributeName, new StaticAttributeValue(attributeValue), false)
-                    }));
+                    Assert.That(node.Name.ToFullString(), Is.EqualTo("\"div\""));
+                    Assert.That(node.Attributes, Has.Count.EqualTo(1));
+                    Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, input.Length + 1)));
+                    Assert.That(attribute.Name, Is.EqualTo(attributeName));
+                    Assert.That(attribute.Value.ToFullString(), Is.EqualTo($"\"{attributeValue}\""));
+                    Assert.That(attribute.MustEscape, Is.False);
                     Assert.That(node.IsSelfClosing, Is.False);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));
                 }
@@ -244,7 +254,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_ShouldCreateDynamicElementName()
+        public static void Parse_ShouldPreserveDynamicElementNameExpression()
         {
             ElementNode node = AssertParses<ElementNode>("#{componentTag}/");
 
@@ -253,8 +263,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 16)));
-                    Assert.That(node.Name, Is.TypeOf<DynamicElementName>());
-                    Assert.That(((DynamicElementName) node.Name).Expression.ToFullString(), Is.EqualTo("componentTag"));
+                    Assert.That(node.Name.ToFullString(), Is.EqualTo("componentTag"));
                     Assert.That(node.IsSelfClosing, Is.True);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));
                 }
@@ -268,7 +277,7 @@ namespace Pug.Parser.Tests
                 node = AssertParses<ElementNode>("section\n  p Body"),
                 child = AssertSingle<ElementNode>(node.Body);
 
-            Assert.That(child.Name, Is.EqualTo(new StaticElementName("p")));
+            Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
             Assert.That(AssertSingle<TextNode>(child.Body).Value, Is.EqualTo("Body"));
         }
 
@@ -279,7 +288,7 @@ namespace Pug.Parser.Tests
                 node = AssertParses<ElementNode>("section: p Body"),
                 child = AssertSingle<ElementNode>(node.Body);
 
-            Assert.That(child.Name, Is.EqualTo(new StaticElementName("p")));
+            Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
             Assert.That(AssertSingle<TextNode>(child.Body).Value, Is.EqualTo("Body"));
         }
 
@@ -305,7 +314,7 @@ namespace Pug.Parser.Tests
             Assert.That(node.Body.Nodes, Has.Count.EqualTo(3));
             Assert.That(((TextNode) node.Body.Nodes[0]).Value, Is.EqualTo("Before "));
 
-            Assert.That(interpolation.Name, Is.EqualTo(new StaticElementName("strong")));
+            Assert.That(interpolation.Name.ToFullString(), Is.EqualTo("\"strong\""));
             Assert.That(interpolation.Attributes, Has.Count.EqualTo(1));
             Assert.That(interpolation.Body.Nodes, Has.Count.EqualTo(2));
             Assert.That(((TextNode) interpolation.Body.Nodes[0]).Value, Is.EqualTo("important "));
@@ -322,8 +331,8 @@ namespace Pug.Parser.Tests
                 strong = (ElementNode) node.Body.Nodes[0],
                 emphasis = AssertSingle<ElementNode>(strong.Body);
 
-            Assert.That(strong.Name, Is.EqualTo(new StaticElementName("strong")));
-            Assert.That(emphasis.Name, Is.EqualTo(new StaticElementName("em")));
+            Assert.That(strong.Name.ToFullString(), Is.EqualTo("\"strong\""));
+            Assert.That(emphasis.Name.ToFullString(), Is.EqualTo("\"em\""));
             Assert.That(AssertSingle<TextNode>(emphasis.Body).Value, Is.EqualTo("Text"));
         }
     }

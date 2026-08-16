@@ -3,10 +3,7 @@
   "Body": [
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
 
       "IsSelfClosing": false,
@@ -29,10 +26,7 @@
         },
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "strong"
-          },
+          "Name": "\u0022strong\u0022",
           "Attributes": [],
 
           "IsSelfClosing": false,
@@ -55,10 +49,7 @@
     },
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "span"
-      },
+      "Name": "\u0022span\u0022",
       "Attributes": [],
 
       "IsSelfClosing": false,

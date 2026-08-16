@@ -11,10 +11,7 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
 
               "IsSelfClosing": false,
@@ -35,10 +32,7 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
 
               "IsSelfClosing": false,
@@ -59,10 +53,7 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
 
               "IsSelfClosing": false,

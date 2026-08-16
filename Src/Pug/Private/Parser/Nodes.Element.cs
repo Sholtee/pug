@@ -5,40 +5,11 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
 {
-    /// <summary>
-    /// Base type for an element name.
-    /// </summary>
-    internal abstract record ElementName;
-
-    /// <summary>
-    /// Represents a statically named element.
-    /// </summary>
-    internal sealed record StaticElementName(string Value) : ElementName;
-
-    /// <summary>
-    /// Represents an element whose name is evaluated at render time.
-    /// </summary>
-    internal sealed record DynamicElementName(ExpressionSyntax Expression) : ElementName;
-
-    /// <summary>
-    /// Base type for a PUG attribute value.
-    /// </summary>
-    internal abstract record AttributeValue;
-
-    /// <summary>
-    /// Represents a static shorthand attribute value.
-    /// </summary>
-    internal sealed record StaticAttributeValue(string Value) : AttributeValue;
-
-    /// <summary>
-    /// Represents an attribute value evaluated at render time.
-    /// </summary>
-    internal sealed record ExpressionAttributeValue(ExpressionSyntax Expression) : AttributeValue;
-
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
@@ -47,8 +18,14 @@ namespace Pug.Internals
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute(SourceSpan Source, string Name, AttributeValue Value, bool MustEscape) : ElementAttributeItem(Source)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, ExpressionSyntax Value, bool MustEscape) : ElementAttributeItem(Source)
     {
+        private static ExpressionSyntax CreateStaticValue(string value) => SyntaxFactory.LiteralExpression
+        (
+            SyntaxKind.StringLiteralExpression,
+            SyntaxFactory.Literal(value)
+        );
+
         /// <summary>
         /// Parses a lexer attribute.
         /// </summary>
@@ -56,7 +33,7 @@ namespace Pug.Internals
         (
             SourceSpan.From(token),
             token.Name,
-            new ExpressionAttributeValue(token.Expression),
+            token.Expression,
             token.MustEscape
         );
 
@@ -67,7 +44,7 @@ namespace Pug.Internals
         (
             SourceSpan.From(token),
             "class",
-            new StaticAttributeValue(token.Value),
+            CreateStaticValue(token.Value),
             false
         );
 
@@ -78,7 +55,7 @@ namespace Pug.Internals
         (
             SourceSpan.From(token),
             "id",
-            new StaticAttributeValue(token.Value),
+            CreateStaticValue(token.Value),
             false
         );
     }
@@ -99,43 +76,42 @@ namespace Pug.Internals
     }
 
     /// <summary>
-    /// Represents a statically or dynamically named element.
+    /// Represents an element.
     /// </summary>
-    internal sealed record ElementNode
-    (
-        SourceSpan Source,
-        ElementName Name,
-        IReadOnlyList<ElementAttributeItem> Attributes,
-        bool IsSelfClosing,
-        Block Body
-    ) : Node(Source)
+    internal sealed record ElementNode(SourceSpan Source, ExpressionSyntax Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : Node(Source)
     {
         #region Private
+        private static ExpressionSyntax CreateStaticName(string value) => SyntaxFactory.LiteralExpression
+        (
+            SyntaxKind.StringLiteralExpression,
+            SyntaxFactory.Literal(value)
+        );
+
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
             List<ElementAttributeItem> attributes = [];
 
-            ElementName name = null!;
+            ExpressionSyntax name = null!;
             bool hasId = false;
 
             switch (token)
             {
                 case TagToken tag:
-                    name = new StaticElementName(tag.Value);
+                    name = CreateStaticName(tag.Value);
                     break;
 
                 case DynamicTagToken tag:
-                    name = new DynamicElementName(tag.Expression);
+                    name = tag.Expression;
                     break;
 
                 case ClassToken @class:
                     attributes.Add(ElementAttribute.Parse(@class));
-                    name = new StaticElementName("div");
+                    name = CreateStaticName("div");
                     break;
 
                 case IdToken id:
                     attributes.Add(ElementAttribute.Parse(id));
-                    name = new StaticElementName("div");
+                    name = CreateStaticName("div");
                     hasId = true;
                     break;
 

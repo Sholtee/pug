@@ -36,9 +36,9 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Arguments[0].Name, Is.EqualTo("flavor"));
-                    Assert.That(((ExpressionAttributeValue) node.Arguments[0].Value).Expression.ToFullString(), Is.EqualTo("\"commonmark\""));
+                    Assert.That(node.Arguments[0].Value.ToFullString(), Is.EqualTo("\"commonmark\""));
                     Assert.That(node.Arguments[1].Name, Is.EqualTo("sanitize"));
-                    Assert.That(((ExpressionAttributeValue) node.Arguments[1].Value).Expression.ToFullString(), Is.EqualTo("true"));
+                    Assert.That(node.Arguments[1].Value.ToFullString(), Is.EqualTo("true"));
 
                     Assert.That(((TextNode) node.Content.Nodes[0]).Value, Is.EqualTo("  # Heading\n  Welcome "));
                     Assert.That(((ExpressionNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));

@@ -30,7 +30,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(node.Branches[0].Source, Is.EqualTo(Source(1, 1, 19)));
                     Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("model.IsVisible"));
-                    Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name, Is.EqualTo(new StaticElementName("p")));
+                    Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
 
                     Assert.That(node.Branches[1].Source, Is.EqualTo(Source(3, 1, 24)));
                     Assert.That(node.Branches[1].Condition!.ToFullString(), Is.EqualTo("model.CanRender"));
@@ -38,7 +38,7 @@ namespace Pug.Parser.Tests
 
                     Assert.That(node.Branches[2].Source, Is.EqualTo(Source(5, 1, 5)));
                     Assert.That(node.Branches[2].Condition, Is.Null);
-                    Assert.That(AssertSingle<ElementNode>(node.Branches[2].Body).Name, Is.EqualTo(new StaticElementName("p")));
+                    Assert.That(AssertSingle<ElementNode>(node.Branches[2].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
                 }
             );
         }
@@ -50,7 +50,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Branches, Has.Count.EqualTo(1));
             Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("condition"));
-            Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name, Is.EqualTo(new StaticElementName("p")));
+            Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
         }
 
         [Test]

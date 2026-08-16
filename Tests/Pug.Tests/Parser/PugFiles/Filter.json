@@ -8,19 +8,13 @@
         {
           "Source": "Filter.pug@1:11-1:30",
           "Name": "flavor",
-          "Value": {
-            "$type": "ExpressionAttributeValue",
-            "Expression": "\u0022commonmark\u0022"
-          },
+          "Value": "\u0022commonmark\u0022",
           "MustEscape": true
         },
         {
           "Source": "Filter.pug@1:31-1:44",
           "Name": "sanitize",
-          "Value": {
-            "$type": "ExpressionAttributeValue",
-            "Expression": "true"
-          },
+          "Value": "true",
           "MustEscape": true
         }
       ],

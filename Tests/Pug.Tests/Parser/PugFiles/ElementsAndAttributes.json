@@ -3,49 +3,34 @@
   "Body": [
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "section"
-      },
+      "Name": "\u0022section\u0022",
       "Attributes": [
         {
           "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:8-1:18",
           "Name": "class",
-          "Value": {
-            "$type": "StaticAttributeValue",
-            "Value": "dashboard"
-          },
+          "Value": "\u0022dashboard\u0022",
           "MustEscape": false
         },
         {
           "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:18-1:26",
           "Name": "id",
-          "Value": {
-            "$type": "StaticAttributeValue",
-            "Value": "content"
-          },
+          "Value": "\u0022content\u0022",
           "MustEscape": false
         },
         {
           "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:27-1:42",
           "Name": "data-id",
-          "Value": {
-            "$type": "ExpressionAttributeValue",
-            "Expression": "item.Id"
-          },
+          "Value": "item.Id",
           "MustEscape": true
         },
         {
           "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@1:43-1:49",
           "Name": "hidden",
-          "Value": {
-            "$type": "ExpressionAttributeValue",
-            "Expression": "\u0022hidden\u0022"
-          },
+          "Value": "\u0022hidden\u0022",
           "MustEscape": false
         },
         {
@@ -58,19 +43,13 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "a"
-          },
+          "Name": "\u0022a\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
               "Source": "ElementsAndAttributes.pug@2:5-2:17",
               "Name": "href",
-              "Value": {
-                "$type": "ExpressionAttributeValue",
-                "Expression": "\u0022/docs\u0022"
-              },
+              "Value": "\u0022/docs\u0022",
               "MustEscape": true
             }
           ],
@@ -87,19 +66,13 @@
         },
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "img"
-          },
+          "Name": "\u0022img\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
               "Source": "ElementsAndAttributes.pug@3:7-3:19",
               "Name": "src",
-              "Value": {
-                "$type": "ExpressionAttributeValue",
-                "Expression": "imageUrl"
-              },
+              "Value": "imageUrl",
               "MustEscape": true
             }
           ],
@@ -113,19 +86,13 @@
     },
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "DynamicElementName",
-        "Expression": "componentTag"
-      },
+      "Name": "componentTag",
       "Attributes": [
         {
           "$type": "ElementAttribute",
           "Source": "ElementsAndAttributes.pug@4:17-4:34",
           "Name": "data-key",
-          "Value": {
-            "$type": "ExpressionAttributeValue",
-            "Expression": "item.Key"
-          },
+          "Value": "item.Key",
           "MustEscape": true
         }
       ],
