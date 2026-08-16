@@ -13,12 +13,12 @@ namespace Pug.Internals
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal abstract record ElementAttributeItem(SourceSpan Source);
+    internal abstract record ElementAttributeItem(SourceSpan Source, ExpressionSyntax Expression);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute(SourceSpan Source, string Name, ExpressionSyntax Value, bool MustEscape) : ElementAttributeItem(Source)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, ExpressionSyntax Expression, bool MustEscape) : ElementAttributeItem(Source, Expression)
     {
         private static ExpressionSyntax CreateStaticValue(string value) => SyntaxFactory.LiteralExpression
         (
@@ -63,7 +63,7 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an expression that expands an object into element attributes.
     /// </summary>
-    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression) : ElementAttributeItem(Source)
+    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression) : ElementAttributeItem(Source, Expression)
     {
         /// <summary>
         /// Parses an attribute-spread token.
