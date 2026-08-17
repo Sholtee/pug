@@ -8,6 +8,15 @@ attribute-writing portion of the generated element code. Ellipsis comments mark
 where nested or optional output is inserted. Names ending in `_0` represent
 collision-free parser-generated names; the actual suffix may differ.
 
+At the very beginning of every generated source file, before any `using`
+directives, the generator emits a pragma that disables compiler warnings. This
+prevents warnings from the generated source from surfacing when it is embedded
+in a consuming compilation.
+
+```csharp
+#pragma warning disable
+```
+
 ## Usings
 
 Template `using` headers produce no document output. The composed template
@@ -188,7 +197,7 @@ div= expression
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString(expression);  // XmlWriterExtensons.WriteString(object)
 xmlWriter.WriteFullEndElement();
 ```
 
@@ -203,7 +212,7 @@ div!= expression
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteRaw((expression).ToString());
+xmlWriter.WriteRawString(expression);  // XmlWriterExtensons.WriteRawString(object)
 xmlWriter.WriteFullEndElement();
 ```
 
