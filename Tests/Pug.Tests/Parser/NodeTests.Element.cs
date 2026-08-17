@@ -278,7 +278,7 @@ namespace Pug.Parser.Tests
                 child = AssertSingle<ElementNode>(node.Body);
 
             Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
-            Assert.That(AssertSingle<TextNode>(child.Body).Value, Is.EqualTo("Body"));
+            Assert.That(AssertSingle<TextNode>(child.Body).Expression.ToFullString(), Is.EqualTo("\"Body\""));
         }
 
         [Test]
@@ -289,7 +289,7 @@ namespace Pug.Parser.Tests
                 child = AssertSingle<ElementNode>(node.Body);
 
             Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
-            Assert.That(AssertSingle<TextNode>(child.Body).Value, Is.EqualTo("Body"));
+            Assert.That(AssertSingle<TextNode>(child.Body).Expression.ToFullString(), Is.EqualTo("\"Body\""));
         }
 
         [Test]
@@ -299,9 +299,10 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Body.Nodes, Has.Count.EqualTo(2));
             Assert.That(node.Body.Nodes[0], Is.TypeOf<TextNode>());
-            Assert.That(((TextNode) node.Body.Nodes[0]).Value, Is.EqualTo("  first line\n  second "));
-            Assert.That(node.Body.Nodes[1], Is.TypeOf<ExpressionNode>());
-            Assert.That(((ExpressionNode) node.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("value"));
+            Assert.That(((TextNode) node.Body.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"  first line\\n  second \""));
+            Assert.That(((TextNode) node.Body.Nodes[0]).MustEscape, Is.False);
+            Assert.That(node.Body.Nodes[1], Is.TypeOf<TextNode>());
+            Assert.That(((TextNode) node.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("value"));
         }
 
         [Test]
@@ -312,15 +313,15 @@ namespace Pug.Parser.Tests
                 interpolation = (ElementNode) node.Body.Nodes[1];
 
             Assert.That(node.Body.Nodes, Has.Count.EqualTo(3));
-            Assert.That(((TextNode) node.Body.Nodes[0]).Value, Is.EqualTo("Before "));
+            Assert.That(((TextNode) node.Body.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"Before \""));
 
             Assert.That(interpolation.Name.ToFullString(), Is.EqualTo("\"strong\""));
             Assert.That(interpolation.Attributes, Has.Count.EqualTo(1));
             Assert.That(interpolation.Body.Nodes, Has.Count.EqualTo(2));
-            Assert.That(((TextNode) interpolation.Body.Nodes[0]).Value, Is.EqualTo("important "));
-            Assert.That(((ExpressionNode) interpolation.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
+            Assert.That(((TextNode) interpolation.Body.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"important \""));
+            Assert.That(((TextNode) interpolation.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
 
-            Assert.That(((TextNode) node.Body.Nodes[2]).Value, Is.EqualTo(" after"));
+            Assert.That(((TextNode) node.Body.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\" after\""));
         }
 
         [Test]
@@ -333,7 +334,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(strong.Name.ToFullString(), Is.EqualTo("\"strong\""));
             Assert.That(emphasis.Name.ToFullString(), Is.EqualTo("\"em\""));
-            Assert.That(AssertSingle<TextNode>(emphasis.Body).Value, Is.EqualTo("Text"));
+            Assert.That(AssertSingle<TextNode>(emphasis.Body).Expression.ToFullString(), Is.EqualTo("\"Text\""));
         }
     }
 }

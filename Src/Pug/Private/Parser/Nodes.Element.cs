@@ -176,7 +176,7 @@ namespace Pug.Internals
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new Block([ExpressionNode.Parse(expression)]);
+                        inlineBody = new Block([TextNode.Parse(expression)]);
                         goto Parsed;
 
                     case StartTextToken:

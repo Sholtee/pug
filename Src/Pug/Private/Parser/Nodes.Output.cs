@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
@@ -20,25 +21,30 @@ namespace Pug.Internals
     }
 
     /// <summary>
-    /// Represents literal output.
+    /// Represents text rendered into the output from an expression.
     /// </summary>
-    internal sealed record TextNode(SourceSpan Source, string Value) : Node(Source)
+    internal sealed record TextNode(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : Node(Source)
     {
-        /// <summary>
-        /// Creates a literal-output node from a text token.
-        /// </summary>
-        public static TextNode Parse(TextToken token) => new(SourceSpan.From(token), token.Value);
-    }
+        private static ExpressionSyntax CreateStaticExpression(string value) => SyntaxFactory.LiteralExpression
+        (
+            SyntaxKind.StringLiteralExpression,
+            SyntaxFactory.Literal(value)
+        );
 
-    /// <summary>
-    /// Represents an expression rendered into the output.
-    /// </summary>
-    internal sealed record ExpressionNode(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : Node(Source)
-    {
+        /// <summary>
+        /// Creates an unescaped string-literal expression node from a text token.
+        /// </summary>
+        public static TextNode Parse(TextToken token) => new
+        (
+            SourceSpan.From(token),
+            CreateStaticExpression(token.Value),
+            false
+        );
+
         /// <summary>
         /// Creates a rendered-expression node.
         /// </summary>
-        public static ExpressionNode Parse(RenderedValueToken token) => new
+        public static TextNode Parse(RenderedValueToken token) => new
         (
             SourceSpan.From(token),
             token.Expression,
@@ -88,7 +94,7 @@ namespace Pug.Internals
 
                     case TextInterpolationToken expression:
                         parser.Consume<TextInterpolationToken>();
-                        content.Add(ExpressionNode.Parse(expression));
+                        content.Add(TextNode.Parse(expression));
                         break;
 
                     case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:

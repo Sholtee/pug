@@ -7,36 +7,36 @@
       "Attributes": [
         {
           "$type": "ElementAttribute",
-          "Source": "ElementsAndAttributes.pug@1:8-1:18",
           "Name": "class",
-          "Value": "\u0022dashboard\u0022",
-          "MustEscape": false
+          "MustEscape": false,
+          "Source": "ElementsAndAttributes.pug@1:8-1:18",
+          "Expression": "\u0022dashboard\u0022"
         },
         {
           "$type": "ElementAttribute",
-          "Source": "ElementsAndAttributes.pug@1:18-1:26",
           "Name": "id",
-          "Value": "\u0022content\u0022",
-          "MustEscape": false
+          "MustEscape": false,
+          "Source": "ElementsAndAttributes.pug@1:18-1:26",
+          "Expression": "\u0022content\u0022"
         },
         {
           "$type": "ElementAttribute",
-          "Source": "ElementsAndAttributes.pug@1:27-1:42",
           "Name": "data-id",
-          "Value": "item.Id",
-          "MustEscape": true
+          "MustEscape": true,
+          "Source": "ElementsAndAttributes.pug@1:27-1:42",
+          "Expression": "item.Id"
         },
         {
           "$type": "ElementAttribute",
-          "Source": "ElementsAndAttributes.pug@1:43-1:49",
           "Name": "hidden",
-          "Value": "\u0022hidden\u0022",
-          "MustEscape": false
+          "MustEscape": false,
+          "Source": "ElementsAndAttributes.pug@1:43-1:49",
+          "Expression": "\u0022hidden\u0022"
         },
         {
           "$type": "ElementAttributeSpread",
-          "Expression": "attributes",
-          "Source": "ElementsAndAttributes.pug@1:50-1:69"
+          "Source": "ElementsAndAttributes.pug@1:50-1:69",
+          "Expression": "attributes"
         }
       ],
       "IsSelfClosing": false,
@@ -47,18 +47,18 @@
           "Attributes": [
             {
               "$type": "ElementAttribute",
-              "Source": "ElementsAndAttributes.pug@2:5-2:17",
               "Name": "href",
-              "Value": "\u0022/docs\u0022",
-              "MustEscape": true
+              "MustEscape": true,
+              "Source": "ElementsAndAttributes.pug@2:5-2:17",
+              "Expression": "\u0022/docs\u0022"
             }
           ],
-
           "IsSelfClosing": false,
           "Body": [
             {
               "$type": "TextNode",
-              "Value": "Documentation",
+              "Expression": "\u0022Documentation\u0022",
+              "MustEscape": false,
               "Source": "ElementsAndAttributes.pug@2:19-2:32"
             }
           ],
@@ -70,13 +70,12 @@
           "Attributes": [
             {
               "$type": "ElementAttribute",
-              "Source": "ElementsAndAttributes.pug@3:7-3:19",
               "Name": "src",
-              "Value": "imageUrl",
-              "MustEscape": true
+              "MustEscape": true,
+              "Source": "ElementsAndAttributes.pug@3:7-3:19",
+              "Expression": "imageUrl"
             }
           ],
-
           "IsSelfClosing": true,
           "Body": [],
           "Source": "ElementsAndAttributes.pug@3:3-3:6"
@@ -90,13 +89,12 @@
       "Attributes": [
         {
           "$type": "ElementAttribute",
-          "Source": "ElementsAndAttributes.pug@4:17-4:34",
           "Name": "data-key",
-          "Value": "item.Key",
-          "MustEscape": true
+          "MustEscape": true,
+          "Source": "ElementsAndAttributes.pug@4:17-4:34",
+          "Expression": "item.Key"
         }
       ],
-
       "IsSelfClosing": true,
       "Body": [],
       "Source": "ElementsAndAttributes.pug@4:1-4:16"

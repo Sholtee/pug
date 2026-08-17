@@ -12,12 +12,12 @@
               "$type": "ElementNode",
               "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Visible",
+                  "Expression": "\u0022Visible\u0022",
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@2:5-2:12"
                 }
               ],
@@ -34,11 +34,12 @@
               "Content": [
                 {
                   "$type": "TextNode",
-                  "Value": "Pending ",
+                  "Expression": "\u0022Pending \u0022",
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@4:5-4:13"
                 },
                 {
-                  "$type": "ExpressionNode",
+                  "$type": "TextNode",
                   "Expression": "model.Name",
                   "MustEscape": true,
                   "Source": "Conditionals.pug@4:13-4:26"
@@ -56,12 +57,12 @@
               "$type": "ElementNode",
               "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Hidden",
+                  "Expression": "\u0022Hidden\u0022",
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@6:5-6:11"
                 }
               ],

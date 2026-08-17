@@ -18,12 +18,12 @@
               "$type": "ElementNode",
               "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Ready",
+                  "Expression": "\u0022Ready\u0022",
+                  "MustEscape": false,
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
@@ -39,12 +39,12 @@
               "$type": "ElementNode",
               "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Unknown",
+                  "Expression": "\u0022Unknown\u0022",
+                  "MustEscape": false,
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],
