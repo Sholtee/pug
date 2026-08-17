@@ -545,7 +545,7 @@ temporary builder or dictionary.
 ```csharp
 xmlWriter.WriteRaw
 (
-    await FilterHelpers.ApplyAsync(options, "plain", string.Empty, FilterHelpers.NoArguments)
+    await FilterHelpers.ApplyAsync(options.Filters, "plain", string.Empty, FilterHelpers.NoArguments)
 );
 ```
 
