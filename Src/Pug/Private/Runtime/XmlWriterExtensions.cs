@@ -230,6 +230,28 @@ namespace Pug.Internals
 
                 return xmlWriter;
             }
+
+            /// <summary>
+            /// Writes the string representation of an object as escaped XML content.
+            /// </summary>
+            /// <param name="value">The object to write. A <see langword="null"/> value is written as an empty string.</param>
+            /// <returns><paramref name="xmlWriter"/>.</returns>
+            public XmlWriter WriteString(object value)
+            {
+                xmlWriter.WriteString(value?.ToString() ?? string.Empty);
+                return xmlWriter;
+            }
+
+            /// <summary>
+            /// Writes the string representation of an object without XML escaping.
+            /// </summary>
+            /// <param name="value">The object to write. A <see langword="null"/> value is written as an empty string.</param>
+            /// <returns><paramref name="xmlWriter"/>.</returns>
+            public XmlWriter WriteRawString(object value)
+            {
+                xmlWriter.WriteRaw(value?.ToString() ?? string.Empty);
+                return xmlWriter;
+            }
         }
     }
 }
