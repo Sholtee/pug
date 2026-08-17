@@ -1,11 +1,12 @@
 # Generated Parser Output
 
 This document records the C# code that the parser is expected to generate for
-representative PUG constructs. `xmlWriter` is the active `XmlWriter`. Attribute
-examples show only the setup and attribute-writing portion of the generated
-element code. Ellipsis comments mark where nested or optional output is
-inserted. Names ending in `_0` represent collision-free parser-generated names;
-the actual suffix may differ.
+representative PUG constructs. `xmlWriter` is the active `XmlWriter`, and
+`options` is the active `Options<TData>` instance containing the template data
+and filter registry. Attribute examples show only the setup and
+attribute-writing portion of the generated element code. Ellipsis comments mark
+where nested or optional output is inserted. Names ending in `_0` represent
+collision-free parser-generated names; the actual suffix may differ.
 
 ## Usings
 
@@ -24,6 +25,55 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 ```
+
+## Data scope
+
+Runtime compilation makes the data type explicit in its generic contract:
+
+```csharp
+RenderDelegate<TData> Compile<TData>(Stream source);
+```
+
+The resulting renderer receives `Options<TData>`, so the lowerer knows the data
+type before generating its syntax tree. Source generation receives the same
+information through the template attribute:
+
+```csharp
+[PugTemplate("Views/Page.pug", DataType = typeof(PageData))]
+public partial class PageTemplate;
+```
+
+In that case the generated render method is concrete rather than generic:
+
+```csharp
+public static ValueTask RenderAsync(Stream stream, Options<PageData> options);
+```
+
+At the very beginning of the render body, before mixin declarations or template
+statements, generated code copies each referenced public readable instance
+property into a statically typed local with the same name. Indexers and static
+properties are excluded.
+
+For a template compiled against `PageData`:
+
+```csharp
+public sealed record PageData(string Title, int Count);
+```
+
+the render body starts with:
+
+```csharp
+string Title = options.Data.Title;
+int Count = options.Data.Count;
+```
+
+Template expressions can consequently refer to `Title` and `Count` anywhere in
+their lexical scope without qualifying them through `Data`. This provides the
+convenience of JavaScript's `with` keyword while retaining normal C# name and
+type checking. 
+The declarations also give data snapshot semantics: each referenced property
+getter executes once at render entry, and later changes to the data object are
+not re-read.
 
 ## Elements
 
@@ -433,11 +483,68 @@ div(attr-1!=attrValue)
 xmlWriter.WriteRawAttribute("attr-1", attrValue);
 ```
 
+## Filters
+
+A filter is resolved by name from `options.Filters` at render time. Generated
+code first builds the complete filter body: literal text is appended unchanged,
+and each interpolation is evaluated once in document order and converted to
+text. The filter receives that string together with its evaluated named
+arguments. Argument expressions are evaluated once in source order; repeated
+names retain the last value. Attribute escaping markers do not alter argument
+values because filter arguments are data rather than document attributes.
+
+Filters are asynchronous and return trusted markup. Their result is therefore
+written with `WriteRaw`. A missing registry entry throws `KeyNotFoundException`
+before any filter output is written. Filter names are case-insensitive.
+
+```pug
+:markdown(flavor="commonmark" sanitize=true)
+  # Welcome #{name}
+```
+
+```csharp
+System.Text.StringBuilder filterContent_0 = new();
+filterContent_0.Append("# Welcome ");
+filterContent_0.Append((name).ToString());
+
+System.Collections.Generic.IReadOnlyDictionary<string, object?> filterArguments_0 =
+    new System.Collections.Generic.Dictionary<string, object?>
+    {
+        ["flavor"] = "commonmark",
+        ["sanitize"] = true
+    };
+
+xmlWriter.WriteRaw
+(
+    await FilterHelpers.ApplyAsync
+    (
+        options.Filters,
+        "markdown",
+        filterContent_0.ToString(),
+        filterArguments_0
+    )
+);
+```
+
+Calls without a body or arguments reuse stable empty values and require no
+temporary builder or dictionary.
+
+```pug
+:plain
+```
+
+```csharp
+xmlWriter.WriteRaw
+(
+    await FilterHelpers.ApplyAsync(options, "plain", string.Empty, FilterHelpers.NoArguments)
+);
+```
+
 ## Statements
 
 This section covers tokens that lower directly to body-level C# statements.
-Mixins are covered separately below. Other template composition (`include`,
-`extends`, named inheritance blocks, and filters) requires a separate
+Mixins and filters are covered separately. Other template composition
+(`include`, `extends`, and named inheritance blocks) requires a separate
 lowering contract and is outside this section.
 
 ### Doctype
