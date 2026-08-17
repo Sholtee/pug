@@ -229,9 +229,9 @@ div Text #{expression} and !{trustedMarkup}
 ```csharp
 xmlWriter.WriteStartElement("div");
 xmlWriter.WriteString("Text ");
-xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString(expression);
 xmlWriter.WriteString(" and ");
-xmlWriter.WriteRaw((trustedMarkup).ToString());
+xmlWriter.WriteRawString(trustedMarkup));
 xmlWriter.WriteFullEndElement();
 ```
 
@@ -252,7 +252,7 @@ div
 ```csharp
 xmlWriter.WriteStartElement("div");
 xmlWriter.WriteString("Some text ");
-xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString(expression);
 xmlWriter.WriteStartElement("br");
 xmlWriter.WriteEndElement();
 xmlWriter.WriteString("Suffix");
@@ -273,7 +273,7 @@ div.
 ```csharp
 xmlWriter.WriteStartElement("div");
 xmlWriter.WriteString("Some text ");
-xmlWriter.WriteString((expression).ToString());
+xmlWriter.WriteString(expression);
 xmlWriter.WriteString("\nSuffix");
 xmlWriter.WriteFullEndElement();
 ```
@@ -626,7 +626,7 @@ each (string value) in expression
 foreach (string value in IEnumerableExtensions.Each<string>(expression))
 {
     xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteString((value).ToString());
+    xmlWriter.WriteString(value);
     xmlWriter.WriteFullEndElement();
 }
 ```
@@ -651,7 +651,7 @@ foreach (string value in IEnumerableExtensions.Each<string>(expression))
     hasValues_0 = true;
 
     xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteString((value).ToString());
+    xmlWriter.WriteString(value);
     xmlWriter.WriteFullEndElement();
 }
 
@@ -884,7 +884,7 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
     xmlWriter.WriteStartElement("article");
 
     xmlWriter.WriteStartElement("h2");
-    xmlWriter.WriteString((title).ToString());
+    xmlWriter.WriteString(title);
     xmlWriter.WriteFullEndElement();
 
     if (block)
@@ -908,7 +908,7 @@ await wrapper(
     async () =>
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString((await GetBodyAsync()).ToString());
+        xmlWriter.WriteString(await GetBodyAsync());
         xmlWriter.WriteFullEndElement();
     });
 ```
