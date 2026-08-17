@@ -149,6 +149,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter &quot;{0}&quot; is not registered..
+        /// </summary>
+        internal static string FilterHelpers_FilterNotFound {
+            get {
+                return ResourceManager.GetString("FilterHelpers_FilterNotFound", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Only dictionaries support non-integer keys..

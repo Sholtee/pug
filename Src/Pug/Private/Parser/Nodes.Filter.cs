@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Represents a filter invocation pending a filter-specific lowering contract.
+    /// Represents a named filter invocation.
     /// </summary>
     internal sealed record FilterNode(SourceSpan Source, string Name, IReadOnlyList<ElementAttribute> Arguments, Block Content) : Node(Source)
     {
@@ -35,9 +35,7 @@ namespace Pug.Internals
                 SourceSpan.From(token),
                 token.Value,
                 arguments,
-                parser.TryConsume<StartPipelessTextToken>(out _)
-                    ? OutputNode.ParseContent(parser, TextMode.Pipeless)
-                    : Block.Empty
+                parser.TryConsume<StartPipelessTextToken>(out _) ? OutputNode.ParseContent(parser, TextMode.Pipeless) : Block.Empty
             );
         }
     }

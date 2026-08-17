@@ -13,6 +13,25 @@ Use `@spread(expression)` inside an attribute list to expand an attribute object
 div(@spread(defaults) class="selected" @spread(overrides))
 ```
 
+Filters
+-------
+
+`Options<TData>` carries the strongly typed data and case-insensitive filter registry for a render. Register filters before rendering:
+
+```csharp
+Options<PageData> options = new(new PageData("Welcome", 1));
+options.Filters["markdown"] = RenderMarkdownAsync;
+```
+
+Named filters receive their fully interpolated text and evaluated named arguments. Filters run asynchronously and return trusted markup, which is written without XML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+
+Data scope
+----------
+
+Runtime compilation declares its data contract through `Compile<TData>(Stream)`, which returns `RenderDelegate<TData>`. Source-generated templates declare the same contract with `[PugTemplate("Views/Page.pug", DataType = typeof(PageData))]`.
+
+At render entry, each referenced public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking.
+
 Source failures
 ---------------
 

@@ -190,9 +190,7 @@ namespace Pug.Internals
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
-                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _)
-                            ? OutputNode.ParseContent(parser, TextMode.Pipeless)
-                            : Block.Empty;
+                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? OutputNode.ParseContent(parser, TextMode.Pipeless) : Block.Empty;
                         goto Parsed;
 
                     // Tag interpolation deliberately supports only element-to-element
