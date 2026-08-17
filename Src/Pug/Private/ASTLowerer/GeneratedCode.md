@@ -772,14 +772,6 @@ switch (role)
         xmlWriter.WriteFullEndElement();
         break;
     }
-
-    case Role.User:
-    {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString("User");
-        xmlWriter.WriteFullEndElement();
-        break;
-    }
 }
 ```
 
