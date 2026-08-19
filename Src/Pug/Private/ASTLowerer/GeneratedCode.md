@@ -284,6 +284,8 @@ xmlWriter.WriteFullEndElement();
 `null!` expressions bridge those values to the helpers' current non-nullable
 `object` parameter type without producing nullable warnings.
 
+### Attribute spread
+
 When an element contains a spread, generated code evaluates its runtime
 attribute values and spread expressions once, from left to right, into locals
 before writing any attributes. The locals preserve C# side-effect order and let
@@ -295,9 +297,74 @@ at its position in the source attribute list. A missing key contributes `null`;
 it does not stop later spreads from contributing their values. When at least one
 spread is present, generated code emits both `WriteClass` and `WriteStyle` even
 if there is no explicit attribute with that name, because the keys supplied by
-a spread are known only at runtime. An escaped `{...expression}` spread escapes every
-value it contributes; an unescaped `{!...expression}` spread marks each contributed value
-as raw, including `class` and `style` values.
+a spread are known only at runtime. An escaped `{...expression}` spread escapes
+every value it contributes; an unescaped `{!...expression}` spread marks each
+contributed value as raw, including `class` and `style` values.
+
+```pug
+div({...attributes})
+```
+
+```csharp
+IDictionary attributes_0 = attributes;
+
+xmlWriter.WriteStartElement("div");
+
+xmlWriter.WriteClass(
+    rawValueIndices: [],
+    classes:
+    [
+        IDictionaryExtensions.TryGetValue(attributes_0, "class", out object? classValue_0)
+            ? classValue_0!
+            : null!
+    ]);
+
+xmlWriter.WriteStyle(
+    rawValueIndices: [],
+    styles:
+    [
+        IDictionaryExtensions.TryGetValue(attributes_0, "style", out object? styleValue_0)
+            ? styleValue_0!
+            : null!
+    ]);
+
+xmlWriter.WriteAttributes(
+    rawValueIndices: [],
+    attributes: [attributes_0]);
+
+// ...child output...
+xmlWriter.WriteFullEndElement();
+```
+
+For `{!...attributes}`, the generated calls have the same shape but include
+index `0` in each `rawValueIndices` collection.
+
+### Escaped attribute spread
+
+A doubled-brace escaped spread-shaped attribute, such as `{{...expression}}` or
+`{{!...expression}}`, is not an attribute spread. It emits the inner
+`{...expression}` or `{!...expression}` text as a valueless attribute name and
+does not emit or evaluate an attribute value.
+
+For example, a framework expression can be passed through without treating it
+as C#:
+
+```pug
+button({{...props}}) Submit
+```
+
+The generated writer calls open and close the `{...props}` attribute without
+writing a value between them:
+
+```csharp
+xmlWriter.WriteStartElement("button");
+
+xmlWriter.WriteStartAttribute("{...props}");
+xmlWriter.WriteEndAttribute();
+
+xmlWriter.WriteString("Submit");
+xmlWriter.WriteFullEndElement();
+```
 
 ### Basic attributes
 
