@@ -98,7 +98,8 @@ namespace Pug.Parser.Tests
                 Start = new SourceLocation(3, 5),
                 End = new SourceLocation(3, 26),
                 HasFollowingItem = false,
-                Expression = expression
+                Expression = expression,
+                MustEscape = true
             };
 
             ElementAttributeSpread spread = ElementAttributeSpread.Parse(token);
@@ -109,6 +110,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
                     Assert.That(spread.Expression, Is.SameAs(expression));
+                    Assert.That(spread.MustEscape, Is.True);
                 }
             );
         }
@@ -122,7 +124,7 @@ namespace Pug.Parser.Tests
         {
             ElementNode node = AssertParses<ElementNode>
             (
-                "section.card#content(title=model.Title hidden @spread(additional))/"
+                "section.card#content(title=model.Title hidden {...additional})/"
             );
             ElementAttribute
                 classAttribute = (ElementAttribute) node.Attributes[0],
@@ -159,6 +161,7 @@ namespace Pug.Parser.Tests
                     Assert.That(((ElementAttribute) node.Attributes[3]).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
                     Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[4]).MustEscape, Is.True);
                 }
             );
         }
@@ -184,7 +187,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveAttributeItemOrder()
         {
-            ElementNode node = AssertParses<ElementNode>("div(@spread(base) attr=@value @spread(overrides))");
+            ElementNode node = AssertParses<ElementNode>("div({...base} attr=@value {!...overrides})");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(3));
             Assert.Multiple
@@ -192,9 +195,11 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[0]).MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
                     Assert.That(((ElementAttribute) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("@value"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
+                    Assert.That(((ElementAttributeSpread) node.Attributes[2]).MustEscape, Is.False);
                 }
             );
         }
@@ -221,9 +226,9 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_ShouldAllowCommaBeforeAmbiguousAttributeSpread()
+        public static void Parse_ShouldAllowCommaBeforeAttributeSpread()
         {
-            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), @spread(overrides))");
+            ElementNode node = AssertParses<ElementNode>("div(attr=(Type), {...overrides})");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
             Assert.That(((ElementAttribute) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("(Type)"));

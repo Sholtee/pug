@@ -25,6 +25,7 @@
   {
     "$type": "Pug.Internals.AttributeSpreadToken",
     "HasFollowingItem": true,
+    "MustEscape": true,
     "Expression": "base",
     "Start": {
       "Line": 1,
@@ -32,7 +33,7 @@
     },
     "End": {
       "Line": 1,
-      "Column": 18
+      "Column": 14
     }
   },
   {
@@ -43,35 +44,36 @@
     "Expression": "value",
     "Start": {
       "Line": 1,
-      "Column": 19
+      "Column": 15
     },
     "End": {
       "Line": 1,
-      "Column": 29
+      "Column": 25
     }
   },
   {
     "$type": "Pug.Internals.AttributeSpreadToken",
     "HasFollowingItem": false,
+    "MustEscape": false,
     "Expression": "overrides",
     "Start": {
       "Line": 1,
-      "Column": 30
+      "Column": 26
     },
     "End": {
       "Line": 1,
-      "Column": 48
+      "Column": 41
     }
   },
   {
     "$type": "Pug.Internals.EndAttributesToken",
     "Start": {
       "Line": 1,
-      "Column": 48
+      "Column": 41
     },
     "End": {
       "Line": 1,
-      "Column": 49
+      "Column": 42
     }
   },
   {

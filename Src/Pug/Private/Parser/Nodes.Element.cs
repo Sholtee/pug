@@ -63,7 +63,7 @@ namespace Pug.Internals
     /// <summary>
     /// Represents an expression that expands an object into element attributes.
     /// </summary>
-    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression) : ElementAttributeItem(Source, Expression)
+    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : ElementAttributeItem(Source, Expression)
     {
         /// <summary>
         /// Parses an attribute-spread token.
@@ -71,7 +71,8 @@ namespace Pug.Internals
         public static ElementAttributeSpread Parse(AttributeSpreadToken token) => new
         (
             SourceSpan.From(token),
-            token.Expression
+            token.Expression,
+            token.MustEscape
         );
     }
 

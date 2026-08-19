@@ -69,6 +69,20 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void WriteAttributes_ShouldHonorSpreadEscaping()
+        {
+            const string c_unsafeValue = "bad\" data-injected=\"true";
+            Dictionary<string, object> attributes = new() { ["title"] = c_unsafeValue };
+
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes([], attributes)),
+                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />"));
+            Assert.That(
+                Render(xmlWriter => xmlWriter.WriteAttributes([0], attributes)),
+                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />"));
+        }
+
+        [Test]
         [NonParallelizable]
         public static void WriteAttributes_ShouldFormatValuesUsingInvariantCulture()
         {

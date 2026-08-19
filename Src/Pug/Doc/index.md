@@ -7,10 +7,13 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .N
 Attribute spreads
 -----------------
 
-Use `@spread(expression)` inside an attribute list to expand an attribute object. Attribute items are applied from left to right, so explicit values and multiple spreads can override earlier values:
+Use `{...expression}` inside an attribute list to expand an attribute object and
+escape its values. Use `{!...expression}` only when every expanded value is trusted
+and should be written without escaping. Attribute items are applied from left to
+right, so explicit values and multiple spreads can override earlier values:
 
 ```pug
-div(@spread(defaults) class="selected" @spread(overrides))
+div({...defaults} class="selected" {!...trustedOverrides})
 ```
 
 Filters

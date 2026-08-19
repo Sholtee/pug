@@ -437,6 +437,7 @@
   {
     "$type": "Pug.Internals.AttributeSpreadToken",
     "HasFollowingItem": false,
+    "MustEscape": true,
     "Expression": "attrs",
     "Start": {
       "Line": 5,
@@ -444,18 +445,18 @@
     },
     "End": {
       "Line": 5,
-      "Column": 182
+      "Column": 178
     }
   },
   {
     "$type": "Pug.Internals.EndAttributesToken",
     "Start": {
       "Line": 5,
-      "Column": 182
+      "Column": 178
     },
     "End": {
       "Line": 5,
-      "Column": 183
+      "Column": 179
     }
   },
   {

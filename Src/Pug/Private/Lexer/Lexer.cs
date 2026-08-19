@@ -186,6 +186,7 @@ namespace Pug.Internals
 
             tagMode
                 .Include(blockEndMode)
+                .Register<AndAttributesToken>(tagMode, [])
                 .Register<ClassToken>(tagMode)
                 .Register<RenderedExpressionToken>(lineEnd)
                 .Register<IdToken>(tagMode)
@@ -195,6 +196,7 @@ namespace Pug.Internals
                 .Register<DotToken>(startPipelessTextMode);
 
             attributesMode
+                .Register<EscapedAttributeSpreadToken>(attributesMode)
                 .Register<AttributeSpreadToken>(attributesMode)
                 .Register<AttributeToken>(attributesMode)
                 .Register<EndAttributesToken>(tagMode);
@@ -252,6 +254,7 @@ namespace Pug.Internals
                 tagMode
                     .Register<EndTagInterpolationToken>(continuation)
                     .Register<ColonToken>(interpolationMode)
+                    .Register<AndAttributesToken>(tagMode, [])
                     .Register<ClassToken>(tagMode)
                     .Register<IdToken>(tagMode)
                     .Register<SlashToken>(endMode)
@@ -259,6 +262,7 @@ namespace Pug.Internals
                     .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name]);
 
                 attributesMode
+                    .Register<EscapedAttributeSpreadToken>(attributesMode)
                     .Register<AttributeSpreadToken>(attributesMode)
                     .Register<AttributeToken>(attributesMode)
                     .Register<EndAttributesToken>(tagMode);

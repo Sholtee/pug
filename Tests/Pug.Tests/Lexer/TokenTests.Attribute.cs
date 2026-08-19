@@ -131,6 +131,8 @@ namespace Pug.Lexer.Tests
         [TestCase("class=\"cica\" + variable next", "\"cica\" + variable")]
         [TestCase("class=await GetClassAsync() next", "await GetClassAsync()")]
         [TestCase("class=(await GetClassAsync()).Value next", "(await GetClassAsync()).Value")]
+        [TestCase("class=\"value {...notSpread}\" next", "\"value {...notSpread}\"")]
+        [TestCase("class=\"value {!...notSpread}\" next", "\"value {!...notSpread}\"")]
         public static void TryTokenize_ShouldReadSpacedCSharpExpression(string input, string expression)
         {
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
@@ -153,6 +155,43 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
+        }
+
+        [TestCase("attr=value {...attrs}", "{...attrs}")]
+        [TestCase("attr=value {!...attrs}", "{!...attrs}")]
+        public static void TryTokenize_ShouldStopBeforeAttributeSpread(string input, string remaining)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 11),
+                "value"
+            );
+
+            Assert.That(token.HasFollowingItem, Is.True);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 12)));
+            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveSpreadSyntaxInsideSingleLineComment()
+        {
+            const string c_input = "class=value // {...notSpread}";
+            using SourceReader source = new(new StringReader(c_input));
+
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, c_input.Length + 1),
+                "value // {...notSpread}"
+            );
+
+            Assert.That(token.HasFollowingItem, Is.False);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
         }
 
         [TestCase("title=\"unterminated", 7)]

@@ -295,7 +295,9 @@ at its position in the source attribute list. A missing key contributes `null`;
 it does not stop later spreads from contributing their values. When at least one
 spread is present, generated code emits both `WriteClass` and `WriteStyle` even
 if there is no explicit attribute with that name, because the keys supplied by
-a spread are known only at runtime.
+a spread are known only at runtime. An escaped `{...expression}` spread escapes every
+value it contributes; an unescaped `{!...expression}` spread marks each contributed value
+as raw, including `class` and `style` values.
 
 ### Basic attributes
 
@@ -351,7 +353,7 @@ classes in source order.
   string[] arrayClasses = ["class-3"];
   Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
-.class-1(@spread(defaults) class=arrayClasses @spread(overrides))
+.class-1({...defaults} class=arrayClasses {!...overrides})
 ```
 
 ```csharp
@@ -364,7 +366,7 @@ object arrayClasses_0 = arrayClasses;
 IDictionary overrides_0 = overrides;
 
 xmlWriter.WriteClass(
-    rawValueIndices: [0, 1, 3],
+    rawValueIndices: [0, 3],
     classes:
     [
         "class-1",
@@ -389,7 +391,7 @@ styles in source order.
   Dictionary<string, string> styles = new() { ["width"] = "100%" };
   Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
-div(@spread(defaults) style=styles @spread(overrides))
+div({...defaults} style=styles {!...overrides})
 ```
 
 ```csharp
@@ -402,7 +404,7 @@ object styles_0 = styles;
 IDictionary overrides_0 = overrides;
 
 xmlWriter.WriteStyle(
-    rawValueIndices: [0, 2],
+    rawValueIndices: [2],
     styles:
     [
         IDictionaryExtensions.TryGetValue(defaults_0, "style", out object? styleValue_0)
@@ -448,7 +450,7 @@ attributes.
     ["attr-3"] = "added"
   };
 
-div(@spread(defaults) attr-1=attrValue @spread(overrides) attr-2!="raw")
+div({...defaults} attr-1=attrValue {!...overrides} attr-2!="raw")
 ```
 
 ```csharp
@@ -470,7 +472,7 @@ object attrValue_0 = attrValue;
 IDictionary overrides_0 = overrides;
 
 xmlWriter.WriteAttributes(
-    rawValueIndices: [3],
+    rawValueIndices: [2, 3],
     attributes:
     [
         defaults_0,

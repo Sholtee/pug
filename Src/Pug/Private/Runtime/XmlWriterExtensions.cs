@@ -162,8 +162,8 @@ namespace Pug.Internals
             /// attribute values over earlier values with the same name.
             /// </summary>
             /// <param name="rawValueIndices">
-            /// Indices of explicit <see cref="DictionaryEntry" /> items whose values should be written without XML
-            /// escaping.
+            /// Indices of items whose values should be written without XML escaping. For a spread, the setting
+            /// applies to every value contributed by its dictionary.
             /// </param>
             /// <param name="attributes">
             /// The ordered attribute items. A <see cref="DictionaryEntry" /> represents an explicit attribute and an
@@ -182,8 +182,9 @@ namespace Pug.Internals
                 {
                     if (attributes[i] is IDictionary spread)
                     {
+                        bool writeRaw = rawValueIndices.IndexOf(i) >= 0;
                         foreach (DictionaryEntry entry in spread)
-                            Resolve(resolvedAttributes, entry, false);
+                            Resolve(resolvedAttributes, entry, writeRaw);
 
                         continue;
                     }

@@ -158,7 +158,16 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("FilterHelpers_FilterNotFound", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Replace &quot;&amp;attributes(expression)&quot; with &quot;{...expression}&quot;, or use &quot;{!...expression}&quot; when its values must remain unescaped..
+        /// </summary>
+        internal static string AndAttributesToken_Unsupported {
+            get {
+                return ResourceManager.GetString("AndAttributesToken_Unsupported", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
         /// </summary>
