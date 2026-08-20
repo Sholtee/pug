@@ -8,6 +8,10 @@ attribute-writing portion of the generated element code. Ellipsis comments mark
 where nested or optional output is inserted. Names ending in `_0` represent
 collision-free parser-generated names; the actual suffix may differ.
 
+Syntax constructed by the lowerer uses explicit object-creation types rather
+than target-typed `new`. Inline C# supplied by the template is preserved as
+written and may still contain target-typed object creation.
+
 At the very beginning of every generated source file, before any `using`
 directives, the generator emits a pragma that disables compiler warnings. This
 prevents warnings from the generated source from surfacing when it is embedded
@@ -277,17 +281,18 @@ xmlWriter.WriteFullEndElement();
 
 ## Attributes
 
-Every source attribute becomes one `AttributeItem`. An item contains either an
-explicit name and value or an `IDictionary` spread together with its
-`MustEscape` setting. Constructor arguments are evaluated once from left to
-right before `WriteAttributes` executes, so generated code needs no evaluation
-locals.
+Every source attribute becomes one `AttributeItem`. An item contains either a
+valueless name, an explicit name and value, or an `IDictionary` spread together
+with its `MustEscape` setting. Constructor arguments are evaluated once from
+left to right before `WriteAttributes` executes, so generated code needs no
+evaluation locals.
 
 `WriteAttributes` owns all runtime attribute behavior. It merges `class` and
 `style`, resolves later ordinary values over earlier values with the same name,
-and uses the winning item's `MustEscape` setting. A spread's setting applies to
-every value it contributes. The default constructor setting escapes values;
-generated code passes `false` only for trusted values.
+and uses the winning item's `MustEscape` setting. Valueless items are written
+without synthesizing a value. A spread's setting applies to every value it
+contributes. The default constructor setting escapes values; generated code
+passes `false` only for trusted values.
 
 ### Attribute spread
 
@@ -327,11 +332,11 @@ as C#:
 button({{...props}}) Submit
 ```
 
-The generated item uses an empty trusted value:
+The generated item uses the valueless constructor:
 
 ```csharp
 xmlWriter.WriteStartElement("button");
-xmlWriter.WriteAttributes(new AttributeItem("{...props}", string.Empty, false));
+xmlWriter.WriteAttributes(new AttributeItem("{...props}"));
 xmlWriter.WriteContent("Submit");
 xmlWriter.WriteFullEndElement();
 ```
@@ -339,10 +344,10 @@ xmlWriter.WriteFullEndElement();
 ### Basic attributes
 
 All element attributes use the same ordered helper call. Class and ID shorthand
-values and valueless attributes are static trusted values; the default `=`
-operator escapes its value. An element may declare `id` only once, through
-either shorthand or an ordinary attribute; the parser rejects a second
-declaration before lowering.
+values are static trusted values, while valueless attributes use the name-only
+constructor; the default `=` operator escapes its value. An element may declare
+`id` only once, through either shorthand or an ordinary attribute; the parser
+rejects a second declaration before lowering.
 
 ```pug
 -
@@ -361,11 +366,11 @@ string attrValue = "xyz";
 xmlWriter.WriteStartElement("div");
 xmlWriter.WriteAttributes(
     new AttributeItem("class", "class-1", false),
-    new("id", "identifier", false),
-    new("class", classes),
-    new("style", styles),
-    new("attr-1", attrValue),
-    new("disabled", "disabled", false));
+    new AttributeItem("id", "identifier", false),
+    new AttributeItem("class", classes),
+    new AttributeItem("style", styles),
+    new AttributeItem("attr-1", attrValue),
+    new AttributeItem("disabled"));
 
 // ...child output...
 xmlWriter.WriteFullEndElement();
@@ -392,9 +397,9 @@ Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
 xmlWriter.WriteAttributes(
     new AttributeItem("class", "class-1", false),
-    new(defaults),
-    new("class", arrayClasses),
-    new(overrides, false));
+    new AttributeItem(defaults),
+    new AttributeItem("class", arrayClasses),
+    new AttributeItem(overrides, false));
 ```
 
 ### Style
@@ -418,8 +423,8 @@ Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;"
 
 xmlWriter.WriteAttributes(
     new AttributeItem(defaults),
-    new("style", styles),
-    new(overrides, false));
+    new AttributeItem("style", styles),
+    new AttributeItem(overrides, false));
 ```
 
 ### Regular attribute resolution
@@ -469,9 +474,9 @@ Dictionary<string, string> overrides = new()
 
 xmlWriter.WriteAttributes(
     new AttributeItem(defaults),
-    new("attr-1", attrValue),
-    new(overrides, false),
-    new("attr-2", "raw", false));
+    new AttributeItem("attr-1", attrValue),
+    new AttributeItem(overrides, false),
+    new AttributeItem("attr-2", "raw", false));
 ```
 
 ### Unescaped regular attribute
@@ -506,7 +511,7 @@ before any filter output is written. Filter names are case-insensitive.
 ```
 
 ```csharp
-System.Text.StringBuilder filterContent_0 = new();
+System.Text.StringBuilder filterContent_0 = new System.Text.StringBuilder();
 filterContent_0.Append("# Welcome ");
 filterContent_0.Append((name).ToString());
 
