@@ -24,13 +24,14 @@ in a consuming compilation.
 ## Usings
 
 Template `using` headers produce no document output. The composed template
-collects distinct namespaces in first-discovery order, and the generated C#
-compilation unit emits them as ordinary using directives in that order.
+collects distinct namespaces, the parsed document stores them in ordinal order,
+and the generated C# compilation unit emits ordinary using directives in that
+order.
 
 ```pug
-using System
-using System.Collections.Generic
 using System.Linq
+using System.Collections.Generic
+using System
 ```
 
 ```csharp
