@@ -22,6 +22,8 @@ namespace Pug.Internals
 
         internal object? Value { get; }
 
+        internal bool HasValue { get; }
+
         internal IDictionary? Spread { get; }
 
         internal bool MustEscape { get; }
@@ -36,11 +38,20 @@ namespace Pug.Internals
         /// Creates an attribute-spread item.
         /// </summary>
         /// <param name="spread">The attributes contributed by the spread.</param>
-        /// <param name="mustEscape">Whether the contributed values must be XML escaped.</param>
+        /// <param name="mustEscape">Whether the contributed values must be HTML escaped.</param>
         public AttributeItem(IDictionary spread, bool mustEscape)
         {
             Spread = spread;
             MustEscape = mustEscape;
+        }
+
+        /// <summary>
+        /// Creates a valueless explicit attribute item.
+        /// </summary>
+        /// <param name="name">The attribute name.</param>
+        public AttributeItem(string name)
+        {
+            Name = name;
         }
 
         /// <summary>
@@ -55,11 +66,12 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="name">The attribute name.</param>
         /// <param name="value">The attribute value.</param>
-        /// <param name="mustEscape">Whether the value must be XML escaped.</param>
+        /// <param name="mustEscape">Whether the value must be HTML escaped.</param>
         public AttributeItem(string name, object? value, bool mustEscape)
         {
             Name = name;
             Value = value;
+            HasValue = true;
             MustEscape = mustEscape;
         }
     }

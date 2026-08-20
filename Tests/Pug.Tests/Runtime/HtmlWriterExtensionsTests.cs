@@ -1,5 +1,5 @@
 /********************************************************************************
-* XmlWriterExtensionsTests.cs                                                   *
+* HtmlWriterExtensionsTests.cs                                                  *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Xml;
+using System.Text;
 
 using NUnit.Framework;
 
@@ -16,19 +16,65 @@ namespace Pug.Tests
     using Internals;
 
     [TestFixture]
-    internal sealed class XmlWriterExtensionsTests
+    internal sealed class HtmlWriterExtensionsTests
     {
-        private static string Render(Action<XmlWriter> render)
+        private static string Render(Action<HtmlWriter> render)
         {
-            using StringWriter output = new(CultureInfo.InvariantCulture);
-            using (XmlWriter xmlWriter = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
             {
-                xmlWriter.WriteStartElement("element");
-                render(xmlWriter);
-                xmlWriter.WriteEndElement();
+                htmlWriter.WriteStartElement("element");
+                render(htmlWriter);
+                htmlWriter.WriteEndElement();
             }
 
-            return output.ToString();
+            return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldWriteValuelessAndFrameworkAttributes()
+        {
+            Assert.That(
+                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("{...props}"),
+                    new AttributeItem("@click", "submit()"),
+                    new AttributeItem("disabled"))),
+                Is.EqualTo("<element {...props} @click=\"submit()\" disabled />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldDistinguishValuelessAndNullAttributes()
+        {
+            Assert.That(
+                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("valueless"),
+                    new AttributeItem("null", null))),
+                Is.EqualTo("<element valueless null=\"\" />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldUseWinningAttributeKind()
+        {
+            Assert.That(
+                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("attribute", "value"),
+                    new AttributeItem("attribute"))),
+                Is.EqualTo("<element attribute />"));
+            Assert.That(
+                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("attribute"),
+                    new AttributeItem("attribute", "value"))),
+                Is.EqualTo("<element attribute=\"value\" />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldPreserveValuelessClassAndStyleAttributes()
+        {
+            Assert.That(
+                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("class"),
+                    new AttributeItem("style"))),
+                Is.EqualTo("<element class style />"));
         }
 
         [Test]

@@ -156,6 +156,9 @@
   <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
     <value>Filter "{0}" is not registered.</value>
   </data>
+  <data name="HtmlWriter_InvalidAttributeName" xml:space="preserve">
+    <value>Invalid HTML attribute name.</value>
+  </data>
   <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
     <value>Only dictionaries support non-integer keys.</value>
   </data>

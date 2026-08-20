@@ -160,6 +160,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Invalid HTML attribute name..
+        /// </summary>
+        internal static string HtmlWriter_InvalidAttributeName {
+            get {
+                return ResourceManager.GetString("HtmlWriter_InvalidAttributeName", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Replace &quot;&amp;attributes(expression)&quot; with &quot;{...expression}&quot;, or use &quot;{!...expression}&quot; when its values must remain unescaped..
         /// </summary>
         internal static string AndAttributesToken_Unsupported {

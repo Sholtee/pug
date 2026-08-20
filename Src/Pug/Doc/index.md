@@ -16,6 +16,17 @@ right, so explicit values and multiple spreads can override earlier values:
 div({...defaults} class="selected" {!...trustedOverrides})
 ```
 
+Double braces preserve spread-shaped framework syntax as a valueless attribute
+instead of evaluating it as a C# spread. Framework-specific names such as
+`@click`, `:prop`, and `#slot` are also emitted as ordinary HTML attributes:
+
+```pug
+button({{...props}} @click="submit()" disabled) Submit
+```
+
+Valueless attributes use HTML's name-only syntax; no empty or synthesized value
+is written.
+
 Filters
 -------
 
@@ -26,7 +37,7 @@ Options<PageData> options = new(new PageData("Welcome", 1));
 options.Filters["markdown"] = RenderMarkdownAsync;
 ```
 
-Named filters receive their fully interpolated text and evaluated named arguments. Filters run asynchronously and return trusted markup, which is written without XML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+Named filters receive their fully interpolated text and evaluated named arguments. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
 
 Data scope
 ----------

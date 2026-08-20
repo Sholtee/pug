@@ -1,7 +1,7 @@
 # Generated Parser Output
 
 This document records the C# code that the parser is expected to generate for
-representative PUG constructs. `xmlWriter` is the active `XmlWriter`, and
+representative PUG constructs. `xmlWriter` is the active `HtmlWriter`, and
 `options` is the active `Options<TData>` instance containing the template data
 and filter registry. Attribute examples show only the setup and
 attribute-writing portion of the generated element code. Ellipsis comments mark
@@ -62,10 +62,16 @@ In that case the generated render method is concrete rather than generic:
 public static ValueTask RenderAsync(Stream stream, Options<PageData> options);
 ```
 
-At the very beginning of the render body, before mixin declarations or template
-statements, generated code copies each referenced public readable instance
-property into a statically typed local with the same name. Indexers and static
-properties are excluded.
+At the very beginning of the render body, generated code creates an `HtmlWriter`
+that emits UTF-8 markup without taking ownership of the output stream:
+
+```csharp
+using HtmlWriter xmlWriter = new HtmlWriter(stream);
+```
+
+Before mixin declarations or template statements, generated code then copies
+each referenced public readable instance property into a statically typed local
+with the same name. Indexers and static properties are excluded.
 
 For a template compiled against `PageData`:
 
@@ -76,6 +82,7 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
+using HtmlWriter xmlWriter = new HtmlWriter(stream);
 string Title = options.Data.Title;
 int Count = options.Data.Count;
 ```
@@ -90,7 +97,7 @@ not re-read.
 
 ## Elements
 
-Element tokens emit `XmlWriter` calls in document order, closing each element
+Element tokens emit `HtmlWriter` calls in document order, closing each element
 after its attributes and children have been written.
 
 ### Regular element
@@ -163,7 +170,7 @@ xmlWriter.WriteFullEndElement();
 
 ### Self-closing element
 
-A slash-terminated element uses `WriteEndElement`, allowing `XmlWriter` to emit
+A slash-terminated element uses `WriteEndElement`, allowing `HtmlWriter` to emit
 the empty-element form.
 
 ```pug
@@ -179,7 +186,7 @@ xmlWriter.WriteEndElement();
 ### Static text content
 
 Literal text is passed to `WriteContent`; its implicit `ContentItem` conversion
-ensures XML-sensitive characters are escaped.
+ensures HTML-sensitive characters are escaped.
 
 ```pug
 div Text content
@@ -435,12 +442,12 @@ whose values are merged as shown above. Spread keys are known only at runtime,
 so an `id` supplied by a spread participates in this resolution instead of the
 parser's single-declaration check.
 
-`XmlWriter` cannot replace an attribute after writing it. Generated code
+The writer cannot replace an attribute after writing it. Generated code
 therefore passes `AttributeItem` values to `WriteAttributes` in source order.
 The helper resolves all repeated names before it writes anything, retaining
 only the last value and the `MustEscape` setting belonging to that winning
 item. This also prevents multiple spreads containing the same name from
-producing duplicate XML attributes.
+producing duplicate HTML attributes.
 
 ```pug
 -
@@ -481,7 +488,7 @@ xmlWriter.WriteAttributes(
 
 ### Unescaped regular attribute
 
-The `!=` attribute operator writes the value without XML escaping.
+The `!=` attribute operator writes the value without HTML escaping.
 
 ```pug
 div(attr-1!=attrValue)

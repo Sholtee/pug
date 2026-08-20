@@ -1,5 +1,5 @@
 /********************************************************************************
-* XmlTextWriterExtensions.cs                                                    *
+* HtmlWriterExtensions.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -12,14 +12,14 @@ using System.Xml;
 namespace Pug.Internals
 {
     /// <summary>
-    /// Provides extension methods for the <see cref="XmlWriter"/> class.
+    /// Provides extension methods for the <see cref="HtmlWriter"/> class.
     /// </summary>
     /// <remarks>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
     /// </remarks>
     [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Pug.Internals members are not public API; public accessibility is required by generated code.")]
-    public static class XmlWriterExtensions
+    public static class HtmlWriterExtensions
     {
         #region Private
         private delegate void WriteMergedValues(XmlWriter xmlWriter, object? values, bool writeRaw, ref bool mergeState);
@@ -36,7 +36,7 @@ namespace Pug.Internals
             if (attribute.Spread is IDictionary spread)
                 return (value = spread[name]) is not null || spread.Contains(name);
 
-            if (attribute.Name is not null && attribute.Name == name)
+            if (attribute.Name is not null && attribute.Name == name && attribute.HasValue)
             {
                 value = attribute.Value;
                 return true;
@@ -140,7 +140,7 @@ namespace Pug.Internals
         }
         #endregion
 
-        extension(XmlWriter xmlWriter)
+        extension(HtmlWriter htmlWriter)
         {
             /// <summary>
             /// Writes an ordered sequence of explicit attributes and attribute spreads.
@@ -149,15 +149,15 @@ namespace Pug.Internals
             /// The evaluated attribute items. Class and style values are merged; later ordinary values replace
             /// earlier values with the same name.
             /// </param>
-            /// <returns><paramref name="xmlWriter"/>.</returns>
-            public XmlWriter WriteAttributes(params ReadOnlySpan<AttributeItem> attributes)
+            /// <returns><paramref name="htmlWriter"/>.</returns>
+            public HtmlWriter WriteAttributes(params ReadOnlySpan<AttributeItem> attributes)
             {
                 const string
                     c_class = "class",
                     c_style = "style";
 
-                WriteMergedAttribute(xmlWriter, attributes, c_class, false, WriteClassValues);
-                WriteMergedAttribute(xmlWriter, attributes, c_style, true, WriteStyleValues);
+                WriteMergedAttribute(htmlWriter, attributes, c_class, false, WriteClassValues);
+                WriteMergedAttribute(htmlWriter, attributes, c_style, true, WriteStyleValues);
 
                 KeyedList<string, AttributeItem> resolvedAttributes = new(static attribute => attribute.Name!);
 
@@ -187,19 +187,27 @@ namespace Pug.Internals
                 {
                     AttributeItem attribute = resolvedAttributes[i];
 
-                    string name = attribute.Name!, text = Stringify(attribute.Value);
+                    string name = attribute.Name!;
+
+                    if (!attribute.HasValue)
+                    {
+                        htmlWriter.WriteValuelessAttribute(name);
+                        continue;
+                    }
+
+                    string text = Stringify(attribute.Value);
 
                     if (attribute.MustEscape)
-                        xmlWriter.WriteAttributeString(name, text);
+                        htmlWriter.WriteAttributeString(name, text);
                     else
                     {
-                        xmlWriter.WriteStartAttribute(name);
-                        xmlWriter.WriteRaw(text);
-                        xmlWriter.WriteEndAttribute();
+                        htmlWriter.WriteStartAttribute(name);
+                        htmlWriter.WriteRaw(text);
+                        htmlWriter.WriteEndAttribute();
                     }
                 }
 
-                return xmlWriter;
+                return htmlWriter;
 
                 static void AddOrReplaceAttribute(KeyedList<string, AttributeItem> resolvedAttributes, AttributeItem attribute)
                 {
@@ -210,26 +218,36 @@ namespace Pug.Internals
                     resolvedAttributes.Add(attribute);
                 }
 
-                static void WriteMergedAttribute(XmlWriter xmlWriter, ReadOnlySpan<AttributeItem> attributes, string name, bool initialMergeState, WriteMergedValues writeValues)
+                static void WriteMergedAttribute(HtmlWriter htmlWriter, ReadOnlySpan<AttributeItem> attributes, string name, bool initialMergeState, WriteMergedValues writeValues)
                 {
-                    bool hasAttribute = false, mergeState = initialMergeState;
+                    bool hasAttribute = false, hasValue = false, mergeState = initialMergeState;
 
                     for (int i = 0; i < attributes.Length; i++)
                     {
+                        if (attributes[i].Name == name && !attributes[i].HasValue)
+                        {
+                            hasAttribute = true;
+                            continue;
+                        }
+
                         if (!TryGetValue(attributes[i], name, out object? value))
                             continue;
 
-                        if (!hasAttribute)
+                        hasAttribute = true;
+
+                        if (!hasValue)
                         {
-                            xmlWriter.WriteStartAttribute(name);
-                            hasAttribute = true;
+                            htmlWriter.WriteStartAttribute(name);
+                            hasValue = true;
                         }
 
-                        writeValues(xmlWriter, value, !attributes[i].MustEscape, ref mergeState);
+                        writeValues(htmlWriter, value, !attributes[i].MustEscape, ref mergeState);
                     }
 
-                    if (hasAttribute)
-                        xmlWriter.WriteEndAttribute();
+                    if (hasValue)
+                        htmlWriter.WriteEndAttribute();
+                    else if (hasAttribute)
+                        htmlWriter.WriteValuelessAttribute(name);
                 }
             }
 
@@ -237,20 +255,20 @@ namespace Pug.Internals
             /// Writes content values in order, honoring each item's escaping requirement.
             /// </summary>
             /// <param name="values">The values to write.</param>
-            /// <returns><paramref name="xmlWriter"/>.</returns>
-            public XmlWriter WriteContent(params ReadOnlySpan<ContentItem> values)
+            /// <returns><paramref name="htmlWriter"/>.</returns>
+            public HtmlWriter WriteContent(params ReadOnlySpan<ContentItem> values)
             {
                 for (int i = 0; i < values.Length; i++)
                 {
                     string text = values[i].Value?.ToString() ?? string.Empty;
 
                     if (values[i].MustEscape)
-                        xmlWriter.WriteString(text);
+                        htmlWriter.WriteString(text);
                     else
-                        xmlWriter.WriteRaw(text);
+                        htmlWriter.WriteRaw(text);
                 }
 
-                return xmlWriter;
+                return htmlWriter;
             }
         }
     }
