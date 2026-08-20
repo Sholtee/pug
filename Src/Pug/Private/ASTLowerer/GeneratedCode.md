@@ -1,7 +1,7 @@
 # Generated Parser Output
 
 This document records the C# code that the parser is expected to generate for
-representative PUG constructs. `xmlWriter` is the active `HtmlWriter`, and
+representative PUG constructs. `htmlWriter` is the active `HtmlWriter`, and
 `options` is the active `Options<TData>` instance containing the template data
 and filter registry. Attribute examples show only the setup and
 attribute-writing portion of the generated element code. Ellipsis comments mark
@@ -66,7 +66,7 @@ At the very beginning of the render body, generated code creates an `HtmlWriter`
 that emits UTF-8 markup without taking ownership of the output stream:
 
 ```csharp
-using HtmlWriter xmlWriter = new HtmlWriter(stream);
+using HtmlWriter htmlWriter = new HtmlWriter(stream);
 ```
 
 Before mixin declarations or template statements, generated code then copies
@@ -82,7 +82,7 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using HtmlWriter xmlWriter = new HtmlWriter(stream);
+using HtmlWriter htmlWriter = new HtmlWriter(stream);
 string Title = options.Data.Title;
 int Count = options.Data.Count;
 ```
@@ -109,9 +109,9 @@ div
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
+htmlWriter.WriteStartElement("div");
 // ...attribute declarations (when any)...
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Dynamic element
@@ -124,9 +124,9 @@ written. Closing the element does not evaluate the name again.
 ```
 
 ```csharp
-xmlWriter.WriteStartElement((elementName).ToString());
+htmlWriter.WriteStartElement((elementName).ToString());
 // ...attribute declarations (when any)...
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Nested elements
@@ -138,11 +138,11 @@ div: span
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteStartElement("span");
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteStartElement("span");
 // ...child output...
-xmlWriter.WriteFullEndElement();
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Nested element with a code statement
@@ -158,14 +158,14 @@ div
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
+htmlWriter.WriteStartElement("div");
 {
     string str = "PUG";
-    xmlWriter.WriteStartElement("span");
+    htmlWriter.WriteStartElement("span");
     // ...child output...
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteFullEndElement();
 }
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Self-closing element
@@ -178,9 +178,9 @@ br/
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("br");
+htmlWriter.WriteStartElement("br");
 // ...attribute declarations (when any)...
-xmlWriter.WriteEndElement();
+htmlWriter.WriteEndElement();
 ```
 
 ### Static text content
@@ -193,9 +193,9 @@ div Text content
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent("Text content");
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent("Text content");
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Escaped expression
@@ -208,9 +208,9 @@ div= expression
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent(ContentItem.Escaped(expression));
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent(ContentItem.Escaped(expression));
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Unescaped expression
@@ -223,9 +223,9 @@ div!= expression
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent(ContentItem.Trusted(expression));
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent(ContentItem.Trusted(expression));
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Text interpolation
@@ -241,9 +241,9 @@ div Text #{expression} and !{trustedMarkup}
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent("Text ", ContentItem.Escaped(expression), " and ", ContentItem.Trusted(trustedMarkup));
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent("Text ", ContentItem.Escaped(expression), " and ", ContentItem.Trusted(trustedMarkup));
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Piped text
@@ -261,12 +261,12 @@ div
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression));
-xmlWriter.WriteStartElement("br");
-xmlWriter.WriteEndElement();
-xmlWriter.WriteContent("Suffix");
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression));
+htmlWriter.WriteStartElement("br");
+htmlWriter.WriteEndElement();
+htmlWriter.WriteContent("Suffix");
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Dotted content
@@ -281,9 +281,9 @@ div.
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression), "\nSuffix");
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression), "\nSuffix");
+htmlWriter.WriteFullEndElement();
 ```
 
 ## Attributes
@@ -315,15 +315,15 @@ div({...attributes})
 ```
 
 ```csharp
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteAttributes(new AttributeItem(attributes));
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteAttributes(new AttributeItem(attributes));
 
 // ...child output...
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 For `{!...attributes}`, the generated call is
-`xmlWriter.WriteAttributes(new AttributeItem(attributes, false));`.
+`htmlWriter.WriteAttributes(new AttributeItem(attributes, false));`.
 
 ### Escaped attribute spread
 
@@ -342,10 +342,10 @@ button({{...props}}) Submit
 The generated item uses the valueless constructor:
 
 ```csharp
-xmlWriter.WriteStartElement("button");
-xmlWriter.WriteAttributes(new AttributeItem("{...props}"));
-xmlWriter.WriteContent("Submit");
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteStartElement("button");
+htmlWriter.WriteAttributes(new AttributeItem("{...props}"));
+htmlWriter.WriteContent("Submit");
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Basic attributes
@@ -370,8 +370,8 @@ string[] classes = ["class-2"];
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 string attrValue = "xyz";
 
-xmlWriter.WriteStartElement("div");
-xmlWriter.WriteAttributes(
+htmlWriter.WriteStartElement("div");
+htmlWriter.WriteAttributes(
     new AttributeItem("class", "class-1", false),
     new AttributeItem("id", "identifier", false),
     new AttributeItem("class", classes),
@@ -380,7 +380,7 @@ xmlWriter.WriteAttributes(
     new AttributeItem("disabled"));
 
 // ...child output...
-xmlWriter.WriteFullEndElement();
+htmlWriter.WriteFullEndElement();
 ```
 
 ### Class
@@ -402,7 +402,7 @@ Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
 string[] arrayClasses = ["class-3"];
 Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
-xmlWriter.WriteAttributes(
+htmlWriter.WriteAttributes(
     new AttributeItem("class", "class-1", false),
     new AttributeItem(defaults),
     new AttributeItem("class", arrayClasses),
@@ -428,7 +428,7 @@ Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
-xmlWriter.WriteAttributes(
+htmlWriter.WriteAttributes(
     new AttributeItem(defaults),
     new AttributeItem("style", styles),
     new AttributeItem(overrides, false));
@@ -479,7 +479,7 @@ Dictionary<string, string> overrides = new()
     ["attr-3"] = "added"
 };
 
-xmlWriter.WriteAttributes(
+htmlWriter.WriteAttributes(
     new AttributeItem(defaults),
     new AttributeItem("attr-1", attrValue),
     new AttributeItem(overrides, false),
@@ -495,7 +495,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-xmlWriter.WriteAttributes(new AttributeItem("attr-1", attrValue, false));
+htmlWriter.WriteAttributes(new AttributeItem("attr-1", attrValue, false));
 ```
 
 ## Filters
@@ -529,7 +529,7 @@ System.Collections.Generic.IReadOnlyDictionary<string, object?> filterArguments_
         ["sanitize"] = true
     };
 
-xmlWriter.WriteRaw
+htmlWriter.WriteRaw
 (
     await FilterHelpers.ApplyAsync
     (
@@ -549,7 +549,7 @@ temporary builder or dictionary.
 ```
 
 ```csharp
-xmlWriter.WriteRaw
+htmlWriter.WriteRaw
 (
     await FilterHelpers.ApplyAsync(options.Filters, "plain", string.Empty, FilterHelpers.NoArguments)
 );
@@ -572,7 +572,7 @@ doctype html
 ```
 
 ```csharp
-xmlWriter.WriteDocType("html", null, null, null);
+htmlWriter.WriteDocType("html", null, null, null);
 ```
 
 ### Rendered comment
@@ -585,7 +585,7 @@ to the output document.
 ```
 
 ```csharp
-xmlWriter.WriteComment(" Rendered comment");
+htmlWriter.WriteComment(" Rendered comment");
 ```
 
 ### Silent comment
@@ -613,8 +613,8 @@ foreach (KeyValuePair<int, string> entry_0 in IEnumerableExtensions.Each<int, st
     string value = entry_0.Value;
     int key = entry_0.Key;
 
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -631,9 +631,9 @@ each (string value) in expression
 ```csharp
 foreach (string value in IEnumerableExtensions.Each<string>(expression))
 {
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteContent(value);
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteContent(value);
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -656,16 +656,16 @@ foreach (string value in IEnumerableExtensions.Each<string>(expression))
 {
     hasValues_0 = true;
 
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteContent(value);
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteContent(value);
+    htmlWriter.WriteFullEndElement();
 }
 
 if (!hasValues_0)
 {
-    xmlWriter.WriteStartElement("p");
-    xmlWriter.WriteContent("No values");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("p");
+    htmlWriter.WriteContent("No values");
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -686,18 +686,18 @@ else
 ```csharp
 if (firstCondition)
 {
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteFullEndElement();
 }
 else if (secondCondition)
 {
-    xmlWriter.WriteStartElement("span");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("span");
+    htmlWriter.WriteFullEndElement();
 }
 else
 {
-    xmlWriter.WriteStartElement("p");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("p");
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -714,8 +714,8 @@ unless condition
 ```csharp
 if (!(condition))
 {
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -731,8 +731,8 @@ while condition
 ```csharp
 while (condition)
 {
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteFullEndElement();
 }
 ```
 
@@ -757,25 +757,25 @@ switch (role)
     case Role.Owner:
     case Role.Admin:
     {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteContent("Administrator");
-        xmlWriter.WriteFullEndElement();
+        htmlWriter.WriteStartElement("p");
+        htmlWriter.WriteContent("Administrator");
+        htmlWriter.WriteFullEndElement();
         break;
     }
 
     case Role.User:
     {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteContent("User");
-        xmlWriter.WriteFullEndElement();
+        htmlWriter.WriteStartElement("p");
+        htmlWriter.WriteContent("User");
+        htmlWriter.WriteFullEndElement();
         break;
     }
 
     default:
     {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteContent("Guest");
-        xmlWriter.WriteFullEndElement();
+        htmlWriter.WriteStartElement("p");
+        htmlWriter.WriteContent("Guest");
+        htmlWriter.WriteFullEndElement();
         break;
     }
 }
@@ -816,7 +816,7 @@ count++;
 ## Mixins
 
 Mixin declarations become non-static async local functions so their bodies can
-capture `xmlWriter` and the surrounding render state. Mixin parameters are
+capture `htmlWriter` and the surrounding render state. Mixin parameters are
 ordinary by-value parameters without attributes or modifiers. When a mixin body
 uses the special `block` keyword, the parser appends a caller-block callback to
 its generated signature. The runtime exposes one stable
@@ -840,9 +840,9 @@ mixin mixinName(string param_1, int param_2)
 ```csharp
 async ValueTask mixinName(string param_1, int param_2)
 {
-    xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteContent((param_1).ToString());
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("div");
+    htmlWriter.WriteContent((param_1).ToString());
+    htmlWriter.WriteFullEndElement();
 }
 
 await mixinName("value", 42);
@@ -879,11 +879,11 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
 {
     bool block = !ReferenceEquals(block_1, MixinHelpers.NoContent);
 
-    xmlWriter.WriteStartElement("article");
+    htmlWriter.WriteStartElement("article");
 
-    xmlWriter.WriteStartElement("h2");
-    xmlWriter.WriteContent(title);
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteStartElement("h2");
+    htmlWriter.WriteContent(title);
+    htmlWriter.WriteFullEndElement();
 
     if (block)
     {
@@ -891,12 +891,12 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
     }
     else
     {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteContent("No content");
-        xmlWriter.WriteFullEndElement();
+        htmlWriter.WriteStartElement("p");
+        htmlWriter.WriteContent("No content");
+        htmlWriter.WriteFullEndElement();
     }
 
-    xmlWriter.WriteFullEndElement();
+    htmlWriter.WriteFullEndElement();
 }
 
 await wrapper("Empty", MixinHelpers.NoContent);
@@ -905,9 +905,9 @@ await wrapper(
     "Details",
     async () =>
     {
-        xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteContent(ContentItem.Escaped(await GetBodyAsync()));
-        xmlWriter.WriteFullEndElement();
+        htmlWriter.WriteStartElement("p");
+        htmlWriter.WriteContent(ContentItem.Escaped(await GetBodyAsync()));
+        htmlWriter.WriteFullEndElement();
     });
 ```
 

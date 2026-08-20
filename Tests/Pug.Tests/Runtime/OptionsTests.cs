@@ -52,13 +52,13 @@ namespace Pug.Tests
         {
             const string c_data = "page data";
             string? actualData = null;
-            RenderDelegate<string> renderer = (options) =>
+            RenderDelegate<string> renderer = (stm, options) =>
             {
                 actualData = options.Data;
                 return default;
             };
 
-            ValueTask render = renderer(new Options<string>(c_data));
+            ValueTask render = renderer(null!, new Options<string>(c_data));
 
             Assert.That(actualData, Is.EqualTo(c_data));
             return render.AsTask();

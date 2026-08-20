@@ -17,37 +17,51 @@ namespace Pug.Internals
     /// Writes HTML markup while retaining the structured writing API provided by <see cref="XmlWriter"/>.
     /// </summary>
     /// <remarks>
+    /// HTML attribute names are less restrictive than XML names and may use framework-specific forms such as
+    /// <c>@click</c>, <c>:prop</c>, or <c>{...props}</c>. The standard <see cref="XmlWriter"/> implementations reject
+    /// such names under XML naming rules and cannot emit valueless HTML attributes, so this type applies HTML
+    /// attribute validation while retaining the structured writer API for the rest of the document.
+    /// <para>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
+    /// </para>
     /// </remarks>
     [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Pug.Internals members are not public API; public accessibility is required by generated code.")]
     public sealed class HtmlWriter : XmlTextWriter
     {
         #region Private
-        private const int c_bufferSize = 1024;
-
         private static readonly Encoding s_encoding = new UTF8Encoding(false);
 
         private static void ValidateAttributeName(string name, string parameterName)
         {
             if (name.Length == 0)
-                throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+                goto InvalidAttributeName;
 
             for (int i = 0; i < name.Length; i++)
             {
-                char character = name[i];
+                char chr = name[i];
 
-                if (char.IsHighSurrogate(character))
+                if (char.IsHighSurrogate(chr))
                 {
-                    if (++i >= name.Length || !char.IsLowSurrogate(name[i]) || IsNonCharacter(char.ConvertToUtf32(character, name[i])))
-                        throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+                    if (++i >= name.Length)
+                        goto InvalidAttributeName;
+
+                    char lowSurrogate = name[++i];
+
+                    if (!char.IsLowSurrogate(lowSurrogate) || IsNonCharacter(char.ConvertToUtf32(chr, lowSurrogate)))
+                        goto InvalidAttributeName;
 
                     continue;
                 }
 
-                if (char.IsLowSurrogate(character) || char.IsControl(character) || character is ' ' or '"' or '\'' or '>' or '/' or '=' || IsNonCharacter(character))
-                    throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+                if (char.IsLowSurrogate(chr) || char.IsControl(chr) || chr is ' ' or '"' or '\'' or '>' or '/' or '=' || IsNonCharacter(chr))
+                    goto InvalidAttributeName;
             }
+
+            return;
+
+        InvalidAttributeName:
+            throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
 
             static bool IsNonCharacter(int value) => value is >= 0xFDD0 and <= 0xFDEF || (value & 0xFFFF) is 0xFFFE or 0xFFFF;
         }
@@ -58,7 +72,7 @@ namespace Pug.Internals
         /// </summary>
         /// <param name="output">The output stream.</param>
         /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-        public HtmlWriter(Stream output) : base(new StreamWriter(output, s_encoding, c_bufferSize, true)) => Namespaces = false;
+        public HtmlWriter(Stream output) : base(new StreamWriter(output, s_encoding, 1024, true)) => Namespaces = false;
 
         /// <inheritdoc/>
         /// <exception cref="ArgumentException">The resulting attribute name is not valid HTML.</exception>
@@ -104,7 +118,7 @@ namespace Pug.Internals
             Flush();
 
             byte[] attribute = s_encoding.GetBytes(string.Concat(" ", name));
-            BaseStream!.Write(attribute, 0, attribute.Length);
+            BaseStream.Write(attribute, 0, attribute.Length);
         }
     }
 }
