@@ -174,7 +174,8 @@ xmlWriter.WriteEndElement();
 
 ### Static text content
 
-Literal text is passed to `WriteString` so XML-sensitive characters are escaped.
+Literal text is passed to `WriteContent`; its implicit `ContentItem` conversion
+ensures XML-sensitive characters are escaped.
 
 ```pug
 div Text content
@@ -182,14 +183,14 @@ div Text content
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString("Text content");
+xmlWriter.WriteContent("Text content");
 xmlWriter.WriteFullEndElement();
 ```
 
 ### Escaped expression
 
-An escaped rendered expression is converted to text and written through
-`WriteString`.
+An escaped rendered expression is wrapped with `ContentItem.Escaped` and written
+through `WriteContent`.
 
 ```pug
 div= expression
@@ -197,14 +198,14 @@ div= expression
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString(expression);  // XmlWriterExtensons.WriteString(object)
+xmlWriter.WriteContent(ContentItem.Escaped(expression));
 xmlWriter.WriteFullEndElement();
 ```
 
 ### Unescaped expression
 
-An unescaped rendered expression is converted to text and written through
-`WriteRaw`; its value must therefore contain trusted markup.
+An unescaped rendered expression is wrapped with `ContentItem.Trusted` and
+written through `WriteContent`; its value must therefore contain trusted markup.
 
 ```pug
 div!= expression
@@ -212,15 +213,17 @@ div!= expression
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteRawString(expression);  // XmlWriterExtensons.WriteRawString(object)
+xmlWriter.WriteContent(ContentItem.Trusted(expression));
 xmlWriter.WriteFullEndElement();
 ```
 
 ### Text interpolation
 
-Text containing interpolations is emitted as an ordered sequence of literal and
-interpolated segments. Escaped interpolations use `WriteString`; unescaped
-interpolations use `WriteRaw` and must contain trusted markup.
+Text containing multiple literal and interpolated segments is emitted through a
+single `WriteContent` call. Values are evaluated once from left to right.
+String literals are implicitly converted to escaped `ContentItem` values.
+Escaped expressions use `ContentItem.Escaped`; unescaped interpolations
+containing trusted markup use `ContentItem.Trusted`.
 
 ```pug
 div Text #{expression} and !{trustedMarkup}
@@ -228,10 +231,7 @@ div Text #{expression} and !{trustedMarkup}
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString("Text ");
-xmlWriter.WriteString(expression);
-xmlWriter.WriteString(" and ");
-xmlWriter.WriteRawString(trustedMarkup));
+xmlWriter.WriteContent("Text ", ContentItem.Escaped(expression), " and ", ContentItem.Trusted(trustedMarkup));
 xmlWriter.WriteFullEndElement();
 ```
 
@@ -239,8 +239,8 @@ xmlWriter.WriteFullEndElement();
 
 Piped text emits its literal, interpolated, and nested element segments in
 document order. The space separating `|` from its content is syntax and is not
-emitted; whitespace within the content is preserved. Escaped interpolations are
-written through `WriteString`.
+emitted; whitespace within the content is preserved. Escaped interpolations use
+`ContentItem.Escaped`.
 
 ```pug
 div
@@ -251,11 +251,10 @@ div
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString("Some text ");
-xmlWriter.WriteString(expression);
+xmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression));
 xmlWriter.WriteStartElement("br");
 xmlWriter.WriteEndElement();
-xmlWriter.WriteString("Suffix");
+xmlWriter.WriteContent("Suffix");
 xmlWriter.WriteFullEndElement();
 ```
 
@@ -272,72 +271,47 @@ div.
 
 ```csharp
 xmlWriter.WriteStartElement("div");
-xmlWriter.WriteString("Some text ");
-xmlWriter.WriteString(expression);
-xmlWriter.WriteString("\nSuffix");
+xmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression), "\nSuffix");
 xmlWriter.WriteFullEndElement();
 ```
 
 ## Attributes
 
-`WriteClass` and `WriteStyle` ignore missing values at runtime. The generated
-`null!` expressions bridge those values to the helpers' current non-nullable
-`object` parameter type without producing nullable warnings.
+Every source attribute becomes one `AttributeItem`. An item contains either an
+explicit name and value or an `IDictionary` spread together with its
+`MustEscape` setting. Constructor arguments are evaluated once from left to
+right before `WriteAttributes` executes, so generated code needs no evaluation
+locals.
+
+`WriteAttributes` owns all runtime attribute behavior. It merges `class` and
+`style`, resolves later ordinary values over earlier values with the same name,
+and uses the winning item's `MustEscape` setting. A spread's setting applies to
+every value it contributes. The default constructor setting escapes values;
+generated code passes `false` only for trusted values.
 
 ### Attribute spread
 
-When an element contains a spread, generated code evaluates its runtime
-attribute values and spread expressions once, from left to right, into locals
-before writing any attributes. The locals preserve C# side-effect order and let
-the same spread supply its `class`, `style`, and ordinary attribute values
-without evaluating the spread expression again.
-
 Each spread contributes a separate `class` lookup and a separate `style` lookup
-at its position in the source attribute list. A missing key contributes `null`;
-it does not stop later spreads from contributing their values. When at least one
-spread is present, generated code emits both `WriteClass` and `WriteStyle` even
-if there is no explicit attribute with that name, because the keys supplied by
-a spread are known only at runtime. An escaped `{...expression}` spread escapes
-every value it contributes; an unescaped `{!...expression}` spread marks each
-contributed value as raw, including `class` and `style` values.
+at its position in the source attribute list. A missing key does not stop later
+spreads from contributing their values, and the helper omits `class` or `style`
+when no item supplies that name. An escaped `{...expression}` spread uses the
+default `MustEscape` setting. An unescaped `{!...expression}` spread passes
+`false`.
 
 ```pug
 div({...attributes})
 ```
 
 ```csharp
-IDictionary attributes_0 = attributes;
-
 xmlWriter.WriteStartElement("div");
-
-xmlWriter.WriteClass(
-    rawValueIndices: [],
-    classes:
-    [
-        IDictionaryExtensions.TryGetValue(attributes_0, "class", out object? classValue_0)
-            ? classValue_0!
-            : null!
-    ]);
-
-xmlWriter.WriteStyle(
-    rawValueIndices: [],
-    styles:
-    [
-        IDictionaryExtensions.TryGetValue(attributes_0, "style", out object? styleValue_0)
-            ? styleValue_0!
-            : null!
-    ]);
-
-xmlWriter.WriteAttributes(
-    rawValueIndices: [],
-    attributes: [attributes_0]);
+xmlWriter.WriteAttributes(new AttributeItem(attributes));
 
 // ...child output...
 xmlWriter.WriteFullEndElement();
 ```
 
-For `{!...attributes}`, the generated calls have the same shape but include
-index `0` in each `rawValueIndices` collection.
+For `{!...attributes}`, the generated call is
+`xmlWriter.WriteAttributes(new AttributeItem(attributes, false));`.
 
 ### Escaped attribute spread
 
@@ -353,28 +327,22 @@ as C#:
 button({{...props}}) Submit
 ```
 
-The generated writer calls open and close the `{...props}` attribute without
-writing a value between them:
+The generated item uses an empty trusted value:
 
 ```csharp
 xmlWriter.WriteStartElement("button");
-
-xmlWriter.WriteStartAttribute("{...props}");
-xmlWriter.WriteEndAttribute();
-
-xmlWriter.WriteString("Submit");
+xmlWriter.WriteAttributes(new AttributeItem("{...props}", string.Empty, false));
+xmlWriter.WriteContent("Submit");
 xmlWriter.WriteFullEndElement();
 ```
 
 ### Basic attributes
 
-When an element has no spreads or repeated ordinary attribute names, ordinary
-attributes are written directly in source order. Class and style values still
-use their merge helpers because a single declaration can supply a sequence or
-dictionary. Class and ID shorthand values and valueless attributes are static,
-unescaped values; the default `=` operator escapes its value. An element may
-declare `id` only once, through either shorthand or an ordinary attribute; the
-parser rejects a second declaration before lowering.
+All element attributes use the same ordered helper call. Class and ID shorthand
+values and valueless attributes are static trusted values; the default `=`
+operator escapes its value. An element may declare `id` only once, through
+either shorthand or an ordinary attribute; the parser rejects a second
+declaration before lowering.
 
 ```pug
 -
@@ -391,19 +359,13 @@ Dictionary<string, string> styles = new() { ["width"] = "100%" };
 string attrValue = "xyz";
 
 xmlWriter.WriteStartElement("div");
-
-xmlWriter.WriteClass(
-    rawValueIndices: [0],
-    classes: ["class-1", classes]);
-
-xmlWriter.WriteRawAttribute("id", "identifier");
-
-xmlWriter.WriteStyle(
-    rawValueIndices: [],
-    styles: [styles]);
-
-xmlWriter.WriteAttributeString("attr-1", attrValue);
-xmlWriter.WriteRawAttribute("disabled", "disabled");
+xmlWriter.WriteAttributes(
+    new AttributeItem("class", "class-1", false),
+    new("id", "identifier", false),
+    new("class", classes),
+    new("style", styles),
+    new("attr-1", attrValue),
+    new("disabled", "disabled", false));
 
 // ...child output...
 xmlWriter.WriteFullEndElement();
@@ -428,23 +390,11 @@ Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
 string[] arrayClasses = ["class-3"];
 Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
-IDictionary defaults_0 = defaults;
-object arrayClasses_0 = arrayClasses;
-IDictionary overrides_0 = overrides;
-
-xmlWriter.WriteClass(
-    rawValueIndices: [0, 3],
-    classes:
-    [
-        "class-1",
-        IDictionaryExtensions.TryGetValue(defaults_0, "class", out object? classValue_0)
-            ? classValue_0!
-            : null!,
-        arrayClasses_0,
-        IDictionaryExtensions.TryGetValue(overrides_0, "class", out object? classValue_1)
-            ? classValue_1!
-            : null!
-    ]);
+xmlWriter.WriteAttributes(
+    new AttributeItem("class", "class-1", false),
+    new(defaults),
+    new("class", arrayClasses),
+    new(overrides, false));
 ```
 
 ### Style
@@ -466,42 +416,26 @@ Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
 Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
-IDictionary defaults_0 = defaults;
-object styles_0 = styles;
-IDictionary overrides_0 = overrides;
-
-xmlWriter.WriteStyle(
-    rawValueIndices: [2],
-    styles:
-    [
-        IDictionaryExtensions.TryGetValue(defaults_0, "style", out object? styleValue_0)
-            ? styleValue_0!
-            : null!,
-        styles_0,
-        IDictionaryExtensions.TryGetValue(overrides_0, "style", out object? styleValue_1)
-            ? styleValue_1!
-            : null!
-    ]);
+xmlWriter.WriteAttributes(
+    new AttributeItem(defaults),
+    new("style", styles),
+    new(overrides, false));
 ```
 
 ### Regular attribute resolution
 
-Ordinary attributes and spreads are applied in source order. Whenever an element
-contains a spread or repeats a non-`id` ordinary attribute name, generated code
-resolves its ordinary attributes as one ordered collection. A later value takes
-precedence when a name is repeated; `class` and `style` are exceptions whose
-values are merged as shown above. Spread keys are known only at runtime, so an
-`id` supplied by a spread participates in this resolution instead of the parser's
-single-declaration check.
+Ordinary attributes and spreads are evaluated in source order. A later value
+takes precedence when a name is repeated; `class` and `style` are exceptions
+whose values are merged as shown above. Spread keys are known only at runtime,
+so an `id` supplied by a spread participates in this resolution instead of the
+parser's single-declaration check.
 
 `XmlWriter` cannot replace an attribute after writing it. Generated code
-therefore passes the evaluated attribute items to the ordered `WriteAttributes`
-overload in source order. An `IDictionary` item represents a spread; a
-`DictionaryEntry` represents an explicit ordinary attribute. The helper
-resolves all repeated names before it writes anything, retaining only the last
-value and the escaping mode belonging to that winning item. This also prevents
-multiple spreads containing the same name from producing duplicate XML
-attributes.
+therefore passes `AttributeItem` values to `WriteAttributes` in source order.
+The helper resolves all repeated names before it writes anything, retaining
+only the last value and the `MustEscape` setting belonging to that winning
+item. This also prevents multiple spreads containing the same name from
+producing duplicate XML attributes.
 
 ```pug
 -
@@ -533,20 +467,11 @@ Dictionary<string, string> overrides = new()
     ["attr-3"] = "added"
 };
 
-// Preserve evaluation order: spread, explicit value, then spread.
-IDictionary defaults_0 = defaults;
-object attrValue_0 = attrValue;
-IDictionary overrides_0 = overrides;
-
 xmlWriter.WriteAttributes(
-    rawValueIndices: [2, 3],
-    attributes:
-    [
-        defaults_0,
-        new DictionaryEntry("attr-1", attrValue_0),
-        overrides_0,
-        new DictionaryEntry("attr-2", "raw")
-    ]);
+    new AttributeItem(defaults),
+    new("attr-1", attrValue),
+    new(overrides, false),
+    new("attr-2", "raw", false));
 ```
 
 ### Unescaped regular attribute
@@ -558,7 +483,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-xmlWriter.WriteRawAttribute("attr-1", attrValue);
+xmlWriter.WriteAttributes(new AttributeItem("attr-1", attrValue, false));
 ```
 
 ## Filters
@@ -695,7 +620,7 @@ each (string value) in expression
 foreach (string value in IEnumerableExtensions.Each<string>(expression))
 {
     xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteString(value);
+    xmlWriter.WriteContent(value);
     xmlWriter.WriteFullEndElement();
 }
 ```
@@ -720,14 +645,14 @@ foreach (string value in IEnumerableExtensions.Each<string>(expression))
     hasValues_0 = true;
 
     xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteString(value);
+    xmlWriter.WriteContent(value);
     xmlWriter.WriteFullEndElement();
 }
 
 if (!hasValues_0)
 {
     xmlWriter.WriteStartElement("p");
-    xmlWriter.WriteString("No values");
+    xmlWriter.WriteContent("No values");
     xmlWriter.WriteFullEndElement();
 }
 ```
@@ -821,7 +746,7 @@ switch (role)
     case Role.Admin:
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString("Administrator");
+        xmlWriter.WriteContent("Administrator");
         xmlWriter.WriteFullEndElement();
         break;
     }
@@ -829,7 +754,7 @@ switch (role)
     case Role.User:
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString("User");
+        xmlWriter.WriteContent("User");
         xmlWriter.WriteFullEndElement();
         break;
     }
@@ -837,7 +762,7 @@ switch (role)
     default:
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString("Guest");
+        xmlWriter.WriteContent("Guest");
         xmlWriter.WriteFullEndElement();
         break;
     }
@@ -904,7 +829,7 @@ mixin mixinName(string param_1, int param_2)
 async ValueTask mixinName(string param_1, int param_2)
 {
     xmlWriter.WriteStartElement("div");
-    xmlWriter.WriteString((param_1).ToString());
+    xmlWriter.WriteContent((param_1).ToString());
     xmlWriter.WriteFullEndElement();
 }
 
@@ -945,7 +870,7 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
     xmlWriter.WriteStartElement("article");
 
     xmlWriter.WriteStartElement("h2");
-    xmlWriter.WriteString(title);
+    xmlWriter.WriteContent(title);
     xmlWriter.WriteFullEndElement();
 
     if (block)
@@ -955,7 +880,7 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
     else
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString("No content");
+        xmlWriter.WriteContent("No content");
         xmlWriter.WriteFullEndElement();
     }
 
@@ -969,7 +894,7 @@ await wrapper(
     async () =>
     {
         xmlWriter.WriteStartElement("p");
-        xmlWriter.WriteString(await GetBodyAsync());
+        xmlWriter.WriteContent(ContentItem.Escaped(await GetBodyAsync()));
         xmlWriter.WriteFullEndElement();
     });
 ```
