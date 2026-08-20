@@ -16,60 +16,29 @@ namespace Pug.Internals
     /// <example><code><![CDATA[div({{...attributes}})]]></code></example>
     internal sealed record EscapedAttributeSpreadToken : AttributeToken
     {
-        #region Private
         private const string c_operator = "...";
 
         private static int FindItemEnd(SourceReader source, int start)
         {
+            ReadOnlySpan<char> value = source.ReadUntil(start, c_lineBreakCharacters);
+
+            int closingStart = value.IndexOf("}}", StringComparison.Ordinal);
+            if (closingStart < 0)
+                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + value.Length), source.Document);
+
+            // The final two braces in the first closing run form the delimiter, allowing
+            // an expression-ending '}' immediately before it. Embedded "}}" is not supported.
+            ReadOnlySpan<char> trailing = value[(closingStart + 2)..];
+
             int
-                braceDepth = 2,
-                quote = -1;
+                itemEnd = start + value.Length - trailing.TrimStart("}").Length,
+                next = source.Peek(itemEnd);
 
-            bool isEscaped = false;
+            if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
+                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(itemEnd), source.Document);
 
-            for (int offset = start; ; offset++)
-            {
-                int value = source.Peek(offset);
-                if (value is -1 or '\r' or '\n')
-                    throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
-
-                if (quote >= 0)
-                {
-                    if (isEscaped)
-                    {
-                        isEscaped = false;
-                        continue;
-                    }
-
-                    if (value is '\\')
-                    {
-                        isEscaped = true;
-                        continue;
-                    }
-
-                    if (value == quote)
-                        quote = -1;
-
-                    continue;
-                }
-
-                if (value is '\'' or '"' or '`')
-                {
-                    quote = value;
-                    continue;
-                }
-
-                if (value is '{')
-                {
-                    braceDepth++;
-                    continue;
-                }
-
-                if (value is '}' && --braceDepth is 0)
-                    return offset + 1;
-            }
+            return itemEnd;
         }
-        #endregion
 
         public new static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
@@ -92,12 +61,6 @@ namespace Pug.Internals
                 itemEnd = FindItemEnd(source, operatorStart + c_operator.Length),
                 nameStart = leadingWhitespace + 1;
 
-            string name = source.Read(nameStart, itemEnd - nameStart - 1).ToString();
-
-            int next = source.Peek(itemEnd);
-            if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(itemEnd), source.Document);
-
             int trailingOffset = GetTrailingOffset(source, itemEnd);
 
             tokens.Add
@@ -107,10 +70,10 @@ namespace Pug.Internals
                     Document = source.Document,
                     HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
                     Start = source.Consume(leadingWhitespace),
-                    End = source.Consume(itemEnd - leadingWhitespace),
                     Expression = null!, // A value must not be written for an escaped spread name.
                     MustEscape = false,
-                    Name = name
+                    Name = source.Read(nameStart, itemEnd - nameStart - 1).ToString(),
+                    End = source.Consume(itemEnd - leadingWhitespace),
                 }
             );
 

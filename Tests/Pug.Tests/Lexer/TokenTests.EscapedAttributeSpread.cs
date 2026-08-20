@@ -18,6 +18,7 @@ namespace Pug.Lexer.Tests
         [TestCase("{{...attrs}}", "{...attrs}")]
         [TestCase("{{!...attrs}}", "{!...attrs}")]
         [TestCase("{{...browser && { onclick: () => alert('x') }}}", "{...browser && { onclick: () => alert('x') }}")]
+        [TestCase("{{...{ outer: { inner: true }}}}", "{...{ outer: { inner: true }}}")]
         public static void TryTokenize_ShouldReturnEscapedAttributeSpreadToken(string input, string expectedName)
         {
             using SourceReader source = new(new StringReader(input + " next"));

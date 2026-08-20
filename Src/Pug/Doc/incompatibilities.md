@@ -210,7 +210,9 @@ div(attr=(Type), {...overrides})
 Only the exact `{...` and `{!...` sequences at an attribute-item boundary introduce
 a spread. Wrapping a spread-shaped name in an additional pair of braces, such as
 `{{...attributes}}`, emits `{...attributes}` as an ordinary valueless attribute
-instead. Framework-style attribute names remain ordinary attributes:
+instead. The final two braces in the first closing run terminate this raw escape;
+embedded `}}` is not supported. Framework-style attribute names remain ordinary
+attributes:
 
 ```pug
 template(#default #[dynamicSlot])
