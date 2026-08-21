@@ -16,7 +16,7 @@ namespace Pug.Runtime
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
     /// </remarks>
-    [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Pug.Internals members are not public API; public accessibility is required by generated code.")]
+    [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Internal members are not public API; public accessibility is required by generated code.")]
     public static class MixinHelpers
     {
         /// <summary>
