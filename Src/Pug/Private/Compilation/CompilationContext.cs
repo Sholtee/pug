@@ -29,7 +29,7 @@ namespace Pug.Compilation
         /// Adds <paramref name="type"/> and the containing assembly's direct dependencies.
         /// </summary>
         /// <returns>The metadata reference declaring <paramref name="type"/>.</returns>
-        public MetadataReference Add(Type type)
+        public MetadataReference AddType(Type type)
         {
             while (type.HasElementType)
                 type = type.GetElementType()!;

@@ -15,14 +15,14 @@ namespace Pug.Compilation.Tests
     internal sealed class CompilationContextTests
     {
         [Test]
-        public void Add_ShouldNormalizeElementTypesAndCollectDependenciesOnce()
+        public void AddType_ShouldNormalizeElementTypesAndCollectDependenciesOnce()
         {
             AssemblyReferenceList references = new();
             CompilationContext context = new(references);
 
-            MetadataReference first = context.Add(typeof(CompilationContextTests[]));
+            MetadataReference first = context.AddType(typeof(CompilationContextTests[]));
             int referenceCount = references.Count;
-            MetadataReference second = context.Add(typeof(CompilationContextTests).MakeByRefType());
+            MetadataReference second = context.AddType(typeof(CompilationContextTests).MakeByRefType());
 
             Assert.Multiple(() =>
             {

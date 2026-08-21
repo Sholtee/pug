@@ -151,7 +151,7 @@ namespace Pug.ASTLowerer
                         : IdentifierName(parts[^1])
             );
 
-            CompilationContext.Add(type);
+            CompilationContext.AddType(type);
 
             if (type is { IsNested: false, IsGenericParameter: false })
                 names[0] = AliasQualifiedName
