@@ -198,4 +198,10 @@
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
+  <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
+    <value>Dynamic assemblies cannot be used as compilation references.</value>
+  </data>
+  <data name="Compiler_CompilationFailed" xml:space="preserve">
+    <value>Compilation failed: {0}</value>
+  </data>
 </root>

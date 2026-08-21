@@ -11,6 +11,8 @@ pug/
 |   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
+|       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
+|       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and streaming token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
@@ -21,6 +23,7 @@ pug/
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
+        |-- Compilation/                   Runtime compilation and reference collection tests
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
         |       `-- TemplateTokenReader/   Template composition scenarios

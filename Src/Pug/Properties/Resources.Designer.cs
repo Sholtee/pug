@@ -302,5 +302,23 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dynamic assemblies cannot be used as compilation references..
+        /// </summary>
+        internal static string AssemblyReferenceList_DynamicAssembly {
+            get {
+                return ResourceManager.GetString("AssemblyReferenceList_DynamicAssembly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Compilation failed: {0}.
+        /// </summary>
+        internal static string Compiler_CompilationFailed {
+            get {
+                return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
+            }
+        }
     }
 }
