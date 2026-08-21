@@ -33,10 +33,13 @@ namespace Pug.Runtime
 
         private static bool TryGetValue(AttributeItem attribute, string name, out object? value)
         {
-            if (attribute.Spread is IDictionary spread)
+            if (attribute.Flags.HasFlag(AttributeItemFlags.Spread))
+            {
+                IDictionary spread = (IDictionary) attribute.Value!;
                 return (value = spread[name]) is not null || spread.Contains(name);
+            }
 
-            if (attribute.Name is not null && attribute.Name == name && attribute.HasValue)
+            if (attribute.Name == name && attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
             {
                 value = attribute.Value;
                 return true;
@@ -163,8 +166,10 @@ namespace Pug.Runtime
 
                 for (int i = 0; i < attributes.Length; i++)
                 {
-                    if (attributes[i].Spread is IDictionary spread)
+                    if (attributes[i].Flags.HasFlag(AttributeItemFlags.Spread))
                     {
+                        IDictionary spread = (IDictionary) attributes[i].Value!;
+
                         foreach (DictionaryEntry entry in spread)
                             AddOrReplaceAttribute
                             (
@@ -173,7 +178,7 @@ namespace Pug.Runtime
                                 (
                                     Stringify(entry.Key),
                                     entry.Value,
-                                    attributes[i].MustEscape
+                                    attributes[i].Flags.HasFlag(AttributeItemFlags.MustEscape)
                                 )
                             );
 
@@ -189,7 +194,7 @@ namespace Pug.Runtime
 
                     string name = attribute.Name!;
 
-                    if (!attribute.HasValue)
+                    if (!attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
                     {
                         htmlWriter.WriteValuelessAttribute(name);
                         continue;
@@ -197,7 +202,7 @@ namespace Pug.Runtime
 
                     string text = Stringify(attribute.Value);
 
-                    if (attribute.MustEscape)
+                    if (attribute.Flags.HasFlag(AttributeItemFlags.MustEscape))
                         htmlWriter.WriteAttributeString(name, text);
                     else
                     {
@@ -224,7 +229,7 @@ namespace Pug.Runtime
 
                     for (int i = 0; i < attributes.Length; i++)
                     {
-                        if (attributes[i].Name == name && !attributes[i].HasValue)
+                        if (attributes[i].Name == name && !attributes[i].Flags.HasFlag(AttributeItemFlags.HasValue))
                         {
                             hasAttribute = true;
                             continue;
@@ -241,7 +246,13 @@ namespace Pug.Runtime
                             hasValue = true;
                         }
 
-                        writeValues(htmlWriter, value, !attributes[i].MustEscape, ref mergeState);
+                        writeValues
+                        (
+                            htmlWriter,
+                            value,
+                            !attributes[i].Flags.HasFlag(AttributeItemFlags.MustEscape),
+                            ref mergeState
+                        );
                     }
 
                     if (hasValue)
