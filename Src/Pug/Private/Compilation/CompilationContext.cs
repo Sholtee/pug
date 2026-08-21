@@ -17,13 +17,13 @@ namespace Pug.Compilation
     internal sealed class CompilationContext
     {
         private readonly HashSet<Assembly> _processedAssemblies = [];
-        private readonly IAssemblyReferenceList _references;
+        private readonly AssemblyReferenceList _references;
         private readonly HashSet<Type> _types = [];
 
         /// <summary>
         /// Creates a compilation context backed by <paramref name="references"/>.
         /// </summary>
-        internal CompilationContext(IAssemblyReferenceList references) => _references = references;
+        internal CompilationContext(AssemblyReferenceList references) => _references = references;
 
         /// <summary>
         /// Adds <paramref name="type"/> and the containing assembly's direct dependencies.

@@ -18,7 +18,7 @@ namespace Pug.Compilation
     /// <summary>
     /// Stores compilation references by assembly name.
     /// </summary>
-    internal sealed class AssemblyReferenceList : IAssemblyReferenceList
+    internal sealed class AssemblyReferenceList : IReadOnlyCollection<MetadataReference>
     {
         #region Private
         private static readonly Dictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
@@ -99,10 +99,14 @@ namespace Pug.Compilation
         /// <inheritdoc/>
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets or adds the assembly at <paramref name="assemblyPath"/>.
+        /// </summary>
         public MetadataReference GetOrAdd(string assemblyPath) => GetOrAddCore(assemblyPath, AssemblyName.GetAssemblyName(assemblyPath));
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets or adds <paramref name="assembly"/>.
+        /// </summary>
         public MetadataReference GetOrAdd(Assembly assembly)
         {
             if (assembly.IsDynamic)
@@ -111,7 +115,9 @@ namespace Pug.Compilation
             return GetOrAddCore(assembly.Location, assembly.GetName());
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Gets or adds the assembly identified by <paramref name="assemblyName"/>.
+        /// </summary>
         public MetadataReference GetOrAdd(AssemblyName assemblyName) => GetOrAdd(GetOrLoadAssembly(assemblyName));
 
         /// <summary>
