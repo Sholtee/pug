@@ -12,6 +12,10 @@ Syntax constructed by the lowerer uses explicit object-creation types rather
 than target-typed `new`. Inline C# supplied by the template is preserved as
 written and may still contain target-typed object creation.
 
+Type syntax created by the lowerer is fully qualified through the `global::`
+alias. This qualification applies only to generated syntax; types inside
+inline C# retain their source spelling.
+
 At the very beginning of every generated source file, before any `using`
 directives, the generator emits a pragma that disables compiler warnings. This
 prevents warnings from the generated source from surfacing when it is embedded
@@ -45,7 +49,7 @@ using System.Linq;
 Runtime compilation makes the data type explicit in its generic contract:
 
 ```csharp
-RenderDelegate<TData> Compile<TData>(Stream source);
+global::Pug.RenderDelegate<TData> Compile<TData>(global::System.IO.Stream source);
 ```
 
 The resulting renderer receives `Options<TData>`, so the lowerer knows the data
@@ -57,17 +61,19 @@ information through the template attribute:
 public partial class PageTemplate;
 ```
 
-In that case the generated render method is concrete rather than generic:
+In that case the generated render method is concrete rather than generic.
+`PageData` belongs to the consuming compilation, so the source-generation
+example retains its source name.
 
 ```csharp
-public static ValueTask RenderAsync(Stream stream, Options<PageData> options);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<PageData> options);
 ```
 
 At the very beginning of the render body, generated code creates an `HtmlWriter`
 that emits UTF-8 markup without taking ownership of the output stream:
 
 ```csharp
-using HtmlWriter htmlWriter = new HtmlWriter(stream);
+using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
 ```
 
 Before mixin declarations or template statements, generated code then copies
@@ -83,9 +89,9 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using HtmlWriter htmlWriter = new HtmlWriter(stream);
-string Title = options.Data.Title;
-int Count = options.Data.Count;
+using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
+global::System.String Title = options.Data.Title;
+global::System.Int32 Count = options.Data.Count;
 ```
 
 Template expressions can consequently refer to `Title` and `Count` anywhere in
@@ -210,7 +216,7 @@ div= expression
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteContent(ContentItem.Escaped(expression));
+htmlWriter.WriteContent(global::Pug.Runtime.ContentItem.Escaped(expression));
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -225,7 +231,7 @@ div!= expression
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteContent(ContentItem.Trusted(expression));
+htmlWriter.WriteContent(global::Pug.Runtime.ContentItem.Trusted(expression));
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -243,7 +249,7 @@ div Text #{expression} and !{trustedMarkup}
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteContent("Text ", ContentItem.Escaped(expression), " and ", ContentItem.Trusted(trustedMarkup));
+htmlWriter.WriteContent("Text ", global::Pug.Runtime.ContentItem.Escaped(expression), " and ", global::Pug.Runtime.ContentItem.Trusted(trustedMarkup));
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -263,7 +269,7 @@ div
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression));
+htmlWriter.WriteContent("Some text ", global::Pug.Runtime.ContentItem.Escaped(expression));
 htmlWriter.WriteStartElement("br");
 htmlWriter.WriteEndElement();
 htmlWriter.WriteContent("Suffix");
@@ -283,7 +289,7 @@ div.
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteContent("Some text ", ContentItem.Escaped(expression), "\nSuffix");
+htmlWriter.WriteContent("Some text ", global::Pug.Runtime.ContentItem.Escaped(expression), "\nSuffix");
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -317,14 +323,14 @@ div({...attributes})
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteAttributes(new AttributeItem(attributes));
+htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem(attributes));
 
 // ...child output...
 htmlWriter.WriteFullEndElement();
 ```
 
 For `{!...attributes}`, the generated call is
-`htmlWriter.WriteAttributes(new AttributeItem(attributes, false));`.
+`htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem(attributes, false));`.
 
 ### Escaped attribute spread
 
@@ -344,7 +350,7 @@ The generated item uses the valueless constructor:
 
 ```csharp
 htmlWriter.WriteStartElement("button");
-htmlWriter.WriteAttributes(new AttributeItem("{...props}"));
+htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem("{...props}"));
 htmlWriter.WriteContent("Submit");
 htmlWriter.WriteFullEndElement();
 ```
@@ -373,12 +379,12 @@ string attrValue = "xyz";
 
 htmlWriter.WriteStartElement("div");
 htmlWriter.WriteAttributes(
-    new AttributeItem("class", "class-1", false),
-    new AttributeItem("id", "identifier", false),
-    new AttributeItem("class", classes),
-    new AttributeItem("style", styles),
-    new AttributeItem("attr-1", attrValue),
-    new AttributeItem("disabled"));
+    new global::Pug.Runtime.AttributeItem("class", "class-1", false),
+    new global::Pug.Runtime.AttributeItem("id", "identifier", false),
+    new global::Pug.Runtime.AttributeItem("class", classes),
+    new global::Pug.Runtime.AttributeItem("style", styles),
+    new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
+    new global::Pug.Runtime.AttributeItem("disabled"));
 
 // ...child output...
 htmlWriter.WriteFullEndElement();
@@ -404,10 +410,10 @@ string[] arrayClasses = ["class-3"];
 Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
 
 htmlWriter.WriteAttributes(
-    new AttributeItem("class", "class-1", false),
-    new AttributeItem(defaults),
-    new AttributeItem("class", arrayClasses),
-    new AttributeItem(overrides, false));
+    new global::Pug.Runtime.AttributeItem("class", "class-1", false),
+    new global::Pug.Runtime.AttributeItem(defaults),
+    new global::Pug.Runtime.AttributeItem("class", arrayClasses),
+    new global::Pug.Runtime.AttributeItem(overrides, false));
 ```
 
 ### Style
@@ -430,9 +436,9 @@ Dictionary<string, string> styles = new() { ["width"] = "100%" };
 Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
 
 htmlWriter.WriteAttributes(
-    new AttributeItem(defaults),
-    new AttributeItem("style", styles),
-    new AttributeItem(overrides, false));
+    new global::Pug.Runtime.AttributeItem(defaults),
+    new global::Pug.Runtime.AttributeItem("style", styles),
+    new global::Pug.Runtime.AttributeItem(overrides, false));
 ```
 
 ### Regular attribute resolution
@@ -481,10 +487,10 @@ Dictionary<string, string> overrides = new()
 };
 
 htmlWriter.WriteAttributes(
-    new AttributeItem(defaults),
-    new AttributeItem("attr-1", attrValue),
-    new AttributeItem(overrides, false),
-    new AttributeItem("attr-2", "raw", false));
+    new global::Pug.Runtime.AttributeItem(defaults),
+    new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
+    new global::Pug.Runtime.AttributeItem(overrides, false),
+    new global::Pug.Runtime.AttributeItem("attr-2", "raw", false));
 ```
 
 ### Unescaped regular attribute
@@ -496,7 +502,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-htmlWriter.WriteAttributes(new AttributeItem("attr-1", attrValue, false));
+htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
 ```
 
 ## Filters
@@ -520,12 +526,12 @@ before any filter output is written. Filter names are case-insensitive.
 ```
 
 ```csharp
-System.Text.StringBuilder filterContent_0 = new System.Text.StringBuilder();
+global::System.Text.StringBuilder filterContent_0 = new global::System.Text.StringBuilder();
 filterContent_0.Append("# Welcome ");
 filterContent_0.Append((name).ToString());
 
-System.Collections.Generic.IReadOnlyDictionary<string, object?> filterArguments_0 =
-    new System.Collections.Generic.Dictionary<string, object?>
+global::System.Collections.Generic.IReadOnlyDictionary<global::System.String, global::System.Object?> filterArguments_0 =
+    new global::System.Collections.Generic.Dictionary<global::System.String, global::System.Object?>
     {
         ["flavor"] = "commonmark",
         ["sanitize"] = true
@@ -533,7 +539,7 @@ System.Collections.Generic.IReadOnlyDictionary<string, object?> filterArguments_
 
 htmlWriter.WriteRaw
 (
-    await FilterHelpers.ApplyAsync
+    await global::Pug.Runtime.FilterHelpers.ApplyAsync
     (
         options.Filters,
         "markdown",
@@ -553,7 +559,7 @@ temporary builder or dictionary.
 ```csharp
 htmlWriter.WriteRaw
 (
-    await FilterHelpers.ApplyAsync(options.Filters, "plain", string.Empty, FilterHelpers.NoArguments)
+    await global::Pug.Runtime.FilterHelpers.ApplyAsync(options.Filters, "plain", global::System.String.Empty, global::Pug.Runtime.FilterHelpers.NoArguments)
 );
 ```
 
@@ -610,7 +616,7 @@ each (string value, int key) in expression
 ```
 
 ```csharp
-foreach (KeyValuePair<int, string> entry_0 in IEnumerableExtensions.Each<int, string>(expression))
+foreach (global::System.Collections.Generic.KeyValuePair<int, string> entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
 {
     string value = entry_0.Value;
     int key = entry_0.Key;
@@ -631,7 +637,7 @@ each (string value) in expression
 ```
 
 ```csharp
-foreach (string value in IEnumerableExtensions.Each<string>(expression))
+foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
     htmlWriter.WriteStartElement("div");
     htmlWriter.WriteContent(value);
@@ -652,9 +658,9 @@ else
 ```
 
 ```csharp
-bool hasValues_0 = false;
+global::System.Boolean hasValues_0 = false;
 
-foreach (string value in IEnumerableExtensions.Each<string>(expression))
+foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
     hasValues_0 = true;
 
@@ -840,7 +846,7 @@ mixin mixinName(string param_1, int param_2)
 ```
 
 ```csharp
-async ValueTask mixinName(string param_1, int param_2)
+async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int param_2)
 {
     htmlWriter.WriteStartElement("div");
     htmlWriter.WriteContent((param_1).ToString());
@@ -877,9 +883,9 @@ mixin wrapper(string title)
 ```
 
 ```csharp
-async ValueTask wrapper(string title, Func<ValueTask> block_1)
+async global::System.Threading.Tasks.ValueTask wrapper(string title, global::System.Func<global::System.Threading.Tasks.ValueTask> block_1)
 {
-    bool block = !ReferenceEquals(block_1, MixinHelpers.NoContent);
+    global::System.Boolean block = !global::System.Object.ReferenceEquals(block_1, global::Pug.Runtime.MixinHelpers.NoContent);
 
     htmlWriter.WriteStartElement("article");
 
@@ -901,14 +907,14 @@ async ValueTask wrapper(string title, Func<ValueTask> block_1)
     htmlWriter.WriteFullEndElement();
 }
 
-await wrapper("Empty", MixinHelpers.NoContent);
+await wrapper("Empty", global::Pug.Runtime.MixinHelpers.NoContent);
 
 await wrapper(
     "Details",
     async () =>
     {
         htmlWriter.WriteStartElement("p");
-        htmlWriter.WriteContent(ContentItem.Escaped(await GetBodyAsync()));
+        htmlWriter.WriteContent(global::Pug.Runtime.ContentItem.Escaped(await GetBodyAsync()));
         htmlWriter.WriteFullEndElement();
     });
 ```
