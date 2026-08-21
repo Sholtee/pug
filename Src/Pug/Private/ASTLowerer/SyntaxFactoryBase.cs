@@ -28,7 +28,7 @@ namespace Pug.ASTLowerer
         /// Gets the namespace and type-name components of <paramref name="type"/> without generic arity markers.
         /// </summary>
         /// <returns>The delimited name components, with the type name as the final item.</returns>
-        private static string[] GetDelimitedName(Type type)
+        private static IReadOnlyList<string> GetDelimitedName(Type type)
         {
             if (type.IsGenericType)
                 type = type.GetGenericTypeDefinition();
@@ -126,11 +126,11 @@ namespace Pug.ASTLowerer
                     (NameSyntax) ConvertToTypeSyntax(GetEnclosingType(type)!)
                 );
 
-            string[] parts = GetDelimitedName(type);
+            IReadOnlyList<string> parts = GetDelimitedName(type);
 
             names.AddRange
             (
-                parts.Take(parts.Length - 1).Select(IdentifierName)
+                parts.Take(parts.Count - 1).Select(IdentifierName)
             );
 
             names.Add
