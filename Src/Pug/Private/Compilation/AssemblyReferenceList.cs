@@ -57,30 +57,19 @@ namespace Pug.Compilation
         );
 
         /// <summary>
-        /// Gets or adds an assembly reference by simple name. Runtime assemblies are returned from the shared cache without being added or aliased.
-        /// For other assemblies, a non-empty alias may be added or replaced, but an existing alias is not removed by an alias-less lookup.
+        /// Gets or adds an assembly reference by simple name. Runtime assemblies are returned from the shared cache without being added.
         /// </summary>
-        private MetadataReference GetOrAddCore(string assemblyPath, AssemblyName assemblyName, ReferenceAliasProvider? getAlias)
+        private MetadataReference GetOrAddCore(string assemblyPath, AssemblyName assemblyName)
         {
             string name = assemblyName.Name;
 
             if (s_runtimeAssemblies.TryGetValue(name, out Lazy<PortableExecutableReference>? runtimeAssembly))
                 return runtimeAssembly.Value;
 
-            string? alias = getAlias?.Invoke(assemblyName);
-
             if (_items.TryGetValue(name, out PortableExecutableReference? reference))
-            {
-                if (string.IsNullOrEmpty(alias) || reference.Properties.Aliases is { Length: > 0 } aliases && aliases[0] == alias)
-                    return reference;
-            }
-            else
-                reference = MetadataReference.CreateFromFile(assemblyPath);
+                return reference;
 
-            if (!string.IsNullOrEmpty(alias))
-                reference = reference.WithAliases([alias!]);
-
-            return _items[name] = reference;
+            return _items[name] = MetadataReference.CreateFromFile(assemblyPath);
         }
 
         private AssemblyReferenceList(IEnumerable<string> assemblyPaths) : this()
@@ -111,21 +100,19 @@ namespace Pug.Compilation
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         /// <inheritdoc/>
-        public MetadataReference GetOrAdd(string assemblyPath, ReferenceAliasProvider? getAlias = null) =>
-            GetOrAddCore(assemblyPath, AssemblyName.GetAssemblyName(assemblyPath), getAlias);
+        public MetadataReference GetOrAdd(string assemblyPath) => GetOrAddCore(assemblyPath, AssemblyName.GetAssemblyName(assemblyPath));
 
         /// <inheritdoc/>
-        public MetadataReference GetOrAdd(Assembly assembly, ReferenceAliasProvider? getAlias = null)
+        public MetadataReference GetOrAdd(Assembly assembly)
         {
             if (assembly.IsDynamic)
                 throw new InvalidOperationException(Resources.AssemblyReferenceList_DynamicAssembly);
 
-            return GetOrAddCore(assembly.Location, assembly.GetName(), getAlias);
+            return GetOrAddCore(assembly.Location, assembly.GetName());
         }
 
         /// <inheritdoc/>
-        public MetadataReference GetOrAdd(AssemblyName assemblyName, ReferenceAliasProvider? getAlias = null) =>
-            GetOrAdd(GetOrLoadAssembly(assemblyName), getAlias);
+        public MetadataReference GetOrAdd(AssemblyName assemblyName) => GetOrAdd(GetOrLoadAssembly(assemblyName));
 
         /// <summary>
         /// Creates a reference list initialized with the active framework's contract assemblies.

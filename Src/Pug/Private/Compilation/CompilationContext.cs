@@ -6,10 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Compilation
 {
@@ -18,33 +16,9 @@ namespace Pug.Compilation
     /// </summary>
     internal sealed class CompilationContext
     {
-        #region Private
         private readonly HashSet<Assembly> _processedAssemblies = [];
         private readonly IAssemblyReferenceList _references;
         private readonly HashSet<Type> _types = [];
-
-        private static string GetAlias(AssemblyName assemblyName)
-        {
-            string name = assemblyName.Name!;
-            StringBuilder alias = new(name.Length);
-
-            foreach (char character in name)
-                if (character is not ('.' or '-' or '_'))
-                    alias.Append(SyntaxFacts.IsIdentifierPartCharacter(character) ? character : '_');
-
-            string result = alias.ToString();
-
-            if 
-            (
-                !SyntaxFacts.IsIdentifierStartCharacter(result[0]) ||
-                SyntaxFacts.GetKeywordKind(result) is not SyntaxKind.None ||
-                SyntaxFacts.GetContextualKeywordKind(result) is not SyntaxKind.None
-            )
-                result = "_" + result;
-
-            return result;
-        }
-        #endregion
 
         /// <summary>
         /// Creates a compilation context backed by <paramref name="references"/>.
@@ -61,7 +35,7 @@ namespace Pug.Compilation
                 type = type.GetElementType()!;
 
             Assembly containingAssembly = type.Assembly;
-            MetadataReference result = _references.GetOrAdd(containingAssembly, GetAlias);
+            MetadataReference result = _references.GetOrAdd(containingAssembly);
 
             if (_processedAssemblies.Add(containingAssembly))
                 foreach (AssemblyName referencedAssembly in containingAssembly.GetReferencedAssemblies())

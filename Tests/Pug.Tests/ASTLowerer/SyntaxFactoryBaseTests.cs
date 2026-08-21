@@ -56,9 +56,9 @@ namespace Pug.ASTLowerer.Tests
                 yield return [typeof(List<>), "global::System.Collections.Generic.List<T>"];
                 yield return [typeof(List<int>), "global::System.Collections.Generic.List<global::System.Int32>"];
                 yield return [typeof(Dictionary<string, int>), "global::System.Collections.Generic.Dictionary<global::System.String, global::System.Int32>"];
-                yield return [typeof(Nested), "PugTests::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.Nested"];
-                yield return [typeof(GrandParent<>.Parent<>.Child), "PugTests::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<T>.Parent<TValue>.Child"];
-                yield return [typeof(GrandParent<int>.Parent<string>.Child), "PugTests::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
+                yield return [typeof(Nested), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.Nested"];
+                yield return [typeof(GrandParent<>.Parent<>.Child), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<T>.Parent<TValue>.Child"];
+                yield return [typeof(GrandParent<int>.Parent<string>.Child), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
             }
         }
 

@@ -151,16 +151,14 @@ namespace Pug.ASTLowerer
                         : IdentifierName(parts[^1])
             );
 
-            MetadataReference declaringAssembly = CompilationContext.Add(type);
+            CompilationContext.Add(type);
 
             if (type is { IsNested: false, IsGenericParameter: false })
                 names[0] = AliasQualifiedName
                 (
                     IdentifierName
                     (
-                        declaringAssembly.Properties.Aliases.SingleOrDefault() is { } alias
-                            ? Identifier(alias)
-                            : Token(SyntaxKind.GlobalKeyword)
+                        Token(SyntaxKind.GlobalKeyword)
                     ),
                     (SimpleNameSyntax) names[0]
                 );

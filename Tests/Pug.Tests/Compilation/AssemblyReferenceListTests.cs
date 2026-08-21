@@ -4,12 +4,10 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
 using Microsoft.CodeAnalysis;
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -29,38 +27,26 @@ namespace Pug.Compilation.Tests
             Assert.That(AssemblyReferenceList.CreateFrameworkProvided(), Is.Not.SameAs(AssemblyReferenceList.CreateFrameworkProvided()));
 
         [Test]
-        public void GetOrAdd_ShouldNotAddOrAliasRuntimeAssemblies()
+        public void GetOrAdd_ShouldNotAddRuntimeAssemblies()
         {
-            Mock<Func<AssemblyName, string?>> getAlias = new(MockBehavior.Strict);
-            getAlias.Setup(provider => provider(It.IsAny<AssemblyName>())).Returns("SystemPrivateCoreLib");
-
-            Assert.That
-            (
-                References.GetOrAdd(typeof(object).Assembly, getAlias.Object.Invoke).Properties.Aliases,
-                Is.Empty
-            );
+            Assert.That(References.GetOrAdd(typeof(object).Assembly).Properties.Aliases, Is.Empty);
 
             Assert.That(References, Is.Empty);
-            getAlias.Verify(provider => provider(It.IsAny<AssemblyName>()), Times.Never);
         }
 
         [Test]
-        public void GetOrAdd_ShouldAddAnAssemblyOnceAndUpdateItsAlias()
+        public void GetOrAdd_ShouldAddAnAssemblyOnce()
         {
             Assembly assembly = typeof(TestAttribute).Assembly;
-            Mock<Func<AssemblyName, string?>> getAlias = new(MockBehavior.Strict);
-            getAlias.Setup(provider => provider(It.IsAny<AssemblyName>())).Returns("NUnitFramework");
-
-            References.GetOrAdd(assembly);
-            References.GetOrAdd(assembly, getAlias.Object.Invoke);
-            var reference = References.GetOrAdd(assembly, getAlias.Object.Invoke);
+            MetadataReference first = References.GetOrAdd(assembly);
+            MetadataReference second = References.GetOrAdd(assembly);
 
             Assert.Multiple(() =>
             {
                 Assert.That(References, Has.Count.EqualTo(1));
-                Assert.That(reference.Properties.Aliases.Single(), Is.EqualTo("NUnitFramework"));
+                Assert.That(second, Is.SameAs(first));
+                Assert.That(second.Properties.Aliases, Is.Empty);
             });
-            getAlias.Verify(provider => provider(It.IsAny<AssemblyName>()), Times.Exactly(2));
         }
 
         [Test]
