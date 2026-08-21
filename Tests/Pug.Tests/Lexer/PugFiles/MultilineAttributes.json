@@ -148,7 +148,7 @@
     "Name": "required",
     "HasFollowingItem": false,
     "MustEscape": false,
-    "Expression": "\u0022required\u0022",
+    "Expression": null,
     "Start": {
       "Line": 9,
       "Column": 5

@@ -132,9 +132,9 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Write_ShouldSeparateAttributesWithoutCommas()
         {
-            string result = Serialize("p(class=\"a\" id=\"b\")");
+            string result = Serialize("p(class=\"a\" disabled id=\"b\")");
 
-            Assert.That(result, Is.EqualTo("p(class=\"a\" id=\"b\")\n"));
+            Assert.That(result, Is.EqualTo("p(class=\"a\" disabled id=\"b\")\n"));
             Assert.That(Serialize(result), Is.EqualTo(result));
         }
 

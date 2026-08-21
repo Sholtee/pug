@@ -24,7 +24,7 @@ namespace Pug.Internals
                 while (parser.Current is AttributeToken argument)
                 {
                     parser.Consume<AttributeToken>();
-                    arguments.Add(ElementAttribute.Parse(argument));
+                    arguments.Add(ElementAttribute.ParseFilterArgument(argument));
                 }
 
                 parser.Consume<EndAttributesToken>();

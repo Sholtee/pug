@@ -31,7 +31,7 @@
           "Name": "hidden",
           "MustEscape": false,
           "Source": "ElementsAndAttributes.pug@1:43-1:49",
-          "Expression": "\u0022hidden\u0022"
+          "Expression": null
         },
         {
           "$type": "ElementAttributeSpread",

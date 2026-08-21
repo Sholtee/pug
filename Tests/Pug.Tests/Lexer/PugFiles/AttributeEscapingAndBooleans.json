@@ -42,7 +42,7 @@
     "Name": "checked",
     "HasFollowingItem": true,
     "MustEscape": false,
-    "Expression": "\u0022checked\u0022",
+    "Expression": null,
     "Start": {
       "Line": 1,
       "Column": 24

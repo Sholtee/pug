@@ -27,6 +27,11 @@ namespace Pug.Internals
         );
 
         /// <summary>
+        /// Gets a value indicating whether the attribute has an explicit value.
+        /// </summary>
+        internal bool HasValue => Expression is not null;
+
+        /// <summary>
         /// Parses a lexer attribute.
         /// </summary>
         public static ElementAttribute Parse(AttributeToken token) => new
@@ -34,6 +39,17 @@ namespace Pug.Internals
             SourceSpan.From(token),
             token.Name,
             token.Expression,
+            token.MustEscape
+        );
+
+        /// <summary>
+        /// Parses a lexer attribute as a filter argument, treating a missing value as <see langword="true"/>.
+        /// </summary>
+        public static ElementAttribute ParseFilterArgument(AttributeToken token) => new
+        (
+            SourceSpan.From(token),
+            token.Name,
+            token.Expression ?? SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
             token.MustEscape
         );
 

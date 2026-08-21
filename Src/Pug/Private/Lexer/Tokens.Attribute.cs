@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Internals
@@ -14,7 +13,7 @@ namespace Pug.Internals
     using Properties;
 
     /// <summary>
-    /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
+    /// Represents an <c>attribute</c> token for a single attribute name and its optional C# value expression.
     /// </summary>
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
     internal record AttributeToken : AttributeItemToken
@@ -92,15 +91,7 @@ namespace Pug.Internals
             if (!TryReadName(source, ref offset, out string name))
                 return false;
 
-            if (!TryReadValue(source, ref offset, out ExpressionSyntax expression, out bool mustEscape))
-            {
-                expression = SyntaxFactory.LiteralExpression
-                (
-                    SyntaxKind.StringLiteralExpression,
-                    SyntaxFactory.Literal(name)
-                );
-                mustEscape = false;
-            }
+            _ = TryReadValue(source, ref offset, out ExpressionSyntax expression, out bool mustEscape);
 
             int trailingOffset = GetTrailingOffset(source, offset);
 
@@ -126,8 +117,12 @@ namespace Pug.Internals
         public override void WriteTo(ITextOutput output)
         {
             output.Write(Name);
-            output.Write(MustEscape ? "=" : "!=");
-            output.Write(Expression.ToFullString());
+
+            if (Expression is not null)
+            {
+                output.Write(MustEscape ? "=" : "!=");
+                output.Write(Expression.ToFullString());
+            }
 
             if (HasFollowingItem)
                 output.Write(" ");

@@ -508,6 +508,7 @@ text. The filter receives that string together with its evaluated named
 arguments. Argument expressions are evaluated once in source order; repeated
 names retain the last value. Attribute escaping markers do not alter argument
 values because filter arguments are data rather than document attributes.
+Valueless arguments are passed to the filter as Boolean `true`, matching PugJS.
 
 Filters are asynchronous and return trusted markup. Their result is therefore
 written with `WriteRaw`. A missing registry entry throws `KeyNotFoundException`

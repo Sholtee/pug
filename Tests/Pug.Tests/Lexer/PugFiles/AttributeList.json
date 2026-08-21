@@ -42,7 +42,7 @@
     "Name": "disabled",
     "HasFollowingItem": false,
     "MustEscape": false,
-    "Expression": "\u0022disabled\u0022",
+    "Expression": null,
     "Start": {
       "Line": 1,
       "Column": 13

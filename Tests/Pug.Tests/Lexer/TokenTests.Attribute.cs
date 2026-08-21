@@ -6,8 +6,6 @@
 using System;
 using System.IO;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -19,23 +17,23 @@ namespace Pug.Lexer.Tests
     internal sealed class AttributeTokenTests : ExpressionTokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsStringValue()
+        public static void TryTokenize_ShouldReturnValuelessAttributeToken()
         {
             using SourceReader source = new(new StringReader("checked disabled"));
 
-            AttributeToken token = AssertExpressionToken<AttributeToken>
-            (
-                new LexerState(source),
-                new SourceLocation(1, 1),
-                new SourceLocation(1, 8),
-                "\"checked\""
-            );
+            Token result = AssertTokenizes<AttributeToken>(new LexerState(source));
+
+            Assert.That(result, Is.TypeOf<AttributeToken>());
+
+            AttributeToken token = (AttributeToken) result;
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.End, Is.EqualTo(new SourceLocation(1, 8)));
                     Assert.That(token.Name, Is.EqualTo("checked"));
-                    Assert.That(token.Expression, Is.TypeOf<LiteralExpressionSyntax>());
+                    Assert.That(token.Expression, Is.Null);
                     Assert.That(token.MustEscape, Is.False);
                 }
             );

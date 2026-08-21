@@ -37,7 +37,7 @@ Options<PageData> options = new(new PageData("Welcome", 1));
 options.Filters["markdown"] = RenderMarkdownAsync;
 ```
 
-Named filters receive their fully interpolated text and evaluated named arguments. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+Named filters receive their fully interpolated text and evaluated named arguments. A valueless argument is evaluated as Boolean `true`, matching PugJS filter-option semantics. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
 
 Data scope
 ----------

@@ -40,7 +40,35 @@ namespace Pug.Parser.Tests
                     Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
                     Assert.That(attribute.Name, Is.EqualTo("title"));
                     Assert.That(attribute.Expression, Is.SameAs(expression));
+                    Assert.That(attribute.HasValue, Is.True);
                     Assert.That(attribute.MustEscape, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveValuelessAttribute()
+        {
+            AttributeToken token = new()
+            {
+                Document = TestDocument,
+                Start = new SourceLocation(2, 3),
+                End = new SourceLocation(2, 11),
+                Expression = null!,
+                HasFollowingItem = false,
+                MustEscape = false,
+                Name = "disabled"
+            };
+
+            ElementAttribute attribute = ElementAttribute.Parse(token);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attribute.Name, Is.EqualTo("disabled"));
+                    Assert.That(attribute.Expression, Is.Null);
+                    Assert.That(attribute.HasValue, Is.False);
                 }
             );
         }
@@ -158,7 +186,8 @@ namespace Pug.Parser.Tests
                     Assert.That(((ElementAttribute) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("model.Title"));
                     Assert.That(((ElementAttribute) node.Attributes[2]).MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("hidden"));
-                    Assert.That(((ElementAttribute) node.Attributes[3]).Expression.ToFullString(), Is.EqualTo("\"hidden\""));
+                    Assert.That(((ElementAttribute) node.Attributes[3]).Expression, Is.Null);
+                    Assert.That(((ElementAttribute) node.Attributes[3]).HasValue, Is.False);
                     Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).MustEscape, Is.True);
