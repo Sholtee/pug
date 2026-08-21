@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>dot</c> token that starts a pipeless text block after a tag.

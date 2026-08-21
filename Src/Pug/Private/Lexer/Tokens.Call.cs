@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>call</c> token for invoking a mixin.

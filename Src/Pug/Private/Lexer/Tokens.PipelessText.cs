@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Consumes the structural opening line of a pipeless text block without producing a real token.

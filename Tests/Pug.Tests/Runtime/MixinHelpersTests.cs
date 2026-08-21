@@ -8,10 +8,8 @@ using System.Threading.Tasks;
 
 using NUnit.Framework;
 
-namespace Pug.Tests
+namespace Pug.Runtime.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class MixinHelpersTests
     {

@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>filter</c> token for a named text filter.

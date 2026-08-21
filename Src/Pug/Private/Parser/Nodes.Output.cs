@@ -8,8 +8,10 @@ using System.Collections.Generic;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Identifies the lexer text mode consumed by an output sequence.
     /// </summary>

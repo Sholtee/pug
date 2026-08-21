@@ -11,8 +11,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class StartTagInterpolationTokenTests : TokenTest
     {

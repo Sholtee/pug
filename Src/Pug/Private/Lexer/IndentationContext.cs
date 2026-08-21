@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Holds indentation state for one lexer run.

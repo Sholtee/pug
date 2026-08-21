@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class FileTemplateSourceResolverTests
     {

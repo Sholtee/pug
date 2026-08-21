@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>pipe</c> token that starts a pipe-prefixed text line.

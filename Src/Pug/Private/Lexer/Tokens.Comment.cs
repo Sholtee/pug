@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Provides shared parsing and serialization for inline or indentation-delimited comments.

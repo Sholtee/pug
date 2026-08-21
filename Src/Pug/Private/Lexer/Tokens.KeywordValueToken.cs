@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 

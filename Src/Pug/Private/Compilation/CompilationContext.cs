@@ -11,7 +11,7 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Pug.Internals
+namespace Pug.Compilation
 {
     /// <summary>
     /// Collects the types and assembly references required by a runtime compilation.

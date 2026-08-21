@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>while</c> token for a C# while loop.

@@ -7,7 +7,7 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
     /// <summary>
     /// Identifies one resolved template source during composition.

@@ -8,7 +8,7 @@ using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 
-namespace Pug.Internals
+namespace Pug.Compilation
 {
     /// <summary>
     /// Resolves an assembly reference alias.

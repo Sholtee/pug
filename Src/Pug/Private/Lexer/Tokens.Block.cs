@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Describes how a named inheritance block changes existing block content.

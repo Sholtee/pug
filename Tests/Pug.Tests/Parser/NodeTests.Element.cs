@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Lexer;
     using Properties;
 
     [TestFixture]

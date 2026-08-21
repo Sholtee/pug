@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>when</c> token inside a case block.

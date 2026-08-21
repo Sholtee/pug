@@ -6,7 +6,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     /// <summary>
     /// Represents an explicit element attribute or an attribute spread evaluated by generated code.

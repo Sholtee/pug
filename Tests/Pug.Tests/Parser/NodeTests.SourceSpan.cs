@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Lexer;
 
     [TestFixture]
     internal sealed class SourceSpanTests : NodeTest

@@ -12,7 +12,7 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 
 
-namespace Pug.Internals
+namespace Pug.Compilation
 {
     /// <summary>
     /// Locates the framework assemblies used by runtime compilations.

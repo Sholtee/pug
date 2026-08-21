@@ -5,8 +5,10 @@
 ********************************************************************************/
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Represents an <c>each</c> loop and its optional empty-source body.
     /// </summary>

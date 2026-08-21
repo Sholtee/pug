@@ -5,8 +5,10 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Provides single-token lookahead over a composed template token stream.
     /// </summary>

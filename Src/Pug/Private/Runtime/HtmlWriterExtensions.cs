@@ -9,7 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     /// <summary>
     /// Provides extension methods for the <see cref="HtmlWriter"/> class.

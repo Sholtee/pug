@@ -7,8 +7,6 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class FilterNodeTests : NodeTest
     {

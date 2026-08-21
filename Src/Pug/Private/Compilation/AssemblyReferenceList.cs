@@ -11,7 +11,7 @@ using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 
-namespace Pug.Internals
+namespace Pug.Compilation
 {
     using Properties;
 

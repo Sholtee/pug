@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents an <c>else</c> token in a conditional chain.

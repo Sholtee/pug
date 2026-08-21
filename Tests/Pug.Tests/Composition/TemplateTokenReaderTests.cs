@@ -13,7 +13,7 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Internals;
+    using Lexer;
     using TestUtilities;
 
     [TestFixture]

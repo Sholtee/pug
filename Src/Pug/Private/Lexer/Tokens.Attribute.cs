@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 

@@ -7,8 +7,10 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Represents one branch of a conditional chain.
     /// </summary>

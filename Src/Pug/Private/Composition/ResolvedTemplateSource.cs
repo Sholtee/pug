@@ -5,8 +5,10 @@
 ********************************************************************************/
 using System;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
+    using Lexer;
+
     /// <summary>
     /// Owns a resolved Pug template source and its canonical identity.
     /// </summary>

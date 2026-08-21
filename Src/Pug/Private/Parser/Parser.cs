@@ -7,8 +7,10 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Composition;
+    using Lexer;
     using Properties;
 
     /// <summary>

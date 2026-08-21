@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     using Properties;
 

@@ -11,7 +11,7 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Internals;
+    using Lexer;
 
     [TestFixture]
     internal sealed class TemplateTokenWriterTests

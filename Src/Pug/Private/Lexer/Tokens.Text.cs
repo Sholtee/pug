@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 

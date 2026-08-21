@@ -9,8 +9,10 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Identifies the PUG source that introduced an intermediate node.
     /// </summary>

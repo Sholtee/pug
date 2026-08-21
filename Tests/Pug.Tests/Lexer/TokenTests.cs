@@ -12,8 +12,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
-
     internal abstract class TokenTest
     {
         #region Private

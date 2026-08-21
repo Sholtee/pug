@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using TryTokenizeDelegate = Func<LexerState, IList<Token>, bool>;
 

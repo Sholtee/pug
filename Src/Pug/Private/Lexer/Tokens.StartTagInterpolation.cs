@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>#[</c> token that opens an inline tag interpolation.

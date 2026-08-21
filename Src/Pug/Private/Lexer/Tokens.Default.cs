@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>default</c> token in a case block.

@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>mixin-block</c> token for yielding caller content inside a mixin.

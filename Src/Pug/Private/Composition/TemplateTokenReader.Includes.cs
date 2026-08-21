@@ -5,8 +5,9 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
+    using Lexer;
     using Properties;
 
     internal sealed partial class TemplateTokenReader

@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Diagnostics.CodeAnalysis;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     /// <summary>
     /// Represents a content value together with its HTML-escaping requirement.

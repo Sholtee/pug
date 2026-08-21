@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
+    using Composition;
 
     [TestFixture]
     internal sealed class BlockTokenTests : TokenTest

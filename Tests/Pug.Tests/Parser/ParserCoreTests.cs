@@ -9,7 +9,8 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Composition;
+    using Lexer;
 
     [TestFixture]
     internal sealed class ParserCoreTests

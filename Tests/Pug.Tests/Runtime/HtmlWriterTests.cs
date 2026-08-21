@@ -10,10 +10,8 @@ using System.Xml;
 
 using NUnit.Framework;
 
-namespace Pug.Tests
+namespace Pug.Runtime.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class HtmlWriterTests
     {

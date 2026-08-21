@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents an <c>else-if</c> token in a conditional chain.

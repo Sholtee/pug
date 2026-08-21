@@ -9,7 +9,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     using Properties;
 

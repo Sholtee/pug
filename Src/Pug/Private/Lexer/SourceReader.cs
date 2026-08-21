@@ -8,7 +8,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Reads lexer input forward while retaining already-read text for local rollback.

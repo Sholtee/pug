@@ -14,7 +14,6 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-    using Internals;
     using Properties;
 
     [TestFixture]

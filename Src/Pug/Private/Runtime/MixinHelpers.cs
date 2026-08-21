@@ -7,7 +7,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 
-namespace Pug.Internals
+namespace Pug.Runtime
 {
     /// <summary>
     /// Provides runtime values used by generated mixin code.

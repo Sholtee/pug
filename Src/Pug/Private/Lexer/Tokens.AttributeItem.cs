@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Base type for an escaped or unescaped item in an attribute list.

@@ -6,8 +6,9 @@
 using System;
 using System.IO;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
+    using Lexer;
     using Properties;
 
     /// <summary>

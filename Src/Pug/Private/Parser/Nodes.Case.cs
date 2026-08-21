@@ -7,8 +7,10 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Represents one <c>when</c> or <c>default</c> section. A null body falls through to the next section.
     /// </summary>
