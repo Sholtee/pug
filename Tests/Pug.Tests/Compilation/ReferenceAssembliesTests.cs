@@ -7,7 +7,7 @@ using System.IO;
 
 using NUnit.Framework;
 
-namespace Pug.CodeGen.Tests
+namespace Pug.Compilation.Tests
 {
     using Internals;
 

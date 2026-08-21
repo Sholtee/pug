@@ -9,7 +9,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;
 
-namespace Pug.CodeGen.Tests
+namespace Pug.Compilation.Tests
 {
     using Internals;
 

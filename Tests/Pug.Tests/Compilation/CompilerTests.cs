@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 using NUnit.Framework;
 
-namespace Pug.CodeGen.Tests
+namespace Pug.Compilation.Tests
 {
     using Internals;
 
