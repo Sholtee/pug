@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "input",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartAttributesToken",
+    "$type": "Pug.Lexer.StartAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 6
@@ -23,7 +23,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "type",
     "HasFollowingItem": true,
     "MustEscape": true,
@@ -38,7 +38,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "checked",
     "HasFollowingItem": true,
     "MustEscape": false,
@@ -53,7 +53,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-model",
     "HasFollowingItem": false,
     "MustEscape": true,
@@ -68,7 +68,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
+    "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 49
@@ -79,7 +79,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.SlashToken",
+    "$type": "Pug.Lexer.SlashToken",
     "Start": {
       "Line": 1,
       "Column": 50
@@ -90,7 +90,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 2,
       "Column": 1
@@ -101,7 +101,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "div",
     "Start": {
       "Line": 2,
@@ -113,7 +113,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartAttributesToken",
+    "$type": "Pug.Lexer.StartAttributesToken",
     "Start": {
       "Line": 2,
       "Column": 4
@@ -124,7 +124,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "data-html",
     "HasFollowingItem": true,
     "MustEscape": false,
@@ -139,7 +139,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "class",
     "HasFollowingItem": false,
     "MustEscape": true,
@@ -154,7 +154,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
+    "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 2,
       "Column": 37
@@ -165,7 +165,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 2,
       "Column": 38

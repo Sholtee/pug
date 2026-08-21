@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.DotToken",
+    "$type": "Pug.Lexer.DotToken",
     "Start": {
       "Line": 1,
       "Column": 2
@@ -23,7 +23,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartPipelessTextToken",
+    "$type": "Pug.Lexer.StartPipelessTextToken",
     "Start": {
       "Line": 1,
       "Column": 3
@@ -34,7 +34,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "  ",
     "Start": {
       "Line": 2,
@@ -46,7 +46,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextInterpolationToken",
+    "$type": "Pug.Lexer.TextInterpolationToken",
     "MustEscape": true,
     "Expression": "name",
     "Start": {
@@ -59,7 +59,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "\n  Welcome",
     "Start": {
       "Line": 2,
@@ -71,7 +71,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 4,
       "Column": 1
@@ -82,7 +82,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "span",
     "Start": {
       "Line": 4,
@@ -94,7 +94,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 4,
       "Column": 5

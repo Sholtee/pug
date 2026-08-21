@@ -1,6 +1,6 @@
 [
   {
-    "$type":"Pug.Internals.EosToken",
+    "$type":"Pug.Lexer.EosToken",
     "Start": {"Line": 1, "Column": 1},
     "End": {"Line": 1, "Column": 1}
   }

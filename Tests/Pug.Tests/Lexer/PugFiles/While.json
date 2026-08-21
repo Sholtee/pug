@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.WhileToken",
+    "$type": "Pug.Lexer.WhileToken",
     "Expression": "keepGoing",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 1,
       "Column": 16

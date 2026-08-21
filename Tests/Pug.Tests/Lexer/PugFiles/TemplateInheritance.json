@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.ExtendsToken",
+    "$type": "Pug.Lexer.ExtendsToken",
     "Value": "layouts/main.pug",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 2,
       "Column": 1
@@ -23,7 +23,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.BlockToken",
+    "$type": "Pug.Lexer.BlockToken",
     "Mode": 0,
     "Value": "head",
     "Start": {
@@ -36,7 +36,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 3,
@@ -48,7 +48,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "script",
     "Start": {
       "Line": 3,
@@ -60,7 +60,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartAttributesToken",
+    "$type": "Pug.Lexer.StartAttributesToken",
     "Start": {
       "Line": 3,
       "Column": 9
@@ -71,7 +71,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "src",
     "HasFollowingItem": false,
     "MustEscape": true,
@@ -86,7 +86,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
+    "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 3,
       "Column": 23
@@ -97,7 +97,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.SlashToken",
+    "$type": "Pug.Lexer.SlashToken",
     "Start": {
       "Line": 3,
       "Column": 24
@@ -108,7 +108,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 4,
@@ -120,7 +120,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.BlockToken",
+    "$type": "Pug.Lexer.BlockToken",
     "Mode": 1,
     "Value": "content",
     "Start": {
@@ -133,7 +133,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 5,
@@ -145,7 +145,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "h1",
     "Start": {
       "Line": 5,
@@ -157,7 +157,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartTextToken",
+    "$type": "Pug.Lexer.StartTextToken",
     "Start": {
       "Line": 5,
       "Column": 5
@@ -168,7 +168,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "Title",
     "Start": {
       "Line": 5,
@@ -180,7 +180,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 6,
@@ -192,7 +192,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.BlockToken",
+    "$type": "Pug.Lexer.BlockToken",
     "Mode": 2,
     "Value": "content",
     "Start": {
@@ -205,7 +205,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 7,
@@ -217,7 +217,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 7,
@@ -229,7 +229,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartTextToken",
+    "$type": "Pug.Lexer.StartTextToken",
     "Start": {
       "Line": 7,
       "Column": 4
@@ -240,7 +240,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "Appended",
     "Start": {
       "Line": 7,
@@ -252,7 +252,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 8,
@@ -264,7 +264,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IncludeToken",
+    "$type": "Pug.Lexer.IncludeToken",
     "Value": "partials/footer.pug",
     "Start": {
       "Line": 8,
@@ -276,7 +276,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 8,
       "Column": 28
