@@ -35,7 +35,7 @@ namespace Pug.Compilation
             }
         }
 
-        private static IReadOnlyCollection<string> FilterAssemblies(IEnumerable<string> paths) => [..paths.Where(IsManagedAssembly).Distinct(StringComparer.OrdinalIgnoreCase)];
+        private static IReadOnlyCollection<string> FilterAssemblies(IEnumerable<string> paths) => [.. paths.Where(IsManagedAssembly).Distinct(StringComparer.OrdinalIgnoreCase)];
 
         private static IEnumerable<string>? GetReferencePackAssemblies(string frameworkDescription)
         {
@@ -66,7 +66,7 @@ namespace Pug.Compilation
                 // Multiple reference packs may be installed. Select the highest version matching the runtime's major and minor version.
                 foreach (string candidate in Directory.EnumerateDirectories(packRoot))
                 {
-                    if 
+                    if
                     (
                         !Version.TryParse(Path.GetFileName(candidate), out Version? candidateVersion) ||
                         candidateVersion.Major != runtimeVersion.Major ||
@@ -116,7 +116,7 @@ namespace Pug.Compilation
             string netStandardFacade = Path.Combine(referenceDirectory, "Facades", "netstandard.dll");
 
             return File.Exists(netStandardFacade)
-                ? [..references, netStandardFacade]
+                ? [.. references, netStandardFacade]
                 : references;
         }
 

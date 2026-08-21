@@ -37,11 +37,9 @@ namespace Pug.Compilation
             Assembly containingAssembly = type.Assembly;
             MetadataReference result = _references.GetOrAdd(containingAssembly);
 
-            if (_processedAssemblies.Add(containingAssembly))
+            if (_types.Add(type) && _processedAssemblies.Add(containingAssembly))
                 foreach (AssemblyName referencedAssembly in containingAssembly.GetReferencedAssemblies())
                     _references.GetOrAdd(referencedAssembly);
-
-            _types.Add(type);
 
             return result;
         }

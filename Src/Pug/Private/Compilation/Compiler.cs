@@ -46,7 +46,7 @@ namespace Pug.Compilation
             );
 
             EmitResult result = compilation.Emit(output);
-            
+
             if (!result.Success)
             {
                 string errors = string.Join
