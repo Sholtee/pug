@@ -204,4 +204,7 @@
   <data name="Compiler_CompilationFailed" xml:space="preserve">
     <value>Compilation failed: {0}</value>
   </data>
+  <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
+    <value>The value is not a supported literal.</value>
+  </data>
 </root>

@@ -320,5 +320,14 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The value is not a supported literal..
+        /// </summary>
+        internal static string SyntaxFactoryBase_UnsupportedLiteral {
+            get {
+                return ResourceManager.GetString("SyntaxFactoryBase_UnsupportedLiteral", resourceCulture);
+            }
+        }
     }
 }

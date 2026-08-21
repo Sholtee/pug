@@ -23,6 +23,7 @@ pug/
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
+        |-- ASTLowerer/                    AST lowering and syntax factory tests
         |-- Compilation/                   Runtime compilation and reference collection tests
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
