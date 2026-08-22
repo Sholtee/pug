@@ -35,6 +35,11 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[block content]]></code></example>
     internal sealed record BlockToken : ValueToken
     {
+        private const string
+            c_keyword = "block",
+            c_append = "append",
+            c_prepend = "prepend";
+
         /// <summary>
         /// Gets the way the block changes inherited content.
         /// </summary>
@@ -45,9 +50,9 @@ namespace Pug.Lexer
             SourceReader source = state.Source;
 
             Token? token =
-                TryReadModifiedBlock("append", BlockMode.Append) ??
-                TryReadModifiedBlock("prepend", BlockMode.Prepend) ??
-                TryReadBlock(0, "block", BlockMode.Replace);
+                TryReadModifiedBlock(c_append, BlockMode.Append) ??
+                TryReadModifiedBlock(c_prepend, BlockMode.Prepend) ??
+                TryReadBlock(0, c_keyword, BlockMode.Replace);
 
             if (token is null)
                 return false;
@@ -57,7 +62,7 @@ namespace Pug.Lexer
 
             Token? TryReadModifiedBlock(string keyword, BlockMode mode)
             {
-                if (TryReadKeyword(0, "block", out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
+                if (TryReadKeyword(0, c_keyword, out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
                     return block;
 
                 // when using block append or block prepend, the word “block” is optional
@@ -110,12 +115,13 @@ namespace Pug.Lexer
             (
                 Mode switch
                 {
-                    BlockMode.Replace => "block ",
-                    BlockMode.Prepend => "block prepend ",
-                    BlockMode.Append => "block append ",
+                    BlockMode.Replace => $"{c_keyword}",
+                    BlockMode.Prepend => $"{c_keyword} {c_prepend}",
+                    BlockMode.Append => $"{c_keyword} {c_append}",
                     _ => throw new NotSupportedException(Mode.ToString())
                 }
             );
+            output.Write(" ");
             output.Write(Value);
         }
     }

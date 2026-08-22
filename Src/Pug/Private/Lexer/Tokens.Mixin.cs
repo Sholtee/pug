@@ -20,10 +20,10 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[mixin list(string[] items)]]></code></example>
     internal sealed record MixinToken : NamedMixinToken<ParameterListSyntax>
     {
+        private const string c_keyword = "mixin";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
-            const string c_keyword = "mixin";
-
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword.AsSpan(), StringComparison.Ordinal))
@@ -89,7 +89,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("mixin ");
+            output.Write($"{c_keyword} ");
             output.Write(Name);
 
             if (InputList is { } parameters)
