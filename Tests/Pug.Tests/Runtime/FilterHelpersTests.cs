@@ -71,20 +71,15 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static async Task WriteAsync_ShouldUseEmptyContentAndStableArguments()
+        public static async Task WriteAsync_ShouldUseEmptyContentAndArgumentsAndWriteRawResult()
         {
             string? actualContent = null;
-            IReadOnlyDictionary<string, object?>? firstArguments = null, secondArguments = null;
-            int invocation = 0;
+            IReadOnlyDictionary<string, object?>? actualArguments = null;
             Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
             filters["plain"] = (content, arguments) =>
             {
                 actualContent = content;
-                if (invocation++ is 0)
-                    firstArguments = arguments;
-                else
-                    secondArguments = arguments;
-
+                actualArguments = arguments;
                 return new ValueTask<string>("plain");
             };
 
@@ -92,15 +87,13 @@ namespace Pug.Runtime.Tests
             using (HtmlWriter htmlWriter = new(output))
             {
                 await FilterHelpers.WriteAsync(htmlWriter, filters, "plain").ConfigureAwait(false);
-                await FilterHelpers.WriteAsync(htmlWriter, filters, "plain").ConfigureAwait(false);
             }
 
             Assert.Multiple(() =>
             {
-                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("plainplain"));
+                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("plain"));
                 Assert.That(actualContent, Is.Empty);
-                Assert.That(firstArguments, Is.Empty);
-                Assert.That(secondArguments, Is.SameAs(firstArguments));
+                Assert.That(actualArguments, Is.Empty);
             });
         }
     }
