@@ -3,9 +3,10 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Pug.Runtime
@@ -22,26 +23,50 @@ namespace Pug.Runtime
     [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Internal members are not public API; public accessibility is required by generated code.")]
     public static class FilterHelpers
     {
-        /// <summary>
-        /// Invokes a registered filter.
-        /// </summary>
-        /// <param name="filters">The filters available to the template.</param>
-        /// <param name="name">The registered filter name.</param>
-        /// <param name="content">The fully interpolated filter body.</param>
-        /// <param name="arguments">The evaluated named arguments.</param>
-        /// <returns>The trusted markup returned by the filter.</returns>
-        /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
-        public static ValueTask<string> ApplyAsync(IReadOnlyDictionary<string, FilterDelegate> filters, string name, string content, IReadOnlyDictionary<string, object?> arguments)
+        private static readonly IReadOnlyDictionary<string, object?> s_noArguments = new Dictionary<string, object?>(0);
+
+        private static async ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, string content, IReadOnlyDictionary<string, object?> arguments)
         {
             if (!filters.TryGetValue(name, out FilterDelegate? filter))
                 throw new KeyNotFoundException(string.Format(Resources.Culture, Resources.FilterHelpers_FilterNotFound, name));
 
-            return filter(content, arguments);
+            htmlWriter.WriteRaw(await filter(content, arguments).ConfigureAwait(false));
         }
 
         /// <summary>
-        /// Gets the stable argument set used by filter calls without arguments.
+        /// Builds a filter body and its named arguments, invokes the registered filter, and writes its trusted result.
         /// </summary>
-        public static IReadOnlyDictionary<string, object?> NoArguments { get; } = new ReadOnlyDictionary<string, object?>(new Dictionary<string, object?>());
+        /// <param name="htmlWriter">The writer receiving the trusted filter result.</param>
+        /// <param name="filters">The filters available to the template.</param>
+        /// <param name="name">The registered filter name.</param>
+        /// <param name="content">The filter body segments in document order.</param>
+        /// <param name="arguments">The evaluated named arguments in source order.</param>
+        /// <returns>A task representing the asynchronous filter invocation and write.</returns>
+        /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
+        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, ReadOnlySpan<object?> content, ReadOnlySpan<KeyValuePair<string, object?>> arguments)
+        {
+            StringBuilder contentBuilder = new();
+
+            for (int i = 0; i < content.Length; i++)
+                contentBuilder.Append(content[i]);
+
+            Dictionary<string, object?> argumentDictionary = new(arguments.Length);
+
+            for (int i = 0; i < arguments.Length; i++)
+                argumentDictionary[arguments[i].Key] = arguments[i].Value;
+
+            return WriteAsync(htmlWriter, filters, name, contentBuilder.ToString(), argumentDictionary);
+        }
+
+        /// <summary>
+        /// Invokes a registered filter without body content or named arguments and writes its trusted result.
+        /// </summary>
+        /// <param name="htmlWriter">The writer receiving the trusted filter result.</param>
+        /// <param name="filters">The filters available to the template.</param>
+        /// <param name="name">The registered filter name.</param>
+        /// <returns>A task representing the asynchronous filter invocation and write.</returns>
+        /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
+        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name) =>
+            WriteAsync(htmlWriter, filters, name, string.Empty, s_noArguments);
     }
 }

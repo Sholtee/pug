@@ -5,6 +5,8 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -15,64 +17,90 @@ namespace Pug.Runtime.Tests
     internal sealed class FilterHelpersTests
     {
         [Test]
-        public static async Task ApplyAsync_ShouldInvokeRegisteredFilter()
+        public static void WriteAsync_ShouldThrowForMissingFilter()
         {
-            string? actualContent = null;
-            IReadOnlyDictionary<string, object?>? actualArguments = null;
-            IReadOnlyDictionary<string, object?> arguments = new Dictionary<string, object?>
-            {
-                ["flavor"] = "commonmark",
-                ["sanitize"] = true
-            };
-            Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
-            filters["markdown"] = (content, suppliedArguments) =>
-            {
-                actualContent = content;
-                actualArguments = suppliedArguments;
-                return new ValueTask<string>("<h1>Heading</h1>");
-            };
+            using MemoryStream output = new();
+            using HtmlWriter htmlWriter = new(output);
 
-            string result = await FilterHelpers.ApplyAsync(filters, "markdown", "# Heading", arguments).ConfigureAwait(false);
+            KeyNotFoundException exception = Assert.ThrowsAsync<KeyNotFoundException>
+            (
+                async () => await FilterHelpers.WriteAsync(htmlWriter, new Dictionary<string, FilterDelegate>(0), "markdown").ConfigureAwait(false)
+            )!;
 
             Assert.Multiple(() =>
             {
-                Assert.That(result, Is.EqualTo("<h1>Heading</h1>"));
-                Assert.That(actualContent, Is.EqualTo("# Heading"));
-                Assert.That(actualArguments, Is.SameAs(arguments));
+                Assert.That(exception.Message, Is.EqualTo("Filter \"markdown\" is not registered."));
+                Assert.That(output.Length, Is.Zero);
             });
         }
 
         [Test]
-        public static async Task ApplyAsync_ShouldUseOptionsRegistry()
+        public static async Task WriteAsync_ShouldBuildContentAndArgumentsAndWriteRawResult()
         {
+            string? actualContent = null;
+            IReadOnlyDictionary<string, object?>? actualArguments = null;
             Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
-            filters["markdown"] = static (_, _) => new ValueTask<string>("<p>filtered</p>");
+            filters["markdown"] = (content, arguments) =>
+            {
+                actualContent = content;
+                actualArguments = arguments;
+                return new ValueTask<string>("<h1>Welcome Denes</h1>");
+            };
 
-            string result = await FilterHelpers.ApplyAsync(filters, "markdown", string.Empty, FilterHelpers.NoArguments).ConfigureAwait(false);
-
-            Assert.That(result, Is.EqualTo("<p>filtered</p>"));
-        }
-
-        [Test]
-        public static void ApplyAsync_ShouldThrowForMissingFilter()
-        {
-            KeyNotFoundException exception = Assert.ThrowsAsync<KeyNotFoundException>
-            (
-                async () => await FilterHelpers.ApplyAsync(new Dictionary<string, FilterDelegate>(0), "markdown", string.Empty, FilterHelpers.NoArguments).ConfigureAwait(false)
-            )!;
-
-            Assert.That(exception.Message, Is.EqualTo("Filter \"markdown\" is not registered."));
-        }
-
-        [Test]
-        public static void NoArguments_ShouldBeStableAndEmpty()
-        {
-            IReadOnlyDictionary<string, object?> noArguments = FilterHelpers.NoArguments;
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
+            {
+                await FilterHelpers.WriteAsync
+                (
+                    htmlWriter,
+                    filters,
+                    "markdown",
+                    ["# Welcome ", "Denes"],
+                    [new("flavor", "markdown"), new("flavor", "commonmark"), new("sanitize", true)]
+                ).ConfigureAwait(false);
+            }
 
             Assert.Multiple(() =>
             {
-                Assert.That(FilterHelpers.NoArguments, Is.SameAs(noArguments));
-                Assert.That(noArguments, Is.Empty);
+                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<h1>Welcome Denes</h1>"));
+                Assert.That(actualContent, Is.EqualTo("# Welcome Denes"));
+                Assert.That(actualArguments, Has.Count.EqualTo(2));
+                Assert.That(actualArguments!["flavor"], Is.EqualTo("commonmark"));
+                Assert.That(actualArguments["sanitize"], Is.EqualTo(true));
+            });
+        }
+
+        [Test]
+        public static async Task WriteAsync_ShouldUseEmptyContentAndStableArguments()
+        {
+            string? actualContent = null;
+            IReadOnlyDictionary<string, object?>? firstArguments = null, secondArguments = null;
+            int invocation = 0;
+            Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
+            filters["plain"] = (content, arguments) =>
+            {
+                actualContent = content;
+                if (invocation++ is 0)
+                    firstArguments = arguments;
+                else
+                    secondArguments = arguments;
+
+                return new ValueTask<string>("plain");
+            };
+
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
+            {
+                await FilterHelpers.WriteAsync(htmlWriter, filters, "plain").ConfigureAwait(false);
+                await FilterHelpers.WriteAsync(htmlWriter, filters, "plain").ConfigureAwait(false);
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("plainplain"));
+                Assert.That(actualContent, Is.Empty);
+                Assert.That(firstArguments, Is.Empty);
+                Assert.That(secondArguments, Is.SameAs(firstArguments));
             });
         }
     }

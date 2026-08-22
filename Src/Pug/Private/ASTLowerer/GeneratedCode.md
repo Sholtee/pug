@@ -10,7 +10,7 @@ collision-free parser-generated names; the actual suffix may differ.
 
 Syntax constructed by the lowerer uses explicit object-creation types rather
 than target-typed `new`. Inline C# supplied by the template is preserved as
-written and may still contain target-typed object creation.
+written.
 
 Type syntax created by the lowerer is fully qualified through the `global::`
 alias. This qualification applies only to generated syntax; types inside
@@ -366,7 +366,7 @@ rejects a second declaration before lowering.
 ```pug
 -
   string[] classes = ["class-2"];
-  Dictionary<string, string> styles = new() { ["width"] = "100%" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
   string attrValue = "xyz";
 
 .class-1#identifier(class=classes style=styles attr-1=attrValue disabled)
@@ -374,7 +374,7 @@ rejects a second declaration before lowering.
 
 ```csharp
 string[] classes = ["class-2"];
-Dictionary<string, string> styles = new() { ["width"] = "100%" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
 string attrValue = "xyz";
 
 htmlWriter.WriteStartElement("div");
@@ -397,17 +397,17 @@ classes in source order.
 
 ```pug
 -
-  Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-2" };
   string[] arrayClasses = ["class-3"];
-  Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-4" };
 
 .class-1({...defaults} class=arrayClasses {!...overrides})
 ```
 
 ```csharp
-Dictionary<string, string> defaults = new() { ["class"] = "class-2" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-2" };
 string[] arrayClasses = ["class-3"];
-Dictionary<string, string> overrides = new() { ["class"] = "class-4" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-4" };
 
 htmlWriter.WriteAttributes(
     new global::Pug.Runtime.AttributeItem("class", "class-1", false),
@@ -423,17 +423,17 @@ styles in source order.
 
 ```pug
 -
-  Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
-  Dictionary<string, string> styles = new() { ["width"] = "100%" };
-  Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "display: block;" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "position: absolute;" };
 
 div({...defaults} style=styles {!...overrides})
 ```
 
 ```csharp
-Dictionary<string, string> defaults = new() { ["style"] = "display: block;" };
-Dictionary<string, string> styles = new() { ["width"] = "100%" };
-Dictionary<string, string> overrides = new() { ["style"] = "position: absolute;" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "display: block;" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "position: absolute;" };
 
 htmlWriter.WriteAttributes(
     new global::Pug.Runtime.AttributeItem(defaults),
@@ -459,12 +459,12 @@ producing duplicate HTML attributes.
 ```pug
 -
   string attrValue = "xyz";
-  Dictionary<string, string> defaults = new()
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>()
   {
     ["attr-1"] = "default",
     ["attr-2"] = "base"
   };
-  Dictionary<string, string> overrides = new()
+  global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>()
   {
     ["attr-2"] = "override",
     ["attr-3"] = "added"
@@ -475,12 +475,12 @@ div({...defaults} attr-1=attrValue {!...overrides} attr-2!="raw")
 
 ```csharp
 string attrValue = "xyz";
-Dictionary<string, string> defaults = new()
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> defaults = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>()
 {
     ["attr-1"] = "default",
     ["attr-2"] = "base"
 };
-Dictionary<string, string> overrides = new()
+global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>()
 {
     ["attr-2"] = "override",
     ["attr-3"] = "added"
@@ -508,13 +508,14 @@ htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem("attr-1", attrV
 ## Filters
 
 A filter is resolved by name from `options.Filters` at render time. Generated
-code first builds the complete filter body: literal text is appended unchanged,
-and each interpolation is evaluated once in document order and converted to
-text. The filter receives that string together with its evaluated named
-arguments. Argument expressions are evaluated once in source order; repeated
-names retain the last value. Attribute escaping markers do not alter argument
-values because filter arguments are data rather than document attributes.
-Valueless arguments are passed to the filter as Boolean `true`, matching PugJS.
+code passes the filter body segments and named arguments to `FilterHelpers`.
+The helper builds the complete body synchronously: literal text is appended
+unchanged, and each interpolation is evaluated once in document order and
+converted to text. Argument expressions are evaluated once in source order;
+repeated names retain the last value. Attribute escaping markers do not alter
+argument values because filter arguments are data rather than document
+attributes. Valueless arguments are passed to the filter as Boolean `true`,
+matching PugJS.
 
 Filters are asynchronous and return trusted markup. Their result is therefore
 written with `WriteRaw`. A missing registry entry throws `KeyNotFoundException`
@@ -526,41 +527,27 @@ before any filter output is written. Filter names are case-insensitive.
 ```
 
 ```csharp
-global::System.Text.StringBuilder filterContent_0 = new global::System.Text.StringBuilder();
-filterContent_0.Append("# Welcome ");
-filterContent_0.Append((name).ToString());
-
-global::System.Collections.Generic.IReadOnlyDictionary<global::System.String, global::System.Object?> filterArguments_0 =
-    new global::System.Collections.Generic.Dictionary<global::System.String, global::System.Object?>
-    {
-        ["flavor"] = "commonmark",
-        ["sanitize"] = true
-    };
-
-htmlWriter.WriteRaw
+await global::Pug.Runtime.FilterHelpers.WriteAsync
 (
-    await global::Pug.Runtime.FilterHelpers.ApplyAsync
-    (
-        options.Filters,
-        "markdown",
-        filterContent_0.ToString(),
-        filterArguments_0
-    )
+    htmlWriter,
+    options.Filters,
+    "markdown",
+    ["# Welcome ", name],
+    [
+        new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>("flavor", "commonmark"),
+        new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object?>("sanitize", true)
+    ]
 );
 ```
 
-Calls without a body or arguments reuse stable empty values and require no
-temporary builder or dictionary.
+Calls without a body or arguments reuse stable empty values.
 
 ```pug
 :plain
 ```
 
 ```csharp
-htmlWriter.WriteRaw
-(
-    await global::Pug.Runtime.FilterHelpers.ApplyAsync(options.Filters, "plain", global::System.String.Empty, global::Pug.Runtime.FilterHelpers.NoArguments)
-);
+await global::Pug.Runtime.FilterHelpers.WriteAsync(htmlWriter, options.Filters, "plain");
 ```
 
 ## Statements
