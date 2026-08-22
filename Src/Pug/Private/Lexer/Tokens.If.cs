@@ -16,11 +16,13 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[if user.IsAdmin]]></code></example>
     internal sealed record IfToken : KeywordExpressionToken
     {
+        private const string c_keyword = "if";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            if (TryReadBlockKeywordExpression(source, "if", out ExpressionSyntax expression, out int tokenEnd))
+            if (TryReadBlockKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
             {
                 tokens.Add
                 (
@@ -59,7 +61,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("if ");
+            output.Write($"{c_keyword} ");
             output.Write(Expression.ToFullString());
         }
     }

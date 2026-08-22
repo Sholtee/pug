@@ -22,6 +22,10 @@ namespace Pug.Lexer
     internal sealed record EachToken : ExpressionToken
     {
         #region Private
+        private const string
+            c_keyword = "each",
+            c_in = "in";
+
         private static void ReadDeclarations(SourceReader source, int start, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out int tokenEnd)
         {
             if (source.Peek(start) is not '(')
@@ -88,7 +92,7 @@ namespace Pug.Lexer
 
             int offset = 0;
 
-            if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
+            if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals(c_keyword, StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
                 return false;
 
             SkipInlineWhitespaces();
@@ -100,7 +104,7 @@ namespace Pug.Lexer
             // TryReadNext() may modify the offset
             int keywordStart = offset;
 
-            if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
+            if (!TryReadNext(out keyword) || !keyword.Equals(c_in, StringComparison.Ordinal))
                 throw new SourceException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart), source.Document);
 
             SkipInlineWhitespaces();
@@ -142,7 +146,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("each (");
+            output.Write($"{c_keyword} (");
             output.Write(Value.ToFullString());
 
             if (Key is { } key)
@@ -151,7 +155,7 @@ namespace Pug.Lexer
                 output.Write(key.ToFullString());
             }
 
-            output.Write(") in ");
+            output.Write($") {c_in} ");
             output.Write(Expression.ToFullString());
         }
     }

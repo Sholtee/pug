@@ -14,11 +14,11 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[else]]></code></example>
     internal sealed record ElseToken : Token
     {
+        private const string c_keyword = "else";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
-
-            const string c_keyword = "else";
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
@@ -40,6 +40,6 @@ namespace Pug.Lexer
             return true;
         }
 
-        public override void WriteTo(ITextOutput output) => output.Write("else");
+        public override void WriteTo(ITextOutput output) => output.Write(c_keyword);
     }
 }

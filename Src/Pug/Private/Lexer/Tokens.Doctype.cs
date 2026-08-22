@@ -13,11 +13,13 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[doctype html]]></code></example>
     internal sealed record DoctypeToken : KeywordValueToken
     {
+        private const string c_keyword = "doctype";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, "doctype", out string value, out int tokenEnd))
+            if (!TryReadKeywordValue(source, c_keyword, out string value, out int tokenEnd))
                 return false;
 
             tokens.Add
@@ -36,7 +38,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("doctype");
+            output.Write(c_keyword);
 
             if (Value.Length > 0)
             {

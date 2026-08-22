@@ -15,10 +15,10 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[extends layout.pug]]></code></example>
     internal sealed record ExtendsToken : KeywordValueToken
     {
+        private const string c_keyword = "extends";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
-            const string c_keyword = "extends";
-
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -45,7 +45,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("extends ");
+            output.Write($"{c_keyword} ");
             output.Write(Value);
         }
     }

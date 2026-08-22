@@ -13,10 +13,10 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
     internal sealed record IncludeToken : KeywordValueToken
     {
+        private const string c_keyword = "include";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
-            const string c_keyword = "include";
-
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -40,7 +40,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("include ");
+            output.Write($"{c_keyword} ");
             output.Write(Value);
         }
     }

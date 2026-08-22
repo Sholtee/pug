@@ -14,11 +14,11 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[default]]></code></example>
     internal sealed record DefaultToken : Token
     {
+        private const string c_keyword = "default";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
-
-            const string c_keyword = "default";
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
@@ -40,6 +40,6 @@ namespace Pug.Lexer
             return true;
         }
 
-        public override void WriteTo(ITextOutput output) => output.Write("default");
+        public override void WriteTo(ITextOutput output) => output.Write(c_keyword);
     }
 }

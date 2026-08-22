@@ -15,11 +15,13 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[case role]]></code></example>
     internal sealed record CaseToken : KeywordExpressionToken
     {
+        private const string c_keyword = "case";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordExpression(source, "case", out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
             tokens.Add
@@ -38,7 +40,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("case ");
+            output.Write($"{c_keyword} ");
             output.Write(Expression.ToFullString());
         }
     }

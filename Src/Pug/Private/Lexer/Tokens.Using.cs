@@ -1,5 +1,5 @@
 /********************************************************************************
-* Tokens.Using.cs                                                              *
+* Tokens.Using.cs                                                               *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,6 +20,8 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record UsingToken : KeywordValueToken<NameSyntax>
     {
+        private const string c_keyword = "using";
+
         #region Private
         private static NameSyntax ParseNamespace(SourceReader source, string value, int valueStart)
         {
@@ -66,8 +68,6 @@ namespace Pug.Lexer
 
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
-            const string c_keyword = "using";
-
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -91,7 +91,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("using ");
+            output.Write($"{c_keyword} ");
             output.Write(Value.ToFullString());
         }
     }

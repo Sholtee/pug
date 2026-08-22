@@ -15,11 +15,13 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[while n < 5]]></code></example>
     internal sealed record WhileToken : KeywordExpressionToken
     {
+        private const string c_keyword = "while";
+
         public static bool TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
-            if (!TryReadBlockKeywordExpression(source, "while", out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadBlockKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
             tokens.Add
@@ -38,7 +40,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("while ");
+            output.Write($"{c_keyword} ");
             output.Write(Expression.ToFullString());
         }
     }
