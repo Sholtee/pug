@@ -134,7 +134,7 @@ namespace Pug.ASTLowerer.Tests
             AttributeSyntax actual = _factory.CreateAttribute
             (
                 typeof(ObsoleteAttribute),
-                new Dictionary<string, ExpressionSyntax>
+                initializers: new Dictionary<string, ExpressionSyntax>
                 {
                     [nameof(ObsoleteAttribute.IsError)] = LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.TrueLiteralExpression)
                 }
@@ -157,7 +157,7 @@ namespace Pug.ASTLowerer.Tests
             ExpressionSyntax actual = _factory.CreateObject
             (
                 typeof(List<int>),
-                new Dictionary<string, ExpressionSyntax>
+                initializers: new Dictionary<string, ExpressionSyntax>
                 {
                     ["Capacity"] = LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))
                 }

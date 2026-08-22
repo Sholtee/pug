@@ -98,7 +98,6 @@ namespace Pug.ASTLowerer
                 );
 
             if (type.IsArray)
-            {
                 return ArrayType
                 (
                     ConvertToTypeSyntax(type.GetElementType()!)
@@ -116,7 +115,6 @@ namespace Pug.ASTLowerer
                         )
                     )
                 );
-            }
 
             List<NameSyntax> names = [];
 
@@ -221,112 +219,104 @@ namespace Pug.ASTLowerer
         };
 
         /// <summary>
-        /// Creates an attribute with the supplied arguments.
+        /// Creates an attribute with named initializers and constructor arguments converted to literals.
         /// </summary>
 #if DEBUG
         internal
 #endif
-        protected AttributeSyntax CreateAttribute(Type attributeType, params IEnumerable<AttributeArgumentSyntax> arguments) => Attribute
-        (
-            (NameSyntax) ConvertToTypeSyntax(attributeType)
-        )
-        .WithArgumentList
-        (
-            AttributeArgumentList
+        protected AttributeSyntax CreateAttribute(Type attributeType, IReadOnlyCollection<object?>? constructorArguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        {
+            AttributeSyntax attribute = Attribute
             (
-                SeparatedList(arguments)
-            )
-        );
+                (NameSyntax) ConvertToTypeSyntax(attributeType)
+            );
 
-        /// <summary>
-        /// Creates an attribute with constructor arguments converted to literals.
-        /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected AttributeSyntax CreateAttribute(Type attributeType, params IEnumerable<object?> constructorArguments) => CreateAttribute
-        (
-            attributeType,
-            constructorArguments.Select
-            (
-                argument => AttributeArgument
-                (
-                    ConvertToLiteralExpression(argument)
-                )
-            )
-        );
+            List<AttributeArgumentSyntax> arguments = [];
 
-        /// <summary>
-        /// Creates an attribute with named initializers.
-        /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected AttributeSyntax CreateAttribute(Type attributeType, IReadOnlyDictionary<string, ExpressionSyntax> initializers) => CreateAttribute
-        (
-            attributeType,
-            initializers.Select
-            (
-                static initializer => AttributeArgument(initializer.Value).WithNameEquals
+            if (constructorArguments?.Count > 0)
+                arguments.AddRange
                 (
-                    NameEquals
+                    constructorArguments.Select
                     (
-                        IdentifierName(initializer.Key)
+                        argument => AttributeArgument
+                        (
+                            ConvertToLiteralExpression(argument)
+                        )
                     )
-                )
-            )
-        );
+                );
 
-        /// <summary>
-        /// Creates an object with the supplied constructor arguments.
-        /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected ObjectCreationExpressionSyntax CreateObject(Type type, params IEnumerable<ExpressionSyntax> arguments) => ObjectCreationExpression
-        (
-            ConvertToTypeSyntax(type)
-        )
-        .WithArgumentList
-        (
-            ArgumentList
-            (
-                SeparatedList
-                (
-                    arguments.Select(Argument)
-                )
-            )
-        );
-
-        /// <summary>
-        /// Creates an object with an initializer.
-        /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected ObjectCreationExpressionSyntax CreateObject(Type type, IReadOnlyDictionary<string, ExpressionSyntax> initializers) => ObjectCreationExpression
-        (
-            ConvertToTypeSyntax(type)
-        )
-        .WithInitializer
-        (
-            InitializerExpression
-            (
-                SyntaxKind.ObjectInitializerExpression,
-                SeparatedList<ExpressionSyntax>
+            if (initializers?.Count > 0)
+                arguments.AddRange
                 (
                     initializers.Select
                     (
-                        static initializer => AssignmentExpression
+                        static initializer => AttributeArgument(initializer.Value).WithNameEquals
                         (
-                            SyntaxKind.SimpleAssignmentExpression,
-                            IdentifierName(initializer.Key),
-                            initializer.Value
+                            NameEquals
+                            (
+                                IdentifierName(initializer.Key)
+                            )
                         )
                     )
+                );
+
+            return attribute.WithArgumentList
+            (
+                AttributeArgumentList
+                (
+                    SeparatedList(arguments)
                 )
-            )
-        );
+            );
+        }
+
+        /// <summary>
+        /// Creates an object with the supplied constructor arguments and initializer.
+        /// </summary>
+#if DEBUG
+        internal
+#endif
+        protected ObjectCreationExpressionSyntax CreateObject(Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        {
+            ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression
+            (
+                ConvertToTypeSyntax(type)
+            );
+
+            if (arguments?.Count > 0)
+                objectCreation = objectCreation.WithArgumentList
+                (
+                    ArgumentList
+                    (
+                        SeparatedList
+                        (
+                            arguments.Select(Argument)
+                        )
+                    )
+                );
+
+            if (initializers?.Count > 0)
+                objectCreation = objectCreation.WithInitializer
+                (
+                    InitializerExpression
+                    (
+                        SyntaxKind.ObjectInitializerExpression,
+                        SeparatedList<ExpressionSyntax>
+                        (
+                            initializers.Select
+                            (
+                                static initializer => AssignmentExpression
+                                (
+                                    SyntaxKind.SimpleAssignmentExpression,
+                                    IdentifierName(initializer.Key),
+                                    initializer.Value
+                                )
+                            )
+                        )
+                    )
+                );
+
+            return objectCreation;
+        }
 
         /// <summary>
         /// Gets the compilation context shared by this factory and the syntax factories built on it.
