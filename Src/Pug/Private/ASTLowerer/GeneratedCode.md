@@ -848,8 +848,9 @@ Indented content on a mixin call becomes an async callback wrapped in the final
 `MixinBlock` argument. That argument defaults to an empty value when the call has
 no indented content. The value converts to Boolean so mixins can test
 caller-block availability, and it is awaitable so rendering `block` invokes the
-wrapped callback directly. A mixin that does not use `block` simply ignores the
-value.
+wrapped callback directly. Attaching caller content is valid for every mixin. A
+mixin that does not use `block` simply ignores the value, so the callback is not
+invoked and its caller content produces no output.
 
 ```pug
 mixin wrapper(string title)
