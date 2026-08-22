@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 
 using Microsoft.CodeAnalysis;
@@ -17,7 +18,11 @@ namespace Pug.Compilation
     internal sealed class CompilationContext
     {
         private readonly HashSet<Assembly> _processedAssemblies = [];
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly AssemblyReferenceList _references;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly HashSet<Type> _types = [];
 
         /// <summary>
