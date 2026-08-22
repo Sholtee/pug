@@ -1,6 +1,6 @@
-# Generated Parser Output
+# Generated Lowerer Output
 
-This document records the C# code that the parser is expected to generate for
+This document records the C# code that the lowerer is expected to generate for
 representative PUG constructs. `htmlWriter` is the active `HtmlWriter`, and
 `options` is the active `Options<TData>` instance containing the template data
 and filter registry. Attribute examples show only the setup and
