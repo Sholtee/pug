@@ -108,6 +108,10 @@ namespace Pug.Parser
 
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
+            const string 
+                c_divTag = "div",
+                c_idAttr = "id";
+
             List<ElementAttributeItem> attributes = [];
 
             ExpressionSyntax name = null!;
@@ -125,12 +129,12 @@ namespace Pug.Parser
 
                 case ClassToken @class:
                     attributes.Add(ElementAttribute.Parse(@class));
-                    name = CreateStaticName("div");
+                    name = CreateStaticName(c_divTag);
                     break;
 
                 case IdToken id:
                     attributes.Add(ElementAttribute.Parse(id));
-                    name = CreateStaticName("div");
+                    name = CreateStaticName(c_divTag);
                     hasId = true;
                     break;
 
@@ -167,7 +171,7 @@ namespace Pug.Parser
                             switch (parser.Current)
                             {
                                 case AttributeToken attribute:
-                                    if (attribute.Name is "id")
+                                    if (attribute.Name is c_idAttr)
                                     {
                                         if (hasId)
                                             parser.Unexpected(attribute);
