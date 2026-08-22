@@ -812,18 +812,17 @@ count++;
 
 Mixin declarations become non-static async local functions so their bodies can
 capture `htmlWriter` and the surrounding render state. Mixin parameters are
-ordinary by-value parameters without attributes or modifiers. When a mixin body
-uses the special `block` keyword, the parser appends a caller-block callback to
-its generated signature. The runtime exposes one stable
-`MixinHelpers.NoContent` callback that completes successfully without producing
-output.
+ordinary by-value parameters without attributes or modifiers. Every generated
+signature ends with an optional `MixinBlock` value, avoiding the need to analyze
+whether the mixin body uses the special `block` keyword. A default value
+represents a call without indented content; otherwise the value wraps the
+caller-block callback.
 
 ### Declaration and call
 
 A mixin declaration produces no output by itself. Invoking the mixin awaits its
-local function so asynchronous expressions complete in document order. Because
-this declaration does not use `block`, its generated signature and calls contain
-only its declared parameters.
+local function so asynchronous expressions complete in document order. The call
+omits the optional block argument because it has no indented content.
 
 ```pug
 mixin mixinName(string param_1, int param_2)
@@ -833,7 +832,7 @@ mixin mixinName(string param_1, int param_2)
 ```
 
 ```csharp
-async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int param_2)
+async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int param_2, global::Pug.Runtime.MixinBlock block = default)
 {
     htmlWriter.WriteStartElement("div");
     htmlWriter.WriteContent((param_1).ToString());
@@ -845,15 +844,12 @@ await mixinName("value", 42);
 
 ### Caller block and availability
 
-For a mixin that uses `block`, indented content on its call becomes an async
-callback passed as the final argument instead of the missing-content sentinel.
-A call without indented content passes `MixinHelpers.NoContent`. When the mixin
-evaluates the special `block` identifier, the parser declares a local Boolean
-that records whether the callback is not that sentinel. The callback uses a
-collision-free generated name because `block` itself remains available to PUG
-expressions. Rendering `block` invokes the callback directly. When no caller
-content was supplied, the sentinel completes without producing output. Mixins
-can test `block` when their output depends on caller-block availability.
+Indented content on a mixin call becomes an async callback wrapped in the final
+`MixinBlock` argument. That argument defaults to an empty value when the call has
+no indented content. The value converts to Boolean so mixins can test
+caller-block availability, and it is awaitable so rendering `block` invokes the
+wrapped callback directly. A mixin that does not use `block` simply ignores the
+value.
 
 ```pug
 mixin wrapper(string title)
@@ -870,10 +866,8 @@ mixin wrapper(string title)
 ```
 
 ```csharp
-async global::System.Threading.Tasks.ValueTask wrapper(string title, global::System.Func<global::System.Threading.Tasks.ValueTask> block_1)
+async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug.Runtime.MixinBlock block = default)
 {
-    global::System.Boolean block = !global::System.Object.ReferenceEquals(block_1, global::Pug.Runtime.MixinHelpers.NoContent);
-
     htmlWriter.WriteStartElement("article");
 
     htmlWriter.WriteStartElement("h2");
@@ -882,7 +876,7 @@ async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Sys
 
     if (block)
     {
-        await block_1();
+        await block;
     }
     else
     {
@@ -894,15 +888,15 @@ async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Sys
     htmlWriter.WriteFullEndElement();
 }
 
-await wrapper("Empty", global::Pug.Runtime.MixinHelpers.NoContent);
+await wrapper("Empty");
 
 await wrapper(
     "Details",
-    async () =>
+    new global::Pug.Runtime.MixinBlock(async () =>
     {
         htmlWriter.WriteStartElement("p");
         htmlWriter.WriteContent(global::Pug.Runtime.ContentItem.Escaped(await GetBodyAsync()));
         htmlWriter.WriteFullEndElement();
-    });
+    }));
 ```
 
