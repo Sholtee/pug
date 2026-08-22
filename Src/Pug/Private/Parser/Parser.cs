@@ -179,7 +179,7 @@ namespace Pug.Parser
             if (_tokens.HasCurrent)
                 Unexpected(_tokens.Current);
 
-            return new Document([.. source.Usings], body);
+            return new Document(source.Usings, body);
         }
 
         /// <summary>

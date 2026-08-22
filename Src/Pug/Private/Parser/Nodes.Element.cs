@@ -195,7 +195,7 @@ namespace Pug.Parser
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new Block([TextNode.Parse(expression)]);
+                        inlineBody = new Block(TextNode.Parse(expression));
                         goto Parsed;
 
                     case StartTextToken:
@@ -218,7 +218,7 @@ namespace Pug.Parser
                         parser.Consume<ColonToken>();
                         Token child = parser.Current;
                         parser.Consume<Token>();
-                        inlineBody = new Block([Parse(parser, child, true)]);
+                        inlineBody = new Block(Parse(parser, child, true));
                         goto Parsed;
 
                     default:
