@@ -1,5 +1,5 @@
 /********************************************************************************
-* StatementLowerer.cs                                                           *
+* SimpleStatementLowerer.cs                                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,7 +19,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers simple body-level statements.
     /// </summary>
-    internal sealed class StatementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class SimpleStatementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private static ExpressionStatementSyntax CreateWriterCall(LoweringContext context, string method, params ExpressionSyntax[] arguments) => ExpressionStatement

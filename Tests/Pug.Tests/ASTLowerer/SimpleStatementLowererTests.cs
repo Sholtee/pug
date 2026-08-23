@@ -1,5 +1,5 @@
 /********************************************************************************
-* StatementLowererTests.cs                                                      *
+* SimpleStatementLowererTests.cs                                                *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,7 +15,7 @@ namespace Pug.ASTLowerer.Tests
     using Parser;
 
     [TestFixture]
-    internal sealed class StatementLowererTests : LowererTestsBase
+    internal sealed class SimpleStatementLowererTests : LowererTestsBase
     {
         [Test]
         public void Lower_DoctypeShouldWriteDeclaration()
