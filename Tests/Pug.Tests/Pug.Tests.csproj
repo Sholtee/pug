@@ -32,6 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="ASTLowerer\CSharpFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Composition\PugFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

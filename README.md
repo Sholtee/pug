@@ -25,6 +25,7 @@ pug/
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
         |-- ASTLowerer/                    AST lowering and syntax factory tests
+        |   `-- CSharpFiles/               Expected generated C# snapshots
         |-- Compilation/                   Runtime compilation and reference collection tests
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures

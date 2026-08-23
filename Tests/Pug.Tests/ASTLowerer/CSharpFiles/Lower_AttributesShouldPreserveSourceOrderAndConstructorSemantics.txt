@@ -1,0 +1,3 @@
+htmlWriter.WriteStartElement("div");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "primary", false), new global::Pug.Runtime.AttributeItem("title", title), new global::Pug.Runtime.AttributeItem("disabled"), new global::Pug.Runtime.AttributeItem(defaults), new global::Pug.Runtime.AttributeItem(overrides, false));
+htmlWriter.WriteFullEndElement();

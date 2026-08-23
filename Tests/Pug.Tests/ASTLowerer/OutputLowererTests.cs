@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -15,20 +14,12 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Parser;
-    using Runtime;
 
     [TestFixture]
-    internal sealed class OutputLowererTests
+    internal sealed class OutputLowererTests : LowererTestsBase
     {
         #region Private
         private sealed record SeparatorNode(SourceSpan Source) : Node(Source);
-
-        private static LoweringContext CreateContext(LoweringRuleSet rules) => new
-        (
-            rules,
-            new LoweringRequest(IdentifierName("PageData")),
-            null
-        );
 
         private static TextNode CreateLiteral(string value) => new
         (
@@ -43,59 +34,37 @@ namespace Pug.ASTLowerer.Tests
             ParseExpression(expression),
             mustEscape
         );
-
-        private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace().ToFullString();
         #endregion
 
         [Test]
         public void Lower_ShouldWrapStaticTextAsEscaped()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
+            List<StatementSyntax> output = Lower(CreateLiteral("Text content"));
 
-            rules.Lower(CreateLiteral("Text content"), CreateContext(rules), output);
-
-            Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Text content\");"));
+            AssertCode(nameof(Lower_ShouldWrapStaticTextAsEscaped), output);
         }
 
         [Test]
         public void Lower_ShouldPreserveUnescapedStringLiteralAsTrusted()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
+            List<StatementSyntax> output = Lower(CreateRendered("\"<strong>raw</strong>\"", false));
 
-            rules.Lower(CreateRendered("\"<strong>raw</strong>\"", false), CreateContext(rules), output);
-
-            Assert.That
-            (
-                Normalize(output[0]),
-                Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )\"<strong>raw</strong>\");")
-            );
+            AssertCode(nameof(Lower_ShouldPreserveUnescapedStringLiteralAsTrusted), output);
         }
 
-        [TestCase(true, nameof(HtmlWriterExtensions.WriteContent))]
-        [TestCase(false, nameof(HtmlWriterExtensions.WriteTrustedContent))]
-        public void Lower_ShouldWriteRenderedExpression(bool mustEscape, string method)
+        [TestCase(true, "Escaped")]
+        [TestCase(false, "Trusted")]
+        public void Lower_ShouldWriteRenderedExpression(bool mustEscape, string fixture)
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
+            List<StatementSyntax> output = Lower(CreateRendered("expression", mustEscape));
 
-            rules.Lower(CreateRendered("expression", mustEscape), CreateContext(rules), output);
-
-            Assert.That
-            (
-                Normalize(output[0]),
-                Is.EqualTo($"global::Pug.Runtime.HtmlWriterExtensions.{method}(htmlWriter, (object? )expression);")
-            );
+            AssertCode($"{nameof(Lower_ShouldWriteRenderedExpression)}.{fixture}", output);
         }
 
         [Test]
         public void Lower_ShouldBatchAdjacentTextNodesByEscapingMode()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
-
-            CreateContext(rules).Lower
+            List<StatementSyntax> output = Lower
             (
                 new Block
                 (
@@ -105,21 +74,10 @@ namespace Pug.ASTLowerer.Tests
                     CreateRendered("trustedMarkup", false),
                     CreateRendered("moreTrustedMarkup", false),
                     CreateLiteral(" after")
-                ),
-                output
+                )
             );
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(output, Has.Count.EqualTo(3));
-                Assert.That
-                (
-                    Normalize(output[0]),
-                    Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Text \", (object? )expression, (object? )\" and \");")
-                );
-                Assert.That(Normalize(output[1]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )trustedMarkup, (object? )moreTrustedMarkup);"));
-                Assert.That(Normalize(output[2]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\" after\");"));
-            });
+            AssertCode(nameof(Lower_ShouldBatchAdjacentTextNodesByEscapingMode), output);
         }
 
         [Test]
@@ -129,7 +87,6 @@ namespace Pug.ASTLowerer.Tests
             (
                 static (_, _, output) => output.Add(ExpressionStatement(IdentifierName("separator")))
             );
-            List<StatementSyntax> output = [];
             OutputNode node = new
             (
                 default,
@@ -142,50 +99,30 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            rules.Lower(node, CreateContext(rules), output);
+            List<StatementSyntax> output = Lower(node, rules);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(output, Has.Count.EqualTo(3));
-                Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Before \", (object? )value);"));
-                Assert.That(Normalize(output[1]), Is.EqualTo("separator;"));
-                Assert.That(Normalize(output[2]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\" after\");"));
-            });
+            AssertCode(nameof(Lower_OutputNodeShouldPreserveNestedNodeOrder), output);
         }
 
         [Test]
         public void Lower_ShouldNotMergeWithTemplateCode()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
-
-            CreateContext(rules).Lower
+            List<StatementSyntax> output = Lower
             (
                 new Block
                 (
                     new CodeNode(default, SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");"))),
                     CreateLiteral("generated")
-                ),
-                output
+                )
             );
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(output, Has.Count.EqualTo(2));
-                Assert.That(Normalize(output[0]), Is.EqualTo("htmlWriter.WriteContent(\"manual\");"));
-                Assert.That(Normalize(output[1]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"generated\");"));
-            });
+            AssertCode(nameof(Lower_ShouldNotMergeWithTemplateCode), output);
         }
 
         [Test]
         public void Lower_EmptyOutputNodeShouldProduceNoStatements()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
-
-            rules.Lower(new OutputNode(default, Block.Empty), CreateContext(rules), output);
-
-            Assert.That(output, Is.Empty);
+            Assert.That(Lower(new OutputNode(default, Block.Empty)), Is.Empty);
         }
     }
 }

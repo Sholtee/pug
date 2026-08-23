@@ -3,10 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
@@ -17,33 +15,14 @@ namespace Pug.ASTLowerer.Tests
     using Parser;
 
     [TestFixture]
-    internal sealed class StatementLowererTests
+    internal sealed class StatementLowererTests : LowererTestsBase
     {
-        #region Private
-        private static LoweringContext CreateContext(LoweringRuleSet rules) => new
-        (
-            rules,
-            new LoweringRequest(IdentifierName("PageData")),
-            null
-        );
-
-        private static List<StatementSyntax> Lower(Node node)
-        {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
-            List<StatementSyntax> output = [];
-            rules.Lower(node, CreateContext(rules), output);
-            return output;
-        }
-
-        private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace().ToFullString();
-        #endregion
-
         [Test]
         public void Lower_DoctypeShouldWriteDeclaration()
         {
             List<StatementSyntax> output = Lower(new DoctypeNode(default, "html"));
 
-            Assert.That(Normalize(output[0]), Is.EqualTo("htmlWriter.WriteDocType(\"html\", null, null, null);"));
+            AssertCode(nameof(Lower_DoctypeShouldWriteDeclaration), output);
         }
 
         [Test]
@@ -51,7 +30,7 @@ namespace Pug.ASTLowerer.Tests
         {
             List<StatementSyntax> output = Lower(new CommentNode(default, " Rendered comment", true));
 
-            Assert.That(Normalize(output[0]), Is.EqualTo("htmlWriter.WriteComment(\" Rendered comment\");"));
+            AssertCode(nameof(Lower_RenderedCommentShouldWriteComment), output);
         }
 
         [Test]
@@ -79,12 +58,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(output, Has.Count.EqualTo(2));
-                Assert.That(output[0].ToFullString(), Is.EqualTo(first.ToFullString()));
-                Assert.That(output[1].ToFullString(), Is.EqualTo(second.ToFullString()));
-            });
+            AssertCode(nameof(Lower_CodeShouldAppendParsedStatements), output);
         }
 
         [Test]
@@ -100,21 +74,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            Assert.That
-            (
-                Normalize(output[0]),
-                Is.EqualTo
-                (
-                    string.Join
-                    (
-                        Environment.NewLine,
-                        "while (condition)",
-                        "{",
-                        "    htmlWriter.WriteComment(\" body\");",
-                        "}"
-                    )
-                )
-            );
+            AssertCode(nameof(Lower_WhileShouldRecursivelyLowerBody), output);
         }
     }
 }

@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class LoweringRuleSetTests
+    internal sealed class LoweringRuleSetTests : LowererTestsBase
     {
         private sealed class TestLowerer : ILoweringRuleRegistrar
         {
@@ -29,13 +29,6 @@ namespace Pug.ASTLowerer.Tests
             public LoweringRuleSet Register(LoweringRuleSet rules) =>
                 rules.Register<DoctypeNode>(static (_, _, _) => { });
         }
-
-        private static LoweringContext CreateContext(LoweringRuleSet rules) => new
-        (
-            rules,
-            new LoweringRequest(IdentifierName("PageData")),
-            null
-        );
 
         [Test]
         public void Register_ShouldReturnNewRuleSet()

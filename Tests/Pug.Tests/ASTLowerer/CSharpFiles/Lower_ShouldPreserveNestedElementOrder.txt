@@ -1,0 +1,6 @@
+htmlWriter.WriteStartElement("div");
+{
+    htmlWriter.WriteStartElement("span");
+    htmlWriter.WriteFullEndElement();
+}
+htmlWriter.WriteFullEndElement();
