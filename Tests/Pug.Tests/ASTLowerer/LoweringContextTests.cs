@@ -1,5 +1,5 @@
 /********************************************************************************
-* LoweringContextTests.cs                                                      *
+* LoweringContextTests.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,7 +20,6 @@ namespace Pug.ASTLowerer.Tests
     [TestFixture]
     internal sealed class LoweringContextTests
     {
-        #region Private
         private static LoweringContext CreateContext()
         {
             LoweringRuleSet rules = new();
@@ -37,7 +36,6 @@ namespace Pug.ASTLowerer.Tests
 
             return new LoweringContext(rules, new LoweringRequest(IdentifierName("PageData")), null);
         }
-        #endregion
 
         [Test]
         public void Lower_ShouldAppendStatementsInNodeOrder()

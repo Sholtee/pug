@@ -1,5 +1,5 @@
 /********************************************************************************
-* LoweringRuleSetTests.cs                                                      *
+* LoweringRuleSetTests.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,14 +20,12 @@ namespace Pug.ASTLowerer.Tests
     [TestFixture]
     internal sealed class LoweringRuleSetTests
     {
-        #region Private
         private static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,
             new LoweringRequest(IdentifierName("PageData")),
             null
         );
-        #endregion
 
         [Test]
         public void Register_ShouldReturnNewRuleSet()
@@ -40,8 +38,10 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Register_ShouldNotModifyOriginalRuleSet()
         {
-            LoweringRuleSet rules = new();
-            LoweringRuleSet registeredRules = rules.Register<DoctypeNode>(static (_, _, _) => { });
+            LoweringRuleSet
+                rules = new(),
+                registeredRules = rules.Register<DoctypeNode>(static (_, _, _) => { });
+
             DoctypeNode node = new(default, "html");
 
             Assert.Multiple(() =>

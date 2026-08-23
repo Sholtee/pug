@@ -55,14 +55,17 @@ CompilationUnitSyntax
 Initially it contains only the template data type:
 
 ```csharp
-internal sealed record LoweringRequest(TypeSyntax DataType);
+internal sealed record LoweringRequest(TypeSyntax DataType)
+{
+    public LoweringRequest(Type dataType, CompilationContext? compilationContext = null);
+}
 ```
 
 The property is named `DataType`, following existing parser model properties such as `ExpressionSyntax Value` and `ExpressionSyntax Items`.
 
 The `TypeSyntax` boundary supports both compilation paths:
 
-- Runtime compilation creates a `CompilationContext`, converts a reflection `Type` to a fully qualified `TypeSyntax`, registers its assembly through that context, and then constructs the request.
+- Runtime compilation creates a `CompilationContext` and constructs the request through its reflection-backed `Type` overload. The overload converts the type to fully qualified syntax and registers it through that context.
 - A source generator supplies the `TypeSyntax` resolved from the consuming compilation and does not create a `CompilationContext`. This allows a source-defined type such as `PageData` to retain its appropriate source spelling.
 
 Additional caller-selected inputs may be added later when required, such as the generated type name or lowering target. Mutable state, generated identifiers, and services do not belong in the request.
@@ -114,6 +117,8 @@ It contains only generally reusable Roslyn construction operations:
 ```csharp
 internal abstract class SyntaxLowererBase
 {
+    public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type);
+
     protected static TypeSyntax CreateType(LoweringContext context, Type type);
 
     protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value);
@@ -124,7 +129,7 @@ internal abstract class SyntaxLowererBase
 }
 ```
 
-The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Helpers that create a type receive the current `LoweringContext` and conditionally register the type through the operation's `CompilationContext`. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
+The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helper receives the current `LoweringContext` and delegates to the public static overload taking a `CompilationContext`. The reflection-backed `LoweringRequest` constructor uses the same overload directly, so conversion and conditional reference registration remain single-sourced. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
 
 The base should not accumulate helpers that are meaningful to only one PUG construct. For example, attribute-item creation belongs to `ElementLowerer`, and mixin callback creation belongs to `MixinLowerer`.
 
@@ -338,10 +343,9 @@ For runtime compilation:
 
 ```text
 CompilationContext + System.Type
-   -> reflection type-to-syntax conversion
-   -> reference registration in that CompilationContext
-   -> TypeSyntax
-   -> LoweringRequest
+   -> LoweringRequest reflection-backed constructor
+   -> SyntaxLowererBase.CreateType(CompilationContext, Type)
+   -> TypeSyntax + reference registration in that CompilationContext
    -> AstLowerer.Lower(..., CompilationContext)
 ```
 
@@ -354,7 +358,7 @@ Attribute or semantic-model data type
    -> AstLowerer.Lower(..., null)
 ```
 
-The existing reflection conversion in `SyntaxFactoryBase` may be extracted into a narrowly scoped type-syntax converter if both the request-construction path and concrete lowerers need it. Such an extraction should cover only type conversion and reference tracking; it should not reintroduce a detached general-purpose generated-syntax factory.
+The public static `SyntaxLowererBase.CreateType` overload owns reflection type conversion and optional reference tracking for both the request-construction path and concrete lowerers. A separate converter type is unnecessary because the base is stateless and internal.
 
 ## Suggested file layout
 
@@ -386,7 +390,7 @@ The repository directory structure documentation should be updated only if the d
 
 The lowering subsystem should have tests at three levels:
 
-1. `SyntaxLowererBase` tests for type, literal, attribute, and object construction. These evolve from the existing `SyntaxFactoryBaseTests`.
+1. `SyntaxLowererBase` tests for type, literal, attribute, and object construction. These evolve from the existing `SyntaxFactoryBaseTests`; `LoweringRequest` tests cover reflection-backed construction and reference registration.
 2. Focused tests for every concrete lowerer, including empty output such as silent comments and multi-statement output such as elements and `each`/`else`.
 3. End-to-end snapshots and compilation tests that lower complete `Document` values, normalize the resulting C# syntax, and verify that Roslyn can compile it.
 
