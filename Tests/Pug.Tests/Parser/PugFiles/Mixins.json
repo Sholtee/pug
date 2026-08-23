@@ -59,7 +59,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022Caller body\u0022",
-              "MustEscape": false,
+              "MustEscape": true,
               "Source": "Mixins.pug@6:5-6:16"
             }
           ],

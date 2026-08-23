@@ -23,7 +23,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
-                  "MustEscape": false,
+                  "MustEscape": true,
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
@@ -44,7 +44,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Unknown\u0022",
-                  "MustEscape": false,
+                  "MustEscape": true,
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],

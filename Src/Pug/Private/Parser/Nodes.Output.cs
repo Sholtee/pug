@@ -34,13 +34,13 @@ namespace Pug.Parser
         );
 
         /// <summary>
-        /// Creates an unescaped string-literal expression node from a text token.
+        /// Creates an escaped string-literal output node from a text token.
         /// </summary>
         public static TextNode Parse(TextToken token) => new
         (
             SourceSpan.From(token),
             CreateStaticExpression(token.Value),
-            false
+            true
         );
 
         /// <summary>

@@ -10,7 +10,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022Before \u0022",
-          "MustEscape": false,
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@1:3-1:10"
         },
         {
@@ -30,7 +30,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022important \u0022",
-              "MustEscape": false,
+              "MustEscape": true,
               "Source": "TextAndInterpolation.pug@1:35-1:45"
             },
             {
@@ -45,7 +45,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022 after\u0022",
-          "MustEscape": false,
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@1:53-1:59"
         }
       ],
@@ -57,7 +57,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022Hello \u0022",
-          "MustEscape": false,
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:3-2:9"
         },
         {
@@ -69,7 +69,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022; raw \u0022",
-          "MustEscape": false,
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:16-2:22"
         },
         {
@@ -81,7 +81,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022.\u0022",
-          "MustEscape": false,
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:29-2:30"
         }
       ],

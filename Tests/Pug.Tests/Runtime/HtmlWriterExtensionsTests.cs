@@ -206,12 +206,16 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void WriteContent_ShouldWriteEscapedValuesInOrder()
+        public static void WriteContent_ShouldSupportStaticInvocationAndWriteEscapedValuesInOrder()
         {
             object escaped = "<escaped>";
 
             Assert.That(
-                Render(xmlWriter => xmlWriter.WriteContent("before ", ContentItem.Escaped(escaped), " after")),
+                Render(htmlWriter => HtmlWriterExtensions.WriteContent(
+                    htmlWriter,
+                    ContentItem.Escaped("before "),
+                    ContentItem.Escaped(escaped),
+                    ContentItem.Escaped(" after"))),
                 Is.EqualTo("<element>before &lt;escaped&gt; after</element>"));
         }
 

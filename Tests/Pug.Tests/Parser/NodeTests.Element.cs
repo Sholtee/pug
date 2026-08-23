@@ -334,7 +334,7 @@ namespace Pug.Parser.Tests
             Assert.That(node.Body.Nodes, Has.Count.EqualTo(2));
             Assert.That(node.Body.Nodes[0], Is.TypeOf<TextNode>());
             Assert.That(((TextNode) node.Body.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"  first line\\n  second \""));
-            Assert.That(((TextNode) node.Body.Nodes[0]).MustEscape, Is.False);
+            Assert.That(((TextNode) node.Body.Nodes[0]).MustEscape, Is.True);
             Assert.That(node.Body.Nodes[1], Is.TypeOf<TextNode>());
             Assert.That(((TextNode) node.Body.Nodes[1]).Expression.ToFullString(), Is.EqualTo("value"));
         }

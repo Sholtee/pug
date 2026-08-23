@@ -16,7 +16,7 @@ namespace Pug.Parser.Tests
     internal sealed class TextNodeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldCreateUnescapedLiteralExpressionAndPreserveSource()
+        public static void Parse_ShouldCreateEscapedLiteralExpressionAndPreserveSource()
         {
             TextToken token = new()
             {
@@ -36,7 +36,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Source, Is.EqualTo(Source(2, 3, 8)));
                     Assert.That(expression.Kind(), Is.EqualTo(SyntaxKind.StringLiteralExpression));
                     Assert.That(expression.Token.ValueText, Is.EqualTo("Hello"));
-                    Assert.That(node.MustEscape, Is.False);
+                    Assert.That(node.MustEscape, Is.True);
                 }
             );
         }
@@ -85,15 +85,15 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(((TextNode) node.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"Hello \""));
-                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.False);
+                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.True);
                     Assert.That(((TextNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
                     Assert.That(((TextNode) node.Content.Nodes[1]).MustEscape, Is.True);
                     Assert.That(((TextNode) node.Content.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\"; raw \""));
-                    Assert.That(((TextNode) node.Content.Nodes[2]).MustEscape, Is.False);
+                    Assert.That(((TextNode) node.Content.Nodes[2]).MustEscape, Is.True);
                     Assert.That(((TextNode) node.Content.Nodes[3]).Expression.ToFullString(), Is.EqualTo("html"));
                     Assert.That(((TextNode) node.Content.Nodes[3]).MustEscape, Is.False);
                     Assert.That(((TextNode) node.Content.Nodes[4]).Expression.ToFullString(), Is.EqualTo("\".\""));
-                    Assert.That(((TextNode) node.Content.Nodes[4]).MustEscape, Is.False);
+                    Assert.That(((TextNode) node.Content.Nodes[4]).MustEscape, Is.True);
                 }
             );
         }

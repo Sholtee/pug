@@ -12,6 +12,7 @@ pug/
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
+|       |   |   `-- Rules/                 Concrete parser-node lowering modules
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and streaming token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules

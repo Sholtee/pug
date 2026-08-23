@@ -62,7 +62,7 @@ namespace Pug.ASTLowerer.Tests
         (
             new LoweringRuleSet(),
             new LoweringRequest(IdentifierName("Data")),
-            CompilationContext.CreateDefault();
+            CompilationContext.CreateDefault()
         );
 
         [TestCaseSource(nameof(CreateTypeTestCases))]

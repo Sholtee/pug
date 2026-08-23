@@ -27,7 +27,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Pending\u0022",
-                  "MustEscape": false,
+                  "MustEscape": true,
                   "Source": "BlockExpansion.pug@2:28-2:35"
                 }
               ],
@@ -48,7 +48,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Hidden\u0022",
-                  "MustEscape": false,
+                  "MustEscape": true,
                   "Source": "BlockExpansion.pug@3:9-3:15"
                 }
               ],
@@ -83,7 +83,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022Empty\u0022",
-              "MustEscape": false,
+              "MustEscape": true,
               "Source": "BlockExpansion.pug@5:9-5:14"
             }
           ],
@@ -152,7 +152,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022Caller body\u0022",
-              "MustEscape": false,
+              "MustEscape": true,
               "Source": "BlockExpansion.pug@8:27-8:38"
             }
           ],
@@ -183,7 +183,7 @@
                     {
                       "$type": "TextNode",
                       "Expression": "\u0022Nested\u0022",
-                      "MustEscape": false,
+                      "MustEscape": true,
                       "Source": "BlockExpansion.pug@9:28-9:34"
                     }
                   ],
@@ -211,7 +211,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
-                  "MustEscape": false,
+                  "MustEscape": true,
                   "Source": "BlockExpansion.pug@11:23-11:28"
                 }
               ],
