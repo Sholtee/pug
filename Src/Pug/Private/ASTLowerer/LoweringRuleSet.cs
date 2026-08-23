@@ -98,6 +98,8 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Creates the default rule set.
         /// </summary>
-        public static LoweringRuleSet CreateDefault() => new();
+        public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
+            .Register<OutputLowerer>()
+            .Register<StatementLowerer>();
     }
 }

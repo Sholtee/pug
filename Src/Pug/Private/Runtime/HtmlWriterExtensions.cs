@@ -271,7 +271,7 @@ namespace Pug.Runtime
             {
                 for (int i = 0; i < values.Length; i++)
                 {
-                    string text = values[i].Value?.ToString() ?? string.Empty;
+                    string text = Stringify(values[i].Value);
 
                     if (values[i].MustEscape)
                         htmlWriter.WriteString(text);

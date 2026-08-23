@@ -1,5 +1,5 @@
 /********************************************************************************
-* OutputLowererTests.cs                                                        *
+* OutputLowererTests.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -161,7 +161,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new Block
                 (
-                    new CodeNode(default, SingletonList<StatementSyntax>(ParseStatement("htmlWriter.WriteContent(\"manual\");"))),
+                    new CodeNode(default, SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");"))),
                     CreateLiteral("generated")
                 ),
                 output
