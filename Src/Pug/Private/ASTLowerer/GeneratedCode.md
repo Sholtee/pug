@@ -104,8 +104,9 @@ not re-read.
 
 ## Elements
 
-Element tokens emit `HtmlWriter` calls in document order, closing each element
-after its attributes and children have been written.
+Element tokens emit `HtmlWriter` calls in document order. Every non-empty
+element body is emitted as a C# block so generated indentation and lexical
+scope mirror the element tree; empty bodies omit that block.
 
 ### Regular element
 
@@ -146,16 +147,16 @@ div: span
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteStartElement("span");
-// ...child output...
-htmlWriter.WriteFullEndElement();
+{
+    htmlWriter.WriteStartElement("span");
+    htmlWriter.WriteFullEndElement();
+}
 htmlWriter.WriteFullEndElement();
 ```
 
 ### Nested element with a code statement
 
-When an element body declares C# locals, a generated block limits those locals
-to that element's child-output scope.
+The body block limits C# locals to that element's child-output scope.
 
 ```pug
 div
@@ -169,7 +170,6 @@ htmlWriter.WriteStartElement("div");
 {
     string str = "PUG";
     htmlWriter.WriteStartElement("span");
-    // ...child output...
     htmlWriter.WriteFullEndElement();
 }
 htmlWriter.WriteFullEndElement();
@@ -201,7 +201,9 @@ div Text content
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text content");
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text content");
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -216,7 +218,9 @@ div= expression
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)expression);
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)expression);
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -231,7 +235,9 @@ div!= expression
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)expression);
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)expression);
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -248,8 +254,10 @@ div Text #{expression} and !{trustedMarkup}
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text ", (object?)expression, (object?)" and ");
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)trustedMarkup);
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text ", (object?)expression, (object?)" and ");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)trustedMarkup);
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -269,10 +277,12 @@ div
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression);
-htmlWriter.WriteStartElement("br");
-htmlWriter.WriteEndElement();
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Suffix");
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression);
+    htmlWriter.WriteStartElement("br");
+    htmlWriter.WriteEndElement();
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Suffix");
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -289,7 +299,9 @@ div.
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression, (object?)"\nSuffix");
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression, (object?)"\nSuffix");
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -323,14 +335,15 @@ div({...attributes})
 
 ```csharp
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem(attributes));
-
-// ...child output...
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem(attributes));
+{
+    // ...child output...
+}
 htmlWriter.WriteFullEndElement();
 ```
 
 For `{!...attributes}`, the generated call is
-`htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem(attributes, false));`.
+`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem(attributes, false));`.
 
 ### Escaped attribute spread
 
@@ -350,8 +363,10 @@ The generated item uses the valueless constructor:
 
 ```csharp
 htmlWriter.WriteStartElement("button");
-htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem("{...props}"));
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Submit");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("{...props}"));
+{
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Submit");
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -378,15 +393,17 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 string attrValue = "xyz";
 
 htmlWriter.WriteStartElement("div");
-htmlWriter.WriteAttributes(
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
+    htmlWriter,
     new global::Pug.Runtime.AttributeItem("class", "class-1", false),
     new global::Pug.Runtime.AttributeItem("id", "identifier", false),
     new global::Pug.Runtime.AttributeItem("class", classes),
     new global::Pug.Runtime.AttributeItem("style", styles),
     new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
     new global::Pug.Runtime.AttributeItem("disabled"));
-
-// ...child output...
+{
+    // ...child output...
+}
 htmlWriter.WriteFullEndElement();
 ```
 
@@ -409,7 +426,8 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 string[] arrayClasses = ["class-3"];
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-4" };
 
-htmlWriter.WriteAttributes(
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
+    htmlWriter,
     new global::Pug.Runtime.AttributeItem("class", "class-1", false),
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("class", arrayClasses),
@@ -435,7 +453,8 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "position: absolute;" };
 
-htmlWriter.WriteAttributes(
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
+    htmlWriter,
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("style", styles),
     new global::Pug.Runtime.AttributeItem(overrides, false));
@@ -486,7 +505,8 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
     ["attr-3"] = "added"
 };
 
-htmlWriter.WriteAttributes(
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
+    htmlWriter,
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
     new global::Pug.Runtime.AttributeItem(overrides, false),
@@ -502,7 +522,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-htmlWriter.WriteAttributes(new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
 ```
 
 ## Filters
@@ -627,7 +647,9 @@ each (string value) in expression
 foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
     htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+    {
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+    }
     htmlWriter.WriteFullEndElement();
 }
 ```
@@ -652,14 +674,18 @@ foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
     hasValues_0 = true;
 
     htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+    {
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+    }
     htmlWriter.WriteFullEndElement();
 }
 
 if (!hasValues_0)
 {
     htmlWriter.WriteStartElement("p");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No values");
+    {
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No values");
+    }
     htmlWriter.WriteFullEndElement();
 }
 ```
@@ -753,7 +779,9 @@ switch (role)
     case Role.Admin:
     {
         htmlWriter.WriteStartElement("p");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Administrator");
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Administrator");
+        }
         htmlWriter.WriteFullEndElement();
         break;
     }
@@ -761,7 +789,9 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Admi
     case Role.User:
     {
         htmlWriter.WriteStartElement("p");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"User");
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"User");
+        }
         htmlWriter.WriteFullEndElement();
         break;
     }
@@ -769,7 +799,9 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"User
     default:
     {
         htmlWriter.WriteStartElement("p");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Guest");
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Guest");
+        }
         htmlWriter.WriteFullEndElement();
         break;
     }
@@ -835,7 +867,9 @@ mixin mixinName(string param_1, int param_2)
 async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int param_2, global::Pug.Runtime.MixinBlock block = default)
 {
     htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)param_1);
+    {
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)param_1);
+    }
     htmlWriter.WriteFullEndElement();
 }
 
@@ -870,22 +904,26 @@ mixin wrapper(string title)
 async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug.Runtime.MixinBlock block = default)
 {
     htmlWriter.WriteStartElement("article");
-
-    htmlWriter.WriteStartElement("h2");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)title);
-    htmlWriter.WriteFullEndElement();
-
-    if (block)
     {
-        await block;
-    }
-    else
-    {
-        htmlWriter.WriteStartElement("p");
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No content");
+        htmlWriter.WriteStartElement("h2");
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)title);
+        }
         htmlWriter.WriteFullEndElement();
-    }
 
+        if (block)
+        {
+            await block;
+        }
+        else
+        {
+            htmlWriter.WriteStartElement("p");
+            {
+                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No content");
+            }
+            htmlWriter.WriteFullEndElement();
+        }
+    }
     htmlWriter.WriteFullEndElement();
 }
 
@@ -896,7 +934,9 @@ await wrapper(
     new global::Pug.Runtime.MixinBlock(async () =>
     {
         htmlWriter.WriteStartElement("p");
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)await GetBodyAsync());
+        {
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)await GetBodyAsync());
+        }
         htmlWriter.WriteFullEndElement();
     }));
 ```

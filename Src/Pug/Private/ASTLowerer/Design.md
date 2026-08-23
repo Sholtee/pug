@@ -303,7 +303,8 @@ internal sealed class ElementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
     {
         output.Add(CreateStartElement(node, context));
         LowerAttributes(node.Attributes, context, output);
-        context.Lower(node.Body, output);
+        if (node.Body.Nodes.Count > 0)
+            output.Add(context.LowerAsBlock(node.Body));
         output.Add(CreateEndElement(node, context));
     }
 

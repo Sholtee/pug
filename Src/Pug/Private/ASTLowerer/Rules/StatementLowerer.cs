@@ -91,13 +91,6 @@ namespace Pug.ASTLowerer
         );
         #endregion
 
-        /// <summary>
-        /// Creates a statement lowerer.
-        /// </summary>
-        public StatementLowerer()
-        {
-        }
-
         /// <inheritdoc/>
         public LoweringRuleSet Register(LoweringRuleSet rules) => rules
             .Register<DoctypeNode>(Lower)

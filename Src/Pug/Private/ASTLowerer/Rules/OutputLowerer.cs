@@ -108,13 +108,6 @@ namespace Pug.ASTLowerer
         }
         #endregion
 
-        /// <summary>
-        /// Creates an output lowerer.
-        /// </summary>
-        public OutputLowerer()
-        {
-        }
-
         /// <inheritdoc/>
         public LoweringRuleSet Register(LoweringRuleSet rules) => rules
             .Register<OutputNode>(Lower)
