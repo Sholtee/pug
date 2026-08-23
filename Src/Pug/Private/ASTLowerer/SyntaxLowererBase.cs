@@ -1,5 +1,5 @@
 /********************************************************************************
-* SyntaxFactoryBase.cs                                                          *
+* SyntaxLowererBase.cs                                                          *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,13 +15,12 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
-    using Compilation;
     using Properties;
 
     /// <summary>
-    /// Represents the base class of syntax factories.
+    /// Provides shared Roslyn construction operations for syntax lowerers.
     /// </summary>
-    internal abstract class SyntaxFactoryBase(CompilationContext compilationContext)
+    internal abstract class SyntaxLowererBase
     {
         #region Private
         /// <summary>
@@ -89,7 +88,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected TypeSyntax ConvertToTypeSyntax(Type type)
+        protected static TypeSyntax CreateType(LoweringContext context, Type type)
         {
             if (type == typeof(void))
                 return PredefinedType
@@ -100,7 +99,7 @@ namespace Pug.ASTLowerer
             if (type.IsArray)
                 return ArrayType
                 (
-                    ConvertToTypeSyntax(type.GetElementType()!)
+                    CreateType(context, type.GetElementType()!)
                 )
                 .WithRankSpecifiers
                 (
@@ -121,7 +120,7 @@ namespace Pug.ASTLowerer
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) ConvertToTypeSyntax(GetEnclosingType(type)!)
+                    (NameSyntax) CreateType(context, GetEnclosingType(type)!)
                 );
 
             IReadOnlyList<string> parts = GetDelimitedName(type);
@@ -136,7 +135,7 @@ namespace Pug.ASTLowerer
                 GetOwnGenericArguments(type)
                     .Select
                     (
-                        ConvertToTypeSyntax
+                        genericArgument => CreateType(context, genericArgument)
                     )
                     .ToList() is { Count: > 0 } genericArguments
                         ? GenericName(parts[^1]).WithTypeArgumentList
@@ -149,7 +148,7 @@ namespace Pug.ASTLowerer
                         : IdentifierName(parts[^1])
             );
 
-            CompilationContext.AddType(type);
+            context.CompilationContext?.AddType(type);
 
             if (type is { IsNested: false, IsGenericParameter: false })
                 names[0] = AliasQualifiedName
@@ -170,7 +169,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected TypeSyntax ConvertToTypeSyntax<T>() => ConvertToTypeSyntax(typeof(T));
+        protected static TypeSyntax CreateType<T>(LoweringContext context) => CreateType(context, typeof(T));
 
         /// <summary>
         /// Qualifies a sequence of names from left to right.
@@ -203,7 +202,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected ExpressionSyntax ConvertToLiteralExpression(object? value) => value switch
+        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => value switch
         {
             null => LiteralExpression(SyntaxKind.NullLiteralExpression),
             int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
@@ -212,10 +211,10 @@ namespace Pug.ASTLowerer
             string text => LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(text)),
             Enum enumeration => CastExpression
             (
-                ConvertToTypeSyntax(enumeration.GetType()),
-                ConvertToLiteralExpression(Convert.ToInt32(enumeration))
+                CreateType(context, enumeration.GetType()),
+                CreateLiteral(context, Convert.ToInt32(enumeration))
             ),
-            _ => throw new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, nameof(value))
+            _ => throw new ArgumentException(Resources.SyntaxLowererBase_UnsupportedLiteral, nameof(value))
         };
 
         /// <summary>
@@ -224,29 +223,29 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected AttributeSyntax CreateAttribute(Type attributeType, IReadOnlyCollection<object?>? constructorArguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        protected static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
         {
             AttributeSyntax attribute = Attribute
             (
-                (NameSyntax) ConvertToTypeSyntax(attributeType)
+                (NameSyntax) CreateType(context, type)
             );
 
-            List<AttributeArgumentSyntax> arguments = [];
+            List<AttributeArgumentSyntax> attributeArguments = [];
 
-            if (constructorArguments?.Count > 0)
-                arguments.AddRange
+            if (arguments?.Count > 0)
+                attributeArguments.AddRange
                 (
-                    constructorArguments.Select
+                    arguments.Select
                     (
                         argument => AttributeArgument
                         (
-                            ConvertToLiteralExpression(argument)
+                            CreateLiteral(context, argument)
                         )
                     )
                 );
 
             if (initializers?.Count > 0)
-                arguments.AddRange
+                attributeArguments.AddRange
                 (
                     initializers.Select
                     (
@@ -264,7 +263,7 @@ namespace Pug.ASTLowerer
             (
                 AttributeArgumentList
                 (
-                    SeparatedList(arguments)
+                    SeparatedList(attributeArguments)
                 )
             );
         }
@@ -275,11 +274,11 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected ObjectCreationExpressionSyntax CreateObject(Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        protected static ObjectCreationExpressionSyntax CreateObject(LoweringContext context, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
         {
             ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression
             (
-                ConvertToTypeSyntax(type)
+                CreateType(context, type)
             );
 
             if (arguments?.Count > 0)
@@ -317,10 +316,5 @@ namespace Pug.ASTLowerer
 
             return objectCreation;
         }
-
-        /// <summary>
-        /// Gets the compilation context shared by this factory and the syntax factories built on it.
-        /// </summary>
-        public CompilationContext CompilationContext { get; } = compilationContext;
     }
 }

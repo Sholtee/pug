@@ -1,5 +1,5 @@
 /********************************************************************************
-* SyntaxFactoryBaseTests.cs                                                     *
+* SyntaxLowererBaseTests.cs                                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -21,13 +21,9 @@ namespace Pug.ASTLowerer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class SyntaxFactoryBaseTests
+    internal sealed class SyntaxLowererBaseTests
     {
         #region Private
-        private sealed class TestSyntaxFactory(CompilationContext compilationContext) : SyntaxFactoryBase(compilationContext)
-        {
-        }
-
         private sealed class Nested;
 
         private sealed class GrandParent<T>
@@ -38,13 +34,12 @@ namespace Pug.ASTLowerer.Tests
             }
         }
 
-        private CompilationContext _compilationContext = null!;
-        private SyntaxFactoryBase _factory = null!;
+        private LoweringContext _context = null!;
 
         private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace().ToFullString();
         #endregion
 
-        public static IEnumerable<object[]> ConvertToTypeSyntaxTestCases
+        public static IEnumerable<object[]> CreateTypeTestCases
         {
             get
             {
@@ -56,43 +51,57 @@ namespace Pug.ASTLowerer.Tests
                 yield return [typeof(List<>), "global::System.Collections.Generic.List<T>"];
                 yield return [typeof(List<int>), "global::System.Collections.Generic.List<global::System.Int32>"];
                 yield return [typeof(Dictionary<string, int>), "global::System.Collections.Generic.Dictionary<global::System.String, global::System.Int32>"];
-                yield return [typeof(Nested), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.Nested"];
-                yield return [typeof(GrandParent<>.Parent<>.Child), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<T>.Parent<TValue>.Child"];
-                yield return [typeof(GrandParent<int>.Parent<string>.Child), "global::Pug.ASTLowerer.Tests.SyntaxFactoryBaseTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
+                yield return [typeof(Nested), "global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"];
+                yield return [typeof(GrandParent<>.Parent<>.Child), "global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.GrandParent<T>.Parent<TValue>.Child"];
+                yield return [typeof(GrandParent<int>.Parent<string>.Child), "global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
             }
         }
 
         [SetUp]
-        public void Setup()
-        {
-            _compilationContext = CompilationContext.CreateDefault();
-            _factory = new TestSyntaxFactory(_compilationContext);
-        }
+        public void Setup() => _context = new LoweringContext
+        (
+            new LoweringRuleSet(),
+            new LoweringRequest(IdentifierName("Data")),
+            CompilationContext.CreateDefault();
+        );
 
-        [TestCaseSource(nameof(ConvertToTypeSyntaxTestCases))]
-        public void ConvertToTypeSyntax_ShouldCreateEquivalentSyntax(Type type, string expected) =>
-            Assert.That(Normalize(_factory.ConvertToTypeSyntax(type)), Is.EqualTo(expected));
-
-        [Test]
-        public void ConvertToTypeSyntax_ShouldRegisterDeclaringAssembly()
-        {
-            _factory.ConvertToTypeSyntax<Nested>();
-
-            Assert.That(_compilationContext.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
-        }
+        [TestCaseSource(nameof(CreateTypeTestCases))]
+        public void CreateType_ShouldCreateEquivalentSyntax(Type type, string expected) =>
+            Assert.That(Normalize(SyntaxLowererBase.CreateType(_context, type)), Is.EqualTo(expected));
 
         [Test]
-        public void ConvertToTypeSyntax_ShouldRegisterType()
+        public void CreateType_ShouldRegisterDeclaringAssembly()
         {
-            _factory.ConvertToTypeSyntax<Nested>();
+            SyntaxLowererBase.CreateType<Nested>(_context);
 
-            Assert.That(_compilationContext.Types, Does.Contain(typeof(Nested)));
+            Assert.That(_context.CompilationContext!.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
+        }
+
+        [Test]
+        public void CreateType_ShouldRegisterType()
+        {
+            SyntaxLowererBase.CreateType<Nested>(_context);
+
+            Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
+        }
+
+        [Test]
+        public void CreateType_ShouldNotRequireCompilationContext()
+        {
+            LoweringContext context = new
+            (
+                new LoweringRuleSet(),
+                new LoweringRequest(IdentifierName("Data")),
+                null
+            );
+
+            Assert.That(Normalize(SyntaxLowererBase.CreateType<Nested>(context)), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
         }
 
         [Test]
         public void Qualify_ShouldQualifyNames()
         {
-            NameSyntax actual = SyntaxFactoryBase.Qualify
+            NameSyntax actual = SyntaxLowererBase.Qualify
             (
                 IdentifierName("System"),
                 IdentifierName("Collections"),
@@ -109,21 +118,21 @@ namespace Pug.ASTLowerer.Tests
         [TestCase(false, "false")]
         [TestCase("pug", "\"pug\"")]
         [TestCase(BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance, "(global::System.Reflection.BindingFlags)22")]
-        public void ConvertToLiteralExpression_ShouldCreateEquivalentSyntax(object? literal, string expected) =>
-            Assert.That(Normalize(_factory.ConvertToLiteralExpression(literal)), Is.EqualTo(expected));
+        public void CreateLiteral_ShouldCreateEquivalentSyntax(object? literal, string expected) =>
+            Assert.That(Normalize(SyntaxLowererBase.CreateLiteral(_context, literal)), Is.EqualTo(expected));
 
         [Test]
-        public void ConvertToLiteralExpression_ShouldRejectUnsupportedValues()
+        public void CreateLiteral_ShouldRejectUnsupportedValues()
         {
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => _factory.ConvertToLiteralExpression(typeof(string)))!;
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxLowererBase.CreateLiteral(_context, typeof(string)))!;
 
-            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, "value").Message));
+            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxLowererBase_UnsupportedLiteral, "value").Message));
         }
 
         [Test]
         public void CreateAttribute_ShouldCreateConstructorArguments()
         {
-            AttributeSyntax actual = _factory.CreateAttribute(typeof(ObsoleteAttribute), ["message"]);
+            AttributeSyntax actual = SyntaxLowererBase.CreateAttribute(_context, typeof(ObsoleteAttribute), ["message"]);
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute(\"message\")"));
         }
@@ -131,8 +140,9 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateAttribute_ShouldCreateNamedArguments()
         {
-            AttributeSyntax actual = _factory.CreateAttribute
+            AttributeSyntax actual = SyntaxLowererBase.CreateAttribute
             (
+                _context,
                 typeof(ObsoleteAttribute),
                 initializers: new Dictionary<string, ExpressionSyntax>
                 {
@@ -146,7 +156,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateObject_ShouldCreateConstructorArguments()
         {
-            ExpressionSyntax actual = _factory.CreateObject(typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
+            ExpressionSyntax actual = SyntaxLowererBase.CreateObject(_context, typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
 
             Assert.That(Normalize(actual), Is.EqualTo("new global::System.Collections.Generic.List<global::System.Int32>(4)"));
         }
@@ -154,8 +164,9 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateObject_ShouldCreateInitializerExpressions()
         {
-            ExpressionSyntax actual = _factory.CreateObject
+            ExpressionSyntax actual = SyntaxLowererBase.CreateObject
             (
+                _context,
                 typeof(List<int>),
                 initializers: new Dictionary<string, ExpressionSyntax>
                 {

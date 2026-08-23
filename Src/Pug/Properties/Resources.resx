@@ -204,7 +204,13 @@
   <data name="Compiler_CompilationFailed" xml:space="preserve">
     <value>Compilation failed: {0}</value>
   </data>
-  <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
+  <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
+    <value>A lowering rule is already registered for node type '{0}'.</value>
+  </data>
+  <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
+    <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
+  </data>
+  <data name="SyntaxLowererBase_UnsupportedLiteral" xml:space="preserve">
     <value>The value is not a supported literal.</value>
   </data>
 </root>

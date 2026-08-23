@@ -71,7 +71,7 @@ namespace Pug.Compilation
                         !Version.TryParse(Path.GetFileName(candidate), out Version? candidateVersion) ||
                         candidateVersion.Major != runtimeVersion.Major ||
                         candidateVersion.Minor != runtimeVersion.Minor ||
-                        selectedVersion is not null && candidateVersion.CompareTo(selectedVersion) <= 0
+                        (selectedVersion is not null && candidateVersion.CompareTo(selectedVersion) <= 0)
                     )
                         continue;
 

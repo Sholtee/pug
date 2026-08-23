@@ -133,7 +133,7 @@ The base should not accumulate helpers that are meaningful to only one PUG const
 `LoweringRuleSet` maps each concrete `Node` type to a typed lowering delegate.
 
 ```csharp
-internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, List<StatementSyntax> output) where TNode : Node;
+internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
 ```
 
 Its conceptual API is:
@@ -143,7 +143,7 @@ internal sealed class LoweringRuleSet
 {
     public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node;
 
-    public void Lower(Node node, LoweringContext context, List<StatementSyntax> output);
+    public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output);
 
     public static LoweringRuleSet CreateDefault();
 }
@@ -152,13 +152,15 @@ internal sealed class LoweringRuleSet
 Registration and dispatch follow these rules:
 
 - Registration is explicit and does not require reflection.
+- Registration returns a new rule set backed by an `ImmutableDictionary`; it never mutates the original rule set.
+- Registration and dispatch may run concurrently because every published rule set is immutable.
 - Each concrete node type has exactly one registration.
 - Duplicate registration fails while the default rule set is being constructed.
 - Dispatch uses the exact runtime node type; it does not silently fall back to a base-node handler.
 - A missing registration is an internal lowering error reported with the node type and source span.
 - Any exception text that can surface to a caller is stored in `Resources.resx`.
 
-The rule set retains the registered instance delegates, and therefore also retains their concrete lowerer instances for its lifetime. These instances are stateless and do not retain a `CompilationContext`.
+Each immutable rule-set instance retains its registered instance delegates, and therefore also retains their concrete lowerer instances for its lifetime. These instances are stateless and do not retain a `CompilationContext`.
 
 ### Default registrations
 
@@ -169,14 +171,14 @@ public static LoweringRuleSet CreateDefault()
 {
     LoweringRuleSet rules = new();
 
-    new CaseLowerer().Register(rules);
-    new ConditionalLowerer().Register(rules);
-    new EachLowerer().Register(rules);
-    new ElementLowerer().Register(rules);
-    new FilterLowerer().Register(rules);
-    new MixinLowerer().Register(rules);
-    new OutputLowerer().Register(rules);
-    new StatementLowerer().Register(rules);
+    rules = new CaseLowerer().Register(rules);
+    rules = new ConditionalLowerer().Register(rules);
+    rules = new EachLowerer().Register(rules);
+    rules = new ElementLowerer().Register(rules);
+    rules = new FilterLowerer().Register(rules);
+    rules = new MixinLowerer().Register(rules);
+    rules = new OutputLowerer().Register(rules);
+    rules = new StatementLowerer().Register(rules);
 
     return rules;
 }
@@ -208,19 +210,17 @@ A lowerer with multiple node types registers an overload for each concrete type:
 ```csharp
 internal sealed class OutputLowerer : SyntaxLowererBase
 {
-    public void Register(LoweringRuleSet rules)
-    {
+    public LoweringRuleSet Register(LoweringRuleSet rules) =>
         rules
             .Register<OutputNode>(Lower)
             .Register<TextNode>(Lower);
-    }
 
-    private void Lower(OutputNode node, LoweringContext context, List<StatementSyntax> output)
+    private void Lower(OutputNode node, LoweringContext context, IList<StatementSyntax> output)
     {
         // Lower the output container.
     }
 
-    private void Lower(TextNode node, LoweringContext context, List<StatementSyntax> output)
+    private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
     {
         // Lower one text expression.
     }
@@ -250,7 +250,7 @@ internal sealed class LoweringContext
 {
     public LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext);
 
-    public void Lower(Block block, List<StatementSyntax> output);
+    public void Lower(Block block, IList<StatementSyntax> output);
 
     public SyntaxList<StatementSyntax> Lower(Block block);
 
@@ -290,9 +290,9 @@ Each lowerer is stateless, inherits `SyntaxLowererBase`, registers its supported
 ```csharp
 internal sealed class ElementLowerer : SyntaxLowererBase
 {
-    public void Register(LoweringRuleSet rules) => rules.Register<ElementNode>(Lower);
+    public LoweringRuleSet Register(LoweringRuleSet rules) => rules.Register<ElementNode>(Lower);
 
-    private void Lower(ElementNode node, LoweringContext context, List<StatementSyntax> output)
+    private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
     {
         output.Add(CreateStartElement(node, context));
         LowerAttributes(node.Attributes, context, output);
@@ -305,7 +305,7 @@ internal sealed class ElementLowerer : SyntaxLowererBase
         // Element-specific Roslyn construction.
     }
 
-    private void LowerAttributes(IReadOnlyList<ElementAttributeItem> attributes, LoweringContext context, List<StatementSyntax> output)
+    private void LowerAttributes(IReadOnlyList<ElementAttributeItem> attributes, LoweringContext context, IList<StatementSyntax> output)
     {
         // Attribute-specific Roslyn construction using
         // CreateObject(context, ...), CreateLiteral(context, ...), etc.
