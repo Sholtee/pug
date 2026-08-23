@@ -188,7 +188,7 @@ public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
     .Register<FilterLowerer>()
     .Register<MixinLowerer>()
     .Register<OutputLowerer>()
-    .Register<StatementLowerer>();
+    .Register<SimpleStatementLowerer>();
 ```
 
 Registration order has no dispatch semantics because rules are selected by the exact concrete node type. The order above is deterministic only to keep the composition easy to review.
@@ -207,10 +207,10 @@ The default mappings are:
 | `MixinBlockNode` | `MixinLowerer` |
 | `OutputNode` | `OutputLowerer` |
 | `TextNode` | `OutputLowerer` |
-| `DoctypeNode` | `StatementLowerer` |
-| `CommentNode` | `StatementLowerer` |
-| `CodeNode` | `StatementLowerer` |
-| `WhileNode` | `StatementLowerer` |
+| `DoctypeNode` | `SimpleStatementLowerer` |
+| `CommentNode` | `SimpleStatementLowerer` |
+| `CodeNode` | `SimpleStatementLowerer` |
+| `WhileNode` | `SimpleStatementLowerer` |
 
 A lowerer with multiple node types registers an overload for each concrete type:
 
@@ -290,7 +290,7 @@ Lowerers are grouped by related syntax, mirroring the current parser node layout
 | `CaseLowerer` | `CaseNode` and its sections |
 | `MixinLowerer` | `MixinDeclarationNode`, `MixinCallNode`, `MixinBlockNode` |
 | `FilterLowerer` | `FilterNode` and filter arguments |
-| `StatementLowerer` | Doctype, comment, code, while, and other simple statements |
+| `SimpleStatementLowerer` | Doctype, comment, code, while, and other simple statements |
 
 Each lowerer is stateless, inherits `SyntaxLowererBase`, registers its supported nodes, and contains the actual C# generation for those nodes:
 
@@ -384,7 +384,7 @@ Private/ASTLowerer/
     |-- FilterLowerer.cs
     |-- MixinLowerer.cs
     |-- OutputLowerer.cs
-    `-- StatementLowerer.cs
+    `-- SimpleStatementLowerer.cs
 ```
 
 The repository directory structure documentation should be updated only if the directory is renamed or repurposed; adding the individual implementation files does not require listing each file in the root directory tree.
