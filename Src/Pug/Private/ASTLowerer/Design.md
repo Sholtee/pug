@@ -139,6 +139,11 @@ The base should not accumulate helpers that are meaningful to only one PUG const
 
 ```csharp
 internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
+
+internal interface ILoweringRuleRegistrar
+{
+    LoweringRuleSet Register(LoweringRuleSet rules);
+}
 ```
 
 Its conceptual API is:
@@ -146,6 +151,8 @@ Its conceptual API is:
 ```csharp
 internal sealed class LoweringRuleSet
 {
+    public LoweringRuleSet Register<TLowerer>() where TLowerer : ILoweringRuleRegistrar, new();
+
     public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node;
 
     public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output);
@@ -157,6 +164,7 @@ internal sealed class LoweringRuleSet
 Registration and dispatch follow these rules:
 
 - Registration is explicit and does not require reflection.
+- Concrete lowerers implement `ILoweringRuleRegistrar` and have a public parameterless constructor so they can be composed through `Register<TLowerer>()`.
 - Registration returns a new rule set backed by an `ImmutableDictionary`; it never mutates the original rule set.
 - Registration and dispatch may run concurrently because every published rule set is immutable.
 - Each concrete node type has exactly one registration.
@@ -172,21 +180,15 @@ Each immutable rule-set instance retains its registered instance delegates, and 
 `CreateDefault` explicitly constructs every lowering module and asks it to register its rules:
 
 ```csharp
-public static LoweringRuleSet CreateDefault()
-{
-    LoweringRuleSet rules = new();
-
-    rules = new CaseLowerer().Register(rules);
-    rules = new ConditionalLowerer().Register(rules);
-    rules = new EachLowerer().Register(rules);
-    rules = new ElementLowerer().Register(rules);
-    rules = new FilterLowerer().Register(rules);
-    rules = new MixinLowerer().Register(rules);
-    rules = new OutputLowerer().Register(rules);
-    rules = new StatementLowerer().Register(rules);
-
-    return rules;
-}
+public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
+    .Register<CaseLowerer>()
+    .Register<ConditionalLowerer>()
+    .Register<EachLowerer>()
+    .Register<ElementLowerer>()
+    .Register<FilterLowerer>()
+    .Register<MixinLowerer>()
+    .Register<OutputLowerer>()
+    .Register<StatementLowerer>();
 ```
 
 Registration order has no dispatch semantics because rules are selected by the exact concrete node type. The order above is deterministic only to keep the composition easy to review.
@@ -213,7 +215,7 @@ The default mappings are:
 A lowerer with multiple node types registers an overload for each concrete type:
 
 ```csharp
-internal sealed class OutputLowerer : SyntaxLowererBase
+internal sealed class OutputLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
 {
     public LoweringRuleSet Register(LoweringRuleSet rules) =>
         rules
@@ -293,7 +295,7 @@ Lowerers are grouped by related syntax, mirroring the current parser node layout
 Each lowerer is stateless, inherits `SyntaxLowererBase`, registers its supported nodes, and contains the actual C# generation for those nodes:
 
 ```csharp
-internal sealed class ElementLowerer : SyntaxLowererBase
+internal sealed class ElementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
 {
     public LoweringRuleSet Register(LoweringRuleSet rules) => rules.Register<ElementNode>(Lower);
 

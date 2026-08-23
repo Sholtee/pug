@@ -20,6 +20,16 @@ namespace Pug.ASTLowerer.Tests
     [TestFixture]
     internal sealed class LoweringRuleSetTests
     {
+        private sealed class TestLowerer : ILoweringRuleRegistrar
+        {
+            public TestLowerer()
+            {
+            }
+
+            public LoweringRuleSet Register(LoweringRuleSet rules) =>
+                rules.Register<DoctypeNode>(static (_, _, _) => { });
+        }
+
         private static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,
@@ -33,6 +43,14 @@ namespace Pug.ASTLowerer.Tests
             LoweringRuleSet rules = new();
 
             Assert.That(rules.Register<DoctypeNode>(static (_, _, _) => { }), Is.Not.SameAs(rules));
+        }
+
+        [Test]
+        public void RegisterLowerer_ShouldRegisterItsRules()
+        {
+            LoweringRuleSet rules = new LoweringRuleSet().Register<TestLowerer>();
+
+            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []));
         }
 
         [Test]
