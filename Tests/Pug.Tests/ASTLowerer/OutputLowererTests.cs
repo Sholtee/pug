@@ -15,6 +15,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Parser;
+    using Runtime;
 
     [TestFixture]
     internal sealed class OutputLowererTests
@@ -54,7 +55,7 @@ namespace Pug.ASTLowerer.Tests
 
             rules.Lower(CreateLiteral("Text content"), CreateContext(rules), output);
 
-            Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Escaped(\"Text content\"));"));
+            Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Text content\");"));
         }
 
         [Test]
@@ -68,13 +69,13 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 Normalize(output[0]),
-                Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Trusted(\"<strong>raw</strong>\"));")
+                Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )\"<strong>raw</strong>\");")
             );
         }
 
-        [TestCase(true, "Escaped")]
-        [TestCase(false, "Trusted")]
-        public void Lower_ShouldWrapRenderedExpression(bool mustEscape, string factory)
+        [TestCase(true, nameof(HtmlWriterExtensions.WriteContent))]
+        [TestCase(false, nameof(HtmlWriterExtensions.WriteTrustedContent))]
+        public void Lower_ShouldWriteRenderedExpression(bool mustEscape, string method)
         {
             LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
             List<StatementSyntax> output = [];
@@ -84,12 +85,12 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 Normalize(output[0]),
-                Is.EqualTo($"global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.{factory}(expression));")
+                Is.EqualTo($"global::Pug.Runtime.HtmlWriterExtensions.{method}(htmlWriter, (object? )expression);")
             );
         }
 
         [Test]
-        public void Lower_ShouldBatchAdjacentTextNodes()
+        public void Lower_ShouldBatchAdjacentTextNodesByEscapingMode()
         {
             LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
             List<StatementSyntax> output = [];
@@ -101,22 +102,23 @@ namespace Pug.ASTLowerer.Tests
                     CreateLiteral("Text "),
                     CreateRendered("expression", true),
                     CreateLiteral(" and "),
-                    CreateRendered("trustedMarkup", false)
+                    CreateRendered("trustedMarkup", false),
+                    CreateRendered("moreTrustedMarkup", false),
+                    CreateLiteral(" after")
                 ),
                 output
             );
 
             Assert.Multiple(() =>
             {
-                Assert.That(output, Has.Count.EqualTo(1));
+                Assert.That(output, Has.Count.EqualTo(3));
                 Assert.That
                 (
                     Normalize(output[0]),
-                    Is.EqualTo
-                    (
-                        "global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Escaped(\"Text \"), global::Pug.Runtime.ContentItem.Escaped(expression), global::Pug.Runtime.ContentItem.Escaped(\" and \"), global::Pug.Runtime.ContentItem.Trusted(trustedMarkup));"
-                    )
+                    Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Text \", (object? )expression, (object? )\" and \");")
                 );
+                Assert.That(Normalize(output[1]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )trustedMarkup, (object? )moreTrustedMarkup);"));
+                Assert.That(Normalize(output[2]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\" after\");"));
             });
         }
 
@@ -145,9 +147,9 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(output, Has.Count.EqualTo(3));
-                Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Escaped(\"Before \"), global::Pug.Runtime.ContentItem.Escaped(value));"));
+                Assert.That(Normalize(output[0]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"Before \", (object? )value);"));
                 Assert.That(Normalize(output[1]), Is.EqualTo("separator;"));
-                Assert.That(Normalize(output[2]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Escaped(\" after\"));"));
+                Assert.That(Normalize(output[2]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\" after\");"));
             });
         }
 
@@ -171,7 +173,7 @@ namespace Pug.ASTLowerer.Tests
             {
                 Assert.That(output, Has.Count.EqualTo(2));
                 Assert.That(Normalize(output[0]), Is.EqualTo("htmlWriter.WriteContent(\"manual\");"));
-                Assert.That(Normalize(output[1]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, global::Pug.Runtime.ContentItem.Escaped(\"generated\"));"));
+                Assert.That(Normalize(output[1]), Is.EqualTo("global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )\"generated\");"));
             });
         }
 

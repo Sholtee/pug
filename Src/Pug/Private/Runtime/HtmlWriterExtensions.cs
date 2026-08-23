@@ -263,21 +263,49 @@ namespace Pug.Runtime
             }
 
             /// <summary>
-            /// Writes content values in order, honoring each item's escaping requirement.
+            /// Writes an escaped content value.
+            /// </summary>
+            /// <param name="value">The value to write.</param>
+            /// <returns><paramref name="htmlWriter"/>.</returns>
+            public HtmlWriter WriteContent(object? value)
+            {
+                htmlWriter.WriteString(Stringify(value));
+                return htmlWriter;
+            }
+
+            /// <summary>
+            /// Writes escaped content values in order.
             /// </summary>
             /// <param name="values">The values to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteContent(params ReadOnlySpan<ContentItem> values)
+            public HtmlWriter WriteContent(params ReadOnlySpan<object?> values)
             {
                 for (int i = 0; i < values.Length; i++)
-                {
-                    string text = Stringify(values[i].Value);
+                    htmlWriter.WriteString(Stringify(values[i]));
 
-                    if (values[i].MustEscape)
-                        htmlWriter.WriteString(text);
-                    else
-                        htmlWriter.WriteRaw(text);
-                }
+                return htmlWriter;
+            }
+
+            /// <summary>
+            /// Writes a trusted content value without escaping it.
+            /// </summary>
+            /// <param name="value">The trusted value to write.</param>
+            /// <returns><paramref name="htmlWriter"/>.</returns>
+            public HtmlWriter WriteTrustedContent(object? value)
+            {
+                htmlWriter.WriteRaw(Stringify(value));
+                return htmlWriter;
+            }
+
+            /// <summary>
+            /// Writes trusted content values in order without escaping them.
+            /// </summary>
+            /// <param name="values">The trusted values to write.</param>
+            /// <returns><paramref name="htmlWriter"/>.</returns>
+            public HtmlWriter WriteTrustedContent(params ReadOnlySpan<object?> values)
+            {
+                for (int i = 0; i < values.Length; i++)
+                    htmlWriter.WriteRaw(Stringify(values[i]));
 
                 return htmlWriter;
             }

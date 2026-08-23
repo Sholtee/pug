@@ -213,20 +213,23 @@ namespace Pug.Runtime.Tests
             Assert.That(
                 Render(htmlWriter => HtmlWriterExtensions.WriteContent(
                     htmlWriter,
-                    ContentItem.Escaped("before "),
-                    ContentItem.Escaped(escaped),
-                    ContentItem.Escaped(" after"))),
+                    "before ",
+                    escaped,
+                    " after")),
                 Is.EqualTo("<element>before &lt;escaped&gt; after</element>"));
         }
 
         [Test]
-        public static void WriteContent_ShouldHonorTrustedItems()
+        public static void WriteTrustedContent_ShouldWriteValuesWithoutEscaping()
         {
             Assert.That(
-                Render(xmlWriter => xmlWriter.WriteContent(
-                    "before ",
-                    ContentItem.Trusted("<strong>raw</strong>"),
-                    " after")),
+                Render(htmlWriter =>
+                {
+                    htmlWriter.WriteContent("before ");
+                    htmlWriter.WriteTrustedContent("<strong>");
+                    htmlWriter.WriteTrustedContent("raw", "</strong>");
+                    htmlWriter.WriteContent(" after");
+                }),
                 Is.EqualTo("<element>before <strong>raw</strong> after</element>"));
         }
 

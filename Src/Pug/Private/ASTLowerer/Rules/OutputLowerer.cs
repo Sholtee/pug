@@ -22,7 +22,9 @@ namespace Pug.ASTLowerer
     internal sealed class OutputLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
     {
         #region Private
-        private const string c_contentWriteAnnotation = "Pug.ASTLowerer.OutputLowerer.ContentWrite";
+        private static readonly SyntaxAnnotation
+            s_escapedContentWriteAnnotation = new($"{typeof(OutputLowerer).FullName}.EscapedContentWrite"),
+            s_trustedContentWriteAnnotation = new($"{typeof(OutputLowerer).FullName}.TrustedContentWrite");
 
         /// <summary>
         /// Lowers the contained nodes in order without creating a wrapper statement.
@@ -32,40 +34,36 @@ namespace Pug.ASTLowerer
 
         /// <summary>
         /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
-        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, ...)</c>, or appends the content
-        /// argument to the immediately preceding generated invocation.
+        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, ...)</c> or
+        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, ...)</c>, or appends the
+        /// content argument to the immediately preceding generated invocation with the same escaping mode.
         /// </summary>
         private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            // Convert one parser node to one WriteContent argument:
-            //   Text                 -> ContentItem.Escaped("Text")
-            //   #{expression}        -> ContentItem.Escaped(expression)
-            //   !{trustedMarkup}     -> ContentItem.Trusted(trustedMarkup)
-            ExpressionSyntax content = InvocationExpression
+            ExpressionSyntax content = CastExpression
             (
-                MemberAccessExpression
+                NullableType
                 (
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    CreateType<ContentItem>(context),
-                    IdentifierName(node.MustEscape ? nameof(ContentItem.Escaped) : nameof(ContentItem.Trusted))
-                ),
-                ArgumentList
-                (
-                    SingletonSeparatedList
+                    PredefinedType
                     (
-                        Argument(node.Expression)
-                    )
-                )
+                        Token(SyntaxKind.ObjectKeyword)
+                    ),
+                    Token(SyntaxKind.QuestionToken)
+                ),
+                node.Expression
             );
+
+            SyntaxAnnotation annotation = node.MustEscape ? s_escapedContentWriteAnnotation : s_trustedContentWriteAnnotation;
 
             int lastIndex = output.Count - 1;
 
             // LoweringContext dispatches the nodes in "Text #{expression}" separately. The first node creates:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, ContentItem.Escaped("Text "));
+            //   HtmlWriterExtensions.WriteContent(htmlWriter, (object?) "Text ");
             // The second node extends that generated statement to:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, ContentItem.Escaped("Text "), ContentItem.Escaped(expression));
-            // Only annotated statements are extended, so an identical call originating from CodeNode remains intact.
-            if (lastIndex >= 0 && output[lastIndex] is ExpressionStatementSyntax statement && statement.HasAnnotations(c_contentWriteAnnotation) && statement.Expression is InvocationExpressionSyntax invocation)
+            //   HtmlWriterExtensions.WriteContent(htmlWriter, (object?) "Text ", (object?) expression);
+            // Only generated statements with the same escaping mode are extended, so trusted content and identical
+            // calls originating from CodeNode remain separate.
+            if (lastIndex >= 0 && output[lastIndex] is ExpressionStatementSyntax statement && statement.HasAnnotation(annotation) && statement.Expression is InvocationExpressionSyntax invocation)
             {
                 output[lastIndex] = statement.WithExpression
                 (
@@ -81,7 +79,8 @@ namespace Pug.ASTLowerer
             }
 
             // No adjacent generated call exists, so create and annotate a new statement:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, content);
+            //   HtmlWriterExtensions.WriteContent(htmlWriter, content); or
+            //   HtmlWriterExtensions.WriteTrustedContent(htmlWriter, content);
             output.Add
             (
                 ExpressionStatement
@@ -92,7 +91,7 @@ namespace Pug.ASTLowerer
                         (
                             SyntaxKind.SimpleMemberAccessExpression,
                             CreateType(context, typeof(HtmlWriterExtensions)),
-                            IdentifierName(nameof(HtmlWriterExtensions.WriteContent))
+                            IdentifierName(node.MustEscape ? nameof(HtmlWriterExtensions.WriteContent) : nameof(HtmlWriterExtensions.WriteTrustedContent))
                         ),
                         ArgumentList
                         (
@@ -104,7 +103,7 @@ namespace Pug.ASTLowerer
                         )
                     )
                 )
-                .WithAdditionalAnnotations(new SyntaxAnnotation(c_contentWriteAnnotation))
+                .WithAdditionalAnnotations(annotation)
             );
         }
         #endregion
