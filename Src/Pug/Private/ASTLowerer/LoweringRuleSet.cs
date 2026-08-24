@@ -101,6 +101,6 @@ namespace Pug.ASTLowerer
         public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
             .Register<ElementLowerer>()
             .Register<OutputLowerer>()
-            .Register<StatementLowerer>();
+            .Register<SimpleStatementLowerer>();
     }
 }
