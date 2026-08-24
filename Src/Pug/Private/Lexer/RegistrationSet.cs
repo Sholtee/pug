@@ -89,7 +89,7 @@ namespace Pug.Lexer
         /// <param name="next">The registrations enabled after a successful match.</param>
         /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
         /// <returns>This registration set.</returns>
-        public RegistrationSet Register<TToken>(RegistrationSet next, IReadOnlyList<string> expectedTokenNames) where TToken : Token
+        public RegistrationSet Register<TToken>(RegistrationSet next, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
             _registrations.Add
             (

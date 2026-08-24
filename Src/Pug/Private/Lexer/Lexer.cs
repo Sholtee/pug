@@ -172,7 +172,7 @@ namespace Pug.Lexer
                 .Register<IncludeToken>(lineEnd)
                 .Register<WhenToken>(blockEndMode)
                 .Include(blockExpansionMode)
-                .Register<StartTextToken>(textMode, [typeof(TextToken).Name]);
+                .Register<StartTextToken>(textMode, typeof(TextToken).Name);
 
             // A direct newline registration preserves the preamble only while indentation
             // remains unchanged. Other layout transitions fall through to statementMode and
@@ -192,7 +192,7 @@ namespace Pug.Lexer
                 .Register<IdToken>(tagMode)
                 .Register<SlashToken>(lineEnd)
                 .Register<StartAttributesToken>(attributesMode)
-                .Register<StartTextToken>(textMode, [typeof(TextToken).Name])
+                .Register<StartTextToken>(textMode, typeof(TextToken).Name)
                 .Register<DotToken>(startPipelessTextMode);
 
             attributesMode
@@ -210,7 +210,7 @@ namespace Pug.Lexer
                 .Register<TextToken>(textMode);
 
             startPipelessTextMode
-                .Register<StartPipelessTextToken>(pipelessTextMode, [typeof(PipelessTextToken).Name])
+                .Register<StartPipelessTextToken>(pipelessTextMode, typeof(PipelessTextToken).Name)
                 .Include(lineEnd);
 
             pipelessTextMode
@@ -259,7 +259,7 @@ namespace Pug.Lexer
                     .Register<IdToken>(tagMode)
                     .Register<SlashToken>(endMode)
                     .Register<StartAttributesToken>(attributesMode)
-                    .Register<StartTextToken>(textMode, [typeof(TagInterpolationTextToken).Name]);
+                    .Register<StartTextToken>(textMode, typeof(TagInterpolationTextToken).Name);
 
                 attributesMode
                     .Register<EscapedAttributeSpreadToken>(attributesMode)
