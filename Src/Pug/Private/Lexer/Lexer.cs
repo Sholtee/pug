@@ -135,7 +135,7 @@ namespace Pug.Lexer
             // Line-end handling accepts only layout or the physical end of the source.
             // Both continue with the statement registrations.
             lineEnd
-                .RegisterComposite(EosToken.TryTokenize, statementMode, nameof(EosToken))
+                .RegisterComposite(EosToken.TryTokenize, statementMode, typeof(EosToken).Name)
                 .RegisterComposite(LayoutToken.TryTokenize, statementMode, LayoutToken.ExpectedTokenNames);
 
             blockEndMode
