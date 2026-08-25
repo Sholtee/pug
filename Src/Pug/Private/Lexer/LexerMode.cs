@@ -23,7 +23,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Defines the ordered tokenization rules enabled in a lexer mode.
     /// </summary>
-    internal sealed class LexerMode
+    internal sealed partial class LexerMode
     {
         private IList<Registration> _registrations = [];
 

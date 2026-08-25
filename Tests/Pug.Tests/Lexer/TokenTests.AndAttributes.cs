@@ -57,10 +57,10 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldNotAdvertiseUnsupportedToken()
+        public static void LexerMode_ShouldNotAdvertiseUnsupportedToken()
         {
-            Assert.That(Lexer.Tag.ExpectedTokenNames, Does.Not.Contain(nameof(AndAttributesToken)));
-            Assert.That(Lexer.TagInterpolation.ExpectedTokenNames, Does.Not.Contain(nameof(AndAttributesToken)));
+            Assert.That(LexerMode.Tag.ExpectedTokenNames, Does.Not.Contain(nameof(AndAttributesToken)));
+            Assert.That(LexerMode.TagInterpolation.ExpectedTokenNames, Does.Not.Contain(nameof(AndAttributesToken)));
         }
     }
 }

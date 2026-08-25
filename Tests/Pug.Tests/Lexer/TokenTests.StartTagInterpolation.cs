@@ -112,12 +112,12 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldUseExposedTagInterpolationMode()
+        public static void LexerMode_ShouldExposeTagInterpolationMode()
         {
             using SourceReader source = new(new StringReader("span content]"));
 
             Type[] tokenTypes = Lexer
-                .Tokenize(source, Lexer.TagInterpolation)
+                .Tokenize(source, LexerMode.TagInterpolation)
                 .Select(static token => token.GetType())
                 .ToArray();
 
