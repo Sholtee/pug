@@ -1,10 +1,11 @@
 /********************************************************************************
-* RegistrationSet.cs                                                            *
+* LexerMode.cs                                                                  *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace Pug.Lexer
@@ -20,13 +21,11 @@ namespace Pug.Lexer
     internal delegate bool TryTokenizeComposite(LexerState state, IList<Token> tokens);
 
     /// <summary>
-    /// Defines an ordered set of token registrations that may be attempted at a
-    /// particular point during tokenization.
+    /// Defines the ordered tokenization rules enabled in a lexer mode.
     /// </summary>
-    internal sealed class RegistrationSet : ILexerMode
+    internal sealed class LexerMode
     {
-        #region Private
-        private readonly List<Registration> _registrations = [];
+        private IList<Registration> _registrations = [];
 
         /// <summary>
         /// Describes one tokenization attempt and the registrations enabled after
@@ -35,27 +34,61 @@ namespace Pug.Lexer
         private sealed record Registration
         (
             TryTokenizeComposite TryTokenize,
-            ILexerMode NextMode,
+            LexerMode NextMode,
             IReadOnlyList<string> ExpectedTokenNames
         );
-        #endregion
-
-        /// <inheritdoc />
-        public IReadOnlyList<string> ExpectedTokenNames => _registrations
-            .SelectMany(static registration => registration.ExpectedTokenNames)
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(static tokenName => tokenName, StringComparer.Ordinal)
-            .ToList();
 
         /// <summary>
-        /// Appends the registrations in <paramref name="registrations"/> while
-        /// preserving their order and continuations.
+        /// Gets the distinct token names expected by this mode in ordinal order.
         /// </summary>
-        /// <param name="registrations">The registrations to append.</param>
-        /// <returns>This registration set.</returns>
-        public RegistrationSet Include(RegistrationSet registrations)
+        public IReadOnlyList<string> ExpectedTokenNames
         {
-            _registrations.AddRange(registrations._registrations);
+            get
+            {
+                if (field is null)
+                {
+                    IReadOnlyList<string> result = _registrations
+                        .SelectMany(static registration => registration.ExpectedTokenNames)
+                        .Distinct(StringComparer.Ordinal)
+                        .OrderBy(static tokenName => tokenName, StringComparer.Ordinal)
+                        .ToImmutableList();
+
+                    if (!_registrations.IsReadOnly)
+                        return result;
+
+                    field = result;
+                }
+                return field;
+            }
+        }
+
+        /// <summary>
+        /// Freezes this mode and every mode reachable through its registrations.
+        /// </summary>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Freeze()
+        {
+            if (!_registrations.IsReadOnly)
+            {
+                _registrations = _registrations.ToImmutableList();
+
+                foreach (Registration registration in _registrations)
+                    registration.NextMode.Freeze();
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// Appends the rules in <paramref name="mode"/> while preserving their order and continuations.
+        /// </summary>
+        /// <param name="mode">The lexer mode whose rules are appended.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Include(LexerMode mode)
+        {
+            foreach (Registration registration in mode._registrations)
+                _registrations.Add(registration);
+
             return this;
         }
 
@@ -64,9 +97,9 @@ namespace Pug.Lexer
         /// </summary>
         /// <typeparam name="TToken">The token type to register.</typeparam>
         /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
-        /// <param name="next">The registrations enabled after a successful match.</param>
-        /// <returns>This registration set.</returns>
-        public RegistrationSet Register<TToken>(TryTokenize<TToken> tryTokenize, RegistrationSet next) where TToken : Token =>
+        /// <param name="next">The lexer mode enabled after a successful match.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize, LexerMode next) where TToken : Token =>
             Register(tryTokenize, next, [typeof(TToken).Name]);
 
         /// <summary>
@@ -74,10 +107,10 @@ namespace Pug.Lexer
         /// </summary>
         /// <typeparam name="TToken">The token type to register.</typeparam>
         /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
-        /// <param name="next">The registrations enabled after a successful match.</param>
+        /// <param name="next">The lexer mode enabled after a successful match.</param>
         /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
-        /// <returns>This registration set.</returns>
-        public RegistrationSet Register<TToken>(TryTokenize<TToken> tryTokenize, RegistrationSet next, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
             _registrations.Add
             (
@@ -92,7 +125,7 @@ namespace Pug.Lexer
                         return true;
                     },
                     next,
-                    expectedTokenNames
+                    expectedTokenNames.ToImmutableList()
                 )
             );
 
@@ -103,12 +136,12 @@ namespace Pug.Lexer
         /// Registers a rule that may emit multiple token types.
         /// </summary>
         /// <param name="tryTokenize">The composite tokenization rule.</param>
-        /// <param name="next">The registrations enabled after a successful match.</param>
+        /// <param name="next">The lexer mode enabled after a successful match.</param>
         /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
-        /// <returns>This registration set.</returns>
-        public RegistrationSet RegisterComposite(TryTokenizeComposite tryTokenize, RegistrationSet next, params IReadOnlyList<string> expectedTokenNames)
+        /// <returns>This lexer mode.</returns>
+        public LexerMode RegisterComposite(TryTokenizeComposite tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames)
         {
-            _registrations.Add(new Registration(tryTokenize, next, expectedTokenNames));
+            _registrations.Add(new Registration(tryTokenize, next, expectedTokenNames.ToImmutableList()));
             return this;
         }
 
@@ -120,7 +153,7 @@ namespace Pug.Lexer
         /// <param name="tokens">The collection receiving the extracted token(s).</param>
         /// <param name="nextMode">The mode enabled after a successful match.</param>
         /// <returns><see langword="true"/> if a registration matched; otherwise, <see langword="false"/>.</returns>
-        public bool TryTokenize(LexerState state, IList<Token> tokens, out ILexerMode nextMode)
+        public bool TryTokenize(LexerState state, IList<Token> tokens, out LexerMode nextMode)
         {
             foreach (Registration registration in _registrations)
             {

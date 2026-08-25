@@ -115,7 +115,7 @@ namespace Pug.Lexer
         /// </remarks>
         static Lexer()
         {
-            RegistrationSet
+            LexerMode
                 preambleMode = new(),
                 statementMode = new(),
                 tagMode = new(),
@@ -227,18 +227,18 @@ namespace Pug.Lexer
                 .Register<AttributeToken>(AttributeToken.TryTokenize, filterAttributesMode)
                 .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, startPipelessTextMode);
 
-            Preamble = preambleMode;
-            Statement = statementMode;
-            Tag = tagMode;
-            Attributes = attributesMode;
-            Text = textMode;
-            TagInterpolation = tagInterpolationMode;
-            PipelessText = startPipelessTextMode;
-            LineEnd = lineEnd;
+            Preamble = preambleMode.Freeze();
+            Statement = statementMode.Freeze();
+            Tag = tagMode.Freeze();
+            Attributes = attributesMode.Freeze();
+            Text = textMode.Freeze();
+            TagInterpolation = tagInterpolationMode.Freeze();
+            PipelessText = startPipelessTextMode.Freeze();
+            LineEnd = lineEnd.Freeze();
 
-            static RegistrationSet CreateTagInterpolationMode(RegistrationSet continuation)
+            static LexerMode CreateTagInterpolationMode(LexerMode continuation)
             {
-                RegistrationSet
+                LexerMode
                     tagMode = new(),
                     attributesMode = new(),
                     textMode = new(),
@@ -280,44 +280,44 @@ namespace Pug.Lexer
         #endregion
 
         /// <summary>
-        /// Gets the registrations used for namespace imports and the optional doctype at the beginning of a source.
+        /// Gets the lexer mode used for namespace imports and the optional doctype at the beginning of a source.
         /// </summary>
-        public static ILexerMode Preamble { get; }
+        public static LexerMode Preamble { get; }
 
         /// <summary>
-        /// Gets the registrations used at the beginning of a body statement or after layout.
+        /// Gets the lexer mode used at the beginning of a body statement or after layout.
         /// </summary>
-        public static ILexerMode Statement { get; }
+        public static LexerMode Statement { get; }
 
         /// <summary>
-        /// Gets the registrations allowed after a tag match.
+        /// Gets the lexer mode enabled after a tag match.
         /// </summary>
-        public static ILexerMode Tag { get; }
+        public static LexerMode Tag { get; }
 
         /// <summary>
-        /// Gets the registrations used inside an attribute list.
+        /// Gets the lexer mode used inside an attribute list.
         /// </summary>
-        public static ILexerMode Attributes { get; }
+        public static LexerMode Attributes { get; }
 
         /// <summary>
-        /// Gets the registrations used inside inline text.
+        /// Gets the lexer mode used inside inline text.
         /// </summary>
-        public static ILexerMode Text { get; }
+        public static LexerMode Text { get; }
 
         /// <summary>
-        /// Gets the registrations used after an inline tag-interpolation opener.
+        /// Gets the lexer mode enabled after an inline tag-interpolation opener.
         /// </summary>
-        public static ILexerMode TagInterpolation { get; }
+        public static LexerMode TagInterpolation { get; }
 
         /// <summary>
-        /// Gets the registrations used to enter a pipeless text block.
+        /// Gets the lexer mode used to enter a pipeless text block.
         /// </summary>
-        public static ILexerMode PipelessText { get; }
+        public static LexerMode PipelessText { get; }
 
         /// <summary>
-        /// Gets the registrations allowed after a completed line.
+        /// Gets the lexer mode enabled after a completed line.
         /// </summary>
-        public static ILexerMode LineEnd { get; }
+        public static LexerMode LineEnd { get; }
 
         /// <summary>
         /// Extracts tokens from the supplied source using <see cref="Preamble"/> registrations.
@@ -336,7 +336,7 @@ namespace Pug.Lexer
         /// <param name="mode">The initial lexer mode.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode) =>
+        public static IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode) =>
             Tokenize(source, mode, indentationOffset: 0);
 
         /// <summary>
@@ -347,7 +347,7 @@ namespace Pug.Lexer
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, ILexerMode mode, int indentationOffset)
+        public static IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode, int indentationOffset)
         {
             LexerState state = new(source, indentationOffset);
             List<Token> tokens = [];
@@ -356,7 +356,7 @@ namespace Pug.Lexer
             {
                 tokens.Clear();
 
-                if (!mode.TryTokenize(state, tokens, out ILexerMode nextMode))
+                if (!mode.TryTokenize(state, tokens, out LexerMode nextMode))
                     throw new SourceException
                     (
                         string.Format
