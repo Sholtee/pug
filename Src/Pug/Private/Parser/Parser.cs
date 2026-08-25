@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 
@@ -12,6 +11,16 @@ namespace Pug.Parser
     using Composition;
     using Lexer;
     using Properties;
+
+    /// <summary>
+    /// Identifies the lexer text mode consumed by an output sequence.
+    /// </summary>
+    internal enum TextMode
+    {
+        Inline,
+        InterpolatedTag,
+        Pipeless
+    }
 
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
@@ -73,31 +82,27 @@ namespace Pug.Parser
                 return false;
             }
 
-            result = new Block([ParseNode()]);
+            result = new Block(ParseNode());
             return true;
         }
 
-        private bool TryParseIndentedBody<TResult>(Func<TResult> parse, out TResult result)
+        private bool TryConsumeIndent()
         {
             SkipNewlines();
+            return _tokens.TryConsume<IndentToken>(out _);
+        }
 
-            if (!_tokens.TryConsume<IndentToken>(out _))
+        private bool TryParseIndentedBlock(out Block result)
+        {
+            if (!TryConsumeIndent())
             {
                 result = default!;
                 return false;
             }
 
-            result = parse();
+            result = ParseBlock();
             Consume<OutdentToken>();
             return true;
-        }
-
-        private TResult ParseBody<TResult>(Token owner, Func<TResult> parse)
-        {
-            if (!TryParseIndentedBody(parse, out TResult result))
-                Expected<IndentationToken>(owner);
-
-            return result;
         }
         #endregion
 
@@ -136,10 +141,66 @@ namespace Pug.Parser
         }
 
         /// <summary>
+        /// Consumes the required indentation introducing a construct-specific body.
+        /// </summary>
+        public void ConsumeRequiredIndent(Token owner)
+        {
+            if (!TryConsumeIndent())
+                Expected<IndentationToken>(owner);
+        }
+
+        /// <summary>
+        /// Parses an ordered output sequence in the requested lexer text mode.
+        /// </summary>
+        public Block ParseTextContent(TextMode mode)
+        {
+            List<Node> content = [];
+
+            while (HasCurrent)
+            {
+                switch (Current)
+                {
+                    case PipelessTextToken text when mode is TextMode.Pipeless:
+                        Consume<PipelessTextToken>();
+                        content.Add(TextNode.Parse(text));
+                        break;
+
+                    case TagInterpolationTextToken text when mode is TextMode.InterpolatedTag:
+                        Consume<TagInterpolationTextToken>();
+                        content.Add(TextNode.Parse(text));
+                        break;
+
+                    // Mode-specific text tokens derive from TextToken. Exclude them so a
+                    // failed mode guard above cannot consume them as inline text.
+                    case TextToken text when mode is TextMode.Inline && text is not (PipelessTextToken or TagInterpolationTextToken):
+                        Consume<TextToken>();
+                        content.Add(TextNode.Parse(text));
+                        break;
+
+                    case TextInterpolationToken expression:
+                        Consume<TextInterpolationToken>();
+                        content.Add(TextNode.Parse(expression));
+                        break;
+
+                    case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:
+                        Consume<StartTagInterpolationToken>();
+                        content.Add(ElementNode.ParseInterpolated(this, start));
+                        break;
+
+                    default:
+                        goto Return;
+                }
+            }
+
+        Return:
+            return content.Count is 0 ? Block.Empty : new Block(content);
+        }
+
+        /// <summary>
         /// Tries to parse an inline block expansion or an indented body.
         /// </summary>
         public bool TryParseOptionalBody(out Block body) =>
-            TryParseBlockExpansion(out body) || TryParseIndentedBody(ParseBlock, out body);
+            TryParseBlockExpansion(out body) || TryParseIndentedBlock(out body);
 
         /// <summary>
         /// Parses an optional inline block expansion or indented body.
@@ -157,12 +218,6 @@ namespace Pug.Parser
 
             return result;
         }
-
-        /// <summary>
-        /// Parses construct-specific content enclosed by a required indentation pair.
-        /// </summary>
-        public TResult ParseRequiredBody<TResult>(Token owner, Func<TResult> parse) =>
-            ParseBody(owner, parse);
 
         /// <summary>
         /// Parses the complete composed token stream.

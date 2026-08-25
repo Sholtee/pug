@@ -86,7 +86,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void RequiredBodyParsers_ShouldReportMissingIndentation()
+        public static void RequiredBodyMethods_ShouldReportMissingIndentation()
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
@@ -94,17 +94,17 @@ namespace Pug.Parser.Tests
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner));
-            Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner, static () => 0));
+            Assert.Throws<SourceException>(() => parser.ConsumeRequiredIndent(owner));
         }
 
         [Test]
-        public static void ParseContent_ShouldReturnEmptyBlockBeforeParsingStarts()
+        public static void ParseTextContent_ShouldReturnEmptyBlockBeforeParsingStarts()
         {
             using StringReader source = new("");
             using TemplateTokenReader tokens = new(source);
             Parser parser = new(tokens);
 
-            Assert.That(OutputNode.ParseContent(parser, TextMode.Inline), Is.SameAs(Block.Empty));
+            Assert.That(parser.ParseTextContent(TextMode.Inline), Is.SameAs(Block.Empty));
         }
 
         [Test]

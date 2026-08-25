@@ -141,8 +141,10 @@ namespace Pug.Lexer
                     continue;
 
                 escaped ??= new StringBuilder(Value.Length + 1);
-                escaped.Append(Value, valueStart, index - valueStart);
-                escaped.Append('\\');
+                escaped
+                    .Append(Value, valueStart, index - valueStart)
+                    .Append('\\');
+
                 valueStart = index;
             }
 

@@ -108,7 +108,7 @@ namespace Pug.Parser
 
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
         {
-            const string 
+            const string
                 c_divTag = "div",
                 c_idAttr = "id";
 
@@ -204,16 +204,12 @@ namespace Pug.Parser
 
                     case StartTextToken:
                         parser.Consume<StartTextToken>();
-                        inlineBody = OutputNode.ParseContent
-                        (
-                            parser,
-                            interpolated ? TextMode.InterpolatedTag : TextMode.Inline
-                        );
+                        inlineBody = parser.ParseTextContent(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
                         goto Parsed;
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
-                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? OutputNode.ParseContent(parser, TextMode.Pipeless) : Block.Empty;
+                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextContent(TextMode.Pipeless) : Block.Empty;
                         goto Parsed;
 
                     // Tag interpolation deliberately supports only element-to-element

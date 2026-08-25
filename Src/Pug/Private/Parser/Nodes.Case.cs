@@ -21,63 +21,59 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record CaseNode(SourceSpan Source, ExpressionSyntax Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
     {
-        private static Block? ParseSectionBody(Parser parser) =>
-            parser.TryParseOptionalBody(out Block body) ? body : null;
-
         /// <summary>
         /// Parses a case statement after its introducing token has been consumed.
         /// </summary>
         public static CaseNode Parse(Parser parser, CaseToken token)
         {
-            IReadOnlyList<CaseSection> sections = parser.ParseRequiredBody(token, () =>
+            parser.ConsumeRequiredIndent(token);
+
+            List<CaseSection> sections = [];
+            bool hasDefault = false;
+
+            while (true)
             {
-                List<CaseSection> result = [];
-                bool hasDefault = false;
+                parser.SkipNewlines();
 
-                while (true)
+                if (parser.TryConsume<OutdentToken>(out _))
+                    return new CaseNode(SourceSpan.From(token), token.Expression, sections);
+
+                switch (parser.Current)
                 {
-                    parser.SkipNewlines();
-
-                    if (parser.Current is OutdentToken)
-                        return result;
-
-                    switch (parser.Current)
-                    {
-                        case WhenToken branch:
-                            parser.Consume<WhenToken>();
-                            result.Add
+                    case WhenToken branch:
+                        parser.Consume<WhenToken>();
+                        sections.Add
+                        (
+                            new CaseSection
                             (
-                                new CaseSection
-                                (
-                                    SourceSpan.From(branch),
-                                    branch.Expression,
-                                    ParseSectionBody(parser)
-                                )
-                            );
-                            break;
+                                SourceSpan.From(branch),
+                                branch.Expression,
+                                ParseSectionBody(parser)
+                            )
+                        );
+                        break;
 
-                        case DefaultToken @default when !hasDefault:
-                            parser.Consume<DefaultToken>();
-                            hasDefault = true;
-                            result.Add
+                    case DefaultToken @default when !hasDefault:
+                        parser.Consume<DefaultToken>();
+                        hasDefault = true;
+                        sections.Add
+                        (
+                            new CaseSection
                             (
-                                new CaseSection
-                                (
-                                    SourceSpan.From(@default),
-                                    null,
-                                    ParseSectionBody(parser)
-                                )
-                            );
-                            break;
+                                SourceSpan.From(@default),
+                                null,
+                                ParseSectionBody(parser)
+                            )
+                        );
+                        break;
 
-                        default:
-                            parser.Unexpected(parser.Current!);
-                            break;
-                    }
+                    default:
+                        parser.Unexpected(parser.Current!);
+                        break;
                 }
-            });
+            }
 
-            return new CaseNode(SourceSpan.From(token), token.Expression, sections);
+            static Block? ParseSectionBody(Parser parser) => parser.TryParseOptionalBody(out Block body) ? body : null;
         }
     }
 }
