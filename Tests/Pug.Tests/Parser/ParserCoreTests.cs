@@ -98,13 +98,30 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void ParseTextContent_ShouldReturnEmptyBlockBeforeParsingStarts()
+        public static void ParseTextBody_ShouldReturnEmptyBlockBeforeParsingStarts()
         {
             using StringReader source = new("");
             using TemplateTokenReader tokens = new(source);
             Parser parser = new(tokens);
 
-            Assert.That(parser.ParseTextContent(TextMode.Inline), Is.SameAs(Block.Empty));
+            Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
+        }
+
+        [Test]
+        public static void ParseTextBody_ShouldStopBeforeTheNextStatement()
+        {
+            using StringReader source = new("| first\n| second");
+            using TemplateTokenReader tokens = new(source);
+
+            Document document = new Parser(tokens).Parse();
+            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
+
+            OutputNode
+                first = (OutputNode) document.Body.Nodes[0],
+                second = (OutputNode) document.Body.Nodes[1];
+
+            Assert.That(((TextNode) first.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"first\""));
+            Assert.That(((TextNode) second.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"second\""));
         }
 
         [Test]

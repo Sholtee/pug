@@ -204,12 +204,12 @@ namespace Pug.Parser
 
                     case StartTextToken:
                         parser.Consume<StartTextToken>();
-                        inlineBody = parser.ParseTextContent(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
+                        inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
                         goto Parsed;
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
-                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextContent(TextMode.Pipeless) : Block.Empty;
+                        inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
                         goto Parsed;
 
                     // Tag interpolation deliberately supports only element-to-element

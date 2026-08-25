@@ -152,7 +152,7 @@ namespace Pug.Parser
         /// <summary>
         /// Parses an ordered output sequence in the requested lexer text mode.
         /// </summary>
-        public Block ParseTextContent(TextMode mode)
+        public Block ParseTextBody(TextMode mode)
         {
             List<Node> content = [];
 
