@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -13,22 +11,20 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[br/]]></code></example>
     internal sealed record SlashToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out SlashToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '/')
                 return false;
 
-            tokens.Add
-            (
-                new SlashToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
-                }
-            );
+            token = new SlashToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
+            };
 
             return true;
         }

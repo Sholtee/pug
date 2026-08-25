@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
@@ -17,8 +16,9 @@ namespace Pug.Lexer
     {
         private const string c_operator = "&attributes(";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out AndAttributesToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_operator.Length).Equals(c_operator, StringComparison.Ordinal))

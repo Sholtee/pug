@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -22,8 +21,9 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "mixin";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out MixinToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword.AsSpan(), StringComparison.Ordinal))
@@ -72,17 +72,14 @@ namespace Pug.Lexer
 
             tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
-            tokens.Add
-            (
-                new MixinToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Name = name.ToString(),
-                    InputList = parameters,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new MixinToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Name = name.ToString(),
+                InputList = parameters,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

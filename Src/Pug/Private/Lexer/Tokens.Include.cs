@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -15,8 +13,9 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "include";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out IncludeToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -24,16 +23,13 @@ namespace Pug.Lexer
 
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
-            tokens.Add
-            (
-                new IncludeToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new IncludeToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

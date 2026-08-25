@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -20,8 +19,9 @@ namespace Pug.Lexer
     {
         private const string c_operator = "...";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out AttributeSpreadToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int
@@ -52,18 +52,15 @@ namespace Pug.Lexer
 
             int trailingOffset = GetTrailingOffset(source, expressionEnd);
 
-            tokens.Add
-            (
-                new AttributeSpreadToken
-                {
-                    Document = source.Document,
-                    HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                    Start = source.Consume(leadingWhitespace),
-                    End = source.Consume(expressionEnd - leadingWhitespace),
-                    Expression = expression,
-                    MustEscape = mustEscape
-                }
-            );
+            token = new AttributeSpreadToken
+            {
+                Document = source.Document,
+                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                Start = source.Consume(leadingWhitespace),
+                End = source.Consume(expressionEnd - leadingWhitespace),
+                Expression = expression,
+                MustEscape = mustEscape
+            };
 
             source.Consume(trailingOffset - expressionEnd);
 

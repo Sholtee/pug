@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -86,8 +85,9 @@ namespace Pug.Lexer
         /// </summary>
         public required VariableDeclarationSyntax? Key { get; init; }
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out EachToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int offset = 0;
@@ -115,18 +115,15 @@ namespace Pug.Lexer
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
                 throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
 
-            tokens.Add
-            (
-                new EachToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    Key = key,
-                    Expression = expression,
-                    End = source.Consume(offset),
-                }
-            );
+            token = new EachToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                Key = key,
+                Expression = expression,
+                End = source.Consume(offset),
+            };
 
             return true;
 

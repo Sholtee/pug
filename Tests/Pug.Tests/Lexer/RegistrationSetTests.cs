@@ -20,8 +20,8 @@ namespace Pug.Lexer.Tests
                 firstContinuation = new(),
                 secondContinuation = new(),
                 registrations = new RegistrationSet()
-                    .Register<StartTextToken>(firstContinuation)
-                    .Register<TextToken>(secondContinuation);
+                    .Register<StartTextToken>(StartTextToken.TryTokenize, firstContinuation)
+                    .Register<TextToken>(TextToken.TryTokenize, secondContinuation);
             using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
 
@@ -40,12 +40,12 @@ namespace Pug.Lexer.Tests
         {
             RegistrationSet continuation = new();
             RegistrationSet included = new RegistrationSet()
-                .Register<IdToken>(continuation)
-                .Register<ClassToken>(continuation);
+                .Register<IdToken>(IdToken.TryTokenize, continuation)
+                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
             RegistrationSet registrations = new RegistrationSet()
-                .Register<IdToken>(continuation)
+                .Register<IdToken>(IdToken.TryTokenize, continuation)
                 .Include(included)
-                .Register<ClassToken>(continuation);
+                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
 
             Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));
         }
@@ -54,8 +54,8 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnFailureWhenNoRegistrationMatches()
         {
             RegistrationSet registrations = new RegistrationSet()
-                .Register<ClassToken>(new RegistrationSet())
-                .Register<IdToken>(new RegistrationSet());
+                .Register<ClassToken>(ClassToken.TryTokenize, new RegistrationSet())
+                .Register<IdToken>(IdToken.TryTokenize, new RegistrationSet());
             using SourceReader source = new(new StringReader("?"));
             List<Token> tokens = [];
 

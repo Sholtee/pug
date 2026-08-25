@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
@@ -17,23 +15,21 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "case";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out CaseToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
-            tokens.Add
-            (
-                new CaseToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = expression,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new CaseToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = expression,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

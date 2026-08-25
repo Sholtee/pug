@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -20,17 +19,15 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldExplainMigrationWithoutChangingState()
         {
             using SourceReader source = new(new StringReader("&attributes(attrs)"));
-            List<Token> tokens = [];
 
             SourceException error = Assert.Throws<SourceException>
             (
-                () => AndAttributesToken.TryTokenize(new LexerState(source), tokens)
+                () => AndAttributesToken.TryTokenize(new LexerState(source), out _)
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(tokens, Is.Empty);
         }
 
         [TestCase("")]

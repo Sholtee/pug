@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -18,41 +16,36 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "if";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out IfToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (TryReadBlockKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
             {
-                tokens.Add
-                (
-                    new IfToken
-                    {
-                        Document = source.Document,
-                        Start = source.Location,
-                        Expression = expression,
-                        End = source.Consume(tokenEnd)
-                    }
-                );
+                token = new IfToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    Expression = expression,
+                    End = source.Consume(tokenEnd)
+                };
                 return true;
             }
 
             if (TryReadBlockKeywordExpression(source, "unless", out expression, out tokenEnd))
             {
-                tokens.Add
-                (
-                    new IfToken
-                    {
-                        Document = source.Document,
-                        Start = source.Location,
-                        Expression = SyntaxFactory.PrefixUnaryExpression
-                        (
-                            SyntaxKind.LogicalNotExpression,
-                            SyntaxFactory.ParenthesizedExpression(expression)
-                        ),
-                        End = source.Consume(tokenEnd)
-                    }
-                );
+                token = new IfToken
+                {
+                    Document = source.Document,
+                    Start = source.Location,
+                    Expression = SyntaxFactory.PrefixUnaryExpression
+                    (
+                        SyntaxKind.LogicalNotExpression,
+                        SyntaxFactory.ParenthesizedExpression(expression)
+                    ),
+                    End = source.Consume(tokenEnd)
+                };
                 return true;
             }
 

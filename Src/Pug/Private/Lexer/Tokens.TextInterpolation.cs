@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -13,8 +11,9 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p Hello #{name}]]></code></example>
     internal sealed record TextInterpolationToken : RenderedValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out TextInterpolationToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             bool mustEscape;
@@ -36,17 +35,14 @@ namespace Pug.Lexer
             if (source.Peek(1) is not '{')
                 return false;
 
-            tokens.Add
-            (
-                new TextInterpolationToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = ReadExpression(source, 2, '}', out int tokenEnd),
-                    End = source.Consume(tokenEnd),
-                    MustEscape = mustEscape
-                }
-            );
+            token = new TextInterpolationToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = ReadExpression(source, 2, '}', out int tokenEnd),
+                End = source.Consume(tokenEnd),
+                MustEscape = mustEscape
+            };
 
             return true;
         }

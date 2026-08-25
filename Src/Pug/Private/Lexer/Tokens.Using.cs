@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -66,8 +65,9 @@ namespace Pug.Lexer
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out UsingToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -75,16 +75,13 @@ namespace Pug.Lexer
 
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
-            tokens.Add
-            (
-                new UsingToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = ParseNamespace(source, value, valueStart),
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new UsingToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = ParseNamespace(source, value, valueStart),
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

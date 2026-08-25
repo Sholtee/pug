@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -20,8 +19,9 @@ namespace Pug.Lexer
             c_keyword = "else",
             c_if = "if";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out ElseIfToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(c_keyword.Length)) < 0)
@@ -30,16 +30,13 @@ namespace Pug.Lexer
             if (!TryReadBlockKeywordExpression(source, c_if, c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters), out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
-            tokens.Add
-            (
-                new ElseIfToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = expression,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new ElseIfToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = expression,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

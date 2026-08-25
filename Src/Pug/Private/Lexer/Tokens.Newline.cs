@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -14,8 +12,9 @@ namespace Pug.Lexer
     internal sealed record NewlineToken : LayoutToken
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
-        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
+        public static bool TryTokenize(LexerState state, LineIndentation lineIndentation, out NewlineToken token)
         {
+            token = null!;
             bool blankLine = state.Source.IsEndOfLine(lineIndentation.PrefixLength);
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
@@ -26,26 +25,24 @@ namespace Pug.Lexer
 
             int line = state.Source.Consume(lineIndentation.PrefixLength).Line;
 
-            tokens.Add
-            (
-                new NewlineToken
-                {
-                    Document = state.Source.Document,
-                    Start = new SourceLocation(line, 1),
-                    End = new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
-                }
-            );
+            token = new NewlineToken
+            {
+                Document = state.Source.Document,
+                Start = new SourceLocation(line, 1),
+                End = new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
+            };
 
             return true;
         }
 
         // Provides a single-state entry point for focused tokenization.
-        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out NewlineToken token)
         {
+            token = null!;
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
                 return false;
 
-            return TryTokenize(state, tokens, lineIndentation);
+            return TryTokenize(state, lineIndentation, out token);
         }
 
         public override void WriteTo(ITextOutput output) => output.WriteLine();

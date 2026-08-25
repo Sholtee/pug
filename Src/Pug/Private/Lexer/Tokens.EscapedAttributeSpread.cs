@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
@@ -40,8 +39,9 @@ namespace Pug.Lexer
             return itemEnd;
         }
 
-        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out EscapedAttributeSpreadToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int
@@ -63,19 +63,16 @@ namespace Pug.Lexer
 
             int trailingOffset = GetTrailingOffset(source, itemEnd);
 
-            tokens.Add
-            (
-                new EscapedAttributeSpreadToken
-                {
-                    Document = source.Document,
-                    HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                    Start = source.Consume(leadingWhitespace),
-                    Expression = null!, // A value must not be written for an escaped spread name.
-                    MustEscape = false,
-                    Name = source.Read(nameStart, itemEnd - nameStart - 1).ToString(),
-                    End = source.Consume(itemEnd - leadingWhitespace),
-                }
-            );
+            token = new EscapedAttributeSpreadToken
+            {
+                Document = source.Document,
+                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                Start = source.Consume(leadingWhitespace),
+                Expression = null!, // A value must not be written for an escaped spread name.
+                MustEscape = false,
+                Name = source.Read(nameStart, itemEnd - nameStart - 1).ToString(),
+                End = source.Consume(itemEnd - leadingWhitespace),
+            };
 
             source.Consume(trailingOffset - itemEnd);
 

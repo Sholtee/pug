@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
@@ -45,22 +44,21 @@ namespace Pug.Lexer
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out BlockToken token)
         {
             SourceReader source = state.Source;
 
-            Token? token =
+            token =
                 TryReadModifiedBlock(c_append, BlockMode.Append) ??
                 TryReadModifiedBlock(c_prepend, BlockMode.Prepend) ??
-                TryReadBlock(0, c_keyword, BlockMode.Replace);
+                TryReadBlock(0, c_keyword, BlockMode.Replace)!;
 
             if (token is null)
                 return false;
 
-            tokens.Add(token);
             return true;
 
-            Token? TryReadModifiedBlock(string keyword, BlockMode mode)
+            BlockToken? TryReadModifiedBlock(string keyword, BlockMode mode)
             {
                 if (TryReadKeyword(0, c_keyword, out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
                     return block;
@@ -69,7 +67,7 @@ namespace Pug.Lexer
                 return TryReadBlock(0, keyword, mode);
             }
 
-            Token? TryReadBlock(int offset, string keyword, BlockMode mode)
+            BlockToken? TryReadBlock(int offset, string keyword, BlockMode mode)
             {
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
                     return null;

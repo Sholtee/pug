@@ -14,25 +14,47 @@ namespace Pug.Lexer.Tests
 {
     internal abstract class TokenTest
     {
-        #region Private
-        private delegate bool TryTokenizeDelegate(LexerState state, IList<Token> tokens);
-
         private static class Tokenizer<TToken> where TToken : Token
         {
-            public static TryTokenizeDelegate TryTokenize { get; } = (TryTokenizeDelegate) Delegate.CreateDelegate
-            (
-                typeof(TryTokenizeDelegate),
-                typeof(TToken).GetMethod
+            private static TryTokenizeComposite CreateTokenizer()
+            {
+                MethodInfo? method = typeof(TToken).GetMethod
                 (
                     "TryTokenize",
                     BindingFlags.Public | BindingFlags.Static,
                     binder: null,
-                    types: [typeof(LexerState), typeof(IList<Token>)],
+                    types: [typeof(LexerState), typeof(TToken).MakeByRefType()],
                     modifiers: null
-                )!
-            );
+                );
+
+                if (method is null)
+                    return (TryTokenizeComposite) Delegate.CreateDelegate
+                    (
+                        typeof(TryTokenizeComposite),
+                        typeof(TToken).GetMethod
+                        (
+                            "TryTokenize",
+                            BindingFlags.Public | BindingFlags.Static,
+                            binder: null,
+                            types: [typeof(LexerState), typeof(IList<Token>)],
+                            modifiers: null
+                        )!
+                    );
+
+                TryTokenize<TToken> tryTokenize = (TryTokenize<TToken>) Delegate.CreateDelegate(typeof(TryTokenize<TToken>), method);
+
+                return (state, tokens) =>
+                {
+                    if (!tryTokenize(state, out TToken token))
+                        return false;
+
+                    tokens.Add(token);
+                    return true;
+                };
+            }
+
+            public static TryTokenizeComposite TryTokenize { get; } = CreateTokenizer();
         }
-        #endregion
 
         protected static SourceLocation GetLineEndLocation(SourceReader source, string input)
         {

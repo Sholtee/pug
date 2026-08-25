@@ -16,13 +16,25 @@ namespace Pug.Lexer
     /// </remarks>
     internal abstract record LayoutToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens) =>
-            LineIndentation.TryRead(state, out LineIndentation lineIndentation) &&
-            (
-                NewlineToken.TryTokenize(state, tokens, lineIndentation) ||
-                IndentToken.TryTokenize(state, tokens, lineIndentation) ||
-                OutdentToken.TryTokenize(state, tokens, lineIndentation)
-            );
+        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        {
+            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
+                return false;
+
+            if (NewlineToken.TryTokenize(state, lineIndentation, out NewlineToken newline))
+            {
+                tokens.Add(newline);
+                return true;
+            }
+
+            if (IndentToken.TryTokenize(state, lineIndentation, out IndentToken indent))
+            {
+                tokens.Add(indent);
+                return true;
+            }
+
+            return OutdentToken.TryTokenize(state, tokens, lineIndentation);
+        }
 
         public static IReadOnlyList<string> ExpectedTokenNames { get; } = [typeof(IndentToken).Name, typeof(NewlineToken).Name, typeof(OutdentToken).Name];
     }

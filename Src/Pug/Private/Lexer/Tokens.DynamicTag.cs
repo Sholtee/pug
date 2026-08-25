@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -13,23 +11,21 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[#{tagName} Dynamic tag]]></code></example>
     internal sealed record DynamicTagToken : ExpressionToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out DynamicTagToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '#' || source.Peek(1) is not '{')
                 return false;
 
-            tokens.Add
-            (
-                new DynamicTagToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = ReadExpression(source, 2, '}', out int tokenEnd),
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new DynamicTagToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = ReadExpression(source, 2, '}', out int tokenEnd),
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     using Properties;
@@ -17,8 +15,9 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "extends";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out ExtendsToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -29,16 +28,13 @@ namespace Pug.Lexer
             if (state.Indentation.CurrentIndent > 0)
                 throw new SourceException(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
 
-            tokens.Add
-            (
-                new ExtendsToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new ExtendsToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

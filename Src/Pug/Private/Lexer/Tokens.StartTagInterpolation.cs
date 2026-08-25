@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
@@ -16,22 +15,20 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "#[";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out StartTagInterpolationToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.OrdinalIgnoreCase))
                 return false;
 
-            tokens.Add
-            (
-                new StartTagInterpolationToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(c_prefix.Length)
-                }
-            );
+            token = new StartTagInterpolationToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(c_prefix.Length)
+            };
 
             return true;
         }

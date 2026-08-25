@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Lexer
@@ -103,23 +102,21 @@ namespace Pug.Lexer
             }
         }
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out TextToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadText(source, terminator: null, out string value, out int textEnd))
                 return false;
 
-            tokens.Add
-            (
-                new TextToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    End = source.Consume(textEnd)
-                }
-            );
+            token = new TextToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                End = source.Consume(textEnd)
+            };
 
             return true;
         }

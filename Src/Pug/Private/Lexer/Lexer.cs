@@ -135,97 +135,97 @@ namespace Pug.Lexer
             // Line-end handling accepts only layout or the physical end of the source.
             // Both continue with the statement registrations.
             lineEnd
-                .Register<EosToken>(statementMode)
-                .Register<LayoutToken>(statementMode, LayoutToken.ExpectedTokenNames);
+                .RegisterComposite(EosToken.TryTokenize, statementMode, nameof(EosToken))
+                .RegisterComposite(LayoutToken.TryTokenize, statementMode, LayoutToken.ExpectedTokenNames);
 
             blockEndMode
-                .Register<ColonToken>(blockExpansionMode)
+                .Register<ColonToken>(ColonToken.TryTokenize, blockExpansionMode)
                 .Include(lineEnd);
 
             // Block expansion is the shared ordinary parsed-statement subset. Composition
             // directives and structural layout remain available only in statementMode.
             blockExpansionMode
-                .Register<UnbufferedCodeToken>(lineEnd)
-                .Register<CallToken>(blockEndMode)
-                .Register<MixinToken>(blockEndMode)
-                .Register<CaseToken>(lineEnd)
-                .Register<ClassToken>(tagMode)
-                .Register<RenderedCommentToken>(lineEnd)
-                .Register<SilentCommentToken>(lineEnd)
-                .Register<EachToken>(blockEndMode)
-                .Register<FilterToken>(filterMode)
-                .Register<IdToken>(tagMode)
-                .Register<IfToken>(blockEndMode)
-                .Register<DynamicTagToken>(tagMode)
-                .Register<MixinBlockToken>(lineEnd)
-                .Register<WhileToken>(blockEndMode)
-                .Register<TagToken>(tagMode)
-                .Register<PipeToken>(textMode);
+                .Register<UnbufferedCodeToken>(UnbufferedCodeToken.TryTokenize, lineEnd)
+                .Register<CallToken>(CallToken.TryTokenize, blockEndMode)
+                .Register<MixinToken>(MixinToken.TryTokenize, blockEndMode)
+                .Register<CaseToken>(CaseToken.TryTokenize, lineEnd)
+                .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
+                .Register<RenderedCommentToken>(RenderedCommentToken.TryTokenize, lineEnd)
+                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize, lineEnd)
+                .Register<EachToken>(EachToken.TryTokenize, blockEndMode)
+                .Register<FilterToken>(FilterToken.TryTokenize, filterMode)
+                .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                .Register<IfToken>(IfToken.TryTokenize, blockEndMode)
+                .Register<DynamicTagToken>(DynamicTagToken.TryTokenize, tagMode)
+                .Register<MixinBlockToken>(MixinBlockToken.TryTokenize, lineEnd)
+                .Register<WhileToken>(WhileToken.TryTokenize, blockEndMode)
+                .Register<TagToken>(TagToken.TryTokenize, tagMode)
+                .Register<PipeToken>(PipeToken.TryTokenize, textMode);
 
             statementMode
                 .Include(lineEnd)
-                .Register<BlockToken>(lineEnd)
-                .Register<DefaultToken>(blockEndMode)
-                .Register<ElseIfToken>(blockEndMode)
-                .Register<ElseToken>(blockEndMode)
-                .Register<ExtendsToken>(lineEnd)
-                .Register<IncludeToken>(lineEnd)
-                .Register<WhenToken>(blockEndMode)
+                .Register<BlockToken>(BlockToken.TryTokenize, lineEnd)
+                .Register<DefaultToken>(DefaultToken.TryTokenize, blockEndMode)
+                .Register<ElseIfToken>(ElseIfToken.TryTokenize, blockEndMode)
+                .Register<ElseToken>(ElseToken.TryTokenize, blockEndMode)
+                .Register<ExtendsToken>(ExtendsToken.TryTokenize, lineEnd)
+                .Register<IncludeToken>(IncludeToken.TryTokenize, lineEnd)
+                .Register<WhenToken>(WhenToken.TryTokenize, blockEndMode)
                 .Include(blockExpansionMode)
-                .Register<StartTextToken>(textMode, typeof(TextToken).Name);
+                .Register<StartTextToken>(StartTextToken.TryTokenize, textMode, typeof(TextToken).Name);
 
             // A direct newline registration preserves the preamble only while indentation
             // remains unchanged. Other layout transitions fall through to statementMode and
             // therefore close the preamble.
             preambleMode
-                .Register<NewlineToken>(preambleMode)
-                .Register<SilentCommentToken>(preambleMode)
-                .Register<UsingToken>(preambleMode)
-                .Register<DoctypeToken>(lineEnd)
+                .Register<NewlineToken>(NewlineToken.TryTokenize, preambleMode)
+                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize, preambleMode)
+                .Register<UsingToken>(UsingToken.TryTokenize, preambleMode)
+                .Register<DoctypeToken>(DoctypeToken.TryTokenize, lineEnd)
                 .Include(statementMode);
 
             tagMode
                 .Include(blockEndMode)
-                .Register<AndAttributesToken>(tagMode, [])
-                .Register<ClassToken>(tagMode)
-                .Register<RenderedExpressionToken>(lineEnd)
-                .Register<IdToken>(tagMode)
-                .Register<SlashToken>(lineEnd)
-                .Register<StartAttributesToken>(attributesMode)
-                .Register<StartTextToken>(textMode, typeof(TextToken).Name)
-                .Register<DotToken>(startPipelessTextMode);
+                .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, tagMode, [])
+                .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
+                .Register<RenderedExpressionToken>(RenderedExpressionToken.TryTokenize, lineEnd)
+                .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                .Register<SlashToken>(SlashToken.TryTokenize, lineEnd)
+                .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, attributesMode)
+                .Register<StartTextToken>(StartTextToken.TryTokenize, textMode, typeof(TextToken).Name)
+                .Register<DotToken>(DotToken.TryTokenize, startPipelessTextMode);
 
             attributesMode
-                .Register<EscapedAttributeSpreadToken>(attributesMode)
-                .Register<AttributeSpreadToken>(attributesMode)
-                .Register<AttributeToken>(attributesMode)
-                .Register<EndAttributesToken>(tagMode);
+                .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize, attributesMode)
+                .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize, attributesMode)
+                .Register<AttributeToken>(AttributeToken.TryTokenize, attributesMode)
+                .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, tagMode);
 
             // These are the steady-state registrations for inline text. They intentionally
             // omit StartTextToken because leading spaces here are text content.
             textMode
                 .Include(lineEnd)
-                .Register<StartTagInterpolationToken>(tagInterpolationMode)
-                .Register<TextInterpolationToken>(textMode)
-                .Register<TextToken>(textMode);
+                .Register<StartTagInterpolationToken>(StartTagInterpolationToken.TryTokenize, tagInterpolationMode)
+                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, textMode)
+                .Register<TextToken>(TextToken.TryTokenize, textMode);
 
             startPipelessTextMode
-                .Register<StartPipelessTextToken>(pipelessTextMode, typeof(PipelessTextToken).Name)
+                .Register<StartPipelessTextToken>(StartPipelessTextToken.TryTokenize, pipelessTextMode, typeof(PipelessTextToken).Name)
                 .Include(lineEnd);
 
             pipelessTextMode
-                .Register<StartTagInterpolationToken>(pipelessTagInterpolationMode)
-                .Register<TextInterpolationToken>(pipelessTextMode)
-                .Register<PipelessTextToken>(pipelessTextMode)
+                .Register<StartTagInterpolationToken>(StartTagInterpolationToken.TryTokenize, pipelessTagInterpolationMode)
+                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, pipelessTextMode)
+                .Register<PipelessTextToken>(PipelessTextToken.TryTokenize, pipelessTextMode)
                 .Include(lineEnd);
 
             filterMode
-                .Register<StartAttributesToken>(filterAttributesMode)
+                .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, filterAttributesMode)
                 .Include(startPipelessTextMode);
 
             filterAttributesMode
-                .Register<AttributeToken>(filterAttributesMode)
-                .Register<EndAttributesToken>(startPipelessTextMode);
+                .Register<AttributeToken>(AttributeToken.TryTokenize, filterAttributesMode)
+                .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, startPipelessTextMode);
 
             Preamble = preambleMode;
             Statement = statementMode;
@@ -246,33 +246,33 @@ namespace Pug.Lexer
                     interpolationMode = new();
 
                 interpolationMode
-                    .Register<ClassToken>(tagMode)
-                    .Register<IdToken>(tagMode)
-                    .Register<DynamicTagToken>(tagMode)
-                    .Register<TagToken>(tagMode);
+                    .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
+                    .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                    .Register<DynamicTagToken>(DynamicTagToken.TryTokenize, tagMode)
+                    .Register<TagToken>(TagToken.TryTokenize, tagMode);
 
                 tagMode
-                    .Register<EndTagInterpolationToken>(continuation)
-                    .Register<ColonToken>(interpolationMode)
-                    .Register<AndAttributesToken>(tagMode, [])
-                    .Register<ClassToken>(tagMode)
-                    .Register<IdToken>(tagMode)
-                    .Register<SlashToken>(endMode)
-                    .Register<StartAttributesToken>(attributesMode)
-                    .Register<StartTextToken>(textMode, typeof(TagInterpolationTextToken).Name);
+                    .Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation)
+                    .Register<ColonToken>(ColonToken.TryTokenize, interpolationMode)
+                    .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, tagMode, [])
+                    .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
+                    .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                    .Register<SlashToken>(SlashToken.TryTokenize, endMode)
+                    .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, attributesMode)
+                    .Register<StartTextToken>(StartTextToken.TryTokenize, textMode, typeof(TagInterpolationTextToken).Name);
 
                 attributesMode
-                    .Register<EscapedAttributeSpreadToken>(attributesMode)
-                    .Register<AttributeSpreadToken>(attributesMode)
-                    .Register<AttributeToken>(attributesMode)
-                    .Register<EndAttributesToken>(tagMode);
+                    .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize, attributesMode)
+                    .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize, attributesMode)
+                    .Register<AttributeToken>(AttributeToken.TryTokenize, attributesMode)
+                    .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, tagMode);
 
                 textMode
-                    .Register<EndTagInterpolationToken>(continuation)
-                    .Register<TextInterpolationToken>(textMode)
-                    .Register<TagInterpolationTextToken>(textMode);
+                    .Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation)
+                    .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, textMode)
+                    .Register<TagInterpolationTextToken>(TagInterpolationTextToken.TryTokenize, textMode);
 
-                endMode.Register<EndTagInterpolationToken>(continuation);
+                endMode.Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation);
 
                 return interpolationMode;
             }

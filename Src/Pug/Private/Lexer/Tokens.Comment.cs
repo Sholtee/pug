@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Lexer
@@ -57,8 +56,9 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "//";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out RenderedCommentToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal) || source.Peek(c_prefix.Length) is '-')
@@ -67,16 +67,13 @@ namespace Pug.Lexer
             SourceLocation start = source.Location;
             string value = ReadValue(state, c_prefix.Length, out SourceLocation end);
 
-            tokens.Add
-            (
-                new RenderedCommentToken
-                {
-                    Document = source.Document,
-                    Start = start,
-                    Value = value,
-                    End = end
-                }
-            );
+            token = new RenderedCommentToken
+            {
+                Document = source.Document,
+                Start = start,
+                Value = value,
+                End = end
+            };
 
             return true;
         }
@@ -97,8 +94,9 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "//-";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out SilentCommentToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal))
@@ -107,16 +105,13 @@ namespace Pug.Lexer
             SourceLocation start = source.Location;
             string value = ReadValue(state, c_prefix.Length, out SourceLocation end);
 
-            tokens.Add
-            (
-                new SilentCommentToken
-                {
-                    Document = source.Document,
-                    Start = start,
-                    Value = value,
-                    End = end
-                }
-            );
+            token = new SilentCommentToken
+            {
+                Document = source.Document,
+                Start = start,
+                Value = value,
+                End = end
+            };
 
             return true;
         }

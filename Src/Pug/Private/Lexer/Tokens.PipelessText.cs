@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Pug.Lexer
@@ -14,8 +13,9 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record StartPipelessTextToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out StartPipelessTextToken token)
         {
+            token = null!;
             if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
                 return false;
 
@@ -24,15 +24,12 @@ namespace Pug.Lexer
             if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
                 return false;
 
-            tokens.Add
-            (
-                new StartPipelessTextToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
-                }
-            );
+            token = new StartPipelessTextToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
+            };
 
             return true;
         }
@@ -48,8 +45,9 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[script.\n  const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
-        public new static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out PipelessTextToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             StringBuilder value = new();
@@ -84,16 +82,13 @@ namespace Pug.Lexer
                 // or EosToken at end of source.
                 return false;
 
-            tokens.Add
-            (
-                new PipelessTextToken
-                {
-                    Document = source.Document,
-                    Start = start,
-                    End = source.Location,
-                    Value = value.ToString()
-                }
-            );
+            token = new PipelessTextToken
+            {
+                Document = source.Document,
+                Start = start,
+                End = source.Location,
+                Value = value.ToString()
+            };
 
             return true;
         }

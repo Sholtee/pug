@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
@@ -16,8 +15,9 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "default";
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out DefaultToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
@@ -27,15 +27,12 @@ namespace Pug.Lexer
             if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
                 return false;
 
-            tokens.Add
-            (
-                new DefaultToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new DefaultToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

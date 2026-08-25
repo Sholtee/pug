@@ -3,8 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -13,8 +11,9 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out ClassToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
@@ -27,16 +26,13 @@ namespace Pug.Lexer
             if (source.Skip(1, c_insignificantNameCharacters) == nameLength)
                 return false;
 
-            tokens.Add
-            (
-                new ClassToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = source.Read(1, nameLength).ToString(),
-                    End = source.Consume(nameLength + 1)
-                }
-            );
+            token = new ClassToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = source.Read(1, nameLength).ToString(),
+                End = source.Consume(nameLength + 1)
+            };
 
             return true;
         }
