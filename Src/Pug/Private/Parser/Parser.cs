@@ -102,9 +102,9 @@ namespace Pug.Parser
         #endregion
 
         /// <summary>
-        /// Gets the token at the current parser position.
+        /// Gets the token at the current parser position, or <see langword="null"/> when the parser is not positioned on a token.
         /// </summary>
-        public Token Current => _tokens.Current;
+        public Token? Current => _tokens.Current;
 
         /// <summary>
         /// Gets a value indicating whether the parser is positioned on a token.
@@ -114,7 +114,7 @@ namespace Pug.Parser
         /// <summary>
         /// Consumes the current token when it has the requested type.
         /// </summary>
-        public bool TryConsume<TToken>(out TToken token) where TToken : Token => _tokens.TryConsume(out token);
+        public bool TryConsume<TToken>([NotNullWhen(true)] out TToken? token) where TToken : Token => _tokens.TryConsume(out token);
 
         /// <summary>
         /// Consumes the current token as the requested type.
@@ -132,9 +132,7 @@ namespace Pug.Parser
         /// </summary>
         public void SkipNewlines()
         {
-            while (_tokens.TryConsume<NewlineToken>(out _))
-            {
-            }
+            while (_tokens.TryConsume<NewlineToken>(out _)) ;
         }
 
         /// <summary>
@@ -176,8 +174,8 @@ namespace Pug.Parser
             Block body = ParseBlock();
             Consume<EosToken>();
 
-            if (_tokens.HasCurrent)
-                Unexpected(_tokens.Current);
+            if (_tokens.Current is Token token)
+                Unexpected(token);
 
             return new Document(source.Usings, body);
         }
@@ -191,10 +189,10 @@ namespace Pug.Parser
             Token? token;
             SourceLocation location;
 
-            if (_tokens.HasCurrent)
+            if (_tokens.Current is Token current)
             {
-                token = _tokens.Current;
-                location = token.Start;
+                token = current;
+                location = current.Start;
             }
             else
             {

@@ -71,7 +71,7 @@ namespace Pug.Parser
                             break;
 
                         default:
-                            parser.Unexpected(parser.Current);
+                            parser.Unexpected(parser.Current!);
                             break;
                     }
                 }

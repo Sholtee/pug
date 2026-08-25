@@ -198,6 +198,9 @@
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
+  <data name="TokenCursor_CannotConsumeCurrentToken" xml:space="preserve">
+    <value>Current token cannot be consumed.</value>
+  </data>
   <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>

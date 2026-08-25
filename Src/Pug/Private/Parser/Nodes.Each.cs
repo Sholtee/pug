@@ -32,7 +32,7 @@ namespace Pug.Parser
 
             parser.SkipNewlines();
 
-            if (parser.TryConsume(out ElseToken @else))
+            if (parser.TryConsume(out ElseToken? @else))
                 elseBody = parser.ParseRequiredBody(@else);
 
             return new EachNode

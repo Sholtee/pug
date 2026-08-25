@@ -220,8 +220,7 @@ namespace Pug.Parser
                     // nesting and never enters the normal statement grammar.
                     case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
-                        Token child = parser.Current;
-                        parser.Consume<Token>();
+                        Token child = parser.Consume<Token>();
                         inlineBody = new Block(Parse(parser, child, true));
                         goto Parsed;
 
@@ -258,8 +257,7 @@ namespace Pug.Parser
             if (!parser.HasCurrent)
                 parser.Expected<TagToken>(start);
 
-            Token token = parser.Current;
-            parser.Consume<Token>();
+            Token token = parser.Consume<Token>();
 
             ElementNode result = Parse(parser, token, true);
             parser.Consume<EndTagInterpolationToken>();

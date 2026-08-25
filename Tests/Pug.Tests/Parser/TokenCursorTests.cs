@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 using NUnit.Framework;
@@ -39,6 +40,7 @@ namespace Pug.Parser.Tests
             TokenCursor cursor = CreateCursor(s_first, s_second);
 
             Assert.That(cursor.HasCurrent, Is.False);
+            Assert.That(cursor.Current, Is.Null);
             Assert.That(cursor.Previous, Is.Null);
 
             Assert.That(cursor.MoveNext(), Is.True);
@@ -52,6 +54,7 @@ namespace Pug.Parser.Tests
 
             Assert.That(cursor.MoveNext(), Is.False);
             Assert.That(cursor.HasCurrent, Is.False);
+            Assert.That(cursor.Current, Is.Null);
             Assert.That(cursor.Previous, Is.SameAs(s_second));
 
             Assert.That(cursor.MoveNext(), Is.False);
@@ -85,12 +88,37 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Consume_ShouldThrowAndLeaveCursorUntouchedWhenCurrentIsUnavailable()
+        {
+            TokenCursor cursor = CreateCursor(s_first);
+
+            Assert.Throws<InvalidOperationException>(() => cursor.Consume());
+
+            Assert.That(cursor.Current, Is.Null);
+            Assert.That(cursor.Previous, Is.Null);
+            Assert.That(cursor.MoveNext(), Is.True);
+            Assert.That(cursor.Current, Is.SameAs(s_first));
+        }
+
+        [Test]
+        public static void Consume_ShouldThrowAndLeaveCursorUntouchedWhenTypeDoesNotMatch()
+        {
+            TokenCursor cursor = CreateCursor(s_first, s_second);
+            cursor.MoveNext();
+
+            Assert.Throws<InvalidOperationException>(() => cursor.Consume<EosToken>());
+
+            Assert.That(cursor.Current, Is.SameAs(s_first));
+            Assert.That(cursor.Previous, Is.Null);
+        }
+
+        [Test]
         public static void TryConsume_ShouldLeaveCursorUntouchedWhenTypeDoesNotMatch()
         {
             TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
-            bool consumed = cursor.TryConsume<EosToken>(out EosToken token);
+            bool consumed = cursor.TryConsume<EosToken>(out EosToken? token);
 
             Assert.That(consumed, Is.False);
             Assert.That(token, Is.Null);
@@ -104,7 +132,7 @@ namespace Pug.Parser.Tests
             TokenCursor cursor = CreateCursor(s_first, s_second);
             cursor.MoveNext();
 
-            bool consumed = cursor.TryConsume<StartTextToken>(out StartTextToken token);
+            bool consumed = cursor.TryConsume<StartTextToken>(out StartTextToken? token);
 
             Assert.That(consumed, Is.True);
             Assert.That(token, Is.SameAs(s_first));

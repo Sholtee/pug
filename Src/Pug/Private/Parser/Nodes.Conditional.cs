@@ -33,7 +33,7 @@ namespace Pug.Parser
 
             parser.SkipNewlines();
 
-            while (parser.TryConsume(out ElseIfToken elseIf))
+            while (parser.TryConsume(out ElseIfToken? elseIf))
             {
                 branches.Add
                 (
@@ -48,7 +48,7 @@ namespace Pug.Parser
                 parser.SkipNewlines();
             }
 
-            if (parser.TryConsume(out ElseToken @else))
+            if (parser.TryConsume(out ElseToken? @else))
             {
                 branches.Add
                 (

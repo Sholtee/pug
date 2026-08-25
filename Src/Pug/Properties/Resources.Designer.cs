@@ -239,6 +239,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Parser_UnexpectedToken", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Current token cannot be consumed..
+        /// </summary>
+        internal static string TokenCursor_CannotConsumeCurrentToken {
+            get {
+                return ResourceManager.GetString("TokenCursor_CannotConsumeCurrentToken", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
