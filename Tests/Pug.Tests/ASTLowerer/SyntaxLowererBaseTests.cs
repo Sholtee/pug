@@ -86,7 +86,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateType_ShouldRegisterDeclaringAssembly()
         {
-            SyntaxLowererBase.CreateType<Nested>(_context);
+            SyntaxLowererBase.CreateType(_context, typeof(Nested));
 
             Assert.That(_context.CompilationContext!.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
         }
@@ -94,7 +94,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateType_ShouldRegisterType()
         {
-            SyntaxLowererBase.CreateType<Nested>(_context);
+            SyntaxLowererBase.CreateType(_context, typeof(Nested));
 
             Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
         }
@@ -109,7 +109,7 @@ namespace Pug.ASTLowerer.Tests
                 null
             );
 
-            Assert.That(Normalize(SyntaxLowererBase.CreateType<Nested>(context)), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
+            Assert.That(Normalize(SyntaxLowererBase.CreateType(_context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
         }
 
         [Test]

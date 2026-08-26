@@ -172,11 +172,6 @@ namespace Pug.ASTLowerer
             CreateTypeCore(context.CompilationContext, type, typeArguments);
 
         /// <summary>
-        /// Converts <typeparamref name="T"/> to Roslyn's <see cref="TypeSyntax"/>.
-        /// </summary>
-        public static TypeSyntax CreateType<T>(LoweringContext context) => CreateType(context, typeof(T));
-
-        /// <summary>
         /// Qualifies a sequence of names from left to right.
         /// </summary>
         public static NameSyntax Qualify(params IReadOnlyList<NameSyntax> names)
