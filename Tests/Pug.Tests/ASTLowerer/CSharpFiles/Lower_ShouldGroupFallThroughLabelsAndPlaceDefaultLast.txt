@@ -1,0 +1,21 @@
+switch (role)
+{
+    case Role.Owner:
+    case Role.Admin:
+    {
+        htmlWriter.WriteComment(" Administrator");
+        break;
+    }
+
+    case Role.User:
+    {
+        htmlWriter.WriteComment(" User");
+        break;
+    }
+
+    default:
+    {
+        htmlWriter.WriteComment(" Guest");
+        break;
+    }
+}

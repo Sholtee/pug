@@ -1,0 +1,12 @@
+if (firstCondition)
+{
+    htmlWriter.WriteComment(" first");
+}
+else if (secondCondition)
+{
+    htmlWriter.WriteComment(" second");
+}
+else
+{
+    htmlWriter.WriteComment(" fallback");
+}

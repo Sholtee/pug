@@ -121,6 +121,8 @@ internal abstract class SyntaxLowererBase
 
     protected static TypeSyntax CreateType(LoweringContext context, Type type);
 
+    protected static TypeSyntax CreateType(LoweringContext context, Type type, params IReadOnlyList<TypeSyntax> typeArguments);
+
     protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value);
 
     protected static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null);
@@ -129,7 +131,7 @@ internal abstract class SyntaxLowererBase
 }
 ```
 
-The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helper receives the current `LoweringContext` and delegates to the public static overload taking a `CompilationContext`. The reflection-backed `LoweringRequest` constructor uses the same overload directly, so conversion and conditional reference registration remain single-sourced. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
+The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helpers receive the current `LoweringContext`; the generic overload specializes the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax. Both context-backed helpers and the public static overload taking a `CompilationContext` share the same conversion and conditional reference-registration implementation. The reflection-backed `LoweringRequest` constructor uses the compilation-context overload directly. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
 
 The base should not accumulate helpers that are meaningful to only one PUG construct. For example, attribute-item creation belongs to `ElementLowerer`, and mixin callback creation belongs to `MixinLowerer`.
 

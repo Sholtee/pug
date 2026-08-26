@@ -77,6 +77,83 @@ namespace Pug.ASTLowerer
 
             return type.GetGenericArguments().Skip(type.DeclaringType?.GetGenericArguments().Length ?? 0);
         }
+
+        private static TypeSyntax CreateTypeCore(CompilationContext? compilationContext, Type type, IReadOnlyList<TypeSyntax>? typeArguments)
+        {
+            if (type == typeof(void))
+                return PredefinedType
+                (
+                    Token(SyntaxKind.VoidKeyword)
+                );
+
+            if (type.IsArray)
+                return ArrayType
+                (
+                    CreateTypeCore(compilationContext, type.GetElementType()!, null)
+                )
+                .WithRankSpecifiers
+                (
+                    SingletonList
+                    (
+                        ArrayRankSpecifier
+                        (
+                            SeparatedList<ExpressionSyntax>
+                            (
+                                Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
+                            )
+                        )
+                    )
+                );
+
+            List<NameSyntax> names = [];
+
+            if (type is { IsNested: true, IsGenericParameter: false })
+                names.Add
+                (
+                    (NameSyntax) CreateTypeCore(compilationContext, GetEnclosingType(type)!, null)
+                );
+
+            string[] parts = GetDelimitedName(type);
+
+            names.AddRange
+            (
+                parts.Take(parts.Length - 1).Select(IdentifierName)
+            );
+
+            IEnumerable<TypeSyntax> genericArguments = typeArguments is null
+                ? GetOwnGenericArguments(type).Select
+                (
+                    genericArgument => CreateTypeCore(compilationContext, genericArgument, null)
+                )
+                : typeArguments;
+
+            names.Add
+            (
+                genericArguments.ToList() is { Count: > 0 } arguments
+                    ? GenericName(parts[^1]).WithTypeArgumentList
+                    (
+                        TypeArgumentList
+                        (
+                            SeparatedList(arguments)
+                        )
+                    )
+                    : IdentifierName(parts[^1])
+            );
+
+            compilationContext?.AddType(type);
+
+            if (type is { IsNested: false, IsGenericParameter: false })
+                names[0] = AliasQualifiedName
+                (
+                    IdentifierName
+                    (
+                        Token(SyntaxKind.GlobalKeyword)
+                    ),
+                    (SimpleNameSyntax) names[0]
+                );
+
+            return Qualify(names);
+        }
         #endregion
 
         /// <summary>
@@ -86,7 +163,13 @@ namespace Pug.ASTLowerer
         /// Nested generic types retain their enclosing type, while non-nested types are qualified through either
         /// <c>global::</c> or the alias assigned by the compilation context.
         /// </remarks>
-        public static TypeSyntax CreateType(LoweringContext context, Type type) => CreateType(context.CompilationContext, type);
+        public static TypeSyntax CreateType(LoweringContext context, Type type) => CreateTypeCore(context.CompilationContext, type, null);
+
+        /// <summary>
+        /// Converts a generic <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/> using the supplied type arguments.
+        /// </summary>
+        public static TypeSyntax CreateType(LoweringContext context, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
+            CreateTypeCore(context.CompilationContext, type, typeArguments);
 
         /// <summary>
         /// Converts <typeparamref name="T"/> to Roslyn's <see cref="TypeSyntax"/>.
@@ -230,79 +313,6 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Converts <paramref name="type"/> to fully qualified Roslyn type syntax and optionally registers it for runtime compilation.
         /// </summary>
-        public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type)
-        {
-            if (type == typeof(void))
-                return PredefinedType
-                (
-                    Token(SyntaxKind.VoidKeyword)
-                );
-
-            if (type.IsArray)
-                return ArrayType
-                (
-                    CreateType(compilationContext, type.GetElementType()!)
-                )
-                .WithRankSpecifiers
-                (
-                    SingletonList
-                    (
-                        ArrayRankSpecifier
-                        (
-                            SeparatedList<ExpressionSyntax>
-                            (
-                                Enumerable.Repeat(OmittedArraySizeExpression(), type.GetArrayRank())
-                            )
-                        )
-                    )
-                );
-
-            List<NameSyntax> names = [];
-
-            if (type is { IsNested: true, IsGenericParameter: false })
-                names.Add
-                (
-                    (NameSyntax) CreateType(compilationContext, GetEnclosingType(type)!)
-                );
-
-            string[] parts = GetDelimitedName(type);
-
-            names.AddRange
-            (
-                parts.Take(parts.Length - 1).Select(IdentifierName)
-            );
-
-            names.Add
-            (
-                GetOwnGenericArguments(type)
-                    .Select
-                    (
-                        genericArgument => CreateType(compilationContext, genericArgument)
-                    )
-                    .ToList() is { Count: > 0 } genericArguments
-                        ? GenericName(parts[^1]).WithTypeArgumentList
-                        (
-                            TypeArgumentList
-                            (
-                                SeparatedList(genericArguments)
-                            )
-                        )
-                        : IdentifierName(parts[^1])
-            );
-
-            compilationContext?.AddType(type);
-
-            if (type is { IsNested: false, IsGenericParameter: false })
-                names[0] = AliasQualifiedName
-                (
-                    IdentifierName
-                    (
-                        Token(SyntaxKind.GlobalKeyword)
-                    ),
-                    (SimpleNameSyntax) names[0]
-                );
-
-            return Qualify(names);
-        }
+        public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type) => CreateTypeCore(compilationContext, type, null);
     }
 }

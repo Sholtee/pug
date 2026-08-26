@@ -1,0 +1,10 @@
+global::System.Boolean hasValues_0 = false;
+foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
+{
+    hasValues_0 = true;
+    htmlWriter.WriteComment(" body");
+}
+if (!hasValues_0)
+{
+    htmlWriter.WriteComment(" empty");
+}

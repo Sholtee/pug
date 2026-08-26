@@ -70,6 +70,20 @@ namespace Pug.ASTLowerer.Tests
             Assert.That(Normalize(SyntaxLowererBase.CreateType(_context, type)), Is.EqualTo(expected));
 
         [Test]
+        public void CreateType_ShouldSpecializeGenericType()
+        {
+            TypeSyntax actual = SyntaxLowererBase.CreateType
+            (
+                _context,
+                typeof(KeyValuePair<,>),
+                ParseTypeName("int"),
+                IdentifierName("PageData")
+            );
+
+            Assert.That(Normalize(actual), Is.EqualTo("global::System.Collections.Generic.KeyValuePair<int, PageData>"));
+        }
+
+        [Test]
         public void CreateType_ShouldRegisterDeclaringAssembly()
         {
             SyntaxLowererBase.CreateType<Nested>(_context);
