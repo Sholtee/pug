@@ -103,6 +103,8 @@ namespace Pug.ASTLowerer
             .Register<ConditionalLowerer>()
             .Register<EachLowerer>()
             .Register<ElementLowerer>()
+            .Register<FilterLowerer>()
+            .Register<MixinLowerer>()
             .Register<OutputLowerer>()
             .Register<SimpleStatementLowerer>();
     }

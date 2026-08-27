@@ -94,7 +94,7 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CreateObject(context, typeof(MixinBlock), [callback])
+                        CreateObject(context, typeof(MixinBlock), arguments: [callback])
                     )
                 );
             }
