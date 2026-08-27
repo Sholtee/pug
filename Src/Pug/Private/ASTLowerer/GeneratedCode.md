@@ -844,11 +844,12 @@ count++;
 
 Mixin declarations become non-static async local functions so their bodies can
 capture `htmlWriter` and the surrounding render state. Mixin parameters are
-ordinary by-value parameters without attributes or modifiers. Every generated
-signature ends with an optional `MixinBlock` value, avoiding the need to analyze
-whether the mixin body uses the special `block` keyword. A default value
-represents a call without indented content; otherwise the value wraps the
-caller-block callback.
+ordinary by-value parameters without attributes or modifiers. The parameter
+name `block` is reserved and rejected while parsing because every generated
+signature ends with an optional `MixinBlock` value, avoiding the need to
+analyze whether the mixin body uses the special `block` keyword. A default
+value represents a call without indented content; otherwise the value wraps
+the caller-block callback.
 
 ### Declaration and call
 

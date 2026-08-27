@@ -214,7 +214,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
+        ///   Looks up a localized string similar to Mixin parameters cannot have attributes, modifiers, or the reserved name &quot;block&quot;..
         /// </summary>
         internal static string MixinToken_InvalidParameters {
             get {

@@ -169,7 +169,7 @@
     <value>The "{0}" keyword requires a value.</value>
   </data>
   <data name="MixinToken_InvalidParameters" xml:space="preserve">
-    <value>Mixin parameters cannot have attributes or modifiers.</value>
+    <value>Mixin parameters cannot have attributes, modifiers, or the reserved name "block".</value>
   </data>
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
     <value>Tag name can contain at most one namespace separator (":").</value>

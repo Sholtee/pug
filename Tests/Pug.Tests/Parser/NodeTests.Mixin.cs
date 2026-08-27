@@ -43,6 +43,22 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldRejectReservedBlockParameter()
+        {
+            SourceException error = AssertParseThrows("mixin panel(string block)\n  div");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 20)));
+                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                }
+            );
+        }
+
+        [Test]
         public static void Parse_ShouldRequireBody()
         {
             SourceException error = AssertParseThrows("mixin panel");
