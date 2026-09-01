@@ -30,6 +30,18 @@ Place all `out` parameters after every non-`out` parameter in method declaration
 
 Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
 
+Keep short method invocations on one line. When an invocation's argument list is split across multiple lines, place the opening parenthesis on its own line immediately after the invoked expression, place each argument on its own line indented one level, and place the closing parenthesis on its own line aligned with the opening parenthesis.
+
+For example:
+
+```csharp
+Assert.That
+(
+    actual,
+    Is.EqualTo(expected)
+);
+```
+
 Use primary constructors where possible.
 
 Use these member naming conventions:
@@ -52,6 +64,12 @@ Order members within a type from private implementation details toward the inher
 6. Public members, with constructors first.
 
 Place other member kinds, such as nested types and delegates, with the matching accessibility group. When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
+
+## Test Conventions
+
+Give tests descriptive names that identify the behavior under test and the expected outcome.
+
+Each test should verify one behavior. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics. Split assertions into separate tests when they verify independently meaningful behaviors.
 
 ## Token and Context Discipline
 
