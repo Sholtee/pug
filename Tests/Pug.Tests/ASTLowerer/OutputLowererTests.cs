@@ -37,32 +37,32 @@ namespace Pug.ASTLowerer.Tests
         #endregion
 
         [Test]
-        public void Lower_ShouldWrapStaticTextAsEscaped()
+        public void Lower_StaticTextShouldWriteEscapedContent()
         {
             List<StatementSyntax> output = Lower(CreateLiteral("Text content"));
 
-            AssertCode(nameof(Lower_ShouldWrapStaticTextAsEscaped), output);
+            AssertCode(nameof(Lower_StaticTextShouldWriteEscapedContent), output);
         }
 
         [Test]
-        public void Lower_ShouldPreserveUnescapedStringLiteralAsTrusted()
+        public void Lower_UnescapedStringLiteralShouldWriteTrustedContent()
         {
             List<StatementSyntax> output = Lower(CreateRendered("\"<strong>raw</strong>\"", false));
 
-            AssertCode(nameof(Lower_ShouldPreserveUnescapedStringLiteralAsTrusted), output);
+            AssertCode(nameof(Lower_UnescapedStringLiteralShouldWriteTrustedContent), output);
         }
 
         [TestCase(true, "Escaped")]
         [TestCase(false, "Trusted")]
-        public void Lower_ShouldWriteRenderedExpression(bool mustEscape, string fixture)
+        public void Lower_RenderedExpressionShouldUseRequestedEscapingMode(bool mustEscape, string fixture)
         {
             List<StatementSyntax> output = Lower(CreateRendered("expression", mustEscape));
 
-            AssertCode($"{nameof(Lower_ShouldWriteRenderedExpression)}.{fixture}", output);
+            AssertCode($"{nameof(Lower_RenderedExpressionShouldUseRequestedEscapingMode)}.{fixture}", output);
         }
 
         [Test]
-        public void Lower_ShouldBatchAdjacentTextNodesByEscapingMode()
+        public void Lower_AdjacentTextNodesShouldBatchByEscapingMode()
         {
             List<StatementSyntax> output = Lower
             (
@@ -77,7 +77,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldBatchAdjacentTextNodesByEscapingMode), output);
+            AssertCode(nameof(Lower_AdjacentTextNodesShouldBatchByEscapingMode), output);
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldNotMergeWithTemplateCode()
+        public void Lower_TextFollowingTemplateCodeShouldStartNewWriteCall()
         {
             List<StatementSyntax> output = Lower
             (
@@ -116,7 +116,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldNotMergeWithTemplateCode), output);
+            AssertCode(nameof(Lower_TextFollowingTemplateCodeShouldStartNewWriteCall), output);
         }
 
         [Test]

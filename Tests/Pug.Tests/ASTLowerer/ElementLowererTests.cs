@@ -30,7 +30,7 @@ namespace Pug.ASTLowerer.Tests
         #endregion
 
         [Test]
-        public void Lower_StaticElementShouldWriteStartAndFullEnd()
+        public void Lower_StaticElementShouldWriteFullElement()
         {
             List<StatementSyntax> output = Lower
             (
@@ -40,7 +40,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_StaticElementShouldWriteStartAndFullEnd), output);
+            AssertCode(nameof(Lower_StaticElementShouldWriteFullElement), output);
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_AttributesShouldPreserveSourceOrderAndConstructorSemantics()
+        public void Lower_AttributesShouldPreserveSourceOrder()
         {
             List<StatementSyntax> output = Lower
             (
@@ -63,20 +63,93 @@ namespace Pug.ASTLowerer.Tests
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
                     [
-                        new ElementAttribute(default, "class", LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("primary")), false),
-                        new ElementAttribute(default, "title", IdentifierName("title"), true),
-                        new ElementAttribute(default, "disabled", null!, true),
-                        new ElementAttributeSpread(default, IdentifierName("defaults"), true),
-                        new ElementAttributeSpread(default, IdentifierName("overrides"), false)
+                        new ElementAttribute(default, "first", IdentifierName("firstValue"), true),
+                        new ElementAttribute(default, "second", IdentifierName("secondValue"), true),
+                        new ElementAttribute(default, "third", IdentifierName("thirdValue"), true)
                     ]
                 )
             );
 
-            AssertCode(nameof(Lower_AttributesShouldPreserveSourceOrderAndConstructorSemantics), output);
+            AssertCode(nameof(Lower_AttributesShouldPreserveSourceOrder), output);
         }
 
         [Test]
-        public void Lower_ShouldPreserveNestedElementOrder()
+        public void Lower_UnescapedValueAttributeShouldPassFalseEscapingFlag()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateElement
+                (
+                    LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
+                    [new ElementAttribute(default, "class", LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("primary")), false)]
+                )
+            );
+
+            AssertCode(nameof(Lower_UnescapedValueAttributeShouldPassFalseEscapingFlag), output);
+        }
+
+        [Test]
+        public void Lower_EscapedValueAttributeShouldUseDefaultEscaping()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateElement
+                (
+                    LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
+                    [new ElementAttribute(default, "title", IdentifierName("title"), true)]
+                )
+            );
+
+            AssertCode(nameof(Lower_EscapedValueAttributeShouldUseDefaultEscaping), output);
+        }
+
+        [Test]
+        public void Lower_BooleanAttributeShouldUseNameOnlyConstructor()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateElement
+                (
+                    LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
+                    [new ElementAttribute(default, "disabled", null!, true)]
+                )
+            );
+
+            AssertCode(nameof(Lower_BooleanAttributeShouldUseNameOnlyConstructor), output);
+        }
+
+        [Test]
+        public void Lower_EscapedAttributeSpreadShouldUseDefaultEscaping()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateElement
+                (
+                    LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
+                    [new ElementAttributeSpread(default, IdentifierName("defaults"), true)]
+                )
+            );
+
+            AssertCode(nameof(Lower_EscapedAttributeSpreadShouldUseDefaultEscaping), output);
+        }
+
+        [Test]
+        public void Lower_UnescapedAttributeSpreadShouldPassFalseEscapingFlag()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateElement
+                (
+                    LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
+                    [new ElementAttributeSpread(default, IdentifierName("overrides"), false)]
+                )
+            );
+
+            AssertCode(nameof(Lower_UnescapedAttributeSpreadShouldPassFalseEscapingFlag), output);
+        }
+
+        [Test]
+        public void Lower_NestedElementsShouldPreserveSourceOrder()
         {
             ElementNode child = CreateElement
             (
@@ -91,7 +164,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldPreserveNestedElementOrder), output);
+            AssertCode(nameof(Lower_NestedElementsShouldPreserveSourceOrder), output);
         }
 
         [Test]

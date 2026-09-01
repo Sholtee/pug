@@ -38,10 +38,30 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldAppendStatementsInNodeOrder()
+        public void Lower_BlockShouldAppendToExistingOutput()
         {
             LoweringContext context = CreateContext();
             List<StatementSyntax> output = [ExpressionStatement(IdentifierName("existing"))];
+
+            context.Lower
+            (
+                new Block(new DoctypeNode(default, "statement")),
+                output
+            );
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(output, Has.Count.EqualTo(2));
+                Assert.That(output[0].ToString(), Is.EqualTo("existing;"));
+                Assert.That(output[1].ToString(), Is.EqualTo("statement;"));
+            });
+        }
+
+        [Test]
+        public void Lower_BlockShouldPreserveNodeOrder()
+        {
+            LoweringContext context = CreateContext();
+            List<StatementSyntax> output = [];
 
             context.Lower
             (
@@ -55,15 +75,14 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(output, Has.Count.EqualTo(3));
-                Assert.That(output[0].ToString(), Is.EqualTo("existing;"));
-                Assert.That(output[1].ToString(), Is.EqualTo("first;"));
-                Assert.That(output[2].ToString(), Is.EqualTo("second;"));
+                Assert.That(output, Has.Count.EqualTo(2));
+                Assert.That(output[0].ToString(), Is.EqualTo("first;"));
+                Assert.That(output[1].ToString(), Is.EqualTo("second;"));
             });
         }
 
         [Test]
-        public void Lower_ShouldCreateStatementList()
+        public void Lower_BlockShouldReturnLoweredStatements()
         {
             LoweringContext context = CreateContext();
 
@@ -77,7 +96,7 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void LowerAsBlock_ShouldCreateBlock()
+        public void LowerAsBlock_ShouldWrapLoweredStatementsInBlock()
         {
             LoweringContext context = CreateContext();
 
@@ -89,23 +108,64 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Constructor_ShouldExposeOperationState()
+        public void Constructor_ShouldExposeRequest()
+        {
+            LoweringRuleSet rules = new();
+            LoweringRequest request = new(IdentifierName("PageData"));
+            LoweringContext context = new(rules, request, null);
+
+            Assert.That(context.Request, Is.SameAs(request));
+        }
+
+        [Test]
+        public void Constructor_ShouldExposeCompilationContext()
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = new(IdentifierName("PageData"));
             CompilationContext compilationContext = CompilationContext.CreateDefault();
             LoweringContext context = new(rules, request, compilationContext);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(context.Request, Is.SameAs(request));
-                Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
-                Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("htmlWriter"));
-                Assert.That(context.HtmlWriter, Is.SameAs(context.HtmlWriter));
-                Assert.That(context.Options.ToString(), Is.EqualTo("options"));
-                Assert.That(context.Options, Is.SameAs(context.Options));
-                Assert.That(context.Names, Is.Not.Null);
-            });
+            Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
+        }
+
+        [Test]
+        public void Constructor_ShouldCreateHtmlWriterIdentifier()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("htmlWriter"));
+        }
+
+        [Test]
+        public void HtmlWriter_ShouldReturnCachedExpression()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.HtmlWriter, Is.SameAs(context.HtmlWriter));
+        }
+
+        [Test]
+        public void Constructor_ShouldCreateOptionsIdentifier()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.Options.ToString(), Is.EqualTo("options"));
+        }
+
+        [Test]
+        public void Options_ShouldReturnCachedExpression()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.Options, Is.SameAs(context.Options));
+        }
+
+        [Test]
+        public void Constructor_ShouldCreateGeneratedNameAllocator()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.Names, Is.Not.Null);
         }
     }
 }

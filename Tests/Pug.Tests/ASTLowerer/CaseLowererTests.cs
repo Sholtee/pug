@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class CaseLowererTests : LowererTestsBase
     {
         [Test]
-        public void Lower_ShouldGroupFallThroughLabelsAndPlaceDefaultLast()
+        public void Lower_FallThroughCaseShouldShareFollowingSection()
         {
             List<StatementSyntax> output = Lower
             (
@@ -28,18 +28,35 @@ namespace Pug.ASTLowerer.Tests
                     IdentifierName("role"),
                     [
                         new CaseSection(default, ParseExpression("Role.Owner"), null),
-                        new CaseSection(default, ParseExpression("Role.Admin"), new Block(new CommentNode(default, " Administrator", true))),
+                        new CaseSection(default, ParseExpression("Role.Admin"), new Block(new CommentNode(default, " Administrator", true)))
+                    ]
+                )
+            );
+
+            AssertCode(nameof(Lower_FallThroughCaseShouldShareFollowingSection), output);
+        }
+
+        [Test]
+        public void Lower_DefaultCaseShouldFollowValueCases()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                new CaseNode
+                (
+                    default,
+                    IdentifierName("role"),
+                    [
                         new CaseSection(default, null, new Block(new CommentNode(default, " Guest", true))),
                         new CaseSection(default, ParseExpression("Role.User"), new Block(new CommentNode(default, " User", true)))
                     ]
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldGroupFallThroughLabelsAndPlaceDefaultLast), output);
+            AssertCode(nameof(Lower_DefaultCaseShouldFollowValueCases), output);
         }
 
         [Test]
-        public void Lower_TrailingFallThroughShouldCreateEmptySection()
+        public void Lower_TrailingFallThroughCaseShouldCreateEmptySection()
         {
             List<StatementSyntax> output = Lower
             (
@@ -53,11 +70,11 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_TrailingFallThroughShouldCreateEmptySection), output);
+            AssertCode(nameof(Lower_TrailingFallThroughCaseShouldCreateEmptySection), output);
         }
 
         [Test]
-        public void Lower_TrailingDefaultWithoutBodyShouldCreateEmptySection()
+        public void Lower_TrailingDefaultCaseWithoutBodyShouldCreateEmptySection()
         {
             List<StatementSyntax> output = Lower
             (
@@ -72,7 +89,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_TrailingDefaultWithoutBodyShouldCreateEmptySection), output);
+            AssertCode(nameof(Lower_TrailingDefaultCaseWithoutBodyShouldCreateEmptySection), output);
         }
     }
 }

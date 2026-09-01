@@ -10,8 +10,6 @@ using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
-using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-
 namespace Pug.ASTLowerer.Tests
 {
     using Parser;
@@ -47,19 +45,23 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Register_ShouldNotModifyOriginalRuleSet()
+        public void Register_ShouldLeaveOriginalRuleSetUnchanged()
         {
-            LoweringRuleSet
-                rules = new(),
-                registeredRules = rules.Register<DoctypeNode>(static (_, _, _) => { });
+            LoweringRuleSet rules = new();
+            _ = rules.Register<DoctypeNode>(static (_, _, _) => { });
 
             DoctypeNode node = new(default, "html");
 
-            Assert.Multiple(() =>
-            {
-                Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
-                Assert.DoesNotThrow(() => registeredRules.Lower(node, CreateContext(registeredRules), []));
-            });
+            Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
+        }
+
+        [Test]
+        public void Register_ShouldAddRuleToReturnedRuleSet()
+        {
+            LoweringRuleSet rules = new();
+            rules = rules.Register<DoctypeNode>(static (_, _, _) => { });
+
+            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []));
         }
 
         [Test]
@@ -84,27 +86,57 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ShouldInvokeRegisteredRule()
         {
             LoweringRuleSet rules = new();
-            DoctypeNode node = new(default, "html");
-            List<StatementSyntax> output = [];
-            DoctypeNode? loweredNode = null;
-            LoweringContext? loweringContext = null;
+            bool wasInvoked = false;
 
-            rules = rules.Register<DoctypeNode>((actualNode, actualContext, statements) =>
+            rules = rules.Register<DoctypeNode>((_, _, _) =>
             {
-                loweredNode = actualNode;
-                loweringContext = actualContext;
-                statements.Add(EmptyStatement());
+                wasInvoked = true;
             });
+
+            rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []);
+
+            Assert.That(wasInvoked, Is.True);
+        }
+
+        [Test]
+        public void Lower_ShouldPassNodeToRegisteredRule()
+        {
+            LoweringRuleSet rules = new();
+            DoctypeNode node = new(default, "html"), loweredNode = null!;
+
+            rules = rules.Register<DoctypeNode>((actualNode, _, _) => loweredNode = actualNode);
+
+            rules.Lower(node, CreateContext(rules), []);
+
+            Assert.That(loweredNode, Is.SameAs(node));
+        }
+
+        [Test]
+        public void Lower_ShouldPassContextToRegisteredRule()
+        {
+            LoweringRuleSet rules = new();
+            LoweringContext loweringContext = null!;
+
+            rules = rules.Register<DoctypeNode>((_, actualContext, _) => loweringContext = actualContext);
             LoweringContext context = CreateContext(rules);
 
-            rules.Lower(node, context, output);
+            rules.Lower(new DoctypeNode(default, "html"), context, []);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(loweredNode, Is.SameAs(node));
-                Assert.That(loweringContext, Is.SameAs(context));
-                Assert.That(output, Has.Count.EqualTo(1));
-            });
+            Assert.That(loweringContext, Is.SameAs(context));
+        }
+
+        [Test]
+        public void Lower_ShouldPassOutputToRegisteredRule()
+        {
+            LoweringRuleSet rules = new();
+            IList<StatementSyntax> loweredOutput = null!;
+
+            rules = rules.Register<DoctypeNode>((_, _, actualOutput) => loweredOutput = actualOutput);
+            List<StatementSyntax> output = [];
+
+            rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), output);
+
+            Assert.That(loweredOutput, Is.SameAs(output));
         }
 
         [Test]

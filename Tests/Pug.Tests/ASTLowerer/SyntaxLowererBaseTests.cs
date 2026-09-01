@@ -109,11 +109,11 @@ namespace Pug.ASTLowerer.Tests
                 null
             );
 
-            Assert.That(Normalize(SyntaxLowererBase.CreateType(_context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
+            Assert.That(Normalize(SyntaxLowererBase.CreateType(context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
         }
 
         [Test]
-        public void Qualify_ShouldQualifyNames()
+        public void Qualify_NameSegmentsShouldCreateQualifiedName()
         {
             NameSyntax actual = SyntaxLowererBase.Qualify
             (

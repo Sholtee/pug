@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class ConditionalLowererTests : LowererTestsBase
     {
         [Test]
-        public void Lower_ShouldCreateCompleteConditionalChain()
+        public void Lower_ConditionalChainShouldIncludeAlternativeBranches()
         {
             List<StatementSyntax> output = Lower
             (
@@ -33,11 +33,11 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldCreateCompleteConditionalChain), output);
+            AssertCode(nameof(Lower_ConditionalChainShouldIncludeAlternativeBranches), output);
         }
 
         [Test]
-        public void Lower_ShouldAllowConditionalWithoutAlternative()
+        public void Lower_ConditionalWithoutAlternativeShouldOmitElseClause()
         {
             List<StatementSyntax> output = Lower
             (
@@ -50,7 +50,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            AssertCode(nameof(Lower_ShouldAllowConditionalWithoutAlternative), output);
+            AssertCode(nameof(Lower_ConditionalWithoutAlternativeShouldOmitElseClause), output);
         }
     }
 }

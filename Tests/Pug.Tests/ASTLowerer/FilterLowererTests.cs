@@ -19,7 +19,28 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class FilterLowererTests : LowererTestsBase
     {
         [Test]
-        public void Lower_WithContentAndArgumentsShouldPreserveSourceOrder()
+        public void Lower_ContentShouldPreserveSourceOrder()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                new FilterNode
+                (
+                    default,
+                    "markdown",
+                    [],
+                    new Block
+                    (
+                        new TextNode(default, LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome ")), true),
+                        new TextNode(default, IdentifierName("name"), false)
+                    )
+                )
+            );
+
+            AssertCode(nameof(Lower_ContentShouldPreserveSourceOrder), output);
+        }
+
+        [Test]
+        public void Lower_ArgumentsShouldPreserveSourceOrder()
         {
             List<StatementSyntax> output = Lower
             (
@@ -31,15 +52,11 @@ namespace Pug.ASTLowerer.Tests
                         new ElementAttribute(default, "flavor", LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("commonmark")), true),
                         new ElementAttribute(default, "sanitize", LiteralExpression(SyntaxKind.TrueLiteralExpression), false)
                     ],
-                    new Block
-                    (
-                        new TextNode(default, LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome ")), true),
-                        new TextNode(default, IdentifierName("name"), false)
-                    )
+                    Block.Empty
                 )
             );
 
-            AssertCode(nameof(Lower_WithContentAndArgumentsShouldPreserveSourceOrder), output);
+            AssertCode(nameof(Lower_ArgumentsShouldPreserveSourceOrder), output);
         }
 
         [Test]

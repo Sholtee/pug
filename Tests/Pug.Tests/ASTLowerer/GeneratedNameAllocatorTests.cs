@@ -11,20 +11,33 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class GeneratedNameAllocatorTests
     {
         [Test]
-        public void Allocate_ShouldUseIndependentMonotonicSuffixes()
+        public void Allocate_RepeatedPrefixShouldIncrementSuffix()
         {
             GeneratedNameAllocator allocator = new();
+            string
+                first = allocator.Allocate("entry"),
+                second = allocator.Allocate("entry");
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(allocator.Allocate("entry"), Is.EqualTo("entry_0"));
-                    Assert.That(allocator.Allocate("hasValues"), Is.EqualTo("hasValues_0"));
-                    Assert.That(allocator.Allocate("entry"), Is.EqualTo("entry_1"));
-                    Assert.That(allocator.Allocate("hasValues"), Is.EqualTo("hasValues_1"));
-                }
-            );
+            Assert.Multiple(() =>
+            {
+                Assert.That(first, Is.EqualTo("entry_0"));
+                Assert.That(second, Is.EqualTo("entry_1"));
+            });
+        }
+
+        [Test]
+        public void Allocate_DifferentPrefixShouldStartAtZero()
+        {
+            GeneratedNameAllocator allocator = new();
+            string
+                entry = allocator.Allocate("entry"),
+                hasValues = allocator.Allocate("hasValues");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(entry, Is.EqualTo("entry_0"));
+                Assert.That(hasValues, Is.EqualTo("hasValues_0"));
+            });
         }
     }
 }

@@ -36,11 +36,17 @@ namespace Pug.ASTLowerer.Tests
 
             _ = new LoweringRequest(typeof(TestData), compilationContext);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(compilationContext.Types, Does.Contain(typeof(TestData)));
-                Assert.That(compilationContext.References.Select(static reference => reference.Display), Does.Contain(typeof(TestData).Assembly.Location).IgnoreCase);
-            });
+            Assert.That(compilationContext.Types, Does.Contain(typeof(TestData)));
+        }
+
+        [Test]
+        public void Constructor_ShouldRegisterReflectionBackedTypeAssembly()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            _ = new LoweringRequest(typeof(TestData), compilationContext);
+
+            Assert.That(compilationContext.References.Select(static reference => reference.Display), Does.Contain(typeof(TestData).Assembly.Location).IgnoreCase);
         }
     }
 }
