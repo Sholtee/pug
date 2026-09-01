@@ -32,47 +32,67 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void WriteAttributes_ShouldWriteValuelessAndFrameworkAttributes()
         {
-            Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes
+                (
                     new AttributeItem("{...props}"),
                     new AttributeItem("@click", "submit()"),
-                    new AttributeItem("disabled"))),
-                Is.EqualTo("<element {...props} @click=\"submit()\" disabled />"));
+                    new AttributeItem("disabled"))
+                ),
+                Is.EqualTo("<element {...props} @click=\"submit()\" disabled />")
+            );
         }
 
         [Test]
         public static void WriteAttributes_ShouldDistinguishValuelessAndNullAttributes()
         {
-            Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes
+                (
                     new AttributeItem("valueless"),
-                    new AttributeItem("null", null))),
-                Is.EqualTo("<element valueless null=\"\" />"));
+                    new AttributeItem("null", null))
+                ),
+                Is.EqualTo("<element valueless null=\"\" />")
+            );
         }
 
         [Test]
         public static void WriteAttributes_ShouldUseWinningAttributeKind()
         {
-            Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes
+                (
                     new AttributeItem("attribute", "value"),
-                    new AttributeItem("attribute"))),
-                Is.EqualTo("<element attribute />"));
-            Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributes(
+                    new AttributeItem("attribute"))
+                ),
+                Is.EqualTo("<element attribute />")
+            );
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes
+                (
                     new AttributeItem("attribute"),
-                    new AttributeItem("attribute", "value"))),
-                Is.EqualTo("<element attribute=\"value\" />"));
+                    new AttributeItem("attribute", "value"))
+                ),
+                Is.EqualTo("<element attribute=\"value\" />")
+            );
         }
 
         [Test]
         public static void WriteAttributes_ShouldPreserveValuelessClassAndStyleAttributes()
         {
-            Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(htmlWriter => htmlWriter.WriteAttributes
+                (
                     new AttributeItem("class"),
-                    new AttributeItem("style"))),
-                Is.EqualTo("<element class style />"));
+                    new AttributeItem("style"))
+                ),
+                Is.EqualTo("<element class style />")
+            );
         }
 
         [Test]
@@ -80,9 +100,11 @@ namespace Pug.Runtime.Tests
         {
             string[] classes = ["safe", "bad\" onclick=\"alert(1)"];
 
-            Assert.That(
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", (object) classes))),
-                Is.EqualTo("<element class=\"safe bad&quot; onclick=&quot;alert(1)\" />"));
+                Is.EqualTo("<element class=\"safe bad&quot; onclick=&quot;alert(1)\" />")
+            );
         }
 
         [Test]
@@ -90,9 +112,11 @@ namespace Pug.Runtime.Tests
         {
             string[] classes = ["safe", "bad\" onclick=\"alert(1)"];
 
-            Assert.That(
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", (object) classes, false))),
-                Is.EqualTo("<element class=\"safe bad\" onclick=\"alert(1)\" />"));
+                Is.EqualTo("<element class=\"safe bad\" onclick=\"alert(1)\" />")
+            );
         }
 
         [Test]
@@ -106,9 +130,11 @@ namespace Pug.Runtime.Tests
                 ["title"] = "bad\" data-injected=\"true"
             };
 
-            Assert.That(
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes))),
-                Is.EqualTo("<element class=\"ignored\" style=\"ignored\" id=\"42\" title=\"bad&quot; data-injected=&quot;true\" />"));
+                Is.EqualTo("<element class=\"ignored\" style=\"ignored\" id=\"42\" title=\"bad&quot; data-injected=&quot;true\" />")
+            );
         }
 
         [Test]
@@ -117,12 +143,16 @@ namespace Pug.Runtime.Tests
             const string c_unsafeValue = "bad\" data-injected=\"true";
             Dictionary<string, object> attributes = new() { ["title"] = c_unsafeValue };
 
-            Assert.That(
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes))),
-                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />"));
-            Assert.That(
+                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />")
+            );
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem(attributes, false))),
-                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />"));
+                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />")
+            );
         }
 
         [Test]
@@ -148,27 +178,32 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void WriteAttributes_ShouldApplyOrderedOverrides()
         {
-            Dictionary<string, object> defaults = new()
-            {
-                ["id"] = "default",
-                ["title"] = "default",
-                ["data-base"] = "base",
-                ["class"] = "ignored"
-            };
-            Dictionary<string, object> overrides = new()
-            {
-                ["id"] = "spread",
-                ["data-extra"] = "extra",
-                ["style"] = "ignored"
-            };
+            Dictionary<string, object>
+                defaults = new()
+                {
+                    ["id"] = "default",
+                    ["title"] = "default",
+                    ["data-base"] = "base",
+                    ["class"] = "ignored"
+                },
+                overrides = new()
+                {
+                    ["id"] = "spread",
+                    ["data-extra"] = "extra",
+                    ["style"] = "ignored"
+                };
 
-            Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
                     new AttributeItem(defaults),
                     new("id", "explicit"),
                     new(overrides),
-                    new("title", "final"))),
-                Is.EqualTo("<element class=\"ignored\" style=\"ignored\" data-base=\"base\" id=\"spread\" data-extra=\"extra\" title=\"final\" />"));
+                    new("title", "final"))
+                ),
+                Is.EqualTo("<element class=\"ignored\" style=\"ignored\" data-base=\"base\" id=\"spread\" data-extra=\"extra\" title=\"final\" />")
+            );
         }
 
         [Test]
@@ -176,16 +211,24 @@ namespace Pug.Runtime.Tests
         {
             const string c_unsafeValue = "bad\" data-injected=\"true";
 
-            Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
                     new AttributeItem("title", c_unsafeValue, false),
-                    new("title", c_unsafeValue))),
-                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />"));
-            Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(
+                    new("title", c_unsafeValue))
+                ),
+                Is.EqualTo("<element title=\"bad&quot; data-injected=&quot;true\" />")
+            );
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
                     new AttributeItem("title", c_unsafeValue),
-                    new("title", c_unsafeValue, false))),
-                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />"));
+                    new("title", c_unsafeValue, false))
+                ),
+                Is.EqualTo("<element title=\"bad\" data-injected=\"true\" />")
+            );
         }
 
         [Test]
@@ -197,12 +240,16 @@ namespace Pug.Runtime.Tests
                 ["style"] = "display:block"
             };
 
-            Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
                     new AttributeItem("class", "explicit-class", false),
                     new(spread),
-                    new("style", new Dictionary<string, object> { ["width"] = "1px" }))),
-                Is.EqualTo("<element class=\"explicit-class spread-class\" style=\"display:block;width:1px;\" />"));
+                    new("style", new Dictionary<string, object> { ["width"] = "1px" }))
+                ),
+                Is.EqualTo("<element class=\"explicit-class spread-class\" style=\"display:block;width:1px;\" />")
+            );
         }
 
         [Test]
@@ -210,19 +257,24 @@ namespace Pug.Runtime.Tests
         {
             object escaped = "<escaped>";
 
-            Assert.That(
-                Render(htmlWriter => HtmlWriterExtensions.WriteContent(
+            Assert.That
+            (
+                Render(htmlWriter => HtmlWriterExtensions.WriteContent
+                (
                     htmlWriter,
                     "before ",
                     escaped,
-                    " after")),
-                Is.EqualTo("<element>before &lt;escaped&gt; after</element>"));
+                    " after")
+                ),
+                Is.EqualTo("<element>before &lt;escaped&gt; after</element>")
+            );
         }
 
         [Test]
         public static void WriteTrustedContent_ShouldWriteValuesWithoutEscaping()
         {
-            Assert.That(
+            Assert.That
+            (
                 Render(htmlWriter =>
                 {
                     htmlWriter.WriteContent("before ");
@@ -230,16 +282,22 @@ namespace Pug.Runtime.Tests
                     htmlWriter.WriteTrustedContent("raw", "</strong>");
                     htmlWriter.WriteContent(" after");
                 }),
-                Is.EqualTo("<element>before <strong>raw</strong> after</element>"));
+                Is.EqualTo("<element>before <strong>raw</strong> after</element>")
+            );
         }
 
         [Test]
         public static void WriteAttributes_ShouldMergeStyleFragmentsAndDictionaryEntries()
         {
-            string style = Render(xmlWriter => xmlWriter.WriteAttributes(
-                new AttributeItem("style", "color:red"),
-                new("style", new Dictionary<string, object> { ["display"] = "block" }),
-                new("style", "width:1px;")));
+            string style = Render
+            (
+                xmlWriter => xmlWriter.WriteAttributes
+                (
+                    new AttributeItem("style", "color:red"),
+                    new("style", new Dictionary<string, object> { ["display"] = "block" }),
+                    new("style", "width:1px;")
+                )
+            );
 
             Assert.That(style, Is.EqualTo("<element style=\"color:red;display:block;width:1px;\" />"));
         }
@@ -247,11 +305,15 @@ namespace Pug.Runtime.Tests
         [Test]
         public static void WriteAttributes_ShouldNotInsertSemicolonAfterWhitespaceOnlyStyleFragment()
         {
-            Assert.That(
-                Render(xmlWriter => xmlWriter.WriteAttributes(
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
                     new AttributeItem("style", "  "),
-                    new("style", "display:block"))),
-                Is.EqualTo("<element style=\"  display:block\" />"));
+                    new("style", "display:block"))
+                ),
+                Is.EqualTo("<element style=\"  display:block\" />")
+            );
         }
 
         [Test]
@@ -264,8 +326,10 @@ namespace Pug.Runtime.Tests
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("hu-HU");
 
-                string style = Render(xmlWriter => xmlWriter.WriteAttributes(
-                    new AttributeItem("style", new Dictionary<string, object> { ["opacity"] = 0.5 })));
+                string style = Render(xmlWriter => xmlWriter.WriteAttributes
+                (
+                    new AttributeItem("style", new Dictionary<string, object> { ["opacity"] = 0.5 }))
+                );
 
                 Assert.That(style, Is.EqualTo("<element style=\"opacity:0.5;\" />"));
             }
@@ -280,12 +344,16 @@ namespace Pug.Runtime.Tests
         {
             Dictionary<string, object> styles = new() { ["color"] = "red\" onclick=\"alert(1)" };
 
-            Assert.That(
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("style", styles))),
-                Is.EqualTo("<element style=\"color:red&quot; onclick=&quot;alert(1);\" />"));
-            Assert.That(
+                Is.EqualTo("<element style=\"color:red&quot; onclick=&quot;alert(1);\" />")
+            );
+            Assert.That
+            (
                 Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("style", styles, false))),
-                Is.EqualTo("<element style=\"color:red\" onclick=\"alert(1);\" />"));
+                Is.EqualTo("<element style=\"color:red\" onclick=\"alert(1);\" />")
+            );
         }
     }
 }
