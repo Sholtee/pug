@@ -1,0 +1,12 @@
+#pragma warning disable
+using System;
+using System.Linq;
+
+public static class Template_5991476D037E41CB7DBA523F3205262C
+{
+    public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<PageData> options)
+    {
+        using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
+        statement;
+    }
+}

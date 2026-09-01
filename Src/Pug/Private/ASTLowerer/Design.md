@@ -4,7 +4,7 @@
 
 The AST lowerer converts the parsed PUG document into a Roslyn C# syntax tree. Its structure follows the same modular approach used by tokenization and node parsing:
 
-- `AstLowerer` orchestrates lowering without containing node-specific generation logic.
+- `DocumentLowerer` composes the rule set and per-operation context while creating the document-wide C# scaffolding.
 - `LoweringRuleSet` dispatches concrete parser nodes to registered lowerers.
 - Concrete lowerers own the C# generation for related node types.
 - `LoweringContext` holds mutable state, including an optional runtime `CompilationContext`, for one lowering operation and provides recursive block lowering.
@@ -28,11 +28,9 @@ The generated syntax and its intended behavior are documented in [GeneratedCode.
 Document
    |
    v
-AstLowerer
+DocumentLowerer              Owns the selected rule set and creates the C# scaffolding
    |
-   +-- DocumentLowerer       Creates the compilation unit and render-method scaffolding
-   |
-   +-- LoweringContext       Holds state for this operation and lowers nested blocks
+   `-- LoweringContext       Holds state for this operation and lowers nested blocks
           |
           +-- LoweringRuleSet
           |      |
@@ -52,12 +50,16 @@ CompilationUnitSyntax
 
 `LoweringRequest` contains immutable information supplied by the caller that is not part of the parsed document.
 
-Initially it contains only the template data type:
-
 ```csharp
-internal sealed record LoweringRequest(TypeSyntax DataType)
+internal sealed record LoweringRequest
 {
-    public LoweringRequest(Type dataType, CompilationContext? compilationContext = null);
+    public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null);
+
+    public static LoweringRequest CreateForSourceGeneration(TypeSyntax dataType, string stableIdentity);
+
+    public TypeSyntax DataType { get; }
+
+    public string GeneratedTypeName { get; }
 }
 ```
 
@@ -65,38 +67,47 @@ The property is named `DataType`, following existing parser model properties suc
 
 The `TypeSyntax` boundary supports both compilation paths:
 
-- Runtime compilation creates a `CompilationContext` and constructs the request through its reflection-backed `Type` overload. The overload converts the type to fully qualified syntax and registers it through that context.
-- A source generator supplies the `TypeSyntax` resolved from the consuming compilation and does not create a `CompilationContext`. This allows a source-defined type such as `PageData` to retain its appropriate source spelling.
+- Runtime compilation creates a `CompilationContext` and constructs the request through `CreateForRuntime`. The factory converts its reflection-backed `Type` to fully qualified syntax and registers it through that context.
+- A source generator supplies the `TypeSyntax` resolved from the consuming compilation and a stable template identity, and does not create a `CompilationContext`. This allows a source-defined type such as `PageData` to retain its appropriate source spelling.
 
-Additional caller-selected inputs may be added later when required, such as the generated type name or lowering target. Mutable state, generated identifiers, and services do not belong in the request.
+Generated holder names use the following policy:
 
-## AST lowerer
+- A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
+- Runtime compilation uses the canonical physical path of an associated `SourceDocument` as its stable identity. A document without a physical path is anonymous and receives a random `Template_<guid>` name. Runtime callers that require reproducible names must therefore provide a document with a stable path.
+- Source generation must supply a stable identity combining the template path and fully qualified target type. A missing identity is rejected because randomness would break deterministic builds and incremental caching.
 
-`AstLowerer` is the composition root and public entry point of the internal lowering subsystem. It owns a reusable document lowerer and rule set. An optional `CompilationContext` is supplied to each lowering operation instead of being retained by the lowerer.
+Deterministic names hash the UTF-8 representation of the stable identity, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
+
+## Document-lowering entry point
+
+`DocumentLowerer` is the composition root and public entry point of the internal lowering subsystem. Its parameterless constructor reuses one immutable default rule set, while its primary constructor accepts an alternative rule set for focused tests or another explicit composition. An optional `CompilationContext` is supplied to each lowering operation instead of being retained by the lowerer.
 
 ```csharp
-internal sealed class AstLowerer
+internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
 {
-    private readonly DocumentLowerer _documentLowerer = new();
-    private readonly LoweringRuleSet _rules = LoweringRuleSet.CreateDefault();
+    private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
+
+    public DocumentLowerer() : this(s_defaultRules)
+    {
+    }
 
     public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
     {
-        LoweringContext context = new(_rules, request, compilationContext);
-        return _documentLowerer.Lower(document, context);
+        LoweringContext context = new(rules, request, compilationContext);
+        return CreateCompilationUnit(document, context);
     }
 }
 ```
 
-`AstLowerer` does not contain a switch over node types and does not build elements, loops, filters, or mixins itself.
+`DocumentLowerer` does not contain a switch over node types and does not build elements, loops, filters, or mixins itself.
 
 ## Compilation-context ownership
 
-`CompilationContext` collects metadata references for runtime compilation. It is optional because source generation emits into a consuming compilation whose references are already managed by Roslyn. Its lifetime is independent of both `AstLowerer` and `Document`:
+`CompilationContext` collects metadata references for runtime compilation. It is optional because source generation emits into a consuming compilation whose references are already managed by Roslyn. Its lifetime is independent of both `DocumentLowerer` and `Document`:
 
 - The usual one-document/one-compilation runtime flow creates a fresh `CompilationContext` and passes it to one `Lower` call.
 - Multiple documents share a `CompilationContext` only when they are intentionally emitted into the same compilation and therefore require one accumulated metadata-reference set.
-- Independent documents must not share a context merely because the same `AstLowerer` instance processes them.
+- Independent documents must not share a context merely because the same `DocumentLowerer` instance processes them.
 - Source generation passes `null`; lowering still creates the same generated type syntax but does not collect runtime metadata references.
 
 This ownership keeps metadata references from leaking between unrelated outputs and allows the stateless lowerers and rule set to be reused safely.
@@ -131,7 +142,7 @@ internal abstract class SyntaxLowererBase
 }
 ```
 
-The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helpers receive the current `LoweringContext`; the generic overload specializes the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax. Both context-backed helpers and the public static overload taking a `CompilationContext` share the same conversion and conditional reference-registration implementation. The reflection-backed `LoweringRequest` constructor uses the compilation-context overload directly. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
+The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helpers receive the current `LoweringContext`; the generic overload specializes the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax. Both context-backed helpers and the public static overload taking a `CompilationContext` share the same conversion and conditional reference-registration implementation. `LoweringRequest.CreateForRuntime` uses the compilation-context overload directly. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
 
 The base should not accumulate helpers that are meaningful to only one PUG construct. For example, attribute-item creation belongs to `ElementLowerer`, and mixin callback creation belongs to `MixinLowerer`.
 
@@ -327,13 +338,14 @@ Structures that are not top-level `Node` instances remain implementation details
 
 ## Document lowering
 
-`DocumentLowerer` is stateless and inherits `SyntaxLowererBase` because it also constructs generated C# syntax. It is not part of the node rule set.
+`DocumentLowerer` is immutable after construction and inherits `SyntaxLowererBase` because it also constructs generated C# syntax. It selects the rule set used by each per-operation `LoweringContext`, but is not itself part of that rule set.
 
 It is responsible for document-wide output:
 
 - The warning-disable pragma.
 - Sorted template `using` directives.
 - The generated type and render-method declaration.
+- The request-selected generated holder type name.
 - `HtmlWriter` initialization.
 - Locals exposing referenced data properties.
 - Lowering the document body through `LoweringContext`.
@@ -348,19 +360,21 @@ For runtime compilation:
 
 ```text
 CompilationContext + System.Type
-   -> LoweringRequest reflection-backed constructor
+   -> LoweringRequest.CreateForRuntime
    -> SyntaxLowererBase.CreateType(CompilationContext, Type)
    -> TypeSyntax + reference registration in that CompilationContext
-   -> AstLowerer.Lower(..., CompilationContext)
+   -> deterministic document-backed name or random anonymous-runtime name
+   -> DocumentLowerer.Lower(..., CompilationContext)
 ```
 
 For source generation:
 
 ```text
-Attribute or semantic-model data type
-   -> TypeSyntax
-   -> LoweringRequest
-   -> AstLowerer.Lower(..., null)
+Attribute path + target type + semantic-model data type
+   -> stable identity + TypeSyntax
+   -> LoweringRequest.CreateForSourceGeneration
+   -> deterministic generated holder name
+   -> DocumentLowerer.Lower(..., null)
 ```
 
 The public static `SyntaxLowererBase.CreateType` overload owns reflection type conversion and optional reference tracking for both the request-construction path and concrete lowerers. A separate converter type is unnecessary because the base is stateless and internal.
@@ -371,7 +385,6 @@ The public static `SyntaxLowererBase.CreateType` overload owns reflection type c
 Private/ASTLowerer/
 |-- Design.md
 |-- GeneratedCode.md
-|-- AstLowerer.cs
 |-- DocumentLowerer.cs
 |-- LoweringContext.cs
 |-- LoweringRequest.cs
@@ -411,5 +424,5 @@ Compilation-context lifetime tests should verify that independent runtime loweri
 4. Implement element and attribute lowering.
 5. Implement conditionals, loops, and case statements.
 6. Implement filters and mixins.
-7. Implement document scaffolding and both data-type input paths.
+7. Implement document scaffolding, collision-resistant holder naming, and both data-type input paths.
 8. Add complete rule-registration coverage and end-to-end compilation tests.

@@ -61,7 +61,7 @@ namespace Pug.ASTLowerer.Tests
         public void Setup() => _context = new LoweringContext
         (
             new LoweringRuleSet(),
-            new LoweringRequest(IdentifierName("Data")),
+            LoweringRequest.CreateForSourceGeneration(IdentifierName("Data"), "Pug.Tests.Template"),
             CompilationContext.CreateDefault()
         );
 
@@ -105,7 +105,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringContext context = new
             (
                 new LoweringRuleSet(),
-                new LoweringRequest(IdentifierName("Data")),
+                LoweringRequest.CreateForSourceGeneration(IdentifierName("Data"), "Pug.Tests.Template"),
                 null
             );
 

@@ -47,12 +47,12 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Gets the active HTML writer expression.
         /// </summary>
-        public ExpressionSyntax HtmlWriter { get; } = IdentifierName("htmlWriter");
+        public IdentifierNameSyntax HtmlWriter { get; } = IdentifierName("htmlWriter");
 
         /// <summary>
         /// Gets the active render options expression.
         /// </summary>
-        public ExpressionSyntax Options { get; } = IdentifierName("options");
+        public IdentifierNameSyntax Options { get; } = IdentifierName("options");
 
         /// <summary>
         /// Gets the immutable inputs for this lowering operation.

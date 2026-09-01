@@ -331,6 +331,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A stable template identity is required..
+        /// </summary>
+        internal static string LoweringRequest_MissingStableIdentity {
+            get {
+                return ResourceManager.GetString("LoweringRequest_MissingStableIdentity", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A lowering rule is already registered for node type '{0}'..
         /// </summary>
         internal static string LoweringRuleSet_DuplicateRegistration {
