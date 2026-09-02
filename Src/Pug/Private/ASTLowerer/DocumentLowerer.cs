@@ -30,8 +30,6 @@ namespace Pug.ASTLowerer
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
-        private static readonly NameSyntax s_nameSpace = ParseName("Pug.Templates");
-
         private static IEnumerable<LocalDeclarationStatementSyntax> CreateDataPropertyLocals(LoweringContext context)
         {
             foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
@@ -176,7 +174,15 @@ namespace Pug.ASTLowerer
                 (
                     SingletonList<MemberDeclarationSyntax>
                     (
-                        NamespaceDeclaration(s_nameSpace).WithMembers
+                        NamespaceDeclaration
+                        (
+                            Qualify
+                            (
+                                IdentifierName("Pug"),
+                                IdentifierName("Templates")
+                            )
+                        )
+                        .WithMembers
                         (
                             SingletonList<MemberDeclarationSyntax>
                             (
