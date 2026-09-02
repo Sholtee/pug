@@ -22,13 +22,16 @@ namespace Pug.ASTLowerer.Tests
     [TestFixture]
     internal sealed class DocumentLowererTests : LowererTestsBase
     {
-        private sealed class Data;
+        private sealed class Data
+        {
+            public string Title { get; } = string.Empty;
+        }
 
         [Test]
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), compilationContext);
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
@@ -61,7 +64,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_SourceGenerationDataTypeShouldCreateRuntimeScaffolding()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), "Pug.Tests.PageTemplate");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
@@ -74,7 +77,64 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 options.Type!.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::Pug.Options<PageData>")
+                Is.EqualTo("global::Pug.Options<global::Pug.Tests.PageData>")
+            );
+        }
+
+        [Test]
+        public void Lower_RuntimeDataPropertiesShouldCreateLocals()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
+            Document document = new
+            (
+                [],
+                new Block()
+            );
+
+            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request, compilationContext);
+            LocalDeclarationStatementSyntax propertyLocal = result
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single()
+                .Body!
+                .Statements
+                .OfType<LocalDeclarationStatementSyntax>()
+                .Skip(1)
+                .Single();
+
+            Assert.That
+            (
+                propertyLocal.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("global::System.String Title = options.Data.Title;")
+            );
+        }
+
+        [Test]
+        public void Lower_SourceGenerationDataPropertiesShouldCreateLocals()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            Document document = new
+            (
+                [],
+                new Block()
+            );
+
+            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request);
+            LocalDeclarationStatementSyntax propertyLocal = result
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single()
+                .Body!
+                .Statements
+                .OfType<LocalDeclarationStatementSyntax>()
+                .Skip(1)
+                .Single();
+
+            Assert.That
+            (
+                propertyLocal.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("string Title = options.Data.Title;")
             );
         }
 
@@ -91,7 +151,7 @@ namespace Pug.ASTLowerer.Tests
                     )
                 )
             );
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), "Pug.Tests.PageTemplate");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             Document document = new
             (
                 [ParseName("System.Linq"), ParseName("System")],
