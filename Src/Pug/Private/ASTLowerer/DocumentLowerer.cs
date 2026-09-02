@@ -30,6 +30,8 @@ namespace Pug.ASTLowerer
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
+        private static readonly NameSyntax s_nameSpace = ParseName("Pug.Templates");
+
         private static IEnumerable<LocalDeclarationStatementSyntax> CreateDataPropertyLocals(LoweringContext context)
         {
             foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
@@ -102,7 +104,7 @@ namespace Pug.ASTLowerer
 
             statements.AddRange
             (
-                [..CreateDataPropertyLocals(context), ..context.Lower(document.Body)]
+                [.. CreateDataPropertyLocals(context), .. context.Lower(document.Body)]
             );
 
             return MethodDeclaration
@@ -174,22 +176,28 @@ namespace Pug.ASTLowerer
                 (
                     SingletonList<MemberDeclarationSyntax>
                     (
-                        ClassDeclaration(request.GeneratedTypeName)
-                            .WithModifiers
+                        NamespaceDeclaration(s_nameSpace).WithMembers
+                        (
+                            SingletonList<MemberDeclarationSyntax>
                             (
-                                TokenList
-                                (
-                                    Token(SyntaxKind.PublicKeyword),
-                                    Token(SyntaxKind.StaticKeyword)
-                                )
+                                ClassDeclaration(request.GeneratedTypeName)
+                                    .WithModifiers
+                                    (
+                                        TokenList
+                                        (
+                                            Token(SyntaxKind.PublicKeyword),
+                                            Token(SyntaxKind.StaticKeyword)
+                                        )
+                                    )
+                                    .WithMembers
+                                    (
+                                        SingletonList<MemberDeclarationSyntax>
+                                        (
+                                            CreateRenderMethod(document, context)
+                                        )
+                                    )
                             )
-                            .WithMembers
-                            (
-                                SingletonList<MemberDeclarationSyntax>
-                                (
-                                    CreateRenderMethod(document, context)
-                                )
-                            )
+                        )
                     )
                 )
                 .WithLeadingTrivia

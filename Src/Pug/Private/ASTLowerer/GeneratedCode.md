@@ -25,6 +25,18 @@ in a consuming compilation.
 #pragma warning disable
 ```
 
+Every generated `Template_<hash>` holder class is declared in the
+`Pug.Templates` namespace.
+
+```csharp
+namespace Pug.Templates
+{
+    public static class Template_5BA3314C86029EA19677A39D75A322C2
+    {
+    }
+}
+```
+
 ## Usings
 
 Template `using` headers produce no document output. The composed template

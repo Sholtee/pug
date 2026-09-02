@@ -2,12 +2,15 @@
 using System;
 using System.Linq;
 
-public static class Template_AC5DA57255A9F7F3DD5E7F5E345E71AD
+namespace Pug.Templates
 {
-    public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<global::Pug.Tests.PageData> options)
+    public static class Template_AC5DA57255A9F7F3DD5E7F5E345E71AD
     {
-        using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
-        string Title = options.Data.Title;
-        statement;
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<global::Pug.Tests.PageData> options)
+        {
+            using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
+            string Title = options.Data.Title;
+            statement;
+        }
     }
 }

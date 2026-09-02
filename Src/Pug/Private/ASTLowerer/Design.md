@@ -74,6 +74,7 @@ The factories retain enough type metadata to determine the public readable insta
 
 Generated holder names use the following policy:
 
+- Every generated holder belongs to the `Pug.Templates` namespace.
 - A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
 - Runtime compilation derives its stable identity from the associated `SourceDocument` logical name. Path separators and Unicode are normalized, while the machine-specific physical path is used only for I/O. A document without a logical name is anonymous and receives a random `Template_<guid>` name.
 - Source generation must supply a stable identity combining the template path and fully qualified target type. A missing identity is rejected because randomness would break deterministic builds and incremental caching.
