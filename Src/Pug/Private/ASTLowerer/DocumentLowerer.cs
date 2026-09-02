@@ -26,7 +26,7 @@ namespace Pug.ASTLowerer
     internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
     {
         #region Private
-        private const string c_streamParameterName = "stream";
+        private static readonly IdentifierNameSyntax s_streamParameterName = IdentifierName("stream");
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
@@ -87,7 +87,7 @@ namespace Pug.ASTLowerer
                                     (
                                         context,
                                         typeof(HtmlWriter),
-                                        [IdentifierName(c_streamParameterName)]
+                                        [s_streamParameterName]
                                     )
                                 )
                             )
@@ -126,7 +126,7 @@ namespace Pug.ASTLowerer
                     SeparatedList
                     (
                         [
-                            Parameter(Identifier(c_streamParameterName)).WithType
+                            Parameter(s_streamParameterName.Identifier).WithType
                             (
                                 CreateType(context, typeof(Stream))
                             ),
@@ -158,65 +158,60 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
-        {
-            LoweringContext context = new(rules, request, compilationContext);
-
-            return CompilationUnit()
-                .WithUsings
+        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null) => CompilationUnit()
+            .WithUsings
+            (
+                List
                 (
-                    List
-                    (
-                        document.Usings.Select(UsingDirective)
-                    )
+                    document.Usings.Select(UsingDirective)
                 )
-                .WithMembers
+            )
+            .WithMembers
+            (
+                SingletonList<MemberDeclarationSyntax>
                 (
-                    SingletonList<MemberDeclarationSyntax>
+                    NamespaceDeclaration
                     (
-                        NamespaceDeclaration
+                        Qualify
                         (
-                            Qualify
-                            (
-                                IdentifierName("Pug"),
-                                IdentifierName("Templates")
-                            )
+                            IdentifierName("Pug"),
+                            IdentifierName("Templates")
                         )
-                        .WithMembers
+                    )
+                    .WithMembers
+                    (
+                        SingletonList<MemberDeclarationSyntax>
                         (
-                            SingletonList<MemberDeclarationSyntax>
-                            (
-                                ClassDeclaration(request.GeneratedTypeName)
-                                    .WithModifiers
+                            ClassDeclaration(request.GeneratedTypeName)
+                                .WithModifiers
+                                (
+                                    TokenList
                                     (
-                                        TokenList
-                                        (
-                                            Token(SyntaxKind.PublicKeyword),
-                                            Token(SyntaxKind.StaticKeyword)
-                                        )
+                                        Token(SyntaxKind.PublicKeyword),
+                                        Token(SyntaxKind.StaticKeyword)
                                     )
-                                    .WithMembers
+                                )
+                                .WithMembers
+                                (
+                                    SingletonList<MemberDeclarationSyntax>
                                     (
-                                        SingletonList<MemberDeclarationSyntax>
-                                        (
-                                            CreateRenderMethod(document, context)
-                                        )
+                                        CreateRenderMethod(document, new LoweringContext(rules, request, compilationContext))
                                     )
-                            )
+                                )
                         )
                     )
                 )
-                .WithLeadingTrivia
+            )
+            .WithLeadingTrivia
+            (
+                Trivia
                 (
-                    Trivia
+                    PragmaWarningDirectiveTrivia
                     (
-                        PragmaWarningDirectiveTrivia
-                        (
-                            Token(SyntaxKind.DisableKeyword),
-                            true
-                        )
+                        Token(SyntaxKind.DisableKeyword),
+                        true
                     )
-                );
-        }
+                )
+            );
     }
 }
