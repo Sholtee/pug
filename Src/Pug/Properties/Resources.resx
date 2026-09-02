@@ -207,8 +207,8 @@
   <data name="Compiler_CompilationFailed" xml:space="preserve">
     <value>Compilation failed: {0}</value>
   </data>
-  <data name="LoweringRequest_MissingStableIdentity" xml:space="preserve">
-    <value>A stable template identity is required.</value>
+  <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
+    <value>A document name is required.</value>
   </data>
   <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
     <value>A lowering rule is already registered for node type '{0}'.</value>

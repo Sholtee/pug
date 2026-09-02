@@ -22,7 +22,7 @@ namespace Pug.ASTLowerer.Tests
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,
-            LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Pug.Tests.PageTemplate"),
+            LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
             null
         );
 

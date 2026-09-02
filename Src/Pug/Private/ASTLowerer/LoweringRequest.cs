@@ -29,13 +29,21 @@ namespace Pug.ASTLowerer
 
         private const string c_generatedTypePrefix = "Template_";
 
-        private static string CreateDeterministicGeneratedTypeName(string stableIdentity, TypeSyntax dataType)
+        private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType)
         {
+            documentName = documentName
+                .Replace('\\', '/')
+                // Prevent visually identical Unicode paths from producing different hashes
+                // For example, é may be represented as:
+                // - U+00E9 — one composed character
+                // - U + 0065 U+0301 — e plus a combining accent
+                .Normalize(NormalizationForm.FormC);
+
             byte[] input = Encoding.UTF8.GetBytes
             (
                 string.Concat
                 (
-                    stableIdentity,
+                    documentName,
                     "\0",
                     dataType.NormalizeWhitespace().ToFullString()
                 )
@@ -60,14 +68,6 @@ namespace Pug.ASTLowerer
 
         private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
 
-        private static string NormalizeStableIdentity(string stableIdentity) => stableIdentity
-            .Replace('\\', '/')
-            // Prevent visually identical Unicode paths from producing different hashes
-            // For example, é may be represented as:
-            // - U+00E9 — one composed character
-            // - U + 0065 U+0301 — e plus a combining accent
-            .Normalize(NormalizationForm.FormC);
-
         private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties)
         {
             DataType = dataType;
@@ -77,27 +77,30 @@ namespace Pug.ASTLowerer
         #endregion
 
         /// <summary>
-        /// Creates a runtime request for a reflection-backed data type and optionally registers it for compilation.
+        /// Creates a runtime request for a reflection-backed data type and registers it for compilation.
         /// </summary>
+        /// <param name="dataType">The reflection-backed template data type.</param>
+        /// <param name="documentName">The machine-independent logical document name, or <see langword="null"/> for an anonymous template.</param>
+        /// <param name="compilationContext">The context that collects runtime compilation dependencies.</param>
         /// <remarks>
         /// A document with a non-empty logical name produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null)
+        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext)
         {
             TypeSyntax dataTypeSyntax = SyntaxLowererBase.CreateType(compilationContext, dataType);
 
             return new LoweringRequest
             (
                 dataTypeSyntax,
-                document?.Name is { Length: > 0 } documentName
-                    ? CreateDeterministicGeneratedTypeName(NormalizeStableIdentity(documentName), dataTypeSyntax)
+                documentName is { Length: > 0 }
+                    ? CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
                 CreateRuntimeDataProperties(dataType, compilationContext)
             );
 
-            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext? compilationContext) => dataType
+            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext compilationContext) => dataType
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public)
                 .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
                 .GroupBy(static property => property.Name, StringComparer.Ordinal)
@@ -113,19 +116,19 @@ namespace Pug.ASTLowerer
         /// Creates a deterministic source-generation request.
         /// </summary>
         /// <param name="dataType">The semantic symbol of the template data type.</param>
-        /// <param name="stableIdentity">A stable identity containing the template path and target type.</param>
-        /// <exception cref="ArgumentException"><paramref name="stableIdentity"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string stableIdentity)
+        /// <param name="documentName">The machine-independent logical document name.</param>
+        /// <exception cref="ArgumentException"><paramref name="documentName"/> is empty or whitespace.</exception>
+        public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string documentName)
         {
-            if (string.IsNullOrWhiteSpace(stableIdentity))
-                throw new ArgumentException(Resources.LoweringRequest_MissingStableIdentity, nameof(stableIdentity));
+            if (string.IsNullOrWhiteSpace(documentName))
+                throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
 
             TypeSyntax dataTypeSyntax = ParseType(dataType);
 
             return new LoweringRequest
             (
                 dataTypeSyntax,
-                CreateDeterministicGeneratedTypeName(NormalizeStableIdentity(stableIdentity), dataTypeSyntax),
+                CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax),
                 CreateSourceDataProperties(dataType)
             );
 

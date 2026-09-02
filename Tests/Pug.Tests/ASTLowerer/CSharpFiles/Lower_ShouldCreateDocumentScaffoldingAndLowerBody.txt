@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Pug.Templates
 {
-    public static class Template_AC5DA57255A9F7F3DD5E7F5E345E71AD
+    public static class Template_F8138DA0C8E84E8132BF4C381D29DD7C
     {
         public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<global::Pug.Tests.PageData> options)
         {

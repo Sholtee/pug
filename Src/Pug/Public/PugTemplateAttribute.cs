@@ -11,15 +11,16 @@ namespace Pug
     /// Requests source generation for a PUG template.
     /// </summary>
     /// <param name="path">The template path relative to the project.</param>
+    /// <param name="dataType">The template data type.</param>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
-    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-    public sealed class PugTemplateAttribute(string path) : Attribute
+    [AttributeUsage(AttributeTargets.Assembly, Inherited = false, AllowMultiple = true)]
+    public sealed class PugTemplateAttribute(string path, Type dataType) : Attribute
     {
         /// <summary>
         /// Gets or sets the template data type.
         /// </summary>
         /// <remarks>The source generator reports a diagnostic when this property is not set.</remarks>
-        public Type? DataType { get; init; }
+        public Type DataType { get; } = dataType ?? throw new ArgumentNullException(nameof(dataType));
 
         /// <summary>
         /// Gets the template path relative to the project.

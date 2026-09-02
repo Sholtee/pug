@@ -331,11 +331,11 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to A stable template identity is required..
+        ///   Looks up a localized string similar to A document name is required..
         /// </summary>
-        internal static string LoweringRequest_MissingStableIdentity {
+        internal static string LoweringRequest_MissingDocumentName {
             get {
-                return ResourceManager.GetString("LoweringRequest_MissingStableIdentity", resourceCulture);
+                return ResourceManager.GetString("LoweringRequest_MissingDocumentName", resourceCulture);
             }
         }
 

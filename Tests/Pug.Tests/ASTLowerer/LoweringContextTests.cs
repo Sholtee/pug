@@ -34,7 +34,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Pug.Tests.PageTemplate"), null);
+            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null);
         }
 
         [Test]
@@ -111,7 +111,7 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeRequest()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Pug.Tests.PageTemplate");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             LoweringContext context = new(rules, request, null);
 
             Assert.That(context.Request, Is.SameAs(request));
@@ -121,7 +121,7 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeCompilationContext()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Pug.Tests.PageTemplate");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             CompilationContext compilationContext = CompilationContext.CreateDefault();
             LoweringContext context = new(rules, request, compilationContext);
 
