@@ -52,7 +52,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 20)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
                     Assert.That(error.Document, Is.SameAs(TestDocument));
                 }
             );

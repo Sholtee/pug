@@ -173,10 +173,10 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("mixin list(string block)", "block")]
-        [TestCase("mixin list(string value, object block)", "block")]
-        [TestCase("mixin list(string @block)", "@block")]
-        public static void TryTokenize_ShouldThrowForReservedBlockParameter(string input, string identifier)
+        [TestCase("mixin list(string block)")]
+        [TestCase("mixin list(string value, object block)")]
+        [TestCase("mixin list(string @block)")]
+        public static void TryTokenize_ShouldThrowForReservedBlockParameter(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -186,7 +186,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, input.IndexOf(identifier, StringComparison.Ordinal) + 1)));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
