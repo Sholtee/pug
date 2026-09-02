@@ -77,8 +77,9 @@ using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWr
 ```
 
 Before mixin declarations or template statements, generated code then copies
-each referenced public readable instance property into a statically typed local
-with the same name. Indexers and static properties are excluded.
+each public readable instance property into a statically typed local with the
+same name. Indexers and static properties are excluded. Template data is
+expected to be a simple POCO with cheap, side-effect-free property getters.
 
 For a template compiled against `PageData`:
 
@@ -98,9 +99,9 @@ Template expressions can consequently refer to `Title` and `Count` anywhere in
 their lexical scope without qualifying them through `Data`. This provides the
 convenience of JavaScript's `with` keyword while retaining normal C# name and
 type checking. 
-The declarations also give data snapshot semantics: each referenced property
-getter executes once at render entry, and later changes to the data object are
-not re-read.
+The declarations also give data snapshot semantics: each property getter
+executes once at render entry, and later changes to the data object are not
+re-read.
 
 ## Elements
 

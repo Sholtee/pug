@@ -12,8 +12,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
-using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-
 namespace Pug.ASTLowerer.Tests
 {
     using Parser;
@@ -24,7 +22,7 @@ namespace Pug.ASTLowerer.Tests
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,
-            LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), "Pug.Tests.PageTemplate"),
+            LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Pug.Tests.PageTemplate"),
             null
         );
 

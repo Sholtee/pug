@@ -44,7 +44,7 @@ Data scope
 
 Runtime compilation declares its data contract through `Compile<TData>(Stream)`, which returns `RenderDelegate<TData>`. Source-generated templates declare the same contract with `[PugTemplate("Views/Page.pug", DataType = typeof(PageData))]`.
 
-At render entry, each referenced public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking.
+At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
 
 Source failures
 ---------------

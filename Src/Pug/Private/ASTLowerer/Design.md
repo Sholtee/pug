@@ -55,7 +55,9 @@ internal sealed record LoweringRequest
 {
     public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null);
 
-    public static LoweringRequest CreateForSourceGeneration(TypeSyntax dataType, string stableIdentity);
+    public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string stableIdentity);
+
+    public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
 
     public TypeSyntax DataType { get; }
 
@@ -65,18 +67,18 @@ internal sealed record LoweringRequest
 
 The property is named `DataType`, following existing parser model properties such as `ExpressionSyntax Value` and `ExpressionSyntax Items`.
 
-The `TypeSyntax` boundary supports both compilation paths:
+The factories retain enough type metadata to determine the public readable instance properties while exposing a common `TypeSyntax` boundary to lowerers:
 
-- Runtime compilation creates a `CompilationContext` and constructs the request through `CreateForRuntime`. The factory converts its reflection-backed `Type` to fully qualified syntax and registers it through that context.
-- A source generator supplies the `TypeSyntax` resolved from the consuming compilation and a stable template identity, and does not create a `CompilationContext`. This allows a source-defined type such as `PageData` to retain its appropriate source spelling.
+- Runtime compilation creates a `CompilationContext` and constructs the request through `CreateForRuntime`. The factory reflects the data properties, converts its reflection-backed `Type` values to fully qualified syntax, and registers them through that context.
+- A source generator supplies the `INamedTypeSymbol` resolved from the consuming compilation and a stable template identity, and does not create a `CompilationContext`. The factory derives both the emitted type syntax and data-property metadata from that symbol.
 
 Generated holder names use the following policy:
 
 - A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
-- Runtime compilation uses the canonical physical path of an associated `SourceDocument` as its stable identity. A document without a physical path is anonymous and receives a random `Template_<guid>` name. Runtime callers that require reproducible names must therefore provide a document with a stable path.
+- Runtime compilation derives its stable identity from the associated `SourceDocument` logical name. Path separators and Unicode are normalized, while the machine-specific physical path is used only for I/O. A document without a logical name is anonymous and receives a random `Template_<guid>` name.
 - Source generation must supply a stable identity combining the template path and fully qualified target type. A missing identity is rejected because randomness would break deterministic builds and incremental caching.
 
-Deterministic names hash the UTF-8 representation of the stable identity, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
+Deterministic names normalize identity path separators and Unicode, then hash its UTF-8 representation, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
 
 ## Document-lowering entry point
 
@@ -347,14 +349,14 @@ It is responsible for document-wide output:
 - The generated type and render-method declaration.
 - The request-selected generated holder type name.
 - `HtmlWriter` initialization.
-- Locals exposing referenced data properties.
+- Locals exposing public readable data properties.
 - Lowering the document body through `LoweringContext`.
 
 Target-specific differences that cannot be represented by `DataType` alone may later become additional `LoweringRequest` properties. Node lowerers should remain independent of whether their statements are hosted by runtime compilation or source generation.
 
 ## Runtime and source-generator data types
 
-`LoweringRequest.DataType` is already syntax, so node and document lowerers do not need to know where the data type originated. When supplied, the separate `CompilationContext` tracks runtime types introduced by generated syntax and is scoped to the emitted runtime compilation.
+`LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax metadata, so node and document lowerers do not need to know where the data type originated. When supplied, the separate `CompilationContext` tracks runtime types introduced by generated syntax and is scoped to the emitted runtime compilation.
 
 For runtime compilation:
 
@@ -371,8 +373,9 @@ For source generation:
 
 ```text
 Attribute path + target type + semantic-model data type
-   -> stable identity + TypeSyntax
+   -> stable identity + INamedTypeSymbol
    -> LoweringRequest.CreateForSourceGeneration
+   -> TypeSyntax + readable property metadata
    -> deterministic generated holder name
    -> DocumentLowerer.Lower(..., null)
 ```

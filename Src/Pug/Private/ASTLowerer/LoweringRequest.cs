@@ -4,11 +4,14 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.ASTLowerer
@@ -57,10 +60,19 @@ namespace Pug.ASTLowerer
 
         private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
 
-        private LoweringRequest(TypeSyntax dataType, string generatedTypeName)
+        private static string NormalizeStableIdentity(string stableIdentity) => stableIdentity
+            .Replace('\\', '/')
+            // Prevent visually identical Unicode paths from producing different hashes
+            // For example, é may be represented as:
+            // - U+00E9 — one composed character
+            // - U + 0065 U+0301 — e plus a combining accent
+            .Normalize(NormalizationForm.FormC);
+
+        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties)
         {
             DataType = dataType;
             GeneratedTypeName = generatedTypeName;
+            DataProperties = dataProperties;
         }
         #endregion
 
@@ -68,8 +80,9 @@ namespace Pug.ASTLowerer
         /// Creates a runtime request for a reflection-backed data type and optionally registers it for compilation.
         /// </summary>
         /// <remarks>
-        /// A document with a physical path receives a deterministic generated type name. Otherwise a random name is
-        /// created because anonymous runtime templates have no stable identity.
+        /// A document with a non-empty logical name produces a deterministic generated type name. Otherwise a random name
+        /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
+        /// the identity because it may differ between machines.
         /// </remarks>
         public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null)
         {
@@ -78,35 +91,85 @@ namespace Pug.ASTLowerer
             return new LoweringRequest
             (
                 dataTypeSyntax,
-                document?.FilePath is { Length: > 0 } filePath
-                    ? CreateDeterministicGeneratedTypeName(GetStableDocumentIdentity(filePath), dataTypeSyntax)
-                    : CreateRandomGeneratedTypeName()
+                document?.Name is { Length: > 0 } documentName
+                    ? CreateDeterministicGeneratedTypeName(NormalizeStableIdentity(documentName), dataTypeSyntax)
+                    : CreateRandomGeneratedTypeName(),
+                CreateRuntimeDataProperties(dataType, compilationContext)
             );
 
-            static string GetStableDocumentIdentity(string filePath)
-            {
-                string identity = Path.GetFullPath(filePath).Replace('\\', '/');
-                return Path.DirectorySeparatorChar is '\\' ? identity.ToUpperInvariant() : identity;
-            }
+            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext? compilationContext) => dataType
+                .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
+                .GroupBy(static property => property.Name, StringComparer.Ordinal)
+                .ToDictionary
+                (
+                    static group => group.Key,
+                    group => SyntaxLowererBase.CreateType(compilationContext, group.First().PropertyType),
+                    StringComparer.Ordinal
+                );
         }
 
         /// <summary>
         /// Creates a deterministic source-generation request.
         /// </summary>
-        /// <param name="dataType">The source spelling of the template data type.</param>
+        /// <param name="dataType">The semantic symbol of the template data type.</param>
         /// <param name="stableIdentity">A stable identity containing the template path and target type.</param>
         /// <exception cref="ArgumentException"><paramref name="stableIdentity"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(TypeSyntax dataType, string stableIdentity)
+        public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string stableIdentity)
         {
             if (string.IsNullOrWhiteSpace(stableIdentity))
                 throw new ArgumentException(Resources.LoweringRequest_MissingStableIdentity, nameof(stableIdentity));
 
+            TypeSyntax dataTypeSyntax = ParseType(dataType);
+
             return new LoweringRequest
             (
-                dataType,
-                CreateDeterministicGeneratedTypeName(stableIdentity, dataType)
+                dataTypeSyntax,
+                CreateDeterministicGeneratedTypeName(NormalizeStableIdentity(stableIdentity), dataTypeSyntax),
+                CreateSourceDataProperties(dataType)
             );
+
+            static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(INamedTypeSymbol dataType)
+            {
+                Dictionary<string, TypeSyntax> result = new(StringComparer.Ordinal);
+
+                AddProperties(dataType);
+
+                for (INamedTypeSymbol? baseType = dataType.BaseType; baseType is not null; baseType = baseType.BaseType)
+                    AddProperties(baseType);
+
+                if (dataType.TypeKind is TypeKind.Interface)
+                    foreach (INamedTypeSymbol @interface in dataType.AllInterfaces)
+                        AddProperties(@interface);
+
+                return result;
+
+                void AddProperties(INamedTypeSymbol type)
+                {
+                    foreach (IPropertySymbol property in type.GetMembers().OfType<IPropertySymbol>())
+                    {
+                        if (property is not { DeclaredAccessibility: Accessibility.Public, IsIndexer: false, IsStatic: false, GetMethod.DeclaredAccessibility: Accessibility.Public })
+                            continue;
+
+                        if (result.ContainsKey(property.Name))
+                            continue;
+
+                        result.Add
+                        (
+                            property.Name,
+                            ParseType(property.Type)
+                        );
+                    }
+                }
+            }
+
+            static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
+
+        /// <summary>
+        /// Gets the public readable instance properties available to generated template code.
+        /// </summary>
+        public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
 
         /// <summary>
         /// Gets the template data type used by the generated render method.

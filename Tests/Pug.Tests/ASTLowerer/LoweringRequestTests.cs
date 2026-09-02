@@ -9,8 +9,6 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;
 
-using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
-
 namespace Pug.ASTLowerer.Tests
 {
     using Compilation;
@@ -19,7 +17,20 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class LoweringRequestTests
     {
         private sealed class OtherData;
-        private sealed class TestData;
+        private sealed class TestData
+        {
+            private string _value = string.Empty;
+
+            private string Hidden => _value;
+
+            public static string Static => string.Empty;
+
+            public string Readable => _value;
+
+            public string WriteOnly { set => _value = value; }
+
+            public string this[int index] => index >= 0 ? _value : string.Empty;
+        }
 
         [Test]
         public void CreateForRuntime_ShouldConvertReflectionBackedType()
@@ -54,18 +65,32 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateForRuntime_DocumentedRequestShouldCreateDeterministicName()
+        public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties()
         {
-            SourceDocument document = new("Page.pug", "Views/Page.pug");
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(TestData.Readable)));
+                Assert.That(request.DataProperties[nameof(TestData.Readable)].NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
+            });
+        }
+
+        [Test]
+        public void CreateForRuntime_LogicalDocumentNameShouldCreateMachineIndependentName()
+        {
+            SourceDocument
+                windowsDocument = new(@"Views\Page.pug", @"C:\agent\work\Views\Page.pug"),
+                linuxDocument = new("Views/Page.pug", "/home/runner/work/Views/Page.pug");
 
             LoweringRequest
-                first = LoweringRequest.CreateForRuntime(typeof(TestData), document: document),
-                second = LoweringRequest.CreateForRuntime(typeof(TestData), document: document);
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), document: windowsDocument),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), document: linuxDocument);
 
             Assert.Multiple(() =>
             {
                 Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
-                Assert.That(first.GeneratedTypeName, Does.Match("^Template_[0-9A-F]{32}$"));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_7281A4D85080CF46F3E98FF46D379ABD"));
             });
         }
 
@@ -85,13 +110,11 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateForRuntime_DocumentWithoutPhysicalPathShouldCreateRandomName()
+        public void CreateForRuntime_LogicalDocumentNameShouldContributeToDeterministicName()
         {
-            SourceDocument document = new("Page.pug");
-
             LoweringRequest
-                first = LoweringRequest.CreateForRuntime(typeof(TestData), document: document),
-                second = LoweringRequest.CreateForRuntime(typeof(TestData), document: document);
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), document: new SourceDocument("Views/First.pug")),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), document: new SourceDocument("Views/Second.pug"));
 
             Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
         }
@@ -99,7 +122,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_DataTypeShouldContributeToDeterministicName()
         {
-            SourceDocument document = new("Page.pug", "Views/Page.pug");
+            SourceDocument document = new("Views/Page.pug");
 
             LoweringRequest first = LoweringRequest.CreateForRuntime(typeof(TestData), document: document),
                 second = LoweringRequest.CreateForRuntime(typeof(OtherData), document: document);
@@ -108,13 +131,29 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateForSourceGeneration_ShouldCreateDeterministicName()
+        public void CreateForSourceGeneration_StableIdentityShouldCreateMachineIndependentName()
         {
             LoweringRequest
-                first = LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), "Views/Page.pug|Pug.Tests.PageTemplate"),
-                second = LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), "Views/Page.pug|Pug.Tests.PageTemplate");
+                first = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug|Pug.Tests.PageTemplate"),
+                second = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug|Pug.Tests.PageTemplate");
 
-            Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_5BA3314C86029EA19677A39D75A322C2"));
+            });
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_ShouldDeterminePublicReadableInstanceProperties()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug|Pug.Tests.PageTemplate");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
+                Assert.That(request.DataProperties["Title"].NormalizeWhitespace().ToFullString(), Is.EqualTo("string"));
+            });
         }
 
         [Test]
@@ -122,7 +161,7 @@ namespace Pug.ASTLowerer.Tests
         {
             ArgumentException exception = Assert.Throws<ArgumentException>
             (
-                () => LoweringRequest.CreateForSourceGeneration(IdentifierName("PageData"), string.Empty)
+                () => LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
             )!;
 
             Assert.That(exception.ParamName, Is.EqualTo("stableIdentity"));

@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -29,9 +30,80 @@ namespace Pug.ASTLowerer
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
+        private static IEnumerable<LocalDeclarationStatementSyntax> CreateDataPropertyLocals(LoweringContext context)
+        {
+            foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
+            {
+                yield return LocalDeclarationStatement
+                (
+                    VariableDeclaration
+                    (
+                        property.Value,
+                        SingletonSeparatedList
+                        (
+                            VariableDeclarator
+                            (
+                                Identifier(property.Key),
+                                null,
+                                EqualsValueClause
+                                (
+                                    MemberAccessExpression
+                                    (
+                                        SyntaxKind.SimpleMemberAccessExpression,
+                                        MemberAccessExpression
+                                        (
+                                            SyntaxKind.SimpleMemberAccessExpression,
+                                            context.Options,
+                                            IdentifierName(nameof(Options<object>.Data))
+                                        ),
+                                        IdentifierName(property.Key)
+                                    )
+                                )
+                            )
+                        )
+                    )
+                );
+            }
+        }
+
         private static MethodDeclarationSyntax CreateRenderMethod(Document document, LoweringContext context)
         {
-            SyntaxList<StatementSyntax> body = context.Lower(document.Body);
+            List<StatementSyntax> statements =
+            [
+                LocalDeclarationStatement
+                (
+                    VariableDeclaration
+                    (
+                        CreateType(context, typeof(HtmlWriter)),
+                        SingletonSeparatedList
+                        (
+                            VariableDeclarator
+                            (
+                                context.HtmlWriter.Identifier,
+                                null,
+                                EqualsValueClause
+                                (
+                                    CreateObject
+                                    (
+                                        context,
+                                        typeof(HtmlWriter),
+                                        [IdentifierName(c_streamParameterName)]
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+                .WithUsingKeyword
+                (
+                    Token(SyntaxKind.UsingKeyword)
+                )
+            ];
+
+            statements.AddRange
+            (
+                [..CreateDataPropertyLocals(context), ..context.Lower(document.Body)]
+            );
 
             return MethodDeclaration
             (
@@ -70,38 +142,7 @@ namespace Pug.ASTLowerer
             (
                 Block
                 (
-                    body.Insert
-                    (
-                        0,
-                        LocalDeclarationStatement
-                        (
-                            VariableDeclaration
-                            (
-                                CreateType(context, typeof(HtmlWriter)),
-                                SingletonSeparatedList
-                                (
-                                    VariableDeclarator
-                                    (
-                                        context.HtmlWriter.Identifier,
-                                        null,
-                                        EqualsValueClause
-                                        (
-                                            CreateObject
-                                            (
-                                                context,
-                                                typeof(HtmlWriter),
-                                                [IdentifierName(c_streamParameterName)]
-                                            )
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                        .WithUsingKeyword
-                        (
-                            Token(SyntaxKind.UsingKeyword)
-                        )
-                    )
+                    List(statements)
                 )
             );
         }

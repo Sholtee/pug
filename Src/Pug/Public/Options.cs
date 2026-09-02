@@ -20,7 +20,7 @@ namespace Pug
         /// Gets the template data object.
         /// </summary>
         /// <remarks>
-        /// Generated render code exposes referenced public readable instance properties as statically typed locals.
+        /// Generated render code exposes all public readable instance properties as statically typed locals.
         /// </remarks>
         public TData Data { get; } = data is null ? throw new ArgumentNullException(nameof(data)) : data;
 
