@@ -14,27 +14,34 @@ namespace Pug.Tests
     internal sealed class PugTemplateAttributeTests
     {
         [Test]
-        public static void Constructor_ShouldExposePathAndDataType()
+        public static void Constructor_ShouldExposeValues()
         {
-            PugTemplateAttribute attribute = new("Views/Page.pug", typeof(string));
+            PugTemplateAttribute attribute = new("Views/Page.pug", typeof(string), "Page");
 
             Assert.Multiple(() =>
             {
                 Assert.That(attribute.Path, Is.EqualTo("Views/Page.pug"));
                 Assert.That(attribute.DataType, Is.SameAs(typeof(string)));
+                Assert.That(attribute.MemberName, Is.EqualTo("Page"));
             });
         }
 
         [Test]
         public static void Constructor_ShouldThrowForNullPath() => Assert.Throws<ArgumentNullException>
         (
-            static () => _ = new PugTemplateAttribute(null!, typeof(string))
+            static () => _ = new PugTemplateAttribute(null!, typeof(string), "Page")
         );
 
         [Test]
         public static void Constructor_ShouldThrowForNullDataType() => Assert.Throws<ArgumentNullException>
         (
-            static () => _ = new PugTemplateAttribute("Views/Page.pug", null!)
+            static () => _ = new PugTemplateAttribute("Views/Page.pug", null!, "Page")
+        );
+
+        [Test]
+        public static void Constructor_ShouldThrowForNullMemberName() => Assert.Throws<ArgumentNullException>
+        (
+            static () => _ = new PugTemplateAttribute("Views/Page.pug", typeof(string), null!)
         );
 
         [Test]

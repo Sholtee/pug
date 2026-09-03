@@ -6,8 +6,9 @@ Pug.Options<TData>.Filters.get -> System.Collections.Generic.Dictionary<string!,
 Pug.Options<TData>.Options(TData data) -> void
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.DataType.get -> System.Type!
+Pug.PugTemplateAttribute.MemberName.get -> string!
 Pug.PugTemplateAttribute.Path.get -> string!
-Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, System.Type! dataType) -> void
+Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, System.Type! dataType, string! memberName) -> void
 Pug.RenderDelegate<TData>
 Pug.SourceDocument
 Pug.SourceDocument.FilePath.get -> string?

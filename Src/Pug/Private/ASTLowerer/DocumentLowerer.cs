@@ -26,7 +26,7 @@ namespace Pug.ASTLowerer
     internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
     {
         #region Private
-        private static readonly IdentifierNameSyntax s_streamParameterName = IdentifierName("stream");
+        private static readonly IdentifierNameSyntax s_outputParameterName = IdentifierName("output");
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
@@ -87,7 +87,7 @@ namespace Pug.ASTLowerer
                                     (
                                         context,
                                         typeof(HtmlWriter),
-                                        [s_streamParameterName]
+                                        [s_outputParameterName]
                                     )
                                 )
                             )
@@ -108,7 +108,7 @@ namespace Pug.ASTLowerer
             return MethodDeclaration
             (
                 CreateType(context, typeof(ValueTask)),
-                Identifier("RenderAsync")
+                RenderMethodName
             )
             .WithModifiers
             (
@@ -126,7 +126,7 @@ namespace Pug.ASTLowerer
                     SeparatedList
                     (
                         [
-                            Parameter(s_streamParameterName.Identifier).WithType
+                            Parameter(s_outputParameterName.Identifier).WithType
                             (
                                 CreateType(context, typeof(Stream))
                             ),
@@ -147,6 +147,23 @@ namespace Pug.ASTLowerer
             );
         }
         #endregion
+
+        /// <summary>
+        /// Gets the namespace declaration shared by generated template implementations.
+        /// </summary>
+        public static NamespaceDeclarationSyntax Namespace { get; } = NamespaceDeclaration
+        (
+            Qualify
+            (
+                IdentifierName("Pug"),
+                IdentifierName("Generated")
+            )
+        );
+
+        /// <summary>
+        /// Gets the identifier token for the generated template render method.
+        /// </summary>
+        public static SyntaxToken RenderMethodName { get; } = Identifier("RenderAsync");
 
         /// <summary>
         /// Creates a document lowerer with the default node-lowering rules.
@@ -170,15 +187,7 @@ namespace Pug.ASTLowerer
             (
                 SingletonList<MemberDeclarationSyntax>
                 (
-                    NamespaceDeclaration
-                    (
-                        Qualify
-                        (
-                            IdentifierName("Pug"),
-                            IdentifierName("Templates")
-                        )
-                    )
-                    .WithMembers
+                    Namespace.WithMembers
                     (
                         SingletonList<MemberDeclarationSyntax>
                         (
@@ -187,7 +196,7 @@ namespace Pug.ASTLowerer
                                 (
                                     TokenList
                                     (
-                                        Token(SyntaxKind.PublicKeyword),
+                                        Token(SyntaxKind.InternalKeyword),
                                         Token(SyntaxKind.StaticKeyword)
                                     )
                                 )

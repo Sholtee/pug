@@ -25,14 +25,33 @@ in a consuming compilation.
 #pragma warning disable
 ```
 
-Every generated `Template_<hash>` holder class is declared in the
-`Pug.Templates` namespace.
+Every generated `Template_<hash>` implementation holder is internal and declared in the
+`Pug.Generated` namespace. `DocumentLowerer` emits this implementation for both runtime
+compilation and source generation; it never emits the public catalog.
 
 ```csharp
-namespace Pug.Templates
+namespace Pug.Generated
 {
-    public static class Template_5BA3314C86029EA19677A39D75A322C2
+    internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options)
+        {
+            // lowered renderer
+        }
+    }
+}
+```
+
+Only source generation invokes `TemplateCatalogEmitter`. It emits one independent partial
+catalog fragment per validated assembly declaration and caches a direct method-group delegate:
+
+```csharp
+namespace Pug
+{
+    public static partial class Templates
+    {
+        public static global::Pug.RenderDelegate<global::Example.PageData> Page { get; } =
+            global::Pug.Generated.Template_5BA3314C86029EA19677A39D75A322C2.RenderAsync;
     }
 }
 ```
@@ -69,16 +88,15 @@ type before generating its syntax tree. Source generation receives the same
 information through the template attribute:
 
 ```csharp
-[PugTemplate("Views/Page.pug", DataType = typeof(PageData))]
-public partial class PageTemplate;
+[assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
 ```
 
 In that case the generated render method is concrete rather than generic.
-`PageData` belongs to the consuming compilation, so the source-generation
-example retains its source name.
+`PageData` belongs to the consuming compilation and is emitted as fully
+qualified type syntax.
 
 ```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream stream, global::Pug.Options<PageData> options);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options);
 ```
 
 At the very beginning of the render body, generated code creates an `HtmlWriter`

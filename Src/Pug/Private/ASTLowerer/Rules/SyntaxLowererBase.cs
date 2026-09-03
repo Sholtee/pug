@@ -169,7 +169,18 @@ namespace Pug.ASTLowerer
         /// Converts a generic <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/> using the supplied type arguments.
         /// </summary>
         public static TypeSyntax CreateType(LoweringContext context, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
-            CreateTypeCore(context.CompilationContext, type, typeArguments);
+            CreateType(context.CompilationContext, type, typeArguments);
+
+        /// <summary>
+        /// Converts <paramref name="type"/> to fully qualified Roslyn type syntax and optionally registers it for runtime compilation.
+        /// </summary>
+        public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type) => CreateTypeCore(compilationContext, type, null);
+
+        /// <summary>
+        /// Converts a generic <see cref="Type"/> to fully qualified Roslyn type syntax using the supplied type arguments and optionally registers it for runtime compilation.
+        /// </summary>
+        public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
+            CreateTypeCore(compilationContext, type, typeArguments);
 
         /// <summary>
         /// Qualifies a sequence of names from left to right.
@@ -304,10 +315,5 @@ namespace Pug.ASTLowerer
 
             return objectCreation;
         }
-
-        /// <summary>
-        /// Converts <paramref name="type"/> to fully qualified Roslyn type syntax and optionally registers it for runtime compilation.
-        /// </summary>
-        public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type) => CreateTypeCore(compilationContext, type, null);
     }
 }

@@ -118,7 +118,7 @@ namespace Pug.ASTLowerer
         /// <param name="dataType">The semantic symbol of the template data type.</param>
         /// <param name="documentName">The machine-independent logical document name.</param>
         /// <exception cref="ArgumentException"><paramref name="documentName"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string documentName)
+        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName)
         {
             if (string.IsNullOrWhiteSpace(documentName))
                 throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
@@ -132,17 +132,20 @@ namespace Pug.ASTLowerer
                 CreateSourceDataProperties(dataType)
             );
 
-            static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(INamedTypeSymbol dataType)
+            static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(ITypeSymbol dataType)
             {
                 Dictionary<string, TypeSyntax> result = new(StringComparer.Ordinal);
 
-                AddProperties(dataType);
+                if (dataType is not INamedTypeSymbol namedDataType)
+                    return result;
 
-                for (INamedTypeSymbol? baseType = dataType.BaseType; baseType is not null; baseType = baseType.BaseType)
+                AddProperties(namedDataType);
+
+                for (INamedTypeSymbol? baseType = namedDataType.BaseType; baseType is not null; baseType = baseType.BaseType)
                     AddProperties(baseType);
 
-                if (dataType.TypeKind is TypeKind.Interface)
-                    foreach (INamedTypeSymbol @interface in dataType.AllInterfaces)
+                if (namedDataType.TypeKind is TypeKind.Interface)
+                    foreach (INamedTypeSymbol @interface in namedDataType.AllInterfaces)
                         AddProperties(@interface);
 
                 return result;

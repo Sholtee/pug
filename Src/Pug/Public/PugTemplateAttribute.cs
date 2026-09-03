@@ -12,15 +12,22 @@ namespace Pug
     /// </summary>
     /// <param name="path">The template path relative to the project.</param>
     /// <param name="dataType">The template data type.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    /// <param name="memberName">The exported <c>Pug.Templates</c> member name.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="path"/>, <paramref name="dataType"/>, or <paramref name="memberName"/> is <see langword="null"/>.
+    /// </exception>
     [AttributeUsage(AttributeTargets.Assembly, Inherited = false, AllowMultiple = true)]
-    public sealed class PugTemplateAttribute(string path, Type dataType) : Attribute
+    public sealed class PugTemplateAttribute(string path, Type dataType, string memberName) : Attribute
     {
         /// <summary>
-        /// Gets or sets the template data type.
+        /// Gets the template data type.
         /// </summary>
-        /// <remarks>The source generator reports a diagnostic when this property is not set.</remarks>
         public Type DataType { get; } = dataType ?? throw new ArgumentNullException(nameof(dataType));
+
+        /// <summary>
+        /// Gets the exported <c>Pug.Templates</c> member name.
+        /// </summary>
+        public string MemberName { get; } = memberName ?? throw new ArgumentNullException(nameof(memberName));
 
         /// <summary>
         /// Gets the template path relative to the project.

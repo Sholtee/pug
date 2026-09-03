@@ -17,7 +17,8 @@ pug/
 |       |   |-- Composition/               Template resolution and streaming token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
-|       |   `-- Runtime/                   Runtime helper implementations
+|       |   |-- Runtime/                   Runtime helper implementations
+|       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
 `-- Tests/                                 Unit and performance test projects
@@ -38,7 +39,9 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
-        `-- Runtime/                       Runtime helper tests
+        |-- Runtime/                       Runtime helper tests
+        `-- SourceGeneration/              Source generator and template catalog emitter tests
+            `-- CSharpFiles/               Expected generated C# snapshots
 ```
 
 ## Projects
