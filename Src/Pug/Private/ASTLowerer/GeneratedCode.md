@@ -42,19 +42,8 @@ namespace Pug.Generated
 }
 ```
 
-Only source generation invokes `TemplateCatalogEmitter`. It emits one independent partial
-catalog fragment per validated assembly declaration and caches a direct method-group delegate:
-
-```csharp
-namespace Pug
-{
-    public static partial class Templates
-    {
-        public static global::Pug.RenderDelegate<global::Example.PageData> Page { get; } =
-            global::Pug.Generated.Template_5BA3314C86029EA19677A39D75A322C2.RenderAsync;
-    }
-}
-```
+The source-generator declaration and public catalog output are documented in
+[SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md).
 
 ## Usings
 
@@ -84,20 +73,8 @@ global::Pug.RenderDelegate<TData> Compile<TData>(global::System.IO.Stream source
 ```
 
 The resulting renderer receives `Options<TData>`, so the lowerer knows the data
-type before generating its syntax tree. Source generation receives the same
-information through the template attribute:
-
-```csharp
-[assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
-```
-
-In that case the generated render method is concrete rather than generic.
-`PageData` belongs to the consuming compilation and is emitted as fully
-qualified type syntax.
-
-```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options);
-```
+type before generating its syntax tree. The source-generator input is documented
+in [SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
 
 At the very beginning of the render body, generated code creates an `HtmlWriter`
 that emits UTF-8 markup without taking ownership of the output stream:

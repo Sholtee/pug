@@ -12,6 +12,8 @@ The AST lowerer converts the parsed PUG document into a Roslyn C# syntax tree. I
 
 The generated syntax and its intended behavior are documented in [GeneratedCode.md](GeneratedCode.md).
 
+Source-generator orchestration and catalog emission are documented in [SourceGeneration/Design.md](../SourceGeneration/Design.md).
+
 ## Design goals
 
 - Keep each PUG construct's lowering logic isolated and independently testable.
@@ -70,14 +72,13 @@ The property is named `DataType`, following existing parser model properties suc
 The factories retain enough type metadata to determine the public readable instance properties while exposing a common `TypeSyntax` boundary to lowerers:
 
 - Runtime compilation creates a `CompilationContext` and constructs the request through `CreateForRuntime`. The factory reflects the data properties, converts its reflection-backed `Type` values to fully qualified syntax, and registers them through that context.
-- A source generator supplies the `ITypeSymbol` resolved from the consuming compilation and a stable template identity, and does not create a `CompilationContext`. The factory derives both the emitted type syntax and data-property metadata from that symbol.
+- Symbol-backed callers use `CreateForSourceGeneration` without a `CompilationContext`; the caller requirements are documented in the [source-generation design](../SourceGeneration/Design.md#lowering-request).
 
 Generated holder names use the following policy:
 
 - Every generated implementation holder belongs to the `Pug.Generated` namespace and is internal to its consuming assembly.
 - A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
 - Runtime compilation derives its stable identity from the associated `SourceDocument` logical name. Path separators and Unicode are normalized, while the machine-specific physical path is used only for I/O. A document without a logical name is anonymous and receives a random `Template_<guid>` name.
-- Source generation must supply a stable identity combining the template path and fully qualified target type. A missing identity is rejected because randomness would break deterministic builds and incremental caching.
 
 Deterministic names normalize identity path separators and Unicode, then hash its UTF-8 representation, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
 
@@ -355,9 +356,9 @@ It is responsible for document-wide output:
 
 Target-specific differences that cannot be represented by `DataType` alone may later become additional `LoweringRequest` properties. Node lowerers should remain independent of whether their statements are hosted by runtime compilation or source generation.
 
-`DocumentLowerer` emits only the implementation holder and render method. It does not accept catalog options or contain source-generator-only behavior. The source-generation orchestration layer separately invokes `TemplateCatalogEmitter` for each validated export. Runtime compilation calls `DocumentLowerer` directly and therefore never emits `Pug.Templates`.
+`DocumentLowerer` emits only the implementation holder and render method. It does not accept catalog options or contain source-generator-only behavior. Catalog emission belongs to the [source-generation orchestration layer](../SourceGeneration/Design.md#catalog-emission).
 
-## Runtime and source-generator data types
+## Runtime data types
 
 `LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax metadata, so node and document lowerers do not need to know where the data type originated. When supplied, the separate `CompilationContext` tracks runtime types introduced by generated syntax and is scoped to the emitted runtime compilation.
 
@@ -372,18 +373,7 @@ CompilationContext + System.Type
    -> DocumentLowerer.Lower(..., CompilationContext)
 ```
 
-For source generation:
-
-```text
-Assembly attribute path + data type + export member name
-   -> normalized stable identity + ITypeSymbol
-   -> LoweringRequest.CreateForSourceGeneration
-   -> TypeSyntax + readable property metadata
-   -> deterministic generated holder name
-   -> DocumentLowerer.Lower(..., null)
-   -> TemplateCatalogEmitter.Emit(member name, data type, holder name)
-   -> internal Pug.Generated implementation + public partial Pug.Templates fragment
-```
+The corresponding symbol-backed flow is documented in the [source-generation design](../SourceGeneration/Design.md#high-level-flow).
 
 The public static `SyntaxLowererBase.CreateType` overload owns reflection type conversion and optional reference tracking for both the request-construction path and concrete lowerers. A separate converter type is unnecessary because the base is stateless and internal.
 
@@ -422,7 +412,7 @@ The lowering subsystem should have tests at three levels:
 
 `LoweringRuleSet` should also have a coverage test proving that every concrete parser `Node` has exactly one default registration.
 
-Compilation-context lifetime tests should verify that independent runtime lowering operations do not share collected references, while documents intentionally lowered into the same runtime compilation accumulate references in their explicitly shared context. A source-generator test should verify that lowering with a `null` context succeeds and produces the expected type syntax without attempting reference collection.
+Compilation-context lifetime tests should verify that independent runtime lowering operations do not share collected references, while documents intentionally lowered into the same runtime compilation accumulate references in their explicitly shared context. Source-generation verification is covered in the [source-generation design](../SourceGeneration/Design.md#verification-strategy).
 
 ## Implementation order
 
