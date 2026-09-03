@@ -10,10 +10,10 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.SourceGeneration.Tests
 {
-    using ASTLowerer.Tests;
+    using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateCatalogEmitterTests() : LowererTestsBase("SourceGeneration")
+    internal sealed class TemplateCatalogEmitterTests() : CodeTestsBase("SourceGeneration")
     {
         [Test]
         public void Emit_ShouldCreatePublicPartialCatalogWithReadOnlyDelegate()

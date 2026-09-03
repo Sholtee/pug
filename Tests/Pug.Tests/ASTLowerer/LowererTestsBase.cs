@@ -3,21 +3,16 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using NUnit.Framework;
 
 namespace Pug.ASTLowerer.Tests
 {
     using Parser;
     using TestUtilities;
 
-    internal abstract class LowererTestsBase(string fixtureDirectory = "ASTLowerer")
+    internal abstract class LowererTestsBase(): CodeTestsBase("ASTLowerer")
     {
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
@@ -42,25 +37,6 @@ namespace Pug.ASTLowerer.Tests
             List<StatementSyntax> output = [];
             CreateContext(rules).Lower(block, output);
             return output;
-        }
-
-        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes)
-        {
-            string
-                actual = string.Join
-                (
-                    "\n",
-                    nodes.Select(static node => node.NormalizeWhitespace().ToFullString().NormalizeLineEndings())
-                ),
-                expected = File
-                    .ReadAllText
-                    (
-                        Path.Combine(Environment.CurrentDirectory, fixtureDirectory, "CSharpFiles", $"{fixture}.txt")
-                    )
-                    .NormalizeLineEndings()
-                    .TrimEnd('\n');
-
-            Assert.That(actual, Is.EqualTo(expected));
         }
     }
 }
