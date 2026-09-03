@@ -7,147 +7,546 @@ references:
   commentId: N:Pug
   fullName: Pug
   nameWithType: Pug
-- uid: Pug.Internals
-  name: Pug.Internals
-  href: Pug.Internals.html
-  commentId: N:Pug.Internals
-  fullName: Pug.Internals
-  nameWithType: Pug.Internals
-- uid: Pug.Internals.IDictionaryExtensions
-  name: IDictionaryExtensions
-  href: Pug.Internals.IDictionaryExtensions.html
-  commentId: T:Pug.Internals.IDictionaryExtensions
-  fullName: Pug.Internals.IDictionaryExtensions
-  nameWithType: IDictionaryExtensions
-- uid: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary,System.Object,System.Object@)
-  name: TryGetValue(IDictionary, object, out object?)
-  href: Pug.Internals.IDictionaryExtensions.html#Pug_Internals_IDictionaryExtensions_TryGetValue_System_Collections_IDictionary_System_Object_System_Object__
-  commentId: M:Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary,System.Object,System.Object@)
-  name.vb: TryGetValue(IDictionary, Object, Object)
-  fullName: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary, object, out object?)
-  fullName.vb: Pug.Internals.IDictionaryExtensions.TryGetValue(System.Collections.IDictionary, Object, Object)
-  nameWithType: IDictionaryExtensions.TryGetValue(IDictionary, object, out object?)
-  nameWithType.vb: IDictionaryExtensions.TryGetValue(IDictionary, Object, Object)
-- uid: Pug.Internals.IDictionaryExtensions.TryGetValue*
-  name: TryGetValue
-  href: Pug.Internals.IDictionaryExtensions.html#Pug_Internals_IDictionaryExtensions_TryGetValue_
-  commentId: Overload:Pug.Internals.IDictionaryExtensions.TryGetValue
-  fullName: Pug.Internals.IDictionaryExtensions.TryGetValue
-  nameWithType: IDictionaryExtensions.TryGetValue
-- uid: Pug.Internals.IEnumerableExtensions
+- uid: Pug.FilterDelegate
+  name: FilterDelegate
+  href: Pug.FilterDelegate.html
+  commentId: T:Pug.FilterDelegate
+  fullName: Pug.FilterDelegate
+  nameWithType: FilterDelegate
+- uid: Pug.Options`1
+  name: Options<TData>
+  href: Pug.Options-1.html
+  commentId: T:Pug.Options`1
+  name.vb: Options(Of TData)
+  fullName: Pug.Options<TData>
+  fullName.vb: Pug.Options(Of TData)
+  nameWithType: Options<TData>
+  nameWithType.vb: Options(Of TData)
+- uid: Pug.Options`1.#ctor(`0)
+  name: Options(TData)
+  href: Pug.Options-1.html#Pug_Options_1__ctor__0_
+  commentId: M:Pug.Options`1.#ctor(`0)
+  name.vb: New(TData)
+  fullName: Pug.Options<TData>.Options(TData)
+  fullName.vb: Pug.Options(Of TData).New(TData)
+  nameWithType: Options<TData>.Options(TData)
+  nameWithType.vb: Options(Of TData).New(TData)
+- uid: Pug.Options`1.#ctor*
+  name: Options
+  href: Pug.Options-1.html#Pug_Options_1__ctor_
+  commentId: Overload:Pug.Options`1.#ctor
+  name.vb: New
+  fullName: Pug.Options<TData>.Options
+  fullName.vb: Pug.Options(Of TData).New
+  nameWithType: Options<TData>.Options
+  nameWithType.vb: Options(Of TData).New
+- uid: Pug.Options`1.Data
+  name: Data
+  href: Pug.Options-1.html#Pug_Options_1_Data
+  commentId: P:Pug.Options`1.Data
+  fullName: Pug.Options<TData>.Data
+  fullName.vb: Pug.Options(Of TData).Data
+  nameWithType: Options<TData>.Data
+  nameWithType.vb: Options(Of TData).Data
+- uid: Pug.Options`1.Data*
+  name: Data
+  href: Pug.Options-1.html#Pug_Options_1_Data_
+  commentId: Overload:Pug.Options`1.Data
+  fullName: Pug.Options<TData>.Data
+  fullName.vb: Pug.Options(Of TData).Data
+  nameWithType: Options<TData>.Data
+  nameWithType.vb: Options(Of TData).Data
+- uid: Pug.Options`1.Filters
+  name: Filters
+  href: Pug.Options-1.html#Pug_Options_1_Filters
+  commentId: P:Pug.Options`1.Filters
+  fullName: Pug.Options<TData>.Filters
+  fullName.vb: Pug.Options(Of TData).Filters
+  nameWithType: Options<TData>.Filters
+  nameWithType.vb: Options(Of TData).Filters
+- uid: Pug.Options`1.Filters*
+  name: Filters
+  href: Pug.Options-1.html#Pug_Options_1_Filters_
+  commentId: Overload:Pug.Options`1.Filters
+  fullName: Pug.Options<TData>.Filters
+  fullName.vb: Pug.Options(Of TData).Filters
+  nameWithType: Options<TData>.Filters
+  nameWithType.vb: Options(Of TData).Filters
+- uid: Pug.PugTemplateAttribute
+  name: PugTemplateAttribute
+  href: Pug.PugTemplateAttribute.html
+  commentId: T:Pug.PugTemplateAttribute
+  fullName: Pug.PugTemplateAttribute
+  nameWithType: PugTemplateAttribute
+- uid: Pug.PugTemplateAttribute.#ctor(System.String,System.Type,System.String)
+  name: PugTemplateAttribute(string, Type, string)
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_System_String_System_Type_System_String_
+  commentId: M:Pug.PugTemplateAttribute.#ctor(System.String,System.Type,System.String)
+  name.vb: New(String, Type, String)
+  fullName: Pug.PugTemplateAttribute.PugTemplateAttribute(string, System.Type, string)
+  fullName.vb: Pug.PugTemplateAttribute.New(String, System.Type, String)
+  nameWithType: PugTemplateAttribute.PugTemplateAttribute(string, Type, string)
+  nameWithType.vb: PugTemplateAttribute.New(String, Type, String)
+- uid: Pug.PugTemplateAttribute.#ctor*
+  name: PugTemplateAttribute
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_
+  commentId: Overload:Pug.PugTemplateAttribute.#ctor
+  name.vb: New
+  fullName: Pug.PugTemplateAttribute.PugTemplateAttribute
+  fullName.vb: Pug.PugTemplateAttribute.New
+  nameWithType: PugTemplateAttribute.PugTemplateAttribute
+  nameWithType.vb: PugTemplateAttribute.New
+- uid: Pug.PugTemplateAttribute.DataType
+  name: DataType
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType
+  commentId: P:Pug.PugTemplateAttribute.DataType
+  fullName: Pug.PugTemplateAttribute.DataType
+  nameWithType: PugTemplateAttribute.DataType
+- uid: Pug.PugTemplateAttribute.DataType*
+  name: DataType
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType_
+  commentId: Overload:Pug.PugTemplateAttribute.DataType
+  fullName: Pug.PugTemplateAttribute.DataType
+  nameWithType: PugTemplateAttribute.DataType
+- uid: Pug.PugTemplateAttribute.MemberName
+  name: MemberName
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName
+  commentId: P:Pug.PugTemplateAttribute.MemberName
+  fullName: Pug.PugTemplateAttribute.MemberName
+  nameWithType: PugTemplateAttribute.MemberName
+- uid: Pug.PugTemplateAttribute.MemberName*
+  name: MemberName
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName_
+  commentId: Overload:Pug.PugTemplateAttribute.MemberName
+  fullName: Pug.PugTemplateAttribute.MemberName
+  nameWithType: PugTemplateAttribute.MemberName
+- uid: Pug.PugTemplateAttribute.Path
+  name: Path
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path
+  commentId: P:Pug.PugTemplateAttribute.Path
+  fullName: Pug.PugTemplateAttribute.Path
+  nameWithType: PugTemplateAttribute.Path
+- uid: Pug.PugTemplateAttribute.Path*
+  name: Path
+  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path_
+  commentId: Overload:Pug.PugTemplateAttribute.Path
+  fullName: Pug.PugTemplateAttribute.Path
+  nameWithType: PugTemplateAttribute.Path
+- uid: Pug.RenderDelegate`1
+  name: RenderDelegate<TData>
+  href: Pug.RenderDelegate-1.html
+  commentId: T:Pug.RenderDelegate`1
+  name.vb: RenderDelegate(Of TData)
+  fullName: Pug.RenderDelegate<TData>
+  fullName.vb: Pug.RenderDelegate(Of TData)
+  nameWithType: RenderDelegate<TData>
+  nameWithType.vb: RenderDelegate(Of TData)
+- uid: Pug.Runtime
+  name: Pug.Runtime
+  href: Pug.Runtime.html
+  commentId: N:Pug.Runtime
+  fullName: Pug.Runtime
+  nameWithType: Pug.Runtime
+- uid: Pug.Runtime.AttributeItem
+  name: AttributeItem
+  href: Pug.Runtime.AttributeItem.html
+  commentId: T:Pug.Runtime.AttributeItem
+  fullName: Pug.Runtime.AttributeItem
+  nameWithType: AttributeItem
+- uid: Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary)
+  name: AttributeItem(IDictionary)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary)
+  name.vb: New(IDictionary)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(System.Collections.IDictionary)
+  fullName.vb: Pug.Runtime.AttributeItem.New(System.Collections.IDictionary)
+  nameWithType: AttributeItem.AttributeItem(IDictionary)
+  nameWithType.vb: AttributeItem.New(IDictionary)
+- uid: Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary,System.Boolean)
+  name: AttributeItem(IDictionary, bool)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_System_Boolean_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary,System.Boolean)
+  name.vb: New(IDictionary, Boolean)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(System.Collections.IDictionary, bool)
+  fullName.vb: Pug.Runtime.AttributeItem.New(System.Collections.IDictionary, Boolean)
+  nameWithType: AttributeItem.AttributeItem(IDictionary, bool)
+  nameWithType.vb: AttributeItem.New(IDictionary, Boolean)
+- uid: Pug.Runtime.AttributeItem.#ctor(System.String)
+  name: AttributeItem(string)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(string)
+  fullName.vb: Pug.Runtime.AttributeItem.New(String)
+  nameWithType: AttributeItem.AttributeItem(string)
+  nameWithType.vb: AttributeItem.New(String)
+- uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object)
+  name: AttributeItem(string, object?)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object)
+  name.vb: New(String, Object)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(string, object?)
+  fullName.vb: Pug.Runtime.AttributeItem.New(String, Object)
+  nameWithType: AttributeItem.AttributeItem(string, object?)
+  nameWithType.vb: AttributeItem.New(String, Object)
+- uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,Pug.Runtime.AttributeItemFlags)
+  name: AttributeItem(string?, object?, AttributeItemFlags)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_Pug_Runtime_AttributeItemFlags_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,Pug.Runtime.AttributeItemFlags)
+  name.vb: New(String, Object, AttributeItemFlags)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(string?, object?, Pug.Runtime.AttributeItemFlags)
+  fullName.vb: Pug.Runtime.AttributeItem.New(String, Object, Pug.Runtime.AttributeItemFlags)
+  nameWithType: AttributeItem.AttributeItem(string?, object?, AttributeItemFlags)
+  nameWithType.vb: AttributeItem.New(String, Object, AttributeItemFlags)
+- uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,System.Boolean)
+  name: AttributeItem(string, object?, bool)
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_System_Boolean_
+  commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,System.Boolean)
+  name.vb: New(String, Object, Boolean)
+  fullName: Pug.Runtime.AttributeItem.AttributeItem(string, object?, bool)
+  fullName.vb: Pug.Runtime.AttributeItem.New(String, Object, Boolean)
+  nameWithType: AttributeItem.AttributeItem(string, object?, bool)
+  nameWithType.vb: AttributeItem.New(String, Object, Boolean)
+- uid: Pug.Runtime.AttributeItem.#ctor*
+  name: AttributeItem
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_
+  commentId: Overload:Pug.Runtime.AttributeItem.#ctor
+  name.vb: New
+  fullName: Pug.Runtime.AttributeItem.AttributeItem
+  fullName.vb: Pug.Runtime.AttributeItem.New
+  nameWithType: AttributeItem.AttributeItem
+  nameWithType.vb: AttributeItem.New
+- uid: Pug.Runtime.AttributeItem.Flags
+  name: Flags
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags
+  commentId: P:Pug.Runtime.AttributeItem.Flags
+  fullName: Pug.Runtime.AttributeItem.Flags
+  nameWithType: AttributeItem.Flags
+- uid: Pug.Runtime.AttributeItem.Flags*
+  name: Flags
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags_
+  commentId: Overload:Pug.Runtime.AttributeItem.Flags
+  fullName: Pug.Runtime.AttributeItem.Flags
+  nameWithType: AttributeItem.Flags
+- uid: Pug.Runtime.AttributeItem.Name
+  name: Name
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name
+  commentId: P:Pug.Runtime.AttributeItem.Name
+  fullName: Pug.Runtime.AttributeItem.Name
+  nameWithType: AttributeItem.Name
+- uid: Pug.Runtime.AttributeItem.Name*
+  name: Name
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name_
+  commentId: Overload:Pug.Runtime.AttributeItem.Name
+  fullName: Pug.Runtime.AttributeItem.Name
+  nameWithType: AttributeItem.Name
+- uid: Pug.Runtime.AttributeItem.Value
+  name: Value
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value
+  commentId: P:Pug.Runtime.AttributeItem.Value
+  fullName: Pug.Runtime.AttributeItem.Value
+  nameWithType: AttributeItem.Value
+- uid: Pug.Runtime.AttributeItem.Value*
+  name: Value
+  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value_
+  commentId: Overload:Pug.Runtime.AttributeItem.Value
+  fullName: Pug.Runtime.AttributeItem.Value
+  nameWithType: AttributeItem.Value
+- uid: Pug.Runtime.AttributeItemFlags
+  name: AttributeItemFlags
+  href: Pug.Runtime.AttributeItemFlags.html
+  commentId: T:Pug.Runtime.AttributeItemFlags
+  fullName: Pug.Runtime.AttributeItemFlags
+  nameWithType: AttributeItemFlags
+- uid: Pug.Runtime.AttributeItemFlags.HasValue
+  name: HasValue
+  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_HasValue
+  commentId: F:Pug.Runtime.AttributeItemFlags.HasValue
+  fullName: Pug.Runtime.AttributeItemFlags.HasValue
+  nameWithType: AttributeItemFlags.HasValue
+- uid: Pug.Runtime.AttributeItemFlags.MustEscape
+  name: MustEscape
+  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_MustEscape
+  commentId: F:Pug.Runtime.AttributeItemFlags.MustEscape
+  fullName: Pug.Runtime.AttributeItemFlags.MustEscape
+  nameWithType: AttributeItemFlags.MustEscape
+- uid: Pug.Runtime.AttributeItemFlags.None
+  name: None
+  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_None
+  commentId: F:Pug.Runtime.AttributeItemFlags.None
+  fullName: Pug.Runtime.AttributeItemFlags.None
+  nameWithType: AttributeItemFlags.None
+- uid: Pug.Runtime.AttributeItemFlags.Spread
+  name: Spread
+  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_Spread
+  commentId: F:Pug.Runtime.AttributeItemFlags.Spread
+  fullName: Pug.Runtime.AttributeItemFlags.Spread
+  nameWithType: AttributeItemFlags.Spread
+- uid: Pug.Runtime.FilterHelpers
+  name: FilterHelpers
+  href: Pug.Runtime.FilterHelpers.html
+  commentId: T:Pug.Runtime.FilterHelpers
+  fullName: Pug.Runtime.FilterHelpers
+  nameWithType: FilterHelpers
+- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
+  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string)
+  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_
+  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
+  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string)
+  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.FilterDelegate), String)
+  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string)
+  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
+- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.ReadOnlySpan{System.Object},System.ReadOnlySpan{System.Collections.Generic.KeyValuePair{System.String,System.Object}})
+  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string, ReadOnlySpan<object?>, ReadOnlySpan<KeyValuePair<string, object?>>)
+  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_System_ReadOnlySpan_System_Object__System_ReadOnlySpan_System_Collections_Generic_KeyValuePair_System_String_System_Object___
+  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.ReadOnlySpan{System.Object},System.ReadOnlySpan{System.Collections.Generic.KeyValuePair{System.String,System.Object}})
+  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, ReadOnlySpan(Of Object), ReadOnlySpan(Of KeyValuePair(Of String, Object)))
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string, System.ReadOnlySpan<object?>, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string, object?>>)
+  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.FilterDelegate), String, System.ReadOnlySpan(Of Object), System.ReadOnlySpan(Of System.Collections.Generic.KeyValuePair(Of String, Object)))
+  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string, ReadOnlySpan<object?>, ReadOnlySpan<KeyValuePair<string, object?>>)
+  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, ReadOnlySpan(Of Object), ReadOnlySpan(Of KeyValuePair(Of String, Object)))
+- uid: Pug.Runtime.FilterHelpers.WriteAsync*
+  name: WriteAsync
+  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_
+  commentId: Overload:Pug.Runtime.FilterHelpers.WriteAsync
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync
+  nameWithType: FilterHelpers.WriteAsync
+- uid: Pug.Runtime.HtmlWriter
+  name: HtmlWriter
+  href: Pug.Runtime.HtmlWriter.html
+  commentId: T:Pug.Runtime.HtmlWriter
+  fullName: Pug.Runtime.HtmlWriter
+  nameWithType: HtmlWriter
+- uid: Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
+  name: HtmlWriter(Stream)
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_
+  commentId: M:Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
+  name.vb: New(Stream)
+  fullName: Pug.Runtime.HtmlWriter.HtmlWriter(System.IO.Stream)
+  fullName.vb: Pug.Runtime.HtmlWriter.New(System.IO.Stream)
+  nameWithType: HtmlWriter.HtmlWriter(Stream)
+  nameWithType.vb: HtmlWriter.New(Stream)
+- uid: Pug.Runtime.HtmlWriter.#ctor*
+  name: HtmlWriter
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_
+  commentId: Overload:Pug.Runtime.HtmlWriter.#ctor
+  name.vb: New
+  fullName: Pug.Runtime.HtmlWriter.HtmlWriter
+  fullName.vb: Pug.Runtime.HtmlWriter.New
+  nameWithType: HtmlWriter.HtmlWriter
+  nameWithType.vb: HtmlWriter.New
+- uid: Pug.Runtime.HtmlWriter.WriteStartAttribute(System.String,System.String,System.String)
+  name: WriteStartAttribute(string?, string, string?)
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_System_String_System_String_System_String_
+  commentId: M:Pug.Runtime.HtmlWriter.WriteStartAttribute(System.String,System.String,System.String)
+  name.vb: WriteStartAttribute(String, String, String)
+  fullName: Pug.Runtime.HtmlWriter.WriteStartAttribute(string?, string, string?)
+  fullName.vb: Pug.Runtime.HtmlWriter.WriteStartAttribute(String, String, String)
+  nameWithType: HtmlWriter.WriteStartAttribute(string?, string, string?)
+  nameWithType.vb: HtmlWriter.WriteStartAttribute(String, String, String)
+- uid: Pug.Runtime.HtmlWriter.WriteStartAttribute*
+  name: WriteStartAttribute
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_
+  commentId: Overload:Pug.Runtime.HtmlWriter.WriteStartAttribute
+  fullName: Pug.Runtime.HtmlWriter.WriteStartAttribute
+  nameWithType: HtmlWriter.WriteStartAttribute
+- uid: Pug.Runtime.HtmlWriter.WriteStartElement(System.String,System.String,System.String)
+  name: WriteStartElement(string?, string, string?)
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_System_String_System_String_System_String_
+  commentId: M:Pug.Runtime.HtmlWriter.WriteStartElement(System.String,System.String,System.String)
+  name.vb: WriteStartElement(String, String, String)
+  fullName: Pug.Runtime.HtmlWriter.WriteStartElement(string?, string, string?)
+  fullName.vb: Pug.Runtime.HtmlWriter.WriteStartElement(String, String, String)
+  nameWithType: HtmlWriter.WriteStartElement(string?, string, string?)
+  nameWithType.vb: HtmlWriter.WriteStartElement(String, String, String)
+- uid: Pug.Runtime.HtmlWriter.WriteStartElement*
+  name: WriteStartElement
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_
+  commentId: Overload:Pug.Runtime.HtmlWriter.WriteStartElement
+  fullName: Pug.Runtime.HtmlWriter.WriteStartElement
+  nameWithType: HtmlWriter.WriteStartElement
+- uid: Pug.Runtime.HtmlWriter.WriteValuelessAttribute(System.String)
+  name: WriteValuelessAttribute(string)
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_System_String_
+  commentId: M:Pug.Runtime.HtmlWriter.WriteValuelessAttribute(System.String)
+  name.vb: WriteValuelessAttribute(String)
+  fullName: Pug.Runtime.HtmlWriter.WriteValuelessAttribute(string)
+  fullName.vb: Pug.Runtime.HtmlWriter.WriteValuelessAttribute(String)
+  nameWithType: HtmlWriter.WriteValuelessAttribute(string)
+  nameWithType.vb: HtmlWriter.WriteValuelessAttribute(String)
+- uid: Pug.Runtime.HtmlWriter.WriteValuelessAttribute*
+  name: WriteValuelessAttribute
+  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_
+  commentId: Overload:Pug.Runtime.HtmlWriter.WriteValuelessAttribute
+  fullName: Pug.Runtime.HtmlWriter.WriteValuelessAttribute
+  nameWithType: HtmlWriter.WriteValuelessAttribute
+- uid: Pug.Runtime.HtmlWriterExtensions
+  name: HtmlWriterExtensions
+  href: Pug.Runtime.HtmlWriterExtensions.html
+  commentId: T:Pug.Runtime.HtmlWriterExtensions
+  fullName: Pug.Runtime.HtmlWriterExtensions
+  nameWithType: HtmlWriterExtensions
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{Pug.Runtime.AttributeItem})
+  name: WriteAttributes(HtmlWriter, params ReadOnlySpan<AttributeItem>)
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_Pug_Runtime_AttributeItem__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{Pug.Runtime.AttributeItem})
+  name.vb: WriteAttributes(HtmlWriter, ReadOnlySpan(Of AttributeItem))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, params System.ReadOnlySpan<Pug.Runtime.AttributeItem>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, System.ReadOnlySpan(Of Pug.Runtime.AttributeItem))
+  nameWithType: HtmlWriterExtensions.WriteAttributes(HtmlWriter, params ReadOnlySpan<AttributeItem>)
+  nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, ReadOnlySpan(Of AttributeItem))
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes*
+  name: WriteAttributes
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_
+  commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteAttributes
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes
+  nameWithType: HtmlWriterExtensions.WriteAttributes
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object)
+  name: WriteContent(HtmlWriter, object?)
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object_
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object)
+  name.vb: WriteContent(HtmlWriter, Object)
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, object?)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, Object)
+  nameWithType: HtmlWriterExtensions.WriteContent(HtmlWriter, object?)
+  nameWithType.vb: HtmlWriterExtensions.WriteContent(HtmlWriter, Object)
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})
+  name: WriteContent(HtmlWriter, params ReadOnlySpan<object?>)
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})
+  name.vb: WriteContent(HtmlWriter, ReadOnlySpan(Of Object))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, params System.ReadOnlySpan<object?>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, System.ReadOnlySpan(Of Object))
+  nameWithType: HtmlWriterExtensions.WriteContent(HtmlWriter, params ReadOnlySpan<object?>)
+  nameWithType.vb: HtmlWriterExtensions.WriteContent(HtmlWriter, ReadOnlySpan(Of Object))
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteContent*
+  name: WriteContent
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_
+  commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteContent
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent
+  nameWithType: HtmlWriterExtensions.WriteContent
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object)
+  name: WriteTrustedContent(HtmlWriter, object?)
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object_
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object)
+  name.vb: WriteTrustedContent(HtmlWriter, Object)
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, object?)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, Object)
+  nameWithType: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, object?)
+  nameWithType.vb: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, Object)
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})
+  name: WriteTrustedContent(HtmlWriter, params ReadOnlySpan<object?>)
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})
+  name.vb: WriteTrustedContent(HtmlWriter, ReadOnlySpan(Of Object))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, params System.ReadOnlySpan<object?>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, System.ReadOnlySpan(Of Object))
+  nameWithType: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params ReadOnlySpan<object?>)
+  nameWithType.vb: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, ReadOnlySpan(Of Object))
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*
+  name: WriteTrustedContent
+  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_
+  commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent
+  nameWithType: HtmlWriterExtensions.WriteTrustedContent
+- uid: Pug.Runtime.IEnumerableExtensions
   name: IEnumerableExtensions
-  href: Pug.Internals.IEnumerableExtensions.html
-  commentId: T:Pug.Internals.IEnumerableExtensions
-  fullName: Pug.Internals.IEnumerableExtensions
+  href: Pug.Runtime.IEnumerableExtensions.html
+  commentId: T:Pug.Runtime.IEnumerableExtensions
+  fullName: Pug.Runtime.IEnumerableExtensions
   nameWithType: IEnumerableExtensions
-- uid: Pug.Internals.IEnumerableExtensions.Each*
+- uid: Pug.Runtime.IEnumerableExtensions.Each*
   name: Each
-  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each_
-  commentId: Overload:Pug.Internals.IEnumerableExtensions.Each
-  fullName: Pug.Internals.IEnumerableExtensions.Each
+  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each_
+  commentId: Overload:Pug.Runtime.IEnumerableExtensions.Each
+  fullName: Pug.Runtime.IEnumerableExtensions.Each
   nameWithType: IEnumerableExtensions.Each
-- uid: Pug.Internals.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
+- uid: Pug.Runtime.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
   name: Each<TValue>(IEnumerable)
-  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each__1_System_Collections_IEnumerable_
-  commentId: M:Pug.Internals.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
+  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__1_System_Collections_IEnumerable_
+  commentId: M:Pug.Runtime.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
   name.vb: Each(Of TValue)(IEnumerable)
-  fullName: Pug.Internals.IEnumerableExtensions.Each<TValue>(System.Collections.IEnumerable)
-  fullName.vb: Pug.Internals.IEnumerableExtensions.Each(Of TValue)(System.Collections.IEnumerable)
+  fullName: Pug.Runtime.IEnumerableExtensions.Each<TValue>(System.Collections.IEnumerable)
+  fullName.vb: Pug.Runtime.IEnumerableExtensions.Each(Of TValue)(System.Collections.IEnumerable)
   nameWithType: IEnumerableExtensions.Each<TValue>(IEnumerable)
   nameWithType.vb: IEnumerableExtensions.Each(Of TValue)(IEnumerable)
-- uid: Pug.Internals.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
+- uid: Pug.Runtime.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
   name: Each<TKey, TValue>(IEnumerable)
-  href: Pug.Internals.IEnumerableExtensions.html#Pug_Internals_IEnumerableExtensions_Each__2_System_Collections_IEnumerable_
-  commentId: M:Pug.Internals.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
+  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__2_System_Collections_IEnumerable_
+  commentId: M:Pug.Runtime.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
   name.vb: Each(Of TKey, TValue)(IEnumerable)
-  fullName: Pug.Internals.IEnumerableExtensions.Each<TKey, TValue>(System.Collections.IEnumerable)
-  fullName.vb: Pug.Internals.IEnumerableExtensions.Each(Of TKey, TValue)(System.Collections.IEnumerable)
+  fullName: Pug.Runtime.IEnumerableExtensions.Each<TKey, TValue>(System.Collections.IEnumerable)
+  fullName.vb: Pug.Runtime.IEnumerableExtensions.Each(Of TKey, TValue)(System.Collections.IEnumerable)
   nameWithType: IEnumerableExtensions.Each<TKey, TValue>(IEnumerable)
   nameWithType.vb: IEnumerableExtensions.Each(Of TKey, TValue)(IEnumerable)
-- uid: Pug.Internals.MixinHelpers
-  name: MixinHelpers
-  href: Pug.Internals.MixinHelpers.html
-  commentId: T:Pug.Internals.MixinHelpers
-  fullName: Pug.Internals.MixinHelpers
-  nameWithType: MixinHelpers
-- uid: Pug.Internals.MixinHelpers.NoContent
-  name: NoContent
-  href: Pug.Internals.MixinHelpers.html#Pug_Internals_MixinHelpers_NoContent
-  commentId: P:Pug.Internals.MixinHelpers.NoContent
-  fullName: Pug.Internals.MixinHelpers.NoContent
-  nameWithType: MixinHelpers.NoContent
-- uid: Pug.Internals.MixinHelpers.NoContent*
-  name: NoContent
-  href: Pug.Internals.MixinHelpers.html#Pug_Internals_MixinHelpers_NoContent_
-  commentId: Overload:Pug.Internals.MixinHelpers.NoContent
-  fullName: Pug.Internals.MixinHelpers.NoContent
-  nameWithType: MixinHelpers.NoContent
-- uid: Pug.Internals.XmlWriterExtensions
-  name: XmlWriterExtensions
-  href: Pug.Internals.XmlWriterExtensions.html
-  commentId: T:Pug.Internals.XmlWriterExtensions
-  fullName: Pug.Internals.XmlWriterExtensions
-  nameWithType: XmlWriterExtensions
-- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name: WriteAttributes(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
-  commentId: M:Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name.vb: WriteAttributes(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
-  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteAttributes(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
-  nameWithType: XmlWriterExtensions.WriteAttributes(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  nameWithType.vb: XmlWriterExtensions.WriteAttributes(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-- uid: Pug.Internals.XmlWriterExtensions.WriteAttributes*
-  name: WriteAttributes
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteAttributes_
-  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteAttributes
-  fullName: Pug.Internals.XmlWriterExtensions.WriteAttributes
-  nameWithType: XmlWriterExtensions.WriteAttributes
-- uid: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name: WriteClass(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteClass_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
-  commentId: M:Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name.vb: WriteClass(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-  fullName: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
-  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteClass(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
-  nameWithType: XmlWriterExtensions.WriteClass(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  nameWithType.vb: XmlWriterExtensions.WriteClass(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-- uid: Pug.Internals.XmlWriterExtensions.WriteClass*
-  name: WriteClass
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteClass_
-  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteClass
-  fullName: Pug.Internals.XmlWriterExtensions.WriteClass
-  nameWithType: XmlWriterExtensions.WriteClass
-- uid: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter,System.String,System.String)
-  name: WriteRawAttribute(XmlWriter, string, string)
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteRawAttribute_System_Xml_XmlWriter_System_String_System_String_
-  commentId: M:Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter,System.String,System.String)
-  name.vb: WriteRawAttribute(XmlWriter, String, String)
-  fullName: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter, string, string)
-  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteRawAttribute(System.Xml.XmlWriter, String, String)
-  nameWithType: XmlWriterExtensions.WriteRawAttribute(XmlWriter, string, string)
-  nameWithType.vb: XmlWriterExtensions.WriteRawAttribute(XmlWriter, String, String)
-- uid: Pug.Internals.XmlWriterExtensions.WriteRawAttribute*
-  name: WriteRawAttribute
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteRawAttribute_
-  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteRawAttribute
-  fullName: Pug.Internals.XmlWriterExtensions.WriteRawAttribute
-  nameWithType: XmlWriterExtensions.WriteRawAttribute
-- uid: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name: WriteStyle(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteStyle_System_Xml_XmlWriter_System_ReadOnlySpan_System_Int32__System_ReadOnlySpan_System_Object__
-  commentId: M:Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter,System.ReadOnlySpan{System.Int32},System.ReadOnlySpan{System.Object})
-  name.vb: WriteStyle(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-  fullName: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter, System.ReadOnlySpan<int>, params System.ReadOnlySpan<object>)
-  fullName.vb: Pug.Internals.XmlWriterExtensions.WriteStyle(System.Xml.XmlWriter, System.ReadOnlySpan(Of Integer), System.ReadOnlySpan(Of Object))
-  nameWithType: XmlWriterExtensions.WriteStyle(XmlWriter, ReadOnlySpan<int>, params ReadOnlySpan<object>)
-  nameWithType.vb: XmlWriterExtensions.WriteStyle(XmlWriter, ReadOnlySpan(Of Integer), ReadOnlySpan(Of Object))
-- uid: Pug.Internals.XmlWriterExtensions.WriteStyle*
-  name: WriteStyle
-  href: Pug.Internals.XmlWriterExtensions.html#Pug_Internals_XmlWriterExtensions_WriteStyle_
-  commentId: Overload:Pug.Internals.XmlWriterExtensions.WriteStyle
-  fullName: Pug.Internals.XmlWriterExtensions.WriteStyle
-  nameWithType: XmlWriterExtensions.WriteStyle
+- uid: Pug.Runtime.MixinBlock
+  name: MixinBlock
+  href: Pug.Runtime.MixinBlock.html
+  commentId: T:Pug.Runtime.MixinBlock
+  fullName: Pug.Runtime.MixinBlock
+  nameWithType: MixinBlock
+- uid: Pug.Runtime.MixinBlock.#ctor(System.Func{System.Threading.Tasks.ValueTask})
+  name: MixinBlock(Func<ValueTask>)
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_System_Func_System_Threading_Tasks_ValueTask__
+  commentId: M:Pug.Runtime.MixinBlock.#ctor(System.Func{System.Threading.Tasks.ValueTask})
+  name.vb: New(Func(Of ValueTask))
+  fullName: Pug.Runtime.MixinBlock.MixinBlock(System.Func<System.Threading.Tasks.ValueTask>)
+  fullName.vb: Pug.Runtime.MixinBlock.New(System.Func(Of System.Threading.Tasks.ValueTask))
+  nameWithType: MixinBlock.MixinBlock(Func<ValueTask>)
+  nameWithType.vb: MixinBlock.New(Func(Of ValueTask))
+- uid: Pug.Runtime.MixinBlock.#ctor*
+  name: MixinBlock
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_
+  commentId: Overload:Pug.Runtime.MixinBlock.#ctor
+  name.vb: New
+  fullName: Pug.Runtime.MixinBlock.MixinBlock
+  fullName.vb: Pug.Runtime.MixinBlock.New
+  nameWithType: MixinBlock.MixinBlock
+  nameWithType.vb: MixinBlock.New
+- uid: Pug.Runtime.MixinBlock.Callback
+  name: Callback
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback
+  commentId: P:Pug.Runtime.MixinBlock.Callback
+  fullName: Pug.Runtime.MixinBlock.Callback
+  nameWithType: MixinBlock.Callback
+- uid: Pug.Runtime.MixinBlock.Callback*
+  name: Callback
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback_
+  commentId: Overload:Pug.Runtime.MixinBlock.Callback
+  fullName: Pug.Runtime.MixinBlock.Callback
+  nameWithType: MixinBlock.Callback
+- uid: Pug.Runtime.MixinBlock.GetAwaiter
+  name: GetAwaiter()
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter
+  commentId: M:Pug.Runtime.MixinBlock.GetAwaiter
+  fullName: Pug.Runtime.MixinBlock.GetAwaiter()
+  nameWithType: MixinBlock.GetAwaiter()
+- uid: Pug.Runtime.MixinBlock.GetAwaiter*
+  name: GetAwaiter
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter_
+  commentId: Overload:Pug.Runtime.MixinBlock.GetAwaiter
+  fullName: Pug.Runtime.MixinBlock.GetAwaiter
+  nameWithType: MixinBlock.GetAwaiter
+- uid: Pug.Runtime.MixinBlock.op_Implicit(Pug.Runtime.MixinBlock)~System.Boolean
+  name: implicit operator bool(MixinBlock)
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_Pug_Runtime_MixinBlock__System_Boolean
+  commentId: M:Pug.Runtime.MixinBlock.op_Implicit(Pug.Runtime.MixinBlock)~System.Boolean
+  name.vb: CType(MixinBlock)
+  fullName: Pug.Runtime.MixinBlock.implicit operator bool(Pug.Runtime.MixinBlock)
+  fullName.vb: Pug.Runtime.MixinBlock.CType(Pug.Runtime.MixinBlock)
+  nameWithType: MixinBlock.implicit operator bool(MixinBlock)
+  nameWithType.vb: MixinBlock.CType(MixinBlock)
+- uid: Pug.Runtime.MixinBlock.op_Implicit*
+  name: implicit operator
+  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_
+  commentId: Overload:Pug.Runtime.MixinBlock.op_Implicit
+  isSpec: "True"
+  name.vb: CType
+  fullName: Pug.Runtime.MixinBlock.implicit operator
+  fullName.vb: Pug.Runtime.MixinBlock.CType
+  nameWithType: MixinBlock.implicit operator
+  nameWithType.vb: MixinBlock.CType
 - uid: Pug.SourceDocument
   name: SourceDocument
   href: Pug.SourceDocument.html

@@ -154,28 +154,40 @@ PUG keyword is treated as a tag name here because the interpolation grammar is
 tag-only.</p>
 <h2 id="attribute-spreads">Attribute Spreads</h2>
 <p>PugJS expands an attribute object with a separate <code>&amp;attributes(...)</code> tag
-modifier. PUG instead represents a spread as an ordered item inside the normal
-parenthesized attribute list, introduced by <code>@spread(...)</code>:</p>
+modifier whose values are not automatically escaped. PUG instead represents a
+spread as an ordered expansion inside the normal parenthesized attribute list.
+<code>{...expression}</code> escapes every expanded value, while <code>{!...expression}</code> writes every value
+without escaping:</p>
 <pre><code class="lang-pug">//- PugJS
 div(attr=value)&amp;attributes(dynamicAttributes)
 
-//- PUG
-div(attr=value @spread(dynamicAttributes))
+//- PUG, preserving PugJS escaping behavior
+div(attr=value {!...dynamicAttributes})
+
+//- PUG, escaping the expanded values
+div(attr=value {...dynamicAttributes})
 </code></pre>
 <p>Spreads and ordinary attributes may be interleaved and are applied from left to
 right. This makes base values and later overrides explicit in one list:</p>
-<pre><code class="lang-pug">div(@spread(base) attr=value @spread(overrides))
+<pre><code class="lang-pug">div({...base} attr=value {!...trustedOverrides})
 </code></pre>
-<p>Here <code>base</code> is applied first, the explicit <code>attr</code> follows it, and <code>overrides</code> is
-applied last. Multiple spreads are allowed. Commas remain optional, but can be
-used when a preceding C# construct could otherwise treat the next spread marker
-as an invalid continuation:</p>
-<pre><code class="lang-pug">div(attr=(Type), @spread(overrides))
+<p>Here <code>base</code> is applied first, the explicit <code>attr</code> follows it, and
+<code>trustedOverrides</code> is applied last. Multiple spreads are allowed, and commas
+remain optional separators:</p>
+<pre><code class="lang-pug">div(attr=(Type), {...overrides})
 </code></pre>
-<p>An <code>@</code> inside an attribute value remains part of the C# expression, so a
-verbatim identifier is not mistaken for a spread:</p>
-<pre><code class="lang-pug">div(attr=@value)
+<p>Only the exact <code>{...</code> and <code>{!...</code> sequences at an attribute-item boundary introduce
+a spread. Wrapping a spread-shaped name in an additional pair of braces, such as
+<code>{{...attributes}}</code>, emits <code>{...attributes}</code> as an ordinary valueless attribute
+instead. The final two braces in the first closing run terminate this raw escape;
+embedded <code>}}</code> is not supported. Framework-style attribute names remain ordinary
+attributes:</p>
+<pre><code class="lang-pug">template(#default #[dynamicSlot])
+button(@click=handler @[dynamicEvent]=handler)
+component(:[dynamicAttribute]=value)
 </code></pre>
+<p>The PugJS <code>&amp;attributes(expression)</code> form produces a targeted migration
+diagnostic describing its escaped and unescaped replacements.</p>
 <h2 id="inline-content-ends-the-tag-body">Inline Content Ends the Tag Body</h2>
 <p>PugJS currently accepts inline content followed by an indented body:</p>
 <pre><code class="lang-pug">p Hello
@@ -211,7 +223,7 @@ escape hatch whose markup can already be represented directly.</p>
 </code></pre>
 <p>PUG treats the mixin invocation as complete after its ordinary argument list,
 apart from an optional caller block. It does not accept a second parenthesized
-attribute list, <code>.class</code> or <code>#id</code> shorthand, an <code>@spread(attributes)</code> spread, inline
+attribute list, <code>.class</code> or <code>#id</code> shorthand, a <code>{...attributes}</code> spread, inline
 text, rendered expressions, or a dot/pipeless-text continuation. Pass
 attribute values as regular parameters instead:</p>
 <pre><code class="lang-pug">+button(&quot;Save&quot;, &quot;primary large&quot;, &quot;save-btn&quot;, &quot;save&quot;)

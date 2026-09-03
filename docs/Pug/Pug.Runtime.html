@@ -5,9 +5,9 @@
   <head>
     <meta charset="utf-8">
       <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-      <title>Namespace Pug.Internals | PUG </title>
+      <title>Namespace Pug.Runtime | PUG </title>
       <meta name="viewport" content="width=device-width">
-      <meta name="title" content="Namespace Pug.Internals | PUG ">
+      <meta name="title" content="Namespace Pug.Runtime | PUG ">
     
     
       <link rel="shortcut icon" href="favicon.ico">
@@ -35,26 +35,41 @@
       <div role="main" class="container body-content hide-when-search">
         <div class="article row grid">
           <div class="col-md-10">
-            <article class="content wrap" id="_content" data-uid="Pug.Internals">
+            <article class="content wrap" id="_content" data-uid="Pug.Runtime">
 
-  <h1 id="Pug_Internals" data-uid="Pug.Internals" class="text-break">Namespace Pug.Internals</h1>
+  <h1 id="Pug_Runtime" data-uid="Pug.Runtime" class="text-break">Namespace Pug.Runtime</h1>
   <div class="markdown level0 summary"></div>
   <div class="markdown level0 conceptual"></div>
   <div class="markdown level0 remarks"></div>
     <h3 id="classes">
 Classes
 </h3>
-      <h4><a class="xref" href="Pug.Internals.IDictionaryExtensions.html">IDictionaryExtensions</a></h4>
-      <section><p>Provides convenience methods for non-generic dictionaries.</p>
+      <h4><a class="xref" href="Pug.Runtime.FilterHelpers.html">FilterHelpers</a></h4>
+      <section><p>Provides runtime operations used by generated filter code.</p>
 </section>
-      <h4><a class="xref" href="Pug.Internals.IEnumerableExtensions.html">IEnumerableExtensions</a></h4>
+      <h4><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></h4>
+      <section><p>Writes HTML markup while retaining the structured writing API provided by <span class="xref">System.Xml.XmlWriter</span>.</p>
+</section>
+      <h4><a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html">HtmlWriterExtensions</a></h4>
+      <section><p>Provides extension methods for the <a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a> class.</p>
+</section>
+      <h4><a class="xref" href="Pug.Runtime.IEnumerableExtensions.html">IEnumerableExtensions</a></h4>
       <section><p>Provides helpers for enumerating runtime collection values.</p>
 </section>
-      <h4><a class="xref" href="Pug.Internals.MixinHelpers.html">MixinHelpers</a></h4>
-      <section><p>Provides runtime values used by generated mixin code.</p>
+    <h3 id="structs">
+Structs
+</h3>
+      <h4><a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a></h4>
+      <section><p>Represents an explicit element attribute or an attribute spread evaluated by generated code.</p>
 </section>
-      <h4><a class="xref" href="Pug.Internals.XmlWriterExtensions.html">XmlWriterExtensions</a></h4>
-      <section><p>Provides extension methods for the <span class="xref">System.Xml.XmlWriter</span> class.</p>
+      <h4><a class="xref" href="Pug.Runtime.MixinBlock.html">MixinBlock</a></h4>
+      <section><p>Represents the optional content supplied by a mixin caller.</p>
+</section>
+    <h3 id="enums">
+Enums
+</h3>
+      <h4><a class="xref" href="Pug.Runtime.AttributeItemFlags.html">AttributeItemFlags</a></h4>
+      <section><p>Describes the state of an <a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>.</p>
 </section>
 
 

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>Class FilterHelpers | PUG </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="Class FilterHelpers | PUG ">
+    
+    <meta name="description" content="Provides runtime operations used by generated filter code.">
+      <link rel="shortcut icon" href="favicon.ico">
+      <link rel="stylesheet" href="styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="styles/docfx.css">
+      <link rel="stylesheet" href="styles/main.css">
+      <meta property="docfx:navrel" content="toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
+    
+    
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div role="main" class="container body-content hide-when-search">
+        <div class="article row grid">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="Pug.Runtime.FilterHelpers">
+
+
+
+  <h1 id="Pug_Runtime_FilterHelpers" data-uid="Pug.Runtime.FilterHelpers" class="text-break">Class FilterHelpers</h1>
+  <div class="markdown level0 summary"><p>Provides runtime operations used by generated filter code.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">FilterHelpers</span></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <a class="xref" href="Pug.html">Pug</a>.<a class="xref" href="Pug.Runtime.html">Runtime</a></h6>
+  <h6><strong>Assembly</strong>: Pug.dll</h6>
+  <h5 id="Pug_Runtime_FilterHelpers_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class FilterHelpers</code></pre>
+  </div>
+  <h5 id="Pug_Runtime_FilterHelpers_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>This type is public so generated code can access it, but it is an implementation detail and is not part of
+the supported public API.</p>
+</div>
+  <h3 id="methods">Methods
+</h3>
+  <a id="Pug_Runtime_FilterHelpers_WriteAsync_" data-uid="Pug.Runtime.FilterHelpers.WriteAsync*"></a>
+  <h4 id="Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_" data-uid="Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)">WriteAsync(HtmlWriter, IReadOnlyDictionary&lt;string, FilterDelegate&gt;, string)</h4>
+  <div class="markdown level1 summary"><p>Invokes a registered filter without body content or named arguments and writes its trusted result.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary&lt;string, FilterDelegate&gt; filters, string name)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
+        <td><span class="parametername">htmlWriter</span></td>
+        <td><p>The writer receiving the trusted filter result.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2">IReadOnlyDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a>&gt;</td>
+        <td><span class="parametername">filters</span></td>
+        <td><p>The filters available to the template.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The registered filter name.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>A task representing the asynchronous filter invocation and write.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keynotfoundexception">KeyNotFoundException</a></td>
+        <td><p><code class="paramref">name</code> is not registered.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="Pug_Runtime_FilterHelpers_WriteAsync_" data-uid="Pug.Runtime.FilterHelpers.WriteAsync*"></a>
+  <h4 id="Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_System_ReadOnlySpan_System_Object__System_ReadOnlySpan_System_Collections_Generic_KeyValuePair_System_String_System_Object___" data-uid="Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.ReadOnlySpan{System.Object},System.ReadOnlySpan{System.Collections.Generic.KeyValuePair{System.String,System.Object}})">WriteAsync(HtmlWriter, IReadOnlyDictionary&lt;string, FilterDelegate&gt;, string, ReadOnlySpan&lt;object?&gt;, ReadOnlySpan&lt;KeyValuePair&lt;string, object?&gt;&gt;)</h4>
+  <div class="markdown level1 summary"><p>Builds a filter body and its named arguments, invokes the registered filter, and writes its trusted result.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary&lt;string, FilterDelegate&gt; filters, string name, ReadOnlySpan&lt;object?&gt; content, ReadOnlySpan&lt;KeyValuePair&lt;string, object?&gt;&gt; arguments)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
+        <td><span class="parametername">htmlWriter</span></td>
+        <td><p>The writer receiving the trusted filter result.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2">IReadOnlyDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a>&gt;</td>
+        <td><span class="parametername">filters</span></td>
+        <td><p>The filters available to the template.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">name</span></td>
+        <td><p>The registered filter name.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
+        <td><span class="parametername">content</span></td>
+        <td><p>The filter body segments in document order.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2">KeyValuePair</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;&gt;</td>
+        <td><span class="parametername">arguments</span></td>
+        <td><p>The evaluated named arguments in source order.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>A task representing the asynchronous filter invocation and write.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keynotfoundexception">KeyNotFoundException</a></td>
+        <td><p><code class="paramref">name</code> is not registered.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="styles/docfx.js"></script>
+    <script type="text/javascript" src="styles/main.js"></script>
+  </body>
+</html>

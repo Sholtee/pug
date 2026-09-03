@@ -4,72 +4,170 @@
   "files": [
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.Internals.IDictionaryExtensions.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.FilterDelegate.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.Internals.IDictionaryExtensions.html"
+          "relative_path": "Pug.FilterDelegate.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.Internals.IDictionaryExtensions",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.IDictionaryExtensions.yml\" sourcestartlinenumber=\"1\">Provides convenience methods for non-generic dictionaries.</p>\n"
+      "Title": "Pug.FilterDelegate",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.FilterDelegate.yml\" sourcestartlinenumber=\"1\">Represents a named template filter.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.Internals.IEnumerableExtensions.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.Options-1.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.Internals.IEnumerableExtensions.html"
+          "relative_path": "Pug.Options-1.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.Internals.IEnumerableExtensions",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.IEnumerableExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for enumerating runtime collection values.</p>\n"
+      "Title": "Pug.Options<TData>",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Options-1.yml\" sourcestartlinenumber=\"1\">Provides the strongly typed data and named filters used to render a template.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.Internals.MixinHelpers.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.PugTemplateAttribute.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.Internals.MixinHelpers.html"
+          "relative_path": "Pug.PugTemplateAttribute.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.Internals.MixinHelpers",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.MixinHelpers.yml\" sourcestartlinenumber=\"1\">Provides runtime values used by generated mixin code.</p>\n"
+      "Title": "Pug.PugTemplateAttribute",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.PugTemplateAttribute.yml\" sourcestartlinenumber=\"1\">Requests source generation for a PUG template.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.Internals.XmlWriterExtensions.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.RenderDelegate-1.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.Internals.XmlWriterExtensions.html"
+          "relative_path": "Pug.RenderDelegate-1.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.Internals.XmlWriterExtensions",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Internals.XmlWriterExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for the <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref> class.</p>\n"
+      "Title": "Pug.RenderDelegate<TData>",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.RenderDelegate-1.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.Internals.yml",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.AttributeItem.yml",
       "output": {
         ".html": {
-          "relative_path": "Pug.Internals.html"
+          "relative_path": "Pug.Runtime.AttributeItem.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.Internals",
+      "Title": "Pug.Runtime.AttributeItem",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.AttributeItem.yml\" sourcestartlinenumber=\"1\">Represents an explicit element attribute or an attribute spread evaluated by generated code.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.AttributeItemFlags.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.AttributeItemFlags.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.AttributeItemFlags",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.AttributeItemFlags.yml\" sourcestartlinenumber=\"1\">Describes the state of an <xref href=\"Pug.Runtime.AttributeItem\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.FilterHelpers.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.FilterHelpers.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.FilterHelpers",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.FilterHelpers.yml\" sourcestartlinenumber=\"1\">Provides runtime operations used by generated filter code.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.HtmlWriter.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.HtmlWriter.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.HtmlWriter",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.HtmlWriter.yml\" sourcestartlinenumber=\"1\">Writes HTML markup while retaining the structured writing API provided by <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.HtmlWriterExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.HtmlWriterExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.HtmlWriterExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.HtmlWriterExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for the <xref href=\"Pug.Runtime.HtmlWriter\" data-throw-if-not-resolved=\"false\"></xref> class.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.IEnumerableExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.IEnumerableExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.IEnumerableExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.IEnumerableExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for enumerating runtime collection values.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.MixinBlock.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.MixinBlock.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime.MixinBlock",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.MixinBlock.yml\" sourcestartlinenumber=\"1\">Represents the optional content supplied by a mixin caller.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Runtime.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Runtime.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Runtime",
       "Summary": null
     },
     {
