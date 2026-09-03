@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
     using Pug.Properties;
 
     [TestFixture]

@@ -11,8 +11,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class StartTagInterpolationTokenTests : TokenTest
     {
@@ -114,12 +112,12 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldUseExposedTagInterpolationMode()
+        public static void LexerMode_ShouldExposeTagInterpolationMode()
         {
             using SourceReader source = new(new StringReader("span content]"));
 
             Type[] tokenTypes = Lexer
-                .Tokenize(source, Lexer.TagInterpolation)
+                .Tokenize(source, LexerMode.TagInterpolation)
                 .Select(static token => token.GetType())
                 .ToArray();
 
@@ -138,7 +136,7 @@ namespace Pug.Lexer.Tests
         [TestCase("p #[span]")]
         [TestCase("p #[.message]")]
         [TestCase("p #[#message]")]
-        [TestCase("p #[#{tagName}(@spread(values))/]")]
+        [TestCase("p #[#{tagName}({...values})/]")]
         [TestCase("p #[span(title=\"]\") text]")]
         [TestCase("p #[span(attr=value): strong content]")]
         [TestCase("p #[span Hello #{name}]")]

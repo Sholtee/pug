@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "script",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.DotToken",
+    "$type": "Pug.Lexer.DotToken",
     "Start": {
       "Line": 1,
       "Column": 7
@@ -23,7 +23,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartPipelessTextToken",
+    "$type": "Pug.Lexer.StartPipelessTextToken",
     "Start": {
       "Line": 1,
       "Column": 8
@@ -34,7 +34,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "  const pattern = /\\d\u002B/;\n  const literal = \u0022#{name}\u0022;",
     "Start": {
       "Line": 2,
@@ -46,7 +46,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 4,
       "Column": 1
@@ -57,7 +57,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 4,
@@ -69,7 +69,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartTextToken",
+    "$type": "Pug.Lexer.StartTextToken",
     "Start": {
       "Line": 4,
       "Column": 2
@@ -80,7 +80,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "Done",
     "Start": {
       "Line": 4,
@@ -92,7 +92,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 4,
       "Column": 7

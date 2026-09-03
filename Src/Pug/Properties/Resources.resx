@@ -120,6 +120,9 @@
   <data name="IndentToken_InconsistentIndentation" xml:space="preserve">
     <value>Inconsistent indentation. Expecting either {0} or {1} spaces/tabs.</value>
   </data>
+  <data name="AndAttributesToken_Unsupported" xml:space="preserve">
+    <value>Replace "&amp;attributes(expression)" with "{...expression}", or use "{!...expression}" when its values must remain unescaped.</value>
+  </data>
   <data name="EachToken_InvalidVariableDeclarations" xml:space="preserve">
     <value>Each loop requires one or two parenthesized, explicitly typed variable declarations.</value>
   </data>
@@ -150,6 +153,12 @@
   <data name="FileTemplateSourceResolver_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
   </data>
+  <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
+    <value>Filter "{0}" is not registered.</value>
+  </data>
+  <data name="HtmlWriter_InvalidAttributeName" xml:space="preserve">
+    <value>Invalid HTML attribute name.</value>
+  </data>
   <data name="IEnumerableExtensions_UnsupportedKeyType" xml:space="preserve">
     <value>Only dictionaries support non-integer keys.</value>
   </data>
@@ -160,7 +169,7 @@
     <value>The "{0}" keyword requires a value.</value>
   </data>
   <data name="MixinToken_InvalidParameters" xml:space="preserve">
-    <value>Mixin parameters cannot have attributes or modifiers.</value>
+    <value>Mixin parameters cannot have attributes, modifiers, or the reserved name "block".</value>
   </data>
   <data name="TagToken_MultipleNamespaceSeparators" xml:space="preserve">
     <value>Tag name can contain at most one namespace separator (":").</value>
@@ -188,5 +197,26 @@
   </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
+  </data>
+  <data name="TokenCursor_CannotConsumeCurrentToken" xml:space="preserve">
+    <value>Current token cannot be consumed.</value>
+  </data>
+  <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
+    <value>Dynamic assemblies cannot be used as compilation references.</value>
+  </data>
+  <data name="Compiler_CompilationFailed" xml:space="preserve">
+    <value>Compilation failed: {0}</value>
+  </data>
+  <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
+    <value>A document name is required.</value>
+  </data>
+  <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
+    <value>A lowering rule is already registered for node type '{0}'.</value>
+  </data>
+  <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
+    <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
+  </data>
+  <data name="SyntaxLowererBase_UnsupportedLiteral" xml:space="preserve">
+    <value>The value is not a supported literal.</value>
   </data>
 </root>

@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.IfToken",
+    "$type": "Pug.Lexer.IfToken",
     "Expression": "Model.Items[GetIndex(\u0022featured\u0022)].Any(item =\u003E item.IsVisible \u0026\u0026 item.OwnerId == user.Id)",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 2,
@@ -24,7 +24,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 2,
@@ -36,7 +36,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.RenderedExpressionToken",
+    "$type": "Pug.Lexer.RenderedExpressionToken",
     "MustEscape": true,
     "Expression": "await controller.GetTitle(user.Id)",
     "Start": {
@@ -49,7 +49,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 3,
@@ -61,7 +61,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ElseIfToken",
+    "$type": "Pug.Lexer.ElseIfToken",
     "Expression": "await controller.CanDisplay(user.Id, section.Id)",
     "Start": {
       "Line": 3,
@@ -73,7 +73,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 4,
@@ -85,7 +85,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipeToken",
+    "$type": "Pug.Lexer.PipeToken",
     "Start": {
       "Line": 4,
       "Column": 3
@@ -96,7 +96,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "Hello ",
     "Start": {
       "Line": 4,
@@ -108,7 +108,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextInterpolationToken",
+    "$type": "Pug.Lexer.TextInterpolationToken",
     "MustEscape": true,
     "Expression": "await controller.GetDisplayName(user.Id)",
     "Start": {
@@ -121,7 +121,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "!",
     "Start": {
       "Line": 4,
@@ -133,7 +133,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 5,
@@ -145,7 +145,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ElseToken",
+    "$type": "Pug.Lexer.ElseToken",
     "Start": {
       "Line": 5,
       "Column": 1
@@ -156,7 +156,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 6,
@@ -168,7 +168,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 6,
@@ -180,7 +180,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.DotToken",
+    "$type": "Pug.Lexer.DotToken",
     "Start": {
       "Line": 6,
       "Column": 4
@@ -191,7 +191,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartPipelessTextToken",
+    "$type": "Pug.Lexer.StartPipelessTextToken",
     "Start": {
       "Line": 6,
       "Column": 5
@@ -202,7 +202,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "  ",
     "Start": {
       "Line": 7,
@@ -214,7 +214,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextInterpolationToken",
+    "$type": "Pug.Lexer.TextInterpolationToken",
     "MustEscape": true,
     "Expression": "user.Name ?? formatters.FallbackName(user.Id)",
     "Start": {
@@ -227,7 +227,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "\n  Welcome\n",
     "Start": {
       "Line": 7,
@@ -239,7 +239,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 9,
@@ -251,7 +251,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 9,
       "Column": 1

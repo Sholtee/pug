@@ -1,0 +1,1 @@
+await global::Pug.Runtime.FilterHelpers.WriteAsync(htmlWriter, options.Filters, "plain", [], [new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("enabled", true)]);

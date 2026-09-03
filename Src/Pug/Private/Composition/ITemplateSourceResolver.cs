@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug.Composition
 {
     /// <summary>
     /// Resolves entry and referenced Pug template sources.

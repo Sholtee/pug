@@ -8,7 +8,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Reads lexer input forward while retaining already-read text for local rollback.
@@ -30,15 +30,6 @@ namespace Pug.Internals
         // Keeping a movable head avoids shifting the retained suffix after every Consume call.
         private int _bufferStart;
 
-        private static int IndexOfAnyExceptSlow(ReadOnlySpan<char> span, ReadOnlySpan<char> values)
-        {
-            for (int index = 0; index < span.Length; index++)
-                if (values.IndexOf(span[index]) < 0)
-                    return index;
-
-            return -1;
-        }
-
         private static IndexOfAnyExcept FindIndexOfAnyExceptMethod()
         {
             foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
@@ -57,6 +48,15 @@ namespace Pug.Internals
             }
 
             return IndexOfAnyExceptSlow;
+
+            static int IndexOfAnyExceptSlow(ReadOnlySpan<char> span, ReadOnlySpan<char> values)
+            {
+                for (int index = 0; index < span.Length; index++)
+                    if (values.IndexOf(span[index]) < 0)
+                        return index;
+
+                return -1;
+            }
         }
 
         private void EnsureBuffered(int count)

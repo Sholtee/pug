@@ -4,9 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents an <c>else</c> token in a conditional chain.
@@ -14,11 +13,12 @@ namespace Pug.Internals
     /// <example><code><![CDATA[else]]></code></example>
     internal sealed record ElseToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
-        {
-            SourceReader source = state.Source;
+        private const string c_keyword = "else";
 
-            const string c_keyword = "else";
+        public static bool TryTokenize(LexerState state, out ElseToken token)
+        {
+            token = null!;
+            SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
@@ -27,19 +27,16 @@ namespace Pug.Internals
             if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
                 return false;
 
-            tokens.Add
-            (
-                new ElseToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new ElseToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
-        public override void WriteTo(ITextOutput output) => output.Write("else");
+        public override void WriteTo(ITextOutput output) => output.Write(c_keyword);
     }
 }

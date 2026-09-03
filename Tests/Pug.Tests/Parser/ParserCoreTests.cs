@@ -9,7 +9,8 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Composition;
+    using Lexer;
 
     [TestFixture]
     internal sealed class ParserCoreTests
@@ -85,7 +86,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void RequiredBodyParsers_ShouldReportMissingIndentation()
+        public static void RequiredBodyMethods_ShouldReportMissingIndentation()
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
@@ -93,17 +94,34 @@ namespace Pug.Parser.Tests
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner));
-            Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner, static () => 0));
+            Assert.Throws<SourceException>(() => parser.ConsumeRequiredIndent(owner));
         }
 
         [Test]
-        public static void ParseContent_ShouldReturnEmptyBlockBeforeParsingStarts()
+        public static void ParseTextBody_ShouldReturnEmptyBlockBeforeParsingStarts()
         {
             using StringReader source = new("");
             using TemplateTokenReader tokens = new(source);
             Parser parser = new(tokens);
 
-            Assert.That(OutputNode.ParseContent(parser, TextMode.Inline), Is.SameAs(Block.Empty));
+            Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
+        }
+
+        [Test]
+        public static void ParseTextBody_ShouldStopBeforeTheNextStatement()
+        {
+            using StringReader source = new("| first\n| second");
+            using TemplateTokenReader tokens = new(source);
+
+            Document document = new Parser(tokens).Parse();
+            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
+
+            OutputNode
+                first = (OutputNode) document.Body.Nodes[0],
+                second = (OutputNode) document.Body.Nodes[1];
+
+            Assert.That(((TextNode) first.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"first\""));
+            Assert.That(((TextNode) second.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"second\""));
         }
 
         [Test]

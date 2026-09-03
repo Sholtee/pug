@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-namespace Pug.Internals
+namespace Pug
 {
     /// <summary>
     /// Provides ordered list semantics with dictionary-backed lookup by a key selected from each item.

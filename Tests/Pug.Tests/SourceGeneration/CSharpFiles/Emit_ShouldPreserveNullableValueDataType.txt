@@ -1,0 +1,8 @@
+#pragma warning disable
+namespace Pug
+{
+    public static partial class Templates
+    {
+        public static global::Pug.RenderDelegate<int?> Page { get; } = global::Pug.Generated.Template_Page.RenderAsync;
+    }
+}

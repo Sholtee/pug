@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.FilterToken",
+    "$type": "Pug.Lexer.FilterToken",
     "Value": "my-own-filter",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartAttributesToken",
+    "$type": "Pug.Lexer.StartAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 15
@@ -23,11 +23,11 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "addStart",
     "HasFollowingItem": true,
     "MustEscape": false,
-    "Expression": "\u0022addStart\u0022",
+    "Expression": null,
     "Start": {
       "Line": 1,
       "Column": 16
@@ -38,11 +38,11 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeToken",
+    "$type": "Pug.Lexer.AttributeToken",
     "Name": "addEnd",
     "HasFollowingItem": false,
     "MustEscape": false,
-    "Expression": "\u0022addEnd\u0022",
+    "Expression": null,
     "Start": {
       "Line": 1,
       "Column": 25
@@ -53,7 +53,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
+    "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 31
@@ -64,7 +64,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartPipelessTextToken",
+    "$type": "Pug.Lexer.StartPipelessTextToken",
     "Start": {
       "Line": 1,
       "Column": 32
@@ -75,7 +75,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipelessTextToken",
+    "$type": "Pug.Lexer.PipelessTextToken",
     "Value": "  Filter\n  Body",
     "Start": {
       "Line": 2,
@@ -87,7 +87,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 3,
       "Column": 7

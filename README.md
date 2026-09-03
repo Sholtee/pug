@@ -11,16 +11,25 @@ pug/
 |   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
 |       |-- Private/                       Internal implementation details
+|       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
+|       |   |   `-- Rules/                 Concrete parser-node lowering modules
+|       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and streaming token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
-|       |   `-- Runtime/                   Runtime helper implementations
+|       |   |-- Runtime/                   Runtime helper implementations
+|       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
 `-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
+        |-- ASTLowerer/                    AST lowering and syntax factory tests
+        |   |-- CSharpFiles/               Expected generated C# snapshots
+        |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
+        |   `-- Rules/                     Concrete lowering rule tests
+        |-- Compilation/                   Runtime compilation and reference collection tests
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
         |       `-- TemplateTokenReader/   Template composition scenarios
@@ -31,7 +40,9 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
-        `-- Runtime/                       Runtime helper tests
+        |-- Runtime/                       Runtime helper tests
+        `-- SourceGeneration/              Source generator and template catalog emitter tests
+            `-- CSharpFiles/               Expected generated C# snapshots
 ```
 
 ## Projects

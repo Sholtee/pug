@@ -1,0 +1,172 @@
+/********************************************************************************
+* LoweringRequestTests.cs                                                       *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using NUnit.Framework;
+
+namespace Pug.ASTLowerer.Tests
+{
+    using Compilation;
+
+    [TestFixture]
+    internal sealed class LoweringRequestTests
+    {
+        private sealed class OtherData;
+        private sealed class TestData
+        {
+            private string _value = string.Empty;
+
+            private string Hidden => _value;
+
+            public static string Static => string.Empty;
+
+            public string Readable => _value;
+
+            public string WriteOnly { set => _value = value; }
+
+            public string this[int index] => index >= 0 ? _value : string.Empty;
+        }
+
+        [Test]
+        public void CreateForRuntime_ShouldConvertReflectionBackedType()
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+
+            Assert.That
+            (
+                request.DataType.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("global::Pug.ASTLowerer.Tests.LoweringRequestTests.TestData")
+            );
+        }
+
+        [Test]
+        public void CreateForRuntime_ShouldRegisterReflectionBackedType()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+
+            Assert.That(compilationContext.Types, Does.Contain(typeof(TestData)));
+        }
+
+        [Test]
+        public void CreateForRuntime_ShouldRegisterReflectionBackedTypeAssembly()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+
+            Assert.That(compilationContext.References.Select(static reference => reference.Display), Does.Contain(typeof(TestData).Assembly.Location).IgnoreCase);
+        }
+
+        [Test]
+        public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties()
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(TestData.Readable)));
+                Assert.That(request.DataProperties[nameof(TestData.Readable)].NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
+            });
+        }
+
+        [Test]
+        public void CreateForRuntime_LogicalDocumentNameShouldCreateMachineIndependentName()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            LoweringRequest
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), @"Views\Page.pug", compilationContext),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_7281A4D85080CF46F3E98FF46D379ABD"));
+            });
+        }
+
+        [Test]
+        public void CreateForRuntime_AnonymousRequestsShouldCreateDistinctNames()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            LoweringRequest
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
+                Assert.That(first.GeneratedTypeName, Does.Match("^Template_[0-9A-F]{32}$"));
+                Assert.That(second.GeneratedTypeName, Does.Match("^Template_[0-9A-F]{32}$"));
+            });
+        }
+
+        [Test]
+        public void CreateForRuntime_LogicalDocumentNameShouldContributeToDeterministicName()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            LoweringRequest
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/First.pug", compilationContext),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Second.pug", compilationContext);
+
+            Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
+        }
+
+        [Test]
+        public void CreateForRuntime_DataTypeShouldContributeToDeterministicName()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            LoweringRequest first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext),
+                second = LoweringRequest.CreateForRuntime(typeof(OtherData), "Views/Page.pug", compilationContext);
+
+            Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_DocumentNameShouldCreateMachineIndependentName()
+        {
+            LoweringRequest
+                first = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug"),
+                second = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_F8138DA0C8E84E8132BF4C381D29DD7C"));
+            });
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_ShouldDeterminePublicReadableInstanceProperties()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
+                Assert.That(request.DataProperties["Title"].NormalizeWhitespace().ToFullString(), Is.EqualTo("string"));
+            });
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_MissingDocumentNameShouldThrow()
+        {
+            ArgumentException exception = Assert.Throws<ArgumentException>
+            (
+                () => LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
+            )!;
+
+            Assert.That(exception.ParamName, Is.EqualTo("documentName"));
+        }
+    }
+}

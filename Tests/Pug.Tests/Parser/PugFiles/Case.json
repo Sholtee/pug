@@ -11,17 +11,14 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Ready",
+                  "Expression": "\u0022Ready\u0022",
+                  "MustEscape": true,
                   "Source": "Case.pug@3:7-3:12"
                 }
               ],
@@ -35,17 +32,14 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Pending",
+                  "Expression": "\u0022Pending\u0022",
+                  "MustEscape": true,
                   "Source": "Case.pug@5:7-5:14"
                 }
               ],
@@ -59,17 +53,14 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Unknown",
+                  "Expression": "\u0022Unknown\u0022",
+                  "MustEscape": true,
                   "Source": "Case.pug@7:7-7:14"
                 }
               ],

@@ -3,11 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>case</c> token that starts a switch-style selection.
@@ -15,30 +13,30 @@ namespace Pug.Internals
     /// <example><code><![CDATA[case role]]></code></example>
     internal sealed record CaseToken : KeywordExpressionToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        private const string c_keyword = "case";
+
+        public static bool TryTokenize(LexerState state, out CaseToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordExpression(source, "case", out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
-            tokens.Add
-            (
-                new CaseToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = expression,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new CaseToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = expression,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("case ");
+            output.Write($"{c_keyword} ");
             output.Write(Expression.ToFullString());
         }
     }

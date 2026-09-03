@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>:</c> token used by inline block expansion or interpolated element nesting.
@@ -13,8 +11,9 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out ColonToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) != ':')
@@ -25,15 +24,12 @@ namespace Pug.Internals
             if (spaces is 0)
                 return false;
 
-            tokens.Add
-            (
-                new ColonToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(1 + spaces)
-                }
-            );
+            token = new ColonToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(1 + spaces)
+            };
 
             return true;
         }

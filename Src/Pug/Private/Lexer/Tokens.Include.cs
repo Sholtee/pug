@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents an <c>include</c> token for including another Pug file.
@@ -13,10 +11,11 @@ namespace Pug.Internals
     /// <example><code><![CDATA[include includes/head.pug]]></code></example>
     internal sealed record IncludeToken : KeywordValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
-        {
-            const string c_keyword = "include";
+        private const string c_keyword = "include";
 
+        public static bool TryTokenize(LexerState state, out IncludeToken token)
+        {
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -24,23 +23,20 @@ namespace Pug.Internals
 
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
-            tokens.Add
-            (
-                new IncludeToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new IncludeToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("include ");
+            output.Write($"{c_keyword} ");
             output.Write(Value);
         }
     }

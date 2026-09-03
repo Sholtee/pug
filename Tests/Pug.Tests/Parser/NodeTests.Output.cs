@@ -10,13 +10,13 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Lexer;
 
     [TestFixture]
     internal sealed class TextNodeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldPreserveTokenValueAndSource()
+        public static void Parse_ShouldCreateEscapedLiteralExpressionAndPreserveSource()
         {
             TextToken token = new()
             {
@@ -26,13 +26,21 @@ namespace Pug.Parser.Tests
                 Value = "Hello"
             };
 
-            Assert.That(TextNode.Parse(token), Is.EqualTo(new TextNode(Source(2, 3, 8), "Hello")));
-        }
-    }
+            TextNode node = TextNode.Parse(token);
+            LiteralExpressionSyntax expression = (LiteralExpressionSyntax) node.Expression;
 
-    [TestFixture]
-    internal sealed class ExpressionNodeTests : NodeTest
-    {
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(node.Source, Is.EqualTo(Source(2, 3, 8)));
+                    Assert.That(expression.Kind(), Is.EqualTo(SyntaxKind.StringLiteralExpression));
+                    Assert.That(expression.Token.ValueText, Is.EqualTo("Hello"));
+                    Assert.That(node.MustEscape, Is.True);
+                }
+            );
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public static void Parse_ShouldPreserveExpressionEscapingAndSource(bool mustEscape)
@@ -47,7 +55,7 @@ namespace Pug.Parser.Tests
                 MustEscape = mustEscape
             };
 
-            ExpressionNode node = ExpressionNode.Parse(token);
+            TextNode node = TextNode.Parse(token);
 
             Assert.Multiple
             (
@@ -76,13 +84,16 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(((TextNode) node.Content.Nodes[0]).Value, Is.EqualTo("Hello "));
-                    Assert.That(((ExpressionNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
-                    Assert.That(((ExpressionNode) node.Content.Nodes[1]).MustEscape, Is.True);
-                    Assert.That(((TextNode) node.Content.Nodes[2]).Value, Is.EqualTo("; raw "));
-                    Assert.That(((ExpressionNode) node.Content.Nodes[3]).Expression.ToFullString(), Is.EqualTo("html"));
-                    Assert.That(((ExpressionNode) node.Content.Nodes[3]).MustEscape, Is.False);
-                    Assert.That(((TextNode) node.Content.Nodes[4]).Value, Is.EqualTo("."));
+                    Assert.That(((TextNode) node.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"Hello \""));
+                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
+                    Assert.That(((TextNode) node.Content.Nodes[1]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\"; raw \""));
+                    Assert.That(((TextNode) node.Content.Nodes[2]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[3]).Expression.ToFullString(), Is.EqualTo("html"));
+                    Assert.That(((TextNode) node.Content.Nodes[3]).MustEscape, Is.False);
+                    Assert.That(((TextNode) node.Content.Nodes[4]).Expression.ToFullString(), Is.EqualTo("\".\""));
+                    Assert.That(((TextNode) node.Content.Nodes[4]).MustEscape, Is.True);
                 }
             );
         }

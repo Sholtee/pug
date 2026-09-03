@@ -12,7 +12,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
     using Properties;
 
     [TestFixture]
@@ -161,6 +160,23 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(this string item)")]
         [TestCase("mixin list(scoped string item)")]
         public static void TryTokenize_ShouldThrowForUnsupportedParameters(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceException error = Assert.Throws<SourceException>
+            (
+                () => TryTokenize<MixinToken>(new LexerState(source))
+            )!;
+
+            Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("mixin list(string block)")]
+        [TestCase("mixin list(string value, object block)")]
+        [TestCase("mixin list(string @block)")]
+        public static void TryTokenize_ShouldThrowForReservedBlockParameter(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

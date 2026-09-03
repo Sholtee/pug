@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "div",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ClassToken",
+    "$type": "Pug.Lexer.ClassToken",
     "Value": "alpha",
     "Start": {
       "Line": 1,
@@ -24,7 +24,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IdToken",
+    "$type": "Pug.Lexer.IdToken",
     "Value": "main",
     "Start": {
       "Line": 1,
@@ -36,7 +36,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ClassToken",
+    "$type": "Pug.Lexer.ClassToken",
     "Value": "beta",
     "Start": {
       "Line": 1,
@@ -48,7 +48,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IdToken",
+    "$type": "Pug.Lexer.IdToken",
     "Value": "tail",
     "Start": {
       "Line": 1,
@@ -60,7 +60,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartAttributesToken",
+    "$type": "Pug.Lexer.StartAttributesToken",
     "Start": {
       "Line": 1,
       "Column": 25
@@ -71,8 +71,9 @@
     }
   },
   {
-    "$type": "Pug.Internals.AttributeSpreadToken",
+    "$type": "Pug.Lexer.AttributeSpreadToken",
     "HasFollowingItem": false,
+    "MustEscape": true,
     "Expression": "attrs",
     "Start": {
       "Line": 1,
@@ -80,22 +81,22 @@
     },
     "End": {
       "Line": 1,
-      "Column": 40
+      "Column": 36
     }
   },
   {
-    "$type": "Pug.Internals.EndAttributesToken",
+    "$type": "Pug.Lexer.EndAttributesToken",
     "Start": {
       "Line": 1,
-      "Column": 40
+      "Column": 36
     },
     "End": {
       "Line": 1,
-      "Column": 41
+      "Column": 37
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 2,
       "Column": 1
@@ -106,7 +107,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 2,
       "Column": 1

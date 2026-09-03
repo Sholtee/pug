@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>dot</c> token that starts a pipeless text block after a tag.
@@ -13,8 +11,9 @@ namespace Pug.Internals
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out DotToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
@@ -25,15 +24,12 @@ namespace Pug.Internals
             if (source.GetLineBreakLength(tokenEnd) is 0)
                 return false;
 
-            tokens.Add
-            (
-                new DotToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new DotToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

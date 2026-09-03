@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Provides general text output operations used by tokens.

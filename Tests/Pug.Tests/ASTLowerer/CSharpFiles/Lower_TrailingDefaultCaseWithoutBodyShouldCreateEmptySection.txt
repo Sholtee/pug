@@ -1,0 +1,13 @@
+switch (role)
+{
+    case Role.User:
+    {
+        htmlWriter.WriteComment(" User");
+        break;
+    }
+
+    default:
+    {
+        break;
+    }
+}

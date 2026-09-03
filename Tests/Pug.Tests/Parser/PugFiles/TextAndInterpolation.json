@@ -3,47 +3,38 @@
   "Body": [
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
-
       "IsSelfClosing": false,
       "Body": [
         {
           "$type": "TextNode",
-          "Value": "Before ",
+          "Expression": "\u0022Before \u0022",
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@1:3-1:10"
         },
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "strong"
-          },
+          "Name": "\u0022strong\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
-              "Source": "TextAndInterpolation.pug@1:19-1:33",
               "Name": "data-kind",
-              "Value": {
-                "$type": "ExpressionAttributeValue",
-                "Expression": "kind"
-              },
-              "MustEscape": true
+              "MustEscape": true,
+              "Source": "TextAndInterpolation.pug@1:19-1:33",
+              "Expression": "kind"
             }
           ],
-
           "IsSelfClosing": false,
           "Body": [
             {
               "$type": "TextNode",
-              "Value": "important ",
+              "Expression": "\u0022important \u0022",
+              "MustEscape": true,
               "Source": "TextAndInterpolation.pug@1:35-1:45"
             },
             {
-              "$type": "ExpressionNode",
+              "$type": "TextNode",
               "Expression": "name",
               "MustEscape": true,
               "Source": "TextAndInterpolation.pug@1:45-1:52"
@@ -53,7 +44,8 @@
         },
         {
           "$type": "TextNode",
-          "Value": " after",
+          "Expression": "\u0022 after\u0022",
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@1:53-1:59"
         }
       ],
@@ -64,29 +56,32 @@
       "Content": [
         {
           "$type": "TextNode",
-          "Value": "Hello ",
+          "Expression": "\u0022Hello \u0022",
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:3-2:9"
         },
         {
-          "$type": "ExpressionNode",
+          "$type": "TextNode",
           "Expression": "name",
           "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:9-2:16"
         },
         {
           "$type": "TextNode",
-          "Value": "; raw ",
+          "Expression": "\u0022; raw \u0022",
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:16-2:22"
         },
         {
-          "$type": "ExpressionNode",
+          "$type": "TextNode",
           "Expression": "html",
           "MustEscape": false,
           "Source": "TextAndInterpolation.pug@2:22-2:29"
         },
         {
           "$type": "TextNode",
-          "Value": ".",
+          "Expression": "\u0022.\u0022",
+          "MustEscape": true,
           "Source": "TextAndInterpolation.pug@2:29-2:30"
         }
       ],
@@ -94,16 +89,12 @@
     },
     {
       "$type": "ElementNode",
-      "Name": {
-        "$type": "StaticElementName",
-        "Value": "p"
-      },
+      "Name": "\u0022p\u0022",
       "Attributes": [],
-
       "IsSelfClosing": false,
       "Body": [
         {
-          "$type": "ExpressionNode",
+          "$type": "TextNode",
           "Expression": "await controller.GetTitle()",
           "MustEscape": true,
           "Source": "TextAndInterpolation.pug@3:2-3:31"

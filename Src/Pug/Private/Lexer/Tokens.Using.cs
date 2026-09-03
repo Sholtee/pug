@@ -1,17 +1,16 @@
 /********************************************************************************
-* Tokens.Using.cs                                                              *
+* Tokens.Using.cs                                                               *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 
@@ -20,6 +19,8 @@ namespace Pug.Internals
     /// </summary>
     internal sealed record UsingToken : KeywordValueToken<NameSyntax>
     {
+        private const string c_keyword = "using";
+
         #region Private
         private static NameSyntax ParseNamespace(SourceReader source, string value, int valueStart)
         {
@@ -64,10 +65,9 @@ namespace Pug.Internals
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out UsingToken token)
         {
-            const string c_keyword = "using";
-
+            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
@@ -75,23 +75,20 @@ namespace Pug.Internals
 
             EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
 
-            tokens.Add
-            (
-                new UsingToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = ParseNamespace(source, value, valueStart),
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new UsingToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = ParseNamespace(source, value, valueStart),
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("using ");
+            output.Write($"{c_keyword} ");
             output.Write(Value.ToFullString());
         }
     }

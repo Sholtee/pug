@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Lexer;
     using Properties;
 
     [TestFixture]
@@ -28,7 +28,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 26)));
                     Assert.That(node.Name, Is.EqualTo("panel"));
                     Assert.That(node.Parameters!.ToFullString(), Is.EqualTo("(string title)"));
-                    Assert.That(AssertSingle<ElementNode>(node.Body).Name, Is.EqualTo(new StaticElementName("section")));
+                    Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"section\""));
                 }
             );
         }
@@ -40,6 +40,22 @@ namespace Pug.Parser.Tests
 
             Assert.That(node.Name, Is.EqualTo("panel"));
             Assert.That(node.Parameters, Is.Null);
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectReservedBlockParameter()
+        {
+            SourceException error = AssertParseThrows("mixin panel(string block)\n  div");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
+                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                }
+            );
         }
 
         [Test]
@@ -76,7 +92,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 18)));
                     Assert.That(node.Name, Is.EqualTo("panel"));
                     Assert.That(node.Arguments!.ToFullString(), Is.EqualTo("(\"Details\")"));
-                    Assert.That(AssertSingle<ElementNode>(node.Body).Name, Is.EqualTo(new StaticElementName("p")));
+                    Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
                 }
             );
         }

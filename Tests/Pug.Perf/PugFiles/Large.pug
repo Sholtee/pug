@@ -7,7 +7,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -38,7 +38,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -69,7 +69,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -100,7 +100,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -131,7 +131,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -162,7 +162,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -193,7 +193,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -224,7 +224,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -255,7 +255,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -286,7 +286,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -317,7 +317,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -348,7 +348,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -379,7 +379,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -410,7 +410,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -441,7 +441,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -472,7 +472,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -503,7 +503,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -534,7 +534,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -565,7 +565,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -596,7 +596,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -627,7 +627,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -658,7 +658,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -689,7 +689,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -720,7 +720,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -751,7 +751,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -782,7 +782,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -813,7 +813,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -844,7 +844,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -875,7 +875,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -906,7 +906,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -937,7 +937,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -968,7 +968,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -999,7 +999,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1030,7 +1030,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1061,7 +1061,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1092,7 +1092,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1123,7 +1123,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1154,7 +1154,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1185,7 +1185,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1216,7 +1216,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1247,7 +1247,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1278,7 +1278,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1309,7 +1309,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1340,7 +1340,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1371,7 +1371,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1402,7 +1402,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1433,7 +1433,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1464,7 +1464,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1495,7 +1495,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1526,7 +1526,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1557,7 +1557,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1588,7 +1588,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1619,7 +1619,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1650,7 +1650,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1681,7 +1681,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1712,7 +1712,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1743,7 +1743,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1774,7 +1774,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1805,7 +1805,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1836,7 +1836,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1867,7 +1867,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1898,7 +1898,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1929,7 +1929,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1960,7 +1960,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -1991,7 +1991,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2022,7 +2022,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2053,7 +2053,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2084,7 +2084,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2115,7 +2115,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2146,7 +2146,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2177,7 +2177,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2208,7 +2208,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2239,7 +2239,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2270,7 +2270,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2301,7 +2301,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2332,7 +2332,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2363,7 +2363,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2394,7 +2394,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2425,7 +2425,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2456,7 +2456,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2487,7 +2487,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2518,7 +2518,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2549,7 +2549,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2580,7 +2580,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2611,7 +2611,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2642,7 +2642,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2673,7 +2673,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2704,7 +2704,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2735,7 +2735,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2766,7 +2766,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2797,7 +2797,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2828,7 +2828,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2859,7 +2859,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2890,7 +2890,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2921,7 +2921,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2952,7 +2952,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -2983,7 +2983,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3014,7 +3014,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3045,7 +3045,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3076,7 +3076,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3107,7 +3107,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3138,7 +3138,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3169,7 +3169,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3200,7 +3200,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3231,7 +3231,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3262,7 +3262,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3293,7 +3293,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3324,7 +3324,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3355,7 +3355,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3386,7 +3386,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3417,7 +3417,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3448,7 +3448,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3479,7 +3479,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3510,7 +3510,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3541,7 +3541,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3572,7 +3572,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3603,7 +3603,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3634,7 +3634,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3665,7 +3665,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3696,7 +3696,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3727,7 +3727,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3758,7 +3758,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3789,7 +3789,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3820,7 +3820,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3851,7 +3851,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3882,7 +3882,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3913,7 +3913,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)
@@ -3944,7 +3944,7 @@ html
       h2 #{section.title}
       p.summary Welcome #{user.name}!
       a(href=routes.BasePath + "/" + navigation.Home.Slug data-id=await controller.GetData(), aria-label=formatters.Localize("Home", user.Culture) class=user.IsAdmin ? "admin" : "guest") Home
-      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive")&attributes(attrs)
+      div.primary.rounded#content(data-path=routes.BasePath + "/" + section.Slug, data-value=await controller.GetData() data-kind=section.IsActive ? "active" : "inactive" {...attrs})
       if Model.Items[GetIndex("featured")].Any(item => item.IsVisible && item.OwnerId == user.Id)
         p= await controller.GetTitle(user.Id)
       else if await controller.CanDisplay(user.Id, section.Id)

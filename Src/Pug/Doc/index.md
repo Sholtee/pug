@@ -7,11 +7,77 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .N
 Attribute spreads
 -----------------
 
-Use `@spread(expression)` inside an attribute list to expand an attribute object. Attribute items are applied from left to right, so explicit values and multiple spreads can override earlier values:
+Use `{...expression}` inside an attribute list to expand an attribute object and
+escape its values. Use `{!...expression}` only when every expanded value is trusted
+and should be written without escaping. Attribute items are applied from left to
+right, so explicit values and multiple spreads can override earlier values:
 
 ```pug
-div(@spread(defaults) class="selected" @spread(overrides))
+div({...defaults} class="selected" {!...trustedOverrides})
 ```
+
+Double braces preserve spread-shaped framework syntax as a valueless attribute
+instead of evaluating it as a C# spread. Framework-specific names such as
+`@click`, `:prop`, and `#slot` are also emitted as ordinary HTML attributes:
+
+```pug
+button({{...props}} @click="submit()" disabled) Submit
+```
+
+Valueless attributes use HTML's name-only syntax; no empty or synthesized value
+is written.
+
+Filters
+-------
+
+`Options<TData>` carries the strongly typed data and case-insensitive filter registry for a render. Register filters before rendering:
+
+```csharp
+Options<PageData> options = new(new PageData("Welcome", 1));
+options.Filters["markdown"] = RenderMarkdownAsync;
+```
+
+Named filters receive their fully interpolated text and evaluated named arguments. A valueless argument is evaluated as Boolean `true`, matching PugJS filter-option semantics. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+
+Data scope
+----------
+
+Runtime compilation declares its data contract through `Compile<TData>(Stream)`, which returns `RenderDelegate<TData>`. Source-generated templates declare the same contract at assembly scope:
+
+```csharp
+[assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
+```
+
+At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
+
+Source-generated catalogs
+-------------------------
+
+Declare template files as additional compiler inputs so the generator can resolve entry templates, includes, and extensions without filesystem discovery:
+
+```xml
+<ItemGroup>
+  <AdditionalFiles Include="Views/**/*.pug" />
+</ItemGroup>
+```
+
+Each valid declaration emits an internal implementation in `Pug.Generated` and a cached, strongly typed property on the public assembly-scoped catalog:
+
+```csharp
+await Pug.Templates.Page(output, new Options<PageData>(data));
+```
+
+Export names must be unique non-keyword C# identifiers, and the data type must be public because it appears in the public property signature. Paths are normalized before matching and identity hashing. Duplicate normalized path/data-type declarations and incompatible source declarations of `Pug.Templates` are reported as generator diagnostics.
+
+Different referenced template assemblies can each define `Pug.Templates`. When a consumer references more than one, assign C# reference aliases and select the intended catalog with `extern alias`:
+
+```csharp
+extern alias emails;
+
+await emails::Pug.Templates.Welcome(output, options);
+```
+
+The generated path uses closed generic delegates and direct method groups; it performs no reflection, runtime discovery, dynamic loading, or dynamic code generation and is suitable for trimming and Native AOT. Catalog initialization is deferred until the static catalog is used. Runtime Roslyn compilation remains a separate dynamic-code path and is not Native-AOT compatible.
 
 Source failures
 ---------------

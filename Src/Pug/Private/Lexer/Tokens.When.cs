@@ -3,11 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>when</c> token inside a case block.
@@ -15,30 +13,30 @@ namespace Pug.Internals
     /// <example><code><![CDATA[when "admin"]]></code></example>
     internal sealed record WhenToken : KeywordExpressionToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        private const string c_keyword = "when";
+
+        public static bool TryTokenize(LexerState state, out WhenToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadBlockKeywordExpression(source, "when", out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadBlockKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
                 return false;
 
-            tokens.Add
-            (
-                new WhenToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = expression,
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new WhenToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = expression,
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("when ");
+            output.Write($"{c_keyword} ");
             output.Write(Expression.ToFullString());
         }
     }

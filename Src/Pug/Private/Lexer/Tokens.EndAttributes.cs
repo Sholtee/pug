@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>end-attributes</c> token that closes a parenthesized attribute list.
@@ -13,23 +11,21 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record EndAttributesToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out EndAttributesToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
             int leadingWhitespace = source.Skip(0, c_whitespaceCharacters);
 
             if (source.Peek(leadingWhitespace) is not ')')
                 return false;
 
-            tokens.Add
-            (
-                new EndAttributesToken
-                {
-                    Document = source.Document,
-                    Start = source.Consume(leadingWhitespace),
-                    End = source.Consume(1)
-                }
-            );
+            token = new EndAttributesToken
+            {
+                Document = source.Document,
+                Start = source.Consume(leadingWhitespace),
+                End = source.Consume(1)
+            };
 
             return true;
         }

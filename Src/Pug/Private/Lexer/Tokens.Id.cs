@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents an <c>id</c> token emitted by id shorthand.
@@ -13,8 +11,9 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a#main-link]]></code></example>
     internal sealed record IdToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out IdToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '#')
@@ -24,16 +23,13 @@ namespace Pug.Internals
             if (nameLength is 0)
                 return false;
 
-            tokens.Add
-            (
-                new IdToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = source.Read(1, nameLength).ToString(),
-                    End = source.Consume(nameLength + 1)
-                }
-            );
+            token = new IdToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = source.Read(1, nameLength).ToString(),
+                End = source.Consume(nameLength + 1)
+            };
 
             return true;
         }

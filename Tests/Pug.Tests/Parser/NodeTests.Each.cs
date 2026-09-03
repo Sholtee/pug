@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Lexer;
     using Properties;
 
     [TestFixture]
@@ -29,8 +29,8 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Value.ToString(), Is.EqualTo("Item item"));
                     Assert.That(node.Key!.ToString(), Is.EqualTo("int index"));
                     Assert.That(node.Items.ToFullString(), Is.EqualTo("items"));
-                    Assert.That(AssertSingle<ElementNode>(node.Body).Name, Is.EqualTo(new StaticElementName("p")));
-                    Assert.That(AssertSingle<ElementNode>(node.ElseBody!).Name, Is.EqualTo(new StaticElementName("p")));
+                    Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
+                    Assert.That(AssertSingle<ElementNode>(node.ElseBody!).Name.ToFullString(), Is.EqualTo("\"p\""));
                 }
             );
         }

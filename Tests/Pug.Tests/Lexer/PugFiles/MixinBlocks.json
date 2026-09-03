@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.MixinToken",
+    "$type": "Pug.Lexer.MixinToken",
     "Name": "panel",
     "InputList": "(string title)",
     "Start": {
@@ -13,7 +13,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 2,
@@ -25,7 +25,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "section",
     "Start": {
       "Line": 2,
@@ -37,7 +37,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ClassToken",
+    "$type": "Pug.Lexer.ClassToken",
     "Value": "panel",
     "Start": {
       "Line": 2,
@@ -49,7 +49,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 4,
     "Start": {
       "Line": 3,
@@ -61,7 +61,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "h2",
     "Start": {
       "Line": 3,
@@ -73,7 +73,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.RenderedExpressionToken",
+    "$type": "Pug.Lexer.RenderedExpressionToken",
     "MustEscape": true,
     "Expression": "title",
     "Start": {
@@ -86,7 +86,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 4,
       "Column": 1
@@ -97,7 +97,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.MixinBlockToken",
+    "$type": "Pug.Lexer.MixinBlockToken",
     "Start": {
       "Line": 4,
       "Column": 5
@@ -108,7 +108,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 2,
     "Start": {
       "Line": 5,
@@ -120,7 +120,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 5,
@@ -132,7 +132,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.CallToken",
+    "$type": "Pug.Lexer.CallToken",
     "Name": "panel",
     "InputList": "(\u0022Details\u0022)",
     "Start": {
@@ -145,7 +145,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 6,
@@ -157,7 +157,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 6,
@@ -169,7 +169,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.StartTextToken",
+    "$type": "Pug.Lexer.StartTextToken",
     "Start": {
       "Line": 6,
       "Column": 4
@@ -180,7 +180,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "Body",
     "Start": {
       "Line": 6,
@@ -192,7 +192,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.NewlineToken",
+    "$type": "Pug.Lexer.NewlineToken",
     "Start": {
       "Line": 7,
       "Column": 1
@@ -203,7 +203,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 7,
@@ -215,7 +215,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 7,
       "Column": 1

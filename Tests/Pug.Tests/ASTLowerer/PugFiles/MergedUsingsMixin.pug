@@ -1,0 +1,7 @@
+using System.Threading.Tasks
+using System.Globalization
+
+mixin summary(string heading, int count)
+  section
+    h1= await Task.FromResult(heading)
+    p= count.ToString("N0", CultureInfo.InvariantCulture)

@@ -1,0 +1,133 @@
+/********************************************************************************
+* LexerModeTests.cs                                                             *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+using NUnit.Framework;
+
+namespace Pug.Lexer.Tests
+{
+    [TestFixture]
+    internal sealed class LexerModeTests
+    {
+        [Test]
+        public static void TryTokenize_ShouldUseTheFirstSuccessfulRegistrationAndItsContinuation()
+        {
+            LexerMode
+                firstContinuation = new(),
+                secondContinuation = new(),
+                registrations = new LexerMode()
+                    .Register<StartTextToken>(StartTextToken.TryTokenize, firstContinuation)
+                    .Register<TextToken>(TextToken.TryTokenize, secondContinuation);
+            using SourceReader source = new(new StringReader(" text"));
+            List<Token> tokens = [];
+
+            bool success = registrations.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+
+            Assert.That(success, Is.True);
+            Assert.That(tokens, Has.Count.EqualTo(1));
+            Assert.That(tokens[0], Is.TypeOf<StartTextToken>());
+            Assert.That(nextMode, Is.SameAs(firstContinuation));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+        }
+
+        [Test]
+        public static void ExpectedTokenNames_ShouldSortAndRemoveDuplicatesFromIncludedRegistrations()
+        {
+            LexerMode continuation = new();
+            LexerMode included = new LexerMode()
+                .Register<IdToken>(IdToken.TryTokenize, continuation)
+                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
+            LexerMode registrations = new LexerMode()
+                .Register<IdToken>(IdToken.TryTokenize, continuation)
+                .Include(included)
+                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
+
+            Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));
+        }
+
+        [Test]
+        public static void ExpectedTokenNames_ShouldReflectRegistrationsMadeAfterEarlierAccess()
+        {
+            LexerMode continuation = new();
+            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize, continuation);
+            IReadOnlyList<string> beforeRegistration = mode.ExpectedTokenNames;
+
+            mode.Register<ClassToken>(ClassToken.TryTokenize, continuation);
+            IReadOnlyList<string> afterRegistration = mode.ExpectedTokenNames;
+
+            Assert.That(afterRegistration, Is.Not.SameAs(beforeRegistration));
+            Assert.That(beforeRegistration, Has.Count.EqualTo(1));
+            Assert.That(beforeRegistration[0], Is.EqualTo(nameof(IdToken)));
+            Assert.That(afterRegistration, Has.Count.EqualTo(2));
+            Assert.That(afterRegistration[0], Is.EqualTo(nameof(ClassToken)));
+            Assert.That(afterRegistration[1], Is.EqualTo(nameof(IdToken)));
+        }
+
+        [Test]
+        public static void ExpectedTokenNames_ShouldCacheAfterFreeze()
+        {
+            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize, new LexerMode());
+            IReadOnlyList<string> beforeFreeze = mode.ExpectedTokenNames;
+
+            mode.Freeze();
+            IReadOnlyList<string> afterFreeze = mode.ExpectedTokenNames;
+
+            Assert.That(afterFreeze, Is.Not.SameAs(beforeFreeze));
+            Assert.That(mode.ExpectedTokenNames, Is.SameAs(afterFreeze));
+        }
+
+        [Test]
+        public static void Register_ShouldSnapshotExpectedTokenNames()
+        {
+            List<string> expectedTokenNames = ["original"];
+            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize, new LexerMode(), expectedTokenNames);
+
+            expectedTokenNames[0] = "modified";
+            IReadOnlyList<string> registeredExpectedTokenNames = mode.ExpectedTokenNames;
+
+            Assert.That(registeredExpectedTokenNames, Has.Count.EqualTo(1));
+            Assert.That(registeredExpectedTokenNames[0], Is.EqualTo("original"));
+        }
+
+        [Test]
+        public static void Freeze_ShouldRecursivelyFreezeCycles()
+        {
+            LexerMode
+                first = new(),
+                second = new();
+            first.Register<IdToken>(IdToken.TryTokenize, second);
+            second.Register<ClassToken>(ClassToken.TryTokenize, first);
+
+            LexerMode frozen = first.Freeze();
+
+            Assert.That(frozen, Is.SameAs(first));
+            Assert.That(first.Freeze(), Is.SameAs(first));
+            Assert.Throws<NotSupportedException>(() => second.Register<IdToken>(IdToken.TryTokenize, first));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnFailureWhenNoRegistrationMatches()
+        {
+            LexerMode registrations = new LexerMode()
+                .Register<ClassToken>(ClassToken.TryTokenize, new LexerMode())
+                .Register<IdToken>(IdToken.TryTokenize, new LexerMode());
+            using SourceReader source = new(new StringReader("?"));
+            List<Token> tokens = [];
+
+            bool success = registrations.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+
+            Assert.That(success, Is.False);
+            Assert.That(tokens, Is.Empty);
+            Assert.That(nextMode, Is.Null);
+            Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
+        }
+    }
+}

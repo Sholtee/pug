@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.UnbufferedCodeToken",
+    "$type": "Pug.Lexer.UnbufferedCodeToken",
     "Statements": [
       "var x = 10\n;"
     ],
@@ -14,7 +14,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 1,
       "Column": 13

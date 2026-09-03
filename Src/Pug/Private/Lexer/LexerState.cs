@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Holds mutable state for one lexer run.

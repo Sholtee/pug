@@ -8,37 +8,26 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "section"
-          },
+          "Name": "\u0022section\u0022",
           "Attributes": [
             {
               "$type": "ElementAttribute",
-              "Source": "Mixins.pug@2:10-2:16",
               "Name": "class",
-              "Value": {
-                "$type": "StaticAttributeValue",
-                "Value": "panel"
-              },
-              "MustEscape": false
+              "MustEscape": false,
+              "Source": "Mixins.pug@2:10-2:16",
+              "Expression": "\u0022panel\u0022"
             }
           ],
-
           "IsSelfClosing": false,
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "h2"
-              },
+              "Name": "\u0022h2\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
-                  "$type": "ExpressionNode",
+                  "$type": "TextNode",
                   "Expression": "title",
                   "MustEscape": true,
                   "Source": "Mixins.pug@3:7-3:14"
@@ -63,17 +52,14 @@
       "Body": [
         {
           "$type": "ElementNode",
-          "Name": {
-            "$type": "StaticElementName",
-            "Value": "p"
-          },
+          "Name": "\u0022p\u0022",
           "Attributes": [],
-
           "IsSelfClosing": false,
           "Body": [
             {
               "$type": "TextNode",
-              "Value": "Caller body",
+              "Expression": "\u0022Caller body\u0022",
+              "MustEscape": true,
               "Source": "Mixins.pug@6:5-6:16"
             }
           ],

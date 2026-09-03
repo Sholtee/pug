@@ -12,8 +12,9 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
+    using Lexer;
     using Properties;
 
     /// <summary>

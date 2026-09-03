@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "p",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.IndentToken",
+    "$type": "Pug.Lexer.IndentToken",
     "Width": 2,
     "Start": {
       "Line": 2,
@@ -24,7 +24,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.PipeToken",
+    "$type": "Pug.Lexer.PipeToken",
     "Start": {
       "Line": 2,
       "Column": 3
@@ -35,7 +35,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TextToken",
+    "$type": "Pug.Lexer.TextToken",
     "Value": "hello",
     "Start": {
       "Line": 2,
@@ -47,7 +47,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.OutdentToken",
+    "$type": "Pug.Lexer.OutdentToken",
     "Width": 0,
     "Start": {
       "Line": 3,
@@ -59,7 +59,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "span",
     "Start": {
       "Line": 3,
@@ -71,7 +71,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 3,
       "Column": 5

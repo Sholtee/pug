@@ -5,10 +5,12 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
-    /// Represents a filter invocation pending a filter-specific lowering contract.
+    /// Represents a named filter invocation.
     /// </summary>
     internal sealed record FilterNode(SourceSpan Source, string Name, IReadOnlyList<ElementAttribute> Arguments, Block Content) : Node(Source)
     {
@@ -24,7 +26,7 @@ namespace Pug.Internals
                 while (parser.Current is AttributeToken argument)
                 {
                     parser.Consume<AttributeToken>();
-                    arguments.Add(ElementAttribute.Parse(argument));
+                    arguments.Add(ElementAttribute.ParseFilterArgument(argument));
                 }
 
                 parser.Consume<EndAttributesToken>();
@@ -35,9 +37,7 @@ namespace Pug.Internals
                 SourceSpan.From(token),
                 token.Value,
                 arguments,
-                parser.TryConsume<StartPipelessTextToken>(out _)
-                    ? OutputNode.ParseContent(parser, TextMode.Pipeless)
-                    : Block.Empty
+                parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty
             );
         }
     }

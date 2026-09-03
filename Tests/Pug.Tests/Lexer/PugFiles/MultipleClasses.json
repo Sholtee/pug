@@ -1,6 +1,6 @@
 [
   {
-    "$type": "Pug.Internals.TagToken",
+    "$type": "Pug.Lexer.TagToken",
     "Value": "div",
     "Start": {
       "Line": 1,
@@ -12,7 +12,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ClassToken",
+    "$type": "Pug.Lexer.ClassToken",
     "Value": "primary",
     "Start": {
       "Line": 1,
@@ -24,7 +24,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.ClassToken",
+    "$type": "Pug.Lexer.ClassToken",
     "Value": "rounded",
     "Start": {
       "Line": 1,
@@ -36,7 +36,7 @@
     }
   },
   {
-    "$type": "Pug.Internals.EosToken",
+    "$type": "Pug.Lexer.EosToken",
     "Start": {
       "Line": 1,
       "Column": 20

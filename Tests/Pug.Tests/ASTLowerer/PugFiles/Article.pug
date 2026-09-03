@@ -1,0 +1,34 @@
+using System.Threading.Tasks
+
+include Panel.pug
+
+mixin badge(string label)
+  strong.badge= label
+
+article.story
+  -
+    string author = "Ada";
+    async ValueTask<string> LoadSummaryAsync()
+    {
+      await Task.Yield();
+      return author + " on " + Title;
+    }
+  h1= Title
+  p By #{author}, featuring #[strong #{Title}] and !{TrustedHtml}
+  p
+    | Read #{Title}
+    br/
+    | before continuing.
+  pre.
+    Article: #{Title}
+    Prepared by #{author}.
+  +panel("Summary")
+    p= await LoadSummaryAsync()
+    +badge("Featured")
+    +panel(kind: "content", heading: "Body")
+      div!= await Body
+      :markdown(flavor="commonmark" sanitize)
+        # #{Title}
+        Written by #{author}.
+  +panel("Related")
+  :separator

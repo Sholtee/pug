@@ -1,0 +1,3 @@
+htmlWriter.WriteStartElement("div");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem(defaults));
+htmlWriter.WriteFullEndElement();

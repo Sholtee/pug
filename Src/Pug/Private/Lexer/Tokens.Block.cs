@@ -4,9 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Describes how a named inheritance block changes existing block content.
@@ -35,36 +34,40 @@ namespace Pug.Internals
     /// <example><code><![CDATA[block content]]></code></example>
     internal sealed record BlockToken : ValueToken
     {
+        private const string
+            c_keyword = "block",
+            c_append = "append",
+            c_prepend = "prepend";
+
         /// <summary>
         /// Gets the way the block changes inherited content.
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out BlockToken token)
         {
             SourceReader source = state.Source;
 
-            Token? token =
-                TryReadModifiedBlock("append", BlockMode.Append) ??
-                TryReadModifiedBlock("prepend", BlockMode.Prepend) ??
-                TryReadBlock(0, "block", BlockMode.Replace);
+            token =
+                TryReadModifiedBlock(c_append, BlockMode.Append) ??
+                TryReadModifiedBlock(c_prepend, BlockMode.Prepend) ??
+                TryReadBlock(0, c_keyword, BlockMode.Replace)!;
 
             if (token is null)
                 return false;
 
-            tokens.Add(token);
             return true;
 
-            Token? TryReadModifiedBlock(string keyword, BlockMode mode)
+            BlockToken? TryReadModifiedBlock(string keyword, BlockMode mode)
             {
-                if (TryReadKeyword(0, "block", out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
+                if (TryReadKeyword(0, c_keyword, out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
                     return block;
 
                 // when using block append or block prepend, the word “block” is optional
                 return TryReadBlock(0, keyword, mode);
             }
 
-            Token? TryReadBlock(int offset, string keyword, BlockMode mode)
+            BlockToken? TryReadBlock(int offset, string keyword, BlockMode mode)
             {
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
                     return null;
@@ -110,12 +113,13 @@ namespace Pug.Internals
             (
                 Mode switch
                 {
-                    BlockMode.Replace => "block ",
-                    BlockMode.Prepend => "block prepend ",
-                    BlockMode.Append => "block append ",
+                    BlockMode.Replace => $"{c_keyword}",
+                    BlockMode.Prepend => $"{c_keyword} {c_prepend}",
+                    BlockMode.Append => $"{c_keyword} {c_append}",
                     _ => throw new NotSupportedException(Mode.ToString())
                 }
             );
+            output.Write(" ");
             output.Write(Value);
         }
     }

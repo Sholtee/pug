@@ -4,14 +4,13 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 
@@ -89,8 +88,9 @@ namespace Pug.Internals
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out UnbufferedCodeToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '-')
@@ -99,10 +99,7 @@ namespace Pug.Internals
             SourceLocation start = source.Location;
             int valueStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
-            tokens.Add
-            (
-                source.IsEndOfLine(valueStart) ? TryTokenizeBlock() : TryTokenizeStatement()
-            );
+            token = source.IsEndOfLine(valueStart) ? TryTokenizeBlock() : TryTokenizeStatement();
 
             return true;
 

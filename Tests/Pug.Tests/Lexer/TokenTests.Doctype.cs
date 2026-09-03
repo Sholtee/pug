@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class DoctypeTokenTests : TokenTest
     {
@@ -74,7 +72,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldAdvertiseDoctypeInPreamble() =>
-            Assert.That(Lexer.Preamble.ExpectedTokenNames, Does.Contain(nameof(DoctypeToken)));
+        public static void LexerMode_ShouldAdvertiseDoctypeInPreamble() =>
+            Assert.That(LexerMode.Preamble.ExpectedTokenNames, Does.Contain(nameof(DoctypeToken)));
     }
 }

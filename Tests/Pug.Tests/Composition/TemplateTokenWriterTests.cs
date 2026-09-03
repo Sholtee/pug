@@ -11,7 +11,7 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Internals;
+    using Lexer;
 
     [TestFixture]
     internal sealed class TemplateTokenWriterTests
@@ -58,7 +58,9 @@ namespace Pug.Composition.Tests
         [TestCase("#{tagName}")]
         [TestCase(".button")]
         [TestCase("#main")]
-        [TestCase("div(@spread(attrs))")]
+        [TestCase("div({...attrs})")]
+        [TestCase("div({!...attrs})")]
+        [TestCase("div({{...attrs}})")]
         [TestCase("extends layout.pug")]
         [TestCase("include includes/nav.pug")]
         [TestCase("p: strong")]
@@ -66,7 +68,7 @@ namespace Pug.Composition.Tests
         [TestCase("p #[span]")]
         [TestCase("p !{html}")]
         [TestCase("p(title!=html)")]
-        [TestCase("div(@spread(attrs) id=\"value\")")]
+        [TestCase("div({...attrs} id=\"value\")")]
         public static void Write_ShouldSerializeCanonicalStatements(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 
@@ -130,9 +132,9 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Write_ShouldSeparateAttributesWithoutCommas()
         {
-            string result = Serialize("p(class=\"a\" id=\"b\")");
+            string result = Serialize("p(class=\"a\" disabled id=\"b\")");
 
-            Assert.That(result, Is.EqualTo("p(class=\"a\" id=\"b\")\n"));
+            Assert.That(result, Is.EqualTo("p(class=\"a\" disabled id=\"b\")\n"));
             Assert.That(Serialize(result), Is.EqualTo(result));
         }
 

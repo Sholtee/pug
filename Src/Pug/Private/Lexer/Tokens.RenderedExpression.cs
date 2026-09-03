@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a rendered expression token for buffered C# output.
@@ -13,8 +11,9 @@ namespace Pug.Internals
     /// <example><code><![CDATA[= pageTitle]]></code></example>
     internal sealed record RenderedExpressionToken : RenderedValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out RenderedExpressionToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int valueStart;
@@ -41,17 +40,14 @@ namespace Pug.Internals
             if (source.IsEndOfLine(valueStart))
                 return false;
 
-            tokens.Add
-            (
-                new RenderedExpressionToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
-                    End = source.Consume(tokenEnd),
-                    MustEscape = mustEscape
-                }
-            );
+            token = new RenderedExpressionToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
+                End = source.Consume(tokenEnd),
+                MustEscape = mustEscape
+            };
 
             return true;
         }

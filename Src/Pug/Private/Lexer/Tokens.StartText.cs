@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Consumes the leading separator that starts inline text after a statement without producing a real token.
@@ -13,22 +11,20 @@ namespace Pug.Internals
     /// <example><code><![CDATA[p Inline text]]></code></example>
     internal sealed record StartTextToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out StartTextToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not ' ')
                 return false;
 
-            tokens.Add
-            (
-                new StartTextToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(1)
-                }
-            );
+            token = new StartTextToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(1)
+            };
 
             return true;
         }

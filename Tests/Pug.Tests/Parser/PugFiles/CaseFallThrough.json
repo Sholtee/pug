@@ -16,17 +16,14 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Ready",
+                  "Expression": "\u0022Ready\u0022",
+                  "MustEscape": true,
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
@@ -40,17 +37,14 @@
           "Body": [
             {
               "$type": "ElementNode",
-              "Name": {
-                "$type": "StaticElementName",
-                "Value": "p"
-              },
+              "Name": "\u0022p\u0022",
               "Attributes": [],
-
               "IsSelfClosing": false,
               "Body": [
                 {
                   "$type": "TextNode",
-                  "Value": "Unknown",
+                  "Expression": "\u0022Unknown\u0022",
+                  "MustEscape": true,
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],

@@ -4,20 +4,18 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 
     /// <summary>
-    /// Represents an <c>attribute</c> token for a single attribute name and its C# value expression.
+    /// Represents an <c>attribute</c> token for a single attribute name and its optional C# value expression.
     /// </summary>
     /// <example><code><![CDATA[input(type="checkbox" checked)]]></code></example>
-    internal sealed record AttributeToken : RenderedValueToken
+    internal record AttributeToken : AttributeItemToken
     {
         #region Private
         private static bool TryReadName(SourceReader source, ref int offset, out string name)
@@ -81,17 +79,9 @@ namespace Pug.Internals
         /// </summary>
         public required string Name { get; init; }
 
-        /// <summary>
-        /// Gets a value indicating whether a trailing separator is followed by non-closing content.
-        /// </summary>
-        /// <remarks>
-        /// The following content has not yet been tokenized, so a value of <see langword="true" />
-        /// does not guarantee that it forms another valid attribute.
-        /// </remarks>
-        public required bool HasFollowingItem { get; init; }
-
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out AttributeToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int
@@ -101,35 +91,20 @@ namespace Pug.Internals
             if (!TryReadName(source, ref offset, out string name))
                 return false;
 
-            if (!TryReadValue(source, ref offset, out ExpressionSyntax expression, out bool mustEscape))
+            _ = TryReadValue(source, ref offset, out ExpressionSyntax expression, out bool mustEscape);
+
+            int trailingOffset = GetTrailingOffset(source, offset);
+
+            token = new AttributeToken
             {
-                expression = SyntaxFactory.LiteralExpression
-                (
-                    SyntaxKind.StringLiteralExpression,
-                    SyntaxFactory.Literal(name)
-                );
-                mustEscape = false;
-            }
-
-            int trailingOffset = offset + source.Skip(offset, c_whitespaceCharacters);
-
-            // "," is allowed (but optional) after attributes
-            if (source.Peek(trailingOffset) is ',')
-                trailingOffset++;
-
-            tokens.Add
-            (
-                new AttributeToken
-                {
-                    Document = source.Document,
-                    HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                    Start = source.Consume(leadingWhitespace),
-                    End = source.Consume(offset - leadingWhitespace),
-                    Name = name,
-                    Expression = expression,
-                    MustEscape = mustEscape
-                }
-            );
+                Document = source.Document,
+                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
+                Start = source.Consume(leadingWhitespace),
+                End = source.Consume(offset - leadingWhitespace),
+                Name = name,
+                Expression = expression,
+                MustEscape = mustEscape
+            };
 
             source.Consume(trailingOffset - offset);
 
@@ -139,8 +114,12 @@ namespace Pug.Internals
         public override void WriteTo(ITextOutput output)
         {
             output.Write(Name);
-            output.Write(MustEscape ? "=" : "!=");
-            output.Write(Expression.ToFullString());
+
+            if (Expression is not null)
+            {
+                output.Write(MustEscape ? "=" : "!=");
+                output.Write(Expression.ToFullString());
+            }
 
             if (HasFollowingItem)
                 output.Write(" ");

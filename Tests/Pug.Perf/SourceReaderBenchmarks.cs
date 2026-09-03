@@ -10,7 +10,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace Pug.Perf
 {
-    using Internals;
+    using Lexer;
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]

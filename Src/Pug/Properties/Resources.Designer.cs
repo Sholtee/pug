@@ -149,7 +149,34 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Filter &quot;{0}&quot; is not registered..
+        /// </summary>
+        internal static string FilterHelpers_FilterNotFound {
+            get {
+                return ResourceManager.GetString("FilterHelpers_FilterNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid HTML attribute name..
+        /// </summary>
+        internal static string HtmlWriter_InvalidAttributeName {
+            get {
+                return ResourceManager.GetString("HtmlWriter_InvalidAttributeName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Replace &quot;&amp;attributes(expression)&quot; with &quot;{...expression}&quot;, or use &quot;{!...expression}&quot; when its values must remain unescaped..
+        /// </summary>
+        internal static string AndAttributesToken_Unsupported {
+            get {
+                return ResourceManager.GetString("AndAttributesToken_Unsupported", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Only dictionaries support non-integer keys..
         /// </summary>
@@ -187,7 +214,7 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Mixin parameters cannot have attributes or modifiers..
+        ///   Looks up a localized string similar to Mixin parameters cannot have attributes, modifiers, or the reserved name &quot;block&quot;..
         /// </summary>
         internal static string MixinToken_InvalidParameters {
             get {
@@ -210,6 +237,15 @@ namespace Pug.Properties {
         internal static string Parser_UnexpectedToken {
             get {
                 return ResourceManager.GetString("Parser_UnexpectedToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Current token cannot be consumed..
+        /// </summary>
+        internal static string TokenCursor_CannotConsumeCurrentToken {
+            get {
+                return ResourceManager.GetString("TokenCursor_CannotConsumeCurrentToken", resourceCulture);
             }
         }
         
@@ -273,6 +309,60 @@ namespace Pug.Properties {
         internal static string ValueToken_InvalidExpression {
             get {
                 return ResourceManager.GetString("ValueToken_InvalidExpression", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dynamic assemblies cannot be used as compilation references..
+        /// </summary>
+        internal static string AssemblyReferenceList_DynamicAssembly {
+            get {
+                return ResourceManager.GetString("AssemblyReferenceList_DynamicAssembly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Compilation failed: {0}.
+        /// </summary>
+        internal static string Compiler_CompilationFailed {
+            get {
+                return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A document name is required..
+        /// </summary>
+        internal static string LoweringRequest_MissingDocumentName {
+            get {
+                return ResourceManager.GetString("LoweringRequest_MissingDocumentName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A lowering rule is already registered for node type '{0}'..
+        /// </summary>
+        internal static string LoweringRuleSet_DuplicateRegistration {
+            get {
+                return ResourceManager.GetString("LoweringRuleSet_DuplicateRegistration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No lowering rule is registered for node type '{0}' at source span {1}..
+        /// </summary>
+        internal static string LoweringRuleSet_MissingRegistration {
+            get {
+                return ResourceManager.GetString("LoweringRuleSet_MissingRegistration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The value is not a supported literal..
+        /// </summary>
+        internal static string SyntaxLowererBase_UnsupportedLiteral {
+            get {
+                return ResourceManager.GetString("SyntaxLowererBase_UnsupportedLiteral", resourceCulture);
             }
         }
     }

@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents the <c>start-attributes</c> token that opens a parenthesized attribute list.
@@ -13,22 +11,20 @@ namespace Pug.Internals
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record StartAttributesToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out StartAttributesToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '(')
                 return false;
 
-            tokens.Add
-            (
-                new StartAttributesToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Consume(1)
-                }
-            );
+            token = new StartAttributesToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                End = source.Consume(1)
+            };
 
             return true;
         }

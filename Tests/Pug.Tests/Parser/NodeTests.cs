@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Composition;
 
     internal abstract class NodeTest
     {

@@ -20,7 +20,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Internals;
+    using Composition;
 
     [TestFixture]
     internal sealed class ParserTests
@@ -65,8 +65,6 @@ namespace Pug.Parser.Tests
                 if
                 (
                     typeInfo.Type != typeof(Node) &&
-                    typeInfo.Type != typeof(ElementName) &&
-                    typeInfo.Type != typeof(AttributeValue) &&
                     typeInfo.Type != typeof(ElementAttributeItem)
                 )
                 {

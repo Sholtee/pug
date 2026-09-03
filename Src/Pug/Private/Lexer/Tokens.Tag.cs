@@ -4,9 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 
@@ -21,8 +20,9 @@ namespace Pug.Internals
     /// </example>
     internal sealed record TagToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out TagToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int tokenEnd = source.Skip(0, c_wordCharacters);
@@ -49,16 +49,13 @@ namespace Pug.Internals
                     );
             }
 
-            tokens.Add
-            (
-                new TagToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = tagName.ToString(),
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new TagToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = tagName.ToString(),
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }

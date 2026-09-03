@@ -1,0 +1,7 @@
+switch (role)
+{
+    case Role.User:
+    {
+        break;
+    }
+}

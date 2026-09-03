@@ -176,39 +176,52 @@ tag-only.
 ## Attribute Spreads
 
 PugJS expands an attribute object with a separate `&attributes(...)` tag
-modifier. PUG instead represents a spread as an ordered item inside the normal
-parenthesized attribute list, introduced by `@spread(...)`:
+modifier whose values are not automatically escaped. PUG instead represents a
+spread as an ordered expansion inside the normal parenthesized attribute list.
+`{...expression}` escapes every expanded value, while `{!...expression}` writes every value
+without escaping:
 
 ```pug
 //- PugJS
 div(attr=value)&attributes(dynamicAttributes)
 
-//- PUG
-div(attr=value @spread(dynamicAttributes))
+//- PUG, preserving PugJS escaping behavior
+div(attr=value {!...dynamicAttributes})
+
+//- PUG, escaping the expanded values
+div(attr=value {...dynamicAttributes})
 ```
 
 Spreads and ordinary attributes may be interleaved and are applied from left to
 right. This makes base values and later overrides explicit in one list:
 
 ```pug
-div(@spread(base) attr=value @spread(overrides))
+div({...base} attr=value {!...trustedOverrides})
 ```
 
-Here `base` is applied first, the explicit `attr` follows it, and `overrides` is
-applied last. Multiple spreads are allowed. Commas remain optional, but can be
-used when a preceding C# construct could otherwise treat the next spread marker
-as an invalid continuation:
+Here `base` is applied first, the explicit `attr` follows it, and
+`trustedOverrides` is applied last. Multiple spreads are allowed, and commas
+remain optional separators:
 
 ```pug
-div(attr=(Type), @spread(overrides))
+div(attr=(Type), {...overrides})
 ```
 
-An `@` inside an attribute value remains part of the C# expression, so a
-verbatim identifier is not mistaken for a spread:
+Only the exact `{...` and `{!...` sequences at an attribute-item boundary introduce
+a spread. Wrapping a spread-shaped name in an additional pair of braces, such as
+`{{...attributes}}`, emits `{...attributes}` as an ordinary valueless attribute
+instead. The final two braces in the first closing run terminate this raw escape;
+embedded `}}` is not supported. Framework-style attribute names remain ordinary
+attributes:
 
 ```pug
-div(attr=@value)
+template(#default #[dynamicSlot])
+button(@click=handler @[dynamicEvent]=handler)
+component(:[dynamicAttribute]=value)
 ```
+
+The PugJS `&attributes(expression)` form produces a targeted migration
+diagnostic describing its escaped and unescaped replacements.
 
 ## Inline Content Ends the Tag Body
 
@@ -269,7 +282,7 @@ PugJS allows a tag-style attribute list to follow a mixin call:
 
 PUG treats the mixin invocation as complete after its ordinary argument list,
 apart from an optional caller block. It does not accept a second parenthesized
-attribute list, `.class` or `#id` shorthand, an `@spread(attributes)` spread, inline
+attribute list, `.class` or `#id` shorthand, a `{...attributes}` spread, inline
 text, rendered expressions, or a dot/pipeless-text continuation. Pass
 attribute values as regular parameters instead:
 

@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Base type for lexer tokens that carry a typed value.

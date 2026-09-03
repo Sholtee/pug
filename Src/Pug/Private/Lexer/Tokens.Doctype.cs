@@ -3,9 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     /// <summary>
     /// Represents a <c>doctype</c> token.
@@ -13,30 +11,30 @@ namespace Pug.Internals
     /// <example><code><![CDATA[doctype html]]></code></example>
     internal sealed record DoctypeToken : KeywordValueToken
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        private const string c_keyword = "doctype";
+
+        public static bool TryTokenize(LexerState state, out DoctypeToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordValue(source, "doctype", out string value, out int tokenEnd))
+            if (!TryReadKeywordValue(source, c_keyword, out string value, out int tokenEnd))
                 return false;
 
-            tokens.Add
-            (
-                new DoctypeToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,  // empty values are allowed
-                    End = source.Consume(tokenEnd)
-                }
-            );
+            token = new DoctypeToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,  // empty values are allowed
+                End = source.Consume(tokenEnd)
+            };
 
             return true;
         }
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("doctype");
+            output.Write(c_keyword);
 
             if (Value.Length > 0)
             {

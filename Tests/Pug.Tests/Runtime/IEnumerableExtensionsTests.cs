@@ -10,9 +10,8 @@ using System.Linq;
 
 using NUnit.Framework;
 
-namespace Pug.Tests
+namespace Pug.Runtime.Tests
 {
-    using Internals;
     using Properties;
 
     [TestFixture]

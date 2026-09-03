@@ -7,8 +7,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Pug.Internals
+namespace Pug.Composition
 {
+    using Lexer;
+
     /// <summary>
     /// Provides the stream state used by tokens to write a canonical Pug template.
     /// </summary>

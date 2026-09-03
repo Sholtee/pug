@@ -6,36 +6,33 @@
 using System;
 using System.IO;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
     using Properties;
 
     [TestFixture]
     internal sealed class AttributeTokenTests : ExpressionTokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldReturnAttributeTokenWithNameAsStringValue()
+        public static void TryTokenize_ShouldReturnValuelessAttributeToken()
         {
             using SourceReader source = new(new StringReader("checked disabled"));
 
-            AttributeToken token = AssertExpressionToken<AttributeToken>
-            (
-                new LexerState(source),
-                new SourceLocation(1, 1),
-                new SourceLocation(1, 8),
-                "\"checked\""
-            );
+            Token result = AssertTokenizes<AttributeToken>(new LexerState(source));
+
+            Assert.That(result, Is.TypeOf<AttributeToken>());
+
+            AttributeToken token = (AttributeToken) result;
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.End, Is.EqualTo(new SourceLocation(1, 8)));
                     Assert.That(token.Name, Is.EqualTo("checked"));
-                    Assert.That(token.Expression, Is.TypeOf<LiteralExpressionSyntax>());
+                    Assert.That(token.Expression, Is.Null);
                     Assert.That(token.MustEscape, Is.False);
                 }
             );
@@ -131,6 +128,8 @@ namespace Pug.Lexer.Tests
         [TestCase("class=\"cica\" + variable next", "\"cica\" + variable")]
         [TestCase("class=await GetClassAsync() next", "await GetClassAsync()")]
         [TestCase("class=(await GetClassAsync()).Value next", "(await GetClassAsync()).Value")]
+        [TestCase("class=\"value {...notSpread}\" next", "\"value {...notSpread}\"")]
+        [TestCase("class=\"value {!...notSpread}\" next", "\"value {!...notSpread}\"")]
         public static void TryTokenize_ShouldReadSpacedCSharpExpression(string input, string expression)
         {
             int tokenEnd = input.IndexOf(" next", StringComparison.Ordinal);
@@ -153,6 +152,43 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
+        }
+
+        [TestCase("attr=value {...attrs}", "{...attrs}")]
+        [TestCase("attr=value {!...attrs}", "{!...attrs}")]
+        public static void TryTokenize_ShouldStopBeforeAttributeSpread(string input, string remaining)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 11),
+                "value"
+            );
+
+            Assert.That(token.HasFollowingItem, Is.True);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 12)));
+            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveSpreadSyntaxInsideSingleLineComment()
+        {
+            const string c_input = "class=value // {...notSpread}";
+            using SourceReader source = new(new StringReader(c_input));
+
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                new LexerState(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, c_input.Length + 1),
+                "value // {...notSpread}"
+            );
+
+            Assert.That(token.HasFollowingItem, Is.False);
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
         }
 
         [TestCase("title=\"unterminated", 7)]

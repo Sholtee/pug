@@ -1,0 +1,1 @@
+htmlWriter.WriteDocType("html", null, null, null);

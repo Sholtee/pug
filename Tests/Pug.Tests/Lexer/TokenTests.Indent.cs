@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Internals;
-
     [TestFixture]
     internal sealed class IndentTokenTests : TokenTest
     {
@@ -22,14 +20,13 @@ namespace Pug.Lexer.Tests
             LexerState state = new(source);
             state.Indentation.IndentCharacter = ' ';
             state.Indentation.PushIndent(2);
-            Token[] tokens = [];
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(IndentToken.TryTokenize(state, tokens, new LineIndentation(1, indents, ' ')), Is.False);
-                    Assert.That(tokens, Is.Empty);
+                    Assert.That(IndentToken.TryTokenize(state, new LineIndentation(1, indents, ' '), out IndentToken token), Is.False);
+                    Assert.That(token, Is.Null);
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
                     Assert.That(state.Indentation.NextIndent, Is.Zero);

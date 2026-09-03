@@ -7,8 +7,10 @@ using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Represents one branch of a conditional chain.
     /// </summary>
@@ -31,7 +33,7 @@ namespace Pug.Internals
 
             parser.SkipNewlines();
 
-            while (parser.TryConsume(out ElseIfToken elseIf))
+            while (parser.TryConsume(out ElseIfToken? elseIf))
             {
                 branches.Add
                 (
@@ -46,7 +48,7 @@ namespace Pug.Internals
                 parser.SkipNewlines();
             }
 
-            if (parser.TryConsume(out ElseToken @else))
+            if (parser.TryConsume(out ElseToken? @else))
             {
                 branches.Add
                 (

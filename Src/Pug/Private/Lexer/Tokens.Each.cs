@@ -4,14 +4,13 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug.Internals
+namespace Pug.Lexer
 {
     using Properties;
 
@@ -22,6 +21,10 @@ namespace Pug.Internals
     internal sealed record EachToken : ExpressionToken
     {
         #region Private
+        private const string
+            c_keyword = "each",
+            c_in = "in";
+
         private static void ReadDeclarations(SourceReader source, int start, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out int tokenEnd)
         {
             if (source.Peek(start) is not '(')
@@ -82,13 +85,14 @@ namespace Pug.Internals
         /// </summary>
         public required VariableDeclarationSyntax? Key { get; init; }
 
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static bool TryTokenize(LexerState state, out EachToken token)
         {
+            token = null!;
             SourceReader source = state.Source;
 
             int offset = 0;
 
-            if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals("each", StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
+            if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals(c_keyword, StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
                 return false;
 
             SkipInlineWhitespaces();
@@ -100,7 +104,7 @@ namespace Pug.Internals
             // TryReadNext() may modify the offset
             int keywordStart = offset;
 
-            if (!TryReadNext(out keyword) || !keyword.Equals("in", StringComparison.Ordinal))
+            if (!TryReadNext(out keyword) || !keyword.Equals(c_in, StringComparison.Ordinal))
                 throw new SourceException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart), source.Document);
 
             SkipInlineWhitespaces();
@@ -111,18 +115,15 @@ namespace Pug.Internals
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
                 throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
 
-            tokens.Add
-            (
-                new EachToken
-                {
-                    Document = source.Document,
-                    Start = source.Location,
-                    Value = value,
-                    Key = key,
-                    Expression = expression,
-                    End = source.Consume(offset),
-                }
-            );
+            token = new EachToken
+            {
+                Document = source.Document,
+                Start = source.Location,
+                Value = value,
+                Key = key,
+                Expression = expression,
+                End = source.Consume(offset),
+            };
 
             return true;
 
@@ -142,7 +143,7 @@ namespace Pug.Internals
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write("each (");
+            output.Write($"{c_keyword} (");
             output.Write(Value.ToFullString());
 
             if (Key is { } key)
@@ -151,7 +152,7 @@ namespace Pug.Internals
                 output.Write(key.ToFullString());
             }
 
-            output.Write(") in ");
+            output.Write($") {c_in} ");
             output.Write(Expression.ToFullString());
         }
     }
