@@ -102,7 +102,7 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.That
             (
-                context.LowerAsBlock(new Block(new DoctypeNode(default, "statement"))).NormalizeWhitespace().ToFullString(),
+                context.LowerAsBlock(new Block(new DoctypeNode(default, "statement"))).NormalizeWhitespace(eol: Environment.NewLine).ToFullString(),
                 Is.EqualTo(string.Join(Environment.NewLine, "{", "    statement;", "}"))
             );
         }

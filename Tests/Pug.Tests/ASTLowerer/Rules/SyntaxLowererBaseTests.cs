@@ -36,7 +36,7 @@ namespace Pug.ASTLowerer.Tests
 
         private LoweringContext _context = null!;
 
-        private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace().ToFullString();
+        private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace(eol: Environment.NewLine).ToFullString();
         #endregion
 
         public static IEnumerable<object[]> CreateTypeTestCases
