@@ -70,6 +70,7 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Catalog")]
         [TestCase("Article")]
         [TestCase("Composed")]
+        [TestCase("MergedUsings")]
         public void Lower_RuntimeTemplateShouldMatchCompleteCSharpSnapshot(string name)
         {
             CompilationUnitSyntax unit = LowerRuntimeTemplate(name, CompilationContext.CreateDefault());
@@ -80,6 +81,7 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Catalog")]
         [TestCase("Article")]
         [TestCase("Composed")]
+        [TestCase("MergedUsings")]
         public void Lower_RuntimeTemplateShouldCompileWithCollectedReferences(string name)
         {
             CompilationContext context = CompilationContext.CreateDefault();
@@ -100,6 +102,7 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Catalog")]
         [TestCase("Article")]
         [TestCase("Composed")]
+        [TestCase("MergedUsings")]
         public void Lower_SourceTemplateShouldCompileInConsumingCompilation(string name)
         {
             CompilationContext references = CompilationContext.CreateDefault();
