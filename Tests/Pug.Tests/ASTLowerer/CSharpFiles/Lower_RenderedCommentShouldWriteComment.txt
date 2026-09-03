@@ -1,1 +1,1 @@
-htmlWriter.WriteComment(" Rendered comment");
+__htmlWriter.WriteComment(" Rendered comment");

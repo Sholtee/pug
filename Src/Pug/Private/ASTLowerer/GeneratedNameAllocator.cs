@@ -17,7 +17,7 @@ namespace Pug.ASTLowerer
         private readonly Dictionary<string, StrongBox<int>> _nextSuffixes = [];
 
         /// <summary>
-        /// Allocates the next identifier using <paramref name="prefix"/>.
+        /// Allocates the next identifier using the reserved <c>__</c> prefix and <paramref name="prefix"/>.
         /// </summary>
         public string Allocate(string prefix)
         {
@@ -28,7 +28,7 @@ namespace Pug.ASTLowerer
             }
 
             int suffix = nextSuffix.Value++;
-            return string.Concat(prefix, "_", suffix.ToString(CultureInfo.InvariantCulture));
+            return string.Concat("__", prefix, "_", suffix.ToString(CultureInfo.InvariantCulture));
         }
     }
 }

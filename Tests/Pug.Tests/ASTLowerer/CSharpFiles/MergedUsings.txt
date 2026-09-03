@@ -7,36 +7,36 @@ namespace Pug.Generated
 {
     internal static class Template_87DD544FA63FB62C7349780D2C2793D1
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> __options)
         {
-            using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(output);
-            global::System.String Title = options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = options.Data.Products;
-            global::System.Collections.IDictionary Attributes = options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = options.Data.IsAdmin;
-            global::System.String ElementName = options.Data.ElementName;
-            global::System.String TrustedHtml = options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = options.Data.Body;
+            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+            global::System.String Title = __options.Data.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = __options.Data.Products;
+            global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
+            global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
+            global::System.Boolean IsAdmin = __options.Data.IsAdmin;
+            global::System.String ElementName = __options.Data.ElementName;
+            global::System.String TrustedHtml = __options.Data.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __options.Data.Body;
             async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
             {
-                htmlWriter.WriteStartElement("section");
+                __htmlWriter.WriteStartElement("section");
                 {
-                    htmlWriter.WriteStartElement("h1");
+                    __htmlWriter.WriteStartElement("h1");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )await Task.FromResult(heading));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )await Task.FromResult(heading));
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    htmlWriter.WriteStartElement("p");
+                    __htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )count.ToString("N0", CultureInfo.InvariantCulture));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )count.ToString("N0", CultureInfo.InvariantCulture));
                     }
 
-                    htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteFullEndElement();
                 }
 
-                htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteFullEndElement();
             }
 
             StringBuilder title = new StringBuilder(Title);

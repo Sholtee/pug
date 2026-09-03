@@ -1,7 +1,7 @@
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
     string text = "PUG";
-    htmlWriter.WriteStartElement("span");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("span");
+    __htmlWriter.WriteFullEndElement();
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();

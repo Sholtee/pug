@@ -26,7 +26,7 @@ namespace Pug.ASTLowerer
     internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
     {
         #region Private
-        private static readonly IdentifierNameSyntax s_outputParameterName = IdentifierName("output");
+        private static readonly IdentifierNameSyntax s_outputParameterName = IdentifierName("__output");
 
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 

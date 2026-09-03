@@ -45,8 +45,8 @@ namespace Pug.ASTLowerer
 
         private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            // htmlWriter.WriteStartElement("div"); or
-            // htmlWriter.WriteStartElement((elementName).ToString());
+            // __htmlWriter.WriteStartElement("div"); or
+            // __htmlWriter.WriteStartElement((elementName).ToString());
             ExpressionSyntax name = node.Name.Kind() is SyntaxKind.StringLiteralExpression ? node.Name : InvocationExpression
             (
                 MemberAccessExpression
@@ -116,7 +116,7 @@ namespace Pug.ASTLowerer
                 // Call the extension as a fully qualified static method because generated documents do not import
                 // Pug.Runtime:
                 //   global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-                //       htmlWriter, new global::Pug.Runtime.AttributeItem(...), ...);
+                //       __htmlWriter, new global::Pug.Runtime.AttributeItem(...), ...);
                 attributes.Insert(0, context.HtmlWriter);
 
                 output.Add

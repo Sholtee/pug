@@ -44,7 +44,7 @@ namespace Pug.ASTLowerer
 
         /// <summary>
         /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
-        /// <c>htmlWriter.WriteDocType(value, null, null, null)</c>.
+        /// <c>__htmlWriter.WriteDocType(value, null, null, null)</c>.
         /// </summary>
         private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output) => output.Add
         (
@@ -60,7 +60,7 @@ namespace Pug.ASTLowerer
         );
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>htmlWriter.WriteComment(value)</c> for
+        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__htmlWriter.WriteComment(value)</c> for
         /// a rendered comment; a silent comment produces no statement.
         /// </summary>
         private void Lower(CommentNode node, LoweringContext context, IList<StatementSyntax> output)

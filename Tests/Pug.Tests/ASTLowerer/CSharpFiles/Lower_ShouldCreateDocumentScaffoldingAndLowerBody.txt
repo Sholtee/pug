@@ -6,10 +6,10 @@ namespace Pug.Generated
 {
     internal static class Template_F8138DA0C8E84E8132BF4C381D29DD7C
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Pug.Tests.PageData> options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Tests.PageData> __options)
         {
-            using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(output);
-            string Title = options.Data.Title;
+            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+            string Title = __options.Data.Title;
             statement;
         }
     }

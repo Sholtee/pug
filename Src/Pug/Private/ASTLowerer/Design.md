@@ -261,8 +261,8 @@ Its responsibilities include:
 
 - Dispatching nodes through `LoweringRuleSet`.
 - Recursively lowering a `Block` into statements or a C# `BlockSyntax`.
-- Allocating collision-free generated identifiers such as `entry_0` and `hasValues_0`.
-- Providing stable expressions for generated variables such as `htmlWriter` and `options`.
+- Allocating generated identifiers with the reserved `__` prefix and deterministic suffixes, such as `__entry_0` and `__hasValues_0`.
+- Providing stable expressions for generated variables such as `__htmlWriter` and `__options`.
 - Carrying the current `LoweringRequest`.
 - Carrying the optional `CompilationContext` used for runtime metadata-reference collection.
 - Applying source annotations or line mapping consistently if source mapping is introduced.
@@ -293,6 +293,12 @@ internal sealed class LoweringContext
 ```
 
 Concrete lowerers always lower child blocks through this context. They do not invoke other concrete lowerers directly. This keeps recursive dispatch, generated-name handling, and future source mapping centralized.
+
+All generated implementation parameters and local variables use the reserved
+`__` prefix, including the renderer's `__output` parameter. Template identifiers
+and data-property names must avoid this prefix. The mixin callback parameter
+retains its required name, `block`. The allocator distinguishes generated names
+with per-prefix counters; it does not inspect or rename user identifiers.
 
 ## Concrete lowerers
 

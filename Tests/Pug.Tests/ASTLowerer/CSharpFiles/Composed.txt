@@ -6,146 +6,146 @@ namespace Pug.Generated
 {
     internal static class Template_3D297841EBF0708EAF176B80468F8BD7
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> __options)
         {
-            using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(output);
-            global::System.String Title = options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = options.Data.Products;
-            global::System.Collections.IDictionary Attributes = options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = options.Data.IsAdmin;
-            global::System.String ElementName = options.Data.ElementName;
-            global::System.String TrustedHtml = options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = options.Data.Body;
-            htmlWriter.WriteDocType("html", null, null, null);
-            htmlWriter.WriteStartElement("html");
+            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+            global::System.String Title = __options.Data.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = __options.Data.Products;
+            global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
+            global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
+            global::System.Boolean IsAdmin = __options.Data.IsAdmin;
+            global::System.String ElementName = __options.Data.ElementName;
+            global::System.String TrustedHtml = __options.Data.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __options.Data.Body;
+            __htmlWriter.WriteDocType("html", null, null, null);
+            __htmlWriter.WriteStartElement("html");
             {
-                htmlWriter.WriteStartElement("head");
+                __htmlWriter.WriteStartElement("head");
                 {
-                    htmlWriter.WriteStartElement("title");
+                    __htmlWriter.WriteStartElement("title");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )Title);
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Title);
                     }
 
-                    htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteFullEndElement();
                 }
 
-                htmlWriter.WriteFullEndElement();
-                htmlWriter.WriteStartElement("body");
+                __htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteStartElement("body");
                 {
-                    htmlWriter.WriteStartElement("header");
+                    __htmlWriter.WriteStartElement("header");
                     {
-                        htmlWriter.WriteStartElement("a");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("href", "/"));
+                        __htmlWriter.WriteStartElement("a");
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("href", "/"));
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Store");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Store");
                         }
 
-                        htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteFullEndElement();
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    htmlWriter.WriteStartElement("main");
+                    __htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteStartElement("main");
                     {
-                        htmlWriter.WriteStartElement("p");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "breadcrumb", false));
+                        __htmlWriter.WriteStartElement("p");
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "breadcrumb", false));
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Home / ", (object? )Title);
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Home / ", (object? )Title);
                         }
 
-                        htmlWriter.WriteFullEndElement();
-                        htmlWriter.WriteStartElement("hr");
-                        htmlWriter.WriteEndElement();
-                        htmlWriter.WriteStartElement("h1");
+                        __htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteStartElement("hr");
+                        __htmlWriter.WriteEndElement();
+                        __htmlWriter.WriteStartElement("h1");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )Title);
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Title);
                         }
 
-                        htmlWriter.WriteFullEndElement();
-                        htmlWriter.WriteStartElement("ul");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "products", false));
+                        __htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteStartElement("ul");
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "products", false));
                         {
-                            global::System.Boolean hasValues_0 = false;
+                            global::System.Boolean __hasValues_0 = false;
                             foreach (Product product in global::Pug.Runtime.IEnumerableExtensions.Each<Product>(Products))
                             {
-                                hasValues_0 = true;
-                                htmlWriter.WriteStartElement("li");
+                                __hasValues_0 = true;
+                                __htmlWriter.WriteStartElement("li");
                                 {
-                                    htmlWriter.WriteStartElement("span");
+                                    __htmlWriter.WriteStartElement("span");
                                     {
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )product.Name);
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )product.Name);
                                     }
 
-                                    htmlWriter.WriteFullEndElement();
+                                    __htmlWriter.WriteFullEndElement();
                                     if (product.Stock > 0)
                                     {
-                                        htmlWriter.WriteStartElement("span");
+                                        __htmlWriter.WriteStartElement("span");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"In stock");
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"In stock");
                                         }
 
-                                        htmlWriter.WriteFullEndElement();
+                                        __htmlWriter.WriteFullEndElement();
                                     }
                                     else
                                     {
-                                        htmlWriter.WriteStartElement("span");
+                                        __htmlWriter.WriteStartElement("span");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Sold out");
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Sold out");
                                         }
 
-                                        htmlWriter.WriteFullEndElement();
+                                        __htmlWriter.WriteFullEndElement();
                                     }
                                 }
 
-                                htmlWriter.WriteFullEndElement();
+                                __htmlWriter.WriteFullEndElement();
                             }
 
-                            if (!hasValues_0)
+                            if (!__hasValues_0)
                             {
-                                htmlWriter.WriteStartElement("li");
+                                __htmlWriter.WriteStartElement("li");
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"No products");
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"No products");
                                 }
 
-                                htmlWriter.WriteFullEndElement();
+                                __htmlWriter.WriteFullEndElement();
                             }
                         }
 
-                        htmlWriter.WriteFullEndElement();
-                        htmlWriter.WriteStartElement("p");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "total", false));
+                        __htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteStartElement("p");
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "total", false));
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )Products.Count());
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Products.Count());
                         }
 
-                        htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteFullEndElement();
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    htmlWriter.WriteStartElement("footer");
+                    __htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteStartElement("footer");
                     {
-                        htmlWriter.WriteStartElement("p");
+                        __htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Copyright");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Copyright");
                         }
 
-                        htmlWriter.WriteFullEndElement();
-                        htmlWriter.WriteStartElement("a");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("href", "/help"));
+                        __htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteStartElement("a");
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("href", "/help"));
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Help");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Help");
                         }
 
-                        htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteFullEndElement();
                     }
 
-                    htmlWriter.WriteFullEndElement();
+                    __htmlWriter.WriteFullEndElement();
                 }
 
-                htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteFullEndElement();
             }
 
-            htmlWriter.WriteFullEndElement();
+            __htmlWriter.WriteFullEndElement();
         }
     }
 }

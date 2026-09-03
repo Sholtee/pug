@@ -20,7 +20,7 @@ belongs to the consuming compilation and is emitted as fully qualified type
 syntax.
 
 ```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Example.PageData> __options);
 ```
 
 `DocumentLowerer` emits this method in an internal `Template_<hash>`

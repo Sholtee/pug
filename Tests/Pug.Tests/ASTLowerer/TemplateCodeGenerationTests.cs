@@ -82,6 +82,7 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Article")]
         [TestCase("Composed")]
         [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
         public void Lower_RuntimeTemplateShouldCompileWithCollectedReferences(string name)
         {
             CompilationContext context = CompilationContext.CreateDefault();
@@ -103,6 +104,7 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Article")]
         [TestCase("Composed")]
         [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
         public void Lower_SourceTemplateShouldCompileInConsumingCompilation(string name)
         {
             CompilationContext references = CompilationContext.CreateDefault();

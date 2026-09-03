@@ -1,0 +1,5 @@
+- string output = "output", options = "options", htmlWriter = "writer", entry_0 = "entry", hasValues_0 = "values"
+each (string value, int index) in new[] { output, options, htmlWriter, entry_0, hasValues_0 }
+  p(data-index=index)= value
+else
+  p= hasValues_0

@@ -50,6 +50,20 @@ Runtime compilation declares its data contract through `Compile<TData>(Stream)`,
 
 At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
 
+Generated renderer parameters and local variables use the reserved `__` prefix,
+such as `__output`, `__options`, `__htmlWriter`, and `__entry_0`. Avoid this prefix
+in template identifiers and data-property names. User-defined names are preserved,
+so a template can use ordinary names such as `output`, `options`, and `htmlWriter`:
+
+```pug
+- string output = "Hello"
+p= output
+```
+
+The mixin callback parameter retains its required name, `block`. The prefix is a
+naming convention; the generator does not scan user code for collisions with
+reserved names.
+
 Source-generated catalogs
 -------------------------
 

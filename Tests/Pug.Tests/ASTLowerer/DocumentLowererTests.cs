@@ -106,7 +106,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::System.String Title = options.Data.Title;")
+                Is.EqualTo("global::System.String Title = __options.Data.Title;")
             );
         }
 
@@ -134,7 +134,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("string Title = options.Data.Title;")
+                Is.EqualTo("string Title = __options.Data.Title;")
             );
         }
 

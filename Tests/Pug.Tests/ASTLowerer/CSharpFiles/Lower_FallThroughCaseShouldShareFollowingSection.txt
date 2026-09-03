@@ -3,7 +3,7 @@ switch (role)
     case Role.Owner:
     case Role.Admin:
     {
-        htmlWriter.WriteComment(" Administrator");
+        __htmlWriter.WriteComment(" Administrator");
         break;
     }
 }
