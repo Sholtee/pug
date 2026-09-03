@@ -857,7 +857,8 @@ name `block` is reserved and rejected while parsing because every generated
 signature ends with an optional `MixinBlock` value, avoiding the need to
 analyze whether the mixin body uses the special `block` keyword. A default
 value represents a call without indented content; otherwise the value wraps
-the caller-block callback.
+the caller-block callback. Calls pass this value as the named `block` argument,
+so omitted optional parameters and reordered named arguments remain valid.
 
 ### Declaration and call
 
@@ -940,7 +941,7 @@ await wrapper("Empty");
 
 await wrapper(
     "Details",
-    new global::Pug.Runtime.MixinBlock(async () =>
+    block: new global::Pug.Runtime.MixinBlock(async () =>
     {
         htmlWriter.WriteStartElement("p");
         {

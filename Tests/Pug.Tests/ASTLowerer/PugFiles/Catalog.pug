@@ -1,0 +1,51 @@
+using System.Linq
+using Pug.ASTLowerer.Tests
+
+doctype html
+html(lang="en")
+  head
+    title= Title
+  body
+    // Catalog content
+    //- This note must never reach the generated C#.
+    header#top.page-header(data-title=Title)
+      h1 #{Title} #[small #{Products.Count} products]
+      if IsAdmin
+        a(href="/admin") Manage catalog
+      else if IsAuthenticated
+        a(href="/account") My account
+      else
+        a(href="/login") Sign in
+    main.catalog({...Attributes} class=new[] { "grid", "responsive" } style="display: grid;" data-title!="Catalog &amp; offers")
+      each (Product product, int index) in Products.Where(product => product.Stock >= 0)
+        article.product(data-index=index)
+          h2= product.Name
+          case product.Stock
+            when 0
+              - string status = "Sold out"
+              p.status= status
+            when 1
+            when 2
+              - string status = "Almost gone"
+              p.status= status
+            default
+              - string status = "Available"
+              p.status= status
+          ul.tags
+            each (string tag) in product.Tags
+              li= tag
+            else
+              li No tags
+          button(disabled data-product=product.Name) Add to cart
+      else
+        p.empty No products found
+    unless IsAuthenticated
+      p Sign in to save your favorites.
+    nav.pagination
+      - int page = 1
+      while page <= 3
+        a(href="/catalog?page=" + page)= page
+        - page++
+    #{ElementName}(data-kind="promotion")
+      | !{TrustedHtml}
+    br/

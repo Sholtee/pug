@@ -1,0 +1,13 @@
+extends Layout.pug
+using System.Linq
+
+prepend breadcrumb
+  p.breadcrumb Home / #{Title}
+
+block content
+  h1= Title
+  include ProductList.pug
+  p.total= Products.Count()
+
+append footer
+  a(href="/help") Help

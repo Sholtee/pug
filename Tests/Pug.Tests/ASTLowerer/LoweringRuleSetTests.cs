@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -26,6 +28,42 @@ namespace Pug.ASTLowerer.Tests
 
             public LoweringRuleSet Register(LoweringRuleSet rules) =>
                 rules.Register<DoctypeNode>(static (_, _, _) => { });
+        }
+
+        private static IEnumerable<Type> ConcreteNodeTypes => typeof(Node).Assembly
+                    .GetTypes()
+                    .Where(static type => !type.IsAbstract && typeof(Node).IsAssignableFrom(type))
+                    .OrderBy(static type => type.FullName, StringComparer.Ordinal);
+
+        [TestCaseSource(nameof(ConcreteNodeTypes))]
+        public void CreateDefault_ShouldRegisterEveryConcreteParserNodeExactlyOnce(Type nodeType)
+        {
+            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
+            MethodInfo register = typeof(LoweringRuleSet)
+                .GetMethods()
+                .Single(static method => method.Name is nameof(LoweringRuleSet.Register) && method.GetParameters().Length is 1)
+                .MakeGenericMethod(nodeType);
+            LowerNode<Node> duplicate = static (_, _, _) => { };
+
+            TargetInvocationException exception = Assert.Throws<TargetInvocationException>
+            (
+                () => register.Invoke(rules, [duplicate])
+            )!;
+
+            Assert.That
+            (
+                exception.InnerException,
+                Is.TypeOf<InvalidOperationException>()
+                    .With.Message.EqualTo
+                    (
+                        string.Format
+                        (
+                            CultureInfo.InvariantCulture,
+                            Resources.LoweringRuleSet_DuplicateRegistration,
+                            nodeType.FullName
+                        )
+                    )
+            );
         }
 
         [Test]

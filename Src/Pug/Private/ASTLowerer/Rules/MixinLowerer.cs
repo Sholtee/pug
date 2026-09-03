@@ -90,11 +90,18 @@ namespace Pug.ASTLowerer
                         context.LowerAsBlock(node.Body)
                     );
 
+                // Name the caller block so calls can omit optional parameters or reorder named arguments.
+                // For panel(string heading, string kind = "details", MixinBlock block = default),
+                // panel("Summary", callback) would otherwise bind the callback to kind.
                 arguments = arguments.AddArguments
                 (
                     Argument
                     (
                         CreateObject(context, typeof(MixinBlock), arguments: [callback])
+                    )
+                    .WithNameColon
+                    (
+                        NameColon(c_block)
                     )
                 );
             }

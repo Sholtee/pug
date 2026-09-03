@@ -1,0 +1,7 @@
+mixin panel(string heading, string kind = "details")
+  section(class=kind)
+    h2= heading
+    if block
+      block
+    else
+      p No details available.

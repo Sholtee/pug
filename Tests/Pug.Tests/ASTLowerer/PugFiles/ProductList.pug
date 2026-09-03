@@ -1,0 +1,12 @@
+using Pug.ASTLowerer.Tests
+
+ul.products
+  for (Product product) in Products
+    li
+      span= product.Name
+      if product.Stock > 0
+        span In stock
+      else
+        span Sold out
+  else
+    li No products
