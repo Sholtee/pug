@@ -17,7 +17,7 @@ namespace Pug.ASTLowerer.Tests
     using Parser;
     using TestUtilities;
 
-    internal abstract class LowererTestsBase
+    internal abstract class LowererTestsBase(string fixtureDirectory = "ASTLowerer")
     {
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
@@ -44,7 +44,7 @@ namespace Pug.ASTLowerer.Tests
             return output;
         }
 
-        protected static void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes)
+        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes)
         {
             string
                 actual = string.Join
@@ -55,7 +55,7 @@ namespace Pug.ASTLowerer.Tests
                 expected = File
                     .ReadAllText
                     (
-                        Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "CSharpFiles", $"{fixture}.txt")
+                        Path.Combine(Environment.CurrentDirectory, fixtureDirectory, "CSharpFiles", $"{fixture}.txt")
                     )
                     .NormalizeLineEndings()
                     .TrimEnd('\n');
