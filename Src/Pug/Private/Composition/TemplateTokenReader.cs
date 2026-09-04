@@ -31,20 +31,16 @@ namespace Pug.Composition
         private static readonly Func<SourceDocument, TextReader> s_fileSourceFactory = static document => File.OpenText(document.FilePath!);
 
         private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
+
         private readonly List<SourceFrame> _sources = [];
+        
         private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
+        
         private readonly Func<SourceDocument, TextReader> _sourceFactory;
 
         private int _indentationWidth;
+        
         private bool _disposed;
-
-        private TemplateTokenReader(ResolvedTemplateSource source, Func<SourceDocument, TextReader> sourceFactory)
-        {
-            _sourceFactory = sourceFactory;
-
-            using (source)
-                PushSource(source, indentationOffset: 0, isEntry: true, reference: null);
-        }
 
         private void AddUsing(UsingToken token)
         {
@@ -97,7 +93,7 @@ namespace Pug.Composition
                 _references.RemoveAt(_references.Count - 1);
         }
 
-        private static ResolvedTemplateSource ResolveSource(string reference, SourceDocument? referringDocument, Func<SourceDocument, TextReader> sourceFactory, bool isEntry)
+        private ResolvedTemplateSource ResolveSource(string reference, SourceDocument? referringDocument, bool isEntry)
         {
             string filePath = Path.IsPathRooted(reference) || isEntry
                 ? reference
@@ -110,21 +106,16 @@ namespace Pug.Composition
                     reference
                 );
 
-            TemplateSourceIdentity identity = new(filePath);
-            SourceDocument document = new(Path.GetFileName(identity.FilePath), identity.FilePath);
+            SourceDocument document = new(Path.GetFileName(filePath), filePath);
 
-            return new ResolvedTemplateSource
-            (
-                identity,
-                new SourceReader(sourceFactory(document), document)
-            );
+            return new ResolvedTemplateSource(_sourceFactory(document), document);
         }
 
         private ResolvedTemplateSource ResolveReferencedSource(KeywordValueToken reference, string resolutionFailureMessage)
         {
             try
             {
-                return ResolveSource(reference.Value, reference.Document, _sourceFactory, isEntry: false);
+                return ResolveSource(reference.Value, reference.Document, isEntry: false);
             }
             catch (Exception exception)
             {
@@ -145,24 +136,24 @@ namespace Pug.Composition
         #endregion
 
         /// <summary>
-        /// Creates a reader for a physical entry template.
-        /// </summary>
-        /// <param name="filePath">The entry template file path.</param>
-        public TemplateTokenReader(string filePath) : this(filePath, s_fileSourceFactory) { }
-
-        /// <summary>
         /// Creates a reader for a physical entry template using the supplied source factory.
         /// </summary>
         /// <param name="filePath">The entry template file path.</param>
         /// <param name="sourceFactory">The factory used to open the entry, included, and extended sources.</param>
-        public TemplateTokenReader(string filePath, Func<SourceDocument, TextReader> sourceFactory) : this(ResolveSource(filePath, referringDocument: null, sourceFactory, isEntry: true), sourceFactory) { }
+        public TemplateTokenReader(string filePath, Func<SourceDocument, TextReader>? sourceFactory)
+        {
+            _sourceFactory = sourceFactory ?? s_fileSourceFactory;
 
-        /// <summary>
-        /// Creates a reader for caller-owned template text.
-        /// </summary>
-        /// <param name="source">The entry template text. The reader remains open after this instance is disposed.</param>
-        /// <param name="document">The entry source document, if known.</param>
-        public TemplateTokenReader(TextReader source, SourceDocument? document = null) : this(source, document, s_fileSourceFactory) { }
+            using ResolvedTemplateSource resolvedSource = ResolveSource(filePath, referringDocument: null, isEntry: true);
+
+            PushSource
+            (
+                resolvedSource,
+                indentationOffset: 0,
+                isEntry: true,
+                reference: null
+            );
+        }
 
         /// <summary>
         /// Creates a reader for caller-owned template text using the supplied source factory for included and extended sources.
@@ -170,15 +161,11 @@ namespace Pug.Composition
         /// <param name="source">The entry template text. The reader remains open after this instance is disposed.</param>
         /// <param name="document">The entry source document, if known.</param>
         /// <param name="sourceFactory">The factory used to open included and extended sources.</param>
-        public TemplateTokenReader(TextReader source, SourceDocument? document, Func<SourceDocument, TextReader> sourceFactory)
+        public TemplateTokenReader(TextReader source, SourceDocument? document, Func<SourceDocument, TextReader>? sourceFactory)
         {
-            _sourceFactory = sourceFactory;
+            _sourceFactory = sourceFactory ?? s_fileSourceFactory;
 
-            using ResolvedTemplateSource resolvedSource = new
-            (
-                new TemplateSourceIdentity(document),
-                new SourceReader(source, document, leaveOpen: true)
-            );
+            using ResolvedTemplateSource resolvedSource = new(source, document, leaveOpen: true);
 
             PushSource
             (

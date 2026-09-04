@@ -46,11 +46,9 @@ namespace Pug
         #region Private
         private static readonly object s_noData = new();
        
-        private static readonly Func<SourceDocument, TextReader> s_fileSourceFactory = static document => File.OpenText(document.FilePath!);
-
         private readonly Assembly[] _references = options?.References.ToArray() ?? [];
         
-        private readonly Func<SourceDocument, TextReader> _sourceFactory = options?.SourceFactory ?? s_fileSourceFactory;
+        private readonly Func<SourceDocument, TextReader> _sourceFactory = options?.SourceFactory ?? (static document => File.OpenText(document.FilePath));
 
         private readonly DocumentLowerer _documentLowerer = new();
 
