@@ -4,6 +4,29 @@ PUG is an early-stage .NET implementation of the Pug template language. Public A
 
 PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .NET semantics or simpler syntax fit better. See [known incompatibilities](incompatibilities.md).
 
+Runtime compilation
+-------------------
+
+`TemplateCompiler` compiles files, UTF-8 streams, and template text into reusable delegates. Model properties are bound when the template is compiled, so the model type is part of the compilation call:
+
+```csharp
+TemplateCompiler compiler = new();
+RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
+
+await page(output, new Options<PageData>(data));
+```
+
+A template that does not use model data can be compiled without a type argument. Its renderer accepts non-generic `Options` containing the filter registry:
+
+```csharp
+RenderDelegate greeting = compiler.CompileText("h1 Hello");
+await greeting(output, new Options());
+```
+
+`CompilationOptions.References` adds assemblies available to inline C# expressions. `CompilationOptions.SourceFactory` can replace filesystem reads for entry files, includes, and inherited templates; supplied source documents retain absolute paths so relative references resolve consistently.
+
+Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
+
 Attribute spreads
 -----------------
 
@@ -30,7 +53,7 @@ is written.
 Filters
 -------
 
-`Options<TData>` carries the strongly typed data and case-insensitive filter registry for a render. Register filters before rendering:
+`Options` and `Options<TData>` carry the case-insensitive filter registry for a render; the generic form also carries strongly typed data. Register filters before rendering:
 
 ```csharp
 Options<PageData> options = new(new PageData("Welcome", 1));

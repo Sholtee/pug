@@ -76,6 +76,10 @@ Runtime compilation makes the data type explicit in its generic contract:
 global::Pug.RenderDelegate<TData> Compile<TData>(global::System.IO.Stream source);
 ```
 
+Model-free compilation uses the same generated contract with `System.Object` as an
+internal placeholder type. The public non-generic renderer wraps that callback and
+supplies the placeholder while preserving the caller's non-generic render options.
+
 The resulting renderer receives `Options<TData>`, so the lowerer knows the data
 type before generating its syntax tree. The source-generator input is documented
 in [SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).

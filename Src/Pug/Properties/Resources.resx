@@ -147,10 +147,7 @@
   <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
-  <data name="FileTemplateSourceResolver_MissingReference" xml:space="preserve">
-    <value>Template reference cannot be empty.</value>
-  </data>
-  <data name="FileTemplateSourceResolver_MissingReferringPath" xml:space="preserve">
+  <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
   </data>
   <data name="FilterHelpers_FilterNotFound" xml:space="preserve">

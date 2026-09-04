@@ -14,14 +14,13 @@ using BenchmarkDotNet.Attributes;
 namespace Pug.Perf
 {
     using Composition;
-    using Lexer;
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class TemplateTokenReaderBenchmarks
     {
         #region Private
-        private sealed class InMemoryTemplateSourceResolver(params IEnumerable<string> resources) : ITemplateSourceResolver
+        private sealed class InMemorySourceFactory(params IEnumerable<string> resources)
         {
 #pragma warning disable CA1859
             private readonly IReadOnlyDictionary<string, string> _resources = resources.ToDictionary(x => x, LoadSource, StringComparer.Ordinal);
@@ -35,36 +34,14 @@ namespace Pug.Perf
                 return reader.ReadToEnd();
             }
 
-            private ResolvedTemplateSource Resolve(string reference, string? referringFilePath)
-            {
-                string filePath = Path.GetFullPath
-                (
-                    Path.IsPathRooted(reference) || referringFilePath is null
-                        ? reference
-                        : Path.Combine(Path.GetDirectoryName(referringFilePath)!, reference)
-                );
-
-#pragma warning disable CA2000 // Ownership is transferred to the returned ResolvedTemplateSource.
-                SourceReader reader = new
-                (
-                    new StringReader(_resources[Path.GetFileName(filePath)]),
-                    new SourceDocument(Path.GetFileName(filePath), filePath)
-                );
-#pragma warning restore CA2000
-
-                return new ResolvedTemplateSource(new TemplateSourceIdentity(filePath), reader);
-            }
-
-            public ResolvedTemplateSource Resolve(string reference) => Resolve(reference, referringFilePath: null);
-
-            public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument) => Resolve(reference, referringDocument?.FilePath);
+            public StringReader Open(SourceDocument document) => new(_resources[document.Name]);
         }
 
-        private InMemoryTemplateSourceResolver _sourceResolver = null!;
+        private InMemorySourceFactory _sourceFactory = null!;
         #endregion
 
         [GlobalSetup]
-        public void Setup() => _sourceResolver = new InMemoryTemplateSourceResolver
+        public void Setup() => _sourceFactory = new InMemorySourceFactory
         (
             "Mixed.Child.pug",
             "Mixed.Entry.pug",
@@ -74,7 +51,7 @@ namespace Pug.Perf
         [Benchmark]
         public int ReadMixedTemplate()
         {
-            using TemplateTokenReader reader = new("Mixed.Entry.pug", _sourceResolver);
+            using TemplateTokenReader reader = new("Mixed.Entry.pug", _sourceFactory.Open);
             int tokenCount = 0;
 
             while (reader.MoveNext())

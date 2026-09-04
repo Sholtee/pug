@@ -30,13 +30,6 @@ namespace Pug.Composition.Tests
             s_indentationWidths = [2, 4],
             s_outdentWidths = [2, 0];
 
-        private sealed class ReferenceRequest(string reference, SourceDocument? referringDocument)
-        {
-            public SourceDocument? ReferringDocument { get; } = referringDocument;
-
-            public string Reference { get; } = reference;
-        }
-
         private sealed class TrackingTextReader(string filePath) : TextReader
         {
             private readonly TextReader _source = File.OpenText(filePath);
@@ -57,15 +50,20 @@ namespace Pug.Composition.Tests
             }
         }
 
-        private sealed class TrackingTemplateSourceResolver(bool omitDocumentNames = false) : ITemplateSourceResolver
+        private sealed class TrackingSourceFactory
         {
             private readonly Dictionary<string, Exception> _failures = new(StringComparer.Ordinal);
             private readonly Dictionary<string, List<TrackingTextReader>> _readers = new(StringComparer.Ordinal);
-            private readonly List<ReferenceRequest> _referenceRequests = [];
+            private readonly List<SourceDocument> _documents = [];
 
-            private ResolvedTemplateSource Open(string filePath)
+            public TrackingTextReader Open(SourceDocument document)
             {
-                string fullFilePath = Path.GetFullPath(filePath);
+                _documents.Add(document);
+
+                if (_failures.TryGetValue(document.Name, out Exception? exception))
+                    throw exception;
+
+                string fullFilePath = document.FilePath!;
                 TrackingTextReader reader = new(fullFilePath);
 
                 if (!_readers.TryGetValue(fullFilePath, out List<TrackingTextReader>? readers))
@@ -75,31 +73,11 @@ namespace Pug.Composition.Tests
                 }
 
                 readers.Add(reader);
-#pragma warning disable CA2000 // Ownership is transferred to the returned ResolvedTemplateSource.
-                SourceReader sourceReader = new
-                (
-                    reader,
-                    new SourceDocument(omitDocumentNames ? null! : Path.GetFileName(fullFilePath), fullFilePath)
-                );
-#pragma warning restore CA2000
-
-                try
-                {
-                    return new ResolvedTemplateSource
-                    (
-                        new TemplateSourceIdentity(fullFilePath),
-                        sourceReader
-                    );
-                }
-                catch
-                {
-                    sourceReader.Dispose();
-                    throw;
-                }
+                return reader;
             }
 
-#pragma warning disable CA1859 // Expose request history without allowing tests to mutate it.
-            public IReadOnlyList<ReferenceRequest> ReferenceRequests => _referenceRequests;
+#pragma warning disable CA1859 // Expose opened documents without allowing tests to mutate the collection.
+            public IReadOnlyList<SourceDocument> Documents => _documents;
 #pragma warning restore CA1859
 
             public void Fail(string reference, Exception exception) => _failures.Add(reference, exception);
@@ -108,22 +86,6 @@ namespace Pug.Composition.Tests
             public IReadOnlyList<TrackingTextReader> GetReaders(string filePath) => _readers[Path.GetFullPath(filePath)];
 #pragma warning restore CA1859
 
-            public ResolvedTemplateSource Resolve(string reference) => Open(reference);
-
-            public ResolvedTemplateSource Resolve(string reference, SourceDocument? referringDocument)
-            {
-                _referenceRequests.Add(new ReferenceRequest(reference, referringDocument));
-
-                if (_failures.TryGetValue(reference, out Exception? exception))
-                    throw exception;
-
-                return Open
-                (
-                    Path.IsPathRooted(reference)
-                        ? reference
-                        : Path.Combine(Path.GetDirectoryName(referringDocument!.FilePath!)!, reference)
-                );
-            }
         }
 
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
@@ -255,8 +217,8 @@ namespace Pug.Composition.Tests
                 entryFilePath = FixtureFile("Includes", "SequentialIncludes", "Entry.pug"),
                 sharedFilePath = FixtureFile("Includes", "SequentialIncludes", "Shared.pug");
 
-            TrackingTemplateSourceResolver resolver = new();
-            using TemplateTokenReader reader = new(entryFilePath, resolver);
+            TrackingSourceFactory factory = new();
+            using TemplateTokenReader reader = new(entryFilePath, factory.Open);
 
             List<Token> tokens = ReadAll(reader);
 
@@ -265,8 +227,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo(s_repeatedTagValues));
-                    Assert.That(resolver.GetReaders(sharedFilePath).Count, Is.EqualTo(2));
-                    Assert.That(resolver.GetReaders(sharedFilePath).All(static source => source.IsDisposed), Is.True);
+                    Assert.That(factory.GetReaders(sharedFilePath).Count, Is.EqualTo(2));
+                    Assert.That(factory.GetReaders(sharedFilePath).All(static source => source.IsDisposed), Is.True);
                 }
             );
         }
@@ -276,10 +238,10 @@ namespace Pug.Composition.Tests
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
             IOException innerException = new("Source not found.");
-            TrackingTemplateSourceResolver resolver = new();
-            resolver.Fail("Missing.pug", innerException);
+            TrackingSourceFactory factory = new();
+            factory.Fail("Missing.pug", innerException);
 
-            using TemplateTokenReader reader = new(entryFilePath, resolver);
+            using TemplateTokenReader reader = new(entryFilePath, factory.Open);
 
             SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
 
@@ -291,9 +253,13 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
-                    Assert.That(resolver.ReferenceRequests, Has.Count.EqualTo(1));
-                    Assert.That(resolver.ReferenceRequests[0].Reference, Is.EqualTo("Missing.pug"));
-                    Assert.That(resolver.ReferenceRequests[0].ReferringDocument, Is.SameAs(exception.Document));
+                    Assert.That(factory.Documents, Has.Count.EqualTo(1));
+                    Assert.That(factory.Documents[0].Name, Is.EqualTo("Missing.pug"));
+                    Assert.That
+                    (
+                        factory.Documents[0].FilePath,
+                        Is.EqualTo(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")))
+                    );
                 }
             );
         }
@@ -305,13 +271,13 @@ namespace Pug.Composition.Tests
                 entryFilePath = FixtureFile("Includes", "CircularReferences", "Entry.pug"),
                 childFilePath = FixtureFile("Includes", "CircularReferences", "Child.pug");
 
-            TrackingTemplateSourceResolver resolver = new();
-            using TemplateTokenReader reader = new(entryFilePath, resolver);
+            TrackingSourceFactory factory = new();
+            using TemplateTokenReader reader = new(entryFilePath, factory.Open);
 
             SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
             IReadOnlyList<TrackingTextReader>
-                entryReaders = resolver.GetReaders(entryFilePath),
-                childReaders = resolver.GetReaders(childFilePath);
+                entryReaders = factory.GetReaders(entryFilePath),
+                childReaders = factory.GetReaders(childFilePath);
 
             Assert.Multiple
             (
@@ -329,40 +295,21 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void MoveNext_ShouldDescribeUnnamedCircularReferencesByPath()
-        {
-            string
-                entryFilePath = FixtureFile("Includes", "CircularReferences", "Entry.pug"),
-                childFilePath = FixtureFile("Includes", "CircularReferences", "Child.pug");
-
-            TrackingTemplateSourceResolver resolver = new(omitDocumentNames: true);
-            using TemplateTokenReader reader = new(entryFilePath, resolver);
-
-            SourceException exception = Assert.Throws<SourceException>(() => reader.MoveNext())!;
-
-            Assert.That
-            (
-                exception.Message,
-                Is.EqualTo($"Circular template reference: {Path.GetFullPath(entryFilePath)} -> {Path.GetFullPath(childFilePath)} -> {Path.GetFullPath(entryFilePath)}")
-            );
-        }
-
-        [Test]
         public static void OwnedSources_ShouldBeDisposedAfterEagerComposition()
         {
             string
                 entryFilePath = FixtureFile("Includes", "OwnedSources", "Entry.pug"),
                 childFilePath = FixtureFile("Includes", "OwnedSources", "Child.pug");
 
-            TrackingTemplateSourceResolver resolver = new();
-            using TemplateTokenReader reader = new(entryFilePath, resolver);
+            TrackingSourceFactory factory = new();
+            using TemplateTokenReader reader = new(entryFilePath, factory.Open);
 
-            TrackingTextReader entryReader = resolver.GetReaders(entryFilePath).Single();
+            TrackingTextReader entryReader = factory.GetReaders(entryFilePath).Single();
             Assert.That(entryReader.IsDisposed, Is.True);
 
             Assert.That(reader.MoveNext(), Is.True);
 
-            TrackingTextReader childReader = resolver.GetReaders(childFilePath).Single();
+            TrackingTextReader childReader = factory.GetReaders(childFilePath).Single();
             Assert.That(childReader.IsDisposed, Is.True);
         }
 

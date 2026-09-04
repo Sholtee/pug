@@ -39,12 +39,20 @@ namespace Pug.Compilation
             while (type.HasElementType)
                 type = type.GetElementType()!;
 
-            Assembly containingAssembly = type.Assembly;
-            MetadataReference result = _references.GetOrAdd(containingAssembly);
+            _types.Add(type);
+            return AddAssembly(type.Assembly);
+        }
 
-            if (_types.Add(type) && _processedAssemblies.Add(containingAssembly))
-                foreach (AssemblyName referencedAssembly in containingAssembly.GetReferencedAssemblies())
-                    _references.GetOrAdd(referencedAssembly);
+        /// <summary>
+        /// Adds an assembly and its direct dependencies to the compilation references.
+        /// </summary>
+        public MetadataReference AddAssembly(Assembly assembly)
+        {
+            MetadataReference result = _references.GetOrAdd(assembly);
+
+            if (_processedAssemblies.Add(assembly))
+                foreach (AssemblyName dependency in assembly.GetReferencedAssemblies())
+                    _references.GetOrAdd(dependency);
 
             return result;
         }

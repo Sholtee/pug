@@ -133,20 +133,11 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Template reference cannot be empty..
-        /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReference {
-            get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Relative include requires a referring file path..
         /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReferringPath {
+        internal static string TemplateTokenReader_MissingReferringPath {
             get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
+                return ResourceManager.GetString("TemplateTokenReader_MissingReferringPath", resourceCulture);
             }
         }
 

@@ -9,6 +9,20 @@ using System.Threading.Tasks;
 namespace Pug
 {
     /// <summary>
+    /// Represents a compiled template renderer that does not require model data.
+    /// </summary>
+    /// <param name="output">The stream receiving UTF-8 markup. The renderer leaves it open.</param>
+    /// <param name="options">The render settings, including registered filters.</param>
+    /// <returns>An operation representing the asynchronous render.</returns>
+    /// <example>
+    /// <code>
+    /// RenderDelegate render = new TemplateCompiler().CompileText("h1 Hello");
+    /// await render(output, new Options());
+    /// </code>
+    /// </example>
+    public delegate ValueTask RenderDelegate(Stream output, Options options);
+
+    /// <summary>
     /// Represents a compiled template renderer.
     /// </summary>
     /// <typeparam name="TData">The template data type.</typeparam>
