@@ -71,21 +71,13 @@ namespace Pug.Composition
             /// <param name="operationBody">The body supplied by the operation.</param>
             public void Apply(BlockMode mode, BlockBody operationBody)
             {
-                switch (mode)
-                {
-                    case BlockMode.Replace:
-                        _bodies.Clear();
-                        _bodies.Add(operationBody);
-                        break;
+                if (mode is BlockMode.Replace)
+                    _bodies.Clear();
 
-                    case BlockMode.Prepend:
-                        _bodies.Insert(0, operationBody);
-                        break;
-
-                    case BlockMode.Append:
-                        _bodies.Add(operationBody);
-                        break;
-                }
+                if (mode is BlockMode.Prepend)
+                    _bodies.Insert(0, operationBody);
+                else
+                    _bodies.Add(operationBody);
             }
         }
 
@@ -128,7 +120,7 @@ namespace Pug.Composition
             /// <returns>The parsed recursive body and its consumed closing boundary.</returns>
             private static BlockBody ReadBlockBody(int currentIndentationWidth, ref ReadOnlyMemory<Token> tokens)
             {
-                if (tokens.IsEmpty || tokens.Span[0] is not IndentToken indent || indent.Width <= currentIndentationWidth)
+                if (tokens.Span[0] is not IndentToken indent)
                 {
                     // No indented body:
                     //
@@ -219,9 +211,6 @@ namespace Pug.Composition
                         BlockBody body = ReadBlockBody(currentIndentationWidth, ref tokens);
 
                         parts.Add(new BlockPart(block, currentIndentationWidth, body));
-
-                        if (body.Boundary is { } boundary)
-                            currentIndentationWidth = boundary.Width;
 
                         contentStart = tokens;
                         continue;
@@ -420,11 +409,11 @@ namespace Pug.Composition
                             for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
                             {
                                 BlockBody body = block.Bodies[bodyIndex];
-                                Token? lastBodyToken = null;
+                                bool emittedBodyToken = false;
 
                                 foreach (Token token in body.Layout.Emit(blockIndentationWidth))
                                 {
-                                    lastBodyToken = token;
+                                    emittedBodyToken = true;
 
                                     if (ConsumeBoundary(token) is { } newline)
                                         yield return newline;
@@ -433,7 +422,7 @@ namespace Pug.Composition
                                     previous = token;
                                 }
 
-                                if (lastBodyToken is not null)
+                                if (emittedBodyToken)
                                 {
                                     Debug.Assert(body.Boundary is not null, "Boundary should not be null here");
 
@@ -480,7 +469,7 @@ namespace Pug.Composition
 
                     boundary = null;
 
-                    if (token is LayoutToken or EosToken || previous is null or LayoutToken)
+                    if (token is LayoutToken or EosToken || previous is LayoutToken)
                         return null;
 
                     return new NewlineToken
