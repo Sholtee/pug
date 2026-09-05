@@ -133,6 +133,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The &quot;block&quot; directive requires template inheritance..
+        /// </summary>
+        internal static string TemplateTokenReader_UnexpectedBlock {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_UnexpectedBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Relative include requires a referring file path..
         /// </summary>
         internal static string TemplateTokenReader_MissingReferringPath {

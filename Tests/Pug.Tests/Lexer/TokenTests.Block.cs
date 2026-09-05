@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Composition;
-
     [TestFixture]
     internal sealed class BlockTokenTests : TokenTest
     {
@@ -117,7 +115,7 @@ namespace Pug.Lexer.Tests
                 Mode = (BlockMode) int.MaxValue
             };
 
-            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TemplateTokenWriter(output)));
+            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TokenWriter(output)));
         }
     }
 }

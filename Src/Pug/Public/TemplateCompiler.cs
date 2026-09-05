@@ -23,6 +23,8 @@ namespace Pug
     /// </summary>
     /// <remarks>
     /// Compilation is synchronous and produces a snapshot of the entry template and its dependencies.
+    /// The complete effective token sequence is composed before parsing, so lexing and source-resolution
+    /// failures are reported before parser diagnostics. Owned template sources are closed before parsing starts.
     /// Keep the returned delegate for subsequent renders; templates are not cached or reloaded automatically.
     /// Each compilation has independent state. Runtime compilation loads a new assembly and does not provide
     /// an unloading mechanism. Use source-generated templates when dynamic code generation is unavailable.
@@ -45,10 +47,10 @@ namespace Pug
     {
         #region Private
         private static readonly object s_noData = new();
-       
+
         private readonly Assembly[] _references = options?.References.ToArray() ?? [];
-        
-        private readonly Func<SourceDocument, TextReader> _sourceFactory = options?.SourceFactory ?? (static document => File.OpenText(document.FilePath));
+
+        private readonly Func<SourceDocument, TextReader>? _sourceFactory = options?.SourceFactory;
 
         private readonly DocumentLowerer _documentLowerer = new();
 
@@ -62,9 +64,10 @@ namespace Pug
 
         private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document) where TData : notnull
         {
-            Document template;
-            using (TemplateTokenReader reader = new(source, document, _sourceFactory))
-                template = new Parser.Parser(reader).Parse();
+            Document template = new Parser.Parser
+            (
+                TemplateComposer.Compose(source, document, _sourceFactory)
+            ).Parse();
 
             CompilationContext context = CompilationContext.CreateDefault();
 
@@ -191,7 +194,7 @@ namespace Pug
         public RenderDelegate<TData> CompileFile<TData>(string path) where TData : notnull
         {
             SourceDocument document = new(path, Path.GetFullPath(path));
-            using TextReader reader = _sourceFactory(document);
+            using TextReader reader = _sourceFactory?.Invoke(document) ?? File.OpenText(document.FilePath);
             return Compile<TData>(reader, document);
         }
     }

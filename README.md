@@ -14,7 +14,7 @@ pug/
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
-|       |   |-- Composition/               Template resolution and streaming token composition
+|       |   |-- Composition/               Template resolution and eager token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
 |       |   |-- Runtime/                   Runtime helper implementations

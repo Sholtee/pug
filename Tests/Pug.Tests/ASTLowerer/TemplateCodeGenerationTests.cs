@@ -27,7 +27,7 @@ namespace Pug.ASTLowerer.Tests
         {
             try
             {
-                using TemplateTokenReader reader = new(Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"));
+                ComposedTemplate reader = TemplateComposer.Compose(Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"));
                 return new Parser(reader).Parse();
             }
             catch (SourceException exception)

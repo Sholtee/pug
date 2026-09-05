@@ -31,12 +31,12 @@ namespace Pug.Composition
         /// Represents one contiguous token sequence that inheritance composition does not interpret.
         /// </summary>
         /// <param name="tokens">The ordinary source tokens stored in this part.</param>
-        private sealed class ContentPart(IReadOnlyList<Token> tokens) : LayoutPart
+        private sealed class ContentPart(ReadOnlyMemory<Token> tokens) : LayoutPart
         {
             /// <summary>
             /// Gets the source tokens in this part.
             /// </summary>
-            public IReadOnlyList<Token> Tokens { get; } = tokens;
+            public ReadOnlyMemory<Token> Tokens { get; } = tokens;
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ namespace Pug.Composition
         /// <remarks>
         /// <para>
         /// A layout is a recursive container, while a <see cref="LayoutPart" /> is one ordered item in that
-        /// container. Template headers are extracted by <see cref="TemplateTokenReader" /> before parsing the body.
+        /// container. Template headers are extracted by <see cref="TemplateComposer" /> before parsing the body.
         /// </para>
         /// <code>
         /// Layout                                   one template body or nested block body
@@ -231,7 +231,7 @@ namespace Pug.Composition
                     if (contentCount is 0)
                         return;
 
-                    parts.Add(new ContentPart(contentStart[..contentCount].ToArray()));
+                    parts.Add(new ContentPart(contentStart[..contentCount]));
                     contentCount = 0;
                 }
             }
@@ -243,11 +243,7 @@ namespace Pug.Composition
             /// <param name="tokens">The template body tokens to consume.</param>
             /// <param name="indentationWidth">The absolute indentation applied while tokenizing the source.</param>
             /// <returns>The parsed body layout.</returns>
-            public static Layout Parse(IEnumerable<Token> tokens, int indentationWidth)
-            {
-                ReadOnlyMemory<Token> body = new([.. tokens]);
-                return new Layout(ref body, indentationWidth);
-            }
+            public static Layout Parse(ReadOnlyMemory<Token> tokens, int indentationWidth) => new(ref tokens, indentationWidth);
 
             /// <summary>
             /// Gets the source indentation against which this layout is based.
@@ -384,10 +380,10 @@ namespace Pug.Composition
                     {
                         case ContentPart content:
                             // Ordinary tokens keep their source order. Only structural indentation is rebased;
-                            // directives such as IncludeToken remain in the stream for MoveNext() to process later.
-                            for (int tokenIndex = 0; tokenIndex < content.Tokens.Count; tokenIndex++)
+                            // directives such as IncludeToken remain for TemplateComposer to expand after inheritance.
+                            for (int tokenIndex = 0; tokenIndex < content.Tokens.Length; tokenIndex++)
                             {
-                                Token token = content.Tokens[tokenIndex];
+                                Token token = content.Tokens.Span[tokenIndex];
 
                                 if (indentationDelta is not 0 && token is IndentationToken indentation)
                                     token = indentation with { Width = indentation.Width + indentationDelta };
@@ -494,18 +490,18 @@ namespace Pug.Composition
         /// Adds the block operations declared by one extending template.
         /// </summary>
         /// <param name="tokens">The extending template's body tokens.</param>
-        public void AddLayer(IEnumerable<Token> tokens) => _layers.Add(Layout.Parse(tokens, indentationWidth).ReadLayer());
+        public void AddLayer(ReadOnlyMemory<Token> tokens) => _layers.Add(Layout.Parse(tokens, indentationWidth).ReadLayer());
 
         /// <summary>
         /// Applies the collected layers to a root template and returns its effective token stream.
         /// </summary>
         /// <param name="tokens">The root template's body tokens.</param>
         /// <returns>The effective root layout.</returns>
-        public IEnumerable<Token> Compose(IEnumerable<Token> tokens)
+        public ReadOnlyMemory<Token> Compose(ReadOnlyMemory<Token> tokens)
         {
             Layout root = Layout.Parse(tokens, indentationWidth);
             root.ApplyLayers(_layers);
-            return root.Emit(indentationWidth);
+            return (Token[]) [..root.Emit(indentationWidth)];
         }
     }
 }

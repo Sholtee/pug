@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateTokenWriterTests.cs                                                   *
+* TokenWriterTests.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -9,12 +9,10 @@ using Microsoft.CodeAnalysis.CSharp;
 
 using NUnit.Framework;
 
-namespace Pug.Composition.Tests
+namespace Pug.Lexer.Tests
 {
-    using Lexer;
-
     [TestFixture]
-    internal sealed class TemplateTokenWriterTests
+    internal sealed class TokenWriterTests
     {
         #region Private
         private static string Serialize(string value, string newLine = "\n")
@@ -23,7 +21,7 @@ namespace Pug.Composition.Tests
             using SourceReader source = new(sourceText);
             using StringWriter output = new() { NewLine = newLine };
 
-            new TemplateTokenWriter(output).Write(Lexer.Tokenize(source));
+            new TokenWriter(output).Write(Lexer.Tokenize(source));
             return output.ToString();
         }
         #endregion
@@ -76,7 +74,7 @@ namespace Pug.Composition.Tests
         public static void TextOutput_ShouldNormalizeEmbeddedLineBreaks()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TemplateTokenWriter(output);
+            ITextOutput writer = new TokenWriter(output);
 
             writer.Write("");
             writer.Write("first\r\n\rsecond\nthird");
@@ -89,7 +87,7 @@ namespace Pug.Composition.Tests
         public static void TokenWriteTo_ShouldHandleStructuralTokens()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TemplateTokenWriter(output);
+            ITextOutput writer = new TokenWriter(output);
             SourceLocation location = new(1, 1);
 
             Token[] tokens =
@@ -177,7 +175,7 @@ namespace Pug.Composition.Tests
                 }
             ];
 
-            new TemplateTokenWriter(output).Write(tokens);
+            new TokenWriter(output).Write(tokens);
 
             Assert.That(output.ToString(), Is.EqualTo("  #{name}\n"));
         }

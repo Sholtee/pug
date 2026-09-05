@@ -25,10 +25,10 @@ namespace Pug.Parser
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
-    internal sealed class Parser(TemplateTokenReader source)
+    internal sealed class Parser(ComposedTemplate source)
     {
         #region Private
-        private readonly TokenCursor _tokens = new(source);
+        private readonly TokenCursor _tokens = new(source.Tokens);
 
         private Block ParseBlock()
         {

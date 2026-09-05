@@ -26,7 +26,7 @@ namespace Pug.Parser.Tests
         public static void Consume_ShouldReportMissingTokenBeforeParsingStarts()
         {
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
 
             SourceException exception = Assert.Throws<SourceException>(() => parser.Consume<TagToken>())!;
@@ -47,7 +47,7 @@ namespace Pug.Parser.Tests
             SourceDocument document = new("Owner.pug");
             EosToken owner = CreateOwner(document);
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
 
             SourceException exception = Assert.Throws<SourceException>(() => parser.Expected<TagToken>(owner))!;
@@ -68,7 +68,7 @@ namespace Pug.Parser.Tests
             SourceDocument ownerDocument = new("Owner.pug");
             EosToken owner = CreateOwner(ownerDocument);
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
             Document document = parser.Parse();
 
@@ -90,7 +90,7 @@ namespace Pug.Parser.Tests
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner));
@@ -101,7 +101,7 @@ namespace Pug.Parser.Tests
         public static void ParseTextBody_ShouldReturnEmptyBlockBeforeParsingStarts()
         {
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
 
             Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
@@ -111,7 +111,7 @@ namespace Pug.Parser.Tests
         public static void ParseTextBody_ShouldStopBeforeTheNextStatement()
         {
             using StringReader source = new("| first\n| second");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
 
             Document document = new Parser(tokens).Parse();
             Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
@@ -136,7 +136,7 @@ namespace Pug.Parser.Tests
             };
             EosToken unsupported = CreateOwner(document);
             using StringReader source = new("");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => ElementNode.ParseInterpolated(parser, start));
@@ -147,7 +147,7 @@ namespace Pug.Parser.Tests
         public static void Parse_ShouldRejectUnsupportedRootToken()
         {
             using StringReader source = new("else");
-            using TemplateTokenReader tokens = new(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source);
 
             Assert.Throws<SourceException>(() => new Parser(tokens).Parse());
         }

@@ -147,6 +147,9 @@
   <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
+  <data name="TemplateTokenReader_UnexpectedBlock" xml:space="preserve">
+    <value>The "block" directive requires template inheritance.</value>
+  </data>
   <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
   </data>

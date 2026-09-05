@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateTokenWriter.cs                                                        *
+* TokenWriter.cs                                                                *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -7,14 +7,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Pug.Composition
+namespace Pug.Lexer
 {
-    using Lexer;
-
     /// <summary>
     /// Provides the stream state used by tokens to write a canonical Pug template.
     /// </summary>
-    internal sealed class TemplateTokenWriter(TextWriter writer) : ITextOutput
+    internal sealed class TokenWriter(TextWriter writer) : ITextOutput
     {
         #region Private
         private const int c_nestedIndentationWidth = 2;

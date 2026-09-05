@@ -62,14 +62,8 @@ namespace Pug.Parser.Tests
 
             resolver.Modifiers.Add(typeInfo =>
             {
-                if
-                (
-                    typeInfo.Type != typeof(Node) &&
-                    typeInfo.Type != typeof(ElementAttributeItem)
-                )
-                {
+                if (typeInfo.Type != typeof(Node) && typeInfo.Type != typeof(ElementAttributeItem))
                     return;
-                }
 
                 typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
                 {
@@ -120,8 +114,8 @@ namespace Pug.Parser.Tests
         {
             try
             {
-                using TemplateTokenReader reader = new(pugFile);
-                return JsonSerializer.SerializeToNode(new Parser(reader).Parse(), s_serializerOptions);
+                ComposedTemplate template = TemplateComposer.Compose(pugFile);
+                return JsonSerializer.SerializeToNode(new Parser(template).Parse(), s_serializerOptions);
             }
 #pragma warning disable CA1031
             catch (Exception exception)

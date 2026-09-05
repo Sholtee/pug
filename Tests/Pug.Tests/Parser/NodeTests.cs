@@ -26,7 +26,7 @@ namespace Pug.Parser.Tests
         protected static Document ParseDocument(string input)
         {
             using StringReader source = new(input);
-            using TemplateTokenReader tokens = new(source, TestDocument);
+            ComposedTemplate tokens = TemplateComposer.Compose(source, TestDocument);
 
             return new Parser(tokens).Parse();
         }

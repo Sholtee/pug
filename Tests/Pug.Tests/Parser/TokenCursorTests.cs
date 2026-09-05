@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 using NUnit.Framework;
 
@@ -30,8 +29,7 @@ namespace Pug.Parser.Tests
             End = new SourceLocation(1, 2)
         };
 
-        private static TokenCursor CreateCursor(params Token[] tokens) =>
-            new(((IEnumerable<Token>) tokens).GetEnumerator());
+        private static TokenCursor CreateCursor(params Token[] tokens) => new(tokens);
         #endregion
 
         [Test]
