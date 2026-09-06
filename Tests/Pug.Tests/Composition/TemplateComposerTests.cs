@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
@@ -126,6 +128,90 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<OutdentToken>().Select(static outdent => outdent.Width), Is.EqualTo((int[]) [2, 0]));
                     Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
                     Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldReplaceFilteredIncludePathWithLiteralPipelessText()
+        {
+            const string c_content = "  # heading\r\n#{notInterpolated}\n  trailing  ";
+            string
+                entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug")),
+                includedFilePath = Path.GetFullPath(Path.Combine("Templates", "article.md"));
+            SourceDocument entryDocument = new("Entry.pug", entryFilePath);
+            List<SourceDocument> resolvedDocuments = [];
+            using StringReader entry = new("include:markdown article.md");
+            using CountingTextReader included = new(c_content);
+
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                entry,
+                entryDocument,
+                document =>
+                {
+                    resolvedDocuments.Add(document);
+                    return included;
+                }
+            );
+
+            IReadOnlyList<Token> tokens = template.Tokens;
+            StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
+            TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
+            LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(tokens.OfType<FilteredIncludeToken>().Single().Value, Is.EqualTo("markdown"));
+                    Assert.That(tokens.Any(static token => token is IncludePathToken), Is.False);
+                    Assert.That(pipelessText.Document, Is.EqualTo(entryDocument));
+                    Assert.That(pipelessText.Start, Is.EqualTo(new SourceLocation(1, 18)));
+                    Assert.That(pipelessText.End, Is.EqualTo(new SourceLocation(1, 28)));
+                    Assert.That(interpolation.Document, Is.EqualTo(resolvedDocuments.Single()));
+                    Assert.That(interpolation.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(interpolation.End, Is.EqualTo(new SourceLocation(3, 13)));
+                    Assert.That(literal.Token.ValueText, Is.EqualTo(c_content));
+                    Assert.That(interpolation.MustEscape, Is.True);
+                    Assert.That(included.CharactersRead, Is.EqualTo(c_content.Length));
+                    Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
+                    Assert.That(resolvedDocuments.Single().FilePath, Is.EqualTo(includedFilePath));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldWrapFilteredIncludeSourceResolutionFailures()
+        {
+            string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
+            SourceDocument entryDocument = new("Entry.pug", entryFilePath);
+            IOException innerException = new("Source not found.");
+            List<SourceDocument> resolvedDocuments = [];
+            using StringReader entry = new("include:markdown(breaks=true) article.md");
+
+            TextReader Open(SourceDocument document)
+            {
+                resolvedDocuments.Add(document);
+                throw innerException;
+            }
+
+            SourceException exception = Assert.Throws<SourceException>(() => TemplateComposer.Compose(entry, entryDocument, Open))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
+                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 31)));
+                    Assert.That(exception.Document, Is.EqualTo(entryDocument));
+                    Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
+                    Assert.That
+                    (
+                        resolvedDocuments.Single().FilePath,
+                        Is.EqualTo(Path.GetFullPath(Path.Combine("Templates", "article.md")))
+                    );
                 }
             );
         }

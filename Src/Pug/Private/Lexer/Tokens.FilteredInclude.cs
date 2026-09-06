@@ -13,7 +13,7 @@ namespace Pug.Lexer
     /// Introduces a filtered include and captures the filter name.
     /// </summary>
     /// <example><code><![CDATA[include:markdown]]></code></example>
-    internal sealed record FilteredIncludeToken : ValueToken
+    internal sealed record FilteredIncludeToken : FilterToken // Deriving from FilterToken lets the composer pass this token directly to the parser as a filter.
     {
         private const string c_prefix = "include:";
 

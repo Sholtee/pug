@@ -279,7 +279,7 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="chars">The delimiter characters that stop the read.</param>
-        /// <returns>The available text before the first delimiter or the end of the source.</returns>
+        /// <returns>The available text before the first delimiter or the end of the source. An empty delimiter span reads to the end.</returns>
         public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
         {
             for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
@@ -295,9 +295,11 @@ namespace Pug.Lexer
                         return availableChars <= 0 ? default : _buffer.AsSpan(_bufferStart + offset, count);
                 }
 
-                int delimiterIndex = _buffer
-                    .AsSpan(_bufferStart + offset + count, availableChars - count)
-                    .IndexOfAny(chars);
+                int delimiterIndex = chars.IsEmpty
+                    ? -1
+                    : _buffer
+                        .AsSpan(_bufferStart + offset + count, availableChars - count)
+                        .IndexOfAny(chars);
 
                 if (delimiterIndex >= 0)
                     return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);

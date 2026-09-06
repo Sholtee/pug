@@ -9,7 +9,7 @@ namespace Pug.Lexer
     /// Represents a <c>filter</c> token for a named text filter.
     /// </summary>
     /// <example><code><![CDATA[:markdown]]></code></example>
-    internal sealed record FilterToken : ValueToken
+    internal record FilterToken : ValueToken
     {
         public static bool TryTokenize(LexerState state, out FilterToken token)
         {
