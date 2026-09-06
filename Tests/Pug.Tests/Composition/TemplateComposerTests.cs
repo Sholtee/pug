@@ -55,9 +55,9 @@ namespace Pug.Composition.Tests
 
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
 
-        private static string TemplateTokenReaderPugFilesDirectory => Path.Combine(PugFilesDirectory, "TemplateTokenReader");
+        private static string TemplateComposerPugFilesDirectory => Path.Combine(PugFilesDirectory, "TemplateComposer");
 
-        private static string FixtureDirectory(string category, string fixture) => Path.Combine(TemplateTokenReaderPugFilesDirectory, category, fixture);
+        private static string FixtureDirectory(string category, string fixture) => Path.Combine(TemplateComposerPugFilesDirectory, category, fixture);
 
         private static string FixtureFile(string category, string fixture, string fileName) => Path.Combine(FixtureDirectory(category, fixture), fileName);
 
@@ -101,9 +101,9 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldInlineIncludedSourcesAtCurrentIndentation()
         {
             string
-                entryFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
-                childFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Shared", "Child.pug"),
-                expectedFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
+                entryFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
+                childFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Shared", "Child.pug"),
+                expectedFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
 
             SourceDocument
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
@@ -135,25 +135,14 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_ShouldReplaceFilteredIncludePathWithLiteralPipelessText()
         {
-            const string c_content = "  # heading\r\n#{notInterpolated}\n  trailing  ";
             string
-                entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug")),
-                includedFilePath = Path.GetFullPath(Path.Combine("Templates", "article.md"));
-            SourceDocument entryDocument = new("Entry.pug", entryFilePath);
-            List<SourceDocument> resolvedDocuments = [];
-            using StringReader entry = new("include:markdown article.md");
-            using CountingTextReader included = new(c_content);
+                entryFilePath = FixtureFile("Includes", "FilteredInclude", "Entry.pug"),
+                includedFilePath = Path.GetFullPath(FixtureFile("Includes", "FilteredInclude", "article.md"));
+            SourceDocument
+                entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
+                includedDocument = new(Path.GetFileName(includedFilePath), includedFilePath);
 
-            ComposedTemplate template = TemplateComposer.Compose
-            (
-                entry,
-                entryDocument,
-                document =>
-                {
-                    resolvedDocuments.Add(document);
-                    return included;
-                }
-            );
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath);
 
             IReadOnlyList<Token> tokens = template.Tokens;
             StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
@@ -169,14 +158,11 @@ namespace Pug.Composition.Tests
                     Assert.That(pipelessText.Document, Is.EqualTo(entryDocument));
                     Assert.That(pipelessText.Start, Is.EqualTo(new SourceLocation(1, 18)));
                     Assert.That(pipelessText.End, Is.EqualTo(new SourceLocation(1, 28)));
-                    Assert.That(interpolation.Document, Is.EqualTo(resolvedDocuments.Single()));
+                    Assert.That(interpolation.Document, Is.EqualTo(includedDocument));
                     Assert.That(interpolation.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(interpolation.End, Is.EqualTo(new SourceLocation(3, 13)));
-                    Assert.That(literal.Token.ValueText, Is.EqualTo(c_content));
+                    Assert.That(interpolation.End, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(literal.Token.ValueText, Is.EqualTo(File.ReadAllText(includedFilePath)));
                     Assert.That(interpolation.MustEscape, Is.True);
-                    Assert.That(included.CharactersRead, Is.EqualTo(c_content.Length));
-                    Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
-                    Assert.That(resolvedDocuments.Single().FilePath, Is.EqualTo(includedFilePath));
                 }
             );
         }
