@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
@@ -66,7 +67,7 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Owns a resolved Pug template source and its canonical identity.
+        /// Owns a resolved template or raw include source and its canonical identity.
         /// </summary>
         private sealed class ResolvedTemplateSource(TextReader source, SourceDocument? document, bool leaveOpen = false) : IDisposable
         {
@@ -181,6 +182,47 @@ namespace Pug.Composition
                     case ExtendsToken extends:
                         throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.Start, extends.Document);
 
+                    case IncludePathToken includePath:
+                    {
+                        // Pass the included file to the filter as literal pipeless text without lexing its contents.
+                        using ResolvedTemplateSource source = ResolveReferencedSource
+                        (
+                            includePath,
+                            Resources.TemplateTokenReader_IncludeSourceResolutionFailed
+                        );
+
+                        string content = source.Reader.ReadUntil(0, []).ToString();
+
+                        _tokens.Add
+                        (
+                            new StartPipelessTextToken
+                            {
+                                Document = includePath.Document,
+                                Start = includePath.Start,
+                                End = includePath.End
+                            }
+                        );
+
+                        // A literal expression preserves file text without re-lexing it and also
+                        // retains exact whitespace when the composed tokens are written as Pug.
+                        _tokens.Add
+                        (
+                            new TextInterpolationToken
+                            {
+                                Document = source.Reader.Document,
+                                Start = source.Reader.Location,
+                                End = source.Reader.Consume(content.Length),
+                                Expression = SyntaxFactory.LiteralExpression
+                                (
+                                    SyntaxKind.StringLiteralExpression,
+                                    SyntaxFactory.Literal(content)
+                                ),
+                                MustEscape = true
+                            }
+                        );
+                        continue;
+                    }
+
                     case IncludeToken include:
                     {
                         using ResolvedTemplateSource source = ResolveReferencedSource
@@ -233,7 +275,7 @@ namespace Pug.Composition
         /// <summary>
         /// Resolves a source path and wraps failures with the available source context.
         /// </summary>
-        private ResolvedTemplateSource ResolveSource(string filePath, string resolutionFailureMessage, KeywordValueToken? reference = null)
+        private ResolvedTemplateSource ResolveSource(string filePath, string resolutionFailureMessage, ValueToken<string>? reference = null)
         {
             SourceDocument? errorDocument = reference?.Document;
 
@@ -318,7 +360,7 @@ namespace Pug.Composition
             return tokens[(hasHeader ? index : 0)..];
         }
 
-        private ResolvedTemplateSource ResolveReferencedSource(KeywordValueToken reference, string resolutionFailureMessage) =>
+        private ResolvedTemplateSource ResolveReferencedSource(ValueToken<string> reference, string resolutionFailureMessage) =>
             ResolveSource(reference.Value, resolutionFailureMessage, reference);
 
         private ComposedTemplate Compose(ResolvedTemplateSource source)

@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
@@ -53,9 +55,9 @@ namespace Pug.Composition.Tests
 
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
 
-        private static string TemplateTokenReaderPugFilesDirectory => Path.Combine(PugFilesDirectory, "TemplateTokenReader");
+        private static string TemplateComposerPugFilesDirectory => Path.Combine(PugFilesDirectory, "TemplateComposer");
 
-        private static string FixtureDirectory(string category, string fixture) => Path.Combine(TemplateTokenReaderPugFilesDirectory, category, fixture);
+        private static string FixtureDirectory(string category, string fixture) => Path.Combine(TemplateComposerPugFilesDirectory, category, fixture);
 
         private static string FixtureFile(string category, string fixture, string fileName) => Path.Combine(FixtureDirectory(category, fixture), fileName);
 
@@ -99,9 +101,9 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldInlineIncludedSourcesAtCurrentIndentation()
         {
             string
-                entryFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
-                childFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Shared", "Child.pug"),
-                expectedFilePath = Path.Combine(TemplateTokenReaderPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
+                entryFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
+                childFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Shared", "Child.pug"),
+                expectedFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
 
             SourceDocument
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
@@ -126,6 +128,76 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<OutdentToken>().Select(static outdent => outdent.Width), Is.EqualTo((int[]) [2, 0]));
                     Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
                     Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldReplaceFilteredIncludePathWithLiteralPipelessText()
+        {
+            string
+                entryFilePath = FixtureFile("Includes", "FilteredInclude", "Entry.pug"),
+                includedFilePath = Path.GetFullPath(FixtureFile("Includes", "FilteredInclude", "article.md"));
+            SourceDocument
+                entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
+                includedDocument = new(Path.GetFileName(includedFilePath), includedFilePath);
+
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath);
+
+            IReadOnlyList<Token> tokens = template.Tokens;
+            StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
+            TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
+            LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(tokens.OfType<FilteredIncludeToken>().Single().Value, Is.EqualTo("markdown"));
+                    Assert.That(tokens.Any(static token => token is IncludePathToken), Is.False);
+                    Assert.That(pipelessText.Document, Is.EqualTo(entryDocument));
+                    Assert.That(pipelessText.Start, Is.EqualTo(new SourceLocation(1, 18)));
+                    Assert.That(pipelessText.End, Is.EqualTo(new SourceLocation(1, 28)));
+                    Assert.That(interpolation.Document, Is.EqualTo(includedDocument));
+                    Assert.That(interpolation.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(interpolation.End, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(literal.Token.ValueText, Is.EqualTo(File.ReadAllText(includedFilePath)));
+                    Assert.That(interpolation.MustEscape, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldWrapFilteredIncludeSourceResolutionFailures()
+        {
+            string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
+            SourceDocument entryDocument = new("Entry.pug", entryFilePath);
+            IOException innerException = new("Source not found.");
+            List<SourceDocument> resolvedDocuments = [];
+            using StringReader entry = new("include:markdown(breaks=true) article.md");
+
+            TextReader Open(SourceDocument document)
+            {
+                resolvedDocuments.Add(document);
+                throw innerException;
+            }
+
+            SourceException exception = Assert.Throws<SourceException>(() => TemplateComposer.Compose(entry, entryDocument, Open))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
+                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 31)));
+                    Assert.That(exception.Document, Is.EqualTo(entryDocument));
+                    Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
+                    Assert.That
+                    (
+                        resolvedDocuments.Single().FilePath,
+                        Is.EqualTo(Path.GetFullPath(Path.Combine("Templates", "article.md")))
+                    );
                 }
             );
         }

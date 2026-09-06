@@ -61,6 +61,8 @@ namespace Pug.Lexer.Tests
         [TestCase("div({{...attrs}})")]
         [TestCase("extends layout.pug")]
         [TestCase("include includes/nav.pug")]
+        [TestCase("include:markdown article.md")]
+        [TestCase("include:markdown(breaks=true) article.md")]
         [TestCase("p: strong")]
         [TestCase("br/")]
         [TestCase("p #[span]")]

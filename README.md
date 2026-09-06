@@ -31,8 +31,8 @@ pug/
         |   `-- Rules/                     Concrete lowering rule tests
         |-- Compilation/                   Runtime compilation and reference collection tests
         |-- Composition/                   Template source composition tests
-        |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
-        |       `-- TemplateTokenReader/   Template composition scenarios
+        |   `-- PugFiles/                  Physical-file resolver and template-composition fixtures
+        |       `-- TemplateComposer/      Template composition scenarios
         |           |-- Extends/           Template inheritance scenarios
         |           |-- Includes/          Template inclusion scenarios
         |           `-- Mixed/             Combined inclusion and inheritance scenarios

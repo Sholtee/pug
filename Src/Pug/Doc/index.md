@@ -60,7 +60,17 @@ Options<PageData> options = new(new PageData("Welcome", 1));
 options.Filters["markdown"] = RenderMarkdownAsync;
 ```
 
-Named filters receive their fully interpolated text and evaluated named arguments. A valueless argument is evaluated as Boolean `true`, matching PugJS filter-option semantics. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+Filter blocks receive their fully interpolated text and evaluated named arguments. A valueless argument is evaluated as Boolean `true`, matching PugJS filter-option semantics. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+
+A filtered include supplies an external file's literal text to the same registered filter:
+
+```pug
+article
+  include:markdown article.md
+  include:markdown(breaks=true) another-article.md
+```
+
+Files are opened through `CompilationOptions.SourceFactory`.
 
 Data scope
 ----------

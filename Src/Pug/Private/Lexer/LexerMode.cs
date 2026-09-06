@@ -93,6 +93,25 @@ namespace Pug.Lexer
         }
 
         /// <summary>
+        /// Registers a token that continues in this mode, using its type name in failure diagnostics.
+        /// </summary>
+        /// <typeparam name="TToken">The token type to register.</typeparam>
+        /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize) where TToken : Token =>
+            Register(tryTokenize, this);
+
+        /// <summary>
+        /// Registers a token that continues in this mode, with the supplied failure-diagnostic names.
+        /// </summary>
+        /// <typeparam name="TToken">The token type to register.</typeparam>
+        /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
+        /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize, params IReadOnlyList<string> expectedTokenNames) where TToken : Token =>
+            Register(tryTokenize, this, expectedTokenNames);
+
+        /// <summary>
         /// Registers a token using its type name in failure diagnostics.
         /// </summary>
         /// <typeparam name="TToken">The token type to register.</typeparam>

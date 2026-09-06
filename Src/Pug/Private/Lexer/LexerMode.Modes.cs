@@ -26,6 +26,7 @@ namespace Pug.Lexer
         ///   Block | UnbufferedCode | Case        -&gt; LineEnd
         ///   RenderedComment | SilentComment      -&gt; LineEnd
         ///   Extends | Include | MixinBlock       -&gt; LineEnd
+        ///   FilteredInclude                     -&gt; FilteredInclude
         ///   Call | Mixin | Default | Each        -&gt; BlockEnd
         ///   ElseIf | Else | If | While | When    -&gt; BlockEnd
         ///
@@ -102,6 +103,17 @@ namespace Pug.Lexer
         ///   Attribute                           -&gt; FilterAttributes
         ///   EndAttributes                       -&gt; StartPipelessText
         ///
+        /// FilteredInclude:
+        ///   StartAttributes                     -&gt; FilteredIncludeAttributes
+        ///   IncludePath                         -&gt; LineEnd
+        ///
+        /// FilteredIncludeAttributes:
+        ///   Attribute                           -&gt; FilteredIncludeAttributes
+        ///   EndAttributes                       -&gt; IncludePath
+        ///
+        /// IncludePath:
+        ///   IncludePath                         -&gt; LineEnd
+        ///
         /// LineEnd:
         ///   Eos | Layout                        -&gt; Statement
         /// </code>
@@ -112,11 +124,12 @@ namespace Pug.Lexer
                 preambleMode = new(),
                 statementMode = new(),
                 tagMode = new(),
-                attributesMode = new(),
+                attributesMode = CreateAttributesMode(tagMode),
                 blockEndMode = new(),
                 blockExpansionMode = new(),
                 filterMode = new(),
-                filterAttributesMode = new(),
+                filteredIncludeMode = new(),
+                includePathMode = new(),
                 textMode = new(),
                 startPipelessTextMode = new(),
                 pipelessTextMode = new(),
@@ -162,6 +175,7 @@ namespace Pug.Lexer
                 .Register<ElseIfToken>(ElseIfToken.TryTokenize, blockEndMode)
                 .Register<ElseToken>(ElseToken.TryTokenize, blockEndMode)
                 .Register<ExtendsToken>(ExtendsToken.TryTokenize, lineEnd)
+                .Register<FilteredIncludeToken>(FilteredIncludeToken.TryTokenize, filteredIncludeMode)
                 .Register<IncludeToken>(IncludeToken.TryTokenize, lineEnd)
                 .Register<WhenToken>(WhenToken.TryTokenize, blockEndMode)
                 .Include(blockExpansionMode)
@@ -171,36 +185,30 @@ namespace Pug.Lexer
             // remains unchanged. Other layout transitions fall through to statementMode and
             // therefore close the preamble.
             preambleMode
-                .Register<NewlineToken>(NewlineToken.TryTokenize, preambleMode)
-                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize, preambleMode)
-                .Register<UsingToken>(UsingToken.TryTokenize, preambleMode)
+                .Register<NewlineToken>(NewlineToken.TryTokenize)
+                .Register<SilentCommentToken>(SilentCommentToken.TryTokenize)
+                .Register<UsingToken>(UsingToken.TryTokenize)
                 .Register<DoctypeToken>(DoctypeToken.TryTokenize, lineEnd)
                 .Include(statementMode);
 
             tagMode
                 .Include(blockEndMode)
-                .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, tagMode, [])
-                .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
+                .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, [])
+                .Register<ClassToken>(ClassToken.TryTokenize)
                 .Register<RenderedExpressionToken>(RenderedExpressionToken.TryTokenize, lineEnd)
-                .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                .Register<IdToken>(IdToken.TryTokenize)
                 .Register<SlashToken>(SlashToken.TryTokenize, lineEnd)
                 .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, attributesMode)
                 .Register<StartTextToken>(StartTextToken.TryTokenize, textMode, typeof(TextToken).Name)
                 .Register<DotToken>(DotToken.TryTokenize, startPipelessTextMode);
-
-            attributesMode
-                .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize, attributesMode)
-                .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize, attributesMode)
-                .Register<AttributeToken>(AttributeToken.TryTokenize, attributesMode)
-                .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, tagMode);
 
             // These are the steady-state registrations for inline text. They intentionally
             // omit StartTextToken because leading spaces here are text content.
             textMode
                 .Include(lineEnd)
                 .Register<StartTagInterpolationToken>(StartTagInterpolationToken.TryTokenize, tagInterpolationMode)
-                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, textMode)
-                .Register<TextToken>(TextToken.TryTokenize, textMode);
+                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize)
+                .Register<TextToken>(TextToken.TryTokenize);
 
             startPipelessTextMode
                 .Register<StartPipelessTextToken>(StartPipelessTextToken.TryTokenize, pipelessTextMode, typeof(PipelessTextToken).Name)
@@ -208,17 +216,15 @@ namespace Pug.Lexer
 
             pipelessTextMode
                 .Register<StartTagInterpolationToken>(StartTagInterpolationToken.TryTokenize, pipelessTagInterpolationMode)
-                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, pipelessTextMode)
-                .Register<PipelessTextToken>(PipelessTextToken.TryTokenize, pipelessTextMode)
+                .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize)
+                .Register<PipelessTextToken>(PipelessTextToken.TryTokenize)
                 .Include(lineEnd);
 
-            filterMode
-                .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, filterAttributesMode)
-                .Include(startPipelessTextMode);
+            RegisterOptionalAttributes(filterMode, startPipelessTextMode);
 
-            filterAttributesMode
-                .Register<AttributeToken>(AttributeToken.TryTokenize, filterAttributesMode)
-                .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, startPipelessTextMode);
+            includePathMode.Register<IncludePathToken>(IncludePathToken.TryTokenize, lineEnd);
+
+            RegisterOptionalAttributes(filteredIncludeMode, includePathMode);
 
             Preamble = preambleMode.Freeze();
             Statement = statementMode.Freeze();
@@ -227,13 +233,32 @@ namespace Pug.Lexer
             Text = textMode.Freeze();
             TagInterpolation = tagInterpolationMode.Freeze();
             PipelessText = startPipelessTextMode.Freeze();
+            Filter = filterMode.Freeze();
+            FilteredInclude = filteredIncludeMode.Freeze();
             LineEnd = lineEnd.Freeze();
+
+            static LexerMode CreateAttributesMode(LexerMode continuation) => new LexerMode()
+                .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize)
+                .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize)
+                .Register<AttributeToken>(AttributeToken.TryTokenize)
+                .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, continuation);
+
+            static void RegisterOptionalAttributes(LexerMode mode, LexerMode continuation)
+            {
+                LexerMode attributesMode = new LexerMode()
+                    .Register<AttributeToken>(AttributeToken.TryTokenize)
+                    .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, continuation);
+
+                mode
+                    .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, attributesMode)
+                    .Include(continuation);
+            }
 
             static LexerMode CreateTagInterpolationMode(LexerMode continuation)
             {
                 LexerMode
                     tagMode = new(),
-                    attributesMode = new(),
+                    attributesMode = CreateAttributesMode(tagMode),
                     textMode = new(),
                     endMode = new(),
                     interpolationMode = new();
@@ -247,23 +272,17 @@ namespace Pug.Lexer
                 tagMode
                     .Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation)
                     .Register<ColonToken>(ColonToken.TryTokenize, interpolationMode)
-                    .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, tagMode, [])
-                    .Register<ClassToken>(ClassToken.TryTokenize, tagMode)
-                    .Register<IdToken>(IdToken.TryTokenize, tagMode)
+                    .Register<AndAttributesToken>(AndAttributesToken.TryTokenize, [])
+                    .Register<ClassToken>(ClassToken.TryTokenize)
+                    .Register<IdToken>(IdToken.TryTokenize)
                     .Register<SlashToken>(SlashToken.TryTokenize, endMode)
                     .Register<StartAttributesToken>(StartAttributesToken.TryTokenize, attributesMode)
                     .Register<StartTextToken>(StartTextToken.TryTokenize, textMode, typeof(TagInterpolationTextToken).Name);
 
-                attributesMode
-                    .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize, attributesMode)
-                    .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize, attributesMode)
-                    .Register<AttributeToken>(AttributeToken.TryTokenize, attributesMode)
-                    .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, tagMode);
-
                 textMode
                     .Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation)
-                    .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize, textMode)
-                    .Register<TagInterpolationTextToken>(TagInterpolationTextToken.TryTokenize, textMode);
+                    .Register<TextInterpolationToken>(TextInterpolationToken.TryTokenize)
+                    .Register<TagInterpolationTextToken>(TagInterpolationTextToken.TryTokenize);
 
                 endMode.Register<EndTagInterpolationToken>(EndTagInterpolationToken.TryTokenize, continuation);
 
@@ -306,6 +325,16 @@ namespace Pug.Lexer
         /// Gets the lexer mode used to enter a pipeless text block.
         /// </summary>
         public static LexerMode PipelessText { get; }
+
+        /// <summary>
+        /// Gets the lexer mode used for a filter match.
+        /// </summary>
+        public static LexerMode Filter { get; }
+
+        /// <summary>
+        /// Gets the lexer mode used for optional attributes and the path after a filtered include match.
+        /// </summary>
+        public static LexerMode FilteredInclude { get; }
 
         /// <summary>
         /// Gets the lexer mode enabled after a completed line.
