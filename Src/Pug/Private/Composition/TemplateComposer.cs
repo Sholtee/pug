@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -26,6 +27,43 @@ namespace Pug.Composition
         /// Retains source metadata used to describe a circular template reference.
         /// </summary>
         private sealed record SourceReference(TemplateSourceIdentity Identity, SourceDocument? Document);
+
+        /// <summary>
+        /// Identifies one resolved template source during composition.
+        /// </summary>
+        /// <remarks>
+        /// File-backed identities compare the absolute paths produced by <see cref="Path.GetFullPath(string)"/>.
+        /// The comparison is case-insensitive on Windows and case-sensitive on other platforms. File-system
+        /// aliases such as symbolic links, junctions, bind mounts, and hard links are not resolved.
+        /// </remarks>
+        /// <param name="filePath">The source file path. A <see langword="null"/> or empty value creates an anonymous identity.</param>
+        private sealed class TemplateSourceIdentity(string? filePath) : IEquatable<TemplateSourceIdentity>
+        {
+            private static readonly StringComparer s_filePathComparer = Path.DirectorySeparatorChar is '\\'
+                ? StringComparer.OrdinalIgnoreCase
+                : StringComparer.Ordinal;
+
+            public TemplateSourceIdentity(SourceDocument? document) : this(document?.FilePath)
+            {
+            }
+
+            public string? FilePath { get; } = filePath is { Length: > 0 }
+                ? Path.GetFullPath(filePath)
+                : null;
+
+            public bool Equals(TemplateSourceIdentity? other) => ReferenceEquals(this, other) ||
+            (
+                FilePath is { } filePath &&
+                other?.FilePath is { } otherFilePath &&
+                s_filePathComparer.Equals(filePath, otherFilePath)
+            );
+
+            public override bool Equals(object? obj) => Equals(obj as TemplateSourceIdentity);
+
+            public override int GetHashCode() => FilePath is { } filePath
+                ? s_filePathComparer.GetHashCode(filePath)
+                : RuntimeHelpers.GetHashCode(this);
+        }
 
         /// <summary>
         /// Owns a resolved Pug template source and its canonical identity.
