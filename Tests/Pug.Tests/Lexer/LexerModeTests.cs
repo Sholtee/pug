@@ -80,14 +80,15 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ExpectedTokenNames_ShouldSortAndRemoveDuplicatesFromIncludedRegistrations()
         {
-            LexerMode continuation = new();
-            LexerMode included = new LexerMode()
-                .Register<IdToken>(IdToken.TryTokenize, continuation)
-                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
-            LexerMode registrations = new LexerMode()
-                .Register<IdToken>(IdToken.TryTokenize, continuation)
-                .Include(included)
-                .Register<ClassToken>(ClassToken.TryTokenize, continuation);
+            LexerMode
+                continuation = new(),
+                included = new LexerMode()
+                    .Register<IdToken>(IdToken.TryTokenize, continuation)
+                    .Register<ClassToken>(ClassToken.TryTokenize, continuation),
+                registrations = new LexerMode()
+                    .Register<IdToken>(IdToken.TryTokenize, continuation)
+                    .Include(included)
+                    .Register<ClassToken>(ClassToken.TryTokenize, continuation);
 
             Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));
         }
@@ -95,8 +96,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void ExpectedTokenNames_ShouldReflectRegistrationsMadeAfterEarlierAccess()
         {
-            LexerMode continuation = new();
-            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize, continuation);
+            LexerMode
+                continuation = new(),
+                mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize, continuation);
+
             IReadOnlyList<string> beforeRegistration = mode.ExpectedTokenNames;
 
             mode.Register<ClassToken>(ClassToken.TryTokenize, continuation);
