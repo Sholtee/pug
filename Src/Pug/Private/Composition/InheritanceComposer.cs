@@ -21,6 +21,58 @@ namespace Pug.Composition
         private readonly List<IReadOnlyList<BlockOperation>> _layers = [];
 
         /// <summary>
+        /// Collects effective tokens and restores the line boundaries consumed around block bodies.
+        /// </summary>
+        private sealed class TokenBuffer
+        {
+            private readonly List<Token> _tokens = [];
+            private OutdentToken? _boundary;
+
+            /// <summary>
+            /// Appends an ordinary token, separating it from the preceding block body when needed.
+            /// </summary>
+            public void Append(Token token)
+            {
+                if (_boundary is { } boundary && token is not (LayoutToken or EosToken) && _tokens[^1] is not LayoutToken)
+                    _tokens.Add
+                    (
+                        new NewlineToken
+                        {
+                            Document = boundary.Document,
+                            Start = boundary.Start,
+                            End = boundary.End
+                        }
+                    );
+
+                _boundary = null;
+                _tokens.Add(token);
+            }
+
+            /// <summary>
+            /// Appends a rebased block body and retains its closing boundary if it emitted any tokens.
+            /// </summary>
+            public void Append(BlockBody body, int indentationWidth)
+            {
+                int firstTokenIndex = _tokens.Count;
+                body.Layout.Emit(this, indentationWidth);
+
+                if (_tokens.Count > firstTokenIndex)
+                {
+                    Debug.Assert(body.Boundary is not null, "Boundary should not be null here");
+
+                    // The outer body's closing boundary supersedes any pending boundary from its
+                    // final nested block. Empty bodies leave the preceding boundary intact.
+                    _boundary = body.Boundary;
+                }
+            }
+
+            /// <summary>
+            /// Returns the complete effective token stream.
+            /// </summary>
+            public Token[] ToArray() => _tokens.ToArray();
+        }
+
+        /// <summary>
         /// Provides the common base for ordinary content and named blocks stored in a layout.
         /// </summary>
         private abstract class LayoutPart
@@ -363,118 +415,43 @@ namespace Pug.Composition
             }
 
             /// <summary>
-            /// Streams this layout rebased to the supplied indentation.
+            /// Appends this layout rebased to the supplied indentation, omitting block declarations.
             /// </summary>
+            /// <param name="output">The shared buffer receiving the effective content tokens.</param>
             /// <param name="indentationWidth">The absolute indentation at which to mount the layout.</param>
-            /// <returns>The effective content tokens with block declarations omitted.</returns>
-            public IEnumerable<Token> Emit(int indentationWidth)
+            public void Emit(TokenBuffer output, int indentationWidth)
             {
-                Token?
-                    boundary = null,
-                    previous = null;
-
                 int indentationDelta = indentationWidth - IndentationWidth;
 
                 for (int partIndex = 0; partIndex < Parts.Count; partIndex++)
                     switch (Parts[partIndex])
                     {
                         case ContentPart content:
-                            // Ordinary tokens keep their source order. Only structural indentation is rebased;
-                            // directives such as IncludeToken remain for TemplateComposer to expand after inheritance.
-                            for (int tokenIndex = 0; tokenIndex < content.Tokens.Length; tokenIndex++)
+                            // Includes remain for TemplateComposer to expand after inheritance.
+                            foreach (Token sourceToken in content.Tokens.Span)
                             {
-                                Token token = content.Tokens.Span[tokenIndex];
+                                Token token = sourceToken;
 
                                 if (indentationDelta is not 0 && token is IndentationToken indentation)
                                     token = indentation with { Width = indentation.Width + indentationDelta };
 
-                                if (ConsumeBoundary(token) is { } newline)
-                                    yield return newline;
-
-                                yield return token;
-                                previous = token;
+                                output.Append(token);
                             }
 
                             break;
 
                         case BlockPart block:
-                            // The BlockToken declaration itself is omitted. Emit each effective body recursively at
-                            // the block's mounted indentation, in replace/prepend/append order.
                             int blockIndentationWidth = block.IndentationWidth + indentationDelta;
 
                             for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
-                            {
-                                BlockBody body = block.Bodies[bodyIndex];
-                                bool emittedBodyToken = false;
-
-                                foreach (Token token in body.Layout.Emit(blockIndentationWidth))
-                                {
-                                    emittedBodyToken = true;
-
-                                    if (ConsumeBoundary(token) is { } newline)
-                                        yield return newline;
-
-                                    yield return token;
-                                    previous = token;
-                                }
-
-                                if (emittedBodyToken)
-                                {
-                                    Debug.Assert(body.Boundary is not null, "Boundary should not be null here");
-
-                                    // ReadBlockBody() consumed this closing outdent. Retain it until the next emitted
-                                    // token determines whether its lost line boundary needs to become a newline.
-                                    boundary = body.Boundary;
-                                }
-                            }
+                                output.Append(block.Bodies[bodyIndex], blockIndentationWidth);
 
                             break;
 
                         default:
-                            // LayoutPart is closed to this implementation: every concrete part must be handled above.
                             Debug.Fail("Unknown part");
                             break;
                     }
-
-                // ReadBlockBody() consumes the IndentToken and OutdentToken surrounding each block body, while
-                // Emit() omits the BlockToken declaration. For example:
-                //
-                // Root.pug:
-                // block content
-                //   p Default
-                // p After
-                //
-                // Entry.pug:
-                // extends Root.pug
-                // block append content
-                //   p Appended
-                //
-                // The effective stream must remain three separate lines:
-                //
-                // p Default
-                // p Appended
-                // p After
-                //
-                // After each body, the next ordinary token has no LayoutToken separating it from the previous
-                // ordinary token. ConsumeBoundary() restores a NewlineToken at that point. If either side already
-                // supplies a LayoutToken, or the stream is ending, no synthetic newline is needed.
-                NewlineToken? ConsumeBoundary(Token token)
-                {
-                    if (boundary is not { } lineBoundary)
-                        return null;
-
-                    boundary = null;
-
-                    if (token is LayoutToken or EosToken || previous is LayoutToken)
-                        return null;
-
-                    return new NewlineToken
-                    {
-                        Document = lineBoundary.Document,
-                        Start = lineBoundary.Start,
-                        End = lineBoundary.End
-                    };
-                }
             }
         }
 
@@ -501,7 +478,10 @@ namespace Pug.Composition
         {
             Layout root = Layout.Parse(tokens, indentationWidth);
             root.ApplyLayers(_layers);
-            return (Token[]) [..root.Emit(indentationWidth)];
+
+            TokenBuffer output = new();
+            root.Emit(output, indentationWidth);
+            return output.ToArray();
         }
     }
 }

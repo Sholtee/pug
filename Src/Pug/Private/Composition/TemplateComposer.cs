@@ -49,8 +49,6 @@ namespace Pug.Composition
 
         private readonly List<Token> _tokens = [];
 
-        private int _indentationWidth;
-
         private TemplateComposer(Func<SourceDocument, TextReader>? sourceFactory) => _sourceFactory = sourceFactory ?? s_fileSourceFactory;
 
         /// <summary>
@@ -101,11 +99,11 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Reads and composes every layer in an inheritance chain.
+        /// Reads and composes every layer in an inheritance chain at the supplied mounting indentation.
         /// </summary>
-        private ReadOnlyMemory<Token> ReadInheritance(ReadOnlyMemory<Token> body, ExtendsToken extends)
+        private ReadOnlyMemory<Token> ReadInheritance(ReadOnlyMemory<Token> body, ExtendsToken extends, int indentationWidth)
         {
-            InheritanceComposer composer = new(_indentationWidth);
+            InheritanceComposer composer = new(indentationWidth);
             composer.AddLayer(body);
 
             while (true)
@@ -118,7 +116,7 @@ namespace Pug.Composition
 
                 AddSourceReference(parent, extends);
 
-                body = ReadSource(parent, out ExtendsToken? parentExtends);
+                body = ReadSource(parent, indentationWidth, out ExtendsToken? parentExtends);
 
                 if (parentExtends is null)
                     return composer.Compose(body);
@@ -131,8 +129,10 @@ namespace Pug.Composition
         /// <summary>
         /// Appends effective tokens, expanding includes at their current indentation.
         /// </summary>
-        private void AppendTokens(ReadOnlyMemory<Token> tokens, bool isEntry)
+        private void AppendTokens(ReadOnlyMemory<Token> tokens, int indentationWidth, bool isEntry)
         {
+            int currentIndentationWidth = indentationWidth;
+
             foreach (Token token in tokens.Span)
             {
                 switch (token)
@@ -151,12 +151,12 @@ namespace Pug.Composition
                             Resources.TemplateTokenReader_IncludeSourceResolutionFailed
                         );
 
-                        ReadTemplate(source, isEntry: false, include);
+                        ReadTemplate(source, currentIndentationWidth, isEntry: false, include);
                         continue;
                     }
 
                     case IndentationToken indentation:
-                        _indentationWidth = indentation.Width;
+                        currentIndentationWidth = indentation.Width;
                         break;
 
                     case EosToken when !isEntry:
@@ -168,9 +168,9 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Reads a template, composes its inheritance, and appends its effective tokens.
+        /// Reads a template at the supplied indentation, composes its inheritance, and appends its effective tokens.
         /// </summary>
-        private void ReadTemplate(ResolvedTemplateSource source, bool isEntry, KeywordValueToken? reference)
+        private void ReadTemplate(ResolvedTemplateSource source, int indentationWidth, bool isEntry, KeywordValueToken? reference)
         {
             int firstReferenceIndex = _references.Count;
 
@@ -178,12 +178,12 @@ namespace Pug.Composition
             {
                 AddSourceReference(source, reference);
 
-                ReadOnlyMemory<Token> body = ReadSource(source, out ExtendsToken? extends);
+                ReadOnlyMemory<Token> body = ReadSource(source, indentationWidth, out ExtendsToken? extends);
 
                 if (extends is not null)
-                    body = ReadInheritance(body, extends);
+                    body = ReadInheritance(body, extends, indentationWidth);
 
-                AppendTokens(body, isEntry);
+                AppendTokens(body, indentationWidth, isEntry);
             }
             finally
             {
@@ -237,9 +237,9 @@ namespace Pug.Composition
         /// <summary>
         /// Tokenizes a source, collects its preamble, and returns its effective body.
         /// </summary>
-        private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, out ExtendsToken? extends)
+        private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, int indentationWidth, out ExtendsToken? extends)
         {
-            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, _indentationWidth)]);
+            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, indentationWidth)]);
 
             ReadOnlySpan<Token> tokenSpan = tokens.Span;
 
@@ -285,7 +285,7 @@ namespace Pug.Composition
 
         private ComposedTemplate Compose(ResolvedTemplateSource source)
         {
-            ReadTemplate(source, isEntry: true, reference: null);
+            ReadTemplate(source, indentationWidth: 0, isEntry: true, reference: null);
 
             return new ComposedTemplate(_tokens, _usings);
         }
