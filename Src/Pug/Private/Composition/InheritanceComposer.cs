@@ -33,14 +33,14 @@ namespace Pug.Composition
             /// </summary>
             public void Append(Token token)
             {
-                if (_boundary is { } boundary && token is not (LayoutToken or EosToken) && _tokens[^1] is not LayoutToken)
+                if (_boundary is not null && token is not (LayoutToken or EosToken) && _tokens[^1] is not LayoutToken)
                     _tokens.Add
                     (
                         new NewlineToken
                         {
-                            Document = boundary.Document,
-                            Start = boundary.Start,
-                            End = boundary.End
+                            Document = _boundary.Document,
+                            Start = _boundary.Start,
+                            End = _boundary.End
                         }
                     );
 
