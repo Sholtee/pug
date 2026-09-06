@@ -74,9 +74,10 @@ namespace Pug.Lexer
 
                 if (available < required)
                 {
-                    int newBufferLength = count <= _buffer.Length
-                        // The total capacity may already be sufficient, with its free space stranded
-                        // before _bufferStart. In that case only rebase; do not grow.
+                    int newBufferLength = _buffer.Length - RetainedLength >= preferredReadLength
+                        // Rebase without growing only when it leaves room for a useful read.
+                        // Otherwise small consumes followed by large lookahead would repeatedly
+                        // allocate a same-size buffer just to read a few more characters.
                         ? _buffer.Length
 
                         // Reserve room for at least one preferred read and otherwise double the buffer.
@@ -178,8 +179,9 @@ namespace Pug.Lexer
 
             if (RetainedLength is 0)
                 _bufferStart = 0;
-            else if (_bufferStart >= _buffer.Length / 2)
+            else if (!EndOfSource && _bufferStart >= _buffer.Length / 2)
             {
+                // Reclaim space only while more input may arrive.
                 // Consume invalidates borrowed spans, so it is safe to compact in place here.
                 // Waiting until half the buffer is discarded amortizes the copy cost.
                 Array.Copy(_buffer, _bufferStart, _buffer, 0, RetainedLength);
@@ -238,12 +240,7 @@ namespace Pug.Lexer
         /// <param name="count">The maximum number of characters to append.</param>
         public void AppendTo(StringBuilder builder, int offset, int count)
         {
-            int required = offset + count;
-
-            if (required > RetainedLength)
-                EnsureBuffered(required);
-
-            int availableChars = Math.Min(count, RetainedLength - offset);
+            int availableChars = Read(offset, count).Length;
 
             if (availableChars > 0)
                 builder.Append(_buffer, _bufferStart + offset, availableChars);
