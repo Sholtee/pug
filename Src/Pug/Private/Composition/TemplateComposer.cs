@@ -184,6 +184,7 @@ namespace Pug.Composition
 
                     case IncludePathToken includePath:
                     {
+                        // Pass the included file to the filter as literal pipeless text without lexing its contents.
                         using ResolvedTemplateSource source = ResolveReferencedSource
                         (
                             includePath,

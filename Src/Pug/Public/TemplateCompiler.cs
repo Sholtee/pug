@@ -144,7 +144,7 @@ namespace Pug
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
         /// <exception cref="InvalidOperationException">C# compilation fails or an assembly reference is unsupported.</exception>
-        /// <exception cref="IOException">An assembly reference cannot be read.</exception>
+        /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         public RenderDelegate CompileText(string source, SourceDocument? document = null) => WithoutData(CompileText<object>(source, document));
 
         /// <summary>
@@ -157,7 +157,7 @@ namespace Pug
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
         /// <exception cref="InvalidOperationException">C# compilation fails or an assembly reference is unsupported.</exception>
-        /// <exception cref="IOException">An assembly reference cannot be read.</exception>
+        /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         public RenderDelegate<TData> CompileText<TData>(string source, SourceDocument? document = null) where TData : notnull
         {
             using StringReader reader = new(source);
