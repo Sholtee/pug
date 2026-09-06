@@ -27,6 +27,18 @@ namespace Pug.Composition
         /// </summary>
         private sealed record SourceReference(TemplateSourceIdentity Identity, SourceDocument? Document);
 
+        /// <summary>
+        /// Owns a resolved Pug template source and its canonical identity.
+        /// </summary>
+        private sealed class ResolvedTemplateSource(TextReader source, SourceDocument? document, bool leaveOpen = false) : IDisposable
+        {
+            public TemplateSourceIdentity Identity { get; } = new(document);
+
+            public SourceReader Reader { get; } = new(source, document, leaveOpen: leaveOpen);
+
+            public void Dispose() => Reader.Dispose();
+        }
+
         private static readonly Func<SourceDocument, TextReader> s_fileSourceFactory = static document => File.OpenText(document.FilePath!);
 
         private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
@@ -41,17 +53,9 @@ namespace Pug.Composition
 
         private TemplateComposer(Func<SourceDocument, TextReader>? sourceFactory) => _sourceFactory = sourceFactory ?? s_fileSourceFactory;
 
-        private void AddUsing(UsingToken token)
-        {
-            NameSyntax @using = token
-                .Value
-                .WithoutTrivia()
-                .NormalizeWhitespace();
-
-            if (!_usings.Contains(@using.ToFullString()))
-                _usings.Add(@using);
-        }
-
+        /// <summary>
+        /// Adds a source to the active reference chain, rejecting circular references.
+        /// </summary>
         private void AddSourceReference(ResolvedTemplateSource source, KeywordValueToken? reference)
         {
             if (_references.Contains(source.Identity))
@@ -60,6 +64,9 @@ namespace Pug.Composition
             _references.Add(new SourceReference(source.Identity, source.Reader.Document));
         }
 
+        /// <summary>
+        /// Creates a diagnostic describing the circular reference completed by the given source.
+        /// </summary>
         private SourceException CreateCircularReferenceException(KeywordValueToken reference, ResolvedTemplateSource source)
         {
             const string c_arrow = " -> ";
@@ -94,7 +101,7 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Reads inheritance layers and returns the composed root layout.
+        /// Reads and composes every layer in an inheritance chain.
         /// </summary>
         private ReadOnlyMemory<Token> ReadInheritance(ReadOnlyMemory<Token> body, ExtendsToken extends)
         {
@@ -121,6 +128,9 @@ namespace Pug.Composition
             }
         }
 
+        /// <summary>
+        /// Appends effective tokens, expanding includes at their current indentation.
+        /// </summary>
         private void AppendTokens(ReadOnlyMemory<Token> tokens, bool isEntry)
         {
             foreach (Token token in tokens.Span)
@@ -158,7 +168,7 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Appends the effective layout, expanding includes at their current indentation.
+        /// Reads a template, composes its inheritance, and appends its effective tokens.
         /// </summary>
         private void ReadTemplate(ResolvedTemplateSource source, bool isEntry, KeywordValueToken? reference)
         {
@@ -182,30 +192,75 @@ namespace Pug.Composition
             }
         }
 
-        private ResolvedTemplateSource ResolveSource(string filePath)
+        /// <summary>
+        /// Resolves a source path and wraps failures with the available source context.
+        /// </summary>
+        private ResolvedTemplateSource ResolveSource(string filePath, string resolutionFailureMessage, KeywordValueToken? reference = null)
         {
-            filePath = Path.GetFullPath(filePath);
+            SourceDocument? errorDocument = reference?.Document;
 
-            SourceDocument document = new(Path.GetFileName(filePath), filePath);
+            try
+            {
+                if (!Path.IsPathRooted(filePath) && reference is not null)
+                    filePath = Path.Combine
+                    (
+                        Path.GetDirectoryName
+                        (
+                            Path.GetFullPath(reference.Document?.FilePath ?? throw new InvalidOperationException(Resources.TemplateTokenReader_MissingReferringPath))
+                        ),
+                        filePath
+                    );
 
-            return new ResolvedTemplateSource(_sourceFactory(document), document);
+                SourceDocument document = new
+                (
+                    Path.GetFileName(filePath),
+                    Path.GetFullPath(filePath)
+                );
+
+                if (reference is null)
+                    errorDocument = document;
+
+                return new ResolvedTemplateSource(_sourceFactory(document), document);
+            }
+            catch (Exception exception)
+            {
+                throw new SourceException
+                (
+                    string.Format(Resources.Culture, resolutionFailureMessage, reference?.Value ?? Path.GetFileName(filePath)),
+                    reference?.Start ?? new SourceLocation(1, 1),
+                    errorDocument,
+                    exception
+                );
+            }
         }
 
         /// <summary>
-        /// Reads the header and returns the body offset, preserving leading trivia when no header is present.
+        /// Tokenizes a source, collects its preamble, and returns its effective body.
         /// </summary>
-        private int ReadPreamble(ReadOnlySpan<Token> tokens, out ExtendsToken? extends)
+        private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, out ExtendsToken? extends)
         {
+            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, _indentationWidth)]);
+
+            ReadOnlySpan<Token> tokenSpan = tokens.Span;
+
             int index = 0;
+
             bool hasHeader = false;
 
             while (true)
             {
-                if (tokens[index] is NewlineToken or SilentCommentToken)
+                if (tokenSpan[index] is NewlineToken or SilentCommentToken)
                     index++;
-                else if (tokens[index] is UsingToken @using)
+                else if (tokenSpan[index] is UsingToken @using)
                 {
-                    AddUsing(@using);
+                    NameSyntax usingName = @using
+                        .Value
+                        .WithoutTrivia()
+                        .NormalizeWhitespace();
+
+                    if (!_usings.Contains(usingName.ToFullString()))
+                        _usings.Add(usingName);
+
                     hasHeader = true;
                     index++;
                 }
@@ -213,61 +268,24 @@ namespace Pug.Composition
                     break;
             }
 
-            extends = tokens[index] as ExtendsToken;
-
-            if (extends is not null)
+            if ((extends = tokenSpan[index] as ExtendsToken) is not null)
             {
                 hasHeader = true;
 
                 do
                     index++;
-                while (tokens[index] is NewlineToken or SilentCommentToken);
+                while (tokenSpan[index] is NewlineToken or SilentCommentToken);
             }
 
-            return hasHeader ? index : 0;
+            return tokens[(hasHeader ? index : 0)..];
         }
 
-        private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, out ExtendsToken? extends)
-        {
-            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, _indentationWidth)]);
-            return tokens[ReadPreamble(tokens.Span, out extends)..];
-        }
-
-        private ResolvedTemplateSource ResolveReferencedSource(KeywordValueToken reference, string resolutionFailureMessage)
-        {
-            try
-            {
-                string filePath = reference.Value;
-
-                if (!Path.IsPathRooted(filePath))
-                {
-                    string referringFilePath = reference.Document?.FilePath ?? throw new InvalidOperationException(Resources.TemplateTokenReader_MissingReferringPath);
-                    filePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(referringFilePath)), filePath);
-                }
-
-                return ResolveSource(filePath);
-            }
-            catch (Exception exception)
-            {
-                throw new SourceException
-                (
-                    string.Format
-                    (
-                        Resources.Culture,
-                        resolutionFailureMessage,
-                        reference.Value
-                    ),
-                    reference.Start,
-                    reference.Document,
-                    exception
-                );
-            }
-        }
+        private ResolvedTemplateSource ResolveReferencedSource(KeywordValueToken reference, string resolutionFailureMessage) =>
+            ResolveSource(reference.Value, resolutionFailureMessage, reference);
 
         private ComposedTemplate Compose(ResolvedTemplateSource source)
         {
-            using (source)
-                ReadTemplate(source, isEntry: true, reference: null);
+            ReadTemplate(source, isEntry: true, reference: null);
 
             return new ComposedTemplate(_tokens, _usings);
         }
@@ -281,19 +299,25 @@ namespace Pug.Composition
         public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader>? sourceFactory = null)
         {
             TemplateComposer composer = new(sourceFactory);
-            return composer.Compose(composer.ResolveSource(filePath));
+
+            using ResolvedTemplateSource source = composer.ResolveSource(filePath, Resources.TemplateComposer_SourceResolutionFailed);
+
+            return composer.Compose(source);
         }
 
         /// <summary>
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
-        /// <param name="source">The entry template text. This reader remains open.</param>
+        /// <param name="sourceReader">The entry template text. This reader remains open.</param>
         /// <param name="document">The entry source document, if known.</param>
         /// <param name="sourceFactory">The factory used to open included and extended sources.</param>
-        public static ComposedTemplate Compose(TextReader source, SourceDocument? document = null, Func<SourceDocument, TextReader>? sourceFactory = null)
+        public static ComposedTemplate Compose(TextReader sourceReader, SourceDocument? document = null, Func<SourceDocument, TextReader>? sourceFactory = null)
         {
             TemplateComposer composer = new(sourceFactory);
-            return composer.Compose(new ResolvedTemplateSource(source, document, leaveOpen: true));
+
+            using ResolvedTemplateSource source = new(sourceReader, document, leaveOpen: true);
+
+            return composer.Compose(source);
         }
     }
 }

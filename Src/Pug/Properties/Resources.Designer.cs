@@ -124,6 +124,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve template &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateComposer_SourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("TemplateComposer_SourceResolutionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unknown block &quot;{0}&quot;..
         /// </summary>
         internal static string TemplateTokenReader_UnknownBlock {

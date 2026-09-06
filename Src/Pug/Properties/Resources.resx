@@ -144,6 +144,9 @@
   <data name="TemplateTokenReader_ExtendsSourceResolutionFailed" xml:space="preserve">
     <value>Failed to resolve extended template "{0}".</value>
   </data>
+  <data name="TemplateComposer_SourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve template "{0}".</value>
+  </data>
   <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
