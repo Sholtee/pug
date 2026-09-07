@@ -25,14 +25,14 @@ namespace Pug.ASTLowerer
     {
         private const string c_sourceMapping = "Pug.RenderedExpressionSource";
 
-        private readonly Dictionary<SyntaxAnnotation, ExpressionSyntax> _serializedExpressions = [];
+        private readonly Dictionary<SyntaxAnnotation, ExpressionSyntax> _mappedExpressions = [];
 
         /// <summary>
         /// Formats generated scaffolding when serializable output was requested.
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (_serializedExpressions.Count is 0)
+            if (_mappedExpressions.Count is 0)
                 return Request.RequiresSerializableOutput ? unit.NormalizeWhitespace(eol: "\n") : unit;
 
             unit = unit.WithHiddenSourceMapping();
@@ -45,7 +45,7 @@ namespace Pug.ASTLowerer
             return unit.ReplaceNodes
             (
                 unit.GetAnnotatedNodes(c_sourceMapping),
-                (original, _) => _serializedExpressions[original.GetAnnotations(c_sourceMapping).Single()]
+                (original, _) => _mappedExpressions[original.GetAnnotations(c_sourceMapping).Single()]
             );
         }
 
@@ -69,7 +69,7 @@ namespace Pug.ASTLowerer
             // Multiple expressions can also share one generated WriteContent call, so each gets a uniquely annotated
             // placeholder that lets FinalizeUnit restore the correct untouched expression after normalization.
             SyntaxAnnotation annotation = new(c_sourceMapping);
-            _serializedExpressions.Add(annotation, mapped);
+            _mappedExpressions.Add(annotation, mapped);
 
             return IdentifierName("__pugMappedExpression").WithAdditionalAnnotations(annotation);
         }
