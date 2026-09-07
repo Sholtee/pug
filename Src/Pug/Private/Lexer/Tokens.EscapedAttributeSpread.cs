@@ -64,21 +64,24 @@ namespace Pug.Lexer
 
             int trailingOffset = GetTrailingOffset(source, itemEnd);
 
-            bool hasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')');
-            SourceLocation start = source.Consume(leadingWhitespace);
-            string name = source.Read(nameStart, itemEnd - nameStart - 1).ToString();
-            SourceLocation end = source.Consume(itemEnd - leadingWhitespace);
-
             token = new EscapedAttributeSpreadToken
             {
                 Expression = null!, // A value must not be written for an escaped spread name.
-                HasFollowingItem = hasFollowingItem,
+                HasFollowingItem = source.Peek
+                (
+                    trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)
+                ) is not (-1 or ')'),
                 MustEscape = false,
-                Name = name,
-                SourceSpan = new(source.Document, start, end)
+                Name = source.Read(nameStart, itemEnd - nameStart - 1).ToString(),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.GetLocation(leadingWhitespace),
+                    source.GetLocation(itemEnd)
+                )
             };
 
-            source.Consume(trailingOffset - itemEnd);
+            source.Consume(trailingOffset);
 
             return true;
         }

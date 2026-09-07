@@ -45,6 +45,30 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void TryTokenize_ShouldHandleLeadingWhitespace()
+        {
+            const string c_input = " {{...attrs}}";
+            using SourceReader source = new(new StringReader(c_input + " next"));
+
+            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
+            (
+                new LexerState(source)
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Name, Is.EqualTo("{...attrs}"));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 2)));
+                    Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
+                }
+            );
+        }
+
+        [Test]
         public static void TryTokenize_ShouldRecognizeClosingAttributeList()
         {
             const string c_input = "{{...attrs}}";
