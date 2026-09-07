@@ -60,9 +60,8 @@ namespace Pug.Lexer
 
             int
                 itemEnd = FindItemEnd(source, operatorStart + c_operator.Length),
-                nameStart = leadingWhitespace + 1;
-
-            int trailingOffset = GetTrailingOffset(source, itemEnd);
+                nameStart = leadingWhitespace + 1,
+                trailingOffset = GetTrailingOffset(source, itemEnd);
 
             token = new EscapedAttributeSpreadToken
             {
