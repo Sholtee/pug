@@ -10,6 +10,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
+
     [TestFixture]
     internal sealed class SlashTokenTests : TokenTest
     {

@@ -17,6 +17,7 @@ namespace Pug.ASTLowerer.Tests
 {
     using Compilation;
     using Composition;
+    using Exceptions;
     using Parser;
 
     [TestFixture]

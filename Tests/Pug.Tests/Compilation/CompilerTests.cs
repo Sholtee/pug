@@ -15,6 +15,8 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
+    using Exceptions;
+
     [TestFixture]
     internal static class CompilerTests
     {

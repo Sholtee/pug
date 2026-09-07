@@ -11,6 +11,7 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
+    using Exceptions;
     using Lexer;
     using Properties;
 

@@ -9,6 +9,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Exceptions;
     using Lexer;
     using Properties;
 

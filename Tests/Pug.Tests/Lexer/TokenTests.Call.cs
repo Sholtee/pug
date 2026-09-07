@@ -13,6 +13,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
