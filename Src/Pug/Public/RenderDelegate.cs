@@ -16,7 +16,7 @@ namespace Pug
     /// <returns>An operation representing the asynchronous render.</returns>
     /// <example>
     /// <code>
-    /// RenderDelegate render = new TemplateCompiler().CompileText("h1 Hello");
+    /// RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
     /// await render(output, new Options());
     /// </code>
     /// </example>

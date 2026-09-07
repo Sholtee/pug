@@ -9,6 +9,7 @@ using System.Diagnostics;
 
 namespace Pug.Composition
 {
+    using Exceptions;
     using Lexer;
     using Properties;
 

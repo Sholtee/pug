@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
-namespace Pug
+namespace Pug.Compilation
 {
     /// <summary>
     /// Configures runtime template compilation.

@@ -21,6 +21,8 @@ pug/
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
+|           |-- Compilation/               Runtime compilation API
+|           `-- Exceptions/                Public exception types
 `-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs

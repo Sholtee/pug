@@ -11,11 +11,11 @@ using System.Text;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Pug
+namespace Pug.Compilation
 {
     using ASTLowerer;
-    using Compilation;
     using Composition;
+    using Exceptions;
     using Parser;
 
     /// <summary>
@@ -61,7 +61,7 @@ namespace Pug
 
         private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document) where TData : notnull
         {
-            Document template = new Parser.Parser
+            Document template = new Parser
             (
                 TemplateComposer.Compose(source, document, _sourceFactory)
             ).Parse();

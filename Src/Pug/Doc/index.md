@@ -7,9 +7,12 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .N
 Runtime compilation
 -------------------
 
-`TemplateCompiler` compiles files, UTF-8 streams, and template text into reusable delegates. Model properties are bound when the template is compiled, so the model type is part of the compilation call:
+The public runtime compilation API is in `Pug.Compilation`. `TemplateCompiler` compiles files, UTF-8 streams, and template text into reusable delegates. Model properties are bound when the template is compiled, so the model type is part of the compilation call:
 
 ```csharp
+using Pug;
+using Pug.Compilation;
+
 TemplateCompiler compiler = new();
 RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
@@ -27,7 +30,7 @@ await greeting(output, new Options());
 
 Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
 
-Failed C# compilation raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
+Failed C# compilation raises `Pug.Exceptions.CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
 
 Attribute spreads
 -----------------
@@ -131,6 +134,6 @@ The generated path uses closed generic delegates and direct method groups; it pe
 Source failures
 ---------------
 
-Source-located failures raise `SourceException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected. When the source reader was associated with a `SourceDocument`, the exception's `Document` property identifies that source.
+Public exception types are in `Pug.Exceptions`. Source-located failures raise `SourceException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected. When the source reader was associated with a `SourceDocument`, the exception's `Document` property identifies that source.
 
 This includes malformed source detected during lexing, invalid token sequences detected during parsing, and failures encountered while composing included template sources. Missing expected token types use the same `Expected token: ...` diagnostic during lexing and parsing. Source-resolution failures retain their underlying exception as `InnerException`.

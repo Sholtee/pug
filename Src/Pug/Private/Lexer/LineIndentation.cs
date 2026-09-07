@@ -5,6 +5,7 @@
 ********************************************************************************/
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>

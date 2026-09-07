@@ -9,6 +9,7 @@ using System.Collections.Generic;
 namespace Pug.Parser
 {
     using Composition;
+    using Exceptions;
     using Lexer;
     using Properties;
 

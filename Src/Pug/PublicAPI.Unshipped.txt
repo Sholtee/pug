@@ -1,11 +1,23 @@
 #nullable enable
-Pug.CompilationException
-Pug.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
-Pug.CompilationOptions
-Pug.CompilationOptions.CompilationOptions() -> void
-Pug.CompilationOptions.References.get -> System.Collections.Generic.ICollection<System.Reflection.Assembly!>!
-Pug.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>?
-Pug.CompilationOptions.SourceFactory.set -> void
+Pug.Compilation.CompilationOptions
+Pug.Compilation.CompilationOptions.CompilationOptions() -> void
+Pug.Compilation.CompilationOptions.References.get -> System.Collections.Generic.ICollection<System.Reflection.Assembly!>!
+Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>?
+Pug.Compilation.CompilationOptions.SourceFactory.set -> void
+Pug.Compilation.TemplateCompiler
+Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.CompileFile(string! path) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.CompileFile<TData>(string! path) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.CompileText(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.CompileText<TData>(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions? options = null) -> void
+Pug.Exceptions.CompilationException
+Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
+Pug.Exceptions.SourceException
+Pug.Exceptions.SourceException.Document.get -> Pug.SourceDocument?
+Pug.Exceptions.SourceException.Location.get -> Pug.SourceLocation
+Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
 Pug.Options
 Pug.Options.Filters.get -> System.Collections.Generic.Dictionary<string!, Pug.FilterDelegate!>!
@@ -26,10 +38,6 @@ Pug.SourceDocument.FilePath.init -> void
 Pug.SourceDocument.Name.get -> string!
 Pug.SourceDocument.Name.init -> void
 Pug.SourceDocument.SourceDocument(string! Name, string? FilePath = null) -> void
-Pug.SourceException
-Pug.SourceException.Document.get -> Pug.SourceDocument?
-Pug.SourceException.Location.get -> Pug.SourceLocation
-Pug.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.SourceLocation
 Pug.SourceLocation.Column.get -> int
 Pug.SourceLocation.Column.init -> void
@@ -37,11 +45,3 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
-Pug.TemplateCompiler
-Pug.TemplateCompiler.Compile(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
-Pug.TemplateCompiler.Compile<TData>(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
-Pug.TemplateCompiler.CompileFile(string! path) -> Pug.RenderDelegate!
-Pug.TemplateCompiler.CompileFile<TData>(string! path) -> Pug.RenderDelegate<TData>!
-Pug.TemplateCompiler.CompileText(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
-Pug.TemplateCompiler.CompileText<TData>(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
-Pug.TemplateCompiler.TemplateCompiler(Pug.CompilationOptions? options = null) -> void

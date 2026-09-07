@@ -7,6 +7,7 @@ using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>

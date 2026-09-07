@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
 {
+    using Exceptions;
     using Lexer;
     using Properties;
 

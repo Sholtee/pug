@@ -9,7 +9,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 
-namespace Pug
+namespace Pug.Exceptions
 {
     using Properties;
 
@@ -18,7 +18,7 @@ namespace Pug
     /// </summary>
     public sealed class CompilationException : InvalidOperationException
     {
-        internal CompilationException(IEnumerable<Diagnostic> diagnostics) : base(Resources.Compiler_CompilationFailed) => Errors = 
+        internal CompilationException(IEnumerable<Diagnostic> diagnostics) : base(Resources.Compiler_CompilationFailed) => Errors =
         [
             ..diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
         ];

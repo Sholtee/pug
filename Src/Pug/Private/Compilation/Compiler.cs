@@ -13,6 +13,8 @@ using Microsoft.CodeAnalysis.Emit;
 
 namespace Pug.Compilation
 {
+    using Exceptions;
+
     /// <summary>
     /// Compiles Roslyn syntax trees into managed assemblies.
     /// </summary>

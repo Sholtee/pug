@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System;
 
-namespace Pug
+namespace Pug.Exceptions
 {
     /// <summary>
     /// Represents an error associated with a template source location.

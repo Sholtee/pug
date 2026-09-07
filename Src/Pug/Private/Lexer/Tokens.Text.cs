@@ -8,6 +8,7 @@ using System.Text;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
