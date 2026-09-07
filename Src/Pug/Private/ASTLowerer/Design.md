@@ -300,6 +300,16 @@ and data-property names must avoid this prefix. The mixin callback parameter
 retains its required name, `block`. The allocator distinguishes generated names
 with per-prefix counters; it does not inspect or rename user identifiers.
 
+## Source mapping
+
+Preserve the exact span of embedded C# separately from its enclosing PUG token. `ExpressionToken.ReadExpression` and `UnbufferedCodeToken.ParseStatements` know these boundaries; tokens and parser nodes must carry them through lowering.
+
+`LoweringContext` applies Roslyn line-span directives to user-authored expressions and statements before generated wrappers are added. Generated scaffolding remains under `#line hidden`. Directives use the originating `SourceDocument`, so composed sources retain their identity.
+
+Compilation diagnostics use `Diagnostic.Location.GetMappedLineSpan()`. Convert Roslyn's zero-based positions to the one-based `SourceLocation` API. Diagnostics outside mapped syntax remain unmapped and identify generated-code failures.
+
+Tests cover expressions, attributes, conditions, unbuffered code, multiline input, and composed sources, asserting the mapped document and exact start position.
+
 ## Concrete lowerers
 
 Lowerers are grouped by related syntax, mirroring the current parser node layout without requiring one class for every small node type.
