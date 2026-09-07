@@ -28,7 +28,8 @@ namespace Pug.Compilation
             SyntaxTree syntaxTree = CSharpSyntaxTree.Create
             (
                 compilationUnit,
-                new CSharpParseOptions(LanguageVersion.Latest)
+                new CSharpParseOptions(LanguageVersion.Latest),
+                path: assemblyName + ".g.cs"
             );
 
             CSharpCompilation compilation = CSharpCompilation.Create

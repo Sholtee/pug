@@ -1,3 +1,4 @@
+#line hidden
 #pragma warning disable
 using Pug.ASTLowerer.Tests;
 using System.Linq;
@@ -24,7 +25,14 @@ namespace Pug.Generated
                 {
                     __htmlWriter.WriteStartElement("title");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Title);
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (6, 12) - (6, 17) "Layout.pug"
+Title
+#line default
+#line hidden
+
+);
                     }
 
                     __htmlWriter.WriteFullEndElement();
@@ -58,7 +66,14 @@ namespace Pug.Generated
                         __htmlWriter.WriteEndElement();
                         __htmlWriter.WriteStartElement("h1");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Title);
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (8, 7) - (8, 12) "Composed.pug"
+Title
+#line default
+#line hidden
+
+);
                         }
 
                         __htmlWriter.WriteFullEndElement();
@@ -73,7 +88,14 @@ namespace Pug.Generated
                                 {
                                     __htmlWriter.WriteStartElement("span");
                                     {
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )product.Name);
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (6, 13) - (6, 25) "ProductList.pug"
+product.Name
+#line default
+#line hidden
+
+);
                                     }
 
                                     __htmlWriter.WriteFullEndElement();
@@ -115,7 +137,14 @@ namespace Pug.Generated
                         __htmlWriter.WriteStartElement("p");
                         global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "total", false));
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Products.Count());
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (10, 12) - (10, 28) "Composed.pug"
+Products.Count()
+#line default
+#line hidden
+
+);
                         }
 
                         __htmlWriter.WriteFullEndElement();

@@ -16,6 +16,11 @@ namespace Pug.Parser
     internal sealed record TextNode(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : Node(Source)
     {
         /// <summary>
+        /// Gets the original C# token span, independently of the enclosing Pug source span.
+        /// </summary>
+        internal SourceSpan? ExpressionSource { get; init; }
+
+        /// <summary>
         /// Creates an escaped string-literal output node from a text token.
         /// </summary>
         public static TextNode Parse(TextToken token) => new
@@ -37,7 +42,10 @@ namespace Pug.Parser
             token.SourceSpan,
             token.Expression,
             token.MustEscape
-        );
+        )
+        {
+            ExpressionSource = token.ExpressionSource
+        };
     }
 
     /// <summary>

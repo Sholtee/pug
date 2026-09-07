@@ -50,7 +50,7 @@ namespace Pug.ASTLowerer
                     ),
                     Token(SyntaxKind.QuestionToken)
                 ),
-                node.Expression
+                context.SetSourceMapping(node.Expression, node.ExpressionSource)
             );
 
             SyntaxAnnotation annotation = node.MustEscape ? s_escapedContentWriteAnnotation : s_trustedContentWriteAnnotation;

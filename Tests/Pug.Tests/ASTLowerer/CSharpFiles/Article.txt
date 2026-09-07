@@ -1,3 +1,4 @@
+#line hidden
 #pragma warning disable
 using System.Threading.Tasks;
 
@@ -23,7 +24,14 @@ namespace Pug.Generated
                 {
                     __htmlWriter.WriteStartElement("h2");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )heading);
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (3, 9) - (3, 16) "Panel.pug"
+heading
+#line default
+#line hidden
+
+);
                     }
 
                     __htmlWriter.WriteFullEndElement();
@@ -50,7 +58,14 @@ namespace Pug.Generated
                 __htmlWriter.WriteStartElement("strong");
                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "badge", false));
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )label);
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (6, 17) - (6, 22) "Article.pug"
+label
+#line default
+#line hidden
+
+);
                 }
 
                 __htmlWriter.WriteFullEndElement();
@@ -68,7 +83,14 @@ namespace Pug.Generated
 
                 __htmlWriter.WriteStartElement("h1");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )Title);
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (16, 7) - (16, 12) "Article.pug"
+Title
+#line default
+#line hidden
+
+);
                 }
 
                 __htmlWriter.WriteFullEndElement();
@@ -105,7 +127,14 @@ namespace Pug.Generated
                 {
                     __htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )await LoadSummaryAsync());
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (26, 8) - (26, 32) "Article.pug"
+await LoadSummaryAsync()
+#line default
+#line hidden
+
+);
                     }
 
                     __htmlWriter.WriteFullEndElement();
@@ -114,7 +143,14 @@ namespace Pug.Generated
                     {
                         __htmlWriter.WriteStartElement("div");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )await Body);
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )
+
+#line (29, 13) - (29, 23) "Article.pug"
+await Body
+#line default
+#line hidden
+
+);
                         }
 
                         __htmlWriter.WriteFullEndElement();

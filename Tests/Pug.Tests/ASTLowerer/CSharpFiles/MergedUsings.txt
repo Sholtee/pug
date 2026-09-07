@@ -1,3 +1,4 @@
+#line hidden
 #pragma warning disable
 using System.Globalization;
 using System.Text;
@@ -24,13 +25,27 @@ namespace Pug.Generated
                 {
                     __htmlWriter.WriteStartElement("h1");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )await Task.FromResult(heading));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
+await Task.FromResult(heading)
+#line default
+#line hidden
+
+);
                     }
 
                     __htmlWriter.WriteFullEndElement();
                     __htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )count.ToString("N0", CultureInfo.InvariantCulture));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
+count.ToString("N0", CultureInfo.InvariantCulture)
+#line default
+#line hidden
+
+);
                     }
 
                     __htmlWriter.WriteFullEndElement();

@@ -147,6 +147,22 @@ namespace Pug.Lexer
             ReadExpression(source, start, false, out tokenEnd);
 
         /// <summary>
+        /// Reads a complete rendered expression and captures its token span before trimming outer trivia.
+        /// </summary>
+        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out SourceSpan expressionSource, out int tokenEnd)
+        {
+            ExpressionSyntax node = ParseExpression(source, start, consumeFullText: true);
+            expressionSource = new
+            (
+                source.Document,
+                source.GetLocation(start + node.SpanStart),
+                source.GetLocation(start + node.Span.End)
+            );
+            tokenEnd = start + node.GetLastToken(includeZeroWidth: true).FullSpan.End;
+            return TrimOuterWhitespaceTrivia(node);
+        }
+
+        /// <summary>
         /// Reads a C# expression, including lines joined by an explicit continuation marker.
         /// </summary>
         /// <param name="source">The source reader to inspect.</param>

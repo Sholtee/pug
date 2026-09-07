@@ -68,11 +68,12 @@ namespace Pug.ASTLowerer
 
         private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
 
-        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties)
+        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties, bool requiresSerializableOutput)
         {
             DataType = dataType;
             GeneratedTypeName = generatedTypeName;
             DataProperties = dataProperties;
+            RequiresSerializableOutput = requiresSerializableOutput;
         }
         #endregion
 
@@ -82,12 +83,13 @@ namespace Pug.ASTLowerer
         /// <param name="dataType">The reflection-backed template data type.</param>
         /// <param name="documentName">The machine-independent logical document name, or <see langword="null"/> for an anonymous template.</param>
         /// <param name="compilationContext">The context that collects runtime compilation dependencies.</param>
+        /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
         /// <remarks>
         /// A document with a non-empty logical name produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext)
+        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false)
         {
             TypeSyntax dataTypeSyntax = SyntaxLowererBase.CreateType(compilationContext, dataType);
 
@@ -97,7 +99,8 @@ namespace Pug.ASTLowerer
                 documentName is { Length: > 0 }
                     ? CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
-                CreateRuntimeDataProperties(dataType, compilationContext)
+                CreateRuntimeDataProperties(dataType, compilationContext),
+                requiresSerializableOutput
             );
 
             static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext compilationContext) => dataType
@@ -129,7 +132,8 @@ namespace Pug.ASTLowerer
             (
                 dataTypeSyntax,
                 CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax),
-                CreateSourceDataProperties(dataType)
+                CreateSourceDataProperties(dataType),
+                requiresSerializableOutput: true
             );
 
             static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(ITypeSymbol dataType)
@@ -186,5 +190,10 @@ namespace Pug.ASTLowerer
         /// Gets the collision-resistant generated holder type name.
         /// </summary>
         public string GeneratedTypeName { get; }
+
+        /// <summary>
+        /// Gets a value indicating whether the lowered tree must round-trip through generated C# text.
+        /// </summary>
+        public bool RequiresSerializableOutput { get; }
     }
 }

@@ -42,7 +42,8 @@ namespace Pug.Lexer
 
             token = new RenderedExpressionToken
             {
-                Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
+                Expression = ReadExpression(source, valueStart, out SourceSpan expressionSource, out int tokenEnd),
+                ExpressionSource = expressionSource,
                 SourceSpan = new
                 (
                     source.Document,

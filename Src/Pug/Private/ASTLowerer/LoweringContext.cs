@@ -4,8 +4,10 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -13,6 +15,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer
 {
     using Compilation;
+    using Lexer;
     using Parser;
 
     /// <summary>
@@ -20,6 +23,51 @@ namespace Pug.ASTLowerer
     /// </summary>
     internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext)
     {
+        private const string c_sourceMapping = "Pug.RenderedExpressionSource";
+
+        private readonly Dictionary<SyntaxAnnotation, ExpressionSyntax> _serializedExpressions = [];
+
+        /// <summary>
+        /// Formats generated scaffolding when serializable output was requested.
+        /// </summary>
+        public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
+        {
+            if (_serializedExpressions.Count is 0)
+                return Request.RequiresSerializableOutput ? unit.NormalizeWhitespace(eol: "\n") : unit;
+
+            unit = unit.WithHiddenSourceMapping();
+
+            if (!Request.RequiresSerializableOutput)
+                return unit;
+
+            unit = unit.NormalizeWhitespace(eol: "\n");
+
+            return unit.ReplaceNodes
+            (
+                unit.GetAnnotatedNodes(c_sourceMapping),
+                (original, _) => _serializedExpressions[original.GetAnnotations(c_sourceMapping).Single()]
+            );
+        }
+
+        /// <summary>
+        /// Sets the source mapping for an embedded expression.
+        /// </summary>
+        public ExpressionSyntax SetSourceMapping(ExpressionSyntax expression, SourceSpan? source)
+        {
+            if (source is not { } span)
+                return expression;
+
+            ExpressionSyntax mapped = expression.WithSourceMapping(span);
+
+            if (!Request.RequiresSerializableOutput)
+                return mapped;
+
+            SyntaxAnnotation annotation = new(c_sourceMapping);
+            _serializedExpressions.Add(annotation, mapped);
+
+            return IdentifierName("__pugMappedExpression").WithAdditionalAnnotations(annotation);
+        }
+
         /// <summary>
         /// Lowers <paramref name="block"/> into <paramref name="output"/>.
         /// </summary>
