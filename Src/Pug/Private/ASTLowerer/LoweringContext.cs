@@ -62,6 +62,12 @@ namespace Pug.ASTLowerer
             if (!Request.RequiresSerializableOutput)
                 return mapped;
 
+            // Serializable output normalizes the generated scaffolding, but normalizing the mapped expression would
+            // rewrite its trivia.
+            // For example, `p= 1+   missing` becomes `1 + missing`, shifting `missing` from template column 9 to 8,
+            // while multiline spaces or tabs are replaced by generated-code indentation.
+            // Multiple expressions can also share one generated WriteContent call, so each gets a uniquely annotated
+            // placeholder that lets FinalizeUnit restore the correct untouched expression after normalization.
             SyntaxAnnotation annotation = new(c_sourceMapping);
             _serializedExpressions.Add(annotation, mapped);
 

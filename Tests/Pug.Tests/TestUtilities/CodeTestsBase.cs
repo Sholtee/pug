@@ -15,13 +15,13 @@ namespace Pug.TestUtilities
 {
     internal abstract class CodeTestsBase(string fixtureDirectory)
     {
-        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes)
+        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes, bool normalize = true)
         {
             string
                 actual = string.Join
                 (
                     "\n",
-                    nodes.Select(static node => node.NormalizeWhitespace().ToFullString().NormalizeLineEndings())
+                    nodes.Select(node => (normalize ? node.NormalizeWhitespace() : node).ToFullString().NormalizeLineEndings())
                 ),
                 expected = File
                     .ReadAllText
