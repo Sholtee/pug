@@ -331,7 +331,7 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Compilation failed: {0}.
+        ///   Looks up a localized string similar to Compilation failed..
         /// </summary>
         internal static string Compiler_CompilationFailed {
             get {

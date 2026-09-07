@@ -27,6 +27,8 @@ await greeting(output, new Options());
 
 Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
 
+Failed C# compilation raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
+
 Attribute spreads
 -----------------
 

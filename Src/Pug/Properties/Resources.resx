@@ -208,7 +208,7 @@
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>
   <data name="Compiler_CompilationFailed" xml:space="preserve">
-    <value>Compilation failed: {0}</value>
+    <value>Compilation failed.</value>
   </data>
   <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
     <value>A document name is required.</value>

@@ -1,4 +1,6 @@
 #nullable enable
+Pug.CompilationException
+Pug.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
 Pug.CompilationOptions
 Pug.CompilationOptions.CompilationOptions() -> void
 Pug.CompilationOptions.References.get -> System.Collections.Generic.ICollection<System.Reflection.Assembly!>!

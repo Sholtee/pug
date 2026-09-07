@@ -3,10 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -15,8 +13,6 @@ using Microsoft.CodeAnalysis.Emit;
 
 namespace Pug.Compilation
 {
-    using Properties;
-
     /// <summary>
     /// Compiles Roslyn syntax trees into managed assemblies.
     /// </summary>
@@ -48,18 +44,7 @@ namespace Pug.Compilation
             EmitResult result = compilation.Emit(output);
 
             if (!result.Success)
-            {
-                string errors = string.Join
-                (
-                    Environment.NewLine,
-                    result
-                        .Diagnostics
-                        .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
-                        .Select(static diagnostic => diagnostic.ToString())
-                );
-
-                throw new InvalidOperationException(string.Format(Resources.Compiler_CompilationFailed, errors));
-            }
+                throw new CompilationException(result.Diagnostics);
 
             if (output.CanSeek)
                 output.Seek(0, SeekOrigin.Begin);
