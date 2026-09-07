@@ -13,6 +13,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
 
     [TestFixture]

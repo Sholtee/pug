@@ -133,8 +133,8 @@ namespace Pug.Composition
                     Resources.TemplateTokenReader_CircularReference,
                     referenceChain
                 ),
-                reference.Start,
-                reference.Document
+                reference.SourceSpan.Start,
+                reference.SourceSpan.Document
             );
         }
 
@@ -178,10 +178,10 @@ namespace Pug.Composition
                 switch (token)
                 {
                     case BlockToken block:
-                        throw new SourceException(Resources.TemplateTokenReader_UnexpectedBlock, block.Start, block.Document);
+                        throw new SourceException(Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
 
                     case ExtendsToken extends:
-                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.Start, extends.Document);
+                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     case IncludePathToken includePath:
                     {
@@ -198,9 +198,7 @@ namespace Pug.Composition
                         (
                             new StartPipelessTextToken
                             {
-                                Document = includePath.Document,
-                                Start = includePath.Start,
-                                End = includePath.End
+                                SourceSpan = includePath.SourceSpan
                             }
                         );
 
@@ -210,9 +208,12 @@ namespace Pug.Composition
                         (
                             new TextInterpolationToken
                             {
-                                Document = source.Reader.Document,
-                                Start = source.Reader.Location,
-                                End = source.Reader.Consume(content.Length),
+                                SourceSpan = new
+                                (
+                                    source.Reader.Document,
+                                    source.Reader.Location,
+                                    source.Reader.Consume(content.Length)
+                                ),
                                 Expression = SyntaxFactory.LiteralExpression
                                 (
                                     SyntaxKind.StringLiteralExpression,
@@ -278,7 +279,7 @@ namespace Pug.Composition
         /// </summary>
         private ResolvedTemplateSource ResolveSource(string filePath, string resolutionFailureMessage, ValueToken<string>? reference = null)
         {
-            SourceDocument? errorDocument = reference?.Document;
+            SourceDocument? errorDocument = reference?.SourceSpan.Document;
 
             try
             {
@@ -287,7 +288,7 @@ namespace Pug.Composition
                     (
                         Path.GetDirectoryName
                         (
-                            Path.GetFullPath(reference.Document?.FilePath ?? throw new InvalidOperationException(Resources.TemplateTokenReader_MissingReferringPath))
+                            Path.GetFullPath(reference.SourceSpan.Document?.FilePath ?? throw new InvalidOperationException(Resources.TemplateTokenReader_MissingReferringPath))
                         ),
                         filePath
                     );
@@ -308,7 +309,7 @@ namespace Pug.Composition
                 throw new SourceException
                 (
                     string.Format(Resources.Culture, resolutionFailureMessage, reference?.Value ?? Path.GetFileName(filePath)),
-                    reference?.Start ?? new SourceLocation(1, 1),
+                    reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
                     errorDocument,
                     exception
                 );

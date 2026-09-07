@@ -55,10 +55,13 @@ namespace Pug.Lexer
 
             token = new AttributeSpreadToken
             {
-                Document = source.Document,
                 HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                Start = source.Consume(leadingWhitespace),
-                End = source.Consume(expressionEnd - leadingWhitespace),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Consume(leadingWhitespace),
+                    source.Consume(expressionEnd - leadingWhitespace)
+                ),
                 Expression = expression,
                 MustEscape = mustEscape
             };

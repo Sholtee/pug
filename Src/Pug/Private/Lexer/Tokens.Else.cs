@@ -29,9 +29,12 @@ namespace Pug.Lexer
 
             token = new ElseToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

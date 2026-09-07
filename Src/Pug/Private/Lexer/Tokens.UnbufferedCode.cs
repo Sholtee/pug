@@ -133,10 +133,13 @@ namespace Pug.Lexer
 
                 return new UnbufferedCodeToken
                 {
-                    Document = source.Document,
-                    Start = start,
                     Statements = statements,
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        start,
+                        source.Consume(tokenEnd)
+                    )
                 };
             }
 
@@ -172,10 +175,13 @@ namespace Pug.Lexer
 
                 return new UnbufferedCodeToken
                 {
-                    Document = source.Document,
-                    Start = start,
                     Statements = statements,
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        start,
+                        source.Consume(tokenEnd)
+                    )
                 };
             }
         }

@@ -31,8 +31,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(callToken.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(callToken.End, Is.EqualTo(end));
+                    Assert.That(callToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(callToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(callToken.Name, Is.EqualTo(name));
                     Assert.That(argumentList?.ToString(), Is.EqualTo(arguments is null ? null : $"({arguments})"));
                 }

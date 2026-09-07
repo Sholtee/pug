@@ -28,9 +28,12 @@ namespace Pug.Lexer.Tests
                 (
                     new RenderedCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, input.Length + 1),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, input.Length + 1)
+                        ),
                         Value = value
                     }
                 )
@@ -55,9 +58,12 @@ namespace Pug.Lexer.Tests
                 (
                     new RenderedCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, c_comment.Length + 1),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, c_comment.Length + 1)
+                        ),
                         Value = " comment"
                     }
                 )
@@ -84,9 +90,12 @@ namespace Pug.Lexer.Tests
                 (
                     new RenderedCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(4, 13),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(4, 13)
+                        ),
                         Value = " comment\n  first\n\n    second"
                     }
                 )
@@ -162,9 +171,12 @@ namespace Pug.Lexer.Tests
                 (
                     new SilentCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, input.Length + 1),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, input.Length + 1)
+                        ),
                         Value = value
                     }
                 )
@@ -189,9 +201,12 @@ namespace Pug.Lexer.Tests
                 (
                     new SilentCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, c_comment.Length + 1),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, c_comment.Length + 1)
+                        ),
                         Value = " comment"
                     }
                 )
@@ -217,9 +232,12 @@ namespace Pug.Lexer.Tests
                 (
                     new SilentCommentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(3, 11),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(3, 11)
+                        ),
                         Value = " comment\n  first\n    second"
                     }
                 )

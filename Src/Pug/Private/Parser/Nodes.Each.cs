@@ -37,7 +37,7 @@ namespace Pug.Parser
 
             return new EachNode
             (
-                SourceSpan.From(token),
+                token.SourceSpan,
                 token.Value,
                 token.Key,
                 token.Expression,

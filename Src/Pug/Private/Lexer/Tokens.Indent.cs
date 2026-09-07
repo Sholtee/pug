@@ -24,9 +24,12 @@ namespace Pug.Lexer
 
             token = new IndentToken
             {
-                Document = state.Source.Document,
-                Start = new SourceLocation(state.Source.Location.Line + 1, 1),
-                End = state.Source.Consume(lineIndentation.PrefixLength),
+                SourceSpan = new
+                (
+                    state.Source.Document,
+                    new SourceLocation(state.Source.Location.Line + 1, 1),
+                    state.Source.Consume(lineIndentation.PrefixLength)
+                ),
                 Width = state.IndentationOffset + lineIndentation.Indents
             };
 

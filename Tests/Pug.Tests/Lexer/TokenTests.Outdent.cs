@@ -49,9 +49,12 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(2, 4),
-                        End = new SourceLocation(2, 5),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(2, 4),
+                            new SourceLocation(2, 5)
+                        ),
                         Width = 2
                     }
                 }));
@@ -76,16 +79,22 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(2, 4),
-                        End = new SourceLocation(2, 5),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(2, 4),
+                            new SourceLocation(2, 5)
+                        ),
                         Width = 2
                     },
                     new OutdentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(2, 2),
-                        End = new SourceLocation(2, 3),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(2, 2),
+                            new SourceLocation(2, 3)
+                        ),
                         Width = 0
                     }
                 }));

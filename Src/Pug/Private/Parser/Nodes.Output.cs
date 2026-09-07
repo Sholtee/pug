@@ -20,7 +20,7 @@ namespace Pug.Parser
         /// </summary>
         public static TextNode Parse(TextToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             SyntaxFactory.LiteralExpression
             (
                 SyntaxKind.StringLiteralExpression,
@@ -34,7 +34,7 @@ namespace Pug.Parser
         /// </summary>
         public static TextNode Parse(RenderedValueToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Expression,
             token.MustEscape
         );
@@ -50,7 +50,7 @@ namespace Pug.Parser
         /// </summary>
         public static OutputNode Parse(Parser parser, PipeToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             parser.ParseTextBody(TextMode.Inline)
         );
     }

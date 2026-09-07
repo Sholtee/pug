@@ -18,9 +18,12 @@ namespace Pug.Parser.Tests
     {
         private static EosToken CreateOwner(SourceDocument? document = null) => new()
         {
-            Document = document,
-            Start = new SourceLocation(2, 3),
-            End = new SourceLocation(2, 7)
+            SourceSpan = new
+            (
+                document,
+                new SourceLocation(2, 3),
+                new SourceLocation(2, 7)
+            )
         };
 
         [Test]
@@ -57,7 +60,7 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Location, Is.EqualTo(owner.End));
+                    Assert.That(exception.Location, Is.EqualTo(owner.SourceSpan.End));
                     Assert.That(exception.Document, Is.SameAs(document));
                 }
             );
@@ -131,9 +134,12 @@ namespace Pug.Parser.Tests
             SourceDocument document = new("Owner.pug");
             StartTagInterpolationToken start = new()
             {
-                Document = document,
-                Start = new SourceLocation(1, 1),
-                End = new SourceLocation(1, 3)
+                SourceSpan = new
+                (
+                    document,
+                    new SourceLocation(1, 1),
+                    new SourceLocation(1, 3)
+                )
             };
             EosToken unsupported = CreateOwner(document);
             using StringReader source = new("");

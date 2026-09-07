@@ -20,8 +20,9 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Composition;
+    using Exceptions;
+    using Lexer;
 
     [TestFixture]
     internal sealed class ParserTests

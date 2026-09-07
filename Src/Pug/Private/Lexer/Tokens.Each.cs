@@ -118,12 +118,15 @@ namespace Pug.Lexer
 
             token = new EachToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,
                 Key = key,
                 Expression = expression,
-                End = source.Consume(offset),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(offset)
+                ),
             };
 
             return true;

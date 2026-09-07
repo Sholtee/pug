@@ -25,10 +25,13 @@ namespace Pug.Lexer
 
             token = new IncludeToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

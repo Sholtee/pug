@@ -20,9 +20,12 @@ namespace Pug.Parser.Tests
         {
             TextToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 8),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 8)
+                ),
                 Value = "Hello"
             };
 
@@ -48,9 +51,12 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Value");
             RenderedExpressionToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 15),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 15)
+                ),
                 Expression = expression,
                 MustEscape = mustEscape
             };

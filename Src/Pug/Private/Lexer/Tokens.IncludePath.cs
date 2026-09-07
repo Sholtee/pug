@@ -29,9 +29,12 @@ namespace Pug.Lexer
 
             token = new IncludePathToken
             {
-                Document = source.Document,
-                Start = source.Consume(whitespace),
-                End = source.Consume(path.Length),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Consume(whitespace),
+                    source.Consume(path.Length)
+                ),
                 Value = value
             };
 

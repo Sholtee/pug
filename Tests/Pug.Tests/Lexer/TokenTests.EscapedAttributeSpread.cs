@@ -32,8 +32,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(attribute.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(attribute.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(attribute.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(attribute.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(attribute.HasFollowingItem, Is.True);
                     Assert.That(attribute.Expression, Is.Null);
                     Assert.That(attribute.MustEscape, Is.False);

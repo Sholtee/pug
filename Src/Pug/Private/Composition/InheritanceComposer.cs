@@ -39,9 +39,7 @@ namespace Pug.Composition
                     (
                         new NewlineToken
                         {
-                            Document = _boundary.Document,
-                            Start = _boundary.Start,
-                            End = _boundary.End
+                            SourceSpan = _boundary.SourceSpan
                         }
                     );
 
@@ -255,7 +253,7 @@ namespace Pug.Composition
                     tokens = tokens[1..];
 
                     if (token is ExtendsToken extends)
-                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.Start, extends.Document);
+                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     if (token is BlockToken block)
                     {
@@ -326,8 +324,8 @@ namespace Pug.Composition
                         throw new SourceException
                         (
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, block.Declaration.Value),
-                            block.Declaration.Start,
-                            block.Declaration.Document
+                            block.Declaration.SourceSpan.Start,
+                            block.Declaration.SourceSpan.Document
                         );
 
                     blocks.Add(name, block);
@@ -363,8 +361,8 @@ namespace Pug.Composition
                             throw new SourceException
                             (
                                 string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
-                                declaration.Start,
-                                declaration.Document
+                                declaration.SourceSpan.Start,
+                                declaration.SourceSpan.Document
                             );
 
                         block.Apply(declaration.Mode, operations[i].Body);
@@ -405,8 +403,8 @@ namespace Pug.Composition
                         throw new SourceException
                         (
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
-                            block.Declaration.Start,
-                            block.Declaration.Document
+                            block.Declaration.SourceSpan.Start,
+                            block.Declaration.SourceSpan.Document
                         );
 
                     operations.Add(new BlockOperation(block.Declaration, block.Bodies[0]));

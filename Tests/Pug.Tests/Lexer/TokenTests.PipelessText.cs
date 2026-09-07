@@ -36,9 +36,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(4, 8),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(4, 8)
+                    ),
                     Value = "  first\n    second\n  third"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
@@ -56,9 +59,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 3),
-                    End = new SourceLocation(3, 13),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 3),
+                        new SourceLocation(3, 13)
+                    ),
                     Value = "  first\n    second"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 13)));
@@ -76,9 +82,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(4, 8),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(4, 8)
+                    ),
                     Value = "  first\n\n  third"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
@@ -99,9 +108,12 @@ namespace Pug.Lexer.Tests
                 (
                     new PipelessTextToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(2, 1),
-                        End = new SourceLocation(3, 7),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(2, 1),
+                            new SourceLocation(3, 7)
+                        ),
                         Value = "\n  text"
                     }
                 )
@@ -121,9 +133,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 9),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 9)
+                    ),
                     Value = "  Hello "
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
@@ -142,9 +157,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 9),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 9)
+                    ),
                     Value = "  Hello "
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
@@ -164,9 +182,12 @@ namespace Pug.Lexer.Tests
                 {
                     new PipelessTextToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(2, 1),
-                        End = new SourceLocation(2, 3),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(2, 1),
+                            new SourceLocation(2, 3)
+                        ),
                         Value = "  "
                     }
                 }));
@@ -185,9 +206,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 7),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 7)
+                    ),
                     Value = "  text"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));

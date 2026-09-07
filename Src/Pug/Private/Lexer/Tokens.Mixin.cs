@@ -78,11 +78,14 @@ namespace Pug.Lexer
 
             token = new MixinToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Name = name.ToString(),
                 InputList = parameters,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

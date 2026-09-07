@@ -18,7 +18,7 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a document type declaration.
         /// </summary>
-        public static DoctypeNode Parse(DoctypeToken token) => new(SourceSpan.From(token), token.Value);
+        public static DoctypeNode Parse(DoctypeToken token) => new(token.SourceSpan, token.Value);
     }
 
     /// <summary>
@@ -29,12 +29,12 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a rendered comment.
         /// </summary>
-        public static CommentNode Parse(RenderedCommentToken token) => new(SourceSpan.From(token), token.Value, true);
+        public static CommentNode Parse(RenderedCommentToken token) => new(token.SourceSpan, token.Value, true);
 
         /// <summary>
         /// Parses a silent comment.
         /// </summary>
-        public static CommentNode Parse(SilentCommentToken token) => new(SourceSpan.From(token), token.Value, false);
+        public static CommentNode Parse(SilentCommentToken token) => new(token.SourceSpan, token.Value, false);
     }
 
     /// <summary>
@@ -45,7 +45,7 @@ namespace Pug.Parser
         /// <summary>
         /// Parses an unbuffered code token.
         /// </summary>
-        public static CodeNode Parse(UnbufferedCodeToken token) => new(SourceSpan.From(token), token.Statements);
+        public static CodeNode Parse(UnbufferedCodeToken token) => new(token.SourceSpan, token.Statements);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ namespace Pug.Parser
         /// </summary>
         public static WhileNode Parse(Parser parser, WhileToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Expression,
             parser.ParseRequiredBody(token)
         );
@@ -72,6 +72,6 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a mixin caller-block output statement.
         /// </summary>
-        public static MixinBlockNode Parse(MixinBlockToken token) => new(SourceSpan.From(token));
+        public static MixinBlockNode Parse(MixinBlockToken token) => new(token.SourceSpan);
     }
 }

@@ -25,9 +25,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new DoctypeToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, input.Length + 1)
+                    ),
                     Value = value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -47,9 +50,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new DoctypeToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, c_doctype.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, c_doctype.Length + 1)
+                    ),
                     Value = "html"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_doctype.Length + 1)));

@@ -248,19 +248,19 @@ namespace Pug.Parser
             if (_tokens.Current is Token current)
             {
                 token = current;
-                location = current.Start;
+                location = current.SourceSpan.Start;
             }
             else
             {
                 token = _tokens.Previous ?? owner;
-                location = token?.End ?? default;
+                location = token?.SourceSpan.End ?? default;
             }
 
             throw new SourceException
             (
                 string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
                 location,
-                token?.Document ?? owner?.Document
+                token?.SourceSpan.Document ?? owner?.SourceSpan.Document
             );
         }
 
@@ -271,8 +271,8 @@ namespace Pug.Parser
         public void Unexpected(Token token) => throw new SourceException
         (
             string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, token.GetType().Name),
-            token.Start,
-            token.Document
+            token.SourceSpan.Start,
+            token.SourceSpan.Document
         );
     }
 }

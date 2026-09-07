@@ -26,9 +26,12 @@ namespace Pug.Lexer
 
             token = new ColonToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(1 + spaces)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(spaces + 1)
+                )
             };
 
             return true;

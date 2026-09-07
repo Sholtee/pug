@@ -19,7 +19,7 @@ namespace Pug.Parser
         /// </summary>
         public static MixinDeclarationNode Parse(Parser parser, MixinToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Name,
             token.InputList,
             parser.ParseRequiredBody(token)
@@ -36,7 +36,7 @@ namespace Pug.Parser
         /// </summary>
         public static MixinCallNode Parse(Parser parser, CallToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Name,
             token.InputList,
             parser.ParseOptionalBody()

@@ -22,9 +22,12 @@ namespace Pug.Lexer
 
             token = new EndAttributesToken
             {
-                Document = source.Document,
-                Start = source.Consume(leadingWhitespace),
-                End = source.Consume(1)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Consume(leadingWhitespace),
+                    source.Consume(1)
+                )
             };
 
             return true;

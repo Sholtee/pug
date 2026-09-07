@@ -28,8 +28,8 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
-            Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
             LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0];
@@ -47,7 +47,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(c_input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
+            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0], Is.TypeOf<ExpressionStatementSyntax>());
             ExpressionStatementSyntax statement = (ExpressionStatementSyntax) token.Statements[0];
@@ -70,8 +70,8 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
-            Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
             LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0];
@@ -114,8 +114,8 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
-            Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(3, 17)));
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 17)));
             Assert.That(token.Statements.Count, Is.EqualTo(2));
             Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
             Assert.That(token.Statements[0].ToString(), Is.EqualTo("var title = \"Pug\";"));
@@ -143,8 +143,8 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("-" + lineBreak + "      if (enabled)" + lineBreak + "        Render(title);" + lineBreak + "p"));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
-            Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.End, Is.EqualTo(new SourceLocation(3, 23)));
+            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 23)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0], Is.TypeOf<IfStatementSyntax>());
             Assert.That(token.Statements[0].ToString(), Is.EqualTo("if (enabled)" + lineBreak + "        Render(title);"));

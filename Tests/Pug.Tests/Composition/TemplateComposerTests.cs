@@ -84,7 +84,7 @@ namespace Pug.Composition.Tests
         {
             string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
             ComposedTemplate template = TemplateComposer.Compose(entryFilePath);
-            SourceDocument? document = template.Tokens[0].Document;
+            SourceDocument? document = template.Tokens[0].SourceSpan.Document;
 
             Assert.Multiple
             (
@@ -92,7 +92,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(template.Tokens[template.Tokens.Count - 1], Is.TypeOf<EosToken>());
                     Assert.That(template.Tokens.Count(static token => token is EosToken), Is.EqualTo(1));
-                    Assert.That(template.Tokens.All(token => token.Document == document), Is.True);
+                    Assert.That(template.Tokens.All(token => token.SourceSpan.Document == document), Is.True);
                     Assert.That(document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
@@ -124,7 +124,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
                     Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo((string[]) ["html", "nav", "a", "footer"]));
-                    Assert.That(tags.Select(static tag => tag.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
+                    Assert.That(tags.Select(static tag => tag.SourceSpan.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
                     Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo((int[]) [2, 4]));
                     Assert.That(tokens.OfType<OutdentToken>().Select(static outdent => outdent.Width), Is.EqualTo((int[]) [2, 0]));
                     Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
@@ -156,12 +156,12 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(tokens.OfType<FilteredIncludeToken>().Single().Value, Is.EqualTo("markdown"));
                     Assert.That(tokens.Any(static token => token is IncludePathToken), Is.False);
-                    Assert.That(pipelessText.Document, Is.EqualTo(entryDocument));
-                    Assert.That(pipelessText.Start, Is.EqualTo(new SourceLocation(1, 18)));
-                    Assert.That(pipelessText.End, Is.EqualTo(new SourceLocation(1, 28)));
-                    Assert.That(interpolation.Document, Is.EqualTo(includedDocument));
-                    Assert.That(interpolation.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(interpolation.End, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(pipelessText.SourceSpan.Document, Is.EqualTo(entryDocument));
+                    Assert.That(pipelessText.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 18)));
+                    Assert.That(pipelessText.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 28)));
+                    Assert.That(interpolation.SourceSpan.Document, Is.EqualTo(includedDocument));
+                    Assert.That(interpolation.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(interpolation.SourceSpan.End, Is.EqualTo(new SourceLocation(4, 1)));
                     Assert.That(literal.Token.ValueText, Is.EqualTo(File.ReadAllText(includedFilePath)));
                     Assert.That(interpolation.MustEscape, Is.True);
                 }
@@ -314,8 +314,8 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(boundary.Document, Is.EqualTo(rootDocument));
-                    Assert.That(boundary.Start, Is.EqualTo(new SourceLocation(4, 2)));
+                    Assert.That(boundary.SourceSpan.Document, Is.EqualTo(rootDocument));
+                    Assert.That(boundary.SourceSpan.Start, Is.EqualTo(new SourceLocation(4, 2)));
                 }
             );
         }

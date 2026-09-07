@@ -20,19 +20,9 @@ namespace Pug.Lexer
             c_nameCharacters = c_significantNameCharacters + c_insignificantNameCharacters;
 
         /// <summary>
-        /// Gets the source document containing the token, if known.
+        /// Gets the source range occupied by the token.
         /// </summary>
-        public required SourceDocument? Document { get; init; }
-
-        /// <summary>
-        /// Gets the inclusive source location where the token begins.
-        /// </summary>
-        public required SourceLocation Start { get; init; }
-
-        /// <summary>
-        /// Gets the exclusive source location where the token ends.
-        /// </summary>
-        public required SourceLocation End { get; init; }
+        public required SourceSpan SourceSpan { get; init; }
 
         /// <summary>
         /// Writes this token to a canonical Pug template.

@@ -96,22 +96,31 @@ namespace Pug.Lexer.Tests
             [
                 new IndentToken
                 {
-                    Document = null,
-                    Start = location,
-                    End = location,
+                    SourceSpan = new
+                    (
+                        null,
+                        location,
+                        location
+                    ),
                     Width = 2
                 },
                 new StartPipelessTextToken
                 {
-                    Document = null,
-                    Start = location,
-                    End = location
+                    SourceSpan = new
+                    (
+                        null,
+                        location,
+                        location
+                    )
                 },
                 new MixinBlockToken
                 {
-                    Document = null,
-                    Start = location,
-                    End = location
+                    SourceSpan = new
+                    (
+                        null,
+                        location,
+                        location
+                    )
                 }
             ];
 
@@ -163,15 +172,21 @@ namespace Pug.Lexer.Tests
             [
                 new StartPipelessTextToken
                 {
-                    Document = null,
-                    Start = location,
-                    End = location
+                    SourceSpan = new
+                    (
+                        null,
+                        location,
+                        location
+                    )
                 },
                 new TextInterpolationToken
                 {
-                    Document = null,
-                    Start = location,
-                    End = location,
+                    SourceSpan = new
+                    (
+                        null,
+                        location,
+                        location
+                    ),
                     Expression = SyntaxFactory.IdentifierName("name"),
                     MustEscape = true
                 }

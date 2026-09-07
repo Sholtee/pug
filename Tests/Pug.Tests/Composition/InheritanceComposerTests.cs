@@ -50,8 +50,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(error!.Message, Is.EqualTo(message));
-                    Assert.That(error.Document, Is.SameAs(declaration.Document));
-                    Assert.That(error.Location, Is.EqualTo(declaration.Start));
+                    Assert.That(error.Document, Is.SameAs(declaration.SourceSpan.Document));
+                    Assert.That(error.Location, Is.EqualTo(declaration.SourceSpan.Start));
                 }
             );
         }
@@ -213,7 +213,7 @@ namespace Pug.Composition.Tests
             composer.AddLayer(layer);
 
             Token[] composed = composer.Compose(root).ToArray();
-            IndentationToken[] rebased = [.. composed.OfType<IndentationToken>().Where(token => token.Document == layer[0].Document)];
+            IndentationToken[] rebased = [.. composed.OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
 
             Assert.Multiple
             (
@@ -259,7 +259,7 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
-                Is.EqualTo(new NewlineToken { Document = boundary.Document, Start = boundary.Start, End = boundary.End })
+                Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
 
@@ -274,7 +274,7 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
-                Is.EqualTo(new NewlineToken { Document = boundary.Document, Start = boundary.Start, End = boundary.End })
+                Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
 

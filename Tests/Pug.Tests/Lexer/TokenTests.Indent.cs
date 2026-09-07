@@ -47,9 +47,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 3),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 3)
+                    ),
                     Width = 2
                 }));
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
@@ -73,9 +76,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IndentToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 5),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 5)
+                    ),
                     Width = 4
                 }));
             Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));

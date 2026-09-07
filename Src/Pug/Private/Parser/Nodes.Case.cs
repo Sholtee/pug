@@ -36,7 +36,7 @@ namespace Pug.Parser
                 parser.SkipNewlines();
 
                 if (parser.TryConsume<OutdentToken>(out _))
-                    return new CaseNode(SourceSpan.From(token), token.Expression, sections);
+                    return new CaseNode(token.SourceSpan, token.Expression, sections);
 
                 switch (parser.Current)
                 {
@@ -46,7 +46,7 @@ namespace Pug.Parser
                         (
                             new CaseSection
                             (
-                                SourceSpan.From(branch),
+                                branch.SourceSpan,
                                 branch.Expression,
                                 ParseSectionBody(parser)
                             )
@@ -60,7 +60,7 @@ namespace Pug.Parser
                         (
                             new CaseSection
                             (
-                                SourceSpan.From(@default),
+                                @default.SourceSpan,
                                 null,
                                 ParseSectionBody(parser)
                             )

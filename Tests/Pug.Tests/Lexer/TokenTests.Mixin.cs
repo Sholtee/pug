@@ -32,8 +32,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(mixinToken.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(mixinToken.End, Is.EqualTo(end));
+                    Assert.That(mixinToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(mixinToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(mixinToken.Name, Is.EqualTo(name));
                     Assert.That(parameterList?.ToString(), Is.EqualTo(parameters is null ? null : $"({parameters})"));
                 }

@@ -28,7 +28,7 @@ namespace Pug.Parser
         {
             List<ConditionalBranch> branches =
             [
-                new(SourceSpan.From(token), token.Expression, parser.ParseRequiredBody(token))
+                new(token.SourceSpan, token.Expression, parser.ParseRequiredBody(token))
             ];
 
             parser.SkipNewlines();
@@ -39,7 +39,7 @@ namespace Pug.Parser
                 (
                     new ConditionalBranch
                     (
-                        SourceSpan.From(elseIf),
+                        elseIf.SourceSpan,
                         elseIf.Expression,
                         parser.ParseRequiredBody(elseIf)
                     )
@@ -54,14 +54,14 @@ namespace Pug.Parser
                 (
                     new ConditionalBranch
                     (
-                        SourceSpan.From(@else),
+                        @else.SourceSpan,
                         null,
                         parser.ParseRequiredBody(@else)
                     )
                 );
             }
 
-            return new ConditionalNode(SourceSpan.From(token), branches);
+            return new ConditionalNode(token.SourceSpan, branches);
         }
     }
 }

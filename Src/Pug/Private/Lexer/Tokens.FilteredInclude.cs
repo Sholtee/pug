@@ -38,10 +38,13 @@ namespace Pug.Lexer
 
             token = new FilteredIncludeToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = source.Read(c_prefix.Length, nameLength).ToString(),
-                End = source.Consume(c_prefix.Length + nameLength)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(c_prefix.Length + nameLength)
+                )
             };
 
             return true;

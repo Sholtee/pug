@@ -59,11 +59,14 @@ namespace Pug.Lexer
 
             token = new CallToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Name = name.ToString(),
                 InputList = arguments,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

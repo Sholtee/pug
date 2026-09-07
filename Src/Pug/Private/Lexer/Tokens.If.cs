@@ -25,10 +25,13 @@ namespace Pug.Lexer
             {
                 token = new IfToken
                 {
-                    Document = source.Document,
-                    Start = source.Location,
                     Expression = expression,
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        source.Location,
+                        source.Consume(tokenEnd)
+                    )
                 };
                 return true;
             }
@@ -37,14 +40,17 @@ namespace Pug.Lexer
             {
                 token = new IfToken
                 {
-                    Document = source.Document,
-                    Start = source.Location,
                     Expression = SyntaxFactory.PrefixUnaryExpression
                     (
                         SyntaxKind.LogicalNotExpression,
                         SyntaxFactory.ParenthesizedExpression(expression)
                     ),
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        source.Location,
+                        source.Consume(tokenEnd)
+                    )
                 };
                 return true;
             }

@@ -23,10 +23,13 @@ namespace Pug.Lexer
 
             token = new DoctypeToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,  // empty values are allowed
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

@@ -25,10 +25,13 @@ namespace Pug.Lexer
 
             token = new CaseToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Expression = expression,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

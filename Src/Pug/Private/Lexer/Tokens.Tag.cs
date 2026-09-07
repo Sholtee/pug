@@ -52,10 +52,13 @@ namespace Pug.Lexer
 
             token = new TagToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = tagName.ToString(),
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

@@ -27,9 +27,12 @@ namespace Pug.Lexer
 
             token = new NewlineToken
             {
-                Document = state.Source.Document,
-                Start = new SourceLocation(line, 1),
-                End = new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
+                SourceSpan = new
+                (
+                    state.Source.Document,
+                    new SourceLocation(line, 1),
+                    new SourceLocation(line, blankLine ? 1 : state.Indentation.CurrentIndent + 1)
+                )
             };
 
             return true;

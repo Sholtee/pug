@@ -69,10 +69,13 @@ namespace Pug.Lexer
 
             token = new RenderedCommentToken
             {
-                Document = source.Document,
-                Start = start,
                 Value = value,
-                End = end
+                SourceSpan = new
+                (
+                    source.Document,
+                    start,
+                    end
+                )
             };
 
             return true;
@@ -107,10 +110,13 @@ namespace Pug.Lexer
 
             token = new SilentCommentToken
             {
-                Document = source.Document,
-                Start = start,
                 Value = value,
-                End = end
+                SourceSpan = new
+                (
+                    source.Document,
+                    start,
+                    end
+                )
             };
 
             return true;

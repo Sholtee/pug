@@ -78,10 +78,13 @@ namespace Pug.Lexer
 
             token = new UsingToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = ParseNamespace(source, value, valueStart),
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

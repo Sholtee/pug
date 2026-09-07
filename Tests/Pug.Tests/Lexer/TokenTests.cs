@@ -112,8 +112,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(expressionToken.Start, Is.EqualTo(start));
-                    Assert.That(expressionToken.End, Is.EqualTo(end));
+                    Assert.That(expressionToken.SourceSpan.Start, Is.EqualTo(start));
+                    Assert.That(expressionToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(expressionToken.Expression.ToFullString(), Is.EqualTo(expression));
                 }
             );

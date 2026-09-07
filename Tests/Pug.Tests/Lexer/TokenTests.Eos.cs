@@ -33,9 +33,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EosToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 1)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 1)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.EndOfSource, Is.True);
@@ -59,23 +62,32 @@ namespace Pug.Lexer.Tests
                 {
                     new OutdentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 4),
-                        End = new SourceLocation(1, 5),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 4),
+                            new SourceLocation(1, 5)
+                        ),
                         Width = 2
                     },
                     new OutdentToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 2),
-                        End = new SourceLocation(1, 3),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 2),
+                            new SourceLocation(1, 3)
+                        ),
                         Width = 0
                     },
                     new EosToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, 1)
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, 1)
+                        )
                     }
                 }));
             Assert.That(state.Indentation.CurrentIndent, Is.Zero);

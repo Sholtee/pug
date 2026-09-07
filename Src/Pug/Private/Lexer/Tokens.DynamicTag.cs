@@ -21,10 +21,13 @@ namespace Pug.Lexer
 
             token = new DynamicTagToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Expression = ReadExpression(source, 2, '}', out int tokenEnd),
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

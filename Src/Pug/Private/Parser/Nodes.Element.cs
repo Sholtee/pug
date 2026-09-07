@@ -38,7 +38,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute Parse(AttributeToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Name,
             token.Expression,
             token.MustEscape
@@ -49,7 +49,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute ParseFilterArgument(AttributeToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Name,
             token.Expression ?? SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
             token.MustEscape
@@ -60,7 +60,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute Parse(ClassToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             "class",
             CreateStaticValue(token.Value),
             false
@@ -71,7 +71,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute Parse(IdToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             "id",
             CreateStaticValue(token.Value),
             false
@@ -88,7 +88,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttributeSpread Parse(AttributeSpreadToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Expression,
             token.MustEscape
         );
@@ -228,7 +228,7 @@ namespace Pug.Parser
         Parsed:
             return new ElementNode
             (
-                SourceSpan.From(token),
+                token.SourceSpan,
                 name,
                 attributes,
                 selfClosing,

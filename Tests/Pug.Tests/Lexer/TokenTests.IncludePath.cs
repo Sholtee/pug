@@ -25,9 +25,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludePathToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, expectedStartColumn),
-                    End = new SourceLocation(1, input.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, expectedStartColumn),
+                        new SourceLocation(1, input.Length + 1)
+                    ),
                     Value = value
                 })
             );
@@ -49,9 +52,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludePathToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 2),
-                    End = new SourceLocation(1, c_includePath.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 2),
+                        new SourceLocation(1, c_includePath.Length + 1)
+                    ),
                     Value = "article.md"
                 })
             );

@@ -27,9 +27,12 @@ namespace Pug.Lexer
                 (
                     new OutdentToken
                     {
-                        Document = source.Document,
-                        Start = new SourceLocation(source.Location.Line, indentation.CurrentIndent),
-                        End = new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1),
+                        SourceSpan = new
+                        (
+                            source.Document,
+                            new SourceLocation(source.Location.Line, indentation.CurrentIndent),
+                            new SourceLocation(source.Location.Line, indentation.CurrentIndent + 1)
+                        ),
                         Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );
@@ -38,9 +41,12 @@ namespace Pug.Lexer
             (
                 new EosToken
                 {
-                    Document = source.Document,
-                    Start = source.Location,
-                    End = source.Location
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        source.Location,
+                        source.Location
+                    )
                 }
             );
 

@@ -83,10 +83,13 @@ namespace Pug.Lexer
 
                 return new BlockToken
                 {
-                    Document = source.Document,
-                    Start = source.Location,
                     Value = name.ToString(),
-                    End = source.Consume(tokenEnd),
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        source.Location,
+                        source.Consume(tokenEnd)
+                    ),
                     Mode = mode
                 };
             }

@@ -23,9 +23,12 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Title");
             AttributeToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 20),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 20)
+                ),
                 Expression = expression,
                 HasFollowingItem = false,
                 MustEscape = true,
@@ -52,9 +55,12 @@ namespace Pug.Parser.Tests
         {
             AttributeToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 11),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 11)
+                ),
                 Expression = null!,
                 HasFollowingItem = false,
                 MustEscape = false,
@@ -81,16 +87,22 @@ namespace Pug.Parser.Tests
             ValueToken token = isClass
                 ? new ClassToken
                 {
-                    Document = TestDocument,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, value.Length + 2),
+                    SourceSpan = new
+                    (
+                        TestDocument,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, value.Length + 2)
+                    ),
                     Value = value
                 }
                 : new IdToken
                 {
-                    Document = TestDocument,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, value.Length + 2),
+                    SourceSpan = new
+                    (
+                        TestDocument,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, value.Length + 2)
+                    ),
                     Value = value
                 };
 
@@ -123,9 +135,12 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
             AttributeSpreadToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(3, 5),
-                End = new SourceLocation(3, 26),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(3, 5),
+                    new SourceLocation(3, 26)
+                ),
                 HasFollowingItem = false,
                 Expression = expression,
                 MustEscape = true

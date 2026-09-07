@@ -26,9 +26,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 2)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 2)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
@@ -46,9 +49,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 4)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 4)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.Read(0, lineBreak.Length + 4).ToString(), Is.EqualTo(lineBreak + "text"));
@@ -65,9 +71,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 4)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 4)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.EndOfSource, Is.True);
@@ -84,9 +93,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new SlashToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 3)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 3)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
@@ -117,22 +129,31 @@ namespace Pug.Lexer.Tests
                 {
                     new TagToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, 3),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, 3)
+                        ),
                         Value = "br"
                     },
                     new SlashToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 3),
-                        End = new SourceLocation(1, 4)
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 3),
+                            new SourceLocation(1, 4)
+                        )
                     },
                     new EosToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 4),
-                        End = new SourceLocation(1, 4)
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 4),
+                            new SourceLocation(1, 4)
+                        )
                     }
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));

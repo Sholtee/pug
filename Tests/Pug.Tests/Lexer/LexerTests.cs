@@ -63,8 +63,16 @@ namespace Pug.Lexer.Tests
             {
                 if (typeof(Token).IsAssignableFrom(typeInfo.Type))
                 {
-                    JsonPropertyInfo document = typeInfo.Properties.Single(static property => property.Name == nameof(Token.Document));
-                    typeInfo.Properties.Remove(document);
+                    JsonPropertyInfo sourceSpan = typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan));
+                    typeInfo.Properties.Remove(sourceSpan);
+
+                    JsonPropertyInfo start = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.Start));
+                    start.Get = static instance => ((Token) instance).SourceSpan.Start;
+                    typeInfo.Properties.Add(start);
+
+                    JsonPropertyInfo end = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.End));
+                    end.Get = static instance => ((Token) instance).SourceSpan.End;
+                    typeInfo.Properties.Add(end);
                 }
 
                 if (typeInfo.Type != typeof(Token))

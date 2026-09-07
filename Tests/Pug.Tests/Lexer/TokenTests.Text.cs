@@ -26,9 +26,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 7),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 7)
+                    ),
                     Value = "Hello "
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -46,9 +49,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 7),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 7)
+                    ),
                     Value = "Hello "
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -66,9 +72,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 15),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 15)
+                    ),
                     Value = "Hello #{name}"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -85,9 +94,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 17),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 17)
+                    ),
                     Value = "Hello #[strong]"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -105,9 +117,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 10),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 10)
+                    ),
                     Value = $"Hello {marker}{{"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo('\n'));
@@ -125,9 +140,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 10),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 10)
+                    ),
                     Value = $"Hello {marker}{{"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -159,9 +177,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 6),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 6)
+                    ),
                     Value = "Hello"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 6)));
@@ -179,9 +200,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 13),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 13)
+                    ),
                     Value = "Hello ] text"
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -200,9 +224,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, endColumn),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, endColumn)
+                    ),
                     Value = input
                 }));
             Assert.That(source.Peek(0), Is.EqualTo(-1));

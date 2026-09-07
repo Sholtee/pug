@@ -25,9 +25,12 @@ namespace Pug.Lexer
 
             token = new StartTagInterpolationToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(c_prefix.Length)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(c_prefix.Length)
+                )
             };
 
             return true;
