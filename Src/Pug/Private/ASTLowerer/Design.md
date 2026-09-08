@@ -79,6 +79,7 @@ Generated holder names use the following policy:
 - Every generated implementation holder belongs to the `Pug.Generated` namespace and is internal to its consuming assembly.
 - A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
 - Runtime compilation derives its stable identity from the associated `SourceDocument` logical name. Path separators and Unicode are normalized, while the machine-specific physical path is used only for I/O. A document without a logical name is anonymous and receives a random `Template_<guid>` name.
+- The normalized logical name is retained as `TemplatePath` so named implementation holders can expose their source through `TemplateSourceAttribute`. Anonymous runtime templates omit source metadata.
 
 Deterministic names normalize identity path separators and Unicode, then hash its UTF-8 representation, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
 

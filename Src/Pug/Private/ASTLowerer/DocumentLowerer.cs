@@ -192,6 +192,10 @@ namespace Pug.ASTLowerer
                         SingletonList<MemberDeclarationSyntax>
                         (
                             ClassDeclaration(request.GeneratedTypeName)
+                                .WithAttributeLists
+                                (
+                                    GeneratedAttributes.Create(compilationContext, request.TemplatePath)
+                                )
                                 .WithModifiers
                                 (
                                     TokenList

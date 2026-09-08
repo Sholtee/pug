@@ -36,6 +36,7 @@ Assembly attribute path + data type + export member name
    -> deterministic generated holder name
    -> DocumentLowerer.Lower(..., null)
    -> TemplateCatalogEmitter.Emit(member name, data type, holder name)
+   -> TemplateCatalogEmitter.EmitMetadata() once per compilation
    -> internal Pug.Generated implementation + public partial Pug.Templates fragment
 ```
 
@@ -48,8 +49,11 @@ options or contain source-generator-only behavior. Runtime compilation calls
 `DocumentLowerer` directly and therefore never emits `Pug.Templates`.
 
 The catalog emitter produces one independent partial catalog fragment per
-validated assembly declaration and caches a direct method-group delegate, as
-shown in [GeneratedCode.md](GeneratedCode.md#template-catalog).
+validated assembly declaration and caches a direct method-group delegate. It also produces one
+empty metadata fragment per compilation when at least one valid template exists. Keeping the
+type-level attributes on that dedicated fragment avoids duplicate attributes while preserving
+independent per-template catalog output, as shown in
+[GeneratedCode.md](GeneratedCode.md#template-catalog).
 
 ## Verification strategy
 

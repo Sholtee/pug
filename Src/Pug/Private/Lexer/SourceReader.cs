@@ -342,12 +342,7 @@ namespace Pug.Lexer
             /// </summary>
             /// <param name="offset">The zero-based offset from the current committed position.</param>
             /// <returns><see langword="true" /> when the lookahead is a line terminator or end of source; otherwise, <see langword="false" />.</returns>
-            public bool IsEndOfLine(int offset = 0) => source.Peek(offset) switch
-            {
-                -1 or '\n' => true,
-                '\r' => source.Peek(offset + 1) is '\n',
-                _ => false
-            };
+            public bool IsEndOfLine(int offset = 0) => source.GetLineBreakLength(offset) > 0 || source.Peek(0) is -1;
         }
     }
 }

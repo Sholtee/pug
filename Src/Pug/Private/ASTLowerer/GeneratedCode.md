@@ -31,11 +31,16 @@ in a consuming compilation.
 
 Every generated `Template_<hash>` implementation holder is internal and declared in the
 `Pug.Generated` namespace. `DocumentLowerer` emits this implementation for both runtime
-compilation and source generation; it never emits the public catalog.
+compilation and source generation; it never emits the public catalog. Generated holders are
+excluded from code coverage and carry generator metadata. A named holder also records its
+normalized logical source path; an anonymous runtime holder omits `TemplateSourceAttribute`.
 
 ```csharp
 namespace Pug.Generated
 {
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
         public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Example.PageData> __options)

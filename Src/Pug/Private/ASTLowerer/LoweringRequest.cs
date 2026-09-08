@@ -25,19 +25,19 @@ namespace Pug.ASTLowerer
     internal sealed record LoweringRequest
     {
         #region Private
-        private const int c_hashByteCount = 16;
-
         private const string c_generatedTypePrefix = "Template_";
+
+        private static string NormalizeDocumentName(string documentName) => documentName
+            .Replace('\\', '/')
+            // Prevent visually identical Unicode paths from producing different hashes
+            // For example, é may be represented as:
+            // - U+00E9 — one composed character
+            // - U + 0065 U+0301 — e plus a combining accent
+            .Normalize(NormalizationForm.FormC);
 
         private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType)
         {
-            documentName = documentName
-                .Replace('\\', '/')
-                // Prevent visually identical Unicode paths from producing different hashes
-                // For example, é may be represented as:
-                // - U+00E9 — one composed character
-                // - U + 0065 U+0301 — e plus a combining accent
-                .Normalize(NormalizationForm.FormC);
+            const int c_hashByteCount = 16;
 
             byte[] input = Encoding.UTF8.GetBytes
             (
@@ -68,11 +68,12 @@ namespace Pug.ASTLowerer
 
         private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
 
-        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties)
+        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties, string? templatePath)
         {
             DataType = dataType;
             GeneratedTypeName = generatedTypeName;
             DataProperties = dataProperties;
+            TemplatePath = templatePath;
         }
         #endregion
 
@@ -90,14 +91,18 @@ namespace Pug.ASTLowerer
         public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext)
         {
             TypeSyntax dataTypeSyntax = SyntaxLowererBase.CreateType(compilationContext, dataType);
+            string? templatePath = documentName is { Length: > 0 }
+                ? NormalizeDocumentName(documentName)
+                : null;
 
             return new LoweringRequest
             (
                 dataTypeSyntax,
-                documentName is { Length: > 0 }
-                    ? CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax)
+                templatePath is not null
+                    ? CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
-                CreateRuntimeDataProperties(dataType, compilationContext)
+                CreateRuntimeDataProperties(dataType, compilationContext),
+                templatePath
             );
 
             static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext compilationContext) => dataType
@@ -124,12 +129,14 @@ namespace Pug.ASTLowerer
                 throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
 
             TypeSyntax dataTypeSyntax = ParseType(dataType);
+            string templatePath = NormalizeDocumentName(documentName);
 
             return new LoweringRequest
             (
                 dataTypeSyntax,
-                CreateDeterministicGeneratedTypeName(documentName, dataTypeSyntax),
-                CreateSourceDataProperties(dataType)
+                CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax),
+                CreateSourceDataProperties(dataType),
+                templatePath
             );
 
             static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(ITypeSymbol dataType)
@@ -186,5 +193,10 @@ namespace Pug.ASTLowerer
         /// Gets the collision-resistant generated holder type name.
         /// </summary>
         public string GeneratedTypeName { get; }
+
+        /// <summary>
+        /// Gets the normalized logical template path, or <see langword="null"/> for an anonymous template.
+        /// </summary>
+        public string? TemplatePath { get; }
     }
 }

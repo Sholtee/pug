@@ -82,6 +82,37 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
+
+            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            (
+                new Document([], new Block()),
+                request,
+                compilationContext
+            );
+            string[] attributes =
+            [
+                .. result
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Single()
+                    .AttributeLists
+                    .SelectMany(static list => list.Attributes)
+                    .Select(static attribute => attribute.Name.ToString())
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(attributes, Does.Contain("global::System.CodeDom.Compiler.GeneratedCodeAttribute"));
+                Assert.That(attributes, Does.Contain("global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"));
+                Assert.That(attributes, Does.Not.Contain("global::Pug.TemplateSourceAttribute"));
+            });
+        }
+
+        [Test]
         public void Lower_RuntimeDataPropertiesShouldCreateLocals()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();

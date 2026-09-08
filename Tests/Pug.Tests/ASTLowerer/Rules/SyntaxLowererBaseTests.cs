@@ -152,6 +152,24 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateAttribute_CompilationContextShouldRegisterAttributeType()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            _ = SyntaxLowererBase.CreateAttribute(compilationContext, typeof(ObsoleteAttribute));
+
+            Assert.That(compilationContext.Types, Does.Contain(typeof(ObsoleteAttribute)));
+        }
+
+        [Test]
+        public void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
+        {
+            AttributeSyntax actual = SyntaxLowererBase.CreateAttribute(compilationContext: null, typeof(ObsoleteAttribute));
+
+            Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute"));
+        }
+
+        [Test]
         public void CreateAttribute_ShouldCreateNamedArguments()
         {
             AttributeSyntax actual = SyntaxLowererBase.CreateAttribute

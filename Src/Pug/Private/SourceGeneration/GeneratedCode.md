@@ -30,7 +30,22 @@ render-body lowering as runtime compilation.
 ## Template catalog
 
 Only source generation invokes `TemplateCatalogEmitter`. It emits one independent partial
-catalog fragment per validated assembly declaration and caches a direct method-group delegate:
+catalog fragment per validated assembly declaration and caches a direct method-group delegate.
+One additional empty partial fragment carries type-level generator and coverage metadata exactly
+once per compilation:
+
+```csharp
+namespace Pug
+{
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    public static partial class Templates
+    {
+    }
+}
+```
+
+Each template-specific fragment remains attribute-free:
 
 ```csharp
 namespace Pug

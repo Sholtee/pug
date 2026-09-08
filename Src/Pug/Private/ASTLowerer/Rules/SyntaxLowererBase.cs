@@ -154,6 +154,68 @@ namespace Pug.ASTLowerer
 
             return Qualify(names);
         }
+
+        private static ExpressionSyntax CreateLiteralCore(CompilationContext? compilationContext, object? value) => value switch
+        {
+            null => LiteralExpression(SyntaxKind.NullLiteralExpression),
+            int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
+            double number => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(number)),
+            bool boolean => LiteralExpression(boolean ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression),
+            string text => LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(text)),
+            Enum enumeration => CastExpression
+            (
+                CreateTypeCore(compilationContext, enumeration.GetType(), null),
+                CreateLiteralCore(compilationContext, Convert.ToInt32(enumeration))
+            ),
+            _ => throw new ArgumentException(Resources.SyntaxLowererBase_UnsupportedLiteral, nameof(value))
+        };
+
+        private static AttributeSyntax CreateAttributeCore(CompilationContext? compilationContext, Type type, IReadOnlyCollection<object?>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
+        {
+            AttributeSyntax attribute = Attribute
+            (
+                (NameSyntax) CreateTypeCore(compilationContext, type, null)
+            );
+
+            List<AttributeArgumentSyntax> attributeArguments = [];
+
+            if (arguments?.Count > 0)
+                attributeArguments.AddRange
+                (
+                    arguments.Select
+                    (
+                        argument => AttributeArgument
+                        (
+                            CreateLiteralCore(compilationContext, argument)
+                        )
+                    )
+                );
+
+            if (initializers?.Count > 0)
+                attributeArguments.AddRange
+                (
+                    initializers.Select
+                    (
+                        static initializer => AttributeArgument(initializer.Value).WithNameEquals
+                        (
+                            NameEquals
+                            (
+                                IdentifierName(initializer.Key)
+                            )
+                        )
+                    )
+                );
+
+            return attributeArguments.Count is 0
+                ? attribute
+                : attribute.WithArgumentList
+                (
+                    AttributeArgumentList
+                    (
+                        SeparatedList(attributeArguments)
+                    )
+                );
+        }
         #endregion
 
         /// <summary>
@@ -207,68 +269,19 @@ namespace Pug.ASTLowerer
         /// Converts an object representing a supported constant to a C# literal expression.
         /// </summary>
         /// <exception cref="ArgumentException"><paramref name="value"/> is not a supported literal value.</exception>
-        public static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => value switch
-        {
-            null => LiteralExpression(SyntaxKind.NullLiteralExpression),
-            int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
-            double number => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(number)),
-            bool boolean => LiteralExpression(boolean ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression),
-            string text => LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(text)),
-            Enum enumeration => CastExpression
-            (
-                CreateType(context, enumeration.GetType()),
-                CreateLiteral(context, Convert.ToInt32(enumeration))
-            ),
-            _ => throw new ArgumentException(Resources.SyntaxLowererBase_UnsupportedLiteral, nameof(value))
-        };
+        public static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => CreateLiteralCore(context.CompilationContext, value);
 
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals.
         /// </summary>
-        public static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
-        {
-            AttributeSyntax attribute = Attribute
-            (
-                (NameSyntax) CreateType(context, type)
-            );
+        public static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+            CreateAttributeCore(context.CompilationContext, type, arguments, initializers);
 
-            List<AttributeArgumentSyntax> attributeArguments = [];
-
-            if (arguments?.Count > 0)
-                attributeArguments.AddRange
-                (
-                    arguments.Select
-                    (
-                        argument => AttributeArgument
-                        (
-                            CreateLiteral(context, argument)
-                        )
-                    )
-                );
-
-            if (initializers?.Count > 0)
-                attributeArguments.AddRange
-                (
-                    initializers.Select
-                    (
-                        static initializer => AttributeArgument(initializer.Value).WithNameEquals
-                        (
-                            NameEquals
-                            (
-                                IdentifierName(initializer.Key)
-                            )
-                        )
-                    )
-                );
-
-            return attribute.WithArgumentList
-            (
-                AttributeArgumentList
-                (
-                    SeparatedList(attributeArguments)
-                )
-            );
-        }
+        /// <summary>
+        /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
+        /// </summary>
+        public static AttributeSyntax CreateAttribute(CompilationContext? compilationContext, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+            CreateAttributeCore(compilationContext, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer.

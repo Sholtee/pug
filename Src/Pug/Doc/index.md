@@ -119,6 +119,11 @@ Each valid declaration emits an internal implementation in `Pug.Generated` and a
 await Pug.Templates.Page(output, new Options<PageData>(data));
 ```
 
+Generated implementation holders and the aggregate `Pug.Templates` catalog are marked with
+`GeneratedCodeAttribute` and `ExcludeFromCodeCoverageAttribute`. Each named implementation holder
+also carries `TemplateSourceAttribute`, whose `Path` identifies the normalized logical template
+source. Catalog properties remain free of source metadata.
+
 Export names must be unique non-keyword C# identifiers, and the data type must be public because it appears in the public property signature. Paths are normalized before matching and identity hashing. Duplicate normalized path/data-type declarations and incompatible source declarations of `Pug.Templates` are reported as generator diagnostics.
 
 Different referenced template assemblies can each define `Pug.Templates`. When a consumer references more than one, assign C# reference aliases and select the intended catalog with `extern alias`:

@@ -45,3 +45,6 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+Pug.TemplateSourceAttribute
+Pug.TemplateSourceAttribute.Path.get -> string!
+Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void

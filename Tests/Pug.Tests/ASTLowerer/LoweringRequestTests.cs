@@ -93,6 +93,14 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateForRuntime_LogicalDocumentNameShouldExposeNormalizedTemplatePath()
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), @"Views\Page.pug", CompilationContext.CreateDefault());
+
+            Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
+        }
+
+        [Test]
         public void CreateForRuntime_AnonymousRequestsShouldCreateDistinctNames()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
@@ -107,6 +115,14 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(first.GeneratedTypeName, Does.Match("^Template_[0-9A-F]{32}$"));
                 Assert.That(second.GeneratedTypeName, Does.Match("^Template_[0-9A-F]{32}$"));
             });
+        }
+
+        [Test]
+        public void CreateForRuntime_AnonymousRequestShouldOmitTemplatePath()
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+
+            Assert.That(request.TemplatePath, Is.Null);
         }
 
         [Test]
@@ -144,6 +160,14 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
                 Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_F8138DA0C8E84E8132BF4C381D29DD7C"));
             });
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_DocumentNameShouldExposeNormalizedTemplatePath()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug");
+
+            Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
         }
 
         [Test]
