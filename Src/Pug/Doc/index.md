@@ -30,7 +30,7 @@ await greeting(output, new Options());
 
 Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
 
-Failed C# compilation raises `Pug.Exceptions.CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
+Compiler diagnostics mapped to Pug expressions raise `Pug.Exceptions.SourceException` and expose source-oriented diagnostics. A C# compilation failure outside mapped template source raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
 
 Attribute spreads
 -----------------
@@ -134,6 +134,6 @@ The generated path uses closed generic delegates and direct method groups; it pe
 Source failures
 ---------------
 
-Public exception types are in `Pug.Exceptions`. Source-located failures raise `SourceException`. Its `Location` property contains a one-based `SourceLocation` identifying the offending character or the position where a missing element was expected. When the source reader was associated with a `SourceDocument`, the exception's `Document` property identifies that source.
+Public exception types are in `Pug.Exceptions`. Source-located failures raise `SourceException`. Its `Diagnostics` collection contains `SourceDiagnostic` values with a message, severity, one-based `SourceLocation`, optional `SourceDocument`, and optional diagnostic code. This includes malformed source detected during lexing, invalid token sequences detected during parsing, failures encountered while composing included template sources, and C# compiler errors mapped to Pug expressions.
 
-This includes malformed source detected during lexing, invalid token sequences detected during parsing, and failures encountered while composing included template sources. Missing expected token types use the same `Expected token: ...` diagnostic during lexing and parsing. Source-resolution failures retain their underlying exception as `InnerException`.
+Source-resolution failures retain their underlying exception as `InnerException`. Mapped compiler failures retain a `CompilationException` as their inner exception so advanced consumers can inspect the original Roslyn diagnostics. Compiler-produced source documents retain the logical mapped name; their physical `FilePath` is not available.

@@ -114,7 +114,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -149,7 +149,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -170,7 +170,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -187,7 +187,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

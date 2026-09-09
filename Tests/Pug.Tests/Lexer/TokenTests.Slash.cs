@@ -202,7 +202,7 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
                 Assert.That(error.Message, Does.Contain(expectedTokenName));
-            Assert.That(error.Location, Is.EqualTo(source.Location));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, column)));
             Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
         }

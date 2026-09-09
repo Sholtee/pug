@@ -37,7 +37,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 2)));
         }
 
         [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]

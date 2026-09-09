@@ -166,7 +166,7 @@ namespace Pug.Lexer.Tests
 
             SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -180,7 +180,7 @@ namespace Pug.Lexer.Tests
 
             SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -195,7 +195,7 @@ namespace Pug.Lexer.Tests
 
             SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
             Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }

@@ -33,7 +33,8 @@ namespace Pug.ASTLowerer.Tests
             }
             catch (SourceException exception)
             {
-                TestContext.WriteLine($"{exception.Document?.Name} ({exception.Location}): {exception.Message}");
+                SourceDiagnostic diagnostic = exception.Diagnostics[0];
+                TestContext.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
                 throw;
             }
         }

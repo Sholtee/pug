@@ -63,7 +63,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }

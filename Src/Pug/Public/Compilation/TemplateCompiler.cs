@@ -102,8 +102,8 @@ namespace Pug.Compilation
         /// <returns>A reusable renderer that accepts non-generic render options.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
         public RenderDelegate Compile(Stream source, SourceDocument? document = null) => WithoutData(Compile<object>(source, document));
@@ -117,8 +117,8 @@ namespace Pug.Compilation
         /// <returns>A reusable renderer accepting <see cref="Options{TData}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
         public RenderDelegate<TData> Compile<TData>(Stream source, SourceDocument? document = null) where TData : notnull
@@ -141,8 +141,8 @@ namespace Pug.Compilation
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <returns>A reusable renderer that accepts non-generic render options.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         public RenderDelegate CompileText(string source, SourceDocument? document = null) => WithoutData(CompileText<object>(source, document));
@@ -155,8 +155,8 @@ namespace Pug.Compilation
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <returns>A reusable renderer accepting <see cref="Options{TData}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         public RenderDelegate<TData> CompileText<TData>(string source, SourceDocument? document = null) where TData : notnull
@@ -175,8 +175,8 @@ namespace Pug.Compilation
         /// <exception cref="NotSupportedException"><paramref name="path"/> has an unsupported format.</exception>
         /// <exception cref="IOException">The template or an assembly reference cannot be read, or the path is too long.</exception>
         /// <exception cref="UnauthorizedAccessException">Access to the template is denied.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         public RenderDelegate CompileFile(string path) => WithoutData(CompileFile<object>(path));
 
@@ -191,8 +191,8 @@ namespace Pug.Compilation
         /// <exception cref="NotSupportedException"><paramref name="path"/> has an unsupported format.</exception>
         /// <exception cref="IOException">The template or an assembly reference cannot be read, or the path is too long.</exception>
         /// <exception cref="UnauthorizedAccessException">Access to the template is denied.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies contains invalid Pug source or cannot be composed.</exception>
-        /// <exception cref="CompilationException">C# compilation fails.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         public RenderDelegate<TData> CompileFile<TData>(string path) where TData : notnull
         {

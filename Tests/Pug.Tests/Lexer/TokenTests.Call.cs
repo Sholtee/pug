@@ -121,7 +121,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -164,7 +164,7 @@ namespace Pug.Lexer.Tests
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
                 Assert.That(error.Message, Does.Contain(expectedTokenName));
 
-            Assert.That(error.Location, Is.EqualTo(source.Location));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, remainingStart + 1)));
             Assert.That
             (
@@ -223,7 +223,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -238,7 +238,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 13)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

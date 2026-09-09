@@ -190,8 +190,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 31)));
-                    Assert.That(exception.Document, Is.EqualTo(entryDocument));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
                     Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
                     Assert.That
@@ -373,8 +373,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
                     Assert.That(documents, Has.Count.EqualTo(1));
                     Assert.That(documents[0].Name, Is.EqualTo("Entry.pug"));
@@ -405,8 +405,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
                     Assert.That(documents, Has.Count.EqualTo(2));
                     Assert.That(documents[1].Name, Is.EqualTo("Missing.pug"));
@@ -441,8 +441,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document!.FilePath, Is.EqualTo(childFilePath));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(childFilePath));
                     Assert.That(entryReaders, Has.Count.EqualTo(2));
                     Assert.That(entryReaders[0].IsDisposed, Is.True);
                     Assert.That(entryReaders[1].IsDisposed, Is.True);
@@ -646,8 +646,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(exception.Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
         }
@@ -721,7 +721,7 @@ namespace Pug.Composition.Tests
                     Assert.That(error!.Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
                     Assert.That
                     (
-                        error.Document!.FilePath,
+                        error.Diagnostics[0].Document!.FilePath,
                         Is.EqualTo(Path.GetFullPath(Path.Combine(FixtureDirectory(category, fixture), expectedDocument)))
                     );
                     Assert.That(error.InnerException is not null, Is.EqualTo(hasInnerException));

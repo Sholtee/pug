@@ -162,7 +162,7 @@ namespace Pug.Lexer.Tests
             )!;
 
             Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 6)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

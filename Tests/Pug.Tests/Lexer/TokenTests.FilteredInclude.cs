@@ -104,7 +104,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken))));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 9)));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 9)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
                 }

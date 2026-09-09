@@ -223,8 +223,8 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }

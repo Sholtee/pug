@@ -96,10 +96,12 @@ namespace Pug.ASTLowerer
                         ArgumentList
                         (
                             SeparatedList
-                            ([
-                                Argument(context.HtmlWriter),
-                                Argument(content)
-                            ])
+                            (
+                                [
+                                    Argument(context.HtmlWriter),
+                                    Argument(content)
+                                ]
+                            )
                         )
                     )
                 )
