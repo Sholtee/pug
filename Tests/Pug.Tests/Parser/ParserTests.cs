@@ -132,6 +132,7 @@ namespace Pug.Parser.Tests
                 if (exception is SourceException sourceException)
                 {
                     SourceDiagnostic diagnostic = sourceException.Diagnostics[0];
+                    result[nameof(Exception.Message)] = diagnostic.Message;
                     result[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions);
                     result[nameof(SourceDiagnostic.Document)] = JsonSerializer.SerializeToNode(diagnostic.Document, s_serializerOptions);
                 }

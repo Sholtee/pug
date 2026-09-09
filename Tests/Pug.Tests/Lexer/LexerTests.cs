@@ -137,7 +137,10 @@ namespace Pug.Lexer.Tests
                 };
 
                 if (e is SourceException sourceException)
+                {
+                    jsonObject[nameof(Exception.Message)] = sourceException.Diagnostics[0].Message;
                     jsonObject[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(sourceException.Diagnostics[0].Location, s_serializerOptions);
+                }
 
                 return jsonObject;
             }

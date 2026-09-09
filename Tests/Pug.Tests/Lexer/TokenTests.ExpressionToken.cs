@@ -122,7 +122,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -137,7 +137,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -158,7 +158,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -173,7 +173,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -254,7 +254,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -270,7 +270,7 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 8)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }

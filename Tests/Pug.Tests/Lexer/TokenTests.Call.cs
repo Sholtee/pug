@@ -120,7 +120,7 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -160,9 +160,9 @@ namespace Pug.Lexer.Tests
                 () => Lexer.Tokenize(source).ToArray()
             )!;
 
-            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+            Assert.That(error.Diagnostics[0].Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
-                Assert.That(error.Message, Does.Contain(expectedTokenName));
+                Assert.That(error.Diagnostics[0].Message, Does.Contain(expectedTokenName));
 
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, remainingStart + 1)));
@@ -222,7 +222,7 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -237,7 +237,7 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }

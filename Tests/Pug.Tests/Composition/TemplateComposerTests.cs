@@ -189,7 +189,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
                     Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
@@ -372,7 +372,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
@@ -404,7 +404,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
@@ -440,7 +440,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(childFilePath));
                     Assert.That(entryReaders, Has.Count.EqualTo(2));
@@ -645,7 +645,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
                     Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
@@ -718,7 +718,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(error!.Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
+                    Assert.That(error!.Diagnostics[0].Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
                     Assert.That
                     (
                         error.Diagnostics[0].Document!.FilePath,

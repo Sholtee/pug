@@ -36,7 +36,7 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<LayoutToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 2)));
         }
 

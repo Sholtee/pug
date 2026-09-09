@@ -121,7 +121,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That
                     (
-                        error.Message,
+                        error.Diagnostics[0].Message,
                         Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, 0, 4))
                     );
                     Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));

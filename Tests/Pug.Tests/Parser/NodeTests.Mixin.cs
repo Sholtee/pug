@@ -52,7 +52,7 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
                     Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
                     Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -68,7 +68,7 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );

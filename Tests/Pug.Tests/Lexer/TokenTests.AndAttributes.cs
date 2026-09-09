@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
                 () => AndAttributesToken.TryTokenize(new LexerState(source), out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -53,7 +53,7 @@ namespace Pug.Lexer.Tests
 
             SourceException error = Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray())!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
             Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
 

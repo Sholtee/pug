@@ -54,7 +54,7 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DefaultToken))));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DefaultToken))));
                     Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -70,7 +70,7 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
