@@ -46,6 +46,7 @@ namespace Pug.Lexer.Tests
         [TestCase("when Role.Admin")]
         [TestCase("default")]
         [TestCase("if user.IsAdmin")]
+        [TestCase("unless user.IsAdmin")]
         [TestCase("else if user.IsAdmin")]
         [TestCase("else")]
         [TestCase("while user.HasItems")]
@@ -187,7 +188,7 @@ namespace Pug.Lexer.Tests
                         location,
                         location
                     ),
-                    Expression = SyntaxFactory.IdentifierName("name"),
+                    Expression = new(SyntaxFactory.IdentifierName("name"), null),
                     MustEscape = true
                 }
             ];

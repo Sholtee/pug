@@ -4,16 +4,25 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
     using TestUtilities;
 
-    internal abstract class LowererTestsBase(): CodeTestsBase("ASTLowerer")
+    internal abstract class LowererTestsBase() : CodeTestsBase("ASTLowerer")
     {
+        protected static CSharpSyntax<ExpressionSyntax> CSharp(ExpressionSyntax syntax) => new(syntax, null);
+
+        protected static CSharpSyntax<StatementSyntax> CSharp(StatementSyntax syntax) => new(syntax, null);
+
+        protected static IReadOnlyList<CSharpSyntax<StatementSyntax>> CSharp(SyntaxList<StatementSyntax> syntax) => [.. syntax.Select(CSharp)];
+
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,

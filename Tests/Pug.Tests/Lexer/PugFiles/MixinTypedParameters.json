@@ -1,6 +1,10 @@
 [
   {
     "$type": "Pug.Lexer.MixinToken",
+    "ParameterDefaults": [
+      null,
+      null
+    ],
     "Name": "list",
     "InputList": "(string tag, object[] items)",
     "Start": {
@@ -137,6 +141,10 @@
   },
   {
     "$type": "Pug.Lexer.CallToken",
+    "ArgumentExpressions": [
+      "\u0022ul\u0022",
+      "new object[] { 1, 2, 3 }"
+    ],
     "Name": "list",
     "InputList": "(\u0022ul\u0022, new object[] { 1, 2, 3 })",
     "Start": {

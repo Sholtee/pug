@@ -100,6 +100,14 @@ namespace Pug.Parser.Tests
                     (
                         static (writer, value, _) => writer.WriteStringValue(value.Name)
                     ),
+                    new CustomJsonConverter<CSharpSyntax<ExpressionSyntax>>
+                    (
+                        static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToFullString())
+                    ),
+                    new CustomJsonConverter<CSharpSyntax<StatementSyntax>>
+                    (
+                        static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToString())
+                    ),
                     CreateSyntaxNodeConverter<ArgumentListSyntax>(),
                     CreateSyntaxNodeConverter<ExpressionSyntax>(),
                     CreateSyntaxNodeConverter<NameSyntax>(),

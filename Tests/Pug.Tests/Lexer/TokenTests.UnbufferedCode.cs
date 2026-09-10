@@ -31,8 +31,8 @@ namespace Pug.Lexer.Tests
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
-            LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0];
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
+            LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0].Syntax;
             Assert.That(statement.Declaration.ToString(), Is.EqualTo("var x = 10"));
             Assert.That(statement.SemicolonToken.IsMissing, Is.False);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -49,8 +49,8 @@ namespace Pug.Lexer.Tests
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0], Is.TypeOf<ExpressionStatementSyntax>());
-            ExpressionStatementSyntax statement = (ExpressionStatementSyntax) token.Statements[0];
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf<ExpressionStatementSyntax>());
+            ExpressionStatementSyntax statement = (ExpressionStatementSyntax) token.Statements[0].Syntax;
             Assert.That(statement.Expression.ToString(), Is.EqualTo("Foo()"));
             Assert.That(statement.SemicolonToken.IsMissing, Is.False);
             Assert.That(statement.ToString(), Is.EqualTo("Foo() // comment\n;"));
@@ -73,8 +73,8 @@ namespace Pug.Lexer.Tests
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
-            LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0];
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
+            LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0].Syntax;
             Assert.That(statement.Declaration.ToString(), Is.EqualTo(c_code));
             Assert.That(statement.SemicolonToken.IsMissing, Is.False);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
@@ -89,7 +89,7 @@ namespace Pug.Lexer.Tests
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0], Is.TypeOf(statementType));
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf(statementType));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 
@@ -101,8 +101,8 @@ namespace Pug.Lexer.Tests
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
             Assert.That(token.Statements.Count, Is.EqualTo(2));
-            Assert.That(token.Statements[0].ToString(), Is.EqualTo("Foo();"));
-            Assert.That(token.Statements[1].ToString(), Is.EqualTo("Bar()\n;"));
+            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo();"));
+            Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Bar()\n;"));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
         }
 
@@ -117,10 +117,10 @@ namespace Pug.Lexer.Tests
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 17)));
             Assert.That(token.Statements.Count, Is.EqualTo(2));
-            Assert.That(token.Statements[0], Is.TypeOf<LocalDeclarationStatementSyntax>());
-            Assert.That(token.Statements[0].ToString(), Is.EqualTo("var title = \"Pug\";"));
-            Assert.That(token.Statements[1], Is.TypeOf<ExpressionStatementSyntax>());
-            Assert.That(token.Statements[1].ToString(), Is.EqualTo("Render(title);"));
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
+            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("var title = \"Pug\";"));
+            Assert.That(token.Statements[1].Syntax, Is.TypeOf<ExpressionStatementSyntax>());
+            Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Render(title);"));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 17)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -146,8 +146,8 @@ namespace Pug.Lexer.Tests
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 23)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0], Is.TypeOf<IfStatementSyntax>());
-            Assert.That(token.Statements[0].ToString(), Is.EqualTo("if (enabled)" + lineBreak + "        Render(title);"));
+            Assert.That(token.Statements[0].Syntax, Is.TypeOf<IfStatementSyntax>());
+            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("if (enabled)" + lineBreak + "        Render(title);"));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 23)));
             Assert.That(source.Read(0, lineBreak.Length + 1).ToString(), Is.EqualTo(lineBreak + "p"));
         }

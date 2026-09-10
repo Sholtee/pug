@@ -19,11 +19,11 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void WithHiddenSourceMapping_ShouldPrependDirectiveAndPreserveExistingTrivia()
         {
-            CompilationUnitSyntax unit = CompilationUnit().WithLeadingTrivia(Comment("// generated"), LineFeed);
-
-            CompilationUnitSyntax mapped = unit.WithHiddenSourceMapping();
-
-            Assert.That(mapped.ToFullString(), Is.EqualTo("#line hidden\n// generated\n"));
+            Assert.That
+            (
+                CompilationUnit().WithLeadingTrivia(Comment("// generated"), LineFeed).WithHiddenSourceMapping().ToFullString(),
+                Is.EqualTo("#line hidden\n// generated\n")
+            );
         }
 
         [Test]

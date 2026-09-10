@@ -39,6 +39,15 @@ namespace Pug.Lexer.Tests
                 writer.WriteStringValue(value.ToFullString());
         }
 
+        private sealed class CSharpSyntaxConverter<TNode>(bool includeFullText) : JsonConverter<CSharpSyntax<TNode>> where TNode : CSharpSyntaxNode
+        {
+            public override CSharpSyntax<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+                throw new NotSupportedException();
+
+            public override void Write(Utf8JsonWriter writer, CSharpSyntax<TNode> value, JsonSerializerOptions options) =>
+                writer.WriteStringValue(includeFullText ? value.Syntax.ToFullString() : value.Syntax.ToString());
+        }
+
         private sealed class SyntaxListConverter<TNode> : JsonConverter<SyntaxList<TNode>> where TNode : CSharpSyntaxNode
         {
             public override SyntaxList<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
@@ -103,6 +112,8 @@ namespace Pug.Lexer.Tests
             {
                 Converters =
                 {
+                    new CSharpSyntaxConverter<ExpressionSyntax>(includeFullText: true),
+                    new CSharpSyntaxConverter<StatementSyntax>(includeFullText: false),
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),
                     new SyntaxNodeConverter<NameSyntax>(),

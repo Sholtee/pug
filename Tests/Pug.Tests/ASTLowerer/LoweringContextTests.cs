@@ -55,6 +55,15 @@ namespace Pug.ASTLowerer.Tests
             new SourceLocation(2, 3),
             new SourceLocation(4, 5)
         );
+
+        private static CompilationUnitSyntax CreateUnit(params StatementSyntax[] statements) => CompilationUnit().AddMembers
+        (
+            ClassDeclaration("Page").AddMembers
+            (
+                MethodDeclaration(PredefinedType(Token(SyntaxKind.VoidKeyword)), "Render")
+                    .WithBody(Block(statements))
+            )
+        );
         #endregion
 
         [TestCase(false)]
@@ -64,7 +73,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringContext context = CreateContext(requiresSerializableOutput);
             ExpressionSyntax expression = IdentifierName("value");
 
-            Assert.That(context.SetSourceMapping(expression, null), Is.SameAs(expression));
+            Assert.That(context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(expression, null)), Is.SameAs(expression));
         }
 
         [Test]
@@ -74,23 +83,60 @@ namespace Pug.ASTLowerer.Tests
             ExpressionSyntax expression = IdentifierName("value");
             SourceSpan source = CreateSourceSpan();
 
-            ExpressionSyntax mapped = context.SetSourceMapping(expression, source);
+            ExpressionSyntax mapped = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(expression, source));
 
             Assert.That(mapped.ToFullString(), Is.EqualTo(expression.WithSourceMapping(source).ToFullString()));
         }
 
         [Test]
-        public void SetSourceMapping_SourceShouldBeDeferredWhenSerializationRequired()
+        public void SetSourceMapping_SourceShouldUseExpressionPlaceholderWhenSerializationRequired()
         {
             LoweringContext context = CreateContext(requiresSerializableOutput: true);
 
-            ExpressionSyntax mapped = context.SetSourceMapping(IdentifierName("value"), CreateSourceSpan());
+            ExpressionSyntax mapped = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(ParseExpression("first + second"), CreateSourceSpan()));
 
             Assert.Multiple(() =>
             {
-                Assert.That(mapped.ToString(), Is.EqualTo("__pugMappedExpression"));
+                Assert.That(mapped, Is.TypeOf<IdentifierNameSyntax>());
                 Assert.That(mapped.ContainsAnnotations, Is.True);
             });
+        }
+
+        [Test]
+        public void SetSourceMapping_SourceShouldUseStatementPlaceholderWhenSerializationRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: true);
+            StatementSyntax statement = ParseStatement("{ first(); second(); }");
+
+            StatementSyntax mapped = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, CreateSourceSpan()));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(mapped, Is.TypeOf<EmptyStatementSyntax>());
+                Assert.That(mapped.ContainsAnnotations, Is.True);
+            });
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SetSourceMapping_NullSourceShouldReturnOriginalStatement(bool requiresSerializableOutput)
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput);
+            StatementSyntax statement = ParseStatement("Call();");
+
+            Assert.That(context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, null)), Is.SameAs(statement));
+        }
+
+        [Test]
+        public void SetSourceMapping_StatementSourceShouldBeAppliedImmediatelyWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            StatementSyntax statement = ParseStatement("Call();");
+            SourceSpan source = CreateSourceSpan();
+
+            StatementSyntax mapped = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, source));
+
+            Assert.That(mapped.ToFullString(), Is.EqualTo(statement.WithSourceMapping(source).ToFullString()));
         }
 
         [Test]
@@ -117,12 +163,13 @@ namespace Pug.ASTLowerer.Tests
         public void FinalizeUnit_DeferredMappingShouldRestoreExpressionAndHideGeneratedCode()
         {
             LoweringContext context = CreateContext(requiresSerializableOutput: true);
-            ExpressionSyntax expression = context.SetSourceMapping(IdentifierName("value"), CreateSourceSpan());
+            ExpressionSyntax expression = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(IdentifierName("value"), CreateSourceSpan()));
             MethodDeclarationSyntax method = MethodDeclaration(PredefinedType(Token(SyntaxKind.VoidKeyword)), "Render")
                 .WithBody(Block(ExpressionStatement(expression)));
-            CompilationUnitSyntax unit = CompilationUnit().AddMembers(ClassDeclaration("Page").AddMembers(method));
 
-            CompilationUnitSyntax finalized = context.FinalizeUnit(unit);
+            CompilationUnitSyntax
+                unit = CompilationUnit().AddMembers(ClassDeclaration("Page").AddMembers(method)),
+                finalized = context.FinalizeUnit(unit);
 
             Assert.Multiple(() =>
             {
@@ -130,6 +177,16 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(finalized.ToFullString(), Does.Contain("#line (2, 3) - (4, 5) \"Views/Page.pug\"\n"));
                 Assert.That(finalized.DescendantNodes().OfType<IdentifierNameSyntax>().Single().Identifier.ValueText, Is.EqualTo("value"));
             });
+        }
+
+        [Test]
+        public void FinalizeUnit_StatementMappingsShouldRemainAppliedWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            StatementSyntax statement = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(ParseStatement("Call();"), CreateSourceSpan()));
+            CompilationUnitSyntax unit = CreateUnit(statement);
+
+            Assert.That(context.FinalizeUnit(unit), Is.SameAs(unit));
         }
 
         [Test]

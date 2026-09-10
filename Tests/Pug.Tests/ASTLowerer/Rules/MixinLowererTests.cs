@@ -65,15 +65,19 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_CallWithBodyShouldAppendCallback()
         {
+            ArgumentListSyntax arguments = ParseArgumentList("(\"Details\")");
             List<StatementSyntax> output = Lower
             (
                 new MixinCallNode
                 (
                     default,
                     "panel",
-                    ParseArgumentList("(\"Details\")"),
+                    arguments,
                     new Block(new CommentNode(default, " caller", true))
                 )
+                {
+                    ArgumentExpressions = [CSharp(arguments.Arguments[0].Expression)]
+                }
             );
 
             AssertCode(nameof(Lower_CallWithBodyShouldAppendCallback), output);

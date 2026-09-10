@@ -30,8 +30,8 @@ namespace Pug.ASTLowerer.Tests
                     [],
                     new Block
                     (
-                        new TextNode(default, LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome ")), true),
-                        new TextNode(default, IdentifierName("name"), false)
+                        new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome "))), true),
+                        new TextNode(default, CSharp(IdentifierName("name")), false)
                     )
                 )
             );
@@ -49,8 +49,8 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "markdown",
                     [
-                        new ElementAttribute(default, "flavor", LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("commonmark")), true),
-                        new ElementAttribute(default, "sanitize", LiteralExpression(SyntaxKind.TrueLiteralExpression), false)
+                        new ElementAttribute(default, "flavor", CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("commonmark"))), true),
+                        new ElementAttribute(default, "sanitize", CSharp(LiteralExpression(SyntaxKind.TrueLiteralExpression)), false)
                     ],
                     Block.Empty
                 )
@@ -80,7 +80,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "plain",
                     [],
-                    new Block(new TextNode(default, LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("content")), true))
+                    new Block(new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("content"))), true))
                 )
             );
 
@@ -96,7 +96,7 @@ namespace Pug.ASTLowerer.Tests
                 (
                     default,
                     "plain",
-                    [new ElementAttribute(default, "enabled", LiteralExpression(SyntaxKind.TrueLiteralExpression), true)],
+                    [new ElementAttribute(default, "enabled", CSharp(LiteralExpression(SyntaxKind.TrueLiteralExpression)), true)],
                     Block.Empty
                 )
             );

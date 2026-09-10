@@ -32,7 +32,7 @@ await Task.FromResult(heading)
 #line default
 #line hidden
 
-);
+                        );
                     }
 
                     __htmlWriter.WriteFullEndElement();
@@ -45,7 +45,7 @@ count.ToString("N0", CultureInfo.InvariantCulture)
 #line default
 #line hidden
 
-);
+                        );
                     }
 
                     __htmlWriter.WriteFullEndElement();
@@ -54,8 +54,28 @@ count.ToString("N0", CultureInfo.InvariantCulture)
                 __htmlWriter.WriteFullEndElement();
             }
 
-            StringBuilder title = new StringBuilder(Title);
-            await summary(await Task.FromResult(title.Append(" catalog").ToString()), Products.Count);
+#line (6, 3) - (6, 49) "MergedUsings.pug"
+StringBuilder title = new StringBuilder(Title)
+;
+#line default
+#line hidden
+
+
+            await summary(
+
+#line (7, 10) - (7, 68) "MergedUsings.pug"
+await Task.FromResult(title.Append(" catalog").ToString())
+#line default
+#line hidden
+
+            ,
+
+#line (7, 70) - (7, 84) "MergedUsings.pug"
+Products.Count
+#line default
+#line hidden
+
+            );
         }
     }
 }

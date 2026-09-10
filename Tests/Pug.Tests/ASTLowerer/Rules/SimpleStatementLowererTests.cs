@@ -51,10 +51,10 @@ namespace Pug.ASTLowerer.Tests
                 new CodeNode
                 (
                     default,
-                    List
+                    CSharp(List
                     (
                         new[] { first, second }
-                    )
+                    ))
                 )
             );
 
@@ -69,7 +69,7 @@ namespace Pug.ASTLowerer.Tests
                 new WhileNode
                 (
                     default,
-                    ParseExpression("condition"),
+                    CSharp(ParseExpression("condition")),
                     new Block(new CommentNode(default, " body", true))
                 )
             );

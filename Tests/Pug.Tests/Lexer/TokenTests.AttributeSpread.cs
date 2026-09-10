@@ -145,10 +145,10 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(spreads[0].Expression.ToFullString(), Is.EqualTo("first"));
+                    Assert.That(spreads[0].Expression.Syntax.ToFullString(), Is.EqualTo("first"));
                     Assert.That(spreads[0].HasFollowingItem, Is.True);
                     Assert.That(spreads[0].MustEscape, Is.True);
-                    Assert.That(spreads[1].Expression.ToFullString(), Is.EqualTo("second"));
+                    Assert.That(spreads[1].Expression.Syntax.ToFullString(), Is.EqualTo("second"));
                     Assert.That(spreads[1].HasFollowingItem, Is.False);
                     Assert.That(spreads[1].MustEscape, Is.False);
                 }
@@ -170,10 +170,10 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(((AttributeToken) attributes[0]).Expression.ToFullString(), Is.EqualTo("one"));
-                    Assert.That(((AttributeSpreadToken) attributes[1]).Expression.ToFullString(), Is.EqualTo("firstSpread"));
-                    Assert.That(((AttributeToken) attributes[2]).Expression.ToFullString(), Is.EqualTo("two"));
-                    Assert.That(((AttributeSpreadToken) attributes[3]).Expression.ToFullString(), Is.EqualTo("secondSpread"));
+                    Assert.That(((AttributeToken) attributes[0]).Expression?.Syntax.ToFullString(), Is.EqualTo("one"));
+                    Assert.That(((AttributeSpreadToken) attributes[1]).Expression.Syntax.ToFullString(), Is.EqualTo("firstSpread"));
+                    Assert.That(((AttributeToken) attributes[2]).Expression?.Syntax.ToFullString(), Is.EqualTo("two"));
+                    Assert.That(((AttributeSpreadToken) attributes[3]).Expression.Syntax.ToFullString(), Is.EqualTo("secondSpread"));
                 }
             );
         }

@@ -148,7 +148,7 @@ namespace Pug.Composition.Tests
             IReadOnlyList<Token> tokens = template.Tokens;
             StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
             TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
-            LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression;
+            LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression.Syntax;
 
             Assert.Multiple
             (

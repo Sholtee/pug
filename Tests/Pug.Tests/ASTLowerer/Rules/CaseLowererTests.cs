@@ -25,10 +25,10 @@ namespace Pug.ASTLowerer.Tests
                 new CaseNode
                 (
                     default,
-                    IdentifierName("role"),
+                    CSharp(IdentifierName("role")),
                     [
-                        new CaseSection(default, ParseExpression("Role.Owner"), null),
-                        new CaseSection(default, ParseExpression("Role.Admin"), new Block(new CommentNode(default, " Administrator", true)))
+                        new CaseSection(default, CSharp(ParseExpression("Role.Owner")), null),
+                        new CaseSection(default, CSharp(ParseExpression("Role.Admin")), new Block(new CommentNode(default, " Administrator", true)))
                     ]
                 )
             );
@@ -44,10 +44,10 @@ namespace Pug.ASTLowerer.Tests
                 new CaseNode
                 (
                     default,
-                    IdentifierName("role"),
+                    CSharp(IdentifierName("role")),
                     [
                         new CaseSection(default, null, new Block(new CommentNode(default, " Guest", true))),
-                        new CaseSection(default, ParseExpression("Role.User"), new Block(new CommentNode(default, " User", true)))
+                        new CaseSection(default, CSharp(ParseExpression("Role.User")), new Block(new CommentNode(default, " User", true)))
                     ]
                 )
             );
@@ -63,9 +63,9 @@ namespace Pug.ASTLowerer.Tests
                 new CaseNode
                 (
                     default,
-                    IdentifierName("role"),
+                    CSharp(IdentifierName("role")),
                     [
-                        new CaseSection(default, ParseExpression("Role.User"), null)
+                        new CaseSection(default, CSharp(ParseExpression("Role.User")), null)
                     ]
                 )
             );
@@ -81,9 +81,9 @@ namespace Pug.ASTLowerer.Tests
                 new CaseNode
                 (
                     default,
-                    IdentifierName("role"),
+                    CSharp(IdentifierName("role")),
                     [
-                        new CaseSection(default, ParseExpression("Role.User"), new Block(new CommentNode(default, " User", true))),
+                        new CaseSection(default, CSharp(ParseExpression("Role.User")), new Block(new CommentNode(default, " User", true))),
                         new CaseSection(default, null, null)
                     ]
                 )
