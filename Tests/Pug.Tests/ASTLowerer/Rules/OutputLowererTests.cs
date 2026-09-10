@@ -25,14 +25,14 @@ namespace Pug.ASTLowerer.Tests
         private static TextNode CreateLiteral(string value) => new
         (
             default,
-            LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(value)),
+            CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(value))),
             true
         );
 
         private static TextNode CreateRendered(string expression, bool mustEscape) => new
         (
             default,
-            ParseExpression(expression),
+            CSharp(ParseExpression(expression)),
             mustEscape
         );
         #endregion
@@ -112,7 +112,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new Block
                 (
-                    new CodeNode(default, SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");"))),
+                    new CodeNode(default, CSharp(SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");")))),
                     CreateLiteral("generated")
                 )
             );

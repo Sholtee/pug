@@ -7,12 +7,14 @@
         {
           "Source": "BlockExpansion.pug@1:1-1:19",
           "Condition": "model.IsVisible",
+          "IsNegated": false,
           "Body": [
             {
               "$type": "MixinCallNode",
               "Name": "panel",
               "Arguments": "()",
               "Body": [],
+              "ArgumentExpressions": [],
               "Source": "BlockExpansion.pug@1:21-1:29"
             }
           ]
@@ -20,6 +22,7 @@
         {
           "Source": "BlockExpansion.pug@2:1-2:24",
           "Condition": "model.CanRender",
+          "IsNegated": false,
           "Body": [
             {
               "$type": "OutputNode",
@@ -38,6 +41,7 @@
         {
           "Source": "BlockExpansion.pug@3:1-3:5",
           "Condition": null,
+          "IsNegated": false,
           "Body": [
             {
               "$type": "ElementNode",
@@ -136,6 +140,9 @@
           "Source": "BlockExpansion.pug@7:28-7:35"
         }
       ],
+      "ParameterDefaults": [
+        null
+      ],
       "Source": "BlockExpansion.pug@7:1-7:26"
     },
     {
@@ -159,6 +166,9 @@
           "Source": "BlockExpansion.pug@8:20-8:26"
         }
       ],
+      "ArgumentExpressions": [
+        "\u0022Details\u0022"
+      ],
       "Source": "BlockExpansion.pug@8:1-8:18"
     },
     {
@@ -173,6 +183,7 @@
             {
               "Source": "BlockExpansion.pug@9:4-9:21",
               "Condition": "model.IsNested",
+              "IsNegated": false,
               "Body": [
                 {
                   "$type": "ElementNode",

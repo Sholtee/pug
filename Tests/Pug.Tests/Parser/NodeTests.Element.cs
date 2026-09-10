@@ -29,7 +29,7 @@ namespace Pug.Parser.Tests
                     new SourceLocation(2, 3),
                     new SourceLocation(2, 20)
                 ),
-                Expression = expression,
+                Expression = new(expression, null),
                 HasFollowingItem = false,
                 MustEscape = true,
                 Name = "title"
@@ -43,8 +43,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
                     Assert.That(attribute.Name, Is.EqualTo("title"));
-                    Assert.That(attribute.Expression, Is.SameAs(expression));
-                    Assert.That(attribute.HasValue, Is.True);
+                    Assert.That(attribute.Expression!.Syntax, Is.SameAs(expression));
                     Assert.That(attribute.MustEscape, Is.True);
                 }
             );
@@ -61,7 +60,7 @@ namespace Pug.Parser.Tests
                     new SourceLocation(2, 3),
                     new SourceLocation(2, 11)
                 ),
-                Expression = null!,
+                Expression = CSharpSyntax.Empty,
                 HasFollowingItem = false,
                 MustEscape = false,
                 Name = "disabled"
@@ -75,7 +74,6 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(attribute.Name, Is.EqualTo("disabled"));
                     Assert.That(attribute.Expression, Is.Null);
-                    Assert.That(attribute.HasValue, Is.False);
                 }
             );
         }
@@ -119,7 +117,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, value.Length + 2)));
                     Assert.That(attribute.Name, Is.EqualTo(name));
-                    Assert.That(attribute.Expression.ToFullString(), Is.EqualTo($"\"{value}\""));
+                    Assert.That(attribute.Expression!.ToFullString(), Is.EqualTo($"\"{value}\""));
                     Assert.That(attribute.MustEscape, Is.False);
                 }
             );
@@ -142,7 +140,7 @@ namespace Pug.Parser.Tests
                     new SourceLocation(3, 26)
                 ),
                 HasFollowingItem = false,
-                Expression = expression,
+                Expression = new(expression, null),
                 MustEscape = true
             };
 
@@ -153,7 +151,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
-                    Assert.That(spread.Expression, Is.SameAs(expression));
+                    Assert.That(spread.Expression.Syntax, Is.SameAs(expression));
                     Assert.That(spread.MustEscape, Is.True);
                 }
             );
@@ -192,18 +190,17 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(classAttribute.Source, Is.EqualTo(Source(1, 8, 13)));
                     Assert.That(classAttribute.Name, Is.EqualTo("class"));
-                    Assert.That(classAttribute.Expression.ToFullString(), Is.EqualTo("\"card\""));
+                    Assert.That(classAttribute.Expression!.ToFullString(), Is.EqualTo("\"card\""));
                     Assert.That(classAttribute.MustEscape, Is.False);
                     Assert.That(idAttribute.Source, Is.EqualTo(Source(1, 13, 21)));
                     Assert.That(idAttribute.Name, Is.EqualTo("id"));
-                    Assert.That(idAttribute.Expression.ToFullString(), Is.EqualTo("\"content\""));
+                    Assert.That(idAttribute.Expression!.ToFullString(), Is.EqualTo("\"content\""));
                     Assert.That(idAttribute.MustEscape, Is.False);
                     Assert.That(((ElementAttribute) node.Attributes[2]).Name, Is.EqualTo("title"));
-                    Assert.That(((ElementAttribute) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("model.Title"));
+                    Assert.That(((ElementAttribute) node.Attributes[2]).Expression!.ToFullString(), Is.EqualTo("model.Title"));
                     Assert.That(((ElementAttribute) node.Attributes[2]).MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("hidden"));
                     Assert.That(((ElementAttribute) node.Attributes[3]).Expression, Is.Null);
-                    Assert.That(((ElementAttribute) node.Attributes[3]).HasValue, Is.False);
                     Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[4]).MustEscape, Is.True);
@@ -222,9 +219,9 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
@@ -242,7 +239,7 @@ namespace Pug.Parser.Tests
                     Assert.That(((ElementAttributeSpread) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("base"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[0]).MustEscape, Is.True);
                     Assert.That(((ElementAttribute) node.Attributes[1]).Name, Is.EqualTo("attr"));
-                    Assert.That(((ElementAttribute) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("@value"));
+                    Assert.That(((ElementAttribute) node.Attributes[1]).Expression!.ToFullString(), Is.EqualTo("@value"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[2]).Expression.ToFullString(), Is.EqualTo("overrides"));
                     Assert.That(((ElementAttributeSpread) node.Attributes[2]).MustEscape, Is.False);
                 }
@@ -264,7 +261,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(attribute.Name, Is.EqualTo("attr"));
-                    Assert.That(attribute.Expression.ToFullString(), Is.EqualTo(expression));
+                    Assert.That(attribute.Expression!.ToFullString(), Is.EqualTo(expression));
                     Assert.That(attribute.MustEscape, Is.EqualTo(mustEscape));
                 }
             );
@@ -276,7 +273,7 @@ namespace Pug.Parser.Tests
             ElementNode node = AssertParses<ElementNode>("div(attr=(Type), {...overrides})");
 
             Assert.That(node.Attributes, Has.Count.EqualTo(2));
-            Assert.That(((ElementAttribute) node.Attributes[0]).Expression.ToFullString(), Is.EqualTo("(Type)"));
+            Assert.That(((ElementAttribute) node.Attributes[0]).Expression!.ToFullString(), Is.EqualTo("(Type)"));
             Assert.That(((ElementAttributeSpread) node.Attributes[1]).Expression.ToFullString(), Is.EqualTo("overrides"));
         }
 
@@ -295,7 +292,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Attributes, Has.Count.EqualTo(1));
                     Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, input.Length + 1)));
                     Assert.That(attribute.Name, Is.EqualTo(attributeName));
-                    Assert.That(attribute.Expression.ToFullString(), Is.EqualTo($"\"{attributeValue}\""));
+                    Assert.That(attribute.Expression!.ToFullString(), Is.EqualTo($"\"{attributeValue}\""));
                     Assert.That(attribute.MustEscape, Is.False);
                     Assert.That(node.IsSelfClosing, Is.False);
                     Assert.That(node.Body, Is.SameAs(Block.Empty));

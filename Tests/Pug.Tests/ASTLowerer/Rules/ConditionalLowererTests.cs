@@ -26,9 +26,9 @@ namespace Pug.ASTLowerer.Tests
                 (
                     default,
                     [
-                        new ConditionalBranch(default, ParseExpression("firstCondition"), new Block(new CommentNode(default, " first", true))),
-                        new ConditionalBranch(default, ParseExpression("secondCondition"), new Block(new CommentNode(default, " second", true))),
-                        new ConditionalBranch(default, null, new Block(new CommentNode(default, " fallback", true)))
+                        new ConditionalBranch(default, CSharp(ParseExpression("firstCondition")), false, new Block(new CommentNode(default, " first", true))),
+                        new ConditionalBranch(default, CSharp(ParseExpression("secondCondition")), false, new Block(new CommentNode(default, " second", true))),
+                        new ConditionalBranch(default, null, false, new Block(new CommentNode(default, " fallback", true)))
                     ]
                 )
             );
@@ -45,12 +45,31 @@ namespace Pug.ASTLowerer.Tests
                 (
                     default,
                     [
-                        new ConditionalBranch(default, IdentifierName("condition"), new Block(new CommentNode(default, " body", true)))
+                        new ConditionalBranch(default, CSharp(IdentifierName("condition")), false, new Block(new CommentNode(default, " body", true)))
                     ]
                 )
             );
 
             AssertCode(nameof(Lower_ConditionalWithoutAlternativeShouldOmitElseClause), output);
+        }
+
+        [Test]
+        public void Lower_NegatedConditionalShouldWrapCondition()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                new ConditionalNode
+                (
+                    default,
+                    [
+                        new ConditionalBranch(default, CSharp(IdentifierName("condition")), true, new Block(new CommentNode(default, " body", true)))
+                    ]
+                )
+            );
+
+            IfStatementSyntax conditional = (IfStatementSyntax) output[0];
+
+            Assert.That(conditional.Condition.ToString(), Is.EqualTo("!(condition)"));
         }
     }
 }

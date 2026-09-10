@@ -37,7 +37,7 @@ namespace Pug.Composition.Tests
 
             using StringWriter output = new() { NewLine = "\n" };
 
-            new TokenWriter(output).Write([.. Tokenize(root)]);
+            new TokenWriter(output).Write(composer.Compose(Tokenize(root)).ToArray());
             return output.ToString();
         }
 
@@ -49,9 +49,9 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(error!.Message, Is.EqualTo(message));
-                    Assert.That(error.Document, Is.SameAs(declaration.SourceSpan.Document));
-                    Assert.That(error.Location, Is.EqualTo(declaration.SourceSpan.Start));
+                    Assert.That(error!.Diagnostics[0].Message, Is.EqualTo(message));
+                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(declaration.SourceSpan.Document));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(declaration.SourceSpan.Start));
                 }
             );
         }

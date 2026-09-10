@@ -27,7 +27,17 @@ namespace Pug.Lexer
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal) || c_inlineWhitespaceCharacters.AsSpan().IndexOf((char) source.Peek(c_keyword.Length)) < 0)
                 return false;
 
-            if (!TryReadBlockKeywordExpression(source, c_if, c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters), out ExpressionSyntax expression, out int tokenEnd))
+            if
+            (
+                !TryReadBlockKeywordExpression
+                (
+                    source,
+                    c_if,
+                    c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters),
+                    out CSharpSyntax<ExpressionSyntax> expression,
+                    out int tokenEnd
+                )
+            )
                 return false;
 
             token = new ElseIfToken
@@ -47,7 +57,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write($"{c_keyword} {c_if} ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

@@ -39,8 +39,8 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Location, Is.EqualTo(default(SourceLocation)));
-                    Assert.That(exception.Document, Is.Null);
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(default(SourceLocation)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.Null);
                 }
             );
         }
@@ -60,8 +60,8 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Location, Is.EqualTo(owner.SourceSpan.End));
-                    Assert.That(exception.Document, Is.SameAs(document));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(owner.SourceSpan.End));
+                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
                 }
             );
         }
@@ -83,8 +83,8 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(document.Body, Is.SameAs(Block.Empty));
-                    Assert.That(exception.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Document, Is.SameAs(ownerDocument));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(ownerDocument));
                 }
             );
         }

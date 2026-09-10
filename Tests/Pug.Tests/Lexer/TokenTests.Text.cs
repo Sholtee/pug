@@ -161,8 +161,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<TextToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 6)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

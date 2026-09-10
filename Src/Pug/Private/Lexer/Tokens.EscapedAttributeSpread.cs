@@ -65,7 +65,7 @@ namespace Pug.Lexer
 
             token = new EscapedAttributeSpreadToken
             {
-                Expression = null!, // A value must not be written for an escaped spread name.
+                Expression = CSharpSyntax.Empty, // A value must not be written for an escaped spread name.
                 HasFollowingItem = source.Peek
                 (
                     trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)

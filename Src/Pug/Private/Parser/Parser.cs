@@ -58,7 +58,7 @@ namespace Pug.Parser
                 RenderedCommentToken comment => CommentNode.Parse(comment),
                 SilentCommentToken comment => CommentNode.Parse(comment),
                 UnbufferedCodeToken code => CodeNode.Parse(code),
-                IfToken condition => ConditionalNode.Parse(this, condition),
+                ConditionToken condition => ConditionalNode.Parse(this, condition),
                 EachToken each => EachNode.Parse(this, each),
                 WhileToken @while => WhileNode.Parse(this, @while),
                 CaseToken @case => CaseNode.Parse(this, @case),

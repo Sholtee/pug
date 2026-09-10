@@ -34,7 +34,7 @@ namespace Pug.ASTLowerer
                     containsDefault = true;
                 }
                 else
-                    labels.Add(CaseSwitchLabel(section.Value));
+                    labels.Add(CaseSwitchLabel(context.SetSourceMapping(section.Value)));
 
                 if (section.Body is null)
                     continue;
@@ -70,7 +70,7 @@ namespace Pug.ASTLowerer
             (
                 SwitchStatement
                 (
-                    node.Value,
+                    context.SetSourceMapping(node.Value),
                     List(sections)
                 )
             );

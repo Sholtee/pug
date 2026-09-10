@@ -3,7 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using Microsoft.CodeAnalysis;
+using System.Collections.Generic;
+
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
@@ -40,7 +41,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents unbuffered C# statements.
     /// </summary>
-    internal sealed record CodeNode(SourceSpan Source, SyntaxList<StatementSyntax> Statements) : Node(Source)
+    internal sealed record CodeNode(SourceSpan Source, IReadOnlyList<CSharpSyntax<StatementSyntax>> Statements) : Node(Source)
     {
         /// <summary>
         /// Parses an unbuffered code token.
@@ -51,7 +52,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents a PUG while loop.
     /// </summary>
-    internal sealed record WhileNode(SourceSpan Source, ExpressionSyntax Condition, Block Body) : Node(Source)
+    internal sealed record WhileNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Condition, Block Body) : Node(Source)
     {
         /// <summary>
         /// Parses a while loop after its introducing token has been consumed.

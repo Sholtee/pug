@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class ExpressionTokenTests : TokenTest
+    internal sealed class ExpressionTokenTests
     {
         [TestCase(" ")]
         [TestCase("\t")]
@@ -28,9 +28,9 @@ namespace Pug.Lexer.Tests
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(c_expression));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(start + c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -43,9 +43,9 @@ namespace Pug.Lexer.Tests
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, start, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(c_expression));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -59,9 +59,9 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(c_expression));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -72,9 +72,9 @@ namespace Pug.Lexer.Tests
             const string c_expression = "model.Value + other";
             using SourceReader source = new(new StringReader(c_expression));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(c_expression));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
             Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -89,9 +89,9 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 0, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
             Assert.That(tokenEnd, Is.EqualTo(expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -103,9 +103,9 @@ namespace Pug.Lexer.Tests
             const string c_expression = " \titems \t";
             using SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo("items"));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo("items"));
             Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -122,8 +122,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -137,8 +137,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -158,8 +158,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -173,8 +173,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 0, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -186,9 +186,9 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 0, consumeFullText: true, out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(input));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(input));
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
         }
 
@@ -199,9 +199,9 @@ namespace Pug.Lexer.Tests
             string input = $"#{{{c_value}}} tail";
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax expression = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> expression = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
 
-            Assert.That(expression.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
+            Assert.That(expression.Syntax.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -221,9 +221,9 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 2, '}', out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo(expected));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(expected));
             Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -237,9 +237,9 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            ExpressionSyntax value = ExpressionToken.ReadExpression(source, 1, ')', out int tokenEnd);
+            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(source, 1, ')', out int tokenEnd);
 
-            Assert.That(value.ToFullString(), Is.EqualTo("expression"));
+            Assert.That(value.Syntax.ToFullString(), Is.EqualTo("expression"));
             Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -254,8 +254,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -270,8 +270,8 @@ namespace Pug.Lexer.Tests
                 () => ExpressionToken.ReadExpression(source, 2, '}', out _)
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 8)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 8)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

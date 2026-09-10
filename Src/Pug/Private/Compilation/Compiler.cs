@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 
 using Microsoft.CodeAnalysis;
@@ -14,6 +15,7 @@ using Microsoft.CodeAnalysis.Emit;
 namespace Pug.Compilation
 {
     using Exceptions;
+    using Properties;
 
     /// <summary>
     /// Compiles Roslyn syntax trees into managed assemblies.
@@ -28,7 +30,8 @@ namespace Pug.Compilation
             SyntaxTree syntaxTree = CSharpSyntaxTree.Create
             (
                 compilationUnit,
-                new CSharpParseOptions(LanguageVersion.Latest)
+                new CSharpParseOptions(LanguageVersion.Latest),
+                path: assemblyName + ".g.cs"
             );
 
             CSharpCompilation compilation = CSharpCompilation.Create
@@ -46,7 +49,36 @@ namespace Pug.Compilation
             EmitResult result = compilation.Emit(output);
 
             if (!result.Success)
-                throw new CompilationException(result.Diagnostics);
+            {
+                CompilationException compilationException = new(result.Diagnostics);
+
+                ImmutableList<SourceDiagnostic> sourceErrorDiagnostics = ImmutableList<SourceDiagnostic>.Empty;
+
+                foreach (Diagnostic diagnostic in result.Diagnostics)
+                {
+                    if (diagnostic.Location.GetMappedLineSpan() is not { IsValid: true, HasMappedPath: true } mapped || diagnostic.Severity is not DiagnosticSeverity.Error)
+                        continue;
+
+                    sourceErrorDiagnostics = sourceErrorDiagnostics.Add
+                    (
+                        new SourceDiagnostic
+                        (
+                            diagnostic.GetMessage(Resources.Culture),
+                            (SourceDiagnosticSeverity) diagnostic.Severity,
+                            new SourceLocation(mapped.StartLinePosition.Line + 1, mapped.StartLinePosition.Character + 1),
+                            new SourceDocument(mapped.Path)
+                        )
+                        {
+                            Code = diagnostic.Id
+                        }
+                    );
+                }
+
+                if (sourceErrorDiagnostics.Count > 0)
+                    throw SourceException.FromDiagnostics(sourceErrorDiagnostics, compilationException);
+
+                throw compilationException;
+            }
 
             if (output.CanSeek)
                 output.Seek(0, SeekOrigin.Begin);

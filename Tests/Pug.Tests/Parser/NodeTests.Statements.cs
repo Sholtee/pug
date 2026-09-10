@@ -63,7 +63,7 @@ namespace Pug.Parser.Tests
             CodeNode node = AssertParses<CodeNode>("- var value = GetValue();");
 
             Assert.That(node.Statements, Has.Count.EqualTo(1));
-            Assert.That(node.Statements[0].NormalizeWhitespace().ToFullString(), Is.EqualTo("var value = GetValue();"));
+            Assert.That(node.Statements[0].Syntax.NormalizeWhitespace().ToFullString(), Is.EqualTo("var value = GetValue();"));
         }
 
         [Test]
@@ -76,8 +76,8 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(node.Statements[0].NormalizeWhitespace().ToFullString(), Is.EqualTo("value++;"));
-                    Assert.That(node.Statements[1].NormalizeWhitespace().ToFullString(), Is.EqualTo("Consume(value);"));
+                    Assert.That(node.Statements[0].Syntax.NormalizeWhitespace().ToFullString(), Is.EqualTo("value++;"));
+                    Assert.That(node.Statements[1].Syntax.NormalizeWhitespace().ToFullString(), Is.EqualTo("Consume(value);"));
                 }
             );
         }
@@ -106,8 +106,8 @@ namespace Pug.Parser.Tests
         {
             SourceException error = AssertParseThrows("while condition");
 
-            Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-            Assert.That(error.Document, Is.SameAs(TestDocument));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+            Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
         }
     }
 

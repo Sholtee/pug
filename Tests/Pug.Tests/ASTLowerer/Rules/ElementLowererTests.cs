@@ -22,7 +22,7 @@ namespace Pug.ASTLowerer.Tests
         private static ElementNode CreateElement(ExpressionSyntax name, IReadOnlyList<ElementAttributeItem>? attributes = null, bool isSelfClosing = false, Block? body = null) => new
         (
             default,
-            name,
+            CSharp(name),
             attributes ?? [],
             isSelfClosing,
             body ?? Block.Empty
@@ -63,9 +63,9 @@ namespace Pug.ASTLowerer.Tests
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
                     [
-                        new ElementAttribute(default, "first", IdentifierName("firstValue"), true),
-                        new ElementAttribute(default, "second", IdentifierName("secondValue"), true),
-                        new ElementAttribute(default, "third", IdentifierName("thirdValue"), true)
+                        new ElementAttribute(default, "first", CSharp(IdentifierName("firstValue")), true),
+                        new ElementAttribute(default, "second", CSharp(IdentifierName("secondValue")), true),
+                        new ElementAttribute(default, "third", CSharp(IdentifierName("thirdValue")), true)
                     ]
                 )
             );
@@ -81,7 +81,7 @@ namespace Pug.ASTLowerer.Tests
                 CreateElement
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
-                    [new ElementAttribute(default, "class", LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("primary")), false)]
+                    [new ElementAttribute(default, "class", CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("primary"))), false)]
                 )
             );
 
@@ -96,7 +96,7 @@ namespace Pug.ASTLowerer.Tests
                 CreateElement
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
-                    [new ElementAttribute(default, "title", IdentifierName("title"), true)]
+                    [new ElementAttribute(default, "title", CSharp(IdentifierName("title")), true)]
                 )
             );
 
@@ -111,7 +111,7 @@ namespace Pug.ASTLowerer.Tests
                 CreateElement
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
-                    [new ElementAttribute(default, "disabled", null!, true)]
+                    [new ElementAttribute(default, "disabled", null, true)]
                 )
             );
 
@@ -126,7 +126,7 @@ namespace Pug.ASTLowerer.Tests
                 CreateElement
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
-                    [new ElementAttributeSpread(default, IdentifierName("defaults"), true)]
+                    [new ElementAttributeSpread(default, CSharp(IdentifierName("defaults")), true)]
                 )
             );
 
@@ -141,7 +141,7 @@ namespace Pug.ASTLowerer.Tests
                 CreateElement
                 (
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
-                    [new ElementAttributeSpread(default, IdentifierName("overrides"), false)]
+                    [new ElementAttributeSpread(default, CSharp(IdentifierName("overrides")), false)]
                 )
             );
 
@@ -181,7 +181,7 @@ namespace Pug.ASTLowerer.Tests
                     LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("div")),
                     body: new Block
                     (
-                        new CodeNode(default, SingletonList(ParseStatement("string text = \"PUG\";"))),
+                        new CodeNode(default, CSharp(SingletonList(ParseStatement("string text = \"PUG\";")))),
                         child
                     )
                 )

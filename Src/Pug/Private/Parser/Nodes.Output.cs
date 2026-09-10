@@ -13,7 +13,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents text rendered into the output from an expression.
     /// </summary>
-    internal sealed record TextNode(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : Node(Source)
+    internal sealed record TextNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : Node(Source)
     {
         /// <summary>
         /// Creates an escaped string-literal output node from a text token.
@@ -21,10 +21,14 @@ namespace Pug.Parser
         public static TextNode Parse(TextToken token) => new
         (
             token.SourceSpan,
-            SyntaxFactory.LiteralExpression
+            new CSharpSyntax<ExpressionSyntax>
             (
-                SyntaxKind.StringLiteralExpression,
-                SyntaxFactory.Literal(token.Value)
+                SyntaxFactory.LiteralExpression
+                (
+                    SyntaxKind.StringLiteralExpression,
+                    SyntaxFactory.Literal(token.Value)
+                ),
+                null
             ),
             true
         );

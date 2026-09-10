@@ -1,6 +1,9 @@
 [
   {
     "$type": "Pug.Lexer.MixinToken",
+    "ParameterDefaults": [
+      null
+    ],
     "Name": "panel",
     "InputList": "(string title)",
     "Start": {
@@ -133,6 +136,9 @@
   },
   {
     "$type": "Pug.Lexer.CallToken",
+    "ArgumentExpressions": [
+      "\u0022Details\u0022"
+    ],
     "Name": "panel",
     "InputList": "(\u0022Details\u0022)",
     "Start": {

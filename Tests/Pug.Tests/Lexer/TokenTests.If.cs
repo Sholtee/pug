@@ -22,8 +22,6 @@ namespace Pug.Lexer.Tests
         [TestCase("if controller.getIsAdmin()", "controller.getIsAdmin()")]
         [TestCase("if await controller.getIsAdmin()", "await controller.getIsAdmin()")]
         [TestCase("if /* leading */ user.IsAdmin /* trailing */  ", "/* leading */ user.IsAdmin /* trailing */")]
-        [TestCase("unless user.IsAdmin", "!(user.IsAdmin)")]
-        [TestCase("unless(user.IsAdmin)", "!((user.IsAdmin))")]
         public static void TryTokenize_ShouldReturnIfToken(string input, string value)
         {
             using SourceReader source = new(new StringReader(input));
@@ -111,6 +109,7 @@ namespace Pug.Lexer.Tests
         [TestCase("IF user.IsAdmin")]
         [TestCase("ifuser.IsAdmin")]
         [TestCase("if_user.IsAdmin")]
+        [TestCase("unless user.IsAdmin")]
         [TestCase("unlessuser.IsAdmin")]
         [TestCase(" unless user.IsAdmin")]
         [TestCase("-if user.IsAdmin")]
@@ -130,10 +129,6 @@ namespace Pug.Lexer.Tests
         [TestCase("if\n")]
         [TestCase("if user.Items[0")]
         [TestCase("if(user\n)")]
-        [TestCase("unless")]
-        [TestCase("unless ")]
-        [TestCase("unless user.Items[0")]
-        [TestCase("unless(user\r\n)")]
         public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
@@ -143,8 +138,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<IfToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

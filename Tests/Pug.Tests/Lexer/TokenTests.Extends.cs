@@ -98,8 +98,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "extends")));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "extends")));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -122,8 +122,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.TemplateTokenReader_ExtendsMustBeTopLevel));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.TemplateTokenReader_ExtendsMustBeTopLevel));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Read(0, c_input.Length).ToString(), Is.EqualTo(c_input));
                 }

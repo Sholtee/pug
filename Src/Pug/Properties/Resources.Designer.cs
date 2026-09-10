@@ -340,6 +340,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Source contains errors..
+        /// </summary>
+        internal static string SourceException_Message {
+            get {
+                return ResourceManager.GetString("SourceException_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A document name is required..
         /// </summary>
         internal static string LoweringRequest_MissingDocumentName {

@@ -45,7 +45,7 @@ namespace Pug.Lexer
             int expressionStart = operatorStart + c_operator.Length;
             expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
 
-            ExpressionSyntax expression = ReadExpression(source, expressionStart, '}', out int expressionEnd);
+            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(source, expressionStart, '}', out int expressionEnd);
 
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
@@ -74,7 +74,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "{..." : "{!...");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
             output.Write("}");
 
             if (HasFollowingItem)

@@ -30,7 +30,7 @@ namespace Pug.Parser.Tests
             };
 
             TextNode node = TextNode.Parse(token);
-            LiteralExpressionSyntax expression = (LiteralExpressionSyntax) node.Expression;
+            LiteralExpressionSyntax expression = (LiteralExpressionSyntax) node.Expression.Syntax;
 
             Assert.Multiple
             (
@@ -57,7 +57,7 @@ namespace Pug.Parser.Tests
                     new SourceLocation(2, 3),
                     new SourceLocation(2, 15)
                 ),
-                Expression = expression,
+                Expression = new(expression, null),
                 MustEscape = mustEscape
             };
 
@@ -68,7 +68,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(2, 3, 15)));
-                    Assert.That(node.Expression, Is.SameAs(expression));
+                    Assert.That(node.Expression.Syntax, Is.SameAs(expression));
                     Assert.That(node.MustEscape, Is.EqualTo(mustEscape));
                 }
             );

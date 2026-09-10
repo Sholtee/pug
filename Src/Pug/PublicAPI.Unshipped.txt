@@ -14,9 +14,22 @@ Pug.Compilation.TemplateCompiler.CompileText<TData>(string! source, Pug.SourceDo
 Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions? options = null) -> void
 Pug.Exceptions.CompilationException
 Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
+Pug.Exceptions.SourceDiagnostic
+Pug.Exceptions.SourceDiagnostic.Code.get -> string?
+Pug.Exceptions.SourceDiagnostic.Code.init -> void
+Pug.Exceptions.SourceDiagnostic.Document.get -> Pug.SourceDocument?
+Pug.Exceptions.SourceDiagnostic.Location.get -> Pug.SourceLocation
+Pug.Exceptions.SourceDiagnostic.Message.get -> string!
+Pug.Exceptions.SourceDiagnostic.Severity.get -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnostic.SourceDiagnostic(string! message, Pug.Exceptions.SourceDiagnosticSeverity severity, Pug.SourceLocation location, Pug.SourceDocument? document = null) -> void
+Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Error = 3 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Hidden = 0 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Information = 1 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Warning = 2 -> Pug.Exceptions.SourceDiagnosticSeverity
 Pug.Exceptions.SourceException
-Pug.Exceptions.SourceException.Document.get -> Pug.SourceDocument?
-Pug.Exceptions.SourceException.Location.get -> Pug.SourceLocation
+Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Exceptions.SourceDiagnostic!>!
+static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.Exceptions.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
 Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
 Pug.Options

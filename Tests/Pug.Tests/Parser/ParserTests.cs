@@ -45,19 +45,6 @@ namespace Pug.Parser.Tests
             static (writer, value, _) => writer.WriteStringValue(value.ToFullString())
         );
 
-        private static CustomJsonConverter<SyntaxList<TNode>> CreateSyntaxListConverter<TNode>() where TNode : CSharpSyntaxNode => new
-        (
-            static (writer, value, _) =>
-            {
-                writer.WriteStartArray();
-
-                foreach (TNode node in value)
-                    writer.WriteStringValue(node.ToString());
-
-                writer.WriteEndArray();
-            }
-        );
-
         private static JsonSerializerOptions CreateOptions()
         {
             DefaultJsonTypeInfoResolver resolver = new();
@@ -100,12 +87,18 @@ namespace Pug.Parser.Tests
                     (
                         static (writer, value, _) => writer.WriteStringValue(value.Name)
                     ),
+                    new CustomJsonConverter<CSharpSyntax<ExpressionSyntax>>
+                    (
+                        static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToFullString())
+                    ),
+                    new CustomJsonConverter<CSharpSyntax<StatementSyntax>>
+                    (
+                        static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToString())
+                    ),
                     CreateSyntaxNodeConverter<ArgumentListSyntax>(),
-                    CreateSyntaxNodeConverter<ExpressionSyntax>(),
                     CreateSyntaxNodeConverter<NameSyntax>(),
                     CreateSyntaxNodeConverter<ParameterListSyntax>(),
-                    CreateSyntaxNodeConverter<VariableDeclarationSyntax>(),
-                    CreateSyntaxListConverter<StatementSyntax>()
+                    CreateSyntaxNodeConverter<VariableDeclarationSyntax>()
                 },
                 TypeInfoResolver = resolver,
                 WriteIndented = true
@@ -131,8 +124,10 @@ namespace Pug.Parser.Tests
 
                 if (exception is SourceException sourceException)
                 {
-                    result[nameof(SourceException.Location)] = JsonSerializer.SerializeToNode(sourceException.Location, s_serializerOptions);
-                    result[nameof(SourceException.Document)] = JsonSerializer.SerializeToNode(sourceException.Document, s_serializerOptions);
+                    SourceDiagnostic diagnostic = sourceException.Diagnostics[0];
+                    result[nameof(Exception.Message)] = diagnostic.Message;
+                    result[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions);
+                    result[nameof(SourceDiagnostic.Document)] = JsonSerializer.SerializeToNode(diagnostic.Document, s_serializerOptions);
                 }
 
                 return result;

@@ -35,7 +35,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(attribute.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(attribute.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(attribute.HasFollowingItem, Is.True);
-                    Assert.That(attribute.Expression, Is.Null);
+                    Assert.That(attribute.Expression, Is.SameAs(CSharpSyntax.Empty));
                     Assert.That(attribute.MustEscape, Is.False);
                     Assert.That(attribute.Name, Is.EqualTo(expectedName));
                 }
@@ -110,8 +110,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<EscapedAttributeSpreadToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

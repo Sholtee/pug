@@ -53,7 +53,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "#{" : "!{");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
             output.Write("}");
         }
     }

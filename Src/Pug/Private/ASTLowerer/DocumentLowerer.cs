@@ -175,56 +175,63 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null) => CompilationUnit()
-            .WithUsings
-            (
-                List
+        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
+        {
+            LoweringContext context = new(rules, request, compilationContext);
+
+            CompilationUnitSyntax unit = CompilationUnit()
+                .WithUsings
                 (
-                    document.Usings.Select(UsingDirective)
-                )
-            )
-            .WithMembers
-            (
-                SingletonList<MemberDeclarationSyntax>
-                (
-                    Namespace.WithMembers
+                    List
                     (
-                        SingletonList<MemberDeclarationSyntax>
+                        document.Usings.Select(UsingDirective)
+                    )
+                )
+                .WithMembers
+                (
+                    SingletonList<MemberDeclarationSyntax>
+                    (
+                        Namespace.WithMembers
                         (
-                            ClassDeclaration(request.GeneratedTypeName)
+                            SingletonList<MemberDeclarationSyntax>
+                            (
+                                ClassDeclaration(request.GeneratedTypeName)
                                 .WithAttributeLists
                                 (
                                     GeneratedAttributes.Create(compilationContext, request.TemplatePath)
                                 )
-                                .WithModifiers
-                                (
-                                    TokenList
+                                    .WithModifiers
                                     (
-                                        Token(SyntaxKind.InternalKeyword),
-                                        Token(SyntaxKind.StaticKeyword)
+                                        TokenList
+                                        (
+                                            Token(SyntaxKind.InternalKeyword),
+                                            Token(SyntaxKind.StaticKeyword)
+                                        )
                                     )
-                                )
-                                .WithMembers
-                                (
-                                    SingletonList<MemberDeclarationSyntax>
+                                    .WithMembers
                                     (
-                                        CreateRenderMethod(document, new LoweringContext(rules, request, compilationContext))
+                                        SingletonList<MemberDeclarationSyntax>
+                                        (
+                                            CreateRenderMethod(document, context)
+                                        )
                                     )
-                                )
+                            )
                         )
                     )
                 )
-            )
-            .WithLeadingTrivia
-            (
-                Trivia
+                .WithLeadingTrivia
                 (
-                    PragmaWarningDirectiveTrivia
+                    Trivia
                     (
-                        Token(SyntaxKind.DisableKeyword),
-                        true
+                        PragmaWarningDirectiveTrivia
+                        (
+                            Token(SyntaxKind.DisableKeyword),
+                            true
+                        )
                     )
-                )
-            );
+                );
+
+            return context.FinalizeUnit(unit);
+        }
     }
 }

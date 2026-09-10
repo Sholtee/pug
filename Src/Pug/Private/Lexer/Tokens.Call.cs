@@ -4,6 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -16,6 +18,11 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[+list(new[] { "one", "two" })]]></code></example>
     internal sealed record CallToken : NamedMixinToken<ArgumentListSyntax>
     {
+        /// <summary>
+        /// Gets the call argument expressions together with their original source spans.
+        /// </summary>
+        public required IReadOnlyList<CSharpSyntax<ExpressionSyntax>> ArgumentExpressions { get; init; }
+
         public static bool TryTokenize(LexerState state, out CallToken token)
         {
             token = null!;
@@ -33,6 +40,7 @@ namespace Pug.Lexer
 
             int tokenEnd = nameStart + name.Length;
             ArgumentListSyntax? arguments = null;
+            IReadOnlyList<CSharpSyntax<ExpressionSyntax>> argumentExpressions = [];
 
             // spaces are allowed between the mixin name and (
             int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
@@ -46,6 +54,13 @@ namespace Pug.Lexer
                     SyntaxFactory.ParseArgumentList,
                     out int argumentsEnd
                 );
+                argumentExpressions =
+                [
+                    .. arguments.Arguments.Select
+                    (
+                        argument => new CSharpSyntax<ExpressionSyntax>(source, argumentsStart, argument.Expression)
+                    )
+                ];
                 tokenEnd = argumentsEnd;
             }
 
@@ -61,6 +76,7 @@ namespace Pug.Lexer
             {
                 Name = name.ToString(),
                 InputList = arguments,
+                ArgumentExpressions = argumentExpressions,
                 SourceSpan = new
                 (
                     source.Document,

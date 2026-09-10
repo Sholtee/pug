@@ -33,20 +33,21 @@ namespace Pug.ASTLowerer.Tests
             }
             catch (SourceException exception)
             {
-                TestContext.WriteLine($"{exception.Document?.Name} ({exception.Location}): {exception.Message}");
+                SourceDiagnostic diagnostic = exception.Diagnostics[0];
+                TestContext.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
                 throw;
             }
         }
 
-        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context)
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput)
         {
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TemplateData), $"Views/{name}.pug", context);
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TemplateData), $"Views/{name}.pug", context, requiresSerializableOutput);
             return new DocumentLowerer().Lower(ParseTemplate(name), request, context);
         }
 
         private static SyntaxTree CreateSyntaxTree(CompilationUnitSyntax unit) => CSharpSyntaxTree.ParseText
         (
-            unit.NormalizeWhitespace().ToFullString(),
+            unit.ToFullString(),
             new CSharpParseOptions(LanguageVersion.Latest)
         );
 
@@ -74,9 +75,9 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("MergedUsings")]
         public void Lower_RuntimeTemplateShouldMatchCompleteCSharpSnapshot(string name)
         {
-            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, CompilationContext.CreateDefault());
+            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, CompilationContext.CreateDefault(), requiresSerializableOutput: true);
 
-            AssertCode(name, [unit]);
+            AssertCode(name, [unit], normalize: false, ignoreTrailingWhitespace: true);
         }
 
         [TestCase("Catalog")]
@@ -87,14 +88,14 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_RuntimeTemplateShouldCompileWithCollectedReferences(string name)
         {
             CompilationContext context = CompilationContext.CreateDefault();
-            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, context);
+            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, context, requiresSerializableOutput: false);
 
             AssertCompiles
             (
                 CSharpCompilation.Create
                 (
                     $"Pug.Generated.{name}",
-                    [CreateSyntaxTree(unit)],
+                    [CSharpSyntaxTree.Create(unit, new CSharpParseOptions(LanguageVersion.Latest))],
                     context.References,
                     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                 )

@@ -32,6 +32,8 @@ pug/
         |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
         |-- Compilation/                   Runtime compilation and reference collection tests
+        |   `-- PugFiles/
+        |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests
         |   `-- PugFiles/                  Physical-file resolver and template-composition fixtures
         |       `-- TemplateComposer/      Template composition scenarios

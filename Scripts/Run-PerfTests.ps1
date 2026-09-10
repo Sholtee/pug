@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
 
 $ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
-$PROJECT = (Get-ChildItem -Path $ROOT -Recurse -Filter "Pug.Perf.csproj").FullName
+$PROJECT = Join-Path $ROOT "Tests/Pug.Perf/Pug.Perf.csproj"
 
 Remove-Item (Join-Path $ROOT "Artifacts") -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $ROOT "BIN") -Recurse -Force -ErrorAction SilentlyContinue
