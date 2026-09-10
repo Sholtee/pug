@@ -55,15 +55,17 @@ CompilationUnitSyntax
 ```csharp
 internal sealed record LoweringRequest
 {
-    public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null);
+    public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false);
 
-    public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string stableIdentity);
+    public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName);
 
     public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
 
     public TypeSyntax DataType { get; }
 
     public string GeneratedTypeName { get; }
+
+    public bool RequiresSerializableOutput { get; }
 }
 ```
 
@@ -265,7 +267,7 @@ Its responsibilities include:
 - Providing stable expressions for generated variables such as `__htmlWriter` and `__options`.
 - Carrying the current `LoweringRequest`.
 - Carrying the optional `CompilationContext` used for runtime metadata-reference collection.
-- Applying source annotations or line mapping consistently if source mapping is introduced.
+- Applying source mappings to embedded C# and finalizing serializable syntax without reformatting mapped code.
 
 Its conceptual surface is:
 
@@ -280,6 +282,12 @@ internal sealed class LoweringContext
 
     public BlockSyntax LowerAsBlock(Block block);
 
+    public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax);
+
+    public StatementSyntax SetSourceMapping(CSharpSyntax<StatementSyntax> syntax);
+
+    public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit);
+
     public ExpressionSyntax HtmlWriter { get; }
 
     public ExpressionSyntax Options { get; }
@@ -292,7 +300,7 @@ internal sealed class LoweringContext
 }
 ```
 
-Concrete lowerers always lower child blocks through this context. They do not invoke other concrete lowerers directly. This keeps recursive dispatch, generated-name handling, and future source mapping centralized.
+Concrete lowerers always lower child blocks through this context. They do not invoke other concrete lowerers directly. This keeps recursive dispatch, generated-name handling, and source-mapping policy centralized.
 
 All generated implementation parameters and local variables use the reserved
 `__` prefix, including the renderer's `__output` parameter. Template identifiers
@@ -302,13 +310,81 @@ with per-prefix counters; it does not inspect or rename user identifiers.
 
 ## Source mapping
 
-Preserve the exact span of embedded C# separately from its enclosing PUG token. `ExpressionToken.ReadExpression` and `UnbufferedCodeToken.ParseStatements` know these boundaries; tokens and parser nodes must carry them through lowering.
+Source mapping makes diagnostics produced by the C# compiler refer to the embedded C# in the PUG document instead of to its position inside generated scaffolding. The mapping unit is one user-authored C# expression or statement, not its enclosing PUG token or parser node. PUG syntax such as `=`, `if`, attribute separators, and indentation therefore does not distort the reported C# column.
 
-`LoweringContext` applies Roslyn line-span directives to user-authored expressions and statements before generated wrappers are added. Generated scaffolding remains under `#line hidden`. Directives use the originating `SourceDocument`, so composed sources retain their identity.
+### Span ownership and propagation
 
-Compilation diagnostics use `Diagnostic.Location.GetMappedLineSpan()`. Convert Roslyn's zero-based positions to the one-based `SourceLocation` API. Diagnostics outside mapped syntax remain unmapped and identify generated-code failures.
+`CSharpSyntax<TSyntax>` couples a Roslyn node with an optional `SourceSpan`. A span contains the originating `SourceDocument`, the first position occupied by the syntax, and the position immediately after it. Its locations are one-based, matching both the public `SourceLocation` model and the coordinates accepted by Roslyn's enhanced `#line` directive.
 
-Tests cover expressions, attributes, conditions, unbuffered code, multiline input, and composed sources, asserting the mapped document and exact start position.
+The component that can identify the exact C# boundary creates the span:
+
+- `ExpressionReader` calculates expression spans from Roslyn's parsed `SpanStart` and `Span.End`. It removes outer whitespace from the syntax while retaining the already calculated span. PUG's backtick continuation marker is replaced with same-width whitespace before parsing so offsets on following lines remain aligned.
+- `UnbufferedCodeToken` parses a temporary C# block but subtracts that parser-only wrapper from every statement span. Each statement receives its own mapping; an unbuffered-code token containing several statements is not treated as one indivisible range.
+- Lexer tokens and parser nodes carry `CSharpSyntax<TSyntax>` forward unchanged. They do not reconstruct a span from the larger token or node range.
+
+This ownership also preserves composition boundaries. An included or inherited fragment retains the `SourceDocument` from which its expression was read, so a single lowered compilation unit can map different expressions to different logical files.
+
+### Lowering boundary
+
+Concrete lowerers call `LoweringContext.SetSourceMapping` only when inserting user-authored C# into generated syntax. The current mapping points are:
+
+| Lowerer | Mapped syntax |
+| --- | --- |
+| `OutputLowerer` | Rendered and interpolated output expressions |
+| `ElementLowerer` | Element-name, attribute-value, and attribute-spread expressions |
+| `ConditionalLowerer` | `if`, `unless`, and `else if` conditions |
+| `EachLowerer` | The enumerated-items expression |
+| `CaseLowerer` | The switch expression and non-default case labels |
+| `FilterLowerer` | Filter arguments and expressions embedded in filter content |
+| `MixinLowerer` | Parameter-default and call-argument expressions |
+| `SimpleStatementLowerer` | Individual unbuffered C# statements and `while` conditions |
+
+Syntax without a `SourceSpan` is synthetic or otherwise not source-backed. `SetSourceMapping` returns it unchanged and does not create a misleading association with the surrounding PUG node.
+
+### Directive form and isolation
+
+`SourceMappingExtensions.WithSourceMapping` surrounds a mapped node with structured directive trivia. A serialized fragment has this shape:
+
+```csharp
+#line (6, 12) - (6, 17) "Layout.pug"
+Title
+#line default
+#line hidden
+```
+
+The line-span form carries both line and column bounds and supports multiline expressions. The opening directive is forced to the beginning of a generated line, while the mapped node's existing comments, whitespace, and multiline indentation are preserved. `#line default` terminates the explicit span and `#line hidden` prevents subsequent generated syntax from inheriting the preceding PUG location.
+
+The directive path comes from `SourceDocument.Name`, not its machine-specific `FilePath`; a missing document uses `<anonymous>`. Characters that could terminate or corrupt directive text are percent-encoded. Backslashes are retained because `#line` file names do not interpret C# string-literal escapes.
+
+### Direct and serializable output
+
+`LoweringRequest.RequiresSerializableOutput` selects one of two equivalent mapping paths:
+
+| Output path | Mapping behavior |
+| --- | --- |
+| Direct syntax tree | `SetSourceMapping` immediately returns the mapped node. `FinalizeUnit` returns the compilation unit unchanged, so neither generated nor user-authored syntax is normalized. |
+| Serializable C# text | Mapping is deferred while generated scaffolding is normalized, then the original mapped nodes are restored before serialization. Source generation always uses this path. |
+
+Deferral is necessary because `NormalizeWhitespace` also rewrites embedded C#. For example, normalizing `1+   missing` would move `missing` one column to the left and make the eventual compiler diagnostic disagree with the PUG source.
+
+For serializable output, `SetSourceMapping` first creates the fully mapped node, stores it under a unique `SyntaxAnnotation`, and returns a small annotated placeholder: an identifier for an expression or an empty statement for a statement. Each occurrence receives its own annotation even when the same syntax value is inserted more than once. The placeholder retains the mapped node's outer trivia so formatting preserves directive boundaries and the indentation of adjacent generated tokens.
+
+`FinalizeUnit` then performs these operations when deferred mappings exist:
+
+1. Prepend `#line hidden` so generated scaffolding before the first mapped node is hidden as well.
+2. Normalize only the compilation unit containing the placeholders, using `\n` line endings.
+3. Replace every annotated placeholder with its stored, unnormalized mapped node.
+4. Remove horizontal whitespace trivia immediately before line breaks without touching whitespace inside user syntax or string literals.
+
+When serializable output contains no mappings, finalization only normalizes the generated unit. This avoids adding mapping directives when there is no source-backed C# to protect.
+
+### Diagnostic consumption
+
+Runtime compilation reads `Diagnostic.Location.GetMappedLineSpan()` for error diagnostics. Roslyn returns zero-based mapped positions, so `Compiler` adds one to both coordinates when constructing the public one-based `SourceLocation`; the mapped directive path becomes the diagnostic's logical `SourceDocument` name.
+
+If compilation produces at least one mapped error, `Compiler` exposes those errors as `SourceDiagnostic` entries in a `SourceException` and retains the complete `CompilationException` as its inner exception. A failure with no valid mapped path remains a `CompilationException`, identifying a problem in generated or otherwise unmapped code instead of assigning it an arbitrary PUG location. In source-generated output, the consuming Roslyn compilation interprets the same serialized directives directly.
+
+Focused tests verify span calculation, continuation and multiline alignment, per-statement unbuffered-code spans, directive/path escaping, trivia preservation, deferred placeholder restoration, hidden generated code, and the no-mapping paths. End-to-end compilation tests cover every mapping point above and assert exact one-based document positions; generated-source snapshots verify that composed templates retain the logical name of each contributing document.
 
 ## Concrete lowerers
 
