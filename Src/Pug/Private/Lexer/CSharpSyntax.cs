@@ -59,11 +59,6 @@ namespace Pug.Lexer
         );
 
         /// <summary>
-        /// Replaces the syntax while preserving its original source span.
-        /// </summary>
-        public CSharpSyntax<TNewSyntax> WithSyntax<TNewSyntax>(TNewSyntax syntax) where TNewSyntax : CSharpSyntaxNode => new(syntax, SourceSpan);
-
-        /// <summary>
         /// Returns the full text represented by the wrapped syntax.
         /// </summary>
         public string ToFullString() => Syntax.ToFullString();

@@ -20,12 +20,6 @@ namespace Pug.Perf
     {
         private SourceReader _source = null!;
 
-        private abstract record ExpressionReader : ExpressionToken
-        {
-            public static ExpressionSyntax Read(SourceReader source, out int tokenEnd) =>
-                ReadExpression(source, 0, consumeFullText: true, out tokenEnd);
-        }
-
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)
@@ -39,7 +33,7 @@ namespace Pug.Perf
         public void Setup() => _source = new(new StringReader(Expression));
 
         [Benchmark]
-        public ExpressionSyntax ReadExpression() => ExpressionReader.Read(_source, out _);
+        public ExpressionSyntax ReadExpression() => ExpressionReader.Read(_source, 0, consumeFullText: true, out _).Syntax;
 
         [GlobalCleanup]
         public void Dispose()

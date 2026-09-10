@@ -23,24 +23,52 @@ namespace Pug.ASTLowerer
     /// </summary>
     internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext)
     {
+        #region Private
         private const string c_sourceMapping = "Pug.SourceMapping";
 
+        private static readonly ExpressionSyntax s_expressionPlaceholder = IdentifierName("__pugMappedExpression");
+
+        private static readonly StatementSyntax s_statementPlaceholder = EmptyStatement();
+
         private readonly Dictionary<SyntaxAnnotation, CSharpSyntaxNode> _mappedSyntax = [];
+
+        private TSyntax SetSourceMapping<TSyntax>(CSharpSyntax<TSyntax> syntax, TSyntax placeholder) where TSyntax : CSharpSyntaxNode
+        {
+            if (syntax.SourceSpan is not { } span)
+                return syntax.Syntax;
+
+            TSyntax mapped = syntax.Syntax.WithSourceMapping(span);
+
+            if (!Request.RequiresSerializableOutput)
+                return mapped;
+
+            // Normalize only generated scaffolding and small placeholders. Keep mapped syntax out of
+            // normalization so its comments, spacing, and multiline diagnostic columns remain intact.
+            //
+            // For example, `p= 1+   missing` becomes `1 + missing`, shifting `missing` from template column 9 to 8.
+            // Each occurrence needs its own annotation, even when the same syntax is mapped more than once.
+            SyntaxAnnotation annotation = new(c_sourceMapping);
+            _mappedSyntax.Add(annotation, mapped);
+
+            // Retain the directive boundaries so generated tokens after the placeholder keep their indentation.
+            return placeholder.WithTriviaFrom(mapped).WithAdditionalAnnotations(annotation);
+        }
+        #endregion
 
         /// <summary>
         /// Formats generated scaffolding when serializable output was requested.
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (_mappedSyntax.Count is 0)
-                return Request.RequiresSerializableOutput ? unit.NormalizeWhitespace(eol: "\n") : unit;
-
-            unit = unit.WithHiddenSourceMapping();
-
             if (!Request.RequiresSerializableOutput)
                 return unit;
 
-            unit = unit.NormalizeWhitespace(eol: "\n");
+            if (_mappedSyntax.Count is 0)
+                return unit.NormalizeWhitespace(eol: "\n");
+
+            unit = unit
+                .WithHiddenSourceMapping()
+                .NormalizeWhitespace(eol: "\n");
 
             return unit
                 .ReplaceNodes
@@ -52,28 +80,16 @@ namespace Pug.ASTLowerer
         }
 
         /// <summary>
-        /// Sets the source mapping for embedded C# syntax.
+        /// Sets the source mapping for an embedded C# expression.
         /// </summary>
-        public TSyntax SetSourceMapping<TSyntax>(CSharpSyntax<TSyntax> syntax) where TSyntax : CSharpSyntaxNode
-        {
-            if (syntax.SourceSpan is not { } span)
-                return syntax.Syntax;
+        public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax) =>
+            SetSourceMapping(syntax, s_expressionPlaceholder);
 
-            TSyntax mapped = syntax.Syntax.WithSourceMapping(span);
-
-            if (!Request.RequiresSerializableOutput)
-                return mapped;
-
-            // Serializable output normalizes the generated scaffolding, but normalizing mapped syntax would
-            // rewrite its trivia.
-            // For example, `p= 1+   missing` becomes `1 + missing`, shifting `missing` from template column 9 to 8,
-            // while multiline spaces or tabs are replaced by generated-code indentation. Each mapped node therefore
-            // gets a unique annotation that lets FinalizeUnit restore the correct untouched syntax after normalization.
-            SyntaxAnnotation annotation = new(c_sourceMapping);
-            _mappedSyntax.Add(annotation, mapped);
-
-            return mapped.WithAdditionalAnnotations(annotation);
-        }
+        /// <summary>
+        /// Sets the source mapping for an embedded C# statement.
+        /// </summary>
+        public StatementSyntax SetSourceMapping(CSharpSyntax<StatementSyntax> syntax) =>
+            SetSourceMapping(syntax, s_statementPlaceholder);
 
         /// <summary>
         /// Lowers <paramref name="block"/> into <paramref name="output"/>.
