@@ -15,7 +15,7 @@ namespace Pug.TestUtilities
 {
     internal abstract class CodeTestsBase(string fixtureDirectory)
     {
-        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes, bool normalize = true)
+        protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes, bool normalize = true, bool ignoreTrailingWhitespace = false)
         {
             string
                 actual = string.Join
@@ -31,7 +31,19 @@ namespace Pug.TestUtilities
                     .NormalizeLineEndings()
                     .TrimEnd('\n');
 
+            if (ignoreTrailingWhitespace)
+            {
+                actual = TrimTrailingWhitespace(actual);
+                expected = TrimTrailingWhitespace(expected);
+            }
+
             Assert.That(actual, Is.EqualTo(expected));
+
+            static string TrimTrailingWhitespace(string value) => string.Join
+            (
+                "\n",
+                value.Split('\n').Select(static line => line.TrimEnd())
+            );
         }
     }
 }

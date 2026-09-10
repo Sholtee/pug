@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -122,65 +121,12 @@ namespace Pug.ASTLowerer
             }
         }
 
-        extension(CompilationUnitSyntax unit)
-        {
-            /// <summary>
-            /// Hides generated code that is outside an explicitly mapped source span.
-            /// </summary>
-            public CompilationUnitSyntax WithHiddenSourceMapping() => unit.WithLeadingTrivia
-            (
-                TriviaList(s_hiddenLineDirective).AddRange(unit.GetLeadingTrivia())
-            );
-
-            /// <summary>
-            /// Removes horizontal whitespace trivia immediately before a line break.
-            /// </summary>
-            public CompilationUnitSyntax WithoutTrailingWhitespace()
-            {
-                List<SyntaxTrivia>? removals = null;
-                SyntaxTrivia previous = default;
-
-                foreach (SyntaxToken token in unit.DescendantTokens())
-                {
-                    foreach (SyntaxTrivia trivia in token.LeadingTrivia)
-                        VisitTrivia(trivia);
-
-                    if (token.Span.Length > 0)
-                    {
-                        if (previous.IsKind(SyntaxKind.WhitespaceTrivia))
-                            CheckNextCharacter(token.Text[0]);
-
-                        previous = default;
-                    }
-
-                    foreach (SyntaxTrivia trivia in token.TrailingTrivia)
-                        VisitTrivia(trivia);
-                }
-
-                return removals is null
-                    ? unit
-                    : unit.ReplaceTrivia(removals, static (_, _) => default);
-
-                void VisitTrivia(SyntaxTrivia trivia)
-                {
-                    if (trivia.FullSpan.Length is 0)
-                        return;
-
-                    if (previous.IsKind(SyntaxKind.WhitespaceTrivia))
-                        CheckNextCharacter(trivia.ToFullString()[0]);
-
-                    previous = trivia;
-                }
-
-                void CheckNextCharacter(char character)
-                {
-                    if (character is '\r' or '\n')
-                    {
-                        removals ??= [];
-                        removals.Add(previous);
-                    }
-                }
-            }
-        }
+        /// <summary>
+        /// Hides generated code that is outside an explicitly mapped source span.
+        /// </summary>
+        public static CompilationUnitSyntax WithHiddenSourceMapping(this CompilationUnitSyntax unit) => unit.WithLeadingTrivia
+        (
+            TriviaList(s_hiddenLineDirective).AddRange(unit.GetLeadingTrivia())
+        );
     }
 }

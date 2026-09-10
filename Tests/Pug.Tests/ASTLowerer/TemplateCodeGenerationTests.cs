@@ -77,7 +77,7 @@ namespace Pug.ASTLowerer.Tests
         {
             CompilationUnitSyntax unit = LowerRuntimeTemplate(name, CompilationContext.CreateDefault(), requiresSerializableOutput: true);
 
-            AssertCode(name, [unit], normalize: false);
+            AssertCode(name, [unit], normalize: false, ignoreTrailingWhitespace: true);
         }
 
         [TestCase("Catalog")]

@@ -75,8 +75,7 @@ namespace Pug.ASTLowerer
                 (
                     unit.GetAnnotatedNodes(c_sourceMapping),
                     (original, _) => _mappedSyntax[original.GetAnnotations(c_sourceMapping).Single()]
-                )
-                .WithoutTrailingWhitespace();
+                );
         }
 
         /// <summary>
