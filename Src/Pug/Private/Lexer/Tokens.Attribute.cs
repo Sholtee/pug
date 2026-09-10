@@ -39,7 +39,7 @@ namespace Pug.Lexer
         (
             SourceReader source,
             ref int offset,
-            out CSharpSyntax<ExpressionSyntax>? expression,
+            out CSharpSyntax<ExpressionSyntax> expression,
             out bool mustEscape
         )
         {
@@ -58,12 +58,12 @@ namespace Pug.Lexer
                     break;
 
                 default:
-                    expression = null;
+                    expression = CSharpSyntax.Empty;
                     mustEscape = false;
                     return false;
             }
 
-            expression = ExpressionReader.Read
+            expression = ReadExpression
             (
                 source,
                 offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
@@ -87,11 +87,6 @@ namespace Pug.Lexer
         /// </summary>
         public required string Name { get; init; }
 
-        /// <summary>
-        /// Gets the optional C# value expression and its original source span.
-        /// </summary>
-        public CSharpSyntax<ExpressionSyntax>? Expression { get; init; }
-
         public static bool TryTokenize(LexerState state, out AttributeToken token)
         {
             token = null!;
@@ -104,7 +99,7 @@ namespace Pug.Lexer
             if (!TryReadName(source, ref offset, out string name))
                 return false;
 
-            _ = TryReadValue(source, ref offset, out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape);
+            _ = TryReadValue(source, ref offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape);
 
             int trailingOffset = GetTrailingOffset(source, offset);
 
@@ -131,10 +126,10 @@ namespace Pug.Lexer
         {
             output.Write(Name);
 
-            if (Expression is not null)
+            if (Expression != CSharpSyntax.Empty)
             {
                 output.Write(MustEscape ? "=" : "!=");
-                output.Write(Expression.Value.Syntax.ToFullString());
+                output.Write(Expression.Syntax.ToFullString());
             }
 
             if (HasFollowingItem)

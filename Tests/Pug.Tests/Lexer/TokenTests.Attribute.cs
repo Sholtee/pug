@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 8)));
                     Assert.That(token.Name, Is.EqualTo("checked"));
-                    Assert.That(token.Expression, Is.Null);
+                    Assert.That(token.Expression, Is.SameAs(CSharpSyntax.Empty));
                     Assert.That(token.MustEscape, Is.False);
                 }
             );

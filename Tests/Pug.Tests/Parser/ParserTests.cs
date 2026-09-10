@@ -45,19 +45,6 @@ namespace Pug.Parser.Tests
             static (writer, value, _) => writer.WriteStringValue(value.ToFullString())
         );
 
-        private static CustomJsonConverter<SyntaxList<TNode>> CreateSyntaxListConverter<TNode>() where TNode : CSharpSyntaxNode => new
-        (
-            static (writer, value, _) =>
-            {
-                writer.WriteStartArray();
-
-                foreach (TNode node in value)
-                    writer.WriteStringValue(node.ToString());
-
-                writer.WriteEndArray();
-            }
-        );
-
         private static JsonSerializerOptions CreateOptions()
         {
             DefaultJsonTypeInfoResolver resolver = new();
@@ -109,11 +96,9 @@ namespace Pug.Parser.Tests
                         static (writer, value, _) => writer.WriteStringValue(value.Syntax.ToString())
                     ),
                     CreateSyntaxNodeConverter<ArgumentListSyntax>(),
-                    CreateSyntaxNodeConverter<ExpressionSyntax>(),
                     CreateSyntaxNodeConverter<NameSyntax>(),
                     CreateSyntaxNodeConverter<ParameterListSyntax>(),
-                    CreateSyntaxNodeConverter<VariableDeclarationSyntax>(),
-                    CreateSyntaxListConverter<StatementSyntax>()
+                    CreateSyntaxNodeConverter<VariableDeclarationSyntax>()
                 },
                 TypeInfoResolver = resolver,
                 WriteIndented = true

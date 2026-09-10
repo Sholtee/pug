@@ -30,10 +30,10 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(node.Sections[0].Value!.Value.ToFullString(), Is.EqualTo("State.Ready"));
+                    Assert.That(node.Sections[0].Value!.ToFullString(), Is.EqualTo("State.Ready"));
                     Assert.That(node.Sections[0].Body, Is.Null);
 
-                    Assert.That(node.Sections[1].Value!.Value.ToFullString(), Is.EqualTo("State.Pending"));
+                    Assert.That(node.Sections[1].Value!.ToFullString(), Is.EqualTo("State.Pending"));
                     Assert.That(AssertSingle<ElementNode>(node.Sections[1].Body!).Name.ToFullString(), Is.EqualTo("\"p\""));
 
                     Assert.That(node.Sections[2].Value, Is.Null);

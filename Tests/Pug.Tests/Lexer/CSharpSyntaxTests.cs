@@ -15,6 +15,20 @@ namespace Pug.Lexer.Tests
     internal sealed class CSharpSyntaxTests
     {
         [Test]
+        public static void Empty_ShouldRepresentMissingExpression()
+        {
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(CSharpSyntax.Empty.Syntax.IsMissing, Is.True);
+                    Assert.That(CSharpSyntax.Empty.SourceSpan, Is.Null);
+                    Assert.That(CSharpSyntax.Empty.ToFullString(), Is.Empty);
+                }
+            );
+        }
+
+        [Test]
         public static void Constructor_ShouldCaptureTheParsedSyntaxSpan()
         {
             SourceDocument document = new("template.pug", "templates/template.pug");

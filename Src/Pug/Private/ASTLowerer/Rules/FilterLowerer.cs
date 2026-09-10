@@ -80,7 +80,7 @@ namespace Pug.ASTLowerer
                                         (
                                             context,
                                             typeof(KeyValuePair<string, object?>),
-                                            [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!.Value)]
+                                            [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!)]
                                         )
                                     )
                                 )

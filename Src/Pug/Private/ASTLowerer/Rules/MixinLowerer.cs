@@ -43,7 +43,7 @@ namespace Pug.ASTLowerer
                                     (
                                         context.SetSourceMapping
                                         (
-                                            node.ParameterDefaults[index]!.Value
+                                            node.ParameterDefaults[index]!
                                         )
                                     )
                                 )

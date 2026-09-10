@@ -48,7 +48,7 @@ namespace Pug.Parser
         /// Parses a lexer attribute.
         /// </summary>
         public static ElementAttribute Parse(AttributeToken token)
-            => new(token.SourceSpan, token.Name, token.Expression, token.MustEscape);
+            => new(token.SourceSpan, token.Name, token.Expression == CSharpSyntax.Empty ? null : token.Expression, token.MustEscape);
 
         /// <summary>
         /// Parses a lexer attribute as a filter argument, treating a missing value as <see langword="true"/>.
@@ -57,7 +57,7 @@ namespace Pug.Parser
         (
             token.SourceSpan,
             token.Name,
-            token.Expression ?? CreateTrueValue(),
+            token.Expression == CSharpSyntax.Empty ? CreateTrueValue() : token.Expression,
             token.MustEscape
         );
 
@@ -131,7 +131,7 @@ namespace Pug.Parser
 
             List<ElementAttributeItem> attributes = [];
 
-            CSharpSyntax<ExpressionSyntax> name = default;
+            CSharpSyntax<ExpressionSyntax> name = null!;
             bool hasId = false;
 
             switch (token)

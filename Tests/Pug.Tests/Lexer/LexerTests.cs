@@ -44,8 +44,13 @@ namespace Pug.Lexer.Tests
             public override CSharpSyntax<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
                 throw new NotSupportedException();
 
-            public override void Write(Utf8JsonWriter writer, CSharpSyntax<TNode> value, JsonSerializerOptions options) =>
-                writer.WriteStringValue(includeFullText ? value.Syntax.ToFullString() : value.Syntax.ToString());
+            public override void Write(Utf8JsonWriter writer, CSharpSyntax<TNode> value, JsonSerializerOptions options)
+            {
+                if (ReferenceEquals(value, CSharpSyntax.Empty))
+                    writer.WriteNullValue();
+                else
+                    writer.WriteStringValue(includeFullText ? value.Syntax.ToFullString() : value.Syntax.ToString());
+            }
         }
 
         private sealed class SyntaxListConverter<TNode> : JsonConverter<SyntaxList<TNode>> where TNode : CSharpSyntaxNode

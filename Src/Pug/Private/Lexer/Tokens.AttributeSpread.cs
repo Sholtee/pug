@@ -20,11 +20,6 @@ namespace Pug.Lexer
     {
         private const string c_operator = "...";
 
-        /// <summary>
-        /// Gets the C# spread expression and its original source span.
-        /// </summary>
-        public required CSharpSyntax<ExpressionSyntax> Expression { get; init; }
-
         public static bool TryTokenize(LexerState state, out AttributeSpreadToken token)
         {
             token = null!;
@@ -50,7 +45,7 @@ namespace Pug.Lexer
             int expressionStart = operatorStart + c_operator.Length;
             expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
 
-            CSharpSyntax<ExpressionSyntax> expression = ExpressionReader.Read(source, expressionStart, '}', out int expressionEnd);
+            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(source, expressionStart, '}', out int expressionEnd);
 
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)

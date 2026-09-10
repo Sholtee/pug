@@ -5,13 +5,29 @@
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
     /// <summary>
+    /// Provides predefined C# syntax values.
+    /// </summary>
+    internal static class CSharpSyntax
+    {
+        /// <summary>
+        /// Gets a value representing the absence of an expression.
+        /// </summary>
+        public static CSharpSyntax<ExpressionSyntax> Empty { get; } = new
+        (
+            SyntaxFactory.IdentifierName(SyntaxFactory.MissingToken(SyntaxKind.IdentifierToken)),
+            null
+        );
+    }
+
+    /// <summary>
     /// Couples C# syntax with the original Pug source span it represents.
     /// </summary>
-    internal readonly record struct CSharpSyntax<TSyntax>(TSyntax Syntax, SourceSpan? SourceSpan) where TSyntax : CSharpSyntaxNode
+    internal sealed record CSharpSyntax<TSyntax>(TSyntax Syntax, SourceSpan? SourceSpan) where TSyntax : CSharpSyntaxNode
     {
         private static SourceSpan GetSourceSpan(SourceReader source, int syntaxStart, TSyntax syntax) => new
         (

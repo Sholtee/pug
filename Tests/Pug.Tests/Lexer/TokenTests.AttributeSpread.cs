@@ -170,9 +170,9 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(((AttributeToken) attributes[0]).Expression?.Syntax.ToFullString(), Is.EqualTo("one"));
+                    Assert.That(((AttributeToken) attributes[0]).Expression.Syntax.ToFullString(), Is.EqualTo("one"));
                     Assert.That(((AttributeSpreadToken) attributes[1]).Expression.Syntax.ToFullString(), Is.EqualTo("firstSpread"));
-                    Assert.That(((AttributeToken) attributes[2]).Expression?.Syntax.ToFullString(), Is.EqualTo("two"));
+                    Assert.That(((AttributeToken) attributes[2]).Expression.Syntax.ToFullString(), Is.EqualTo("two"));
                     Assert.That(((AttributeSpreadToken) attributes[3]).Expression.Syntax.ToFullString(), Is.EqualTo("secondSpread"));
                 }
             );

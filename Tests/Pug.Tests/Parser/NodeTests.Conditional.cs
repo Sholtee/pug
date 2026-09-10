@@ -30,12 +30,12 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Branches[0].Source, Is.EqualTo(Source(1, 1, 19)));
-                    Assert.That(node.Branches[0].Condition!.Value.ToFullString(), Is.EqualTo("model.IsVisible"));
+                    Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("model.IsVisible"));
                     Assert.That(node.Branches[0].IsNegated, Is.False);
                     Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
 
                     Assert.That(node.Branches[1].Source, Is.EqualTo(Source(3, 1, 24)));
-                    Assert.That(node.Branches[1].Condition!.Value.ToFullString(), Is.EqualTo("model.CanRender"));
+                    Assert.That(node.Branches[1].Condition!.ToFullString(), Is.EqualTo("model.CanRender"));
                     Assert.That(AssertSingle<OutputNode>(node.Branches[1].Body).Content.Nodes, Has.Count.EqualTo(1));
 
                     Assert.That(node.Branches[2].Source, Is.EqualTo(Source(5, 1, 5)));
@@ -51,7 +51,7 @@ namespace Pug.Parser.Tests
             ConditionalNode node = AssertParses<ConditionalNode>("if condition: p Body");
 
             Assert.That(node.Branches, Has.Count.EqualTo(1));
-            Assert.That(node.Branches[0].Condition!.Value.ToFullString(), Is.EqualTo("condition"));
+            Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("condition"));
             Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
         }
 
@@ -61,7 +61,7 @@ namespace Pug.Parser.Tests
             ConditionalNode node = AssertParses<ConditionalNode>("unless user.IsAdmin: p Body");
 
             Assert.That(node.Branches, Has.Count.EqualTo(1));
-            Assert.That(node.Branches[0].Condition!.Value.ToFullString(), Is.EqualTo("user.IsAdmin"));
+            Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("user.IsAdmin"));
             Assert.That(node.Branches[0].IsNegated, Is.True);
             Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
         }

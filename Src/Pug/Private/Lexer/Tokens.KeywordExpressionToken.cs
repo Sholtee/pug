@@ -30,14 +30,14 @@ namespace Pug.Lexer
         {
             if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
             {
-                expression = default;
+                expression = null!;
                 tokenEnd = 0;
                 return false;
             }
 
             int keywordEnd = offset + keyword.Length;
 
-            expression = ExpressionReader.Read
+            expression = ReadExpression
             (
                 source,
                 keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),

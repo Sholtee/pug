@@ -21,7 +21,7 @@ namespace Pug.Lexer
 
             token = new DynamicTagToken
             {
-                Expression = ExpressionReader.Read(source, 2, '}', out int tokenEnd),
+                Expression = ReadExpression(source, 2, '}', out int tokenEnd),
                 SourceSpan = new
                 (
                     source.Document,

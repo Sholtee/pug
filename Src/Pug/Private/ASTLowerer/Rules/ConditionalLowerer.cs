@@ -37,7 +37,7 @@ namespace Pug.ASTLowerer
                     continue;
                 }
 
-                ExpressionSyntax condition = context.SetSourceMapping(branch.Condition.Value);
+                ExpressionSyntax condition = context.SetSourceMapping(branch.Condition);
 
                 if (branch.IsNegated)
                 {
