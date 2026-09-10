@@ -18,6 +18,15 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class ExpressionReaderBenchmarks : IDisposable
     {
+        [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Provides access to the protected expression reader without adding tokenization to the benchmark.")]
+        private sealed record BenchmarkExpressionToken : ExpressionToken
+        {
+            public static ExpressionSyntax Read(SourceReader source) =>
+                ReadExpression(source, 0, consumeFullText: true, out _).Syntax;
+
+            public override void WriteTo(ITextOutput output) => throw new NotSupportedException();
+        }
+
         private SourceReader _source = null!;
 
         protected virtual void Dispose(bool disposing)
@@ -33,7 +42,7 @@ namespace Pug.Perf
         public void Setup() => _source = new(new StringReader(Expression));
 
         [Benchmark]
-        public ExpressionSyntax ReadExpression() => ExpressionReader.Read(_source, 0, consumeFullText: true, out _).Syntax;
+        public ExpressionSyntax ReadExpression() => BenchmarkExpressionToken.Read(_source);
 
         [GlobalCleanup]
         public void Dispose()
