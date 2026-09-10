@@ -24,7 +24,7 @@ namespace Pug.Compilation
         private static readonly Dictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
 
         private static readonly ConcurrentDictionary<string, Assembly> s_loadedAssemblies = new(StringComparer.OrdinalIgnoreCase);
-        
+
         private static readonly AssemblyReferenceList s_frameworkProvidedAssemblies = new(ReferenceAssemblies.FrameworkProvided);
 
         private readonly Dictionary<string, PortableExecutableReference> _items;

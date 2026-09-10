@@ -202,7 +202,7 @@ namespace Pug.ASTLowerer
         /// Gets a value indicating whether the lowered tree must round-trip through generated C# text.
         /// </summary>
         public bool RequiresSerializableOutput { get; }
-        
+
         /// <summary>
         /// Gets the normalized logical template path, or <see langword="null"/> for an anonymous template.
         /// </summary>
