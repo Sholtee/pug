@@ -110,7 +110,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            ExpressionSyntax expression = ReadExpression(source, offset, consumeFullText: false, out offset);
+            CSharpSyntax<ExpressionSyntax> expression = ExpressionReader.Read(source, offset, consumeFullText: false, out offset);
             offset += source.Skip(offset, c_inlineWhitespaceCharacters);
 
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
@@ -157,7 +157,7 @@ namespace Pug.Lexer
             }
 
             output.Write($") {c_in} ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

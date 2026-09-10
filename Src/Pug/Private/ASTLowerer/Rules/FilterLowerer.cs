@@ -54,7 +54,11 @@ namespace Pug.ASTLowerer
                             (
                                 node.Content.Nodes.Select
                                 (
-                                    static content => ExpressionElement(((TextNode) content).Expression)
+                                    content =>
+                                    {
+                                        TextNode text = (TextNode) content;
+                                        return ExpressionElement(context.SetSourceMapping(text.Expression));
+                                    }
                                 )
                             )
                         )
@@ -72,7 +76,12 @@ namespace Pug.ASTLowerer
                                 (
                                     argument => ExpressionElement
                                     (
-                                        CreateObject(context, typeof(KeyValuePair<string, object?>), [CreateLiteral(context, argument.Name), argument.Expression])
+                                        CreateObject
+                                        (
+                                            context,
+                                            typeof(KeyValuePair<string, object?>),
+                                            [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!.Value)]
+                                        )
                                     )
                                 )
                             )

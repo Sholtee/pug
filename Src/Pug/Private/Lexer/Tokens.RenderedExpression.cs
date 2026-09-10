@@ -42,8 +42,7 @@ namespace Pug.Lexer
 
             token = new RenderedExpressionToken
             {
-                Expression = ReadExpression(source, valueStart, out SourceSpan expressionSource, out int tokenEnd),
-                ExpressionSource = expressionSource,
+                Expression = ExpressionReader.Read(source, valueStart, consumeFullText: true, out int tokenEnd),
                 SourceSpan = new
                 (
                     source.Document,
@@ -59,7 +58,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "= " : "!= ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

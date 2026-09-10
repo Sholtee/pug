@@ -35,7 +35,13 @@ namespace Pug.Lexer
             return true;
         }
 
-        private static bool TryReadValue(SourceReader source, ref int offset, out ExpressionSyntax expression, out bool mustEscape)
+        private static bool TryReadValue
+        (
+            SourceReader source,
+            ref int offset,
+            out CSharpSyntax<ExpressionSyntax>? expression,
+            out bool mustEscape
+        )
         {
             int offsetAfterName = offset + source.Skip(offset, c_whitespaceCharacters);
 
@@ -52,15 +58,16 @@ namespace Pug.Lexer
                     break;
 
                 default:
-                    expression = null!;
+                    expression = null;
                     mustEscape = false;
                     return false;
             }
 
-            expression = ReadExpression
+            expression = ExpressionReader.Read
             (
                 source,
                 offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
+                consumeFullText: false,
                 out offset
             );
 
@@ -80,6 +87,11 @@ namespace Pug.Lexer
         /// </summary>
         public required string Name { get; init; }
 
+        /// <summary>
+        /// Gets the optional C# value expression and its original source span.
+        /// </summary>
+        public CSharpSyntax<ExpressionSyntax>? Expression { get; init; }
+
         public static bool TryTokenize(LexerState state, out AttributeToken token)
         {
             token = null!;
@@ -92,7 +104,7 @@ namespace Pug.Lexer
             if (!TryReadName(source, ref offset, out string name))
                 return false;
 
-            _ = TryReadValue(source, ref offset, out ExpressionSyntax expression, out bool mustEscape);
+            _ = TryReadValue(source, ref offset, out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape);
 
             int trailingOffset = GetTrailingOffset(source, offset);
 
@@ -122,7 +134,7 @@ namespace Pug.Lexer
             if (Expression is not null)
             {
                 output.Write(MustEscape ? "=" : "!=");
-                output.Write(Expression.ToFullString());
+                output.Write(Expression.Value.Syntax.ToFullString());
             }
 
             if (HasFollowingItem)

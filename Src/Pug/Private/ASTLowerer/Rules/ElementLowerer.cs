@@ -47,15 +47,17 @@ namespace Pug.ASTLowerer
         {
             // __htmlWriter.WriteStartElement("div"); or
             // __htmlWriter.WriteStartElement((elementName).ToString());
-            ExpressionSyntax name = node.Name.Kind() is SyntaxKind.StringLiteralExpression ? node.Name : InvocationExpression
-            (
-                MemberAccessExpression
+            ExpressionSyntax
+                sourceName = context.SetSourceMapping(node.Name),
+                name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
                 (
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    ParenthesizedExpression(node.Name),
-                    IdentifierName(nameof(object.ToString))
-                )
-            );
+                    MemberAccessExpression
+                    (
+                        SyntaxKind.SimpleMemberAccessExpression,
+                        ParenthesizedExpression(sourceName),
+                        IdentifierName(nameof(object.ToString))
+                    )
+                );
 
             output.Add
             (
@@ -83,9 +85,9 @@ namespace Pug.ASTLowerer
                                 CreateLiteral(context, item.Name)
                             );
 
-                            if (item.HasValue)
+                            if (item.Expression is { } expression)
                             {
-                                arguments.Add(item.Expression);
+                                arguments.Add(context.SetSourceMapping(expression));
 
                                 if (!item.MustEscape)
                                     arguments.Add(CreateLiteral(context, false));
@@ -95,7 +97,7 @@ namespace Pug.ASTLowerer
 
                         case ElementAttributeSpread spread:
                             // Spreads pass their dictionary expression and append false only for trusted values.
-                            arguments.Add(spread.Expression);
+                            arguments.Add(context.SetSourceMapping(spread.Expression));
 
                             if (!spread.MustEscape)
                                 arguments.Add(CreateLiteral(context, false));

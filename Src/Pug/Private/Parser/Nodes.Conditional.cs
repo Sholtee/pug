@@ -14,7 +14,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents one branch of a conditional chain.
     /// </summary>
-    internal sealed record ConditionalBranch(SourceSpan Source, ExpressionSyntax? Condition, Block Body);
+    internal sealed record ConditionalBranch(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Condition, bool IsNegated, Block Body);
 
     /// <summary>
     /// Represents a complete <c>if</c>/<c>else if</c>/<c>else</c> chain.
@@ -22,13 +22,19 @@ namespace Pug.Parser
     internal sealed record ConditionalNode(SourceSpan Source, IReadOnlyList<ConditionalBranch> Branches) : Node(Source)
     {
         /// <summary>
-        /// Parses a conditional chain after its <c>if</c> token has been consumed.
+        /// Parses a conditional chain after its initial condition token has been consumed.
         /// </summary>
-        public static ConditionalNode Parse(Parser parser, IfToken token)
+        public static ConditionalNode Parse(Parser parser, ConditionToken token)
         {
             List<ConditionalBranch> branches =
             [
-                new(token.SourceSpan, token.Expression, parser.ParseRequiredBody(token))
+                new ConditionalBranch
+                (
+                    token.SourceSpan,
+                    token.Expression,
+                    token is UnlessToken,
+                    parser.ParseRequiredBody(token)
+                )
             ];
 
             parser.SkipNewlines();
@@ -41,6 +47,7 @@ namespace Pug.Parser
                     (
                         elseIf.SourceSpan,
                         elseIf.Expression,
+                        false,
                         parser.ParseRequiredBody(elseIf)
                     )
                 );
@@ -56,6 +63,7 @@ namespace Pug.Parser
                     (
                         @else.SourceSpan,
                         null,
+                        false,
                         parser.ParseRequiredBody(@else)
                     )
                 );

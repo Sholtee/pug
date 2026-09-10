@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Diagnostics;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -35,9 +37,22 @@ namespace Pug.ASTLowerer
                     continue;
                 }
 
-                conditional = IfStatement(branch.Condition, body, alternative);
+                ExpressionSyntax condition = context.SetSourceMapping(branch.Condition.Value);
+
+                if (branch.IsNegated)
+                {
+                    condition = PrefixUnaryExpression
+                    (
+                        SyntaxKind.LogicalNotExpression,
+                        ParenthesizedExpression(condition)
+                    );
+                }
+
+                conditional = IfStatement(condition, body, alternative);
                 alternative = ElseClause(conditional);
             }
+
+            Debug.Assert(conditional is not null, "Statement must have a value");
 
             output.Add(conditional!);
         }

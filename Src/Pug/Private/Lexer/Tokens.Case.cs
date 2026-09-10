@@ -20,7 +20,7 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadKeywordExpression(source, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd))
                 return false;
 
             token = new CaseToken
@@ -40,7 +40,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write($"{c_keyword} ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

@@ -37,7 +37,7 @@ namespace Pug.Lexer
 
             token = new TextInterpolationToken
             {
-                Expression = ReadExpression(source, 2, '}', out int tokenEnd),
+                Expression = ExpressionReader.Read(source, 2, '}', out int tokenEnd),
                 SourceSpan = new
                 (
                     source.Document,
@@ -53,7 +53,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "#{" : "!{");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
             output.Write("}");
         }
     }

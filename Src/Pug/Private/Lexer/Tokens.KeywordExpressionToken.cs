@@ -18,18 +18,26 @@ namespace Pug.Lexer
     internal abstract record KeywordExpressionToken : ExpressionToken
     {
         #region Private
-        private static bool TryReadKeywordExpression(SourceReader source, string keyword, int offset, bool allowBlockExpansion, out ExpressionSyntax expression, out int tokenEnd)
+        private static bool TryReadKeywordExpression
+        (
+            SourceReader source,
+            string keyword,
+            int offset,
+            bool allowBlockExpansion,
+            out CSharpSyntax<ExpressionSyntax> expression,
+            out int tokenEnd
+        )
         {
             if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
             {
-                expression = null!;
+                expression = default;
                 tokenEnd = 0;
                 return false;
             }
 
             int keywordEnd = offset + keyword.Length;
 
-            expression = ReadExpression
+            expression = ExpressionReader.Read
             (
                 source,
                 keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),
@@ -49,13 +57,31 @@ namespace Pug.Lexer
         }
         #endregion
 
-        protected static bool TryReadKeywordExpression(SourceReader source, string keyword, out ExpressionSyntax expression, out int tokenEnd) =>
+        protected static bool TryReadKeywordExpression
+        (
+            SourceReader source,
+            string keyword,
+            out CSharpSyntax<ExpressionSyntax> expression,
+            out int tokenEnd
+        ) =>
             TryReadKeywordExpression(source, keyword, 0, false, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression(SourceReader source, string keyword, out ExpressionSyntax expression, out int tokenEnd) =>
+        protected static bool TryReadBlockKeywordExpression
+        (
+            SourceReader source,
+            string keyword,
+            out CSharpSyntax<ExpressionSyntax> expression,
+            out int tokenEnd
+        ) =>
             TryReadKeywordExpression(source, keyword, 0, true, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression(SourceReader source, string keyword, int offset, out ExpressionSyntax expression, out int tokenEnd) =>
-            TryReadKeywordExpression(source, keyword, offset, true, out expression, out tokenEnd);
+        protected static bool TryReadBlockKeywordExpression
+        (
+            SourceReader source,
+            string keyword,
+            int offset,
+            out CSharpSyntax<ExpressionSyntax> expression,
+            out int tokenEnd
+        ) => TryReadKeywordExpression(source, keyword, offset, true, out expression, out tokenEnd);
     }
 }

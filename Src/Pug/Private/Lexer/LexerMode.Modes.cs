@@ -162,6 +162,7 @@ namespace Pug.Lexer
                 .Register<FilterToken>(FilterToken.TryTokenize, filterMode)
                 .Register<IdToken>(IdToken.TryTokenize, tagMode)
                 .Register<IfToken>(IfToken.TryTokenize, blockEndMode)
+                .Register<UnlessToken>(UnlessToken.TryTokenize, blockEndMode)
                 .Register<DynamicTagToken>(DynamicTagToken.TryTokenize, tagMode)
                 .Register<MixinBlockToken>(MixinBlockToken.TryTokenize, lineEnd)
                 .Register<WhileToken>(WhileToken.TryTokenize, blockEndMode)

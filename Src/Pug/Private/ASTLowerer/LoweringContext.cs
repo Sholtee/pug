@@ -23,16 +23,16 @@ namespace Pug.ASTLowerer
     /// </summary>
     internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext)
     {
-        private const string c_sourceMapping = "Pug.RenderedExpressionSource";
+        private const string c_sourceMapping = "Pug.SourceMapping";
 
-        private readonly Dictionary<SyntaxAnnotation, ExpressionSyntax> _mappedExpressions = [];
+        private readonly Dictionary<SyntaxAnnotation, CSharpSyntaxNode> _mappedSyntax = [];
 
         /// <summary>
         /// Formats generated scaffolding when serializable output was requested.
         /// </summary>
         public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit)
         {
-            if (_mappedExpressions.Count is 0)
+            if (_mappedSyntax.Count is 0)
                 return Request.RequiresSerializableOutput ? unit.NormalizeWhitespace(eol: "\n") : unit;
 
             unit = unit.WithHiddenSourceMapping();
@@ -42,36 +42,37 @@ namespace Pug.ASTLowerer
 
             unit = unit.NormalizeWhitespace(eol: "\n");
 
-            return unit.ReplaceNodes
-            (
-                unit.GetAnnotatedNodes(c_sourceMapping),
-                (original, _) => _mappedExpressions[original.GetAnnotations(c_sourceMapping).Single()]
-            );
+            return unit
+                .ReplaceNodes
+                (
+                    unit.GetAnnotatedNodes(c_sourceMapping),
+                    (original, _) => _mappedSyntax[original.GetAnnotations(c_sourceMapping).Single()]
+                )
+                .WithoutTrailingWhitespace();
         }
 
         /// <summary>
-        /// Sets the source mapping for an embedded expression.
+        /// Sets the source mapping for embedded C# syntax.
         /// </summary>
-        public ExpressionSyntax SetSourceMapping(ExpressionSyntax expression, SourceSpan? source)
+        public TSyntax SetSourceMapping<TSyntax>(CSharpSyntax<TSyntax> syntax) where TSyntax : CSharpSyntaxNode
         {
-            if (source is not { } span)
-                return expression;
+            if (syntax.SourceSpan is not { } span)
+                return syntax.Syntax;
 
-            ExpressionSyntax mapped = expression.WithSourceMapping(span);
+            TSyntax mapped = syntax.Syntax.WithSourceMapping(span);
 
             if (!Request.RequiresSerializableOutput)
                 return mapped;
 
-            // Serializable output normalizes the generated scaffolding, but normalizing the mapped expression would
+            // Serializable output normalizes the generated scaffolding, but normalizing mapped syntax would
             // rewrite its trivia.
             // For example, `p= 1+   missing` becomes `1 + missing`, shifting `missing` from template column 9 to 8,
-            // while multiline spaces or tabs are replaced by generated-code indentation.
-            // Multiple expressions can also share one generated WriteContent call, so each gets a uniquely annotated
-            // placeholder that lets FinalizeUnit restore the correct untouched expression after normalization.
+            // while multiline spaces or tabs are replaced by generated-code indentation. Each mapped node therefore
+            // gets a unique annotation that lets FinalizeUnit restore the correct untouched syntax after normalization.
             SyntaxAnnotation annotation = new(c_sourceMapping);
-            _mappedExpressions.Add(annotation, mapped);
+            _mappedSyntax.Add(annotation, mapped);
 
-            return IdentifierName("__pugMappedExpression").WithAdditionalAnnotations(annotation);
+            return mapped.WithAdditionalAnnotations(annotation);
         }
 
         /// <summary>

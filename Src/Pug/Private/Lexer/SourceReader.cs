@@ -134,7 +134,7 @@ namespace Pug.Lexer
         /// <returns>The source location at <paramref name="offset"/>.</returns>
         public SourceLocation GetLocation(int offset)
         {
-            if (offset == 0)
+            if (offset is 0)
                 return Location;
 
             int
@@ -168,7 +168,7 @@ namespace Pug.Lexer
         /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
         public SourceLocation Consume(int position)
         {
-            if (position == 0)
+            if (position is 0)
                 return Location;
 
             Location = GetLocation(position);

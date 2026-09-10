@@ -72,10 +72,13 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Appends the parser-supplied C# statements in their original order without creating a wrapper statement.
         /// </summary>
-        private void Lower(CodeNode node, LoweringContext _, IList<StatementSyntax> output)
+        private void Lower(CodeNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            foreach (StatementSyntax statement in node.Statements)
-                output.Add(statement);
+            for (int index = 0; index < node.Statements.Count; index++)
+                output.Add
+                (
+                    context.SetSourceMapping(node.Statements[index])
+                );
         }
 
         /// <summary>
@@ -85,7 +88,7 @@ namespace Pug.ASTLowerer
         (
             WhileStatement
             (
-                node.Condition,
+                context.SetSourceMapping(node.Condition),
                 context.LowerAsBlock(node.Body)
             )
         );

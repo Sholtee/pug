@@ -214,10 +214,14 @@ namespace Pug.Composition
                                     source.Reader.Location,
                                     source.Reader.Consume(content.Length)
                                 ),
-                                Expression = SyntaxFactory.LiteralExpression
+                                Expression = new CSharpSyntax<ExpressionSyntax>
                                 (
-                                    SyntaxKind.StringLiteralExpression,
-                                    SyntaxFactory.Literal(content)
+                                    SyntaxFactory.LiteralExpression
+                                    (
+                                        SyntaxKind.StringLiteralExpression,
+                                        SyntaxFactory.Literal(content)
+                                    ),
+                                    null
                                 ),
                                 MustEscape = true
                             }
