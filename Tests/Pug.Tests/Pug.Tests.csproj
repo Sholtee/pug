@@ -57,6 +57,9 @@
     <None Update="Parser\PugFiles\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Pug\PugFiles\**\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="SourceGeneration\CSharpFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

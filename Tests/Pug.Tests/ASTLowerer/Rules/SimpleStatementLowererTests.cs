@@ -26,6 +26,14 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Lower_CustomDoctypeShouldWriteRawDeclaration()
+        {
+            List<StatementSyntax> output = Lower(new DoctypeNode(default, DocType.Parse("custom stuff")));
+
+            AssertCode(nameof(Lower_CustomDoctypeShouldWriteRawDeclaration), output);
+        }
+
+        [Test]
         public void Lower_RenderedCommentShouldWriteComment()
         {
             List<StatementSyntax> output = Lower(new CommentNode(default, " Rendered comment", true));

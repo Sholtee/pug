@@ -1,5 +1,6 @@
 {
   "Usings": [],
+  "DocType": null,
   "Body": [
     {
       "$type": "ConditionalNode",

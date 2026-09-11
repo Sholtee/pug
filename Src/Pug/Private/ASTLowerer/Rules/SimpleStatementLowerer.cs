@@ -43,21 +43,37 @@ namespace Pug.ASTLowerer
         );
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
-        /// <c>__htmlWriter.WriteDocType(value, null, null, null)</c>.
+        /// Creates an <see cref="ExpressionStatementSyntax"/> that writes the document type declaration.
         /// </summary>
-        private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output) => output.Add
-        (
-            CreateWriterCall
+        private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output)
+        {
+            if (node.Type is { Mode: DocumentMode.NonTerse, PublicId: null, SystemId: null })
+            {
+                output.Add
+                (
+                    CreateWriterCall
+                    (
+                        context,
+                        nameof(HtmlWriter.WriteRaw),
+                        CreateLiteral(context, string.Concat("<!DOCTYPE ", node.Type.Name, ">"))
+                    )
+                );
+                return;
+            }
+
+            output.Add
             (
-                context,
-                nameof(HtmlWriter.WriteDocType),
-                CreateLiteral(context, node.Type.Name),
-                CreateLiteral(context, node.Type.PublicId),
-                CreateLiteral(context, node.Type.SystemId),
-                CreateLiteral(context, null)
-            )
-        );
+                CreateWriterCall
+                (
+                    context,
+                    nameof(HtmlWriter.WriteDocType),
+                    CreateLiteral(context, node.Type.Name),
+                    CreateLiteral(context, node.Type.PublicId),
+                    CreateLiteral(context, node.Type.SystemId),
+                    CreateLiteral(context, null)
+                )
+            );
+        }
 
         /// <summary>
         /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__htmlWriter.WriteComment(value)</c> for

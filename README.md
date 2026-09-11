@@ -44,6 +44,8 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        |-- Pug/                           End-to-end compilation and rendering tests
+        |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
             `-- CSharpFiles/               Expected generated C# snapshots

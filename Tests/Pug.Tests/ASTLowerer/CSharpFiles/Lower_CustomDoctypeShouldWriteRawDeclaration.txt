@@ -1,0 +1,1 @@
+__htmlWriter.WriteRaw("<!DOCTYPE custom stuff>");

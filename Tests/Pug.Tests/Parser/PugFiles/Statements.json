@@ -1,5 +1,11 @@
 {
   "Usings": [],
+  "DocType": {
+    "Name": "html",
+    "PublicId": null,
+    "SystemId": null,
+    "Mode": 1
+  },
   "Body": [
     {
       "$type": "DoctypeNode",
