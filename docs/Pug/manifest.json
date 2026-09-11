@@ -4,6 +4,118 @@
   "files": [
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Compilation.CompilationOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Compilation.CompilationOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Compilation.CompilationOptions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Compilation.CompilationOptions.yml\" sourcestartlinenumber=\"1\">Configures runtime template compilation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Compilation.TemplateCompiler.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Compilation.TemplateCompiler.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Compilation.TemplateCompiler",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Compilation.TemplateCompiler.yml\" sourcestartlinenumber=\"1\">Compiles Pug templates into reusable render delegates.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Compilation.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Compilation.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Compilation",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Exceptions.CompilationException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Exceptions.CompilationException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Exceptions.CompilationException",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Exceptions.CompilationException.yml\" sourcestartlinenumber=\"1\">Represents a failure to compile generated C# code.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Exceptions.SourceDiagnostic.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Exceptions.SourceDiagnostic.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Exceptions.SourceDiagnostic",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Exceptions.SourceDiagnostic.yml\" sourcestartlinenumber=\"1\">Describes a diagnostic associated with a template source location.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Exceptions.SourceDiagnosticSeverity.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Exceptions.SourceDiagnosticSeverity.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Exceptions.SourceDiagnosticSeverity",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Exceptions.SourceDiagnosticSeverity.yml\" sourcestartlinenumber=\"1\">Specifies the severity of a source diagnostic.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Exceptions.SourceException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Exceptions.SourceException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Exceptions.SourceException",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Exceptions.SourceException.yml\" sourcestartlinenumber=\"1\">Represents one or more errors associated with template source locations.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Exceptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Exceptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Exceptions",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/Pug.FilterDelegate.yml",
       "output": {
         ".html": {
@@ -32,6 +144,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.Options.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.Options.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Options",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Options.yml\" sourcestartlinenumber=\"1\">Provides the settings used to render a template without model data.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/Pug.PugTemplateAttribute.yml",
       "output": {
         ".html": {
@@ -57,6 +183,20 @@
       "IsMRef": true,
       "Title": "Pug.RenderDelegate<TData>",
       "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.RenderDelegate-1.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.RenderDelegate.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.RenderDelegate.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.RenderDelegate",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.RenderDelegate.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer that does not require model data.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -112,7 +252,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.HtmlWriter",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.HtmlWriter.yml\" sourcestartlinenumber=\"1\">Writes HTML markup while retaining the structured writing API provided by <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.Runtime.HtmlWriter.yml\" sourcestartlinenumber=\"1\">Writes HTML markup through an <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref>-compatible API.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -186,20 +326,6 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/Pug.SourceException.yml",
-      "output": {
-        ".html": {
-          "relative_path": "Pug.SourceException.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.SourceException",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.SourceException.yml\" sourcestartlinenumber=\"1\">Represents an error associated with a template source location.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/Pug.SourceLocation.yml",
       "output": {
         ".html": {
@@ -211,6 +337,20 @@
       "IsMRef": true,
       "Title": "Pug.SourceLocation",
       "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.SourceLocation.yml\" sourcestartlinenumber=\"1\">Identifies a one-based position in a Pug source document.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.TemplateSourceAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.TemplateSourceAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.TemplateSourceAttribute",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.TemplateSourceAttribute.yml\" sourcestartlinenumber=\"1\">Identifies the logical source path of a generated template implementation.</p>\n"
     },
     {
       "type": "ManagedReference",

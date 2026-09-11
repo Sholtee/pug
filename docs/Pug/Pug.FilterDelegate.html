@@ -62,7 +62,8 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
         <td><span class="parametername">content</span></td>
-        <td><p>The fully interpolated filter body.</p>
+        <td><p>The filter content. Filter blocks evaluate Pug interpolations containing C# expressions;
+filtered includes provide literal file content.</p>
 </td>
       </tr>
       <tr>
@@ -90,8 +91,12 @@
     </tbody>
   </table>
   <h5 id="Pug_FilterDelegate_remarks"><strong>Remarks</strong></h5>
-  <div class="markdown level0 remarks"><p>The returned markup is written without XML escaping.</p>
+  <div class="markdown level0 remarks"><p>Unlike PugJS compile-time filters, these filters run during rendering. Returned markup is trusted and written
+without XML escaping, so filters are responsible for handling untrusted input safely.</p>
 </div>
+  <h5 id="Pug_FilterDelegate_examples"><strong>Examples</strong></h5>
+  <pre><code class="lang-csharp">include:markdown(breaks=true) article.md</code></pre>
+
 
 </article>
           </div>

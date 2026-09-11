@@ -9,7 +9,7 @@
       <meta name="viewport" content="width=device-width">
       <meta name="title" content="Class HtmlWriter | PUG ">
     
-    <meta name="description" content="Writes HTML markup while retaining the structured writing API provided by .">
+    <meta name="description" content="Writes HTML markup through an -compatible API.">
       <link rel="shortcut icon" href="favicon.ico">
       <link rel="stylesheet" href="styles/docfx.vendor.min.css">
       <link rel="stylesheet" href="styles/docfx.css">
@@ -40,7 +40,7 @@
 
 
   <h1 id="Pug_Runtime_HtmlWriter" data-uid="Pug.Runtime.HtmlWriter" class="text-break">Class HtmlWriter</h1>
-  <div class="markdown level0 summary"><p>Writes HTML markup while retaining the structured writing API provided by <span class="xref">System.Xml.XmlWriter</span>.</p>
+  <div class="markdown level0 summary"><p>Writes HTML markup through an <span class="xref">System.Xml.XmlWriter</span>-compatible API.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="inheritance">
@@ -365,10 +365,9 @@
     <pre><code class="lang-csharp hljs">public sealed class HtmlWriter : XmlTextWriter, IDisposable, IAsyncDisposable</code></pre>
   </div>
   <h5 id="Pug_Runtime_HtmlWriter_remarks"><strong>Remarks</strong></h5>
-  <div class="markdown level0 remarks"><p>HTML attribute names are less restrictive than XML names and may use framework-specific forms such as
-<code>@click</code>, <code>:prop</code>, or <code>{...props}</code>. The standard <span class="xref">System.Xml.XmlWriter</span> implementations reject
-such names under XML naming rules and cannot emit valueless HTML attributes, so this type applies HTML
-attribute validation while retaining the structured writer API for the rest of the document.</p>
+  <div class="markdown level0 remarks"><p>Standard XML writers reject HTML and framework-style attribute names, cannot emit valueless attributes, and
+cannot produce the exact <code>&gt;</code> and <code>/&gt;</code> empty-element endings required by document modes. This
+type adds those HTML features while retaining structured writing for the rest of the document.</p>
 <p>
 This type is public so generated code can access it, but it is an implementation detail and is not part of
 the supported public API.
@@ -421,6 +420,37 @@ the supported public API.
   </table>
   <h3 id="methods">Methods
 </h3>
+  <a id="Pug_Runtime_HtmlWriter_WriteEmptyElement_" data-uid="Pug.Runtime.HtmlWriter.WriteEmptyElement*"></a>
+  <h4 id="Pug_Runtime_HtmlWriter_WriteEmptyElement_System_Boolean_" data-uid="Pug.Runtime.HtmlWriter.WriteEmptyElement(System.Boolean)">WriteEmptyElement(bool)</h4>
+  <div class="markdown level1 summary"><p>Finishes the current element using compact empty-element syntax.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void WriteEmptyElement(bool terse)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">terse</span></td>
+        <td><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> to omit the self-closing slash and emit <code>&gt;</code>; otherwise, to emit <code>/&gt;</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Pug_Runtime_HtmlWriter_WriteEmptyElement_System_Boolean__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The current element must not contain content. Unlike <span class="xref">System.Xml.XmlWriter.WriteEndElement()</span>, this method
+emits no space before the self-closing slash.</p>
+</div>
   <a id="Pug_Runtime_HtmlWriter_WriteStartAttribute_" data-uid="Pug.Runtime.HtmlWriter.WriteStartAttribute*"></a>
   <h4 id="Pug_Runtime_HtmlWriter_WriteStartAttribute_System_String_System_String_System_String_" data-uid="Pug.Runtime.HtmlWriter.WriteStartAttribute(System.String,System.String,System.String)">WriteStartAttribute(string?, string, string?)</h4>
   <div class="markdown level1 summary"></div>
@@ -579,19 +609,16 @@ the supported public API.
   </div>
   <h3 id="extensionmethods">Extension Methods</h3>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_Pug_Runtime_AttributeItem__">HtmlWriterExtensions.WriteAttributes(HtmlWriter, params ReadOnlySpan&lt;AttributeItem&gt;)</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___">HtmlWriterExtensions.WriteAttributes(HtmlWriter, params AttributeItem[])</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object_">HtmlWriterExtensions.WriteContent(HtmlWriter, object?)</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___">HtmlWriterExtensions.WriteAttributes(HtmlWriter, bool, params AttributeItem[])</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__">HtmlWriterExtensions.WriteContent(HtmlWriter, params ReadOnlySpan&lt;object?&gt;)</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___">HtmlWriterExtensions.WriteContent(HtmlWriter, params object?[])</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object_">HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, object?)</a>
-  </div>
-  <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__">HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params ReadOnlySpan&lt;object?&gt;)</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___">HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params object?[])</a>
   </div>
 
 </article>

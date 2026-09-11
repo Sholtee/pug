@@ -46,10 +46,14 @@
   <div class="inheritance">
     <h5>Inheritance</h5>
     <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-    <div class="level1"><span class="xref">Options&lt;TData&gt;</span></div>
+    <div class="level1"><a class="xref" href="Pug.Options.html">Options</a></div>
+    <div class="level2"><span class="xref">Options&lt;TData&gt;</span></div>
   </div>
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="Pug.Options.html#Pug_Options_Filters">Options.Filters</a>
+    </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
     </div>
@@ -73,7 +77,7 @@
   <h6><strong>Assembly</strong>: Pug.dll</h6>
   <h5 id="Pug_Options_1_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed class Options&lt;TData&gt; where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class Options&lt;TData&gt; : Options where TData : notnull</code></pre>
   </div>
   <h5 class="typeParameters">Type Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -91,11 +95,14 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="Pug_Options_1_examples"><strong>Examples</strong></h5>
+  <pre><code class="lang-csharp">await render(output, new Options&lt;PageData&gt;(data));</code></pre>
+
   <h3 id="constructors">Constructors
 </h3>
   <a id="Pug_Options_1__ctor_" data-uid="Pug.Options`1.#ctor*"></a>
   <h4 id="Pug_Options_1__ctor__0_" data-uid="Pug.Options`1.#ctor(`0)">Options(TData)</h4>
-  <div class="markdown level1 summary"><p>Provides the strongly typed data and named filters used to render a template.</p>
+  <div class="markdown level1 summary"><p>Creates render options containing the template data and an empty filter registry.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -165,65 +172,6 @@
   <h5 id="Pug_Options_1_Data_remarks">Remarks</h5>
   <div class="markdown level1 remarks"><p>Generated render code exposes all public readable instance properties as statically typed locals.</p>
 </div>
-  <h5 class="exceptions">Exceptions</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Condition</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
-        <td><p><code class="paramref">data</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="Pug_Options_1_Filters_" data-uid="Pug.Options`1.Filters*"></a>
-  <h4 id="Pug_Options_1_Filters" data-uid="Pug.Options`1.Filters">Filters</h4>
-  <div class="markdown level1 summary"><p>Gets the case-insensitive registry of filters available to the template.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Dictionary&lt;string, FilterDelegate&gt; Filters { get; }</code></pre>
-  </div>
-  <h5 class="propertyValue">Property Value</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2">Dictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a>&gt;</td>
-        <td></td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 id="Pug_Options_1_Filters_remarks">Remarks</h5>
-  <div class="markdown level1 remarks"><p>Configure this registry before rendering. Concurrent mutations are not supported.</p>
-</div>
-  <h5 class="exceptions">Exceptions</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Condition</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
-        <td><p><code class="paramref">data</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
 
 </article>
           </div>

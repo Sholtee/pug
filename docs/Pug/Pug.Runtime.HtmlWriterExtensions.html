@@ -85,13 +85,13 @@ the supported public API.</p>
   <h3 id="methods">Methods
 </h3>
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes*"></a>
-  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_Pug_Runtime_AttributeItem__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{Pug.Runtime.AttributeItem})">WriteAttributes(HtmlWriter, params ReadOnlySpan&lt;AttributeItem&gt;)</h4>
+  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])">WriteAttributes(HtmlWriter, params AttributeItem[])</h4>
   <div class="markdown level1 summary"><p>Writes an ordered sequence of explicit attributes and attribute spreads.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, params ReadOnlySpan&lt;AttributeItem&gt; attributes)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, params AttributeItem[] attributes)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -109,7 +109,62 @@ the supported public API.</p>
         <td></td>
       </tr>
       <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>&gt;</td>
+        <td><a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>[]</td>
+        <td><span class="parametername">attributes</span></td>
+        <td><p>The evaluated attribute items. Class and style values are merged; later ordinary values replace
+earlier values with the same name.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
+        <td><p><code class="paramref">htmlWriter</code>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <a id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes*"></a>
+  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])">WriteAttributes(HtmlWriter, bool, params AttributeItem[])</h4>
+  <div class="markdown level1 summary"><p>Writes an ordered sequence of explicit attributes and attribute spreads.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, bool terse, params AttributeItem[] attributes)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
+        <td><span class="parametername">htmlWriter</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">terse</span></td>
+        <td><p>Whether boolean attributes use terse HTML syntax.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>[]</td>
         <td><span class="parametername">attributes</span></td>
         <td><p>The evaluated attribute items. Class and style values are merged; later ordinary values replace
 earlier values with the same name.</p>
@@ -134,61 +189,13 @@ earlier values with the same name.</p>
     </tbody>
   </table>
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent*"></a>
-  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object)">WriteContent(HtmlWriter, object?)</h4>
-  <div class="markdown level1 summary"><p>Writes an escaped content value.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteContent(this HtmlWriter htmlWriter, object? value)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
-        <td><span class="parametername">htmlWriter</span></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></td>
-        <td><span class="parametername">value</span></td>
-        <td><p>The value to write.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 class="returns">Returns</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
-        <td><p><code class="paramref">htmlWriter</code>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="Pug_Runtime_HtmlWriterExtensions_WriteContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent*"></a>
-  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})">WriteContent(HtmlWriter, params ReadOnlySpan&lt;object?&gt;)</h4>
+  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])">WriteContent(HtmlWriter, params object?[])</h4>
   <div class="markdown level1 summary"><p>Writes escaped content values in order.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteContent(this HtmlWriter htmlWriter, params ReadOnlySpan&lt;object?&gt; values)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteContent(this HtmlWriter htmlWriter, params object?[] values)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -206,7 +213,7 @@ earlier values with the same name.</p>
         <td></td>
       </tr>
       <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</td>
         <td><span class="parametername">values</span></td>
         <td><p>The values to write.</p>
 </td>
@@ -230,61 +237,13 @@ earlier values with the same name.</p>
     </tbody>
   </table>
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*"></a>
-  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object)">WriteTrustedContent(HtmlWriter, object?)</h4>
-  <div class="markdown level1 summary"><p>Writes a trusted content value without escaping it.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-  <h5 class="declaration">Declaration</h5>
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteTrustedContent(this HtmlWriter htmlWriter, object? value)</code></pre>
-  </div>
-  <h5 class="parameters">Parameters</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Name</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
-        <td><span class="parametername">htmlWriter</span></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></td>
-        <td><span class="parametername">value</span></td>
-        <td><p>The trusted value to write.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <h5 class="returns">Returns</h5>
-  <table class="table table-bordered table-condensed">
-    <thead>
-      <tr>
-        <th>Type</th>
-        <th>Description</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></td>
-        <td><p><code class="paramref">htmlWriter</code>.</p>
-</td>
-      </tr>
-    </tbody>
-  </table>
-  <a id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*"></a>
-  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_ReadOnlySpan_System_Object__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.ReadOnlySpan{System.Object})">WriteTrustedContent(HtmlWriter, params ReadOnlySpan&lt;object?&gt;)</h4>
+  <h4 id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])">WriteTrustedContent(HtmlWriter, params object?[])</h4>
   <div class="markdown level1 summary"><p>Writes trusted content values in order without escaping them.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteTrustedContent(this HtmlWriter htmlWriter, params ReadOnlySpan&lt;object?&gt; values)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteTrustedContent(this HtmlWriter htmlWriter, params object?[] values)</code></pre>
   </div>
   <h5 class="parameters">Parameters</h5>
   <table class="table table-bordered table-condensed">
@@ -302,7 +261,7 @@ earlier values with the same name.</p>
         <td></td>
       </tr>
       <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</td>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</td>
         <td><span class="parametername">values</span></td>
         <td><p>The trusted values to write.</p>
 </td>

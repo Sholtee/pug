@@ -9,7 +9,7 @@
       <meta name="viewport" content="width=device-width">
       <meta name="title" content="Class SourceException | PUG ">
     
-    <meta name="description" content="Represents an error associated with a template source location.">
+    <meta name="description" content="Represents one or more errors associated with template source locations.">
       <link rel="shortcut icon" href="favicon.ico">
       <link rel="stylesheet" href="styles/docfx.vendor.min.css">
       <link rel="stylesheet" href="styles/docfx.css">
@@ -35,12 +35,12 @@
       <div role="main" class="container body-content hide-when-search">
         <div class="article row grid">
           <div class="col-md-10">
-            <article class="content wrap" id="_content" data-uid="Pug.SourceException">
+            <article class="content wrap" id="_content" data-uid="Pug.Exceptions.SourceException">
 
 
 
-  <h1 id="Pug_SourceException" data-uid="Pug.SourceException" class="text-break">Class SourceException</h1>
-  <div class="markdown level0 summary"><p>Represents an error associated with a template source location.</p>
+  <h1 id="Pug_Exceptions_SourceException" data-uid="Pug.Exceptions.SourceException" class="text-break">Class SourceException</h1>
+  <div class="markdown level0 summary"><p>Represents one or more errors associated with template source locations.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="inheritance">
@@ -101,20 +101,28 @@
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
     </div>
   </div>
-  <h6><strong>Namespace</strong>: <a class="xref" href="Pug.html">Pug</a></h6>
+  <h6><strong>Namespace</strong>: <a class="xref" href="Pug.html">Pug</a>.<a class="xref" href="Pug.Exceptions.html">Exceptions</a></h6>
   <h6><strong>Assembly</strong>: Pug.dll</h6>
-  <h5 id="Pug_SourceException_syntax">Syntax</h5>
+  <h5 id="Pug_Exceptions_SourceException_syntax">Syntax</h5>
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public sealed class SourceException : Exception, ISerializable</code></pre>
   </div>
-  <h5 id="Pug_SourceException_remarks"><strong>Remarks</strong></h5>
-  <div class="markdown level0 remarks"><p>Creates an error associated with a source document.</p>
-</div>
+  <h5 id="Pug_Exceptions_SourceException_examples"><strong>Examples</strong></h5>
+  <pre><code class="lang-csharp">try
+{
+    compiler.CompileFile("Views/Page.pug");
+}
+catch (SourceException exception)
+{
+    foreach (SourceDiagnostic diagnostic in exception.Diagnostics)
+        Console.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
+}</code></pre>
+
   <h3 id="constructors">Constructors
 </h3>
-  <a id="Pug_SourceException__ctor_" data-uid="Pug.SourceException.#ctor*"></a>
-  <h4 id="Pug_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception_" data-uid="Pug.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)">SourceException(string, SourceLocation, SourceDocument?, Exception?)</h4>
-  <div class="markdown level1 summary"><p>Represents an error associated with a template source location.</p>
+  <a id="Pug_Exceptions_SourceException__ctor_" data-uid="Pug.Exceptions.SourceException.#ctor*"></a>
+  <h4 id="Pug_Exceptions_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception_" data-uid="Pug.Exceptions.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)">SourceException(string, SourceLocation, SourceDocument?, Exception?)</h4>
+  <div class="markdown level1 summary"><p>Creates an error associated with a source document.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -157,19 +165,16 @@
       </tr>
     </tbody>
   </table>
-  <h5 id="Pug_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception__remarks">Remarks</h5>
-  <div class="markdown level1 remarks"><p>Creates an error associated with a source document.</p>
-</div>
   <h3 id="properties">Properties
 </h3>
-  <a id="Pug_SourceException_Document_" data-uid="Pug.SourceException.Document*"></a>
-  <h4 id="Pug_SourceException_Document" data-uid="Pug.SourceException.Document">Document</h4>
-  <div class="markdown level1 summary"><p>Gets the source document containing the error, if known.</p>
+  <a id="Pug_Exceptions_SourceException_Diagnostics_" data-uid="Pug.Exceptions.SourceException.Diagnostics*"></a>
+  <h4 id="Pug_Exceptions_SourceException_Diagnostics" data-uid="Pug.Exceptions.SourceException.Diagnostics">Diagnostics</h4>
+  <div class="markdown level1 summary"><p>Gets the source diagnostics associated with the failure.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SourceDocument? Document { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;SourceDiagnostic&gt; Diagnostics { get; }</code></pre>
   </div>
   <h5 class="propertyValue">Property Value</h5>
   <table class="table table-bordered table-condensed">
@@ -181,21 +186,47 @@
     </thead>
     <tbody>
       <tr>
-        <td><a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></td>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Pug.Exceptions.SourceDiagnostic.html">SourceDiagnostic</a>&gt;</td>
         <td></td>
       </tr>
     </tbody>
   </table>
-  <a id="Pug_SourceException_Location_" data-uid="Pug.SourceException.Location*"></a>
-  <h4 id="Pug_SourceException_Location" data-uid="Pug.SourceException.Location">Location</h4>
-  <div class="markdown level1 summary"><p>Gets the source location at which the error was detected.</p>
+  <h3 id="methods">Methods
+</h3>
+  <a id="Pug_Exceptions_SourceException_FromDiagnostics_" data-uid="Pug.Exceptions.SourceException.FromDiagnostics*"></a>
+  <h4 id="Pug_Exceptions_SourceException_FromDiagnostics_System_Collections_Generic_IEnumerable_Pug_Exceptions_SourceDiagnostic__System_Exception_" data-uid="Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.Exceptions.SourceDiagnostic},System.Exception)">FromDiagnostics(IEnumerable&lt;SourceDiagnostic&gt;, Exception?)</h4>
+  <div class="markdown level1 summary"><p>Creates an exception from source diagnostics.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SourceLocation Location { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public static SourceException FromDiagnostics(IEnumerable&lt;SourceDiagnostic&gt; diagnostics, Exception? innerException = null)</code></pre>
   </div>
-  <h5 class="propertyValue">Property Value</h5>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Pug.Exceptions.SourceDiagnostic.html">SourceDiagnostic</a>&gt;</td>
+        <td><span class="parametername">diagnostics</span></td>
+        <td><p>The source diagnostics associated with the failure.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception">Exception</a></td>
+        <td><span class="parametername">innerException</span></td>
+        <td><p>The exception causing this error, if any.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
   <table class="table table-bordered table-condensed">
     <thead>
       <tr>
@@ -205,8 +236,9 @@
     </thead>
     <tbody>
       <tr>
-        <td><a class="xref" href="Pug.SourceLocation.html">SourceLocation</a></td>
-        <td></td>
+        <td><a class="xref" href="Pug.Exceptions.SourceException.html">SourceException</a></td>
+        <td><p>The created exception.</p>
+</td>
       </tr>
     </tbody>
   </table>
