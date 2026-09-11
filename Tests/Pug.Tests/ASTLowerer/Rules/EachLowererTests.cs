@@ -32,7 +32,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     ParseDeclaration("string value"),
                     ParseDeclaration("int key"),
-                    IdentifierName("expression"),
+                    CSharp(IdentifierName("expression")),
                     new Block(new CommentNode(default, " body", true)),
                     null
                 )
@@ -51,7 +51,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     ParseDeclaration("string value"),
                     null,
-                    IdentifierName("expression"),
+                    CSharp(IdentifierName("expression")),
                     new Block(new CommentNode(default, " body", true)),
                     null
                 )
@@ -70,7 +70,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     ParseDeclaration("string value"),
                     null,
-                    IdentifierName("expression"),
+                    CSharp(IdentifierName("expression")),
                     new Block(new CommentNode(default, " body", true)),
                     new Block(new CommentNode(default, " empty", true))
                 )

@@ -39,6 +39,16 @@ The continuation line's leading whitespace belongs to the C# expression and
 does not affect PUG block indentation. The backtick must be the final character
 before the line break; intervening spaces disable continuation.
 
+## Runtime Filters
+
+[PugJS filters](https://pugjs.org/language/filters.html) run at compile time and
+receive their blocks as literal text, so `#{variable}` is not evaluated and
+dynamic content or options are unsupported.
+
+PUG filters run during rendering. Pug interpolations containing C# expressions
+and named arguments are evaluated before invocation. Filtered includes remain
+literal.
+
 ## Typed Mixin Parameters
 
 PugJS mixin declarations use untyped JavaScript parameter names:

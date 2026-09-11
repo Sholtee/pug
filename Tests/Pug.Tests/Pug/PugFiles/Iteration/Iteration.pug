@@ -1,0 +1,21 @@
+using Pug.Tests
+
+ul.values
+  each (string item) in Items
+    li= item
+
+ul.indexed
+  each (string item, int index) in Items
+    li(data-index=index)= item
+
+ul.empty
+  each (string item) in EmptyItems
+    li= item
+  else
+    li no items
+
+each (PugTestGroup group) in Groups
+  section
+    h2= group.Name
+    each (string item, int index) in group.Items
+      p(data-index=index)= item

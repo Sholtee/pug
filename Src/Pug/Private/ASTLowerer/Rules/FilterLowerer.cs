@@ -48,14 +48,13 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CollectionExpression
+                        CreateArray
                         (
-                            SeparatedList<CollectionElementSyntax>
+                            context,
+                            typeof(object),
+                            node.Content.Nodes.Select
                             (
-                                node.Content.Nodes.Select
-                                (
-                                    static content => ExpressionElement(((TextNode) content).Expression)
-                                )
+                                content => context.SetSourceMapping(((TextNode) content).Expression)
                             )
                         )
                     )
@@ -64,16 +63,17 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CollectionExpression
+                        CreateArray
                         (
-                            SeparatedList<CollectionElementSyntax>
+                            context,
+                            typeof(KeyValuePair<string, object>),
+                            node.Arguments.Select
                             (
-                                node.Arguments.Select
+                                argument => CreateObject
                                 (
-                                    argument => ExpressionElement
-                                    (
-                                        CreateObject(context, typeof(KeyValuePair<string, object?>), [CreateLiteral(context, argument.Name), argument.Expression])
-                                    )
+                                    context,
+                                    typeof(KeyValuePair<string, object?>),
+                                    [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!)]
                                 )
                             )
                         )

@@ -24,9 +24,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new StartTextToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 2)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 2)
+                    )
                 })
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));

@@ -25,9 +25,12 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
                     {
-                        Document = null,
-                        Start = new SourceLocation(1, 1),
-                        End = new SourceLocation(1, 10),
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, 10)
+                        ),
                         Value = "important"
                     }));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 10)));
@@ -45,9 +48,12 @@ namespace Pug.Lexer.Tests
 
             Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
             {
-                Document = null,
-                Start = new SourceLocation(1, 1),
-                End = new SourceLocation(1, 7),
+                SourceSpan = new
+                (
+                    null,
+                    new SourceLocation(1, 1),
+                    new SourceLocation(1, 7)
+                ),
                 Value = "Hello "
             }));
             Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("#{name}]"));
@@ -62,9 +68,12 @@ namespace Pug.Lexer.Tests
 
             Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
             {
-                Document = null,
-                Start = new SourceLocation(1, 1),
-                End = new SourceLocation(1, 15),
+                SourceSpan = new
+                (
+                    null,
+                    new SourceLocation(1, 1),
+                    new SourceLocation(1, 15)
+                ),
                 Value = "#[strong text"
             }));
             Assert.That(source.Peek(0), Is.EqualTo(']'));

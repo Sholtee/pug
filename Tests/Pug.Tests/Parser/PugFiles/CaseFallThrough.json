@@ -1,5 +1,6 @@
 {
   "Usings": [],
+  "DocType": null,
   "Body": [
     {
       "$type": "CaseNode",
@@ -23,7 +24,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
@@ -44,7 +45,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Unknown\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],

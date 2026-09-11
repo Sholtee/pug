@@ -7,6 +7,7 @@ using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -47,9 +48,12 @@ namespace Pug.Lexer
                 (
                     new OutdentToken
                     {
-                        Document = state.Source.Document,
-                        Start = new SourceLocation(outdentLine, indentation.CurrentIndent),
-                        End = new SourceLocation(outdentLine, indentation.CurrentIndent + 1),
+                        SourceSpan = new
+                        (
+                            state.Source.Document,
+                            new SourceLocation(outdentLine, indentation.CurrentIndent),
+                            new SourceLocation(outdentLine, indentation.CurrentIndent + 1)
+                        ),
                         Width = state.IndentationOffset + indentation.NextIndent
                     }
                 );

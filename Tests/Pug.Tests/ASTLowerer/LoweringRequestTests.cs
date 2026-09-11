@@ -35,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_ShouldConvertReflectionBackedType()
         {
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
 
             Assert.That
             (
@@ -49,7 +49,7 @@ namespace Pug.ASTLowerer.Tests
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
-            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+            _ = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, compilationContext);
 
             Assert.That(compilationContext.Types, Does.Contain(typeof(TestData)));
         }
@@ -59,7 +59,7 @@ namespace Pug.ASTLowerer.Tests
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
-            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+            _ = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, compilationContext);
 
             Assert.That(compilationContext.References.Select(static reference => reference.Display), Does.Contain(typeof(TestData).Assembly.Location).IgnoreCase);
         }
@@ -67,7 +67,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties()
         {
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
 
             Assert.Multiple(() =>
             {
@@ -82,8 +82,8 @@ namespace Pug.ASTLowerer.Tests
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequest.CreateForRuntime(typeof(TestData), @"Views\Page.pug", compilationContext),
-                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext);
+                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), @"Views\Page.pug", compilationContext),
+                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext);
 
             Assert.Multiple(() =>
             {
@@ -93,13 +93,21 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateForRuntime_LogicalDocumentNameShouldExposeNormalizedTemplatePath()
+        {
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), @"Views\Page.pug", CompilationContext.CreateDefault());
+
+            Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
+        }
+
+        [Test]
         public void CreateForRuntime_AnonymousRequestsShouldCreateDistinctNames()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext),
-                second = LoweringRequest.CreateForRuntime(typeof(TestData), null, compilationContext);
+                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, compilationContext),
+                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, compilationContext);
 
             Assert.Multiple(() =>
             {
@@ -110,13 +118,21 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateForRuntime_AnonymousRequestShouldOmitTemplatePath()
+        {
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, CompilationContext.CreateDefault());
+
+            Assert.That(request.TemplatePath, Is.Null);
+        }
+
+        [Test]
         public void CreateForRuntime_LogicalDocumentNameShouldContributeToDeterministicName()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/First.pug", compilationContext),
-                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Second.pug", compilationContext);
+                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/First.pug", compilationContext),
+                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Second.pug", compilationContext);
 
             Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
         }
@@ -126,8 +142,8 @@ namespace Pug.ASTLowerer.Tests
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
 
-            LoweringRequest first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext),
-                second = LoweringRequest.CreateForRuntime(typeof(OtherData), "Views/Page.pug", compilationContext);
+            LoweringRequest first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Page.pug", compilationContext),
+                second = LoweringRequestFactory.CreateForRuntime(typeof(OtherData), "Views/Page.pug", compilationContext);
 
             Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
         }
@@ -136,8 +152,8 @@ namespace Pug.ASTLowerer.Tests
         public void CreateForSourceGeneration_DocumentNameShouldCreateMachineIndependentName()
         {
             LoweringRequest
-                first = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug"),
-                second = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+                first = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug"),
+                second = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             Assert.Multiple(() =>
             {
@@ -147,9 +163,17 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateForSourceGeneration_DocumentNameShouldExposeNormalizedTemplatePath()
+        {
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug");
+
+            Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
+        }
+
+        [Test]
         public void CreateForSourceGeneration_ShouldDeterminePublicReadableInstanceProperties()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             Assert.Multiple(() =>
             {
@@ -163,7 +187,7 @@ namespace Pug.ASTLowerer.Tests
         {
             ArgumentException exception = Assert.Throws<ArgumentException>
             (
-                () => LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
+                () => LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
             )!;
 
             Assert.That(exception.ParamName, Is.EqualTo("documentName"));

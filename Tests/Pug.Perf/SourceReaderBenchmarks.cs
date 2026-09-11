@@ -58,4 +58,43 @@ namespace Pug.Perf
             return reader.ReadUntil(0, ";").Length;
         }
     }
+
+    [MemoryDiagnoser]
+    [ShortRunJob]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class SourceReaderBufferBenchmarks
+    {
+        private string _source = null!;
+
+        // Leave spare capacity at EOF so draining the buffer exercises compaction.
+        [Params(4_095, 65_535)]
+        public int SourceLength { get; set; }
+
+        [GlobalSetup]
+        public void Setup() => _source = new string('a', SourceLength);
+
+        [Benchmark]
+        public int ConsumeWithFixedLookahead()
+        {
+            using SourceReader reader = new(new StringReader(_source));
+
+            while (!reader.Read(0, 4_096).IsEmpty)
+                reader.Consume(1);
+
+            return reader.Location.Column;
+        }
+
+        [Benchmark]
+        public int ConsumeAfterEndOfSource()
+        {
+            using SourceReader reader = new(new StringReader(_source));
+
+            _ = reader.ReadUntil(0, "\n");
+
+            while (reader.RetainedLength > 0)
+                reader.Consume(1);
+
+            return reader.Location.Column;
+        }
+    }
 }

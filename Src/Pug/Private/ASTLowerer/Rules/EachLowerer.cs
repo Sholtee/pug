@@ -40,7 +40,7 @@ namespace Pug.ASTLowerer
             (
                 SingletonSeparatedList
                 (
-                    Argument(node.Items)
+                    Argument(context.SetSourceMapping(node.Items))
                 )
             )
         );

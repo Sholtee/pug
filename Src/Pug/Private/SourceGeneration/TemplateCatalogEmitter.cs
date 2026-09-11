@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,102 +15,35 @@ namespace Pug.SourceGeneration
 {
     using ASTLowerer;
 
-    using static ASTLowerer.SyntaxLowererBase;
-
     /// <summary>
-    /// Emits one strongly typed source-generated template catalog fragment.
+    /// Emits strongly typed source-generated template catalog fragments and their shared metadata.
     /// </summary>
-    internal static class TemplateCatalogEmitter
+    internal sealed class TemplateCatalogEmitter : SyntaxFactoryBase
     {
-        private static ExpressionSyntax CreateNamespaceReference(NameSyntax name) => name is QualifiedNameSyntax qualifiedName
-            ? MemberAccessExpression
-            (
-                SyntaxKind.SimpleMemberAccessExpression,
-                CreateNamespaceReference(qualifiedName.Left),
-                qualifiedName.Right
-            )
-            : AliasQualifiedName
-            (
-                IdentifierName(Token(SyntaxKind.GlobalKeyword)),
-                (SimpleNameSyntax) name
-            );
+        #region Private
+        [ExcludeFromCodeCoverage]
+        private TemplateCatalogEmitter()
+        {
+        }
 
-        /// <summary>
-        /// Emits the public catalog property for one validated template export.
-        /// </summary>
-        public static CompilationUnitSyntax Emit(string memberName, TypeSyntax dataType, string generatedTypeName) => CompilationUnit()
+        private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration("Templates").WithModifiers
+        (
+            TokenList
+            (
+                Token(SyntaxKind.PublicKeyword),
+                Token(SyntaxKind.StaticKeyword),
+                Token(SyntaxKind.PartialKeyword)
+            )
+        );
+
+        private static CompilationUnitSyntax CreateCompilationUnit(ClassDeclarationSyntax catalog) => CompilationUnit()
             .WithMembers
             (
                 SingletonList<MemberDeclarationSyntax>
                 (
                     NamespaceDeclaration(IdentifierName("Pug")).WithMembers
                     (
-                        SingletonList<MemberDeclarationSyntax>
-                        (
-                            ClassDeclaration("Templates")
-                                .WithModifiers
-                                (
-                                    TokenList
-                                    (
-                                        Token(SyntaxKind.PublicKeyword),
-                                        Token(SyntaxKind.StaticKeyword),
-                                        Token(SyntaxKind.PartialKeyword)
-                                    )
-                                )
-                                .WithMembers
-                                (
-                                    SingletonList<MemberDeclarationSyntax>
-                                    (
-                                        PropertyDeclaration
-                                        (
-                                            CreateType(compilationContext: null, typeof(RenderDelegate<>), dataType),
-                                            Identifier(memberName)
-                                        )
-                                        .WithModifiers
-                                        (
-                                            TokenList
-                                            (
-                                                Token(SyntaxKind.PublicKeyword),
-                                                Token(SyntaxKind.StaticKeyword)
-                                            )
-                                        )
-                                        .WithAccessorList
-                                        (
-                                            AccessorList
-                                            (
-                                                SingletonList
-                                                (
-                                                    AccessorDeclaration(SyntaxKind.GetAccessorDeclaration).WithSemicolonToken
-                                                    (
-                                                        Token(SyntaxKind.SemicolonToken)
-                                                    )
-                                                )
-                                            )
-                                        )
-                                        .WithInitializer
-                                        (
-                                            EqualsValueClause
-                                            (
-                                                MemberAccessExpression
-                                                (
-                                                    SyntaxKind.SimpleMemberAccessExpression,
-                                                    MemberAccessExpression
-                                                    (
-                                                        SyntaxKind.SimpleMemberAccessExpression,
-                                                        CreateNamespaceReference(DocumentLowerer.Namespace.Name),
-                                                        IdentifierName(generatedTypeName)
-                                                    ),
-                                                    IdentifierName(DocumentLowerer.RenderMethodName)
-                                                )
-                                            )
-                                        )
-                                        .WithSemicolonToken
-                                        (
-                                            Token(SyntaxKind.SemicolonToken)
-                                        )
-                                    )
-                                )
-                        )
+                        SingletonList<MemberDeclarationSyntax>(catalog)
                     )
                 )
             )
@@ -123,5 +58,87 @@ namespace Pug.SourceGeneration
                     )
                 )
             );
+
+        private static ExpressionSyntax CreateNamespaceReference(NameSyntax name) => name is QualifiedNameSyntax qualifiedName
+            ? MemberAccessExpression
+            (
+                SyntaxKind.SimpleMemberAccessExpression,
+                CreateNamespaceReference(qualifiedName.Left),
+                qualifiedName.Right
+            )
+            : AliasQualifiedName
+            (
+                IdentifierName(Token(SyntaxKind.GlobalKeyword)),
+                (SimpleNameSyntax) name
+            );
+        #endregion
+
+        /// <summary>
+        /// Emits the public catalog property for one validated template export.
+        /// </summary>
+        public static CompilationUnitSyntax Emit(string memberName, TypeSyntax dataType, string generatedTypeName) => CreateCompilationUnit
+        (
+            CreateCatalogDeclaration().WithMembers
+            (
+                SingletonList<MemberDeclarationSyntax>
+                (
+                    PropertyDeclaration
+                    (
+                        CreateType(compilationContext: null, typeof(RenderDelegate<>), dataType),
+                        Identifier(memberName)
+                    )
+                    .WithModifiers
+                    (
+                        TokenList
+                        (
+                            Token(SyntaxKind.PublicKeyword),
+                            Token(SyntaxKind.StaticKeyword)
+                        )
+                    )
+                    .WithAccessorList
+                    (
+                        AccessorList
+                        (
+                            SingletonList
+                            (
+                                AccessorDeclaration(SyntaxKind.GetAccessorDeclaration).WithSemicolonToken
+                                (
+                                    Token(SyntaxKind.SemicolonToken)
+                                )
+                            )
+                        )
+                    )
+                    .WithInitializer
+                    (
+                        EqualsValueClause
+                        (
+                            MemberAccessExpression
+                            (
+                                SyntaxKind.SimpleMemberAccessExpression,
+                                MemberAccessExpression
+                                (
+                                    SyntaxKind.SimpleMemberAccessExpression,
+                                    CreateNamespaceReference(DocumentLowerer.Namespace.Name),
+                                    IdentifierName(generatedTypeName)
+                                ),
+                                IdentifierName(DocumentLowerer.RenderMethodName)
+                            )
+                        )
+                    )
+                    .WithSemicolonToken
+                    (
+                        Token(SyntaxKind.SemicolonToken)
+                    )
+                )
+            )
+        );
+
+        /// <summary>
+        /// Emits the generated metadata applied once to the partial template catalog.
+        /// </summary>
+        public static CompilationUnitSyntax EmitMetadata() => CreateCompilationUnit
+        (
+            CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(compilationContext: null))
+        );
     }
 }

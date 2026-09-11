@@ -1,5 +1,6 @@
 {
   "Usings": [],
+  "DocType": null,
   "Body": [
     {
       "$type": "ElementNode",
@@ -59,7 +60,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022Documentation\u0022",
-              "MustEscape": true,
+              "MustEscape": false,
               "Source": "ElementsAndAttributes.pug@2:19-2:32"
             }
           ],

@@ -34,8 +34,8 @@ namespace Pug.ASTLowerer
 
         /// <summary>
         /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
-        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, ...)</c> or
-        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, ...)</c>, or appends the
+        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, ...)</c> or
+        /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, ...)</c>, or appends the
         /// content argument to the immediately preceding generated invocation with the same escaping mode.
         /// </summary>
         private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
@@ -50,7 +50,7 @@ namespace Pug.ASTLowerer
                     ),
                     Token(SyntaxKind.QuestionToken)
                 ),
-                node.Expression
+                context.SetSourceMapping(node.Expression)
             );
 
             SyntaxAnnotation annotation = node.MustEscape ? s_escapedContentWriteAnnotation : s_trustedContentWriteAnnotation;
@@ -58,9 +58,9 @@ namespace Pug.ASTLowerer
             int lastIndex = output.Count - 1;
 
             // LoweringContext dispatches the nodes in "Text #{expression}" separately. The first node creates:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, (object?) "Text ");
+            //   HtmlWriterExtensions.WriteContent(__htmlWriter, (object?) "Text ");
             // The second node extends that generated statement to:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, (object?) "Text ", (object?) expression);
+            //   HtmlWriterExtensions.WriteContent(__htmlWriter, (object?) "Text ", (object?) expression);
             // Only generated statements with the same escaping mode are extended, so trusted content and identical
             // calls originating from CodeNode remain separate.
             if (lastIndex >= 0 && output[lastIndex] is ExpressionStatementSyntax statement && statement.HasAnnotation(annotation) && statement.Expression is InvocationExpressionSyntax invocation)
@@ -79,8 +79,8 @@ namespace Pug.ASTLowerer
             }
 
             // No adjacent generated call exists, so create and annotate a new statement:
-            //   HtmlWriterExtensions.WriteContent(htmlWriter, content); or
-            //   HtmlWriterExtensions.WriteTrustedContent(htmlWriter, content);
+            //   HtmlWriterExtensions.WriteContent(__htmlWriter, content); or
+            //   HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, content);
             output.Add
             (
                 ExpressionStatement
@@ -96,10 +96,12 @@ namespace Pug.ASTLowerer
                         ArgumentList
                         (
                             SeparatedList
-                            ([
-                                Argument(context.HtmlWriter),
-                                Argument(content)
-                            ])
+                            (
+                                [
+                                    Argument(context.HtmlWriter),
+                                    Argument(content)
+                                ]
+                            )
                         )
                     )
                 )

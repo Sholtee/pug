@@ -9,6 +9,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -27,9 +28,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludeToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, input.Length + 1)
+                    ),
                     Value = value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -49,9 +53,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new IncludeToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, c_includeStatement.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, c_includeStatement.Length + 1)
+                    ),
                     Value = "includes/nav.pug"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_includeStatement.Length + 1)));
@@ -91,8 +98,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "include")));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "include")));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

@@ -124,6 +124,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Failed to resolve template &quot;{0}&quot;..
+        /// </summary>
+        internal static string TemplateComposer_SourceResolutionFailed {
+            get {
+                return ResourceManager.GetString("TemplateComposer_SourceResolutionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unknown block &quot;{0}&quot;..
         /// </summary>
         internal static string TemplateTokenReader_UnknownBlock {
@@ -133,20 +142,20 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Template reference cannot be empty..
+        ///   Looks up a localized string similar to The &quot;block&quot; directive requires template inheritance..
         /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReference {
+        internal static string TemplateTokenReader_UnexpectedBlock {
             get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReference", resourceCulture);
+                return ResourceManager.GetString("TemplateTokenReader_UnexpectedBlock", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Relative include requires a referring file path..
         /// </summary>
-        internal static string FileTemplateSourceResolver_MissingReferringPath {
+        internal static string TemplateTokenReader_MissingReferringPath {
             get {
-                return ResourceManager.GetString("FileTemplateSourceResolver_MissingReferringPath", resourceCulture);
+                return ResourceManager.GetString("TemplateTokenReader_MissingReferringPath", resourceCulture);
             }
         }
 
@@ -228,6 +237,15 @@ namespace Pug.Properties {
         internal static string Token_Expected {
             get {
                 return ResourceManager.GetString("Token_Expected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Document type can only be set once..
+        /// </summary>
+        internal static string Parser_DocumentTypeAlreadySet {
+            get {
+                return ResourceManager.GetString("Parser_DocumentTypeAlreadySet", resourceCulture);
             }
         }
 
@@ -322,11 +340,29 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Compilation failed: {0}.
+        ///   Looks up a localized string similar to Compilation failed..
         /// </summary>
         internal static string Compiler_CompilationFailed {
             get {
                 return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Source contains errors..
+        /// </summary>
+        internal static string SourceException_Message {
+            get {
+                return ResourceManager.GetString("SourceException_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
+        /// </summary>
+        internal static string ElementLowerer_SelfClosingContent {
+            get {
+                return ResourceManager.GetString("ElementLowerer_SelfClosingContent", resourceCulture);
             }
         }
 
@@ -360,9 +396,9 @@ namespace Pug.Properties {
         /// <summary>
         ///   Looks up a localized string similar to The value is not a supported literal..
         /// </summary>
-        internal static string SyntaxLowererBase_UnsupportedLiteral {
+        internal static string SyntaxFactoryBase_UnsupportedLiteral {
             get {
-                return ResourceManager.GetString("SyntaxLowererBase_UnsupportedLiteral", resourceCulture);
+                return ResourceManager.GetString("SyntaxFactoryBase_UnsupportedLiteral", resourceCulture);
             }
         }
     }

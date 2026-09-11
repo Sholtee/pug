@@ -17,7 +17,7 @@ namespace Pug.Parser
         SourceSpan Source,
         VariableDeclarationSyntax Value,
         VariableDeclarationSyntax? Key,
-        ExpressionSyntax Items,
+        CSharpSyntax<ExpressionSyntax> Items,
         Block Body,
         Block? ElseBody
     ) : Node(Source)
@@ -37,7 +37,7 @@ namespace Pug.Parser
 
             return new EachNode
             (
-                SourceSpan.From(token),
+                token.SourceSpan,
                 token.Value,
                 token.Key,
                 token.Expression,

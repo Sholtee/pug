@@ -1,4 +1,4 @@
 foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
-    htmlWriter.WriteComment(" body");
+    __htmlWriter.WriteComment(" body");
 }

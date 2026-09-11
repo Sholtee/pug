@@ -16,6 +16,14 @@ namespace Pug.SourceGeneration.Tests
     internal sealed class TemplateCatalogEmitterTests() : CodeTestsBase("SourceGeneration")
     {
         [Test]
+        public void EmitMetadata_ShouldCreateAttributedPartialCatalog()
+        {
+            CompilationUnitSyntax result = TemplateCatalogEmitter.EmitMetadata();
+
+            AssertCode(nameof(EmitMetadata_ShouldCreateAttributedPartialCatalog), [result]);
+        }
+
+        [Test]
         public void Emit_ShouldCreatePublicPartialCatalogWithReadOnlyDelegate()
         {
             CompilationUnitSyntax result = TemplateCatalogEmitter.Emit("Page", ParseTypeName("global::Example.PageData"), "Template_Page");

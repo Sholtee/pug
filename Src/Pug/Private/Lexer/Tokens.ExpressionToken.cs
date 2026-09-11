@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -101,34 +102,6 @@ namespace Pug.Lexer
 
             return node;
         }
-
-        private static ExpressionSyntax TrimTrailingWhitespaceTrivia(ExpressionSyntax expression)
-        {
-            SyntaxTriviaList trailingTrivia = expression.GetTrailingTrivia();
-            while (trailingTrivia.Count > 0 && trailingTrivia[^1].IsKind(SyntaxKind.WhitespaceTrivia))
-                trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
-
-            return expression.WithTrailingTrivia(trailingTrivia);
-        }
-
-        private static ExpressionSyntax TrimLeadingWhitespaceTrivia(ExpressionSyntax expression)
-        {
-            SyntaxTriviaList leadingTrivia = expression.GetLeadingTrivia();
-            while (leadingTrivia.Count > 0 && leadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia))
-                leadingTrivia = leadingTrivia.RemoveAt(0);
-
-            return expression.WithLeadingTrivia(leadingTrivia);
-        }
-
-        /// <summary>
-        /// Removes outer whitespace trivia while preserving comments.
-        /// </summary>
-        /// <param name="expression">The expression to trim.</param>
-        /// <returns>The expression without leading or trailing whitespace trivia.</returns>
-        private static ExpressionSyntax TrimOuterWhitespaceTrivia(ExpressionSyntax expression) => TrimTrailingWhitespaceTrivia
-        (
-            TrimLeadingWhitespaceTrivia(expression)
-        );
         #endregion
 
         /// <summary>
@@ -142,7 +115,7 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, out int tokenEnd) =>
+        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, out int tokenEnd) =>
             ReadExpression(source, start, false, out tokenEnd);
 
         /// <summary>
@@ -157,7 +130,7 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, bool consumeFullText, out int tokenEnd)
+        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, bool consumeFullText, out int tokenEnd)
         {
             ExpressionSyntax node = ParseExpression
             (
@@ -179,7 +152,8 @@ namespace Pug.Lexer
             tokenEnd = start + parsedExpressionEnd;
 
             // Outer whitespace remains part of the consumed source but not the parsed expression.
-            return TrimOuterWhitespaceTrivia(node);
+            return new CSharpSyntax<ExpressionSyntax>(source, start, node)
+                .WithoutOuterWhitespaceTrivia();
         }
 
         /// <summary>
@@ -193,7 +167,7 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
+        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
         {
             ExpressionSyntax node = ParseExpression
             (
@@ -209,12 +183,13 @@ namespace Pug.Lexer
             tokenEnd = start + expressionEnd + 1;
 
             // Outer whitespace remains part of the consumed source but not the parsed expression.
-            return TrimOuterWhitespaceTrivia(node);
+            return new CSharpSyntax<ExpressionSyntax>(source, start, node)
+                .WithoutOuterWhitespaceTrivia();
         }
 
         /// <summary>
         /// Gets the <see cref="ExpressionSyntax"/> captured by the token.
         /// </summary>
-        public required ExpressionSyntax Expression { get; init; }
+        public required CSharpSyntax<ExpressionSyntax> Expression { get; init; }
     }
 }

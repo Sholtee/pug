@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 
 using NUnit.Framework;
 
@@ -18,20 +17,25 @@ namespace Pug.Parser.Tests
         #region Private
         private static readonly StartTextToken s_first = new()
         {
-            Document = null,
-            Start = new SourceLocation(1, 1),
-            End = new SourceLocation(1, 2)
+            SourceSpan = new
+            (
+                null,
+                new SourceLocation(1, 1),
+                new SourceLocation(1, 2)
+            )
         };
 
         private static readonly EosToken s_second = new()
         {
-            Document = null,
-            Start = new SourceLocation(1, 2),
-            End = new SourceLocation(1, 2)
+            SourceSpan = new
+            (
+                null,
+                new SourceLocation(1, 2),
+                new SourceLocation(1, 2)
+            )
         };
 
-        private static TokenCursor CreateCursor(params Token[] tokens) =>
-            new(((IEnumerable<Token>) tokens).GetEnumerator());
+        private static TokenCursor CreateCursor(params Token[] tokens) => new(tokens);
         #endregion
 
         [Test]

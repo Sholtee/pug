@@ -20,6 +20,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
+
     [TestFixture]
     internal sealed class LexerTests
     {
@@ -35,6 +37,20 @@ namespace Pug.Lexer.Tests
 
             public override void Write(Utf8JsonWriter writer, TNode value, JsonSerializerOptions options) =>
                 writer.WriteStringValue(value.ToFullString());
+        }
+
+        private sealed class CSharpSyntaxConverter<TNode>(bool includeFullText) : JsonConverter<CSharpSyntax<TNode>> where TNode : CSharpSyntaxNode
+        {
+            public override CSharpSyntax<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+                throw new NotSupportedException();
+
+            public override void Write(Utf8JsonWriter writer, CSharpSyntax<TNode> value, JsonSerializerOptions options)
+            {
+                if (ReferenceEquals(value, CSharpSyntax.Empty))
+                    writer.WriteNullValue();
+                else
+                    writer.WriteStringValue(includeFullText ? value.Syntax.ToFullString() : value.Syntax.ToString());
+            }
         }
 
         private sealed class SyntaxListConverter<TNode> : JsonConverter<SyntaxList<TNode>> where TNode : CSharpSyntaxNode
@@ -61,8 +77,16 @@ namespace Pug.Lexer.Tests
             {
                 if (typeof(Token).IsAssignableFrom(typeInfo.Type))
                 {
-                    JsonPropertyInfo document = typeInfo.Properties.Single(static property => property.Name == nameof(Token.Document));
-                    typeInfo.Properties.Remove(document);
+                    JsonPropertyInfo sourceSpan = typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan));
+                    typeInfo.Properties.Remove(sourceSpan);
+
+                    JsonPropertyInfo start = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.Start));
+                    start.Get = static instance => ((Token) instance).SourceSpan.Start;
+                    typeInfo.Properties.Add(start);
+
+                    JsonPropertyInfo end = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.End));
+                    end.Get = static instance => ((Token) instance).SourceSpan.End;
+                    typeInfo.Properties.Add(end);
                 }
 
                 if (typeInfo.Type != typeof(Token))
@@ -93,6 +117,8 @@ namespace Pug.Lexer.Tests
             {
                 Converters =
                 {
+                    new CSharpSyntaxConverter<ExpressionSyntax>(includeFullText: true),
+                    new CSharpSyntaxConverter<StatementSyntax>(includeFullText: false),
                     new SyntaxNodeConverter<ArgumentListSyntax>(),
                     new SyntaxNodeConverter<ExpressionSyntax>(),
                     new SyntaxNodeConverter<NameSyntax>(),
@@ -127,7 +153,10 @@ namespace Pug.Lexer.Tests
                 };
 
                 if (e is SourceException sourceException)
-                    jsonObject[nameof(SourceException.Location)] = JsonSerializer.SerializeToNode(sourceException.Location, s_serializerOptions);
+                {
+                    jsonObject[nameof(Exception.Message)] = sourceException.Diagnostics[0].Message;
+                    jsonObject[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(sourceException.Diagnostics[0].Location, s_serializerOptions);
+                }
 
                 return jsonObject;
             }

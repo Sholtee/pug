@@ -2,13 +2,13 @@ switch (role)
 {
     case Role.User:
     {
-        htmlWriter.WriteComment(" User");
+        __htmlWriter.WriteComment(" User");
         break;
     }
 
     default:
     {
-        htmlWriter.WriteComment(" Guest");
+        __htmlWriter.WriteComment(" Guest");
         break;
     }
 }

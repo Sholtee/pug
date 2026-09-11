@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -32,9 +33,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, input.Length + 1)
+                    ),
                     Value = value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -54,9 +58,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, tokenEnd + 1)
+                    ),
                     Value = "p"
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
@@ -77,9 +84,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new TagToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, value.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, value.Length + 1)
+                    ),
                     Value = value
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, value.Length + 1)));
@@ -114,8 +124,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<TagToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -27,6 +28,30 @@ namespace Pug.ASTLowerer
         private void Lower(MixinDeclarationNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             ParameterListSyntax parameters = node.Parameters ?? ParameterList();
+
+            if (parameters.Parameters.Count > 0)
+                parameters = parameters.WithParameters
+                (
+                    SeparatedList
+                    (
+                        parameters.Parameters.Select
+                        (
+                            (parameter, index) => parameter.Default is { } @default
+                                ? parameter.WithDefault
+                                (
+                                    @default.WithValue
+                                    (
+                                        context.SetSourceMapping
+                                        (
+                                            node.ParameterDefaults[index]!
+                                        )
+                                    )
+                                )
+                                : parameter
+                        ),
+                        parameters.Parameters.GetSeparators()
+                    )
+                );
 
             output.Add
             (
@@ -73,6 +98,25 @@ namespace Pug.ASTLowerer
         private void Lower(MixinCallNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             ArgumentListSyntax arguments = node.Arguments ?? ArgumentList();
+
+            if (arguments.Arguments.Count > 0)
+                arguments = arguments.WithArguments
+                (
+                    SeparatedList
+                    (
+                        arguments.Arguments.Select
+                        (
+                            (argument, index) => argument.WithExpression
+                            (
+                                context.SetSourceMapping
+                                (
+                                    node.ArgumentExpressions[index]
+                                )
+                            )
+                        ),
+                        arguments.Arguments.GetSeparators()
+                    )
+                );
 
             if (node.Body.Nodes.Count > 0)
             {

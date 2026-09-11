@@ -24,9 +24,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new DotToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 2)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 2)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("\n  text"));
@@ -43,9 +46,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new DotToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 4)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 4)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("\r\n  text"));

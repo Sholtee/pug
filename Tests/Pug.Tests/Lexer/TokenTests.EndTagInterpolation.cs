@@ -23,9 +23,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EndTagInterpolationToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 2)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 2)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));

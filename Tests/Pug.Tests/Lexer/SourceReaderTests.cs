@@ -228,8 +228,9 @@ namespace Pug.Lexer.Tests
             AssertRead(input.ReadUntil(2, ";"), "name");
         }
 
-        [Test]
-        public static void Read_ShouldPreserveBorrowedSpanAcrossGrowth()
+        [TestCase(8)]
+        [TestCase(20)]
+        public static void Read_ShouldPreserveBorrowedSpanAcrossGrowth(int count)
         {
             using SourceReader input = new(new StringReader("xxname" + new string(' ', 20)), minReadBufferLength: 8);
 
@@ -238,9 +239,42 @@ namespace Pug.Lexer.Tests
 
             ReadOnlySpan<char> name = input.Read(0, 4);
 
-            Assert.That(input.Read(0, 20).Length, Is.EqualTo(20));
+            Assert.That(input.Read(0, count).Length, Is.EqualTo(count));
             AssertRead(name, "name");
             AssertRead(input.Read(0, 4), "name");
+        }
+
+        [Test]
+        public static void Read_ShouldPreserveBorrowedSpanAcrossRebase()
+        {
+            const string c_source = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            using SourceReader input = new(new StringReader(c_source), minReadBufferLength: 8);
+
+            _ = input.Read(0, 32);
+            input.Consume(12);
+
+            ReadOnlySpan<char> borrowed = input.Read(0, 6);
+
+            AssertRead(input.Read(0, 24), c_source.Substring(12, 24));
+            AssertRead(borrowed, c_source.Substring(12, 6));
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void Read_ShouldMaintainFixedLookaheadAcrossSmallConsumes(int chunkLength)
+        {
+            const string c_source = "0123456789abcdefghijklmnopqrstuvwxyz";
+            using SourceReader input = new(new ChunkedTextReader(c_source, chunkLength), minReadBufferLength: 8);
+
+            for (int offset = 0; offset < c_source.Length; offset++)
+            {
+                AssertRead(input.Read(0, 8), c_source.Substring(offset, Math.Min(8, c_source.Length - offset)));
+                input.Consume(1);
+            }
+
+            AssertRead(input.Read(0, 8), string.Empty);
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, c_source.Length + 1)));
         }
 
         [Test]
@@ -269,6 +303,23 @@ namespace Pug.Lexer.Tests
             Assert.That(value.ToString(), Is.EqualTo("bc"));
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(input.Peek(0), Is.EqualTo('a'));
+        }
+
+        [TestCase(0, 3, "def")]
+        [TestCase(2, 8, "fghij")]
+        [TestCase(8, 2, "")]
+        [TestCase(2, 0, "")]
+        public static void AppendTo_ShouldUseLogicalOffsetsAfterConsume(int offset, int count, string expected)
+        {
+            using SourceReader input = new(new StringReader("abcdefghij"), minReadBufferLength: 4);
+
+            _ = input.Read(0, 8);
+            input.Consume(3);
+
+            StringBuilder builder = new();
+            input.AppendTo(builder, offset, count);
+
+            Assert.That(builder.ToString(), Is.EqualTo(expected));
         }
 
         [Test]
@@ -444,6 +495,30 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Consume(1), Is.EqualTo(new SourceLocation(3, 2)));
             Assert.That(input.RetainedLength, Is.EqualTo(retainedLength - 1));
             AssertRead(input.Read(0, 1), "h");
+        }
+
+        [Test]
+        public static void Consume_ShouldMaintainRetainedWindowAfterEndOfSource()
+        {
+            using SourceReader input = new(new StringReader("ab\ncdef\nghijklm"), minReadBufferLength: 8);
+
+            _ = input.ReadUntil(0, ";");
+            Assert.That(input.EndOfSource, Is.True);
+
+            Assert.That(input.Consume(8), Is.EqualTo(new SourceLocation(3, 1)));
+            AssertRead(input.Read(0, 8), "ghijklm");
+
+            Assert.That(input.Consume(3), Is.EqualTo(new SourceLocation(3, 4)));
+            AssertRead(input.Read(0, 8), "jklm");
+
+            Assert.That(input.Consume(4), Is.EqualTo(new SourceLocation(3, 8)));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(input.RetainedLength, Is.Zero);
+                Assert.That(input.Peek(0), Is.EqualTo(-1));
+                Assert.That(input.EndOfSource, Is.True);
+            });
         }
     }
 }

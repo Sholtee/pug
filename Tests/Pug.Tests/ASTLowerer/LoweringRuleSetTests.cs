@@ -43,7 +43,7 @@ namespace Pug.ASTLowerer.Tests
                 .GetMethods()
                 .Single(static method => method.Name is nameof(LoweringRuleSet.Register) && method.GetParameters().Length is 1)
                 .MakeGenericMethod(nodeType);
-            LowerNode<Node> duplicate = static (_, _, _) => { };
+            LowerNodeDelegate<Node> duplicate = static (_, _, _) => { };
 
             TargetInvocationException exception = Assert.Throws<TargetInvocationException>
             (
@@ -79,7 +79,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new LoweringRuleSet().Register<TestLowerer>();
 
-            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []));
+            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []));
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringRuleSet rules = new();
             _ = rules.Register<DoctypeNode>(static (_, _, _) => { });
 
-            DoctypeNode node = new(default, "html");
+            DoctypeNode node = new(default, DocType.Html);
 
             Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
         }
@@ -99,7 +99,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringRuleSet rules = new();
             rules = rules.Register<DoctypeNode>(static (_, _, _) => { });
 
-            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []));
+            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []));
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace Pug.ASTLowerer.Tests
                 wasInvoked = true;
             });
 
-            rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), []);
+            rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []);
 
             Assert.That(wasInvoked, Is.True);
         }
@@ -140,7 +140,7 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ShouldPassNodeToRegisteredRule()
         {
             LoweringRuleSet rules = new();
-            DoctypeNode node = new(default, "html"), loweredNode = null!;
+            DoctypeNode node = new(default, DocType.Html), loweredNode = null!;
 
             rules = rules.Register<DoctypeNode>((actualNode, _, _) => loweredNode = actualNode);
 
@@ -158,7 +158,7 @@ namespace Pug.ASTLowerer.Tests
             rules = rules.Register<DoctypeNode>((_, actualContext, _) => loweringContext = actualContext);
             LoweringContext context = CreateContext(rules);
 
-            rules.Lower(new DoctypeNode(default, "html"), context, []);
+            rules.Lower(new DoctypeNode(default, DocType.Html), context, []);
 
             Assert.That(loweringContext, Is.SameAs(context));
         }
@@ -172,7 +172,7 @@ namespace Pug.ASTLowerer.Tests
             rules = rules.Register<DoctypeNode>((_, _, actualOutput) => loweredOutput = actualOutput);
             List<StatementSyntax> output = [];
 
-            rules.Lower(new DoctypeNode(default, "html"), CreateContext(rules), output);
+            rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), output);
 
             Assert.That(loweredOutput, Is.SameAs(output));
         }
@@ -182,7 +182,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new();
             rules = rules.Register<Node>(static (_, _, _) => { });
-            DoctypeNode node = new(default, "html");
+            DoctypeNode node = new(default, DocType.Html);
 
             Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
         }
@@ -191,7 +191,7 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ShouldReportMissingRegistrationWithNodeAndSource()
         {
             LoweringRuleSet rules = new();
-            DoctypeNode node = new(default, "html");
+            DoctypeNode node = new(default, DocType.Html);
 
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>
             (

@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,7 +15,9 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using Exceptions;
     using Parser;
+    using Properties;
     using Runtime;
 
     /// <summary>
@@ -43,19 +46,63 @@ namespace Pug.ASTLowerer
             )
         );
 
+        private static bool HasMeaningfulContent(Block body) => body.Nodes.Any
+        (
+            static node =>
+                node is not TextNode text ||
+                text.Expression.Syntax is not LiteralExpressionSyntax literal ||
+                literal.Kind() is not SyntaxKind.StringLiteralExpression ||
+                !string.IsNullOrWhiteSpace(literal.Token.ValueText)
+        );
+
+        private static bool IsVoidElement(string? name) => name is
+            "area" or
+            "base" or
+            "br" or
+            "col" or
+            "embed" or
+            "hr" or
+            "img" or
+            "input" or
+            "link" or
+            "meta" or
+            "param" or
+            "source" or
+            "track" or
+            "wbr";
+
         private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            // htmlWriter.WriteStartElement("div"); or
-            // htmlWriter.WriteStartElement((elementName).ToString());
-            ExpressionSyntax name = node.Name.Kind() is SyntaxKind.StringLiteralExpression ? node.Name : InvocationExpression
-            (
-                MemberAccessExpression
+            string? staticName = node.Name.Syntax is LiteralExpressionSyntax literal && literal.Kind() is SyntaxKind.StringLiteralExpression
+                ? literal.Token.ValueText
+                : null;
+
+            bool
+                implicitVoid = context.DocumentMode is not DocumentMode.Xml && IsVoidElement(staticName),
+                empty = node.IsSelfClosing || implicitVoid,
+                terse = context.DocumentMode is DocumentMode.Html;
+
+            if (implicitVoid && HasMeaningfulContent(node.Body))
+                throw new SourceException
                 (
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    ParenthesizedExpression(node.Name),
-                    IdentifierName(nameof(object.ToString))
-                )
-            );
+                    string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, staticName),
+                    node.Source.Start,
+                    node.Source.Document
+                );
+
+            // __htmlWriter.WriteStartElement("div"); or
+            // __htmlWriter.WriteStartElement((elementName).ToString());
+            ExpressionSyntax
+                sourceName = context.SetSourceMapping(node.Name),
+                name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
+                (
+                    MemberAccessExpression
+                    (
+                        SyntaxKind.SimpleMemberAccessExpression,
+                        ParenthesizedExpression(sourceName),
+                        IdentifierName(nameof(object.ToString))
+                    )
+                );
 
             output.Add
             (
@@ -83,9 +130,9 @@ namespace Pug.ASTLowerer
                                 CreateLiteral(context, item.Name)
                             );
 
-                            if (item.HasValue)
+                            if (item.Expression is { } expression)
                             {
-                                arguments.Add(item.Expression);
+                                arguments.Add(context.SetSourceMapping(expression));
 
                                 if (!item.MustEscape)
                                     arguments.Add(CreateLiteral(context, false));
@@ -95,7 +142,7 @@ namespace Pug.ASTLowerer
 
                         case ElementAttributeSpread spread:
                             // Spreads pass their dictionary expression and append false only for trusted values.
-                            arguments.Add(spread.Expression);
+                            arguments.Add(context.SetSourceMapping(spread.Expression));
 
                             if (!spread.MustEscape)
                                 arguments.Add(CreateLiteral(context, false));
@@ -116,8 +163,9 @@ namespace Pug.ASTLowerer
                 // Call the extension as a fully qualified static method because generated documents do not import
                 // Pug.Runtime:
                 //   global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-                //       htmlWriter, new global::Pug.Runtime.AttributeItem(...), ...);
+                //       __htmlWriter, false, new global::Pug.Runtime.AttributeItem(...), ...);
                 attributes.Insert(0, context.HtmlWriter);
+                attributes.Insert(1, CreateLiteral(context, terse));
 
                 output.Add
                 (
@@ -131,19 +179,28 @@ namespace Pug.ASTLowerer
             }
 
             // Emit non-empty bodies as blocks so generated C# indentation and lexical scope mirror the element tree.
-            if (node.Body.Nodes.Count > 0)
+            if (!empty && node.Body.Nodes.Count > 0)
                 output.Add(context.LowerAsBlock(node.Body));
 
-            // Slash-terminated elements let HtmlWriter produce the empty-element form; regular elements always emit
-            // a full closing tag.
-            output.Add
-            (
-                CreateCall
+            if (empty)
+            {
+                output.Add
                 (
-                    context.HtmlWriter,
-                    node.IsSelfClosing ? nameof(HtmlWriter.WriteEndElement) : nameof(HtmlWriter.WriteFullEndElement)
-                )
-            );
+                    CreateCall
+                    (
+                        context.HtmlWriter,
+                        nameof(HtmlWriter.WriteEmptyElement),
+                        CreateLiteral(context, terse && implicitVoid && !node.IsSelfClosing)
+                    )
+                );
+            }
+            else
+            {
+                output.Add
+                (
+                    CreateCall(context.HtmlWriter, nameof(HtmlWriter.WriteFullEndElement))
+                );
+            }
         }
         #endregion
 

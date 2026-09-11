@@ -1,5 +1,6 @@
 {
   "Usings": [],
+  "DocType": null,
   "Body": [
     {
       "$type": "FilterNode",
@@ -22,7 +23,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022  # Heading\\n  Welcome \u0022",
-          "MustEscape": true,
+          "MustEscape": false,
           "Source": "Filter.pug@2:1-3:11"
         },
         {
@@ -34,7 +35,7 @@
         {
           "$type": "TextNode",
           "Expression": "\u0022\\n\u0022",
-          "MustEscape": true,
+          "MustEscape": false,
           "Source": "Filter.pug@3:18-4:1"
         }
       ],

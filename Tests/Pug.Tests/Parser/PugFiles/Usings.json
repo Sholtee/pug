@@ -4,10 +4,21 @@
     "System.Collections.Generic",
     "System.Linq"
   ],
+  "DocType": {
+    "Name": "html",
+    "PublicId": null,
+    "SystemId": null,
+    "Mode": 1
+  },
   "Body": [
     {
       "$type": "DoctypeNode",
-      "Value": "html",
+      "Type": {
+        "Name": "html",
+        "PublicId": null,
+        "SystemId": null,
+        "Mode": 1
+      },
       "Source": "Usings.pug@4:1-4:13"
     }
   ]

@@ -34,7 +34,7 @@ namespace Pug.Parser
 
             return new FilterNode
             (
-                SourceSpan.From(token),
+                token.SourceSpan,
                 token.Value,
                 arguments,
                 parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty

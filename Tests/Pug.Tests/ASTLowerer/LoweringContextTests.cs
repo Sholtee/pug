@@ -5,8 +5,10 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
@@ -15,11 +17,13 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Compilation;
+    using Lexer;
     using Parser;
 
     [TestFixture]
     internal sealed class LoweringContextTests
     {
+        #region Private
         private static LoweringContext CreateContext()
         {
             LoweringRuleSet rules = new();
@@ -29,12 +33,160 @@ namespace Pug.ASTLowerer.Tests
                 (
                     ExpressionStatement
                     (
-                        IdentifierName(node.Value)
+                        IdentifierName(node.Type.Name)
                     )
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null);
+            return new LoweringContext(rules, LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.NonTerse);
+        }
+
+        private static LoweringContext CreateContext(bool requiresSerializableOutput)
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
+
+            return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.NonTerse);
+        }
+
+        private static SourceSpan CreateSourceSpan() => new
+        (
+            new SourceDocument("Views/Page.pug"),
+            new SourceLocation(2, 3),
+            new SourceLocation(4, 5)
+        );
+
+        private static CompilationUnitSyntax CreateUnit(params StatementSyntax[] statements) => CompilationUnit().AddMembers
+        (
+            ClassDeclaration("Page").AddMembers
+            (
+                MethodDeclaration(PredefinedType(Token(SyntaxKind.VoidKeyword)), "Render")
+                    .WithBody(Block(statements))
+            )
+        );
+        #endregion
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SetSourceMapping_NullSourceShouldReturnOriginalExpression(bool requiresSerializableOutput)
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput);
+            ExpressionSyntax expression = IdentifierName("value");
+
+            Assert.That(context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(expression, null)), Is.SameAs(expression));
+        }
+
+        [Test]
+        public void SetSourceMapping_SourceShouldBeAppliedImmediatelyWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            ExpressionSyntax expression = IdentifierName("value");
+            SourceSpan source = CreateSourceSpan();
+
+            ExpressionSyntax mapped = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(expression, source));
+
+            Assert.That(mapped.ToFullString(), Is.EqualTo(expression.WithSourceMapping(source).ToFullString()));
+        }
+
+        [Test]
+        public void SetSourceMapping_SourceShouldUseExpressionPlaceholderWhenSerializationRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: true);
+
+            ExpressionSyntax mapped = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(ParseExpression("first + second"), CreateSourceSpan()));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(mapped, Is.TypeOf<IdentifierNameSyntax>());
+                Assert.That(mapped.ContainsAnnotations, Is.True);
+            });
+        }
+
+        [Test]
+        public void SetSourceMapping_SourceShouldUseStatementPlaceholderWhenSerializationRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: true);
+            StatementSyntax statement = ParseStatement("{ first(); second(); }");
+
+            StatementSyntax mapped = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, CreateSourceSpan()));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(mapped, Is.TypeOf<EmptyStatementSyntax>());
+                Assert.That(mapped.ContainsAnnotations, Is.True);
+            });
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SetSourceMapping_NullSourceShouldReturnOriginalStatement(bool requiresSerializableOutput)
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput);
+            StatementSyntax statement = ParseStatement("Call();");
+
+            Assert.That(context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, null)), Is.SameAs(statement));
+        }
+
+        [Test]
+        public void SetSourceMapping_StatementSourceShouldBeAppliedImmediatelyWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            StatementSyntax statement = ParseStatement("Call();");
+            SourceSpan source = CreateSourceSpan();
+
+            StatementSyntax mapped = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(statement, source));
+
+            Assert.That(mapped.ToFullString(), Is.EqualTo(statement.WithSourceMapping(source).ToFullString()));
+        }
+
+        [Test]
+        public void FinalizeUnit_WithoutMappingsShouldReturnOriginalUnitWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            CompilationUnitSyntax unit = CompilationUnit().AddMembers(ClassDeclaration("Page"));
+
+            Assert.That(context.FinalizeUnit(unit), Is.SameAs(unit));
+        }
+
+        [Test]
+        public void FinalizeUnit_WithoutMappingsShouldNormalizeUnitWhenSerializationRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: true);
+            CompilationUnitSyntax unit = CompilationUnit().AddMembers(ClassDeclaration("Page"));
+
+            CompilationUnitSyntax finalized = context.FinalizeUnit(unit);
+
+            Assert.That(finalized.ToFullString(), Is.EqualTo(unit.NormalizeWhitespace(eol: "\n").ToFullString()));
+        }
+
+        [Test]
+        public void FinalizeUnit_DeferredMappingShouldRestoreExpressionAndHideGeneratedCode()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: true);
+            ExpressionSyntax expression = context.SetSourceMapping(new CSharpSyntax<ExpressionSyntax>(IdentifierName("value"), CreateSourceSpan()));
+            MethodDeclarationSyntax method = MethodDeclaration(PredefinedType(Token(SyntaxKind.VoidKeyword)), "Render")
+                .WithBody(Block(ExpressionStatement(expression)));
+
+            CompilationUnitSyntax
+                unit = CompilationUnit().AddMembers(ClassDeclaration("Page").AddMembers(method)),
+                finalized = context.FinalizeUnit(unit);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(finalized.ToFullString(), Does.StartWith("#line hidden\n"));
+                Assert.That(finalized.ToFullString(), Does.Contain("#line (2, 3) - (4, 5) \"Views/Page.pug\"\n"));
+                Assert.That(finalized.DescendantNodes().OfType<IdentifierNameSyntax>().Single().Identifier.ValueText, Is.EqualTo("value"));
+            });
+        }
+
+        [Test]
+        public void FinalizeUnit_StatementMappingsShouldRemainAppliedWhenSerializationNotRequired()
+        {
+            LoweringContext context = CreateContext(requiresSerializableOutput: false);
+            StatementSyntax statement = context.SetSourceMapping(new CSharpSyntax<StatementSyntax>(ParseStatement("Call();"), CreateSourceSpan()));
+            CompilationUnitSyntax unit = CreateUnit(statement);
+
+            Assert.That(context.FinalizeUnit(unit), Is.SameAs(unit));
         }
 
         [Test]
@@ -45,7 +197,7 @@ namespace Pug.ASTLowerer.Tests
 
             context.Lower
             (
-                new Block(new DoctypeNode(default, "statement")),
+                new Block(new DoctypeNode(default, DocType.Parse("statement"))),
                 output
             );
 
@@ -67,8 +219,8 @@ namespace Pug.ASTLowerer.Tests
             (
                 new Block
                 (
-                    new DoctypeNode(default, "first"),
-                    new DoctypeNode(default, "second")
+                    new DoctypeNode(default, DocType.Parse("first")),
+                    new DoctypeNode(default, DocType.Parse("second"))
                 ),
                 output
             );
@@ -86,7 +238,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            SyntaxList<StatementSyntax> statements = context.Lower(new Block(new DoctypeNode(default, "statement")));
+            SyntaxList<StatementSyntax> statements = context.Lower(new Block(new DoctypeNode(default, DocType.Parse("statement"))));
 
             Assert.Multiple(() =>
             {
@@ -102,7 +254,7 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.That
             (
-                context.LowerAsBlock(new Block(new DoctypeNode(default, "statement"))).NormalizeWhitespace(eol: Environment.NewLine).ToFullString(),
+                context.LowerAsBlock(new Block(new DoctypeNode(default, DocType.Parse("statement")))).NormalizeWhitespace(eol: Environment.NewLine).ToFullString(),
                 Is.EqualTo(string.Join(Environment.NewLine, "{", "    statement;", "}"))
             );
         }
@@ -111,8 +263,8 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeRequest()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            LoweringContext context = new(rules, request, null);
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringContext context = new(rules, request, null, DocumentMode.NonTerse);
 
             Assert.That(context.Request, Is.SameAs(request));
         }
@@ -121,11 +273,25 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeCompilationContext()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringContext context = new(rules, request, compilationContext);
+            LoweringContext context = new(rules, request, compilationContext, DocumentMode.NonTerse);
 
             Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
+        }
+
+        [Test]
+        public void Constructor_ShouldExposeDocumentMode()
+        {
+            LoweringContext context = new
+            (
+                new LoweringRuleSet(),
+                LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                null,
+                DocumentMode.Xml
+            );
+
+            Assert.That(context.DocumentMode, Is.EqualTo(DocumentMode.Xml));
         }
 
         [Test]
@@ -133,7 +299,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("htmlWriter"));
+            Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("__htmlWriter"));
         }
 
         [Test]
@@ -149,7 +315,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.Options.ToString(), Is.EqualTo("options"));
+            Assert.That(context.Options.ToString(), Is.EqualTo("__options"));
         }
 
         [Test]

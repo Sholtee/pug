@@ -23,9 +23,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 1)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 1)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
@@ -41,9 +44,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 1)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 1)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('\n'));
@@ -61,9 +67,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new NewlineToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 1),
-                    End = new SourceLocation(2, 1)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 1),
+                        new SourceLocation(2, 1)
+                    )
                 }));
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
             Assert.That(source.Peek(0), Is.EqualTo(-1));

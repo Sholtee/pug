@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -12,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -23,7 +25,7 @@ namespace Pug.Lexer
         #region Private
         private const string c_nestedIndentation = "  ";
 
-        private static SyntaxList<StatementSyntax> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
+        private static List<CSharpSyntax<StatementSyntax>> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
         {
             const string
                 c_blockPrefix = "{\n",
@@ -55,7 +57,22 @@ namespace Pug.Lexer
                 throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
             }
 
-            return body.Statements;
+            return
+            [
+                ..body.Statements.Select
+                (
+                    statement => new CSharpSyntax<StatementSyntax>
+                    (
+                        statement,
+                        new SourceSpan
+                        (
+                            source.Document,
+                            source.GetLocation(valueStart + statement.SpanStart - c_blockPrefix.Length),
+                            source.GetLocation(Math.Min(valueStart + statement.Span.End - c_blockPrefix.Length, tokenEnd))
+                        )
+                    )
+                )
+            ];
         }
 
         private static void WriteNested(ITextOutput output, string value)
@@ -73,7 +90,7 @@ namespace Pug.Lexer
                 if (valueEnd > valueStart)
                 {
                     output.Write(c_nestedIndentation);
-                    output.Write(value.Substring(valueStart, valueEnd - valueStart));
+                    output.Write(value[valueStart..valueEnd]);
                 }
 
                 if (valueEnd == value.Length)
@@ -108,7 +125,7 @@ namespace Pug.Lexer
                 ReadOnlySpan<char> value = source.ReadUntil(valueStart, c_lineBreakCharacters);
                 int tokenEnd = valueStart + value.Length;
 
-                SyntaxList<StatementSyntax> statements = ParseStatements
+                List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
                 (
                     source,
                     // A PUG line terminates inline unbuffered code, so make that delimiter
@@ -122,8 +139,8 @@ namespace Pug.Lexer
                 // When the user already supplied the terminator, the parser-only one becomes
                 // a final empty statement. Remove only that artifact and retain every
                 // statement originating from the source.
-                if (statements[^1] is EmptyStatementSyntax)
-                    statements = statements.RemoveAt(statements.Count - 1);
+                if (statements[^1].Syntax is EmptyStatementSyntax)
+                    statements.RemoveAt(statements.Count - 1);
 
                 // For comment-only input, the parser-only terminator is the sole statement.
                 // Removing it must not turn the token into an apparently valid empty list.
@@ -132,10 +149,13 @@ namespace Pug.Lexer
 
                 return new UnbufferedCodeToken
                 {
-                    Document = source.Document,
-                    Start = start,
                     Statements = statements,
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        start,
+                        source.Consume(tokenEnd)
+                    )
                 };
             }
 
@@ -156,7 +176,7 @@ namespace Pug.Lexer
                     tokenEnd = contentStart + source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
                 }
 
-                SyntaxList<StatementSyntax> statements = ParseStatements
+                List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
                 (
                     source,
                     // Preserve indentation and line endings so Roslyn's character offsets
@@ -171,34 +191,38 @@ namespace Pug.Lexer
 
                 return new UnbufferedCodeToken
                 {
-                    Document = source.Document,
-                    Start = start,
                     Statements = statements,
-                    End = source.Consume(tokenEnd)
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        start,
+                        source.Consume(tokenEnd)
+                    )
                 };
             }
         }
 
         /// <summary>
-        /// Gets the parsed C# statements.
+        /// Gets the parsed C# statements together with their original source spans.
         /// </summary>
-        public required SyntaxList<StatementSyntax> Statements { get; init; }
+        public required IReadOnlyList<CSharpSyntax<StatementSyntax>> Statements { get; init; }
 
         public override void WriteTo(ITextOutput output)
         {
             output.Write("-");
-            output.WriteLine();
 
             for (int index = 0; index < Statements.Count; index++)
             {
-                if (index > 0)
-                    output.WriteLine();
+                output.WriteLine();
 
-                string value = Statements[index]
-                    .NormalizeWhitespace(indentation: c_nestedIndentation, eol: output.NewLine)
-                    .ToFullString();
-
-                WriteNested(output, value);
+                WriteNested
+                (
+                    output,
+                    Statements[index]
+                        .Syntax
+                        .NormalizeWhitespace(indentation: c_nestedIndentation, eol: output.NewLine)
+                        .ToFullString()
+                );
             }
         }
     }

@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>

@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Pug.Properties;
 
     [TestFixture]
@@ -35,8 +36,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<LayoutToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 2)));
         }
 
         [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]

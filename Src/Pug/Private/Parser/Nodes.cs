@@ -5,6 +5,8 @@
 ********************************************************************************/
 namespace Pug.Parser
 {
+    using Lexer;
+
     /// <summary>
     /// Base type for PUG document nodes.
     /// </summary>

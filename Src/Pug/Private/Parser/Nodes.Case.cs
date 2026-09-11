@@ -14,12 +14,12 @@ namespace Pug.Parser
     /// <summary>
     /// Represents one <c>when</c> or <c>default</c> section. A null body falls through to the next section.
     /// </summary>
-    internal sealed record CaseSection(SourceSpan Source, ExpressionSyntax? Value, Block? Body);
+    internal sealed record CaseSection(SourceSpan Source, CSharpSyntax<ExpressionSyntax>? Value, Block? Body);
 
     /// <summary>
     /// Represents a PUG case statement.
     /// </summary>
-    internal sealed record CaseNode(SourceSpan Source, ExpressionSyntax Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
+    internal sealed record CaseNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
     {
         /// <summary>
         /// Parses a case statement after its introducing token has been consumed.
@@ -36,7 +36,7 @@ namespace Pug.Parser
                 parser.SkipNewlines();
 
                 if (parser.TryConsume<OutdentToken>(out _))
-                    return new CaseNode(SourceSpan.From(token), token.Expression, sections);
+                    return new CaseNode(token.SourceSpan, token.Expression, sections);
 
                 switch (parser.Current)
                 {
@@ -44,12 +44,7 @@ namespace Pug.Parser
                         parser.Consume<WhenToken>();
                         sections.Add
                         (
-                            new CaseSection
-                            (
-                                SourceSpan.From(branch),
-                                branch.Expression,
-                                ParseSectionBody(parser)
-                            )
+                            new CaseSection(branch.SourceSpan, branch.Expression, ParseSectionBody(parser))
                         );
                         break;
 
@@ -60,7 +55,7 @@ namespace Pug.Parser
                         (
                             new CaseSection
                             (
-                                SourceSpan.From(@default),
+                                @default.SourceSpan,
                                 null,
                                 ParseSectionBody(parser)
                             )

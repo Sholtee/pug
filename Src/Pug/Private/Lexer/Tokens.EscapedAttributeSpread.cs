@@ -7,6 +7,7 @@ using System;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -59,22 +60,27 @@ namespace Pug.Lexer
 
             int
                 itemEnd = FindItemEnd(source, operatorStart + c_operator.Length),
-                nameStart = leadingWhitespace + 1;
-
-            int trailingOffset = GetTrailingOffset(source, itemEnd);
+                nameStart = leadingWhitespace + 1,
+                trailingOffset = GetTrailingOffset(source, itemEnd);
 
             token = new EscapedAttributeSpreadToken
             {
-                Document = source.Document,
-                HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                Start = source.Consume(leadingWhitespace),
-                Expression = null!, // A value must not be written for an escaped spread name.
+                Expression = CSharpSyntax.Empty, // A value must not be written for an escaped spread name.
+                HasFollowingItem = source.Peek
+                (
+                    trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)
+                ) is not (-1 or ')'),
                 MustEscape = false,
                 Name = source.Read(nameStart, itemEnd - nameStart - 1).ToString(),
-                End = source.Consume(itemEnd - leadingWhitespace),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.GetLocation(leadingWhitespace),
+                    source.GetLocation(itemEnd)
+                )
             };
 
-            source.Consume(trailingOffset - itemEnd);
+            source.Consume(trailingOffset);
 
             return true;
         }

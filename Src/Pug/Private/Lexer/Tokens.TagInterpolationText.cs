@@ -23,10 +23,13 @@ namespace Pug.Lexer
 
             token = new TagInterpolationTextToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,
-                End = source.Consume(textEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(textEnd)
+                )
             };
 
             return true;

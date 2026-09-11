@@ -3,10 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -15,6 +14,7 @@ using Microsoft.CodeAnalysis.Emit;
 
 namespace Pug.Compilation
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -30,7 +30,8 @@ namespace Pug.Compilation
             SyntaxTree syntaxTree = CSharpSyntaxTree.Create
             (
                 compilationUnit,
-                new CSharpParseOptions(LanguageVersion.Latest)
+                new CSharpParseOptions(LanguageVersion.Latest),
+                path: assemblyName + ".g.cs"
             );
 
             CSharpCompilation compilation = CSharpCompilation.Create
@@ -49,16 +50,34 @@ namespace Pug.Compilation
 
             if (!result.Success)
             {
-                string errors = string.Join
-                (
-                    Environment.NewLine,
-                    result
-                        .Diagnostics
-                        .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
-                        .Select(static diagnostic => diagnostic.ToString())
-                );
+                CompilationException compilationException = new(result.Diagnostics);
 
-                throw new InvalidOperationException(string.Format(Resources.Compiler_CompilationFailed, errors));
+                ImmutableList<SourceDiagnostic> sourceErrorDiagnostics = ImmutableList<SourceDiagnostic>.Empty;
+
+                foreach (Diagnostic diagnostic in result.Diagnostics)
+                {
+                    if (diagnostic.Location.GetMappedLineSpan() is not { IsValid: true, HasMappedPath: true } mapped || diagnostic.Severity is not DiagnosticSeverity.Error)
+                        continue;
+
+                    sourceErrorDiagnostics = sourceErrorDiagnostics.Add
+                    (
+                        new SourceDiagnostic
+                        (
+                            diagnostic.GetMessage(Resources.Culture),
+                            (SourceDiagnosticSeverity) diagnostic.Severity,
+                            new SourceLocation(mapped.StartLinePosition.Line + 1, mapped.StartLinePosition.Character + 1),
+                            new SourceDocument(mapped.Path)
+                        )
+                        {
+                            Code = diagnostic.Id
+                        }
+                    );
+                }
+
+                if (sourceErrorDiagnostics.Count > 0)
+                    throw SourceException.FromDiagnostics(sourceErrorDiagnostics, compilationException);
+
+                throw compilationException;
             }
 
             if (output.CanSeek)

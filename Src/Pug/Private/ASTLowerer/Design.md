@@ -2,27 +2,27 @@
 
 ## Purpose
 
-The AST lowerer converts the parsed PUG document into a Roslyn C# syntax tree. Its structure follows the same modular approach used by tokenization and node parsing:
+The AST lowerer converts a parsed PUG document into a Roslyn C# syntax tree. Like tokenization and node parsing, it uses separate modules:
 
-- `DocumentLowerer` composes the rule set and per-operation context while creating the document-wide C# scaffolding.
+- `DocumentLowerer` combines rules and per-operation context, and creates document-wide C# scaffolding.
 - `LoweringRuleSet` dispatches concrete parser nodes to registered lowerers.
-- Concrete lowerers own the C# generation for related node types.
-- `LoweringContext` holds mutable state, including an optional runtime `CompilationContext`, for one lowering operation and provides recursive block lowering.
-- `SyntaxLowererBase` supplies the shared Roslyn construction helpers.
+- Concrete lowerers generate C# for related node types.
+- `LoweringContext` holds per-operation mutable state, including an optional runtime `CompilationContext`, and lowers nested blocks.
+- `SyntaxLowererBase` provides shared Roslyn construction helpers.
 
-The generated syntax and its intended behavior are documented in [GeneratedCode.md](GeneratedCode.md).
+See [GeneratedCode.md](GeneratedCode.md) for generated syntax and behavior.
 
-Source-generator orchestration and catalog emission are documented in [SourceGeneration/Design.md](../SourceGeneration/Design.md).
+See [SourceGeneration/Design.md](../SourceGeneration/Design.md) for source-generator orchestration and catalog emission.
 
 ## Design goals
 
 - Keep each PUG construct's lowering logic isolated and independently testable.
-- Make the supported node set explicit through registration.
+- Explicitly register supported nodes.
 - Keep orchestration, per-operation state, and syntax construction separate.
-- Reuse common Roslyn construction code without introducing a detached helper object passed through every lowering call.
-- Support data types obtained either from runtime reflection or from a source generator.
-- Preserve deterministic statement ordering, name generation, and type-reference collection.
-- Scope metadata-reference collection to runtime compilations without requiring it during source generation.
+- Reuse Roslyn construction code without passing a separate helper object through every call.
+- Support data types from runtime reflection and source generators.
+- Keep statement order, generated names, and type-reference collection deterministic.
+- Collect metadata references only for runtime compilations.
 
 ## High-level flow
 
@@ -46,45 +46,48 @@ DocumentLowerer              Owns the selected rule set and creates the C# scaff
 CompilationUnitSyntax
 ```
 
-`Document` and `Block` are structural inputs and are not registered as ordinary node rules. `DocumentLowerer` handles the document boundary, while `LoweringContext` iterates blocks and dispatches each contained `Node`.
+`Document` and `Block` are structural inputs, not registered node rules. `DocumentLowerer` handles the document boundary; `LoweringContext` iterates blocks and dispatches each `Node`.
 
 ## Lowering request
 
-`LoweringRequest` contains immutable information supplied by the caller that is not part of the parsed document.
+`LoweringRequest` holds immutable caller inputs outside the parsed document.
 
 ```csharp
 internal sealed record LoweringRequest
 {
-    public static LoweringRequest CreateForRuntime(Type dataType, CompilationContext? compilationContext = null, SourceDocument? document = null);
+    public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false);
 
-    public static LoweringRequest CreateForSourceGeneration(INamedTypeSymbol dataType, string stableIdentity);
+    public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName);
 
     public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
 
     public TypeSyntax DataType { get; }
 
     public string GeneratedTypeName { get; }
+
+    public bool RequiresSerializableOutput { get; }
 }
 ```
 
-The property is named `DataType`, following existing parser model properties such as `ExpressionSyntax Value` and `ExpressionSyntax Items`.
+The name `DataType` follows parser properties such as `ExpressionSyntax Value` and `ExpressionSyntax Items`.
 
-The factories retain enough type metadata to determine the public readable instance properties while exposing a common `TypeSyntax` boundary to lowerers:
+The factories retain metadata for public readable instance properties and expose types as `TypeSyntax` to lowerers:
 
-- Runtime compilation creates a `CompilationContext` and constructs the request through `CreateForRuntime`. The factory reflects the data properties, converts its reflection-backed `Type` values to fully qualified syntax, and registers them through that context.
-- Symbol-backed callers use `CreateForSourceGeneration` without a `CompilationContext`; the caller requirements are documented in the [source-generation design](../SourceGeneration/Design.md#lowering-request).
+- Runtime compilation creates a `CompilationContext` and calls `CreateForRuntime`. The factory reflects data properties, converts reflection-backed `Type` values to fully qualified syntax, and registers them with the context.
+- Symbol-backed callers use `CreateForSourceGeneration` without a `CompilationContext`. See the [source-generation requirements](../SourceGeneration/Design.md#lowering-request).
 
-Generated holder names use the following policy:
+Generated holder naming:
 
-- Every generated implementation holder belongs to the `Pug.Generated` namespace and is internal to its consuming assembly.
-- A stable identity produces a deterministic `Template_<hash>` name. The hash includes both the identity and `DataType`, preventing the same template compiled against different data contracts from colliding.
-- Runtime compilation derives its stable identity from the associated `SourceDocument` logical name. Path separators and Unicode are normalized, while the machine-specific physical path is used only for I/O. A document without a logical name is anonymous and receives a random `Template_<guid>` name.
+- Holders are internal to the consuming assembly, in namespace `Pug.Generated`.
+- A stable identity produces a deterministic `Template_<hash>` name. Hashing both the identity and `DataType` avoids collisions between data contracts for the same template.
+- Runtime identity comes from the `SourceDocument` logical name, with normalized path separators and Unicode. The machine-specific physical path is used only for I/O. Anonymous documents have no logical name and receive a random `Template_<guid>` name.
+- `TemplatePath` retains the normalized logical name for `TemplateSourceAttribute`. Anonymous runtime templates omit source metadata.
 
-Deterministic names normalize identity path separators and Unicode, then hash its UTF-8 representation, a null separator, and normalized `DataType` syntax with SHA-256. The first 128 bits are rendered as 32 uppercase hexadecimal characters. Random runtime names use the same 32-character representation for a new GUID.
+Deterministic names use SHA-256 over the normalized identity's UTF-8 bytes, a null separator, and normalized `DataType` syntax. The first 128 bits become 32 uppercase hexadecimal characters. Random runtime names use the same format for a new GUID.
 
 ## Document-lowering entry point
 
-`DocumentLowerer` is the composition root and public entry point of the internal lowering subsystem. Its parameterless constructor reuses one immutable default rule set, while its primary constructor accepts an alternative rule set for focused tests or another explicit composition. An optional `CompilationContext` is supplied to each lowering operation instead of being retained by the lowerer.
+`DocumentLowerer` composes the internal lowering subsystem and exposes its public entry point. Its parameterless constructor reuses one immutable default rule set. Its primary constructor accepts alternative rules for focused tests or explicit composition. Each operation receives an optional `CompilationContext`; the lowerer does not retain it.
 
 ```csharp
 internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
@@ -103,24 +106,24 @@ internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
 }
 ```
 
-`DocumentLowerer` does not contain a switch over node types and does not build elements, loops, filters, or mixins itself.
+`DocumentLowerer` neither switches over node types nor builds elements, loops, filters, or mixins.
 
 ## Compilation-context ownership
 
-`CompilationContext` collects metadata references for runtime compilation. It is optional because source generation emits into a consuming compilation whose references are already managed by Roslyn. Its lifetime is independent of both `DocumentLowerer` and `Document`:
+`CompilationContext` collects runtime metadata references. Source generation does not need it because Roslyn manages the consuming compilation's references. Its lifetime is independent of `DocumentLowerer` and `Document`:
 
-- The usual one-document/one-compilation runtime flow creates a fresh `CompilationContext` and passes it to one `Lower` call.
-- Multiple documents share a `CompilationContext` only when they are intentionally emitted into the same compilation and therefore require one accumulated metadata-reference set.
-- Independent documents must not share a context merely because the same `DocumentLowerer` instance processes them.
-- Source generation passes `null`; lowering still creates the same generated type syntax but does not collect runtime metadata references.
+- The usual one-document/one-compilation flow passes a fresh context to one `Lower` call.
+- Documents share a context only when intentionally emitted into one compilation with a shared reference set.
+- Reusing a `DocumentLowerer` must not make independent documents share a context.
+- Source generation passes `null`, producing the same type syntax without collecting runtime references.
 
-This ownership keeps metadata references from leaking between unrelated outputs and allows the stateless lowerers and rule set to be reused safely.
+This prevents reference leaks between unrelated outputs and allows safe reuse of stateless lowerers and rules.
 
 ## Syntax lowerer base
 
-The existing `SyntaxFactoryBase` becomes `SyntaxLowererBase`. The renamed class remains a stateless, inheritance-based implementation detail shared by the concrete lowerers.
+`SyntaxLowererBase` is a stateless internal base class for concrete lowerers.
 
-It contains only generally reusable Roslyn construction operations:
+It provides only reusable Roslyn operations:
 
 - Converting reflection types to fully qualified `TypeSyntax` values.
 - Registering reflection types through `CompilationContext` when one is present.
@@ -146,16 +149,18 @@ internal abstract class SyntaxLowererBase
 }
 ```
 
-The concrete lowerers inherit these operations and use them directly while producing the actual generated code. Their type helpers receive the current `LoweringContext`; the generic overload specializes the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax. Both context-backed helpers and the public static overload taking a `CompilationContext` share the same conversion and conditional reference-registration implementation. `LoweringRequest.CreateForRuntime` uses the compilation-context overload directly. Type-syntax construction itself does not depend on the context being present. There is no separate general-purpose syntax-factory instance in `LoweringContext`.
+Concrete lowerers inherit and call these helpers directly with the current `LoweringContext`. The generic type overload fills the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax.
 
-The base should not accumulate helpers that are meaningful to only one PUG construct. For example, attribute-item creation belongs to `ElementLowerer`, and mixin callback creation belongs to `MixinLowerer`.
+All type helpers share conversion and optional reference-registration logic. `LoweringRequest.CreateForRuntime` calls the public static `CompilationContext` overload directly. Type construction needs no context, and `LoweringContext` holds no separate syntax-factory instance.
+
+Construct-specific helpers belong in their lowerers: attribute-item creation in `ElementLowerer`, and mixin callback creation in `MixinLowerer`.
 
 ## Lowering rule set
 
 `LoweringRuleSet` maps each concrete `Node` type to a typed lowering delegate.
 
 ```csharp
-internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
+internal delegate void LowerNodeDelegate<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
 
 internal interface ILoweringRuleRegistrar
 {
@@ -163,14 +168,14 @@ internal interface ILoweringRuleRegistrar
 }
 ```
 
-Its conceptual API is:
+Conceptual API:
 
 ```csharp
 internal sealed class LoweringRuleSet
 {
     public LoweringRuleSet Register<TLowerer>() where TLowerer : ILoweringRuleRegistrar, new();
 
-    public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node;
+    public LoweringRuleSet Register<TNode>(LowerNodeDelegate<TNode> lower) where TNode : Node;
 
     public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output);
 
@@ -178,23 +183,23 @@ internal sealed class LoweringRuleSet
 }
 ```
 
-Registration and dispatch follow these rules:
+Registration and dispatch rules:
 
-- Registration is explicit and does not require reflection.
-- Concrete lowerers implement `ILoweringRuleRegistrar` and have a public parameterless constructor so they can be composed through `Register<TLowerer>()`.
-- Registration returns a new rule set backed by an `ImmutableDictionary`; it never mutates the original rule set.
-- Registration and dispatch may run concurrently because every published rule set is immutable.
+- Registration is explicit and needs no reflection.
+- Lowerers implement `ILoweringRuleRegistrar` and expose a public parameterless constructor for `Register<TLowerer>()`.
+- Registration returns a new `ImmutableDictionary`-backed rule set without changing the original.
+- Immutable rule sets allow concurrent registration and dispatch.
 - Each concrete node type has exactly one registration.
-- Duplicate registration fails while the default rule set is being constructed.
-- Dispatch uses the exact runtime node type; it does not silently fall back to a base-node handler.
-- A missing registration is an internal lowering error reported with the node type and source span.
-- Any exception text that can surface to a caller is stored in `Resources.resx`.
+- Duplicate registration fails during default rule-set construction.
+- Dispatch matches the exact runtime node type, with no base-node fallback.
+- Missing registrations produce an internal lowering error with the node type and source span.
+- Caller-visible exception text belongs in `Resources.resx`.
 
-Each immutable rule-set instance retains its registered instance delegates, and therefore also retains their concrete lowerer instances for its lifetime. These instances are stateless and do not retain a `CompilationContext`.
+Each rule set retains its delegates and their lowerer instances for its lifetime. These lowerers are stateless and retain no `CompilationContext`.
 
 ### Default registrations
 
-`CreateDefault` explicitly constructs every lowering module and asks it to register its rules:
+`CreateDefault` explicitly constructs and registers every lowering module:
 
 ```csharp
 public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
@@ -208,9 +213,9 @@ public static LoweringRuleSet CreateDefault() => new LoweringRuleSet()
     .Register<SimpleStatementLowerer>();
 ```
 
-Registration order has no dispatch semantics because rules are selected by the exact concrete node type. The order above is deterministic only to keep the composition easy to review.
+Dispatch uses exact node types, so registration order has no effect. The fixed order makes composition easy to review.
 
-The default mappings are:
+Default mappings:
 
 | Registered node | Owning lowerer |
 | --- | --- |
@@ -251,23 +256,23 @@ internal sealed class OutputLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
 }
 ```
 
-Adding a concrete parser node requires adding exactly one typed registration to its owning lowerer. Adding an entirely new lowering module additionally requires one construction call in `CreateDefault`.
+Each new concrete parser node needs one typed registration in its lowerer. A new lowering module also needs one construction call in `CreateDefault`.
 
 ## Lowering context
 
-`LoweringContext` is created once per lowering operation. It separates mutable lowering and compilation state from the reusable lowerer instances.
+Each lowering operation creates a `LoweringContext`, keeping mutable lowering and compilation state separate from reusable lowerers.
 
-Its responsibilities include:
+Responsibilities:
 
 - Dispatching nodes through `LoweringRuleSet`.
 - Recursively lowering a `Block` into statements or a C# `BlockSyntax`.
-- Allocating collision-free generated identifiers such as `entry_0` and `hasValues_0`.
-- Providing stable expressions for generated variables such as `htmlWriter` and `options`.
+- Allocating identifiers with the reserved `__` prefix and deterministic suffixes, such as `__entry_0` and `__hasValues_0`.
+- Providing stable expressions for generated variables such as `__htmlWriter` and `__options`.
 - Carrying the current `LoweringRequest`.
-- Carrying the optional `CompilationContext` used for runtime metadata-reference collection.
-- Applying source annotations or line mapping consistently if source mapping is introduced.
+- Carrying the optional `CompilationContext` for runtime metadata references.
+- Applying source mappings to embedded C# and finalizing serializable syntax without reformatting mapped code.
 
-Its conceptual surface is:
+Conceptual API:
 
 ```csharp
 internal sealed class LoweringContext
@@ -279,6 +284,12 @@ internal sealed class LoweringContext
     public SyntaxList<StatementSyntax> Lower(Block block);
 
     public BlockSyntax LowerAsBlock(Block block);
+
+    public ExpressionSyntax SetSourceMapping(CSharpSyntax<ExpressionSyntax> syntax);
+
+    public StatementSyntax SetSourceMapping(CSharpSyntax<StatementSyntax> syntax);
+
+    public CompilationUnitSyntax FinalizeUnit(CompilationUnitSyntax unit);
 
     public ExpressionSyntax HtmlWriter { get; }
 
@@ -292,11 +303,100 @@ internal sealed class LoweringContext
 }
 ```
 
-Concrete lowerers always lower child blocks through this context. They do not invoke other concrete lowerers directly. This keeps recursive dispatch, generated-name handling, and future source mapping centralized.
+Lowerers lower child blocks through this context, never by calling other lowerers directly. This centralizes recursive dispatch, generated names, and source mapping.
+
+Generated parameters and locals use the reserved `__` prefix, including `__output`.
+Template identifiers and data-property names must avoid it. The mixin callback
+keeps its required name, `block`. The allocator uses per-prefix counters without
+inspecting or renaming user identifiers.
+
+## Source mapping
+
+Source mapping points C# compiler diagnostics to embedded C# in the PUG document. Each mapping covers one user-authored expression or statement, not its enclosing token or node. PUG syntax such as `=`, `if`, attribute separators, and indentation therefore cannot shift the reported C# column.
+
+### Span ownership and propagation
+
+`CSharpSyntax<TSyntax>` pairs a Roslyn node with an optional `SourceSpan`. The span stores its `SourceDocument`, first position, and position just after the syntax. Locations are one-based, matching public `SourceLocation` values and Roslyn's enhanced `#line` coordinates.
+
+The component that knows the exact C# boundary creates the span:
+
+- `ExpressionReader` uses Roslyn's parsed `SpanStart` and `Span.End`, then trims outer syntax whitespace without changing the span. Before parsing, same-width whitespace replaces PUG's backtick continuation marker to keep later-line offsets aligned.
+- `UnbufferedCodeToken` parses a temporary C# block, subtracting the parser-only wrapper from each statement span. Statements receive separate mappings, even within one token.
+- Lexer tokens and parser nodes pass `CSharpSyntax<TSyntax>` unchanged, without rebuilding spans from their larger ranges.
+
+Included and inherited expressions retain their original `SourceDocument`. One lowered compilation unit can therefore map expressions to different logical files.
+
+### Lowering boundary
+
+Lowerers call `LoweringContext.SetSourceMapping` only when inserting user-authored C# into generated syntax:
+
+| Lowerer | Mapped syntax |
+| --- | --- |
+| `OutputLowerer` | Rendered and interpolated output expressions |
+| `ElementLowerer` | Element-name, attribute-value, and attribute-spread expressions |
+| `ConditionalLowerer` | `if`, `unless`, and `else if` conditions |
+| `EachLowerer` | The enumerated-items expression |
+| `CaseLowerer` | The switch expression and non-default case labels |
+| `FilterLowerer` | Filter arguments and expressions embedded in filter content |
+| `MixinLowerer` | Parameter-default and call-argument expressions |
+| `SimpleStatementLowerer` | Individual unbuffered C# statements and `while` conditions |
+
+Syntax without a `SourceSpan` has no source mapping. `SetSourceMapping` leaves it unchanged rather than assigning the surrounding PUG node's location.
+
+### Directive form and isolation
+
+`SourceMappingExtensions.WithSourceMapping` wraps a mapped node in structured directive trivia. Serialized form:
+
+```csharp
+#line (6, 12) - (6, 17) "Layout.pug"
+Title
+#line default
+#line hidden
+```
+
+The line-span form includes line and column bounds and supports multiline expressions. The opening directive starts a generated line; the node keeps its comments, whitespace, and multiline indentation. `#line default` ends the span; `#line hidden` prevents later generated syntax from inheriting its PUG location.
+
+The path uses `SourceDocument.Name`, not machine-specific `FilePath`; a missing document uses `<anonymous>`. Characters that could end or corrupt the directive are percent-encoded. Backslashes stay literal because `#line` file names do not use C# string escapes.
+
+### Direct and serializable output
+
+`LoweringRequest.RequiresSerializableOutput` selects between two equivalent mapping paths:
+
+| Output path | Mapping behavior |
+| --- | --- |
+| Direct syntax tree | `SetSourceMapping` immediately returns the mapped node. `FinalizeUnit` returns the compilation unit unchanged, so neither generated nor user-authored syntax is normalized. |
+| Serializable C# text | Mapping is deferred while generated scaffolding is normalized, then the original mapped nodes are restored before serialization. Source generation always uses this path. |
+
+Deferral protects embedded C# from `NormalizeWhitespace`. For example, normalizing `1+   missing` moves `missing` one column left, making compiler diagnostics disagree with the PUG source.
+
+For serializable output, `SetSourceMapping` stores the fully mapped node under a unique `SyntaxAnnotation`. It returns an annotated placeholder: an identifier for an expression, or an empty statement for a statement.
+
+Each occurrence gets a separate annotation, even for repeated syntax values. The placeholder keeps the node's outer trivia so formatting preserves directive boundaries and adjacent generated-token indentation.
+
+When deferred mappings exist, `FinalizeUnit`:
+
+1. Prepends `#line hidden` to hide scaffolding before the first mapped node.
+2. Normalizes the compilation unit with placeholders, using `\n` line endings.
+3. Restores each stored, unnormalized mapped node in place of its placeholder.
+4. Removes horizontal whitespace trivia before line breaks, preserving whitespace inside user syntax and string literals.
+
+For serializable output without mappings, finalization only normalizes the generated unit; no directives are needed.
+
+### Diagnostic consumption
+
+Runtime compilation reads errors through `Diagnostic.Location.GetMappedLineSpan()`. `Compiler` adds one to Roslyn's zero-based coordinates to create a public `SourceLocation`. The mapped path becomes the diagnostic's logical `SourceDocument` name.
+
+With at least one mapped error, `Compiler` exposes those errors as `SourceDiagnostic` entries in a `SourceException`, with the complete `CompilationException` as its inner exception. Without a valid mapped path, the failure remains a `CompilationException` for generated or unmapped code; no arbitrary PUG location is assigned.
+
+For source-generated output, the consuming Roslyn compilation reads the same serialized directives directly.
+
+Focused tests cover span calculation, continuation and multiline alignment, per-statement unbuffered-code spans, directive/path escaping, trivia preservation, placeholder restoration, hidden generated code, and no-mapping paths.
+
+End-to-end compilation tests check exact one-based positions at every mapping point above. Generated-source snapshots check that composed templates retain each contributing document's logical name.
 
 ## Concrete lowerers
 
-Lowerers are grouped by related syntax, mirroring the current parser node layout without requiring one class for every small node type.
+Lowerers group related syntax, following the parser layout without needing one class per small node type.
 
 | Lowerer | Primary inputs |
 | --- | --- |
@@ -309,7 +409,7 @@ Lowerers are grouped by related syntax, mirroring the current parser node layout
 | `FilterLowerer` | `FilterNode` and filter arguments |
 | `SimpleStatementLowerer` | Doctype, comment, code, while, and other simple statements |
 
-Each lowerer is stateless, inherits `SyntaxLowererBase`, registers its supported nodes, and contains the actual C# generation for those nodes:
+Each stateless lowerer inherits `SyntaxLowererBase`, registers its nodes, and generates their C#:
 
 ```csharp
 internal sealed class ElementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
@@ -338,13 +438,13 @@ internal sealed class ElementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
 }
 ```
 
-Structures that are not top-level `Node` instances remain implementation details of their owning lowerer. Examples include `ElementAttributeItem`, `ConditionalBranch`, and `CaseSection`.
+Structures outside top-level `Node` instances remain internal to their lowerer, including `ElementAttributeItem`, `ConditionalBranch`, and `CaseSection`.
 
 ## Document lowering
 
-`DocumentLowerer` is immutable after construction and inherits `SyntaxLowererBase` because it also constructs generated C# syntax. It selects the rule set used by each per-operation `LoweringContext`, but is not itself part of that rule set.
+`DocumentLowerer` is immutable and inherits `SyntaxLowererBase` to construct C#. It selects rules for each per-operation `LoweringContext` but is not part of the rule set.
 
-It is responsible for document-wide output:
+It produces document-wide output:
 
 - The warning-disable pragma.
 - Sorted template `using` directives.
@@ -354,13 +454,13 @@ It is responsible for document-wide output:
 - Locals exposing public readable data properties.
 - Lowering the document body through `LoweringContext`.
 
-Target-specific differences that cannot be represented by `DataType` alone may later become additional `LoweringRequest` properties. Node lowerers should remain independent of whether their statements are hosted by runtime compilation or source generation.
+Target differences beyond `DataType` may later need more `LoweringRequest` properties. Node lowerers should remain independent of runtime compilation and source generation.
 
-`DocumentLowerer` emits only the implementation holder and render method. It does not accept catalog options or contain source-generator-only behavior. Catalog emission belongs to the [source-generation orchestration layer](../SourceGeneration/Design.md#catalog-emission).
+`DocumentLowerer` emits only the implementation holder and render method, with no catalog options or generator-only behavior. The [source-generation orchestration layer](../SourceGeneration/Design.md#catalog-emission) emits catalogs.
 
 ## Runtime data types
 
-`LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax metadata, so node and document lowerers do not need to know where the data type originated. When supplied, the separate `CompilationContext` tracks runtime types introduced by generated syntax and is scoped to the emitted runtime compilation.
+`LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax, hiding the data type's origin from lowerers. The optional `CompilationContext` tracks runtime types introduced by generated syntax within one emitted runtime compilation.
 
 For runtime compilation:
 
@@ -373,9 +473,9 @@ CompilationContext + System.Type
    -> DocumentLowerer.Lower(..., CompilationContext)
 ```
 
-The corresponding symbol-backed flow is documented in the [source-generation design](../SourceGeneration/Design.md#high-level-flow).
+See the [source-generation design](../SourceGeneration/Design.md#high-level-flow) for the symbol-backed flow.
 
-The public static `SyntaxLowererBase.CreateType` overload owns reflection type conversion and optional reference tracking for both the request-construction path and concrete lowerers. A separate converter type is unnecessary because the base is stateless and internal.
+The public static `SyntaxLowererBase.CreateType` overload handles reflection type conversion and optional reference tracking for requests and lowerers. The stateless internal base needs no separate converter type.
 
 ## Suggested file layout
 
@@ -400,23 +500,23 @@ Private/ASTLowerer/
     `-- SimpleStatementLowerer.cs
 ```
 
-The repository directory structure documentation should be updated only if the directory is renamed or repurposed; adding the individual implementation files does not require listing each file in the root directory tree.
+Update the repository directory tree only when this directory is renamed or repurposed; individual implementation files need no entries.
 
 ## Verification strategy
 
-The lowering subsystem should have tests at three levels:
+Test lowering at three levels:
 
-1. `SyntaxLowererBase` tests for type, literal, attribute, and object construction. These evolve from the existing `SyntaxFactoryBaseTests`; `LoweringRequest` tests cover reflection-backed construction and reference registration.
-2. Focused tests for every concrete lowerer, including empty output such as silent comments and multi-statement output such as elements and `each`/`else`.
-3. End-to-end snapshots and compilation tests that lower complete `Document` values, normalize the resulting C# syntax, and verify that Roslyn can compile it.
+1. `SyntaxLowererBase`: type, literal, attribute, and object construction, evolving from `SyntaxFactoryBaseTests`. `LoweringRequest` tests cover reflection-backed construction and reference registration.
+2. Every concrete lowerer: include empty output (silent comments) and multi-statement output (elements and `each`/`else`).
+3. End-to-end snapshots and compilation: lower complete `Document` values, normalize the C#, and verify Roslyn compilation.
 
-`LoweringRuleSet` should also have a coverage test proving that every concrete parser `Node` has exactly one default registration.
+A `LoweringRuleSet` coverage test should verify exactly one default registration per concrete parser `Node`.
 
-Compilation-context lifetime tests should verify that independent runtime lowering operations do not share collected references, while documents intentionally lowered into the same runtime compilation accumulate references in their explicitly shared context. Source-generation verification is covered in the [source-generation design](../SourceGeneration/Design.md#verification-strategy).
+Lifetime tests should verify that independent runtime operations keep references separate, while documents targeting one runtime compilation accumulate references in an explicitly shared context. See the [source-generation design](../SourceGeneration/Design.md#verification-strategy) for generator tests.
 
 ## Implementation order
 
-1. Rename and reshape `SyntaxFactoryBase` as a stateless `SyntaxLowererBase` without changing its existing syntax-construction behavior.
+1. Rename and reshape `SyntaxFactoryBase` as stateless `SyntaxLowererBase`, preserving syntax-construction behavior.
 2. Add `LoweringRequest`, `LoweringContext`, and `LoweringRuleSet`.
 3. Implement simple statement and output lowerers.
 4. Implement element and attribute lowering.

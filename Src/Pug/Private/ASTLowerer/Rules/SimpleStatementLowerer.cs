@@ -43,24 +43,42 @@ namespace Pug.ASTLowerer
         );
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
-        /// <c>htmlWriter.WriteDocType(value, null, null, null)</c>.
+        /// Creates an <see cref="ExpressionStatementSyntax"/> that writes the document type declaration.
         /// </summary>
-        private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output) => output.Add
-        (
-            CreateWriterCall
+        private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output)
+        {
+            // A non-terse type without public or system identifiers is a custom Pug declaration. XmlWriter validates
+            // WriteDocType() names as XML names, so declarations containing arbitrary text must be emitted verbatim.
+            if (node.Type is { Mode: DocumentMode.NonTerse, PublicId: null, SystemId: null })
+            {
+                output.Add
+                (
+                    CreateWriterCall
+                    (
+                        context,
+                        nameof(HtmlWriter.WriteRaw),
+                        CreateLiteral(context, string.Concat("<!DOCTYPE ", node.Type.Name, ">"))
+                    )
+                );
+                return;
+            }
+
+            output.Add
             (
-                context,
-                nameof(HtmlWriter.WriteDocType),
-                CreateLiteral(context, node.Value),
-                CreateLiteral(context, null),
-                CreateLiteral(context, null),
-                CreateLiteral(context, null)
-            )
-        );
+                CreateWriterCall
+                (
+                    context,
+                    nameof(HtmlWriter.WriteDocType),
+                    CreateLiteral(context, node.Type.Name),
+                    CreateLiteral(context, node.Type.PublicId),
+                    CreateLiteral(context, node.Type.SystemId),
+                    CreateLiteral(context, null)
+                )
+            );
+        }
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>htmlWriter.WriteComment(value)</c> for
+        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__htmlWriter.WriteComment(value)</c> for
         /// a rendered comment; a silent comment produces no statement.
         /// </summary>
         private void Lower(CommentNode node, LoweringContext context, IList<StatementSyntax> output)
@@ -72,10 +90,13 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Appends the parser-supplied C# statements in their original order without creating a wrapper statement.
         /// </summary>
-        private void Lower(CodeNode node, LoweringContext _, IList<StatementSyntax> output)
+        private void Lower(CodeNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            foreach (StatementSyntax statement in node.Statements)
-                output.Add(statement);
+            for (int index = 0; index < node.Statements.Count; index++)
+                output.Add
+                (
+                    context.SetSourceMapping(node.Statements[index])
+                );
         }
 
         /// <summary>
@@ -85,7 +106,7 @@ namespace Pug.ASTLowerer
         (
             WhileStatement
             (
-                node.Condition,
+                context.SetSourceMapping(node.Condition),
                 context.LowerAsBlock(node.Body)
             )
         );

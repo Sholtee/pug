@@ -1,0 +1,8 @@
+mixin status(string value)
+  case value
+    when "ready"
+      strong Ready
+    when "paused"
+      em Paused
+    default
+      span Unknown

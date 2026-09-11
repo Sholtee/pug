@@ -1,0 +1,11 @@
+{
+  "classes": ["model", "primary"],
+  "count": 3,
+  "disabled": false,
+  "enabled": true,
+  "trustedAttribute": "user-<%= id %>",
+  "unsafeText": "A \"quote\" & <tag>",
+  "attributes": {
+    "data-spread": "<spread>"
+  }
+}

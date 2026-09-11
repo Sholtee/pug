@@ -1,5 +1,6 @@
 {
   "Usings": [],
+  "DocType": null,
   "Body": [
     {
       "$type": "ElementNode",
@@ -38,7 +39,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Home\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "NestedAndExpandedElements.pug@2:19-2:23"
                 }
               ],
@@ -85,7 +86,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Docs\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "NestedAndExpandedElements.pug@3:38-3:42"
                 }
               ],
@@ -109,7 +110,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Nested\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "NestedAndExpandedElements.pug@5:10-5:16"
                 }
               ],

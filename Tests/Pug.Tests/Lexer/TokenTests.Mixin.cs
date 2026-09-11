@@ -12,6 +12,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -31,8 +32,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(mixinToken.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(mixinToken.End, Is.EqualTo(end));
+                    Assert.That(mixinToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(mixinToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(mixinToken.Name, Is.EqualTo(name));
                     Assert.That(parameterList?.ToString(), Is.EqualTo(parameters is null ? null : $"({parameters})"));
                 }
@@ -112,8 +113,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<MixinToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -147,8 +148,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<MixinToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -168,8 +169,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<MixinToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -185,8 +186,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<MixinToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

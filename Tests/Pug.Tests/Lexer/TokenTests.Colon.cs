@@ -10,6 +10,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
+
     [TestFixture]
     internal sealed class ColonTokenTests : TokenTest
     {
@@ -23,9 +25,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new ColonToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 4)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 4)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
             Assert.That(source.Read(0, 6).ToString(), Is.EqualTo("strong"));

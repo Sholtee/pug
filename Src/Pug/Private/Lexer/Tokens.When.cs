@@ -20,15 +20,18 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadBlockKeywordExpression(source, c_keyword, out ExpressionSyntax expression, out int tokenEnd))
+            if (!TryReadBlockKeywordExpression(source, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd))
                 return false;
 
             token = new WhenToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Expression = expression,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;
@@ -37,7 +40,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write($"{c_keyword} ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

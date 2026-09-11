@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers one concrete parser node into zero or more C# statements.
     /// </summary>
-    internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
+    internal delegate void LowerNodeDelegate<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
 
     /// <summary>
     /// Registers the node rules owned by a concrete lowerer.
@@ -36,11 +36,11 @@ namespace Pug.ASTLowerer
     /// </summary>
     internal sealed class LoweringRuleSet
     {
-        private delegate void UntypedLowerNode(Node node, LoweringContext context, IList<StatementSyntax> output);
+        private delegate void UntypedLowerNodeDelegate(Node node, LoweringContext context, IList<StatementSyntax> output);
 
-        private readonly ImmutableDictionary<Type, UntypedLowerNode> _rules;
+        private readonly ImmutableDictionary<Type, UntypedLowerNodeDelegate> _rules;
 
-        private LoweringRuleSet(ImmutableDictionary<Type, UntypedLowerNode> rules) => _rules = rules;
+        private LoweringRuleSet(ImmutableDictionary<Type, UntypedLowerNodeDelegate> rules) => _rules = rules;
 
         /// <summary>
         /// Creates an empty rule set.
@@ -58,7 +58,7 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Registers the lowering rule for <typeparamref name="TNode"/>.
         /// </summary>
-        public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node
+        public LoweringRuleSet Register<TNode>(LowerNodeDelegate<TNode> lower) where TNode : Node
         {
             Type nodeType = typeof(TNode);
 
@@ -80,7 +80,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output)
         {
-            if (!_rules.TryGetValue(node.GetType(), out UntypedLowerNode? lower))
+            if (!_rules.TryGetValue(node.GetType(), out UntypedLowerNodeDelegate? lower))
                 throw new InvalidOperationException
                 (
                     string.Format

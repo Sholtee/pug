@@ -22,9 +22,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EndAttributesToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, 2)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, 2)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
@@ -40,9 +43,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new EndAttributesToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(2, 3),
-                    End = new SourceLocation(2, 4)
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(2, 3),
+                        new SourceLocation(2, 4)
+                    )
                 }));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
             Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));

@@ -18,7 +18,7 @@ namespace Pug.Lexer
         public static bool TryTokenize(LexerState state, out MixinBlockToken token)
         {
             token = null!;
-            SourceReader source = state.Source;            
+            SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
                 return false;
@@ -29,9 +29,12 @@ namespace Pug.Lexer
 
             token = new MixinBlockToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

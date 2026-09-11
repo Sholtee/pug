@@ -3,26 +3,36 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.IO;
+
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Composition;
     using Lexer;
 
     [TestFixture]
     internal sealed class SourceSpanTests : NodeTest
     {
         [Test]
-        public static void From_ShouldCopyTokenSource()
+        public static void Parse_ShouldUseTokenSourceSpan()
         {
-            StartTextToken token = new()
+            DoctypeToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 4)
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 4)
+                ),
+                Value = "html"
             };
 
-            Assert.That(SourceSpan.From(token), Is.EqualTo(Source(2, 3, 4)));
+            using StringReader source = new("");
+            Parser parser = new(TemplateComposer.Compose(source));
+
+            Assert.That(DoctypeNode.Parse(parser, token).Source, Is.EqualTo(Source(2, 3, 4)));
         }
     }
 }

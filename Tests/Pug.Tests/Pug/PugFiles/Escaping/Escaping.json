@@ -1,0 +1,4 @@
+{
+  "trustedHtml": "<strong>trusted &amp; ready</strong>",
+  "unsafeText": "<script>alert(\"x\") & more</script>"
+}

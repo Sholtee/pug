@@ -1,14 +1,49 @@
 #nullable enable
+Pug.Compilation.CompilationOptions
+Pug.Compilation.CompilationOptions.CompilationOptions() -> void
+Pug.Compilation.CompilationOptions.References.get -> System.Collections.Generic.ICollection<System.Reflection.Assembly!>!
+Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>?
+Pug.Compilation.CompilationOptions.SourceFactory.set -> void
+Pug.Compilation.TemplateCompiler
+Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.CompileFile(string! path) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.CompileFile<TData>(string! path) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.CompileText(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
+Pug.Compilation.TemplateCompiler.CompileText<TData>(string! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
+Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions? options = null) -> void
+Pug.Exceptions.CompilationException
+Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
+Pug.Exceptions.SourceDiagnostic
+Pug.Exceptions.SourceDiagnostic.Code.get -> string?
+Pug.Exceptions.SourceDiagnostic.Code.init -> void
+Pug.Exceptions.SourceDiagnostic.Document.get -> Pug.SourceDocument?
+Pug.Exceptions.SourceDiagnostic.Location.get -> Pug.SourceLocation
+Pug.Exceptions.SourceDiagnostic.Message.get -> string!
+Pug.Exceptions.SourceDiagnostic.Severity.get -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnostic.SourceDiagnostic(string! message, Pug.Exceptions.SourceDiagnosticSeverity severity, Pug.SourceLocation location, Pug.SourceDocument? document = null) -> void
+Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Error = 3 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Hidden = 0 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Information = 1 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceDiagnosticSeverity.Warning = 2 -> Pug.Exceptions.SourceDiagnosticSeverity
+Pug.Exceptions.SourceException
+Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Exceptions.SourceDiagnostic!>!
+static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.Exceptions.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
+Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
+Pug.Options
+Pug.Options.Filters.get -> System.Collections.Generic.Dictionary<string!, Pug.FilterDelegate!>!
+Pug.Options.Options() -> void
 Pug.Options<TData>
 Pug.Options<TData>.Data.get -> TData
-Pug.Options<TData>.Filters.get -> System.Collections.Generic.Dictionary<string!, Pug.FilterDelegate!>!
 Pug.Options<TData>.Options(TData data) -> void
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.DataType.get -> System.Type!
 Pug.PugTemplateAttribute.MemberName.get -> string!
 Pug.PugTemplateAttribute.Path.get -> string!
 Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, System.Type! dataType, string! memberName) -> void
+Pug.RenderDelegate
 Pug.RenderDelegate<TData>
 Pug.SourceDocument
 Pug.SourceDocument.FilePath.get -> string?
@@ -16,10 +51,6 @@ Pug.SourceDocument.FilePath.init -> void
 Pug.SourceDocument.Name.get -> string!
 Pug.SourceDocument.Name.init -> void
 Pug.SourceDocument.SourceDocument(string! Name, string? FilePath = null) -> void
-Pug.SourceException
-Pug.SourceException.Document.get -> Pug.SourceDocument?
-Pug.SourceException.Location.get -> Pug.SourceLocation
-Pug.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.SourceLocation
 Pug.SourceLocation.Column.get -> int
 Pug.SourceLocation.Column.init -> void
@@ -27,3 +58,6 @@ Pug.SourceLocation.Line.get -> int
 Pug.SourceLocation.Line.init -> void
 Pug.SourceLocation.SourceLocation() -> void
 Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
+Pug.TemplateSourceAttribute
+Pug.TemplateSourceAttribute.Path.get -> string!
+Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void

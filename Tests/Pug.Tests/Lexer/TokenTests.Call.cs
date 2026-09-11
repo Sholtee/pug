@@ -13,6 +13,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -30,8 +31,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(callToken.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(callToken.End, Is.EqualTo(end));
+                    Assert.That(callToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(callToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(callToken.Name, Is.EqualTo(name));
                     Assert.That(argumentList?.ToString(), Is.EqualTo(arguments is null ? null : $"({arguments})"));
                 }
@@ -119,8 +120,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -159,11 +160,11 @@ namespace Pug.Lexer.Tests
                 () => Lexer.Tokenize(source).ToArray()
             )!;
 
-            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+            Assert.That(error.Diagnostics[0].Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
-                Assert.That(error.Message, Does.Contain(expectedTokenName));
+                Assert.That(error.Diagnostics[0].Message, Does.Contain(expectedTokenName));
 
-            Assert.That(error.Location, Is.EqualTo(source.Location));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, remainingStart + 1)));
             Assert.That
             (
@@ -221,8 +222,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -236,8 +237,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<CallToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 13)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

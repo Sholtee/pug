@@ -28,10 +28,13 @@ namespace Pug.Lexer
 
             token = new ClassToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = source.Read(1, nameLength).ToString(),
-                End = source.Consume(nameLength + 1)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(nameLength + 1)
+                )
             };
 
             return true;

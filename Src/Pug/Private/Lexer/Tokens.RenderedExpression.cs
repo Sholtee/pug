@@ -42,10 +42,13 @@ namespace Pug.Lexer
 
             token = new RenderedExpressionToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
-                End = source.Consume(tokenEnd),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                ),
                 MustEscape = mustEscape
             };
 
@@ -55,7 +58,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "= " : "!= ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

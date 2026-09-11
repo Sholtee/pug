@@ -1,131 +1,309 @@
+#line hidden
 #pragma warning disable
 using System.Threading.Tasks;
 
 namespace Pug.Generated
 {
-    internal static class Template_6F757D2ED15D6A89BC36B654CBC475A6
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    [global::Pug.TemplateSourceAttribute("Views/Article.pug")]
+    internal static class Template_5FCB45A1744945340C149BA5BA23A25E
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __options)
         {
-            using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(output);
-            global::System.String Title = options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = options.Data.Products;
-            global::System.Collections.IDictionary Attributes = options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = options.Data.IsAdmin;
-            global::System.String ElementName = options.Data.ElementName;
-            global::System.String TrustedHtml = options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = options.Data.Body;
-            async global::System.Threading.Tasks.ValueTask panel(string heading, string kind = "details", global::Pug.Runtime.MixinBlock block = default)
+            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+            global::System.String Title = __options.Data.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __options.Data.Products;
+            global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
+            global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
+            global::System.Boolean IsAdmin = __options.Data.IsAdmin;
+            global::System.String ElementName = __options.Data.ElementName;
+            global::System.String TrustedHtml = __options.Data.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __options.Data.Body;
+            async global::System.Threading.Tasks.ValueTask panel(string heading, string kind =
+
+#line (1, 43) - (1, 52) "Panel.pug"
+"details"
+#line default
+#line hidden
+
+            , global::Pug.Runtime.MixinBlock block = default)
             {
-                htmlWriter.WriteStartElement("section");
-                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", kind));
+                __htmlWriter.WriteStartElement("section");
+                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class",
+
+#line (2, 17) - (2, 21) "Panel.pug"
+kind
+#line default
+#line hidden
+
+                ));
                 {
-                    htmlWriter.WriteStartElement("h2");
+                    __htmlWriter.WriteStartElement("h2");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )heading);
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (3, 9) - (3, 16) "Panel.pug"
+heading
+#line default
+#line hidden
+
+                        );
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    if (block)
+                    __htmlWriter.WriteFullEndElement();
+                    if (
+
+#line (4, 8) - (4, 13) "Panel.pug"
+block
+#line default
+#line hidden
+
+                    )
                     {
                         await block;
                     }
                     else
                     {
-                        htmlWriter.WriteStartElement("p");
+                        __htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"No details available.");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No details available.");
                         }
 
-                        htmlWriter.WriteFullEndElement();
+                        __htmlWriter.WriteFullEndElement();
                     }
                 }
 
-                htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteFullEndElement();
             }
 
             async global::System.Threading.Tasks.ValueTask badge(string label, global::Pug.Runtime.MixinBlock block = default)
             {
-                htmlWriter.WriteStartElement("strong");
-                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "badge", false));
+                __htmlWriter.WriteStartElement("strong");
+                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class", "badge", false));
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )label);
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (6, 17) - (6, 22) "Article.pug"
+label
+#line default
+#line hidden
+
+                    );
                 }
 
-                htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteFullEndElement();
             }
 
-            htmlWriter.WriteStartElement("article");
-            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("class", "story", false));
+            __htmlWriter.WriteStartElement("article");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class", "story", false));
             {
-                string author = "Ada";
-                async ValueTask<string> LoadSummaryAsync()
+
+
+
+#line (10, 5) - (10, 27) "Article.pug"
+string author = "Ada";
+#line default
+#line hidden
+
+
+
+
+#line (11, 5) - (15, 6) "Article.pug"
+async ValueTask<string> LoadSummaryAsync()
+    {
+      await Task.Yield();
+      return author + " on " + Title;
+    }
+#line default
+#line hidden
+
+
+                __htmlWriter.WriteStartElement("h1");
                 {
-                    await Task.Yield();
-                    return author + " on " + Title;
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (16, 7) - (16, 12) "Article.pug"
+Title
+#line default
+#line hidden
+
+                    );
                 }
 
-                htmlWriter.WriteStartElement("h1");
+                __htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteStartElement("p");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )Title);
-                }
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"By ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
-                htmlWriter.WriteFullEndElement();
-                htmlWriter.WriteStartElement("p");
-                {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"By ", (object? )author, (object? )", featuring ");
-                    htmlWriter.WriteStartElement("strong");
+#line (17, 10) - (17, 16) "Article.pug"
+author
+#line default
+#line hidden
+
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )", featuring ");
+                    __htmlWriter.WriteStartElement("strong");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )Title);
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (17, 40) - (17, 45) "Article.pug"
+Title
+#line default
+#line hidden
+
+                        );
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )" and ");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )TrustedHtml);
+                    __htmlWriter.WriteFullEndElement();
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" and ", (object? )
+
+#line (17, 54) - (17, 65) "Article.pug"
+TrustedHtml
+#line default
+#line hidden
+
+                    );
                 }
 
-                htmlWriter.WriteFullEndElement();
-                htmlWriter.WriteStartElement("p");
+                __htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteStartElement("p");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"Read ", (object? )Title);
-                    htmlWriter.WriteStartElement("br");
-                    htmlWriter.WriteEndElement();
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"before continuing.");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Read ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (19, 14) - (19, 19) "Article.pug"
+Title
+#line default
+#line hidden
+
+                    );
+                    __htmlWriter.WriteStartElement("br");
+                    __htmlWriter.WriteEmptyElement(false);
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"before continuing.");
                 }
 
-                htmlWriter.WriteFullEndElement();
-                htmlWriter.WriteStartElement("pre");
+                __htmlWriter.WriteFullEndElement();
+                __htmlWriter.WriteStartElement("pre");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )"  Article: ", (object? )Title, (object? )"\n  Prepared by ", (object? )author, (object? )".");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"  Article: ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (23, 16) - (23, 21) "Article.pug"
+Title
+#line default
+#line hidden
+
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"\n  Prepared by ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (24, 19) - (24, 25) "Article.pug"
+author
+#line default
+#line hidden
+
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )".");
                 }
 
-                htmlWriter.WriteFullEndElement();
-                await panel("Summary", block: new global::Pug.Runtime.MixinBlock(async () =>
+                __htmlWriter.WriteFullEndElement();
+                await panel(
+
+#line (25, 10) - (25, 19) "Article.pug"
+"Summary"
+#line default
+#line hidden
+
+                , block: new global::Pug.Runtime.MixinBlock(async () =>
                 {
-                    htmlWriter.WriteStartElement("p");
+                    __htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object? )await LoadSummaryAsync());
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+
+#line (26, 8) - (26, 32) "Article.pug"
+await LoadSummaryAsync()
+#line default
+#line hidden
+
+                        );
                     }
 
-                    htmlWriter.WriteFullEndElement();
-                    await badge("Featured");
-                    await panel(kind: "content", heading: "Body", block: new global::Pug.Runtime.MixinBlock(async () =>
+                    __htmlWriter.WriteFullEndElement();
+                    await badge(
+
+#line (27, 12) - (27, 22) "Article.pug"
+"Featured"
+#line default
+#line hidden
+
+                    );
+                    await panel(kind:
+
+#line (28, 18) - (28, 27) "Article.pug"
+"content"
+#line default
+#line hidden
+
+                    , heading:
+
+#line (28, 38) - (28, 44) "Article.pug"
+"Body"
+#line default
+#line hidden
+
+                    , block: new global::Pug.Runtime.MixinBlock(async () =>
                     {
-                        htmlWriter.WriteStartElement("div");
+                        __htmlWriter.WriteStartElement("div");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object? )await Body);
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )
+
+#line (29, 13) - (29, 23) "Article.pug"
+await Body
+#line default
+#line hidden
+
+                            );
                         }
 
-                        htmlWriter.WriteFullEndElement();
-                        await global::Pug.Runtime.FilterHelpers.WriteAsync(htmlWriter, options.Filters, "markdown", ["  # ", Title, "\n  Written by ", author, "."], [new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("flavor", "commonmark"), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("sanitize", true)]);
+                        __htmlWriter.WriteFullEndElement();
+                        await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "markdown", new global::System.Object[] { "  # ",
+
+#line (31, 13) - (31, 18) "Article.pug"
+Title
+#line default
+#line hidden
+
+                        , "\n  Written by ",
+
+#line (32, 22) - (32, 28) "Article.pug"
+author
+#line default
+#line hidden
+
+                        , "." }, new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>[] { new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("flavor",
+
+#line (30, 24) - (30, 36) "Article.pug"
+"commonmark"
+#line default
+#line hidden
+
+                        ), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("sanitize", true) });
                     }));
                 }));
-                await panel("Related");
-                await global::Pug.Runtime.FilterHelpers.WriteAsync(htmlWriter, options.Filters, "separator");
+                await panel(
+
+#line (33, 10) - (33, 19) "Article.pug"
+"Related"
+#line default
+#line hidden
+
+                );
+                await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "separator");
             }
 
-            htmlWriter.WriteFullEndElement();
+            __htmlWriter.WriteFullEndElement();
         }
     }
 }

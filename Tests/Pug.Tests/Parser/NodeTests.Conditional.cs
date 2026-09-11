@@ -7,6 +7,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -30,6 +31,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(node.Branches[0].Source, Is.EqualTo(Source(1, 1, 19)));
                     Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("model.IsVisible"));
+                    Assert.That(node.Branches[0].IsNegated, Is.False);
                     Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
 
                     Assert.That(node.Branches[1].Source, Is.EqualTo(Source(3, 1, 24)));
@@ -54,6 +56,17 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldPreserveUnlessConditionAndMarkItNegated()
+        {
+            ConditionalNode node = AssertParses<ConditionalNode>("unless user.IsAdmin: p Body");
+
+            Assert.That(node.Branches, Has.Count.EqualTo(1));
+            Assert.That(node.Branches[0].Condition!.ToFullString(), Is.EqualTo("user.IsAdmin"));
+            Assert.That(node.Branches[0].IsNegated, Is.True);
+            Assert.That(AssertSingle<ElementNode>(node.Branches[0].Body).Name.ToFullString(), Is.EqualTo("\"p\""));
+        }
+
+        [Test]
         public static void Parse_ShouldRequireBranchBody()
         {
             SourceException error = AssertParseThrows("if condition");
@@ -62,9 +75,9 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 13)));
-                    Assert.That(error.Document, Is.SameAs(TestDocument));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
+                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }

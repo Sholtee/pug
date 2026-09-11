@@ -21,9 +21,12 @@ namespace Pug.Lexer
 
             token = new StartAttributesToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(1)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(1)
+                )
             };
 
             return true;

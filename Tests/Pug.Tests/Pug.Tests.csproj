@@ -9,6 +9,10 @@
 
   <ItemGroup>
     <PackageReference Include="Moq" Version="4.20.*" />
+    <PackageReference Include="PolySharp" Version="1.16.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="System.Text.Json" Version="10.0.*" />
   </ItemGroup>
 
@@ -38,7 +42,10 @@
     <None Update="ASTLowerer\PugFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Include="ASTLowerer\TemplateData.cs">
+    <None Include="Compilation\TemplateData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Compilation\PugFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Composition\PugFiles\**\*">
@@ -48,6 +55,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Parser\PugFiles\*">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Pug\PugFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="SourceGeneration\CSharpFiles\**\*">

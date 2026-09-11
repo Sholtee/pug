@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -44,7 +45,7 @@ namespace Pug.Lexer
             int expressionStart = operatorStart + c_operator.Length;
             expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
 
-            ExpressionSyntax expression = ReadExpression(source, expressionStart, '}', out int expressionEnd);
+            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(source, expressionStart, '}', out int expressionEnd);
 
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
@@ -54,10 +55,13 @@ namespace Pug.Lexer
 
             token = new AttributeSpreadToken
             {
-                Document = source.Document,
                 HasFollowingItem = source.Peek(trailingOffset + source.Skip(trailingOffset, c_whitespaceCharacters)) is not (-1 or ')'),
-                Start = source.Consume(leadingWhitespace),
-                End = source.Consume(expressionEnd - leadingWhitespace),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Consume(leadingWhitespace),
+                    source.Consume(expressionEnd - leadingWhitespace)
+                ),
                 Expression = expression,
                 MustEscape = mustEscape
             };
@@ -70,7 +74,7 @@ namespace Pug.Lexer
         public override void WriteTo(ITextOutput output)
         {
             output.Write(MustEscape ? "{..." : "{!...");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
             output.Write("}");
 
             if (HasFollowingItem)

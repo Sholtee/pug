@@ -1,0 +1,152 @@
+/********************************************************************************
+* TemplateCodeGenerationTests.cs                                                *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Emit;
+using NUnit.Framework;
+
+namespace Pug.Compilation.Tests
+{
+    using ASTLowerer;
+    using Composition;
+    using Exceptions;
+    using Parser;
+    using TestUtilities;
+
+    [TestFixture]
+    internal sealed class TemplateCodeGenerationTests() : CodeTestsBase("ASTLowerer")
+    {
+        #region Private
+        private static Document ParseTemplate(string name)
+        {
+            try
+            {
+                ComposedTemplate reader = TemplateComposer.Compose(Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"));
+                return new Parser(reader).Parse();
+            }
+            catch (SourceException exception)
+            {
+                SourceDiagnostic diagnostic = exception.Diagnostics[0];
+                TestContext.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
+                throw;
+            }
+        }
+
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput) => new DocumentLowerer().Lower
+        (
+            ParseTemplate(name),
+            LoweringRequestFactory.CreateForRuntime
+            (
+                typeof(TemplateData),
+                $"Views/{name}.pug",
+                context,
+                requiresSerializableOutput
+            ),
+            context
+        );
+
+        private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
+        {
+            CompilationContext references = CompilationContext.CreateDefault();
+            references.AddType(typeof(Options<>));
+
+            CSharpCompilation compilation = CSharpCompilation.Create
+            (
+                $"Pug.Generated.{name}",
+                [
+                    CSharpSyntaxTree.ParseText
+                    (
+                        File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "Compilation", "TemplateData.cs")),
+                        new CSharpParseOptions(languageVersion)
+                    )
+                ],
+                references.References,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
+
+            CompilationUnitSyntax unit = new DocumentLowerer().Lower
+            (
+                ParseTemplate(name),
+                LoweringRequestFactory.CreateForSourceGeneration
+                (
+                    compilation.GetTypeByMetadataName(typeof(TemplateData).FullName!)!,
+                    $"Views/{name}.pug"
+                )
+            );
+
+            AssertCompiles
+            (
+                compilation.AddSyntaxTrees
+                (
+                    CSharpSyntaxTree.ParseText
+                    (
+                        unit.ToFullString(),
+                        new CSharpParseOptions(languageVersion)
+                    )
+                )
+            );
+        }
+
+        private static void AssertCompiles(CSharpCompilation compilation)
+        {
+            using MemoryStream assembly = new();
+            EmitResult result = compilation.Emit(assembly);
+
+            Assert.That
+            (
+                result.Success,
+                Is.True,
+                () => string.Join
+                (
+                    Environment.NewLine,
+                    result.Diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                )
+            );
+        }
+        #endregion
+
+        [TestCase("Catalog")]
+        [TestCase("Article")]
+        [TestCase("Composed")]
+        [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
+        public void RuntimeTemplate_ShouldCompileWithCollectedReferences(string name)
+        {
+            CompilationContext context = CompilationContext.CreateDefault();
+            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, context, requiresSerializableOutput: false);
+
+            AssertCompiles
+            (
+                CSharpCompilation.Create
+                (
+                    $"Pug.Generated.{name}",
+                    [CSharpSyntaxTree.Create(unit, new CSharpParseOptions(LanguageVersion.Latest))],
+                    context.References,
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                )
+            );
+        }
+
+        [TestCase("Catalog")]
+        [TestCase("Article")]
+        [TestCase("Composed")]
+        [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
+        public void SourceTemplate_ShouldCompileInConsumingCompilation(string name) => AssertSourceTemplateCompiles(name, LanguageVersion.Latest);
+
+        [TestCase("Catalog")]
+        [TestCase("Article")]
+        [TestCase("Composed")]
+        [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
+        public void SourceTemplate_ShouldCompileWithMinimumLanguageVersion(string name) => AssertSourceTemplateCompiles(name, LanguageVersion.CSharp8);
+    }
+}

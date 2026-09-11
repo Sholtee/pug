@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.SourceException",
+  "$type": "Pug.Exceptions.SourceException",
   "Message": "Expected token: EosToken, IndentToken, NewlineToken, OutdentToken",
   "Location": {
     "Line": 1,

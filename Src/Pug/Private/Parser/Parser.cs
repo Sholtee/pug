@@ -3,12 +3,16 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
 {
     using Composition;
+    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -25,10 +29,10 @@ namespace Pug.Parser
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
-    internal sealed class Parser(TemplateTokenReader source)
+    internal sealed class Parser(ComposedTemplate source)
     {
         #region Private
-        private readonly TokenCursor _tokens = new(source);
+        private readonly TokenCursor _tokens = new(source.Tokens);
 
         private Block ParseBlock()
         {
@@ -53,11 +57,11 @@ namespace Pug.Parser
             {
                 TagToken or DynamicTagToken or ClassToken or IdToken => ElementNode.Parse(this, token),
                 PipeToken pipe => OutputNode.Parse(this, pipe),
-                DoctypeToken doctype => DoctypeNode.Parse(doctype),
+                DoctypeToken doctype => DoctypeNode.Parse(this, doctype),
                 RenderedCommentToken comment => CommentNode.Parse(comment),
                 SilentCommentToken comment => CommentNode.Parse(comment),
                 UnbufferedCodeToken code => CodeNode.Parse(code),
-                IfToken condition => ConditionalNode.Parse(this, condition),
+                ConditionToken condition => ConditionalNode.Parse(this, condition),
                 EachToken each => EachNode.Parse(this, each),
                 WhileToken @while => WhileNode.Parse(this, @while),
                 CaseToken @case => CaseNode.Parse(this, @case),
@@ -115,6 +119,21 @@ namespace Pug.Parser
         /// Gets a value indicating whether the parser is positioned on a token.
         /// </summary>
         public bool HasCurrent => _tokens.HasCurrent;
+
+        /// <summary>
+        /// Gets or sets the effective document type encountered during parsing.
+        /// </summary>
+        public DocType? DocumentType
+        {
+            get;
+            set
+            {
+                if (field is not null)
+                    throw new InvalidOperationException(Resources.Parser_DocumentTypeAlreadySet);
+
+                field = value;
+            }
+        }
 
         /// <summary>
         /// Consumes the current token when it has the requested type.
@@ -232,7 +251,19 @@ namespace Pug.Parser
             if (_tokens.Current is Token token)
                 Unexpected(token);
 
-            return new Document(source.Usings, body);
+            // Match PugJS by inferring HTML mode only from a static root tag. Dynamic tag values are deliberately
+            // ignored when selecting the rendering mode.
+            if
+            (
+                DocumentType is null &&
+                body.Nodes.Count > 0 &&
+                body.Nodes[0] is ElementNode element &&
+                element.Name.Syntax is LiteralExpressionSyntax name &&
+                name.Token.ValueText is "html"
+            )
+                DocumentType = DocType.Html;
+
+            return new Document(source.Usings, body, DocumentType);
         }
 
         /// <summary>
@@ -247,19 +278,19 @@ namespace Pug.Parser
             if (_tokens.Current is Token current)
             {
                 token = current;
-                location = current.Start;
+                location = current.SourceSpan.Start;
             }
             else
             {
                 token = _tokens.Previous ?? owner;
-                location = token?.End ?? default;
+                location = token?.SourceSpan.End ?? default;
             }
 
             throw new SourceException
             (
                 string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
                 location,
-                token?.Document ?? owner?.Document
+                token?.SourceSpan.Document ?? owner?.SourceSpan.Document
             );
         }
 
@@ -270,8 +301,8 @@ namespace Pug.Parser
         public void Unexpected(Token token) => throw new SourceException
         (
             string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, token.GetType().Name),
-            token.Start,
-            token.Document
+            token.SourceSpan.Start,
+            token.SourceSpan.Document
         );
     }
 }

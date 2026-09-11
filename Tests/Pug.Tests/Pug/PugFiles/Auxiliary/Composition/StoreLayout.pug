@@ -1,0 +1,12 @@
+doctype html
+html
+  head
+    title= Name
+  body
+    nav
+      if Enabled
+        a(href="/catalog") Catalog
+      else
+        span Closed
+    main
+      block content

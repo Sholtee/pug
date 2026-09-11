@@ -18,6 +18,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Compilation;
+    using Parser;
     using Properties;
 
     [TestFixture]
@@ -61,8 +62,9 @@ namespace Pug.ASTLowerer.Tests
         public void Setup() => _context = new LoweringContext
         (
             new LoweringRuleSet(),
-            LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
-            CompilationContext.CreateDefault()
+            LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
+            CompilationContext.CreateDefault(),
+            DocumentMode.NonTerse
         );
 
         [TestCaseSource(nameof(CreateTypeTestCases))]
@@ -105,8 +107,9 @@ namespace Pug.ASTLowerer.Tests
             LoweringContext context = new
             (
                 new LoweringRuleSet(),
-                LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
-                null
+                LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
+                null,
+                DocumentMode.NonTerse
             );
 
             Assert.That(Normalize(SyntaxLowererBase.CreateType(context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));
@@ -115,7 +118,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Qualify_NameSegmentsShouldCreateQualifiedName()
         {
-            NameSyntax actual = SyntaxLowererBase.Qualify
+            NameSyntax actual = SyntaxFactoryBase.Qualify
             (
                 IdentifierName("System"),
                 IdentifierName("Collections"),
@@ -140,7 +143,46 @@ namespace Pug.ASTLowerer.Tests
         {
             ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxLowererBase.CreateLiteral(_context, typeof(string)))!;
 
-            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxLowererBase_UnsupportedLiteral, "value").Message));
+            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, "value").Message));
+        }
+
+        [Test]
+        public void CreateArray_ShouldCreateEquivalentSyntax()
+        {
+            ArrayCreationExpressionSyntax actual = SyntaxLowererBase.CreateArray
+            (
+                _context,
+                typeof(object),
+                [
+                    LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4)),
+                    LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.StringLiteralExpression, Literal("pug"))
+                ]
+            );
+
+            Assert.That
+            (
+                Normalize(actual),
+                Is.EqualTo
+                (
+                    string.Join
+                    (
+                        Environment.NewLine,
+                        "new global::System.Object[]",
+                        "{",
+                        "    4,",
+                        "    \"pug\"",
+                        "}"
+                    )
+                )
+            );
+        }
+
+        [Test]
+        public void CreateArray_ShouldRegisterElementType()
+        {
+            _ = SyntaxLowererBase.CreateArray(_context, typeof(Nested), []);
+
+            Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
         }
 
         [Test]
@@ -149,6 +191,24 @@ namespace Pug.ASTLowerer.Tests
             AttributeSyntax actual = SyntaxLowererBase.CreateAttribute(_context, typeof(ObsoleteAttribute), ["message"]);
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute(\"message\")"));
+        }
+
+        [Test]
+        public void CreateAttribute_CompilationContextShouldRegisterAttributeType()
+        {
+            CompilationContext compilationContext = CompilationContext.CreateDefault();
+
+            _ = SyntaxFactoryBase.CreateAttribute(compilationContext, typeof(ObsoleteAttribute));
+
+            Assert.That(compilationContext.Types, Does.Contain(typeof(ObsoleteAttribute)));
+        }
+
+        [Test]
+        public void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
+        {
+            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute(compilationContext: null, typeof(ObsoleteAttribute));
+
+            Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute"));
         }
 
         [Test]

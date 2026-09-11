@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -11,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -20,6 +22,11 @@ namespace Pug.Lexer
     internal sealed record MixinToken : NamedMixinToken<ParameterListSyntax>
     {
         private const string c_keyword = "mixin";
+
+        /// <summary>
+        /// Gets parameter default expressions together with their original source spans.
+        /// </summary>
+        public required IReadOnlyList<CSharpSyntax<ExpressionSyntax>?> ParameterDefaults { get; init; }
 
         public static bool TryTokenize(LexerState state, out MixinToken token)
         {
@@ -39,6 +46,7 @@ namespace Pug.Lexer
 
             int tokenEnd = nameStart + name.Length;
             ParameterListSyntax? parameters = null;
+            IReadOnlyList<CSharpSyntax<ExpressionSyntax>?> parameterDefaults = [];
 
             // spaces are allowed between the mixin name and (
             int parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
@@ -70,6 +78,16 @@ namespace Pug.Lexer
                 )
                     throw new SourceException(Resources.MixinToken_InvalidParameters, source.GetLocation(parametersStart + parameters.OpenParenToken.SpanStart), source.Document);
 
+                parameterDefaults =
+                [
+                    .. parameters.Parameters.Select<ParameterSyntax, CSharpSyntax<ExpressionSyntax>?>
+                    (
+                        parameter => parameter.Default is { } @default
+                            ? new CSharpSyntax<ExpressionSyntax>(source, parametersStart, @default.Value)
+                            : null
+                    )
+                ];
+
                 tokenEnd = parametersEnd;
             }
 
@@ -77,11 +95,15 @@ namespace Pug.Lexer
 
             token = new MixinToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Name = name.ToString(),
                 InputList = parameters,
-                End = source.Consume(tokenEnd)
+                ParameterDefaults = parameterDefaults,
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;
@@ -92,8 +114,8 @@ namespace Pug.Lexer
             output.Write($"{c_keyword} ");
             output.Write(Name);
 
-            if (InputList is { } parameters)
-                output.Write(parameters.ToFullString());
+            if (InputList is not null)
+                output.Write(InputList.ToFullString());
         }
     }
 }

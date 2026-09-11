@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -109,7 +110,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            ExpressionSyntax expression = ReadExpression(source, offset, consumeFullText: false, out offset);
+            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(source, offset, consumeFullText: false, out offset);
             offset += source.Skip(offset, c_inlineWhitespaceCharacters);
 
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
@@ -117,12 +118,15 @@ namespace Pug.Lexer
 
             token = new EachToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,
                 Key = key,
                 Expression = expression,
-                End = source.Consume(offset),
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(offset)
+                ),
             };
 
             return true;
@@ -153,7 +157,7 @@ namespace Pug.Lexer
             }
 
             output.Write($") {c_in} ");
-            output.Write(Expression.ToFullString());
+            output.Write(Expression.Syntax.ToFullString());
         }
     }
 }

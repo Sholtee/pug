@@ -15,43 +15,49 @@ namespace Pug.Parser
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal abstract record ElementAttributeItem(SourceSpan Source, ExpressionSyntax Expression);
+    internal abstract record ElementAttributeItem(SourceSpan Source);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute(SourceSpan Source, string Name, ExpressionSyntax Expression, bool MustEscape) : ElementAttributeItem(Source, Expression)
+    internal sealed record ElementAttribute
+    (
+        SourceSpan Source,
+        string Name,
+        CSharpSyntax<ExpressionSyntax>? Expression,
+        bool MustEscape
+    ) : ElementAttributeItem(Source)
     {
-        private static ExpressionSyntax CreateStaticValue(string value) => SyntaxFactory.LiteralExpression
+        private static CSharpSyntax<ExpressionSyntax> CreateStaticValue(string value) => new
         (
-            SyntaxKind.StringLiteralExpression,
-            SyntaxFactory.Literal(value)
+            SyntaxFactory.LiteralExpression
+            (
+                SyntaxKind.StringLiteralExpression,
+                SyntaxFactory.Literal(value)
+            ),
+            null
         );
 
-        /// <summary>
-        /// Gets a value indicating whether the attribute has an explicit value.
-        /// </summary>
-        internal bool HasValue => Expression is not null;
+        private static CSharpSyntax<ExpressionSyntax> CreateTrueValue() => new
+        (
+            SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
+            null
+        );
 
         /// <summary>
         /// Parses a lexer attribute.
         /// </summary>
-        public static ElementAttribute Parse(AttributeToken token) => new
-        (
-            SourceSpan.From(token),
-            token.Name,
-            token.Expression,
-            token.MustEscape
-        );
+        public static ElementAttribute Parse(AttributeToken token)
+            => new(token.SourceSpan, token.Name, token.Expression == CSharpSyntax.Empty ? null : token.Expression, token.MustEscape);
 
         /// <summary>
         /// Parses a lexer attribute as a filter argument, treating a missing value as <see langword="true"/>.
         /// </summary>
         public static ElementAttribute ParseFilterArgument(AttributeToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Name,
-            token.Expression ?? SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression),
+            token.Expression == CSharpSyntax.Empty ? CreateTrueValue() : token.Expression,
             token.MustEscape
         );
 
@@ -60,7 +66,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute Parse(ClassToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             "class",
             CreateStaticValue(token.Value),
             false
@@ -71,7 +77,7 @@ namespace Pug.Parser
         /// </summary>
         public static ElementAttribute Parse(IdToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             "id",
             CreateStaticValue(token.Value),
             false
@@ -81,14 +87,14 @@ namespace Pug.Parser
     /// <summary>
     /// Represents an expression that expands an object into element attributes.
     /// </summary>
-    internal sealed record ElementAttributeSpread(SourceSpan Source, ExpressionSyntax Expression, bool MustEscape) : ElementAttributeItem(Source, Expression)
+    internal sealed record ElementAttributeSpread(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : ElementAttributeItem(Source)
     {
         /// <summary>
         /// Parses an attribute-spread token.
         /// </summary>
         public static ElementAttributeSpread Parse(AttributeSpreadToken token) => new
         (
-            SourceSpan.From(token),
+            token.SourceSpan,
             token.Expression,
             token.MustEscape
         );
@@ -97,13 +103,24 @@ namespace Pug.Parser
     /// <summary>
     /// Represents an element.
     /// </summary>
-    internal sealed record ElementNode(SourceSpan Source, ExpressionSyntax Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : Node(Source)
+    internal sealed record ElementNode
+    (
+        SourceSpan Source,
+        CSharpSyntax<ExpressionSyntax> Name,
+        IReadOnlyList<ElementAttributeItem> Attributes,
+        bool IsSelfClosing,
+        Block Body
+    ) : Node(Source)
     {
         #region Private
-        private static ExpressionSyntax CreateStaticName(string value) => SyntaxFactory.LiteralExpression
+        private static CSharpSyntax<ExpressionSyntax> CreateStaticName(string value) => new
         (
-            SyntaxKind.StringLiteralExpression,
-            SyntaxFactory.Literal(value)
+            SyntaxFactory.LiteralExpression
+            (
+                SyntaxKind.StringLiteralExpression,
+                SyntaxFactory.Literal(value)
+            ),
+            null
         );
 
         private static ElementNode Parse(Parser parser, Token token, bool interpolated)
@@ -114,7 +131,7 @@ namespace Pug.Parser
 
             List<ElementAttributeItem> attributes = [];
 
-            ExpressionSyntax name = null!;
+            CSharpSyntax<ExpressionSyntax> name = null!;
             bool hasId = false;
 
             switch (token)
@@ -228,7 +245,7 @@ namespace Pug.Parser
         Parsed:
             return new ElementNode
             (
-                SourceSpan.From(token),
+                token.SourceSpan,
                 name,
                 attributes,
                 selfClosing,

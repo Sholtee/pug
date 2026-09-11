@@ -13,12 +13,12 @@ namespace Pug.Lexer
     /// <summary>
     /// Tries to extract one token of a concrete type.
     /// </summary>
-    internal delegate bool TryTokenize<TToken>(LexerState state, out TToken token) where TToken : Token;
+    internal delegate bool TryTokenizeDelegate<TToken>(LexerState state, out TToken token) where TToken : Token;
 
     /// <summary>
     /// Tries to extract a composite sequence of tokens.
     /// </summary>
-    internal delegate bool TryTokenizeComposite(LexerState state, IList<Token> tokens);
+    internal delegate bool TryTokenizeCompositeDelegate(LexerState state, IList<Token> tokens);
 
     /// <summary>
     /// Defines the ordered tokenization rules enabled in a lexer mode.
@@ -33,7 +33,7 @@ namespace Pug.Lexer
         /// </summary>
         private sealed record Registration
         (
-            TryTokenizeComposite TryTokenize,
+            TryTokenizeCompositeDelegate TryTokenize,
             LexerMode NextMode,
             IReadOnlyList<string> ExpectedTokenNames
         );
@@ -93,13 +93,32 @@ namespace Pug.Lexer
         }
 
         /// <summary>
+        /// Registers a token that continues in this mode, using its type name in failure diagnostics.
+        /// </summary>
+        /// <typeparam name="TToken">The token type to register.</typeparam>
+        /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenizeDelegate<TToken> tryTokenize) where TToken : Token =>
+            Register(tryTokenize, this);
+
+        /// <summary>
+        /// Registers a token that continues in this mode, with the supplied failure-diagnostic names.
+        /// </summary>
+        /// <typeparam name="TToken">The token type to register.</typeparam>
+        /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
+        /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
+        /// <returns>This lexer mode.</returns>
+        public LexerMode Register<TToken>(TryTokenizeDelegate<TToken> tryTokenize, params IReadOnlyList<string> expectedTokenNames) where TToken : Token =>
+            Register(tryTokenize, this, expectedTokenNames);
+
+        /// <summary>
         /// Registers a token using its type name in failure diagnostics.
         /// </summary>
         /// <typeparam name="TToken">The token type to register.</typeparam>
         /// <param name="tryTokenize">The strongly typed tokenization rule.</param>
         /// <param name="next">The lexer mode enabled after a successful match.</param>
         /// <returns>This lexer mode.</returns>
-        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize, LexerMode next) where TToken : Token =>
+        public LexerMode Register<TToken>(TryTokenizeDelegate<TToken> tryTokenize, LexerMode next) where TToken : Token =>
             Register(tryTokenize, next, [typeof(TToken).Name]);
 
         /// <summary>
@@ -110,7 +129,7 @@ namespace Pug.Lexer
         /// <param name="next">The lexer mode enabled after a successful match.</param>
         /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
         /// <returns>This lexer mode.</returns>
-        public LexerMode Register<TToken>(TryTokenize<TToken> tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
+        public LexerMode Register<TToken>(TryTokenizeDelegate<TToken> tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames) where TToken : Token
         {
             _registrations.Add
             (
@@ -139,7 +158,7 @@ namespace Pug.Lexer
         /// <param name="next">The lexer mode enabled after a successful match.</param>
         /// <param name="expectedTokenNames">The token names used in failure diagnostics.</param>
         /// <returns>This lexer mode.</returns>
-        public LexerMode RegisterComposite(TryTokenizeComposite tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames)
+        public LexerMode RegisterComposite(TryTokenizeCompositeDelegate tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames)
         {
             _registrations.Add(new Registration(tryTokenize, next, expectedTokenNames.ToImmutableList()));
             return this;

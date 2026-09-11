@@ -14,13 +14,15 @@ pug/
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
-|       |   |-- Composition/               Template resolution and streaming token composition
+|       |   |-- Composition/               Template resolution and eager token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
 |       |   |-- Runtime/                   Runtime helper implementations
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
+|           |-- Compilation/               Runtime compilation API
+|           `-- Exceptions/                Public exception types
 `-- Tests/                                 Unit and performance test projects
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
@@ -29,10 +31,12 @@ pug/
         |   |-- CSharpFiles/               Expected generated C# snapshots
         |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
-        |-- Compilation/                   Runtime compilation and reference collection tests
+        |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
+        |   `-- PugFiles/
+        |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests
-        |   `-- PugFiles/                  Physical-file resolver and token-reader fixtures
-        |       `-- TemplateTokenReader/   Template composition scenarios
+        |   `-- PugFiles/                  Physical-file resolver and template-composition fixtures
+        |       `-- TemplateComposer/      Template composition scenarios
         |           |-- Extends/           Template inheritance scenarios
         |           |-- Includes/          Template inclusion scenarios
         |           `-- Mixed/             Combined inclusion and inheritance scenarios
@@ -40,6 +44,8 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        |-- Pug/                           End-to-end compilation and rendering tests
+        |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
             `-- CSharpFiles/               Expected generated C# snapshots

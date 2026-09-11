@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Composition;
-
     [TestFixture]
     internal sealed class BlockTokenTests : TokenTest
     {
@@ -30,9 +28,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, input.Length + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, input.Length + 1)
+                    ),
                     Value = name,
                     Mode = mode
                 }));
@@ -53,9 +54,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, tokenEnd + 1)
+                    ),
                     Value = "content",
                     Mode = BlockMode.Replace
                 }));
@@ -76,9 +80,12 @@ namespace Pug.Lexer.Tests
                 token,
                 Is.EqualTo(new BlockToken
                 {
-                    Document = null,
-                    Start = new SourceLocation(1, 1),
-                    End = new SourceLocation(1, tokenEnd + 1),
+                    SourceSpan = new
+                    (
+                        null,
+                        new SourceLocation(1, 1),
+                        new SourceLocation(1, tokenEnd + 1)
+                    ),
                     Value = "content",
                     Mode = BlockMode.Replace
                 }));
@@ -110,14 +117,17 @@ namespace Pug.Lexer.Tests
             SourceLocation location = new(1, 1);
             BlockToken token = new()
             {
-                Document = null,
-                Start = location,
-                End = location,
+                SourceSpan = new
+                (
+                    null,
+                    location,
+                    location
+                ),
                 Value = "content",
                 Mode = (BlockMode) int.MaxValue
             };
 
-            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TemplateTokenWriter(output)));
+            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TokenWriter(output)));
         }
     }
 }

@@ -1,0 +1,5 @@
+using System.Threading.Tasks
+
+span= await Task.FromResult("first")
+span= await new ValueTask<string>("second")
+span= await Task.FromResult("third")

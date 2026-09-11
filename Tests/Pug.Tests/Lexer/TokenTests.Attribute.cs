@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -29,10 +30,10 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(token.End, Is.EqualTo(new SourceLocation(1, 8)));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 8)));
                     Assert.That(token.Name, Is.EqualTo("checked"));
-                    Assert.That(token.Expression, Is.Null);
+                    Assert.That(token.Expression, Is.SameAs(CSharpSyntax.Empty));
                     Assert.That(token.MustEscape, Is.False);
                 }
             );
@@ -204,8 +205,8 @@ namespace Pug.Lexer.Tests
                 () => TryTokenize<AttributeToken>(new LexerState(source))
             )!;
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

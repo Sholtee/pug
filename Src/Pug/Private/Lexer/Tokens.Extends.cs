@@ -5,6 +5,7 @@
 ********************************************************************************/
 namespace Pug.Lexer
 {
+    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -30,10 +31,13 @@ namespace Pug.Lexer
 
             token = new ExtendsToken
             {
-                Document = source.Document,
-                Start = source.Location,
                 Value = value,
-                End = source.Consume(tokenEnd)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(tokenEnd)
+                )
             };
 
             return true;

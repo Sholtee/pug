@@ -20,8 +20,8 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(first, Is.EqualTo("entry_0"));
-                Assert.That(second, Is.EqualTo("entry_1"));
+                Assert.That(first, Is.EqualTo("__entry_0"));
+                Assert.That(second, Is.EqualTo("__entry_1"));
             });
         }
 
@@ -35,8 +35,8 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(entry, Is.EqualTo("entry_0"));
-                Assert.That(hasValues, Is.EqualTo("hasValues_0"));
+                Assert.That(entry, Is.EqualTo("__entry_0"));
+                Assert.That(hasValues, Is.EqualTo("__hasValues_0"));
             });
         }
     }

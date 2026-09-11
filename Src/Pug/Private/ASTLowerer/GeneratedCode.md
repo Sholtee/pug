@@ -1,40 +1,42 @@
 # Generated Lowerer Output
 
-This document records the C# code that the lowerer is expected to generate for
-representative PUG constructs. `htmlWriter` is the active `HtmlWriter`, and
-`options` is the active `Options<TData>` instance containing the template data
-and filter registry. Attribute examples show only the setup and
-attribute-writing portion of the generated element code. Ellipsis comments mark
-where nested or optional output is inserted. Names ending in `_0` represent
-collision-free parser-generated names; the actual suffix may differ.
+This document shows expected C# output for representative PUG constructs.
 
-Syntax constructed by the lowerer uses explicit object-creation types rather
-than target-typed `new`. Inline C# supplied by the template is preserved as
-written.
+- `__htmlWriter` is the active `HtmlWriter`.
+- `__options` is the active `Options<TData>`, holding template data and the filter registry.
+- Attribute examples show only setup and attribute writing. Ellipsis comments mark nested or optional output.
+- Generated parameters and locals use the reserved `__` prefix. Allocated names shown with `_0` may have different suffixes.
+- Template identifiers and data-property names must avoid `__`. The mixin callback keeps its required name, `block`.
+- User names stay unchanged; the generator does not check them for reserved-name collisions.
 
-Type syntax created by the lowerer is fully qualified through the `global::`
-alias. This qualification applies only to generated syntax; types inside
-inline C# retain their source spelling.
+Generated object creation uses explicit types rather than target-typed `new`.
+Inline template C# stays as written.
 
-At the very beginning of every generated source file, before any `using`
-directives, the generator emits a pragma that disables compiler warnings. This
-prevents warnings from the generated source from surfacing when it is embedded
-in a consuming compilation.
+Generated types are fully qualified with `global::`; types in inline C# keep
+their source spelling.
+
+Every generated file starts with a warning-disable pragma, before any `using`
+directives, to suppress its warnings in the consuming compilation.
 
 ```csharp
 #pragma warning disable
 ```
 
-Every generated `Template_<hash>` implementation holder is internal and declared in the
-`Pug.Generated` namespace. `DocumentLowerer` emits this implementation for both runtime
-compilation and source generation; it never emits the public catalog.
+`DocumentLowerer` emits internal `Template_<hash>` holders in `Pug.Generated` for
+runtime compilation and source generation, but never the public catalog.
+Holders carry generator metadata and are excluded from coverage. Named holders
+record their normalized logical source path; anonymous runtime holders omit
+`TemplateSourceAttribute`.
 
 ```csharp
 namespace Pug.Generated
 {
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Example.PageData> __options)
         {
             // lowered renderer
         }
@@ -42,15 +44,14 @@ namespace Pug.Generated
 }
 ```
 
-The source-generator declaration and public catalog output are documented in
-[SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md).
+See [SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md)
+for source-generator declarations and public catalog output.
 
 ## Usings
 
-Template `using` headers produce no document output. The composed template
-collects distinct namespaces, the parsed document stores them in ordinal order,
-and the generated C# compilation unit emits ordinary using directives in that
-order.
+Template `using` headers produce no document output. Composition collects distinct
+namespaces; the parsed document stores them in ordinal order. Generated C# emits using
+directives in that order.
 
 ```pug
 using System.Linq
@@ -66,27 +67,30 @@ using System.Linq;
 
 ## Data scope
 
-Runtime compilation makes the data type explicit in its generic contract:
+Runtime compilation specifies the data type in its generic contract:
 
 ```csharp
 global::Pug.RenderDelegate<TData> Compile<TData>(global::System.IO.Stream source);
 ```
 
-The resulting renderer receives `Options<TData>`, so the lowerer knows the data
-type before generating its syntax tree. The source-generator input is documented
-in [SourceGeneration/GeneratedCode.md](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
+Model-free compilation uses the same contract with an internal `System.Object`
+placeholder. The public non-generic renderer wraps the callback and supplies the
+placeholder, preserving the caller's non-generic render options.
 
-At the very beginning of the render body, generated code creates an `HtmlWriter`
-that emits UTF-8 markup without taking ownership of the output stream:
+The renderer receives `Options<TData>`, so the lowerer knows the data type before
+building the syntax tree. See [source-generator input](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
+
+The render body starts by creating an `HtmlWriter` for UTF-8 markup that leaves
+the output stream open:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
+using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
 ```
 
-Before mixin declarations or template statements, generated code then copies
-each public readable instance property into a statically typed local with the
-same name. Indexers and static properties are excluded. Template data is
-expected to be a simple POCO with cheap, side-effect-free property getters.
+Before mixin declarations or template statements, each public readable instance
+property is copied to a statically typed local of the same name. Indexers and
+static properties are excluded. Template data should be a simple POCO with cheap,
+side-effect-free getters.
 
 For a template compiled against `PageData`:
 
@@ -97,69 +101,68 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter htmlWriter = new global::Pug.Runtime.HtmlWriter(stream);
-global::System.String Title = options.Data.Title;
-global::System.Int32 Count = options.Data.Count;
+using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+global::System.String Title = __options.Data.Title;
+global::System.Int32 Count = __options.Data.Count;
 ```
 
-Template expressions can consequently refer to `Title` and `Count` anywhere in
-their lexical scope without qualifying them through `Data`. This provides the
-convenience of JavaScript's `with` keyword while retaining normal C# name and
-type checking. 
-The declarations also give data snapshot semantics: each property getter
-executes once at render entry, and later changes to the data object are not
-re-read.
+Expressions can use `Title` and `Count` within their lexical scope without a
+`Data` qualifier. This gives JavaScript's `with` convenience with normal C# name
+and type checking.
+
+Data is a snapshot: each getter runs once at render entry. Later changes to the
+data object are not re-read.
 
 ## Elements
 
-Element tokens emit `HtmlWriter` calls in document order. Every non-empty
-element body is emitted as a C# block so generated indentation and lexical
-scope mirror the element tree; empty bodies omit that block.
+Elements emit `HtmlWriter` calls in document order. Non-empty bodies become C#
+blocks, matching indentation and lexical scope to the element tree. Empty bodies
+omit the block.
 
 ### Regular element
 
-A regular element is emitted as a start tag followed by a full end tag.
+A regular element emits a start tag and a full end tag.
 
 ```pug
 div
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 // ...attribute declarations (when any)...
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Dynamic element
 
-A dynamic element name is evaluated and converted to text when the start tag is
-written. Closing the element does not evaluate the name again.
+A dynamic name is evaluated and converted to text once, when writing the start
+tag. Closing the element reuses it.
 
 ```pug
 #{elementName}
 ```
 
 ```csharp
-htmlWriter.WriteStartElement((elementName).ToString());
+__htmlWriter.WriteStartElement((elementName).ToString());
 // ...attribute declarations (when any)...
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Nested elements
 
-Nested elements are opened from parent to child and closed in reverse order.
+Nested elements open from parent to child and close in reverse order.
 
 ```pug
 div: span
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    htmlWriter.WriteStartElement("span");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("span");
+    __htmlWriter.WriteFullEndElement();
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Nested element with a code statement
@@ -174,107 +177,105 @@ div
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
     string str = "PUG";
-    htmlWriter.WriteStartElement("span");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("span");
+    __htmlWriter.WriteFullEndElement();
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Self-closing element
 
-A slash-terminated element uses `WriteEndElement`, allowing `HtmlWriter` to emit
-the empty-element form.
+A slash-terminated element uses `WriteEndElement` so `HtmlWriter` emits the
+empty-element form.
 
 ```pug
 br/
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("br");
+__htmlWriter.WriteStartElement("br");
 // ...attribute declarations (when any)...
-htmlWriter.WriteEndElement();
+__htmlWriter.WriteEndElement();
 ```
 
 ### Static text content
 
-Literal text is converted to `object?` and passed to `WriteContent`, ensuring
-that HTML-sensitive characters are escaped.
+Literal text is cast to `object?` and passed to `WriteContent`, which escapes
+HTML-sensitive characters.
 
 ```pug
 div Text content
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text content");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Text content");
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Escaped expression
 
-An escaped rendered expression is converted to `object?` and written through
-`WriteContent`.
+Escaped expressions are cast to `object?` and written through `WriteContent`.
 
 ```pug
 div= expression
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)expression);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)expression);
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Unescaped expression
 
-An unescaped rendered expression is converted to `object?` and written through
-`WriteTrustedContent`; its value must therefore contain trusted markup.
+Unescaped expressions are cast to `object?` and written through
+`WriteTrustedContent`; their values must contain trusted markup.
 
 ```pug
 div!= expression
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)expression);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object?)expression);
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Text interpolation
 
-Adjacent literal and interpolated segments with the same escaping mode are
-emitted through one writer call. Values are evaluated once from left to right.
-String literals and escaped expressions use `WriteContent`; unescaped
-interpolations containing trusted markup use `WriteTrustedContent`.
+Adjacent literal and interpolated segments sharing an escaping mode use one
+writer call. Values are evaluated once, left to right. String literals and
+escaped expressions use `WriteContent`; trusted unescaped interpolations use
+`WriteTrustedContent`.
 
 ```pug
 div Text #{expression} and !{trustedMarkup}
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Text ", (object?)expression, (object?)" and ");
-    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(htmlWriter, (object?)trustedMarkup);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Text ", (object?)expression, (object?)" and ");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object?)trustedMarkup);
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Piped text
 
-Piped text emits its literal, interpolated, and nested element segments in
-document order. The space separating `|` from its content is syntax and is not
-emitted; whitespace within the content is preserved. Escaped interpolations use
-`WriteContent`.
+Piped text emits literal, interpolated, and nested element segments in document
+order. The syntax space after `|` is omitted; content whitespace is preserved.
+Escaped interpolations use `WriteContent`.
 
 ```pug
 div
@@ -284,20 +285,20 @@ div
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression);
-    htmlWriter.WriteStartElement("br");
-    htmlWriter.WriteEndElement();
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Suffix");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Some text ", (object?)expression);
+    __htmlWriter.WriteStartElement("br");
+    __htmlWriter.WriteEndElement();
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Suffix");
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Dotted content
 
-A period after an element switches its indented content block to text mode.
-Common indentation is removed and line breaks within the block are preserved.
+A period after an element puts its indented block in text mode. Common
+indentation is removed; internal line breaks are preserved.
 
 ```pug
 div.
@@ -306,62 +307,60 @@ div.
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Some text ", (object?)expression, (object?)"\nSuffix");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Some text ", (object?)expression, (object?)"\nSuffix");
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ## Attributes
 
-Every source attribute becomes one `AttributeItem`. An item contains either a
-valueless name, an explicit name and value, or an `IDictionary` spread together
-with its `MustEscape` setting. Constructor arguments are evaluated once from
-left to right before `WriteAttributes` executes, so generated code needs no
-evaluation locals.
+Each source attribute becomes one `AttributeItem`: a valueless name, a name/value
+pair, or an `IDictionary` spread, with a `MustEscape` setting. Constructor arguments
+are evaluated once, left to right, before `WriteAttributes`; no evaluation locals
+are needed.
 
-`WriteAttributes` owns all runtime attribute behavior. It merges `class` and
-`style`, resolves later ordinary values over earlier values with the same name,
-and uses the winning item's `MustEscape` setting. Valueless items are written
-without synthesizing a value. A spread's setting applies to every value it
-contributes. The default constructor setting escapes values; generated code
-passes `false` only for trusted values.
+`WriteAttributes` handles runtime attributes:
+
+- Merge `class` and `style`.
+- For repeated ordinary names, use the last value and its `MustEscape` setting.
+- Write valueless items without adding a value.
+- Apply a spread's setting to all its values.
+
+Constructors escape values by default; generated code passes `false` only for
+trusted values.
 
 ### Attribute spread
 
-Each spread contributes a separate `class` lookup and a separate `style` lookup
-at its position in the source attribute list. A missing key does not stop later
-spreads from contributing their values, and the helper omits `class` or `style`
-when no item supplies that name. An escaped `{...expression}` spread uses the
-default `MustEscape` setting. An unescaped `{!...expression}` spread passes
-`false`.
+Each spread looks up `class` and `style` separately, in source order. Missing keys
+do not block later spreads; names with no contributing items are omitted.
+Escaped `{...expression}` uses the default `MustEscape`; unescaped `{!...expression}`
+passes `false`.
 
 ```pug
 div({...attributes})
 ```
 
 ```csharp
-htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem(attributes));
+__htmlWriter.WriteStartElement("div");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem(attributes));
 {
     // ...child output...
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 For `{!...attributes}`, the generated call is
-`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem(attributes, false));`.
+`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem(attributes, false));`.
 
 ### Escaped attribute spread
 
-A doubled-brace escaped spread-shaped attribute, such as `{{...expression}}` or
-`{{!...expression}}`, is not an attribute spread. It emits the inner
-`{...expression}` or `{!...expression}` text as a valueless attribute name and
-does not emit or evaluate an attribute value.
+Doubled braces escape spread syntax: `{{...expression}}` or `{{!...expression}}`
+emits the inner `{...expression}` or `{!...expression}` as a valueless attribute
+name. No spread or attribute value is emitted or evaluated.
 
-For example, a framework expression can be passed through without treating it
-as C#:
+For example, a framework expression passes through without C# evaluation:
 
 ```pug
 button({{...props}}) Submit
@@ -370,21 +369,20 @@ button({{...props}}) Submit
 The generated item uses the valueless constructor:
 
 ```csharp
-htmlWriter.WriteStartElement("button");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("{...props}"));
+__htmlWriter.WriteStartElement("button");
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("{...props}"));
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Submit");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Submit");
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Basic attributes
 
 All element attributes use the same ordered helper call. Class and ID shorthand
-values are static trusted values, while valueless attributes use the name-only
-constructor; the default `=` operator escapes its value. An element may declare
-`id` only once, through either shorthand or an ordinary attribute; the parser
-rejects a second declaration before lowering.
+values are static and trusted. Valueless attributes use the name-only constructor;
+`=` escapes its value. The parser allows only one `id` declaration per element,
+whether shorthand or ordinary, and rejects duplicates before lowering.
 
 ```pug
 -
@@ -400,9 +398,9 @@ string[] classes = ["class-2"];
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> styles = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["width"] = "100%" };
 string attrValue = "xyz";
 
-htmlWriter.WriteStartElement("div");
+__htmlWriter.WriteStartElement("div");
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-    htmlWriter,
+    __htmlWriter,
     new global::Pug.Runtime.AttributeItem("class", "class-1", false),
     new global::Pug.Runtime.AttributeItem("id", "identifier", false),
     new global::Pug.Runtime.AttributeItem("class", classes),
@@ -412,13 +410,12 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
 {
     // ...child output...
 }
-htmlWriter.WriteFullEndElement();
+__htmlWriter.WriteFullEndElement();
 ```
 
 ### Class
 
-Values supplied through attribute spreads are merged with explicitly declared
-classes in source order.
+Spread values merge with explicit classes in source order.
 
 ```pug
 -
@@ -435,7 +432,7 @@ string[] arrayClasses = ["class-3"];
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["class"] = "class-4" };
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-    htmlWriter,
+    __htmlWriter,
     new global::Pug.Runtime.AttributeItem("class", "class-1", false),
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("class", arrayClasses),
@@ -444,8 +441,7 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
 
 ### Style
 
-Values supplied through attribute spreads are merged with explicitly declared
-styles in source order.
+Spread values merge with explicit styles in source order.
 
 ```pug
 -
@@ -462,7 +458,7 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 global::System.Collections.Generic.Dictionary<global::System.String, global::System.String> overrides = new global::System.Collections.Generic.Dictionary<global::System.String, global::System.String>() { ["style"] = "position: absolute;" };
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-    htmlWriter,
+    __htmlWriter,
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("style", styles),
     new global::Pug.Runtime.AttributeItem(overrides, false));
@@ -470,18 +466,15 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
 
 ### Regular attribute resolution
 
-Ordinary attributes and spreads are evaluated in source order. A later value
-takes precedence when a name is repeated; `class` and `style` are exceptions
-whose values are merged as shown above. Spread keys are known only at runtime,
-so an `id` supplied by a spread participates in this resolution instead of the
-parser's single-declaration check.
+Ordinary attributes and spreads are evaluated in source order. The last value
+wins for repeated names, except `class` and `style`, which merge as above.
+Spread keys are known only at runtime, so spread-provided `id` values use this
+resolution rather than the parser's single-declaration check.
 
-The writer cannot replace an attribute after writing it. Generated code
-therefore passes `AttributeItem` values to `WriteAttributes` in source order.
-The helper resolves all repeated names before it writes anything, retaining
-only the last value and the `MustEscape` setting belonging to that winning
-item. This also prevents multiple spreads containing the same name from
-producing duplicate HTML attributes.
+Written attributes cannot be replaced. Generated code passes `AttributeItem`
+values to `WriteAttributes` in source order. Before writing, the helper resolves
+repeated names to the last value and its `MustEscape` setting. This also prevents
+duplicate HTML attributes from multiple spreads.
 
 ```pug
 -
@@ -514,7 +507,7 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 };
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-    htmlWriter,
+    __htmlWriter,
     new global::Pug.Runtime.AttributeItem(defaults),
     new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
     new global::Pug.Runtime.AttributeItem(overrides, false),
@@ -523,31 +516,31 @@ global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
 
 ### Unescaped regular attribute
 
-The `!=` attribute operator writes the value without HTML escaping.
+The `!=` attribute operator writes values without HTML escaping.
 
 ```pug
 div(attr-1!=attrValue)
 ```
 
 ```csharp
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(htmlWriter, new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
 ```
 
 ## Filters
 
-A filter is resolved by name from `options.Filters` at render time. Generated
-code passes the filter body segments and named arguments to `FilterHelpers`.
-The helper builds the complete body synchronously: literal text is appended
-unchanged, and each interpolation is evaluated once in document order and
-converted to text. Argument expressions are evaluated once in source order;
-repeated names retain the last value. Attribute escaping markers do not alter
-argument values because filter arguments are data rather than document
-attributes. Valueless arguments are passed to the filter as Boolean `true`,
-matching PugJS.
+At render time, filters are resolved by name from `__options.Filters`. Generated
+code passes body segments and named arguments to `FilterHelpers`.
 
-Filters are asynchronous and return trusted markup. Their result is therefore
-written with `WriteRaw`. A missing registry entry throws `KeyNotFoundException`
-before any filter output is written. Filter names are case-insensitive.
+The helper builds the complete body synchronously. Literal text stays unchanged;
+each interpolation is evaluated once, in document order, and converted to text.
+Arguments are evaluated once, in source order; the last value wins for repeated names.
+
+Filter arguments are data, so attribute escaping markers do not change their
+values. Valueless arguments become Boolean `true`, matching PugJS.
+
+Filters are asynchronous and return trusted markup, written with `WriteRaw`.
+Names are case-insensitive. A missing registry entry throws `KeyNotFoundException`
+before any filter output.
 
 ```pug
 :markdown(flavor="commonmark" sanitize=true)
@@ -557,8 +550,8 @@ before any filter output is written. Filter names are case-insensitive.
 ```csharp
 await global::Pug.Runtime.FilterHelpers.WriteAsync
 (
-    htmlWriter,
-    options.Filters,
+    __htmlWriter,
+    __options.Filters,
     "markdown",
     ["# Welcome ", name],
     [
@@ -575,45 +568,42 @@ Calls without a body or arguments reuse stable empty values.
 ```
 
 ```csharp
-await global::Pug.Runtime.FilterHelpers.WriteAsync(htmlWriter, options.Filters, "plain");
+await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "plain");
 ```
 
 ## Statements
 
-This section covers tokens that lower directly to body-level C# statements.
-Mixins and filters are covered separately. Other template composition
-(`include`, `extends`, and named inheritance blocks) requires a separate
-lowering contract and is outside this section.
+These tokens lower directly to body-level C# statements. Mixins and filters have
+separate sections. Template composition (`include`, `extends`, and named
+inheritance blocks) needs a separate lowering contract and is outside this section.
 
 ### Doctype
 
-A doctype declaration writes its parsed name without a public or system
-identifier.
+A doctype writes its parsed name without public or system identifiers.
 
 ```pug
 doctype html
 ```
 
 ```csharp
-htmlWriter.WriteDocType("html", null, null, null);
+__htmlWriter.WriteDocType("html", null, null, null);
 ```
 
 ### Rendered comment
 
-A rendered comment preserves the text following its `//` marker and writes it
-to the output document.
+A rendered comment writes the text after `//` unchanged to the document.
 
 ```pug
 // Rendered comment
 ```
 
 ```csharp
-htmlWriter.WriteComment(" Rendered comment");
+__htmlWriter.WriteComment(" Rendered comment");
 ```
 
 ### Silent comment
 
-A silent comment produces neither generated C# nor document output.
+A silent comment produces no C# or document output.
 
 ```pug
 //- Silent comment
@@ -621,9 +611,8 @@ A silent comment produces neither generated C# nor document output.
 
 ### each (with key)
 
-The value declaration comes first in PUG, but `Each<TKey, TValue>` and
-`KeyValuePair<TKey, TValue>` take the key type first. `for` is an alias for
-`each` and generates the same code.
+PUG declares the value first; `Each<TKey, TValue>` and `KeyValuePair<TKey, TValue>`
+take the key type first. `for` aliases `each` and generates the same code.
 
 ```pug
 each (string value, int key) in expression
@@ -631,20 +620,20 @@ each (string value, int key) in expression
 ```
 
 ```csharp
-foreach (global::System.Collections.Generic.KeyValuePair<int, string> entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
+foreach (global::System.Collections.Generic.KeyValuePair<int, string> __entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
 {
-    string value = entry_0.Value;
-    int key = entry_0.Key;
+    string value = __entry_0.Value;
+    int key = __entry_0.Key;
 
-    htmlWriter.WriteStartElement("div");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### each (without key)
 
-When no key or index is declared, the helper enumerates only source values and
-binds each one directly to the declared variable.
+Without a key or index declaration, the helper enumerates source values directly
+into the declared variable.
 
 ```pug
 each (string value) in expression
@@ -654,18 +643,18 @@ each (string value) in expression
 ```csharp
 foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
-    htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)value);
     }
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### each / else
 
-An `else` block attached to `each` is rendered only when the source contains no
-items. The source expression is still evaluated exactly once by `foreach`.
+An `each` loop renders its `else` block only for an empty source. `foreach`
+evaluates the source expression exactly once.
 
 ```pug
 each (string value) in expression
@@ -675,33 +664,32 @@ else
 ```
 
 ```csharp
-global::System.Boolean hasValues_0 = false;
+global::System.Boolean __hasValues_0 = false;
 
 foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
-    hasValues_0 = true;
+    __hasValues_0 = true;
 
-    htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)value);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)value);
     }
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteFullEndElement();
 }
 
-if (!hasValues_0)
+if (!__hasValues_0)
 {
-    htmlWriter.WriteStartElement("p");
+    __htmlWriter.WriteStartElement("p");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No values");
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"No values");
     }
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### if / else if / else
 
-Conditional tokens form one ordinary C# conditional chain, with each PUG body
-emitted inside the corresponding branch.
+Conditionals form one ordinary C# chain, with each PUG body in its matching branch.
 
 ```pug
 if firstCondition
@@ -715,25 +703,24 @@ else
 ```csharp
 if (firstCondition)
 {
-    htmlWriter.WriteStartElement("div");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteFullEndElement();
 }
 else if (secondCondition)
 {
-    htmlWriter.WriteStartElement("span");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("span");
+    __htmlWriter.WriteFullEndElement();
 }
 else
 {
-    htmlWriter.WriteStartElement("p");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("p");
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### unless
 
-The lexer normalizes `unless` to a negated expression, so the parser emits an
-ordinary C# `if` statement.
+The lexer negates `unless` expressions; the parser emits an ordinary C# `if`.
 
 ```pug
 unless condition
@@ -743,14 +730,14 @@ unless condition
 ```csharp
 if (!(condition))
 {
-    htmlWriter.WriteStartElement("div");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### while
 
-A `while` token becomes a C# loop whose body contains the nested PUG output.
+A `while` token becomes a C# loop containing the nested PUG output.
 
 ```pug
 while condition
@@ -760,17 +747,16 @@ while condition
 ```csharp
 while (condition)
 {
-    htmlWriter.WriteStartElement("div");
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteFullEndElement();
 }
 ```
 
 ### case
 
-Each switch section gets its own block so declarations in one `when` or
-`default` branch cannot leak into or conflict with another branch. A branch
-without a body falls through to the next section. A single statement may be
-expanded after a colon instead of placing it in an indented body.
+Each switch section has its own block, keeping `when` and `default` declarations
+from leaking or conflicting across branches. A branch without a body falls through
+to the next section. A single statement can follow a colon instead of an indented body.
 
 ```pug
 case role
@@ -786,31 +772,31 @@ switch (role)
     case Role.Owner:
     case Role.Admin:
     {
-        htmlWriter.WriteStartElement("p");
+        __htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Administrator");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Administrator");
         }
-        htmlWriter.WriteFullEndElement();
+        __htmlWriter.WriteFullEndElement();
         break;
     }
 
     case Role.User:
     {
-        htmlWriter.WriteStartElement("p");
+        __htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"User");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"User");
         }
-        htmlWriter.WriteFullEndElement();
+        __htmlWriter.WriteFullEndElement();
         break;
     }
 
     default:
     {
-        htmlWriter.WriteStartElement("p");
+        __htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"Guest");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"Guest");
         }
-        htmlWriter.WriteFullEndElement();
+        __htmlWriter.WriteFullEndElement();
         break;
     }
 }
@@ -818,9 +804,9 @@ switch (role)
 
 ### Inline unbuffered code
 
-The lexer supplies parsed C# statements. The parser inserts them without an
-additional wrapper; the surrounding PUG block determines their scope. For an
-inline statement, the physical line ending acts as the final semicolon.
+The parser inserts lexer-parsed C# statements without a wrapper; the surrounding
+PUG block sets their scope. The physical line ending supplies an inline statement's
+final semicolon.
 
 ```pug
 - int count = 0
@@ -834,8 +820,8 @@ count++;
 
 ### Block unbuffered code
 
-An unbuffered code block is emitted as the statement list parsed by the lexer.
-Unlike inline code, normal C# semicolons are required in the PUG source.
+Unbuffered blocks emit the lexer's parsed statement list. Unlike inline code,
+they require normal C# semicolons in PUG source.
 
 ```pug
 -
@@ -850,21 +836,20 @@ count++;
 
 ## Mixins
 
-Mixin declarations become non-static async local functions so their bodies can
-capture `htmlWriter` and the surrounding render state. Mixin parameters are
-ordinary by-value parameters without attributes or modifiers. The parameter
-name `block` is reserved and rejected while parsing because every generated
-signature ends with an optional `MixinBlock` value, avoiding the need to
-analyze whether the mixin body uses the special `block` keyword. A default
-value represents a call without indented content; otherwise the value wraps
-the caller-block callback. Calls pass this value as the named `block` argument,
-so omitted optional parameters and reordered named arguments remain valid.
+Mixins become non-static async local functions, allowing capture of `__htmlWriter`
+and surrounding render state. Parameters are by-value, without attributes or modifiers.
+
+The parser rejects `block` as a parameter name. Every generated signature ends
+with an optional `MixinBlock`, so no analysis of `block` usage is needed. Its default
+value means no indented caller content; otherwise it wraps the caller-block callback.
+Calls use the named `block` argument, allowing omitted optional parameters and
+reordered named arguments.
 
 ### Declaration and call
 
-A mixin declaration produces no output by itself. Invoking the mixin awaits its
-local function so asynchronous expressions complete in document order. The call
-omits the optional block argument because it has no indented content.
+A mixin declaration produces no output. Calls await its local function to keep
+asynchronous expressions in document order. This call has no indented content,
+so it omits the optional block argument.
 
 ```pug
 mixin mixinName(string param_1, int param_2)
@@ -876,11 +861,11 @@ mixin mixinName(string param_1, int param_2)
 ```csharp
 async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int param_2, global::Pug.Runtime.MixinBlock block = default)
 {
-    htmlWriter.WriteStartElement("div");
+    __htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)param_1);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)param_1);
     }
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteFullEndElement();
 }
 
 await mixinName("value", 42);
@@ -888,13 +873,12 @@ await mixinName("value", 42);
 
 ### Caller block and availability
 
-Indented content on a mixin call becomes an async callback wrapped in the final
-`MixinBlock` argument. That argument defaults to an empty value when the call has
-no indented content. The value converts to Boolean so mixins can test
-caller-block availability, and it is awaitable so rendering `block` invokes the
-wrapped callback directly. Attaching caller content is valid for every mixin. A
-mixin that does not use `block` simply ignores the value, so the callback is not
-invoked and its caller content produces no output.
+Indented caller content becomes an async callback in the final `MixinBlock`
+argument, which defaults to empty when no content is supplied. It converts to
+Boolean to test availability; awaiting `block` invokes the callback directly.
+
+Every mixin accepts caller content. A mixin that never uses `block` ignores the
+value. Its callback never runs, so the content produces no output.
 
 ```pug
 mixin wrapper(string title)
@@ -913,13 +897,13 @@ mixin wrapper(string title)
 ```csharp
 async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug.Runtime.MixinBlock block = default)
 {
-    htmlWriter.WriteStartElement("article");
+    __htmlWriter.WriteStartElement("article");
     {
-        htmlWriter.WriteStartElement("h2");
+        __htmlWriter.WriteStartElement("h2");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)title);
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)title);
         }
-        htmlWriter.WriteFullEndElement();
+        __htmlWriter.WriteFullEndElement();
 
         if (block)
         {
@@ -927,14 +911,14 @@ async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug
         }
         else
         {
-            htmlWriter.WriteStartElement("p");
+            __htmlWriter.WriteStartElement("p");
             {
-                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)"No content");
+                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)"No content");
             }
-            htmlWriter.WriteFullEndElement();
+            __htmlWriter.WriteFullEndElement();
         }
     }
-    htmlWriter.WriteFullEndElement();
+    __htmlWriter.WriteFullEndElement();
 }
 
 await wrapper("Empty");
@@ -943,11 +927,11 @@ await wrapper(
     "Details",
     block: new global::Pug.Runtime.MixinBlock(async () =>
     {
-        htmlWriter.WriteStartElement("p");
+        __htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(htmlWriter, (object?)await GetBodyAsync());
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object?)await GetBodyAsync());
         }
-        htmlWriter.WriteFullEndElement();
+        __htmlWriter.WriteFullEndElement();
     }));
 ```
 

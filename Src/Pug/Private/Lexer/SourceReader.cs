@@ -20,9 +20,9 @@ namespace Pug.Lexer
     internal sealed class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096, bool leaveOpen = false) : IDisposable
     {
         #region Private
-        private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
+        private delegate int IndexOfAnyExceptDelegate(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
 
-        private static readonly IndexOfAnyExcept s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
+        private static readonly IndexOfAnyExceptDelegate s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
 
         private char[] _buffer = [];
 
@@ -30,11 +30,11 @@ namespace Pug.Lexer
         // Keeping a movable head avoids shifting the retained suffix after every Consume call.
         private int _bufferStart;
 
-        private static IndexOfAnyExcept FindIndexOfAnyExceptMethod()
+        private static IndexOfAnyExceptDelegate FindIndexOfAnyExceptMethod()
         {
             foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
             {
-                if (candidate.Name != nameof(IndexOfAnyExcept) || candidate.GetGenericArguments() is not { Length: 1 } gas)
+                if (candidate.Name is not "IndexOfAnyExcept" || candidate.GetGenericArguments() is not { Length: 1 } gas)
                     continue;
 
                 Type spanType = typeof(ReadOnlySpan<>).MakeGenericType(gas);
@@ -42,9 +42,9 @@ namespace Pug.Lexer
                 if (candidate.GetParameters() is not { Length: 2 } paramz || paramz[0].ParameterType != spanType || paramz[1].ParameterType != spanType)
                     continue;
 
-                return (IndexOfAnyExcept) candidate
+                return (IndexOfAnyExceptDelegate) candidate
                     .MakeGenericMethod(typeof(char))
-                    .CreateDelegate(typeof(IndexOfAnyExcept));
+                    .CreateDelegate(typeof(IndexOfAnyExceptDelegate));
             }
 
             return IndexOfAnyExceptSlow;
@@ -74,9 +74,10 @@ namespace Pug.Lexer
 
                 if (available < required)
                 {
-                    int newBufferLength = count <= _buffer.Length
-                        // The total capacity may already be sufficient, with its free space stranded
-                        // before _bufferStart. In that case only rebase; do not grow.
+                    int newBufferLength = _buffer.Length - RetainedLength >= preferredReadLength
+                        // Rebase without growing only when it leaves room for a useful read.
+                        // Otherwise small consumes followed by large lookahead would repeatedly
+                        // allocate a same-size buffer just to read a few more characters.
                         ? _buffer.Length
 
                         // Reserve room for at least one preferred read and otherwise double the buffer.
@@ -133,7 +134,7 @@ namespace Pug.Lexer
         /// <returns>The source location at <paramref name="offset"/>.</returns>
         public SourceLocation GetLocation(int offset)
         {
-            if (offset == 0)
+            if (offset is 0)
                 return Location;
 
             int
@@ -167,7 +168,7 @@ namespace Pug.Lexer
         /// <returns>The source location after committing <paramref name="position" /> characters.</returns>
         public SourceLocation Consume(int position)
         {
-            if (position == 0)
+            if (position is 0)
                 return Location;
 
             Location = GetLocation(position);
@@ -178,8 +179,9 @@ namespace Pug.Lexer
 
             if (RetainedLength is 0)
                 _bufferStart = 0;
-            else if (_bufferStart >= _buffer.Length / 2)
+            else if (!EndOfSource && _bufferStart >= _buffer.Length / 2)
             {
+                // Reclaim space only while more input may arrive.
                 // Consume invalidates borrowed spans, so it is safe to compact in place here.
                 // Waiting until half the buffer is discarded amortizes the copy cost.
                 Array.Copy(_buffer, _bufferStart, _buffer, 0, RetainedLength);
@@ -238,12 +240,7 @@ namespace Pug.Lexer
         /// <param name="count">The maximum number of characters to append.</param>
         public void AppendTo(StringBuilder builder, int offset, int count)
         {
-            int required = offset + count;
-
-            if (required > RetainedLength)
-                EnsureBuffered(required);
-
-            int availableChars = Math.Min(count, RetainedLength - offset);
+            int availableChars = Read(offset, count).Length;
 
             if (availableChars > 0)
                 builder.Append(_buffer, _bufferStart + offset, availableChars);
@@ -282,7 +279,7 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="chars">The delimiter characters that stop the read.</param>
-        /// <returns>The available text before the first delimiter or the end of the source.</returns>
+        /// <returns>The available text before the first delimiter or the end of the source. An empty delimiter span reads to the end.</returns>
         public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
         {
             for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
@@ -298,9 +295,11 @@ namespace Pug.Lexer
                         return availableChars <= 0 ? default : _buffer.AsSpan(_bufferStart + offset, count);
                 }
 
-                int delimiterIndex = _buffer
-                    .AsSpan(_bufferStart + offset + count, availableChars - count)
-                    .IndexOfAny(chars);
+                int delimiterIndex = chars.IsEmpty
+                    ? -1
+                    : _buffer
+                        .AsSpan(_bufferStart + offset + count, availableChars - count)
+                        .IndexOfAny(chars);
 
                 if (delimiterIndex >= 0)
                     return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);
@@ -343,12 +342,7 @@ namespace Pug.Lexer
             /// </summary>
             /// <param name="offset">The zero-based offset from the current committed position.</param>
             /// <returns><see langword="true" /> when the lookahead is a line terminator or end of source; otherwise, <see langword="false" />.</returns>
-            public bool IsEndOfLine(int offset = 0) => source.Peek(offset) switch
-            {
-                -1 or '\n' => true,
-                '\r' => source.Peek(offset + 1) is '\n',
-                _ => false
-            };
+            public bool IsEndOfLine(int offset = 0) => source.GetLineBreakLength(offset) > 0 || source.Peek(offset) is -1;
         }
     }
 }

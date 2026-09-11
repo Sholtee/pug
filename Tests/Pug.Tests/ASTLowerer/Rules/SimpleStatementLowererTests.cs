@@ -20,9 +20,17 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_DoctypeShouldWriteDeclaration()
         {
-            List<StatementSyntax> output = Lower(new DoctypeNode(default, "html"));
+            List<StatementSyntax> output = Lower(new DoctypeNode(default, DocType.Html));
 
             AssertCode(nameof(Lower_DoctypeShouldWriteDeclaration), output);
+        }
+
+        [Test]
+        public void Lower_CustomDoctypeShouldWriteRawDeclaration()
+        {
+            List<StatementSyntax> output = Lower(new DoctypeNode(default, DocType.Parse("custom stuff")));
+
+            AssertCode(nameof(Lower_CustomDoctypeShouldWriteRawDeclaration), output);
         }
 
         [Test]
@@ -51,10 +59,10 @@ namespace Pug.ASTLowerer.Tests
                 new CodeNode
                 (
                     default,
-                    List
+                    CSharp(List
                     (
                         new[] { first, second }
-                    )
+                    ))
                 )
             );
 
@@ -69,7 +77,7 @@ namespace Pug.ASTLowerer.Tests
                 new WhileNode
                 (
                     default,
-                    ParseExpression("condition"),
+                    CSharp(ParseExpression("condition")),
                     new Block(new CommentNode(default, " body", true))
                 )
             );

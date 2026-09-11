@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -28,8 +29,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(token.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(token.Value.ToFullString(), Is.EqualTo(namespaceName));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(source.Peek(0), Is.EqualTo(-1));
@@ -50,7 +51,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.End, Is.EqualTo(new SourceLocation(1, c_using.Length + 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_using.Length + 1)));
                     Assert.That(token.Value.ToFullString(), Is.EqualTo("System.Text"));
                     Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
                 }
@@ -89,8 +90,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -115,8 +116,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

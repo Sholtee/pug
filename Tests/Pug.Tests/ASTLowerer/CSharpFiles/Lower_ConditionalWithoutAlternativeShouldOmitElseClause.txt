@@ -1,4 +1,4 @@
 if (condition)
 {
-    htmlWriter.WriteComment(" body");
+    __htmlWriter.WriteComment(" body");
 }

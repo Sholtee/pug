@@ -1,4 +1,4 @@
 async global::System.Threading.Tasks.ValueTask panel(global::Pug.Runtime.MixinBlock block = default)
 {
-    htmlWriter.WriteComment(" body");
+    __htmlWriter.WriteComment(" body");
 }

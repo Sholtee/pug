@@ -144,13 +144,16 @@
   <data name="TemplateTokenReader_ExtendsSourceResolutionFailed" xml:space="preserve">
     <value>Failed to resolve extended template "{0}".</value>
   </data>
+  <data name="TemplateComposer_SourceResolutionFailed" xml:space="preserve">
+    <value>Failed to resolve template "{0}".</value>
+  </data>
   <data name="TemplateTokenReader_UnknownBlock" xml:space="preserve">
     <value>Unknown block "{0}".</value>
   </data>
-  <data name="FileTemplateSourceResolver_MissingReference" xml:space="preserve">
-    <value>Template reference cannot be empty.</value>
+  <data name="TemplateTokenReader_UnexpectedBlock" xml:space="preserve">
+    <value>The "block" directive requires template inheritance.</value>
   </data>
-  <data name="FileTemplateSourceResolver_MissingReferringPath" xml:space="preserve">
+  <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
   </data>
   <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
@@ -195,6 +198,9 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
+  <data name="Parser_DocumentTypeAlreadySet" xml:space="preserve">
+    <value>Document type can only be set once.</value>
+  </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
@@ -205,7 +211,13 @@
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>
   <data name="Compiler_CompilationFailed" xml:space="preserve">
-    <value>Compilation failed: {0}</value>
+    <value>Compilation failed.</value>
+  </data>
+  <data name="SourceException_Message" xml:space="preserve">
+    <value>Source contains errors.</value>
+  </data>
+  <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
+    <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>
   <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
     <value>A document name is required.</value>
@@ -216,7 +228,7 @@
   <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
     <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
   </data>
-  <data name="SyntaxLowererBase_UnsupportedLiteral" xml:space="preserve">
+  <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
     <value>The value is not a supported literal.</value>
   </data>
 </root>

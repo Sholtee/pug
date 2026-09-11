@@ -13,6 +13,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
 
     [TestFixture]
@@ -24,24 +25,24 @@ namespace Pug.ASTLowerer.Tests
         private static TextNode CreateLiteral(string value) => new
         (
             default,
-            LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(value)),
-            true
+            CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(value))),
+            false
         );
 
         private static TextNode CreateRendered(string expression, bool mustEscape) => new
         (
             default,
-            ParseExpression(expression),
+            CSharp(ParseExpression(expression)),
             mustEscape
         );
         #endregion
 
         [Test]
-        public void Lower_StaticTextShouldWriteEscapedContent()
+        public void Lower_StaticTextShouldWriteTrustedContent()
         {
             List<StatementSyntax> output = Lower(CreateLiteral("Text content"));
 
-            AssertCode(nameof(Lower_StaticTextShouldWriteEscapedContent), output);
+            AssertCode(nameof(Lower_StaticTextShouldWriteTrustedContent), output);
         }
 
         [Test]
@@ -111,7 +112,7 @@ namespace Pug.ASTLowerer.Tests
             (
                 new Block
                 (
-                    new CodeNode(default, SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");"))),
+                    new CodeNode(default, CSharp(SingletonList(ParseStatement("htmlWriter.WriteContent(\"manual\");")))),
                     CreateLiteral("generated")
                 )
             );

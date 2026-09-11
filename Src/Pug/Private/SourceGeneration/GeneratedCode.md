@@ -1,36 +1,46 @@
 # Source Generator Output
 
-This document records the source-generator declaration and public catalog
-output. The shared implementation holder, render-body scaffolding, and PUG
-construct examples are documented in
-[ASTLowerer/GeneratedCode.md](../ASTLowerer/GeneratedCode.md). The orchestration
-and lowering request are documented in [Design.md](Design.md).
+This document shows source-generator declarations and public catalog output.
+See [ASTLowerer/GeneratedCode.md](../ASTLowerer/GeneratedCode.md) for shared holders,
+render-body scaffolding, and PUG examples, and [Design.md](Design.md) for
+orchestration and lowering requests.
 
 ## Template declaration and data type
 
-Source generation receives the template path, data type, and export member
-name through the template attribute:
+The template attribute supplies the path, data type, and export member name:
 
 ```csharp
 [assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
 ```
 
-The generated render method is concrete rather than generic. `PageData`
-belongs to the consuming compilation and is emitted as fully qualified type
-syntax.
+The render method is concrete, not generic. The consuming compilation's
+`PageData` is emitted as fully qualified type syntax.
 
 ```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream output, global::Pug.Options<global::Example.PageData> options);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Example.PageData> __options);
 ```
 
-`DocumentLowerer` emits this method in an internal `Template_<hash>`
-implementation holder in the `Pug.Generated` namespace, using the same
-render-body lowering as runtime compilation.
+`DocumentLowerer` places this method in an internal `Pug.Generated.Template_<hash>`
+holder, using the same render-body lowering as runtime compilation.
 
 ## Template catalog
 
-Only source generation invokes `TemplateCatalogEmitter`. It emits one independent partial
-catalog fragment per validated assembly declaration and caches a direct method-group delegate:
+Only source generation calls `TemplateCatalogEmitter`. It emits an independent partial
+catalog fragment per validated assembly declaration and caches a direct method-group delegate.
+One empty partial fragment carries type-level generator and coverage metadata once per compilation:
+
+```csharp
+namespace Pug
+{
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
+    public static partial class Templates
+    {
+    }
+}
+```
+
+Template-specific fragments have no attributes:
 
 ```csharp
 namespace Pug

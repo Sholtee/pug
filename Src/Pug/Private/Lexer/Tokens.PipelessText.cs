@@ -26,9 +26,12 @@ namespace Pug.Lexer
 
             token = new StartPipelessTextToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent))
+                )
             };
 
             return true;
@@ -84,9 +87,12 @@ namespace Pug.Lexer
 
             token = new PipelessTextToken
             {
-                Document = source.Document,
-                Start = start,
-                End = source.Location,
+                SourceSpan = new
+                (
+                    source.Document,
+                    start,
+                    source.Location
+                ),
                 Value = value.ToString()
             };
 

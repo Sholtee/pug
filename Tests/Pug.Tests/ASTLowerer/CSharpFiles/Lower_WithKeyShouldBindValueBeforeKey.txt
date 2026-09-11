@@ -1,6 +1,6 @@
-foreach (global::System.Collections.Generic.KeyValuePair<int, string> entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
+foreach (global::System.Collections.Generic.KeyValuePair<int, string> __entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, string>(expression))
 {
-    string value = entry_0.Value;
-    int key = entry_0.Key;
-    htmlWriter.WriteComment(" body");
+    string value = __entry_0.Value;
+    int key = __entry_0.Key;
+    __htmlWriter.WriteComment(" body");
 }

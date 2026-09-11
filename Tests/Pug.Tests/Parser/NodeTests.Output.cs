@@ -16,18 +16,21 @@ namespace Pug.Parser.Tests
     internal sealed class TextNodeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldCreateEscapedLiteralExpressionAndPreserveSource()
+        public static void Parse_ShouldCreateTrustedLiteralExpressionAndPreserveSource()
         {
             TextToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 8),
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 8)
+                ),
                 Value = "Hello"
             };
 
             TextNode node = TextNode.Parse(token);
-            LiteralExpressionSyntax expression = (LiteralExpressionSyntax) node.Expression;
+            LiteralExpressionSyntax expression = (LiteralExpressionSyntax) node.Expression.Syntax;
 
             Assert.Multiple
             (
@@ -36,7 +39,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Source, Is.EqualTo(Source(2, 3, 8)));
                     Assert.That(expression.Kind(), Is.EqualTo(SyntaxKind.StringLiteralExpression));
                     Assert.That(expression.Token.ValueText, Is.EqualTo("Hello"));
-                    Assert.That(node.MustEscape, Is.True);
+                    Assert.That(node.MustEscape, Is.False);
                 }
             );
         }
@@ -48,10 +51,13 @@ namespace Pug.Parser.Tests
             ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Value");
             RenderedExpressionToken token = new()
             {
-                Document = TestDocument,
-                Start = new SourceLocation(2, 3),
-                End = new SourceLocation(2, 15),
-                Expression = expression,
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 15)
+                ),
+                Expression = new(expression, null),
                 MustEscape = mustEscape
             };
 
@@ -62,7 +68,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(2, 3, 15)));
-                    Assert.That(node.Expression, Is.SameAs(expression));
+                    Assert.That(node.Expression.Syntax, Is.SameAs(expression));
                     Assert.That(node.MustEscape, Is.EqualTo(mustEscape));
                 }
             );
@@ -85,15 +91,15 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(((TextNode) node.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"Hello \""));
-                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.False);
                     Assert.That(((TextNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
                     Assert.That(((TextNode) node.Content.Nodes[1]).MustEscape, Is.True);
                     Assert.That(((TextNode) node.Content.Nodes[2]).Expression.ToFullString(), Is.EqualTo("\"; raw \""));
-                    Assert.That(((TextNode) node.Content.Nodes[2]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[2]).MustEscape, Is.False);
                     Assert.That(((TextNode) node.Content.Nodes[3]).Expression.ToFullString(), Is.EqualTo("html"));
                     Assert.That(((TextNode) node.Content.Nodes[3]).MustEscape, Is.False);
                     Assert.That(((TextNode) node.Content.Nodes[4]).Expression.ToFullString(), Is.EqualTo("\".\""));
-                    Assert.That(((TextNode) node.Content.Nodes[4]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[4]).MustEscape, Is.False);
                 }
             );
         }

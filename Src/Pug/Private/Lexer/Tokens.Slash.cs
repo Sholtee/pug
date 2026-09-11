@@ -21,9 +21,12 @@ namespace Pug.Lexer
 
             token = new SlashToken
             {
-                Document = source.Document,
-                Start = source.Location,
-                End = source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
+                SourceSpan = new
+                (
+                    source.Document,
+                    source.Location,
+                    source.Consume(source.Skip(1, c_inlineWhitespaceCharacters) + 1)
+                )
             };
 
             return true;

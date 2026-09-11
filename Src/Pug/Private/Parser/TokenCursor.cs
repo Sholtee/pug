@@ -15,8 +15,10 @@ namespace Pug.Parser
     /// <summary>
     /// Provides single-token lookahead over a composed template token stream.
     /// </summary>
-    internal sealed class TokenCursor(IEnumerator<Token> source)
+    internal sealed class TokenCursor(IReadOnlyList<Token> source)
     {
+        private int _nextIndex;
+
         /// <summary>
         /// Gets the token at the current position, or <see langword="null"/> when the cursor is not positioned on a token.
         /// </summary>
@@ -58,13 +60,13 @@ namespace Pug.Parser
             if (Current is not null)
                 Previous = Current;
 
-            if (!source.MoveNext())
+            if (_nextIndex == source.Count)
             {
                 Current = null;
                 return false;
             }
 
-            Current = source.Current;
+            Current = source[_nextIndex++];
             return true;
         }
 

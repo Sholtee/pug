@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.SourceException",
+  "$type": "Pug.Exceptions.SourceException",
   "Message": "Invalid indentation, you can use tabs or spaces but not both.",
   "Location": {
     "Line": 3,
