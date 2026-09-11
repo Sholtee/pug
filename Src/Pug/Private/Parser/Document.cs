@@ -31,7 +31,7 @@ namespace Pug.Parser
         /// <summary>
         /// Gets the parsed document type, or <see langword="null"/> when none was declared.
         /// </summary>
-        internal DocType? DocType { get; }
+        public DocType? DocType { get; }
 
         /// <summary>
         /// Gets the document body.
