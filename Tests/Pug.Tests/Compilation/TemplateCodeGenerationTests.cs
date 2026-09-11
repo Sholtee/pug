@@ -43,7 +43,7 @@ namespace Pug.Compilation.Tests
         private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput) => new DocumentLowerer().Lower
         (
             ParseTemplate(name),
-            LoweringRequest.CreateForRuntime
+            LoweringRequestFactory.CreateForRuntime
             (
                 typeof(TemplateData),
                 $"Views/{name}.pug",
@@ -75,7 +75,7 @@ namespace Pug.Compilation.Tests
             CompilationUnitSyntax unit = new DocumentLowerer().Lower
             (
                 ParseTemplate(name),
-                LoweringRequest.CreateForSourceGeneration
+                LoweringRequestFactory.CreateForSourceGeneration
                 (
                     compilation.GetTypeByMetadataName(typeof(TemplateData).FullName!)!,
                     $"Views/{name}.pug"

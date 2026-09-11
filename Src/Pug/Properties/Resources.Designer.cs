@@ -396,9 +396,9 @@ namespace Pug.Properties {
         /// <summary>
         ///   Looks up a localized string similar to The value is not a supported literal..
         /// </summary>
-        internal static string SyntaxLowererBase_UnsupportedLiteral {
+        internal static string SyntaxFactoryBase_UnsupportedLiteral {
             get {
-                return ResourceManager.GetString("SyntaxLowererBase_UnsupportedLiteral", resourceCulture);
+                return ResourceManager.GetString("SyntaxFactoryBase_UnsupportedLiteral", resourceCulture);
             }
         }
     }

@@ -38,13 +38,13 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.NonTerse);
+            return new LoweringContext(rules, LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.NonTerse);
         }
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
 
             return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.NonTerse);
         }
@@ -263,7 +263,7 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeRequest()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             LoweringContext context = new(rules, request, null, DocumentMode.NonTerse);
 
             Assert.That(context.Request, Is.SameAs(request));
@@ -273,7 +273,7 @@ namespace Pug.ASTLowerer.Tests
         public void Constructor_ShouldExposeCompilationContext()
         {
             LoweringRuleSet rules = new();
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             CompilationContext compilationContext = CompilationContext.CreateDefault();
             LoweringContext context = new(rules, request, compilationContext, DocumentMode.NonTerse);
 
@@ -286,7 +286,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringContext context = new
             (
                 new LoweringRuleSet(),
-                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
                 null,
                 DocumentMode.Xml
             );

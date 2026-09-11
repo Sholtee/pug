@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -22,10 +23,32 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Contains immutable caller-supplied inputs for one lowering operation.
     /// </summary>
+    /// <param name="DataType">The template data type used by the generated render method.</param>
+    /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
+    /// <param name="DataProperties">The public readable instance properties available to generated template code.</param>
+    /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
+    /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
     internal sealed record LoweringRequest
+    (
+        TypeSyntax DataType,
+        string GeneratedTypeName,
+        IReadOnlyDictionary<string, TypeSyntax> DataProperties,
+        bool RequiresSerializableOutput,
+        string? TemplatePath
+    );
+
+    /// <summary>
+    /// Creates lowering requests from reflection-backed types or Roslyn symbols.
+    /// </summary>
+    internal sealed class LoweringRequestFactory : SyntaxFactoryBase
     {
         #region Private
         private const string c_generatedTypePrefix = "Template_";
+
+        [ExcludeFromCodeCoverage]
+        private LoweringRequestFactory()
+        {
+        }
 
         private static string NormalizeDocumentName(string documentName) => documentName
             .Replace('\\', '/')
@@ -67,15 +90,6 @@ namespace Pug.ASTLowerer
         }
 
         private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
-
-        private LoweringRequest(TypeSyntax dataType, string generatedTypeName, IReadOnlyDictionary<string, TypeSyntax> dataProperties, bool requiresSerializableOutput, string? templatePath)
-        {
-            DataType = dataType;
-            GeneratedTypeName = generatedTypeName;
-            DataProperties = dataProperties;
-            RequiresSerializableOutput = requiresSerializableOutput;
-            TemplatePath = templatePath;
-        }
         #endregion
 
         /// <summary>
@@ -92,7 +106,7 @@ namespace Pug.ASTLowerer
         /// </remarks>
         public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false)
         {
-            TypeSyntax dataTypeSyntax = SyntaxLowererBase.CreateType(compilationContext, dataType);
+            TypeSyntax dataTypeSyntax = CreateType(compilationContext, dataType);
             string? templatePath = documentName is { Length: > 0 }
                 ? NormalizeDocumentName(documentName)
                 : null;
@@ -115,7 +129,7 @@ namespace Pug.ASTLowerer
                 .ToDictionary
                 (
                     static group => group.Key,
-                    group => SyntaxLowererBase.CreateType(compilationContext, group.First().PropertyType),
+                    group => CreateType(compilationContext, group.First().PropertyType),
                     StringComparer.Ordinal
                 );
         }
@@ -182,30 +196,5 @@ namespace Pug.ASTLowerer
 
             static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
-
-        /// <summary>
-        /// Gets the public readable instance properties available to generated template code.
-        /// </summary>
-        public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
-
-        /// <summary>
-        /// Gets the template data type used by the generated render method.
-        /// </summary>
-        public TypeSyntax DataType { get; }
-
-        /// <summary>
-        /// Gets the collision-resistant generated holder type name.
-        /// </summary>
-        public string GeneratedTypeName { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether the lowered tree must round-trip through generated C# text.
-        /// </summary>
-        public bool RequiresSerializableOutput { get; }
-
-        /// <summary>
-        /// Gets the normalized logical template path, or <see langword="null"/> for an anonymous template.
-        /// </summary>
-        public string? TemplatePath { get; }
     }
 }

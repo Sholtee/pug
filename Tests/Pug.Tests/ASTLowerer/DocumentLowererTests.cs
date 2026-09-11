@@ -31,7 +31,7 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
@@ -64,7 +64,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_SourceGenerationDataTypeShouldCreateRuntimeScaffolding()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
@@ -85,7 +85,7 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
@@ -116,7 +116,7 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_RuntimeDataPropertiesShouldCreateLocals()
         {
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, compilationContext);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
             Document document = new
             (
                 [],
@@ -145,7 +145,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_SourceGenerationDataPropertiesShouldCreateLocals()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             Document document = new
             (
                 [],
@@ -184,7 +184,7 @@ namespace Pug.ASTLowerer.Tests
                     )
                 )
             );
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             DocType docType = DocType.Parse("statement");
             Document document = new
             (
@@ -216,7 +216,7 @@ namespace Pug.ASTLowerer.Tests
             _ = new DocumentLowerer(rules).Lower
             (
                 document,
-                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
             );
 
             Assert.That(actual, Is.EqualTo(DocumentMode.Xml));

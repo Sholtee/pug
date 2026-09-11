@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,13 +15,17 @@ namespace Pug.SourceGeneration
 {
     using ASTLowerer;
 
-    using static ASTLowerer.SyntaxLowererBase;
-
     /// <summary>
     /// Emits strongly typed source-generated template catalog fragments and their shared metadata.
     /// </summary>
-    internal static class TemplateCatalogEmitter
+    internal sealed class TemplateCatalogEmitter : SyntaxFactoryBase
     {
+        #region Private
+        [ExcludeFromCodeCoverage]
+        private TemplateCatalogEmitter()
+        {
+        }
+
         private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration("Templates").WithModifiers
         (
             TokenList
@@ -65,6 +71,7 @@ namespace Pug.SourceGeneration
                 IdentifierName(Token(SyntaxKind.GlobalKeyword)),
                 (SimpleNameSyntax) name
             );
+        #endregion
 
         /// <summary>
         /// Emits the public catalog property for one validated template export.

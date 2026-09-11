@@ -228,7 +228,7 @@
   <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
     <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
   </data>
-  <data name="SyntaxLowererBase_UnsupportedLiteral" xml:space="preserve">
+  <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
     <value>The value is not a supported literal.</value>
   </data>
 </root>

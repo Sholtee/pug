@@ -71,7 +71,7 @@ namespace Pug.Compilation
             foreach (Assembly reference in _references)
                 context.AddAssembly(reference);
 
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TData), document?.Name, context);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TData), document?.Name, context);
 
             CompilationUnitSyntax compilationUnit = _documentLowerer.Lower(template, request, context);
 
