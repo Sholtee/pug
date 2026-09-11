@@ -47,6 +47,8 @@ namespace Pug.ASTLowerer
         /// </summary>
         private void Lower(DoctypeNode node, LoweringContext context, IList<StatementSyntax> output)
         {
+            // A non-terse type without public or system identifiers is a custom Pug declaration. XmlWriter validates
+            // WriteDocType() names as XML names, so declarations containing arbitrary text must be emitted verbatim.
             if (node.Type is { Mode: DocumentMode.NonTerse, PublicId: null, SystemId: null })
             {
                 output.Add
