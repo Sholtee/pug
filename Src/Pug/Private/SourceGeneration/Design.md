@@ -2,29 +2,26 @@
 
 ## Purpose
 
-Source generation supplies template and data-type metadata from the consuming
+Source generation passes template and data-type metadata from the consuming
 compilation to the shared AST lowerer, then emits a public template catalog.
-The shared lowering contract is documented in
-[ASTLowerer/Design.md](../ASTLowerer/Design.md), and source-generator output is
-documented in [GeneratedCode.md](GeneratedCode.md).
+See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract and
+[GeneratedCode.md](GeneratedCode.md) for generator output.
 
 ## Lowering request
 
-A source generator supplies the `ITypeSymbol` resolved from the consuming
-compilation and a stable template identity, and does not create a
-`CompilationContext`. `LoweringRequest.CreateForSourceGeneration` derives both
-the emitted type syntax and data-property metadata from that symbol.
+A source generator supplies a stable template identity and the consuming
+compilation's resolved `ITypeSymbol`, without creating a `CompilationContext`.
+`LoweringRequest.CreateForSourceGeneration` derives type syntax and data-property
+metadata from the symbol.
 
-Source generation must supply a stable identity combining the template path
-and fully qualified target type. A missing identity is rejected because
-randomness would break deterministic builds and incremental caching. The
-shared [holder-naming policy](../ASTLowerer/Design.md#lowering-request) produces
-the deterministic implementation holder name.
+The stable identity must combine the template path and fully qualified target
+type. Missing identities are rejected: randomness would break deterministic builds
+and incremental caching. The shared [holder-naming policy](../ASTLowerer/Design.md#lowering-request)
+produces the deterministic holder name.
 
-Source generation passes `null` to `DocumentLowerer.Lower` for the compilation
-context. Lowering creates the same generated type syntax without collecting
-runtime metadata references; Roslyn already manages the consuming compilation's
-references.
+Source generation passes a `null` compilation context to `DocumentLowerer.Lower`.
+It produces the same type syntax without collecting runtime metadata references;
+Roslyn already manages the consuming compilation's references.
 
 ## High-level flow
 
@@ -42,21 +39,18 @@ Assembly attribute path + data type + export member name
 
 ## Catalog emission
 
-The source-generation orchestration layer separately invokes
-`TemplateCatalogEmitter` for each validated export. `DocumentLowerer` emits
-only the implementation holder and render method; it does not accept catalog
-options or contain source-generator-only behavior. Runtime compilation calls
-`DocumentLowerer` directly and therefore never emits `Pug.Templates`.
+Source-generation orchestration calls `TemplateCatalogEmitter` separately for
+each validated export. `DocumentLowerer` emits only the holder and render method,
+with no catalog options or generator-only behavior. Runtime compilation calls
+it directly and never emits `Pug.Templates`.
 
-The catalog emitter produces one independent partial catalog fragment per
-validated assembly declaration and caches a direct method-group delegate. It also produces one
-empty metadata fragment per compilation when at least one valid template exists. Keeping the
-type-level attributes on that dedicated fragment avoids duplicate attributes while preserving
-independent per-template catalog output, as shown in
-[GeneratedCode.md](GeneratedCode.md#template-catalog).
+The emitter creates an independent partial catalog fragment per validated assembly
+declaration and caches a direct method-group delegate. With at least one valid
+template, it also creates one empty metadata fragment per compilation. This
+fragment holds type-level attributes once, keeping per-template output independent.
+See [GeneratedCode.md](GeneratedCode.md#template-catalog).
 
 ## Verification strategy
 
-A source-generator test should verify that lowering with a `null` context
-succeeds and produces the expected type syntax without attempting reference
-collection.
+Test that lowering with a `null` context succeeds, produces the expected type
+syntax, and never attempts reference collection.
