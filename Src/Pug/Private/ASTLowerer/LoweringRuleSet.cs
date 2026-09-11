@@ -36,11 +36,11 @@ namespace Pug.ASTLowerer
     /// </summary>
     internal sealed class LoweringRuleSet
     {
-        private delegate void UntypedLowerNode(Node node, LoweringContext context, IList<StatementSyntax> output);
+        private delegate void UntypedLowerNodeDelegate(Node node, LoweringContext context, IList<StatementSyntax> output);
 
-        private readonly ImmutableDictionary<Type, UntypedLowerNode> _rules;
+        private readonly ImmutableDictionary<Type, UntypedLowerNodeDelegate> _rules;
 
-        private LoweringRuleSet(ImmutableDictionary<Type, UntypedLowerNode> rules) => _rules = rules;
+        private LoweringRuleSet(ImmutableDictionary<Type, UntypedLowerNodeDelegate> rules) => _rules = rules;
 
         /// <summary>
         /// Creates an empty rule set.
@@ -80,7 +80,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output)
         {
-            if (!_rules.TryGetValue(node.GetType(), out UntypedLowerNode? lower))
+            if (!_rules.TryGetValue(node.GetType(), out UntypedLowerNodeDelegate? lower))
                 throw new InvalidOperationException
                 (
                     string.Format
