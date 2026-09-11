@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
     {
         private static class Tokenizer<TToken> where TToken : Token
         {
-            private static TryTokenizeComposite CreateTokenizer()
+            private static TryTokenizeCompositeDelegate CreateTokenizer()
             {
                 MethodInfo? method = typeof(TToken).GetMethod
                 (
@@ -28,9 +28,9 @@ namespace Pug.Lexer.Tests
                 );
 
                 if (method is null)
-                    return (TryTokenizeComposite) Delegate.CreateDelegate
+                    return (TryTokenizeCompositeDelegate) Delegate.CreateDelegate
                     (
-                        typeof(TryTokenizeComposite),
+                        typeof(TryTokenizeCompositeDelegate),
                         typeof(TToken).GetMethod
                         (
                             "TryTokenize",
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
                         )!
                     );
 
-                TryTokenize<TToken> tryTokenize = (TryTokenize<TToken>) Delegate.CreateDelegate(typeof(TryTokenize<TToken>), method);
+                TryTokenizeDelegate<TToken> tryTokenize = (TryTokenizeDelegate<TToken>) Delegate.CreateDelegate(typeof(TryTokenizeDelegate<TToken>), method);
 
                 return (state, tokens) =>
                 {
@@ -53,7 +53,7 @@ namespace Pug.Lexer.Tests
                 };
             }
 
-            public static TryTokenizeComposite TryTokenize { get; } = CreateTokenizer();
+            public static TryTokenizeCompositeDelegate TryTokenize { get; } = CreateTokenizer();
         }
 
         protected static SourceLocation GetLineEndLocation(SourceReader source, string input)

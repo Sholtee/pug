@@ -20,9 +20,9 @@ namespace Pug.Lexer
     internal sealed class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096, bool leaveOpen = false) : IDisposable
     {
         #region Private
-        private delegate int IndexOfAnyExcept(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
+        private delegate int IndexOfAnyExceptDelegate(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
 
-        private static readonly IndexOfAnyExcept s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
+        private static readonly IndexOfAnyExceptDelegate s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
 
         private char[] _buffer = [];
 
@@ -30,11 +30,11 @@ namespace Pug.Lexer
         // Keeping a movable head avoids shifting the retained suffix after every Consume call.
         private int _bufferStart;
 
-        private static IndexOfAnyExcept FindIndexOfAnyExceptMethod()
+        private static IndexOfAnyExceptDelegate FindIndexOfAnyExceptMethod()
         {
             foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
             {
-                if (candidate.Name != nameof(IndexOfAnyExcept) || candidate.GetGenericArguments() is not { Length: 1 } gas)
+                if (candidate.Name != nameof(MemoryExtensions.IndexOfAnyExcept) || candidate.GetGenericArguments() is not { Length: 1 } gas)
                     continue;
 
                 Type spanType = typeof(ReadOnlySpan<>).MakeGenericType(gas);
@@ -42,9 +42,9 @@ namespace Pug.Lexer
                 if (candidate.GetParameters() is not { Length: 2 } paramz || paramz[0].ParameterType != spanType || paramz[1].ParameterType != spanType)
                     continue;
 
-                return (IndexOfAnyExcept) candidate
+                return (IndexOfAnyExceptDelegate) candidate
                     .MakeGenericMethod(typeof(char))
-                    .CreateDelegate(typeof(IndexOfAnyExcept));
+                    .CreateDelegate(typeof(IndexOfAnyExceptDelegate));
             }
 
             return IndexOfAnyExceptSlow;

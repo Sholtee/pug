@@ -158,7 +158,7 @@ The base should not accumulate helpers that are meaningful to only one PUG const
 `LoweringRuleSet` maps each concrete `Node` type to a typed lowering delegate.
 
 ```csharp
-internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
+internal delegate void LowerNodeDelegate<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
 
 internal interface ILoweringRuleRegistrar
 {
@@ -173,7 +173,7 @@ internal sealed class LoweringRuleSet
 {
     public LoweringRuleSet Register<TLowerer>() where TLowerer : ILoweringRuleRegistrar, new();
 
-    public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node;
+    public LoweringRuleSet Register<TNode>(LowerNodeDelegate<TNode> lower) where TNode : Node;
 
     public void Lower(Node node, LoweringContext context, IList<StatementSyntax> output);
 

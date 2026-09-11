@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers one concrete parser node into zero or more C# statements.
     /// </summary>
-    internal delegate void LowerNode<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
+    internal delegate void LowerNodeDelegate<in TNode>(TNode node, LoweringContext context, IList<StatementSyntax> output) where TNode : Node;
 
     /// <summary>
     /// Registers the node rules owned by a concrete lowerer.
@@ -58,7 +58,7 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Registers the lowering rule for <typeparamref name="TNode"/>.
         /// </summary>
-        public LoweringRuleSet Register<TNode>(LowerNode<TNode> lower) where TNode : Node
+        public LoweringRuleSet Register<TNode>(LowerNodeDelegate<TNode> lower) where TNode : Node
         {
             Type nodeType = typeof(TNode);
 

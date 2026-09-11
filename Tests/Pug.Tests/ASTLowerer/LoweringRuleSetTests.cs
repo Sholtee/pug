@@ -43,7 +43,7 @@ namespace Pug.ASTLowerer.Tests
                 .GetMethods()
                 .Single(static method => method.Name is nameof(LoweringRuleSet.Register) && method.GetParameters().Length is 1)
                 .MakeGenericMethod(nodeType);
-            LowerNode<Node> duplicate = static (_, _, _) => { };
+            LowerNodeDelegate<Node> duplicate = static (_, _, _) => { };
 
             TargetInvocationException exception = Assert.Throws<TargetInvocationException>
             (
