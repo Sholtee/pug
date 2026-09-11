@@ -39,6 +39,9 @@ Element closing and Boolean attributes follow PugJS document modes. `doctype htm
 root `html` element when no doctype is declared, selects terse HTML. Other doctypes use non-terse
 markup, while an XML declaration selects XML behavior:
 
+Custom declarations are emitted verbatim; for example, `doctype custom stuff` renders
+`<!DOCTYPE custom stuff>`.
+
 | Construct | HTML | Non-terse | XML |
 | --- | --- | --- | --- |
 | `img` | `<img>` | `<img/>` | `<img></img>` |
