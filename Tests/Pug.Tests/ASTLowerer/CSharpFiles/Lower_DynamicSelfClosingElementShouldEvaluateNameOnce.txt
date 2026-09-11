@@ -1,2 +1,2 @@
 __htmlWriter.WriteStartElement((elementName).ToString());
-__htmlWriter.WriteEndElement();
+__htmlWriter.WriteEmptyElement(false);

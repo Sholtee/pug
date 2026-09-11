@@ -14,13 +14,12 @@ namespace Pug.Runtime
     using Properties;
 
     /// <summary>
-    /// Writes HTML markup while retaining the structured writing API provided by <see cref="XmlWriter"/>.
+    /// Writes HTML markup through an <see cref="XmlWriter"/>-compatible API.
     /// </summary>
     /// <remarks>
-    /// HTML attribute names are less restrictive than XML names and may use framework-specific forms such as
-    /// <c>@click</c>, <c>:prop</c>, or <c>{...props}</c>. The standard <see cref="XmlWriter"/> implementations reject
-    /// such names under XML naming rules and cannot emit valueless HTML attributes, so this type applies HTML
-    /// attribute validation while retaining the structured writer API for the rest of the document.
+    /// Standard XML writers reject HTML and framework-style attribute names, cannot emit valueless attributes, and
+    /// cannot produce the exact <c>&gt;</c> and <c>/&gt;</c> empty-element endings required by document modes. This
+    /// type adds those HTML features while retaining structured writing for the rest of the document.
     /// <para>
     /// This type is public so generated code can access it, but it is an implementation detail and is not part of
     /// the supported public API.
@@ -30,7 +29,53 @@ namespace Pug.Runtime
     public sealed class HtmlWriter : XmlTextWriter
     {
         #region Private
+        // XmlTextWriter's element stack can only be advanced through WriteEndElement(), which always emits " />".
+        // Intercepting that output lets WriteEmptyElement() retain the writer's internal state while emitting the
+        // exact PugJS forms "/>" and ">", including when the underlying stream is not seekable.
+        private sealed class ElementTextWriter(TextWriter writer) : TextWriter
+        {
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                    writer.Dispose();
+
+                base.Dispose(disposing);
+            }
+
+            public override void Flush() => writer.Flush();
+
+            public override void Write(char value)
+            {
+                if (!SuppressWrites)
+                    writer.Write(value);
+            }
+
+            public override void Write(char[] buffer, int index, int count)
+            {
+                if (!SuppressWrites)
+                    writer.Write(buffer, index, count);
+            }
+
+            public override void Write(string? value)
+            {
+                if (!SuppressWrites)
+                    writer.Write(value);
+            }
+
+            public override Encoding Encoding => writer.Encoding;
+
+            public bool SuppressWrites { get; set; }
+        }
+
         private static readonly Encoding s_encoding = new UTF8Encoding(false);
+
+        private readonly ElementTextWriter _output;
+
+        private HtmlWriter(ElementTextWriter output) : base(output)
+        {
+            _output = output;
+            Namespaces = false;
+        }
 
         private static void ValidateAttributeName(string name, string parameterName)
         {
@@ -72,7 +117,39 @@ namespace Pug.Runtime
         /// </summary>
         /// <param name="output">The output stream.</param>
         /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-        public HtmlWriter(Stream output) : base(new StreamWriter(output, s_encoding, 1024, true)) => Namespaces = false;
+        public HtmlWriter(Stream output) : this
+        (
+            new ElementTextWriter
+            (
+                new StreamWriter(output, s_encoding, 1024, true)
+            )
+        ) { }
+
+        /// <summary>
+        /// Finishes the current element using compact empty-element syntax.
+        /// </summary>
+        /// <param name="terse">
+        /// <see langword="true"/> to omit the self-closing slash and emit <c>&gt;</c>; otherwise, to emit <c>/&gt;</c>.
+        /// </param>
+        /// <remarks>
+        /// The current element must not contain content. Unlike <see cref="XmlWriter.WriteEndElement"/>, this method
+        /// emits no space before the self-closing slash.
+        /// </remarks>
+        public void WriteEmptyElement(bool terse)
+        {
+            _output.SuppressWrites = true;
+
+            try
+            {
+                WriteEndElement();
+            }
+            finally
+            {
+                _output.SuppressWrites = false;
+            }
+
+            _output.Write(terse ? ">" : "/>");
+        }
 
         /// <inheritdoc/>
         /// <exception cref="ArgumentException">The resulting attribute name is not valid HTML.</exception>

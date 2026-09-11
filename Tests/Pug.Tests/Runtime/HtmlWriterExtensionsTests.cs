@@ -40,7 +40,7 @@ namespace Pug.Runtime.Tests
                     new AttributeItem("@click", "submit()"),
                     new AttributeItem("disabled"))
                 ),
-                Is.EqualTo("<element {...props} @click=\"submit()\" disabled />")
+                Is.EqualTo("<element {...props}=\"{...props}\" @click=\"submit()\" disabled=\"disabled\" />")
             );
         }
 
@@ -54,7 +54,7 @@ namespace Pug.Runtime.Tests
                     new AttributeItem("valueless"),
                     new AttributeItem("null", null))
                 ),
-                Is.EqualTo("<element valueless null=\"\" />")
+                Is.EqualTo("<element valueless=\"valueless\" />")
             );
         }
 
@@ -68,7 +68,7 @@ namespace Pug.Runtime.Tests
                     new AttributeItem("attribute", "value"),
                     new AttributeItem("attribute"))
                 ),
-                Is.EqualTo("<element attribute />")
+                Is.EqualTo("<element attribute=\"attribute\" />")
             );
             Assert.That
             (
@@ -91,7 +91,7 @@ namespace Pug.Runtime.Tests
                     new AttributeItem("class"),
                     new AttributeItem("style"))
                 ),
-                Is.EqualTo("<element class style />")
+                Is.EqualTo("<element class=\"class\" style=\"style\" />")
             );
         }
 

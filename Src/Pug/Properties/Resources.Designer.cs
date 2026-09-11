@@ -358,6 +358,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
+        /// </summary>
+        internal static string ElementLowerer_SelfClosingContent {
+            get {
+                return ResourceManager.GetString("ElementLowerer_SelfClosingContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A document name is required..
         /// </summary>
         internal static string LoweringRequest_MissingDocumentName {

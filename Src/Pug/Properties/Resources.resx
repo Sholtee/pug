@@ -216,6 +216,9 @@
   <data name="SourceException_Message" xml:space="preserve">
     <value>Source contains errors.</value>
   </data>
+  <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
+    <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
+  </data>
   <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
     <value>A document name is required.</value>
   </data>

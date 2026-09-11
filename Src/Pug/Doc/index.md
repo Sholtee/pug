@@ -32,6 +32,27 @@ Compilation is synchronous and captures a snapshot of the complete template. The
 
 Compiler diagnostics from embedded C# expressions and unbuffered statements are mapped back to their original Pug locations. Mapped failures raise `Pug.Exceptions.SourceException` and expose source-oriented diagnostics. A C# compilation failure outside mapped template source raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
 
+Document-sensitive markup
+-------------------------
+
+Element closing and Boolean attributes follow PugJS document modes. `doctype html`, or a static
+root `html` element when no doctype is declared, selects terse HTML. Other doctypes use non-terse
+markup, while an XML declaration selects XML behavior:
+
+| Construct | HTML | Non-terse | XML |
+| --- | --- | --- | --- |
+| `img` | `<img>` | `<img/>` | `<img></img>` |
+| `img/` | `<img/>` | `<img/>` | `<img/>` |
+| `input(disabled)` | `<input disabled>` | `<input disabled="disabled"/>` | `<input disabled="disabled"></input>` |
+
+The PugJS void-element names are recognized exactly in non-XML modes. Dynamic tag names are never
+classified as void automatically. An implicit void element cannot contain meaningful nested content;
+whitespace-only literal text is ignored, while other content produces a source diagnostic.
+
+Boolean attribute values supplied explicitly or through a spread use the same rules as valueless
+attributes. `true` emits the attribute, mirrored to `name="name"` outside terse HTML; `false` and
+`null` omit it.
+
 Attribute spreads
 -----------------
 
@@ -52,8 +73,8 @@ instead of evaluating it as a C# spread. Framework-specific names such as
 button({{...props}} @click="submit()" disabled) Submit
 ```
 
-Valueless attributes use HTML's name-only syntax; no empty or synthesized value
-is written.
+Valueless attributes are Boolean attributes. Terse HTML uses the name-only syntax;
+non-terse and XML output mirror the name as the value.
 
 Filters
 -------
