@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.SourceReaderGrowthBenchmark-20260813-190114</title>
+<title>Pug.Perf.SourceReaderGrowthBenchmark-20260911-181756</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,21 +13,21 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33158/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 7763 2.44GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.400
-  [Host]     : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
-  DefaultJob : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.401
+  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code></code></pre>
 
 <table>
-<thead><tr><th>Method             </th><th>SourceLength</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
+<thead><tr><th>Method             </th><th>SourceLength</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Median</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ReadUntilMissingDelimiter</td><td>4095</td><td>507.0 ns</td><td>8.80 ns</td><td>7.80 ns</td><td>0.4959</td><td>-</td><td>-</td><td>8.12 KB</td>
-</tr><tr><td>ReadUntilMissingDelimiter</td><td>4096</td><td>1,222.2 ns</td><td>24.25 ns</td><td>50.62 ns</td><td>1.4744</td><td>0.1049</td><td>-</td><td>24.14 KB</td>
-</tr><tr><td>ReadUntilMissingDelimiter</td><td>4097</td><td>1,548.3 ns</td><td>71.88 ns</td><td>211.94 ns</td><td>1.4744</td><td>0.1049</td><td>-</td><td>24.14 KB</td>
-</tr><tr><td>ReadUntilMissingDelimiter</td><td>65536</td><td>193,140.8 ns</td><td>1,876.81 ns</td><td>1,755.57 ns</td><td>124.7559</td><td>124.7559</td><td>124.7559</td><td>504.28 KB</td>
+</thead><tbody><tr><td>ReadUntilMissingDelimiter</td><td>4095</td><td>550.1 ns</td><td>26.95 ns</td><td>74.67 ns</td><td>517.2 ns</td><td>0.4959</td><td>-</td><td>-</td><td>8.12 KB</td>
+</tr><tr><td>ReadUntilMissingDelimiter</td><td>4096</td><td>1,217.4 ns</td><td>24.28 ns</td><td>59.56 ns</td><td>1,213.3 ns</td><td>1.4744</td><td>0.1049</td><td>-</td><td>24.14 KB</td>
+</tr><tr><td>ReadUntilMissingDelimiter</td><td>4097</td><td>1,298.0 ns</td><td>44.72 ns</td><td>117.02 ns</td><td>1,274.1 ns</td><td>1.4744</td><td>0.1049</td><td>-</td><td>24.14 KB</td>
+</tr><tr><td>ReadUntilMissingDelimiter</td><td>65536</td><td>174,307.8 ns</td><td>1,959.62 ns</td><td>1,737.15 ns</td><td>174,306.3 ns</td><td>124.7559</td><td>124.7559</td><td>124.7559</td><td>504.28 KB</td>
 </tr></tbody></table>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.ExpressionReaderBenchmarks-20260813-185538</title>
+<title>Pug.Perf.ExpressionReaderBenchmarks-20260911-181004</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,19 +13,19 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33158/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 7763 2.44GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.400
-  [Host]     : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
-  DefaultJob : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.401
+  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code></code></pre>
 
 <table>
 <thead><tr><th>Method  </th><th>Expression    </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ReadExpression</td><td>model.IsVisible</td><td>5.697 &mu;s</td><td>0.1129 &mu;s</td><td>0.1691 &mu;s</td><td>0.2365</td><td>0.0687</td><td>0.0153</td><td>3.7 KB</td>
-</tr><tr><td>ReadExpression</td><td>model(...)ible) [61]</td><td>12.681 &mu;s</td><td>0.2397 &mu;s</td><td>0.2665 &mu;s</td><td>0.3662</td><td>0.1221</td><td>0.0305</td><td>5.64 KB</td>
+</thead><tbody><tr><td>ReadExpression</td><td>model.IsVisible</td><td>6.701 &mu;s</td><td>0.1334 &mu;s</td><td>0.1639 &mu;s</td><td>0.2518</td><td>0.0839</td><td>0.0229</td><td>3.8 KB</td>
+</tr><tr><td>ReadExpression</td><td>model(...)ible) [61]</td><td>12.351 &mu;s</td><td>0.2445 &mu;s</td><td>0.5263 &mu;s</td><td>0.3357</td><td>0.0916</td><td>-</td><td>5.75 KB</td>
 </tr></tbody></table>
 </body>
 </html>

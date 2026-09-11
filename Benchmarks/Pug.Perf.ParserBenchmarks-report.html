@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Pug.Perf.ParserBenchmarks-20260911-181348</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.401
+  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Input</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Parse</td><td>Large.pug</td><td>49,522.8 &mu;s</td><td>1,716.90 &mu;s</td><td>4,552.97 &mu;s</td><td>1000.0000</td><td>500.0000</td><td>20129.66 KB</td>
+</tr><tr><td>Parse</td><td>Medium.pug</td><td>5,485.7 &mu;s</td><td>109.35 &mu;s</td><td>230.66 &mu;s</td><td>140.6250</td><td>31.2500</td><td>2531.19 KB</td>
+</tr><tr><td>Parse</td><td>Small.pug</td><td>474.7 &mu;s</td><td>25.66 &mu;s</td><td>75.65 &mu;s</td><td>10.7422</td><td>1.9531</td><td>176.62 KB</td>
+</tr></tbody></table>
+</body>
+</html>

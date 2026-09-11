@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.TemplateTokenReaderBenchmarks-20260813-190408</title>
+<title>Pug.Perf.TemplateComposerBenchmarks-20260911-182203</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,18 +13,18 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33158/24H2/2024Update/HudsonValley) (Hyper-V)
-AMD EPYC 7763 2.44GHz, 1 CPU, 2 logical cores and 1 physical core
-.NET SDK 10.0.400
-  [Host]     : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
-  DefaultJob : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v3
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.401
+  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code></code></pre>
 
 <table>
 <thead><tr><th>Method     </th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ReadMixedTemplate</td><td>36.22 &mu;s</td><td>0.199 &mu;s</td><td>0.186 &mu;s</td><td>2.1973</td><td>0.0610</td><td>36.8 KB</td>
+</thead><tbody><tr><td>ReadMixedTemplate</td><td>30.74 &mu;s</td><td>0.416 &mu;s</td><td>0.325 &mu;s</td><td>2.5024</td><td>0.1831</td><td>40.94 KB</td>
 </tr></tbody></table>
 </body>
 </html>
