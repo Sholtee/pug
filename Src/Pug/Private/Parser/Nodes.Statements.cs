@@ -19,7 +19,15 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a document type declaration.
         /// </summary>
-        public static DoctypeNode Parse(DoctypeToken token) => new(token.SourceSpan, DocType.Parse(token.Value));
+        public static DoctypeNode Parse(Parser parser, DoctypeToken token)
+        {
+            if (parser.DocumentType is not null)
+                parser.Unexpected(token);
+
+            DoctypeNode result = new(token.SourceSpan, DocType.Parse(token.Value));
+            parser.DocumentType = result.Type;
+            return result;
+        }
     }
 
     /// <summary>

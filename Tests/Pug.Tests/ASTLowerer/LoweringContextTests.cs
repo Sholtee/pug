@@ -38,7 +38,7 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.Default);
+            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.NonTerse);
         }
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
@@ -46,7 +46,7 @@ namespace Pug.ASTLowerer.Tests
             CompilationContext compilationContext = CompilationContext.CreateDefault();
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
 
-            return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.Default);
+            return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.NonTerse);
         }
 
         private static SourceSpan CreateSourceSpan() => new
@@ -264,7 +264,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            LoweringContext context = new(rules, request, null, DocumentMode.Default);
+            LoweringContext context = new(rules, request, null, DocumentMode.NonTerse);
 
             Assert.That(context.Request, Is.SameAs(request));
         }
@@ -275,7 +275,7 @@ namespace Pug.ASTLowerer.Tests
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringContext context = new(rules, request, compilationContext, DocumentMode.Default);
+            LoweringContext context = new(rules, request, compilationContext, DocumentMode.NonTerse);
 
             Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
         }

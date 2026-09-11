@@ -28,7 +28,7 @@ namespace Pug.ASTLowerer.Tests
             rules,
             LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
             null,
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         protected static List<StatementSyntax> Lower(Node node, LoweringRuleSet? rules = null)

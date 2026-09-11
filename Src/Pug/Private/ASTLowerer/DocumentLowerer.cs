@@ -177,7 +177,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
         {
-            LoweringContext context = new(rules, request, compilationContext, document.DocType?.Mode ?? DocumentMode.Default);
+            LoweringContext context = new(rules, request, compilationContext, document.DocType?.Mode ?? DocumentMode.NonTerse);
 
             CompilationUnitSyntax unit = CompilationUnit()
                 .WithUsings

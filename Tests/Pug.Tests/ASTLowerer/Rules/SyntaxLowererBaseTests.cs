@@ -64,7 +64,7 @@ namespace Pug.ASTLowerer.Tests
             new LoweringRuleSet(),
             LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
             CompilationContext.CreateDefault(),
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         [TestCaseSource(nameof(CreateTypeTestCases))]
@@ -109,7 +109,7 @@ namespace Pug.ASTLowerer.Tests
                 new LoweringRuleSet(),
                 LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
                 null,
-                DocumentMode.Default
+                DocumentMode.NonTerse
             );
 
             Assert.That(Normalize(SyntaxLowererBase.CreateType(context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));

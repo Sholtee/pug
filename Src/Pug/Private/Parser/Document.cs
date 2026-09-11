@@ -29,7 +29,7 @@ namespace Pug.Parser
         public IReadOnlyList<NameSyntax> Usings { get; }
 
         /// <summary>
-        /// Gets the parsed document type, or <see langword="null"/> when none was declared.
+        /// Gets the effective document type, or <see langword="null"/> when none was declared or inferred.
         /// </summary>
         public DocType? DocType { get; }
 

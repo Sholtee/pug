@@ -47,7 +47,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_CustomValueShouldCreateDefaultModeType()
+        public static void Parse_CustomValueShouldCreateNonTerseModeType()
         {
             DocType actual = DocType.Parse("html PUBLIC custom");
 
@@ -56,7 +56,7 @@ namespace Pug.Parser.Tests
                 Assert.That(actual.Name, Is.EqualTo("html PUBLIC custom"));
                 Assert.That(actual.PublicId, Is.Null);
                 Assert.That(actual.SystemId, Is.Null);
-                Assert.That(actual.Mode, Is.EqualTo(DocumentMode.Default));
+                Assert.That(actual.Mode, Is.EqualTo(DocumentMode.NonTerse));
             });
         }
     }
@@ -67,7 +67,7 @@ namespace Pug.Parser.Tests
         [TestCase("doctype html", "html", DocumentMode.Html)]
         [TestCase("doctype", "html", DocumentMode.Html)]
         [TestCase("doctype xml", "xml", DocumentMode.Xml)]
-        [TestCase("doctype custom", "custom", DocumentMode.Default)]
+        [TestCase("doctype custom", "custom", DocumentMode.NonTerse)]
         public static void Parse_ShouldCreateDoctype(string input, string name, DocumentMode mode)
         {
             Document document = ParseDocument(input);

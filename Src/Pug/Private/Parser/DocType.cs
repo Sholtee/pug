@@ -10,7 +10,7 @@ namespace Pug.Parser
     /// </summary>
     internal enum DocumentMode
     {
-        Default,
+        NonTerse,
         Html,
         Xml
     }
@@ -32,7 +32,7 @@ namespace Pug.Parser
             "html",
             "-//W3C//DTD XHTML 1.1//EN",
             "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace Pug.Parser
             "html",
             "-//W3C//DTD XHTML Basic 1.1//EN",
             "http://www.w3.org/TR/xhtml-basic/xhtml-basic11.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace Pug.Parser
             "html",
             "-//W3C//DTD XHTML 1.0 Frameset//EN",
             "http://www.w3.org/TR/xhtml1/DTD/xhtml1-frameset.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace Pug.Parser
             "html",
             "-//WAPFORUM//DTD XHTML Mobile 1.2//EN",
             "http://www.openmobilealliance.org/tech/DTD/xhtml-mobile12.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -81,7 +81,7 @@ namespace Pug.Parser
             "plist",
             "-//Apple//DTD PLIST 1.0//EN",
             "http://www.apple.com/DTDs/PropertyList-1.0.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace Pug.Parser
             "html",
             "-//W3C//DTD XHTML 1.0 Strict//EN",
             "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace Pug.Parser
             "html",
             "-//W3C//DTD XHTML 1.0 Transitional//EN",
             "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd",
-            DocumentMode.Default
+            DocumentMode.NonTerse
         );
 
         /// <summary>
@@ -125,7 +125,7 @@ namespace Pug.Parser
             "BASIC" => Basic,
             "MOBILE" => Mobile,
             "PLIST" => Plist,
-            _ => new DocType(value, null, null, DocumentMode.Default)
+            _ => new DocType(value, null, null, DocumentMode.NonTerse)
         };
     }
 }
