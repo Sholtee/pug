@@ -147,6 +147,45 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateArray_ShouldCreateEquivalentSyntax()
+        {
+            ArrayCreationExpressionSyntax actual = SyntaxLowererBase.CreateArray
+            (
+                _context,
+                typeof(object),
+                [
+                    LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4)),
+                    LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.StringLiteralExpression, Literal("pug"))
+                ]
+            );
+
+            Assert.That
+            (
+                Normalize(actual),
+                Is.EqualTo
+                (
+                    string.Join
+                    (
+                        Environment.NewLine,
+                        "new global::System.Object[]",
+                        "{",
+                        "    4,",
+                        "    \"pug\"",
+                        "}"
+                    )
+                )
+            );
+        }
+
+        [Test]
+        public void CreateArray_ShouldRegisterElementType()
+        {
+            _ = SyntaxLowererBase.CreateArray(_context, typeof(Nested), []);
+
+            Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
+        }
+
+        [Test]
         public void CreateAttribute_ShouldCreateConstructorArguments()
         {
             AttributeSyntax actual = SyntaxLowererBase.CreateAttribute(_context, typeof(ObsoleteAttribute), ["message"]);

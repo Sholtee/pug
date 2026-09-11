@@ -268,6 +268,35 @@ namespace Pug.ASTLowerer
         protected static ExpressionSyntax CreateLiteral(CompilationContext? compilationContext, object? value) => CreateLiteralCore(compilationContext, value);
 
         /// <summary>
+        /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
+        /// </summary>
+#if DEBUG
+        internal
+#endif
+        protected static ArrayCreationExpressionSyntax CreateArray(CompilationContext? compilationContext, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
+        (
+            ArrayType
+            (
+                CreateType(compilationContext, elementType),
+                SingletonList
+                (
+                    ArrayRankSpecifier
+                    (
+                        SingletonSeparatedList<ExpressionSyntax>
+                        (
+                            OmittedArraySizeExpression()
+                        )
+                    )
+                )
+            ),
+            InitializerExpression
+            (
+                SyntaxKind.ArrayInitializerExpression,
+                SeparatedList(elements)
+            )
+        );
+
+        /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
         /// </summary>
 #if DEBUG

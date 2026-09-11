@@ -46,6 +46,15 @@ namespace Pug.ASTLowerer
         protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => CreateLiteral(context.CompilationContext, value);
 
         /// <summary>
+        /// Creates an array with the supplied element type and initializer expressions.
+        /// </summary>
+#if DEBUG
+        internal
+#endif
+        protected static ArrayCreationExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
+            CreateArray(context.CompilationContext, elementType, elements);
+
+        /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals.
         /// </summary>
 #if DEBUG
