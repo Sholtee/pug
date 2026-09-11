@@ -11,12 +11,15 @@ namespace Pug
     /// <summary>
     /// Represents a named template filter.
     /// </summary>
-    /// <param name="content">The fully interpolated filter body, or the literal file contents captured by a filtered include.</param>
+    /// <param name="content">
+    /// The filter content. Filter blocks evaluate Pug interpolations containing C# expressions;
+    /// filtered includes provide literal file content.
+    /// </param>
     /// <param name="arguments">The evaluated named arguments.</param>
     /// <returns>The trusted markup to write to the rendered document.</returns>
     /// <remarks>
-    /// Filters run during rendering. Filtered includes read their files during compilation and pass
-    /// that captured text without Pug interpolation. The returned markup is written without XML escaping.
+    /// Unlike PugJS compile-time filters, these filters run during rendering. Returned markup is trusted and written
+    /// without XML escaping, so filters are responsible for handling untrusted input safely.
     /// </remarks>
     /// <example><code><![CDATA[include:markdown(breaks=true) article.md]]></code></example>
     public delegate ValueTask<string> FilterDelegate(string content, IReadOnlyDictionary<string, object?> arguments);

@@ -100,9 +100,16 @@ Options<PageData> options = new(new PageData("Welcome", 1));
 options.Filters["markdown"] = RenderMarkdownAsync;
 ```
 
-Filter blocks receive their fully interpolated text and evaluated named arguments. A valueless argument is evaluated as Boolean `true`, matching PugJS filter-option semantics. Filters run asynchronously and return trusted markup, which is written without HTML escaping. Invoking an unregistered filter throws `KeyNotFoundException`.
+Unlike [PugJS filters](https://pugjs.org/language/filters.html), which run at compile time and receive
+`#{variable}` literally, filters here evaluate Pug interpolations containing C# expressions before
+invocation.
+Named arguments are also evaluated; a valueless argument becomes Boolean `true`.
 
-A filtered include supplies an external file's literal text to the same registered filter:
+Filters run asynchronously and return trusted markup, which is written without HTML escaping.
+Filters are responsible for handling untrusted input safely. Invoking an unregistered filter throws
+`KeyNotFoundException`.
+
+A filtered include supplies an external file's literal, unescaped text to the same registered filter:
 
 ```pug
 article

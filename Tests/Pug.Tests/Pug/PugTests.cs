@@ -19,7 +19,7 @@ namespace Pug.Tests
     using TestUtilities;
 
     [TestFixture]
-    internal sealed class PugTests
+    internal sealed partial class PugTests
     {
         private static readonly JsonSerializerOptions s_jsonSerializerOptions = new()
         {
@@ -61,7 +61,7 @@ namespace Pug.Tests
             if (jsonFile is null)
             {
                 RenderDelegate template = new TemplateCompiler().CompileFile(pugFile);
-                await template(output, new Options()).ConfigureAwait(false);
+                await template(output, RegisterFilters(new Options())).ConfigureAwait(false);
             }
             else
             {
@@ -74,7 +74,7 @@ namespace Pug.Tests
                     s_jsonSerializerOptions
                 )!;
 
-                await template(output, new Options<PugTestData>(data)).ConfigureAwait(false);
+                await template(output, RegisterFilters(new Options<PugTestData>(data))).ConfigureAwait(false);
             }
 
             string

@@ -1,0 +1,10 @@
+using System.Threading.Tasks
+
+-
+  async ValueTask<string> FormatAsync(string value)
+  {
+    await Task.Yield();
+    return value.ToUpperInvariant();
+  }
+section
+  include ../Auxiliary/CrossFeature/AsyncPartial.pug

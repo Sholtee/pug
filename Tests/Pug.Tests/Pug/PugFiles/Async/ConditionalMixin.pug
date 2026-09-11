@@ -1,0 +1,7 @@
+using System.Threading.Tasks
+
+mixin status(string value)
+  if value == "ready"
+    p= await Task.FromResult(value)
+
++status("ready")

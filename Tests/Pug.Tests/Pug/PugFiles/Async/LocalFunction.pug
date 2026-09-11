@@ -1,0 +1,9 @@
+using System.Threading.Tasks
+
+-
+  async Task<string> LoadAsync()
+  {
+    await Task.Yield();
+    return "loaded";
+  }
+p= await LoadAsync()
