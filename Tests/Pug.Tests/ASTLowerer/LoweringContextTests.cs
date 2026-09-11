@@ -33,12 +33,12 @@ namespace Pug.ASTLowerer.Tests
                 (
                     ExpressionStatement
                     (
-                        IdentifierName(node.Value)
+                        IdentifierName(node.Type.Name)
                     )
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null);
+            return new LoweringContext(rules, LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.Default);
         }
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
@@ -46,7 +46,7 @@ namespace Pug.ASTLowerer.Tests
             CompilationContext compilationContext = CompilationContext.CreateDefault();
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
 
-            return new LoweringContext(new LoweringRuleSet(), request, compilationContext);
+            return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.Default);
         }
 
         private static SourceSpan CreateSourceSpan() => new
@@ -197,7 +197,7 @@ namespace Pug.ASTLowerer.Tests
 
             context.Lower
             (
-                new Block(new DoctypeNode(default, "statement")),
+                new Block(new DoctypeNode(default, DocType.Parse("statement"))),
                 output
             );
 
@@ -219,8 +219,8 @@ namespace Pug.ASTLowerer.Tests
             (
                 new Block
                 (
-                    new DoctypeNode(default, "first"),
-                    new DoctypeNode(default, "second")
+                    new DoctypeNode(default, DocType.Parse("first")),
+                    new DoctypeNode(default, DocType.Parse("second"))
                 ),
                 output
             );
@@ -238,7 +238,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            SyntaxList<StatementSyntax> statements = context.Lower(new Block(new DoctypeNode(default, "statement")));
+            SyntaxList<StatementSyntax> statements = context.Lower(new Block(new DoctypeNode(default, DocType.Parse("statement"))));
 
             Assert.Multiple(() =>
             {
@@ -254,7 +254,7 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.That
             (
-                context.LowerAsBlock(new Block(new DoctypeNode(default, "statement"))).NormalizeWhitespace(eol: Environment.NewLine).ToFullString(),
+                context.LowerAsBlock(new Block(new DoctypeNode(default, DocType.Parse("statement")))).NormalizeWhitespace(eol: Environment.NewLine).ToFullString(),
                 Is.EqualTo(string.Join(Environment.NewLine, "{", "    statement;", "}"))
             );
         }
@@ -264,7 +264,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            LoweringContext context = new(rules, request, null);
+            LoweringContext context = new(rules, request, null, DocumentMode.Default);
 
             Assert.That(context.Request, Is.SameAs(request));
         }
@@ -275,9 +275,23 @@ namespace Pug.ASTLowerer.Tests
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringContext context = new(rules, request, compilationContext);
+            LoweringContext context = new(rules, request, compilationContext, DocumentMode.Default);
 
             Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
+        }
+
+        [Test]
+        public void Constructor_ShouldExposeDocumentMode()
+        {
+            LoweringContext context = new
+            (
+                new LoweringRuleSet(),
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                null,
+                DocumentMode.Xml
+            );
+
+            Assert.That(context.DocumentMode, Is.EqualTo(DocumentMode.Xml));
         }
 
         [Test]

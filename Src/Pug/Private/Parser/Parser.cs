@@ -31,6 +31,18 @@ namespace Pug.Parser
         #region Private
         private readonly TokenCursor _tokens = new(source.Tokens);
 
+        private DocType? _docType;
+
+        private DoctypeNode ParseDoctype(DoctypeToken token)
+        {
+            if (_docType is not null)
+                Unexpected(token);
+
+            DoctypeNode result = DoctypeNode.Parse(token);
+            _docType = result.Type;
+            return result;
+        }
+
         private Block ParseBlock()
         {
             List<Node> nodes = [];
@@ -54,7 +66,7 @@ namespace Pug.Parser
             {
                 TagToken or DynamicTagToken or ClassToken or IdToken => ElementNode.Parse(this, token),
                 PipeToken pipe => OutputNode.Parse(this, pipe),
-                DoctypeToken doctype => DoctypeNode.Parse(doctype),
+                DoctypeToken doctype => ParseDoctype(doctype),
                 RenderedCommentToken comment => CommentNode.Parse(comment),
                 SilentCommentToken comment => CommentNode.Parse(comment),
                 UnbufferedCodeToken code => CodeNode.Parse(code),
@@ -233,7 +245,7 @@ namespace Pug.Parser
             if (_tokens.Current is Token token)
                 Unexpected(token);
 
-            return new Document(source.Usings, body);
+            return new Document(source.Usings, body, _docType);
         }
 
         /// <summary>

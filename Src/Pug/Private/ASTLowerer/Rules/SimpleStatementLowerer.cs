@@ -52,9 +52,9 @@ namespace Pug.ASTLowerer
             (
                 context,
                 nameof(HtmlWriter.WriteDocType),
-                CreateLiteral(context, node.Value),
-                CreateLiteral(context, null),
-                CreateLiteral(context, null),
+                CreateLiteral(context, node.Type.Name),
+                CreateLiteral(context, node.Type.PublicId),
+                CreateLiteral(context, node.Type.SystemId),
                 CreateLiteral(context, null)
             )
         );

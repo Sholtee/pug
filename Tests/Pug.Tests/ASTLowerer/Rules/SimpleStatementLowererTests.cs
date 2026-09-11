@@ -20,7 +20,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_DoctypeShouldWriteDeclaration()
         {
-            List<StatementSyntax> output = Lower(new DoctypeNode(default, "html"));
+            List<StatementSyntax> output = Lower(new DoctypeNode(default, DocType.Html));
 
             AssertCode(nameof(Lower_DoctypeShouldWriteDeclaration), output);
         }
