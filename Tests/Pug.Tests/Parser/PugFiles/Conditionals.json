@@ -19,7 +19,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Visible\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@2:5-2:12"
                 }
               ],
@@ -38,7 +38,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Pending \u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@4:5-4:13"
                 },
                 {
@@ -66,7 +66,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Hidden\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "Conditionals.pug@6:5-6:11"
                 }
               ],

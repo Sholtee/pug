@@ -1,0 +1,1 @@
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Text content");

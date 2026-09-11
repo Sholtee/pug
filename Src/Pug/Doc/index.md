@@ -30,6 +30,8 @@ await greeting(output, new Options());
 
 Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
 
+Generated renderers are loaded into the same runtime assembly-load context as their model type, so strongly typed delegates remain compatible when the model comes from a plug-in or test context.
+
 Compiler diagnostics from embedded C# expressions and unbuffered statements are mapped back to their original Pug locations. Mapped failures raise `Pug.Exceptions.SourceException` and expose source-oriented diagnostics. A C# compilation failure outside mapped template source raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
 
 Document-sensitive markup
@@ -78,6 +80,15 @@ button({{...props}} @click="submit()" disabled) Submit
 
 Valueless attributes are Boolean attributes. Terse HTML uses the name-only syntax;
 non-terse and XML output mirror the name as the value.
+
+Escaping
+--------
+
+Template-authored literal text is trusted and preserves HTML markup and entities exactly. Evaluated
+`=` and `#{...}` values are HTML-escaped by default; use `!=` or `!{...}` only for trusted HTML.
+Evaluated attribute values follow the same distinction between `=` and `!=`.
+This follows the official Pug [plain-text rules](https://pugjs.org/language/plain-text.html), which
+explicitly allow literal HTML in template-authored inline and block text.
 
 Filters
 -------

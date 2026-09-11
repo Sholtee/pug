@@ -67,7 +67,7 @@ block
                     {
                         __htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"No details available.");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No details available.");
                         }
 
                         __htmlWriter.WriteFullEndElement();
@@ -134,14 +134,16 @@ Title
                 __htmlWriter.WriteFullEndElement();
                 __htmlWriter.WriteStartElement("p");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"By ", (object? )
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"By ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
 #line (17, 10) - (17, 16) "Article.pug"
 author
 #line default
 #line hidden
 
-                    , (object? )", featuring ");
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )", featuring ");
                     __htmlWriter.WriteStartElement("strong");
                     {
                         global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
@@ -155,8 +157,7 @@ Title
                     }
 
                     __htmlWriter.WriteFullEndElement();
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )" and ");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" and ", (object? )
 
 #line (17, 54) - (17, 65) "Article.pug"
 TrustedHtml
@@ -169,7 +170,8 @@ TrustedHtml
                 __htmlWriter.WriteFullEndElement();
                 __htmlWriter.WriteStartElement("p");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Read ", (object? )
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Read ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
 #line (19, 14) - (19, 19) "Article.pug"
 Title
@@ -179,27 +181,31 @@ Title
                     );
                     __htmlWriter.WriteStartElement("br");
                     __htmlWriter.WriteEmptyElement(false);
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"before continuing.");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"before continuing.");
                 }
 
                 __htmlWriter.WriteFullEndElement();
                 __htmlWriter.WriteStartElement("pre");
                 {
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"  Article: ", (object? )
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"  Article: ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
 #line (23, 16) - (23, 21) "Article.pug"
 Title
 #line default
 #line hidden
 
-                    , (object? )"\n  Prepared by ", (object? )
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"\n  Prepared by ");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
 #line (24, 19) - (24, 25) "Article.pug"
 author
 #line default
 #line hidden
 
-                    , (object? )".");
+                    );
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )".");
                 }
 
                 __htmlWriter.WriteFullEndElement();

@@ -16,7 +16,7 @@ namespace Pug.Parser
     internal sealed record TextNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Expression, bool MustEscape) : Node(Source)
     {
         /// <summary>
-        /// Creates an escaped string-literal output node from a text token.
+        /// Creates a trusted string-literal output node from template-authored text.
         /// </summary>
         public static TextNode Parse(TextToken token) => new
         (
@@ -30,7 +30,7 @@ namespace Pug.Parser
                 ),
                 null
             ),
-            true
+            false
         );
 
         /// <summary>

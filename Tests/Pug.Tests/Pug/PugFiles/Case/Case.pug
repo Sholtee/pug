@@ -1,0 +1,20 @@
+case NumericChoice
+  when 0
+    p none
+  when 1
+  when 2
+    p few
+  default
+    p many
+
+case StringChoice
+  when "ready"
+    p ready
+  default
+    p unknown
+
+case "other"
+  when "ready"
+    p impossible
+  default
+    p default

@@ -42,7 +42,7 @@
             {
               "$type": "TextNode",
               "Expression": "\u0022Empty\u0022",
-              "MustEscape": true,
+              "MustEscape": false,
               "Source": "EachAndWhile.pug@4:5-4:10"
             }
           ],

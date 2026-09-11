@@ -1,0 +1,27 @@
+if Primary
+  p primary
+else
+  p not primary
+
+if Disabled
+  p disabled
+else if Secondary
+  p secondary
+else
+  p neither
+
+if Disabled
+  p disabled again
+else if !Secondary
+  p not secondary
+else
+  p fallback
+
+unless Disabled
+  p enabled
+
+if Primary
+  if Nested
+    p nested
+  else
+    p shallow

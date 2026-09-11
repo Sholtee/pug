@@ -85,8 +85,7 @@ namespace Pug.Compilation
                 image
             );
 
-            return (RenderDelegate<TData>) Assembly
-                .Load(image.ToArray())
+            return (RenderDelegate<TData>) AssemblyLoadContext.Load<TData>(image)
                 .GetType($"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}", throwOnError: true)
                 .GetMethod(DocumentLowerer.RenderMethodName.Text, BindingFlags.Public | BindingFlags.Static)
                 .CreateDelegate(typeof(RenderDelegate<TData>));

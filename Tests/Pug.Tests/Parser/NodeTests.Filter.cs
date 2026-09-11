@@ -41,7 +41,7 @@ namespace Pug.Parser.Tests
                     Assert.That(node.Arguments[2].Expression!.ToFullString(), Is.EqualTo("true"));
 
                     Assert.That(((TextNode) node.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"  # Heading\\n  Welcome \""));
-                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.True);
+                    Assert.That(((TextNode) node.Content.Nodes[0]).MustEscape, Is.False);
                     Assert.That(((TextNode) node.Content.Nodes[1]).Expression.ToFullString(), Is.EqualTo("name"));
                 }
             );

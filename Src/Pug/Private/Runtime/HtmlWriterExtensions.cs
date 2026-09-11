@@ -319,11 +319,7 @@ namespace Pug.Runtime
             /// </summary>
             /// <param name="value">The value to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteContent(object? value)
-            {
-                htmlWriter.WriteString(Stringify(value));
-                return htmlWriter;
-            }
+            public HtmlWriter WriteContent(object? value) => htmlWriter.WriteContent(values: [value]);
 
             /// <summary>
             /// Writes escaped content values in order.
@@ -343,11 +339,7 @@ namespace Pug.Runtime
             /// </summary>
             /// <param name="value">The trusted value to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteTrustedContent(object? value)
-            {
-                htmlWriter.WriteRaw(Stringify(value));
-                return htmlWriter;
-            }
+            public HtmlWriter WriteTrustedContent(object? value) => htmlWriter.WriteTrustedContent(values: [value]);
 
             /// <summary>
             /// Writes trusted content values in order without escaping them.

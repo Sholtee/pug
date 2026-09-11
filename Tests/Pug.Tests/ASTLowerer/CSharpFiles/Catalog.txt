@@ -72,7 +72,8 @@ Title
 #line default
 #line hidden
 
-                            , (object? )" ");
+                            );
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" ");
                             __htmlWriter.WriteStartElement("small");
                             {
                                 global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
@@ -82,7 +83,8 @@ Products.Count
 #line default
 #line hidden
 
-                                , (object? )" products");
+                                );
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" products");
                             }
 
                             __htmlWriter.WriteFullEndElement();
@@ -108,7 +110,7 @@ IsAdmin
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Manage catalog");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Manage catalog");
                             }
 
                             __htmlWriter.WriteFullEndElement();
@@ -132,7 +134,7 @@ IsAuthenticated
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"My account");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"My account");
                             }
 
                             __htmlWriter.WriteFullEndElement();
@@ -149,7 +151,7 @@ IsAuthenticated
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Sign in");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Sign in");
                             }
 
                             __htmlWriter.WriteFullEndElement();
@@ -373,7 +375,7 @@ tag
                                     {
                                         __htmlWriter.WriteStartElement("li");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"No tags");
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No tags");
                                         }
 
                                         __htmlWriter.WriteFullEndElement();
@@ -391,7 +393,7 @@ product.Name
 
                                 ));
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Add to cart");
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Add to cart");
                                 }
 
                                 __htmlWriter.WriteFullEndElement();
@@ -405,7 +407,7 @@ product.Name
                             __htmlWriter.WriteStartElement("p");
                             global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "empty", false));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"No products found");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No products found");
                             }
 
                             __htmlWriter.WriteFullEndElement();
@@ -424,7 +426,7 @@ IsAuthenticated
                     {
                         __htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Sign in to save your favorites.");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Sign in to save your favorites.");
                         }
 
                         __htmlWriter.WriteFullEndElement();

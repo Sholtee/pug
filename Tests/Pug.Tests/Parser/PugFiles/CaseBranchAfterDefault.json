@@ -19,7 +19,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Unknown\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "CaseBranchAfterDefault.pug@3:7-3:14"
                 }
               ],
@@ -40,7 +40,7 @@
                 {
                   "$type": "TextNode",
                   "Expression": "\u0022Ready\u0022",
-                  "MustEscape": true,
+                  "MustEscape": false,
                   "Source": "CaseBranchAfterDefault.pug@5:7-5:12"
                 }
               ],

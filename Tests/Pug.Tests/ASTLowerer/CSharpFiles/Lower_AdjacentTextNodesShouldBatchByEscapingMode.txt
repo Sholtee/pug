@@ -1,3 +1,3 @@
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Text ", (object? )expression, (object? )" and ");
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )trustedMarkup, (object? )moreTrustedMarkup);
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )" after");
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Text ");
+global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )expression);
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" and ", (object? )trustedMarkup, (object? )moreTrustedMarkup, (object? )" after");

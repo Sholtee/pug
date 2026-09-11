@@ -1,0 +1,14 @@
+{
+  "items": ["alpha", "beta"],
+  "emptyItems": [],
+  "groups": [
+    {
+      "name": "letters",
+      "items": ["a", "b"]
+    },
+    {
+      "name": "numbers",
+      "items": ["one"]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ namespace Pug.ASTLowerer.Tests
         (
             default,
             CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(value))),
-            true
+            false
         );
 
         private static TextNode CreateRendered(string expression, bool mustEscape) => new
@@ -38,11 +38,11 @@ namespace Pug.ASTLowerer.Tests
         #endregion
 
         [Test]
-        public void Lower_StaticTextShouldWriteEscapedContent()
+        public void Lower_StaticTextShouldWriteTrustedContent()
         {
             List<StatementSyntax> output = Lower(CreateLiteral("Text content"));
 
-            AssertCode(nameof(Lower_StaticTextShouldWriteEscapedContent), output);
+            AssertCode(nameof(Lower_StaticTextShouldWriteTrustedContent), output);
         }
 
         [Test]
