@@ -198,6 +198,9 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
+  <data name="Parser_DocumentTypeAlreadySet" xml:space="preserve">
+    <value>Document type can only be set once.</value>
+  </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>

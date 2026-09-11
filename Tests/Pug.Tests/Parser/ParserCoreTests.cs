@@ -10,9 +10,10 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Composition;
+    using Exceptions;
     using Lexer;
+    using Properties;
 
     [TestFixture]
     internal sealed class ParserCoreTests
@@ -212,7 +213,7 @@ namespace Pug.Parser.Tests
             Assert.That
             (
                 () => parser.DocumentType = DocType.Xml,
-                Throws.TypeOf<InvalidOperationException>()
+                Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(Resources.Parser_DocumentTypeAlreadySet)
             );
         }
     }

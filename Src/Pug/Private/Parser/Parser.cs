@@ -129,7 +129,7 @@ namespace Pug.Parser
             set
             {
                 if (field is not null)
-                    throw new InvalidOperationException();
+                    throw new InvalidOperationException(Resources.Parser_DocumentTypeAlreadySet);
 
                 field = value;
             }

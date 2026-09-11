@@ -241,6 +241,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Document type can only be set once..
+        /// </summary>
+        internal static string Parser_DocumentTypeAlreadySet {
+            get {
+                return ResourceManager.GetString("Parser_DocumentTypeAlreadySet", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unexpected token: {0}.
         /// </summary>
         internal static string Parser_UnexpectedToken {
