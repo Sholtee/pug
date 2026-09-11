@@ -1,0 +1,5 @@
+mixin notice(string message, string kind = "info")
+  p(class=kind)= message
+
++notice("Saved")
++notice(kind: "warning", message: "Careful")

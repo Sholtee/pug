@@ -1,0 +1,11 @@
+mixin panel(string heading)
+  section
+    h2= heading
+    if block
+      block
+    else
+      p Empty
+
++panel("Filled")
+  p Detail
++panel("Missing")

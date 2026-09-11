@@ -32,17 +32,23 @@ namespace Pug.Tests
         {
             get
             {
-                string fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles");
+                string
+                    fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles"),
+                    auxiliaryDirectory = Path.Combine(fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar;
 
                 foreach (string htmlFile in Directory.EnumerateFiles(fixtureDirectory, "*.html", SearchOption.AllDirectories).OrderBy(static path => path, StringComparer.Ordinal))
                 {
+                    if (htmlFile.StartsWith(auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     string
                         pugFile = Path.ChangeExtension(htmlFile, ".pug"),
-                        jsonFile = Path.ChangeExtension(htmlFile, ".json"),
-                        relativePath = pugFile.Substring(fixtureDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/');
+                        jsonFile = Path.ChangeExtension(htmlFile, ".json");
 
-                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null, htmlFile)
-                        .SetName($"{nameof(CompileFile_ShouldRenderExpectedHtml)}({relativePath})");
+                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null, htmlFile).SetName
+                    (
+                        $"{nameof(CompileFile_ShouldRenderExpectedHtml)}({pugFile.Substring(fixtureDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/')})"
+                    );
                 }
             }
         }

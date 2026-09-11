@@ -1,0 +1,7 @@
+extends ../Auxiliary/Composition/StoreLayout.pug
+
+block content
+  include ../Auxiliary/Composition/Card.pug
+  section.catalog
+    each (string item, int index) in Items
+      +card(item, index)

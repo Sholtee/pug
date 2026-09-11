@@ -1,0 +1,11 @@
+mixin item(string label)
+  li= label
+
+mixin list(string heading)
+  section
+    h2= heading
+    ul
+      +item("first")
+      +item("second")
+
++list("Nested")

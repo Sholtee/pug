@@ -7,11 +7,16 @@ Each runnable case has a `.pug` input and a matching `.html` snapshot. Cases tha
 need model data also have a sibling `.json` file, which is deserialized into the
 public, strongly typed `PugTestData` contract. JSON property matching is
 case-insensitive. Cases without JSON continue to use the model-free compiler API.
-The test fixture discovers HTML snapshots, allowing auxiliary Pug templates without
-an HTML file to be used by future include and inheritance cases.
+The test fixture discovers HTML snapshots recursively, except beneath the complete
+`Auxiliary` subtree. Supporting mixins, includes, layouts, and other non-runnable
+templates live there and share the entry case's compiled model contract.
 
 The fixtures preserve the upstream behavior while translating JavaScript
 expressions and data into the C# expressions and JSON models used by this project.
+
+PugJS `yield`, rest arguments, interpolated mixin names, and implicit mixin
+`attributes`/`&attributes` forwarding are not adapted because this implementation
+does not support those semantics.
 
 Expected output uses the compact form emitted by this implementation. Only line
 endings and the snapshot file's final newline are ignored during comparison.
