@@ -3,7 +3,12 @@
   "Body": [
     {
       "$type": "DoctypeNode",
-      "Value": "html",
+      "Type": {
+        "Name": "html",
+        "PublicId": null,
+        "SystemId": null,
+        "Mode": 1
+      },
       "Source": "Statements.pug@1:1-1:13"
     },
     {

@@ -3,10 +3,13 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.IO;
+
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Composition;
     using Lexer;
 
     [TestFixture]
@@ -26,7 +29,10 @@ namespace Pug.Parser.Tests
                 Value = "html"
             };
 
-            Assert.That(DoctypeNode.Parse(token).Source, Is.EqualTo(Source(2, 3, 4)));
+            using StringReader source = new("");
+            Parser parser = new(TemplateComposer.Compose(source));
+
+            Assert.That(DoctypeNode.Parse(parser, token).Source, Is.EqualTo(Source(2, 3, 4)));
         }
     }
 }

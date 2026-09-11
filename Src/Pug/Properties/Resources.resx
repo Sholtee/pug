@@ -198,6 +198,9 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
+  <data name="Parser_DocumentTypeAlreadySet" xml:space="preserve">
+    <value>Document type can only be set once.</value>
+  </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
@@ -212,6 +215,9 @@
   </data>
   <data name="SourceException_Message" xml:space="preserve">
     <value>Source contains errors.</value>
+  </data>
+  <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
+    <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>
   <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
     <value>A document name is required.</value>

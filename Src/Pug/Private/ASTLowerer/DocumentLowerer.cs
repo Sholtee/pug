@@ -177,7 +177,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
         {
-            LoweringContext context = new(rules, request, compilationContext);
+            LoweringContext context = new(rules, request, compilationContext, document.DocType?.Mode ?? DocumentMode.NonTerse);
 
             CompilationUnitSyntax unit = CompilationUnit()
                 .WithUsings
@@ -196,10 +196,10 @@ namespace Pug.ASTLowerer
                             SingletonList<MemberDeclarationSyntax>
                             (
                                 ClassDeclaration(request.GeneratedTypeName)
-                                .WithAttributeLists
-                                (
-                                    GeneratedAttributes.Create(compilationContext, request.TemplatePath)
-                                )
+                                    .WithAttributeLists
+                                    (
+                                        GeneratedAttributes.Create(compilationContext, request.TemplatePath)
+                                    )
                                     .WithModifiers
                                     (
                                         TokenList

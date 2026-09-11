@@ -30,7 +30,7 @@ namespace Pug.Generated
             , global::Pug.Runtime.MixinBlock block = default)
             {
                 __htmlWriter.WriteStartElement("section");
-                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class",
+                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class",
 
 #line (2, 17) - (2, 21) "Panel.pug"
 kind
@@ -80,7 +80,7 @@ block
             async global::System.Threading.Tasks.ValueTask badge(string label, global::Pug.Runtime.MixinBlock block = default)
             {
                 __htmlWriter.WriteStartElement("strong");
-                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "badge", false));
+                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class", "badge", false));
                 {
                     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
@@ -96,7 +96,7 @@ label
             }
 
             __htmlWriter.WriteStartElement("article");
-            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "story", false));
+            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, false, new global::Pug.Runtime.AttributeItem("class", "story", false));
             {
 
 
@@ -178,7 +178,7 @@ Title
 
                     );
                     __htmlWriter.WriteStartElement("br");
-                    __htmlWriter.WriteEndElement();
+                    __htmlWriter.WriteEmptyElement(false);
                     global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"before continuing.");
                 }
 

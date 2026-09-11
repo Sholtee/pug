@@ -3,8 +3,11 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
 {
@@ -54,7 +57,7 @@ namespace Pug.Parser
             {
                 TagToken or DynamicTagToken or ClassToken or IdToken => ElementNode.Parse(this, token),
                 PipeToken pipe => OutputNode.Parse(this, pipe),
-                DoctypeToken doctype => DoctypeNode.Parse(doctype),
+                DoctypeToken doctype => DoctypeNode.Parse(this, doctype),
                 RenderedCommentToken comment => CommentNode.Parse(comment),
                 SilentCommentToken comment => CommentNode.Parse(comment),
                 UnbufferedCodeToken code => CodeNode.Parse(code),
@@ -116,6 +119,21 @@ namespace Pug.Parser
         /// Gets a value indicating whether the parser is positioned on a token.
         /// </summary>
         public bool HasCurrent => _tokens.HasCurrent;
+
+        /// <summary>
+        /// Gets or sets the effective document type encountered during parsing.
+        /// </summary>
+        public DocType? DocumentType
+        {
+            get;
+            set
+            {
+                if (field is not null)
+                    throw new InvalidOperationException(Resources.Parser_DocumentTypeAlreadySet);
+
+                field = value;
+            }
+        }
 
         /// <summary>
         /// Consumes the current token when it has the requested type.
@@ -233,7 +251,19 @@ namespace Pug.Parser
             if (_tokens.Current is Token token)
                 Unexpected(token);
 
-            return new Document(source.Usings, body);
+            // Match PugJS by inferring HTML mode only from a static root tag. Dynamic tag values are deliberately
+            // ignored when selecting the rendering mode.
+            if
+            (
+                DocumentType is null &&
+                body.Nodes.Count > 0 &&
+                body.Nodes[0] is ElementNode element &&
+                element.Name.Syntax is LiteralExpressionSyntax name &&
+                name.Token.ValueText is "html"
+            )
+                DocumentType = DocType.Html;
+
+            return new Document(source.Usings, body, DocumentType);
         }
 
         /// <summary>

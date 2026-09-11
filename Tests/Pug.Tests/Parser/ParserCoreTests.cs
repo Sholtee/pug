@@ -3,15 +3,17 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Composition;
+    using Exceptions;
     using Lexer;
+    using Properties;
 
     [TestFixture]
     internal sealed class ParserCoreTests
@@ -157,6 +159,62 @@ namespace Pug.Parser.Tests
             ComposedTemplate tokens = TemplateComposer.Compose(source);
 
             Assert.Throws<SourceException>(() => new Parser(tokens).Parse());
+        }
+
+        [Test]
+        public static void Parse_HtmlFirstContentTokenShouldInferHtmlDocType()
+        {
+            using StringReader source = new("\nusing System\n\nhtml");
+
+            Document document = new Parser(TemplateComposer.Compose(source)).Parse();
+
+            Assert.That(document.DocType, Is.SameAs(DocType.Html));
+        }
+
+        [Test]
+        public static void Parse_NonHtmlFirstContentTokenShouldNotInferDocType()
+        {
+            using StringReader source = new("div\nhtml");
+
+            Document document = new Parser(TemplateComposer.Compose(source)).Parse();
+
+            Assert.That(document.DocType, Is.Null);
+        }
+
+        [Test]
+        public static void Parse_DynamicFirstContentTokenShouldNotInferDocType()
+        {
+            using StringReader source = new("#{tagName}");
+
+            Document document = new Parser(TemplateComposer.Compose(source)).Parse();
+
+            Assert.That(document.DocType, Is.Null);
+        }
+
+        [Test]
+        public static void Parse_DeclaredDocTypeShouldTakePrecedenceOverHtmlRoot()
+        {
+            using StringReader source = new("doctype xml\nhtml");
+
+            Document document = new Parser(TemplateComposer.Compose(source)).Parse();
+
+            Assert.That(document.DocType, Is.SameAs(DocType.Xml));
+        }
+
+        [Test]
+        public static void DocumentType_SetMoreThanOnceShouldThrowInvalidOperationException()
+        {
+            using StringReader source = new(string.Empty);
+            Parser parser = new(TemplateComposer.Compose(source))
+            {
+                DocumentType = DocType.Html
+            };
+
+            Assert.That
+            (
+                () => parser.DocumentType = DocType.Xml,
+                Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(Resources.Parser_DocumentTypeAlreadySet)
+            );
         }
     }
 }

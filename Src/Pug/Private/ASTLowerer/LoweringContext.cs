@@ -21,7 +21,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Holds the mutable state and services for one lowering operation.
     /// </summary>
-    internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext)
+    internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext, DocumentMode documentMode)
     {
         #region Private
         private const string c_sourceMapping = "Pug.SourceMapping";
@@ -133,6 +133,11 @@ namespace Pug.ASTLowerer
         /// Gets the optional runtime compilation context.
         /// </summary>
         public CompilationContext? CompilationContext { get; } = compilationContext;
+
+        /// <summary>
+        /// Gets the markup-rendering mode selected by the document type.
+        /// </summary>
+        public DocumentMode DocumentMode { get; } = documentMode;
 
         /// <summary>
         /// Gets the generated-name allocator for this lowering operation.

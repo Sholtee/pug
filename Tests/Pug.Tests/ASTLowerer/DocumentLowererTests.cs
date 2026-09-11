@@ -35,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
-                new Document([], new Block()),
+                new Document([], new Block(), null),
                 request,
                 compilationContext
             );
@@ -68,7 +68,7 @@ namespace Pug.ASTLowerer.Tests
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
-                new Document([], new Block()),
+                new Document([], new Block(), null),
                 request
             );
 
@@ -89,7 +89,7 @@ namespace Pug.ASTLowerer.Tests
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
-                new Document([], new Block()),
+                new Document([], new Block(), null),
                 request,
                 compilationContext
             );
@@ -120,7 +120,8 @@ namespace Pug.ASTLowerer.Tests
             Document document = new
             (
                 [],
-                new Block()
+                new Block(),
+                null
             );
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request, compilationContext);
@@ -148,7 +149,8 @@ namespace Pug.ASTLowerer.Tests
             Document document = new
             (
                 [],
-                new Block()
+                new Block(),
+                null
             );
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request);
@@ -178,20 +180,46 @@ namespace Pug.ASTLowerer.Tests
                 (
                     ExpressionStatement
                     (
-                        IdentifierName(node.Value)
+                        IdentifierName(node.Type.Name)
                     )
                 )
             );
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            DocType docType = DocType.Parse("statement");
             Document document = new
             (
                 [ParseName("System.Linq"), ParseName("System")],
-                new Block(new DoctypeNode(default, "statement"))
+                new Block(new DoctypeNode(default, docType)),
+                docType
             );
 
             CompilationUnitSyntax result = new DocumentLowerer(rules).Lower(document, request);
 
             AssertCode(nameof(Lower_ShouldCreateDocumentScaffoldingAndLowerBody), [result]);
+        }
+
+        [Test]
+        public void Lower_ShouldPassDocumentModeToContext()
+        {
+            DocumentMode? actual = null;
+            LoweringRuleSet rules = new LoweringRuleSet().Register<DoctypeNode>
+            (
+                (_, context, _) => actual = context.DocumentMode
+            );
+            Document document = new
+            (
+                [],
+                new Block(new DoctypeNode(default, DocType.Xml)),
+                DocType.Xml
+            );
+
+            _ = new DocumentLowerer(rules).Lower
+            (
+                document,
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+            );
+
+            Assert.That(actual, Is.EqualTo(DocumentMode.Xml));
         }
     }
 }

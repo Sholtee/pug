@@ -14,12 +14,20 @@ namespace Pug.Parser
     /// <summary>
     /// Represents a document type declaration.
     /// </summary>
-    internal sealed record DoctypeNode(SourceSpan Source, string Value) : Node(Source)
+    internal sealed record DoctypeNode(SourceSpan Source, DocType Type) : Node(Source)
     {
         /// <summary>
         /// Parses a document type declaration.
         /// </summary>
-        public static DoctypeNode Parse(DoctypeToken token) => new(token.SourceSpan, token.Value);
+        public static DoctypeNode Parse(Parser parser, DoctypeToken token)
+        {
+            if (parser.DocumentType is not null)
+                parser.Unexpected(token);
+
+            DoctypeNode result = new(token.SourceSpan, DocType.Parse(token.Value));
+            parser.DocumentType = result.Type;
+            return result;
+        }
     }
 
     /// <summary>

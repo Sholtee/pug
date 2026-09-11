@@ -18,6 +18,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.ASTLowerer.Tests
 {
     using Compilation;
+    using Parser;
     using Properties;
 
     [TestFixture]
@@ -62,7 +63,8 @@ namespace Pug.ASTLowerer.Tests
         (
             new LoweringRuleSet(),
             LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
-            CompilationContext.CreateDefault()
+            CompilationContext.CreateDefault(),
+            DocumentMode.NonTerse
         );
 
         [TestCaseSource(nameof(CreateTypeTestCases))]
@@ -106,7 +108,8 @@ namespace Pug.ASTLowerer.Tests
             (
                 new LoweringRuleSet(),
                 LoweringRequest.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
-                null
+                null,
+                DocumentMode.NonTerse
             );
 
             Assert.That(Normalize(SyntaxLowererBase.CreateType(context, typeof(Nested))), Is.EqualTo("global::Pug.ASTLowerer.Tests.SyntaxLowererBaseTests.Nested"));

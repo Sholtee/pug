@@ -241,6 +241,15 @@ namespace Pug.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Document type can only be set once..
+        /// </summary>
+        internal static string Parser_DocumentTypeAlreadySet {
+            get {
+                return ResourceManager.GetString("Parser_DocumentTypeAlreadySet", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unexpected token: {0}.
         /// </summary>
         internal static string Parser_UnexpectedToken {
@@ -345,6 +354,15 @@ namespace Pug.Properties {
         internal static string SourceException_Message {
             get {
                 return ResourceManager.GetString("SourceException_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
+        /// </summary>
+        internal static string ElementLowerer_SelfClosingContent {
+            get {
+                return ResourceManager.GetString("ElementLowerer_SelfClosingContent", resourceCulture);
             }
         }
 

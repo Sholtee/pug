@@ -47,7 +47,7 @@ Title
                     __htmlWriter.WriteStartElement("header");
                     {
                         __htmlWriter.WriteStartElement("a");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("href",
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (9, 14) - (9, 17) "Layout.pug"
 "/"
@@ -66,7 +66,7 @@ Title
                     __htmlWriter.WriteStartElement("main");
                     {
                         __htmlWriter.WriteStartElement("p");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "breadcrumb", false));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "breadcrumb", false));
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )"Home / ", (object? )
 
@@ -80,7 +80,7 @@ Title
 
                         __htmlWriter.WriteFullEndElement();
                         __htmlWriter.WriteStartElement("hr");
-                        __htmlWriter.WriteEndElement();
+                        __htmlWriter.WriteEmptyElement(false);
                         __htmlWriter.WriteStartElement("h1");
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
@@ -95,7 +95,7 @@ Title
 
                         __htmlWriter.WriteFullEndElement();
                         __htmlWriter.WriteStartElement("ul");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "products", false));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "products", false));
                         {
                             global::System.Boolean __hasValues_0 = false;
                             foreach (Product product in global::Pug.Runtime.IEnumerableExtensions.Each<Product>(
@@ -166,7 +166,7 @@ product.Stock > 0
 
                         __htmlWriter.WriteFullEndElement();
                         __htmlWriter.WriteStartElement("p");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("class", "total", false));
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "total", false));
                         {
                             global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
 
@@ -191,7 +191,7 @@ Products.Count()
 
                         __htmlWriter.WriteFullEndElement();
                         __htmlWriter.WriteStartElement("a");
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, new global::Pug.Runtime.AttributeItem("href",
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (13, 10) - (13, 17) "Composed.pug"
 "/help"
