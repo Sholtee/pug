@@ -34,7 +34,7 @@ namespace Pug.Lexer
         {
             foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
             {
-                if (candidate.Name != nameof(MemoryExtensions.IndexOfAnyExcept) || candidate.GetGenericArguments() is not { Length: 1 } gas)
+                if (candidate.Name is not "IndexOfAnyExcept" || candidate.GetGenericArguments() is not { Length: 1 } gas)
                     continue;
 
                 Type spanType = typeof(ReadOnlySpan<>).MakeGenericType(gas);
