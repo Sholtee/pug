@@ -31,7 +31,7 @@ pug/
         |   |-- CSharpFiles/               Expected generated C# snapshots
         |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
-        |-- Compilation/                   Runtime compilation and reference collection tests
+        |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
         |   `-- PugFiles/
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests

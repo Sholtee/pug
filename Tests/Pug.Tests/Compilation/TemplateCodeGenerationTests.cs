@@ -13,15 +13,16 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
-namespace Pug.ASTLowerer.Tests
+namespace Pug.Compilation.Tests
 {
-    using Compilation;
+    using ASTLowerer;
     using Composition;
     using Exceptions;
     using Parser;
+    using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateCodeGenerationTests : LowererTestsBase
+    internal sealed class TemplateCodeGenerationTests() : CodeTestsBase("ASTLowerer")
     {
         #region Private
         private static Document ParseTemplate(string name)
@@ -39,17 +40,60 @@ namespace Pug.ASTLowerer.Tests
             }
         }
 
-        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput)
-        {
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TemplateData), $"Views/{name}.pug", context, requiresSerializableOutput);
-            return new DocumentLowerer().Lower(ParseTemplate(name), request, context);
-        }
-
-        private static SyntaxTree CreateSyntaxTree(CompilationUnitSyntax unit) => CSharpSyntaxTree.ParseText
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput) => new DocumentLowerer().Lower
         (
-            unit.ToFullString(),
-            new CSharpParseOptions(LanguageVersion.Latest)
+            ParseTemplate(name),
+            LoweringRequest.CreateForRuntime
+            (
+                typeof(TemplateData),
+                $"Views/{name}.pug",
+                context,
+                requiresSerializableOutput
+            ),
+            context
         );
+
+        private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
+        {
+            CompilationContext references = CompilationContext.CreateDefault();
+            references.AddType(typeof(Options<>));
+
+            CSharpCompilation compilation = CSharpCompilation.Create
+            (
+                $"Pug.Generated.{name}",
+                [
+                    CSharpSyntaxTree.ParseText
+                    (
+                        File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "Compilation", "TemplateData.cs")),
+                        new CSharpParseOptions(languageVersion)
+                    )
+                ],
+                references.References,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
+
+            CompilationUnitSyntax unit = new DocumentLowerer().Lower
+            (
+                ParseTemplate(name),
+                LoweringRequest.CreateForSourceGeneration
+                (
+                    compilation.GetTypeByMetadataName(typeof(TemplateData).FullName!)!,
+                    $"Views/{name}.pug"
+                )
+            );
+
+            AssertCompiles
+            (
+                compilation.AddSyntaxTrees
+                (
+                    CSharpSyntaxTree.ParseText
+                    (
+                        unit.ToFullString(),
+                        new CSharpParseOptions(languageVersion)
+                    )
+                )
+            );
+        }
 
         private static void AssertCompiles(CSharpCompilation compilation)
         {
@@ -73,19 +117,8 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Article")]
         [TestCase("Composed")]
         [TestCase("MergedUsings")]
-        public void Lower_RuntimeTemplateShouldMatchCompleteCSharpSnapshot(string name)
-        {
-            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, CompilationContext.CreateDefault(), requiresSerializableOutput: true);
-
-            AssertCode(name, [unit], normalize: false, ignoreTrailingWhitespace: true);
-        }
-
-        [TestCase("Catalog")]
-        [TestCase("Article")]
-        [TestCase("Composed")]
-        [TestCase("MergedUsings")]
         [TestCase("InternalNames")]
-        public void Lower_RuntimeTemplateShouldCompileWithCollectedReferences(string name)
+        public void RuntimeTemplate_ShouldCompileWithCollectedReferences(string name)
         {
             CompilationContext context = CompilationContext.CreateDefault();
             CompilationUnitSyntax unit = LowerRuntimeTemplate(name, context, requiresSerializableOutput: false);
@@ -107,29 +140,13 @@ namespace Pug.ASTLowerer.Tests
         [TestCase("Composed")]
         [TestCase("MergedUsings")]
         [TestCase("InternalNames")]
-        public void Lower_SourceTemplateShouldCompileInConsumingCompilation(string name)
-        {
-            CompilationContext references = CompilationContext.CreateDefault();
-            references.AddType(typeof(Options<>));
+        public void SourceTemplate_ShouldCompileInConsumingCompilation(string name) => AssertSourceTemplateCompiles(name, LanguageVersion.Latest);
 
-            CSharpCompilation compilation = CSharpCompilation.Create
-            (
-                $"Pug.Generated.{name}",
-                [
-                    CSharpSyntaxTree.ParseText
-                    (
-                        File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "TemplateData.cs")),
-                        new CSharpParseOptions(LanguageVersion.Latest)
-                    )
-                ],
-                references.References,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-            INamedTypeSymbol dataType = compilation.GetTypeByMetadataName(typeof(TemplateData).FullName!)!;
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(dataType, $"Views/{name}.pug");
-            CompilationUnitSyntax unit = new DocumentLowerer().Lower(ParseTemplate(name), request);
-
-            AssertCompiles(compilation.AddSyntaxTrees(CreateSyntaxTree(unit)));
-        }
+        [TestCase("Catalog")]
+        [TestCase("Article")]
+        [TestCase("Composed")]
+        [TestCase("MergedUsings")]
+        [TestCase("InternalNames")]
+        public void SourceTemplate_ShouldCompileWithMinimumLanguageVersion(string name) => AssertSourceTemplateCompiles(name, LanguageVersion.CSharp8);
     }
 }

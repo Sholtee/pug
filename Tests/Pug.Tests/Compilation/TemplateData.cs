@@ -9,22 +9,29 @@ using System.Threading.Tasks;
 
 #pragma warning disable CA1515 // Generated assemblies reference these public fixture data contracts.
 
-namespace Pug.ASTLowerer.Tests
+namespace Pug.Compilation.Tests
 {
-    public sealed class Product(string name, int stock, IReadOnlyList<string> tags)
+    public sealed class Product
     {
-        public string Name { get; } = name;
+        public Product(string name, int stock, IReadOnlyList<string> tags)
+        {
+            Name = name;
+            Stock = stock;
+            Tags = tags;
+        }
 
-        public int Stock { get; } = stock;
+        public string Name { get; }
 
-        public IReadOnlyList<string> Tags { get; } = tags;
+        public int Stock { get; }
+
+        public IReadOnlyList<string> Tags { get; }
     }
 
     public sealed class TemplateData
     {
         public string Title { get; } = string.Empty;
 
-        public IReadOnlyList<Product> Products { get; } = [];
+        public IReadOnlyList<Product> Products { get; } = System.Array.Empty<Product>();
 
         public IDictionary Attributes { get; } = new Dictionary<string, object?>();
 

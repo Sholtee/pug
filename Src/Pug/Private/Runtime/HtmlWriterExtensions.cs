@@ -145,7 +145,7 @@ namespace Pug.Runtime
         private static void WriteMergedAttribute
         (
             HtmlWriter htmlWriter,
-            ReadOnlySpan<AttributeItem> attributes,
+            AttributeItem[] attributes,
             string name,
             bool initialMergeState,
             bool terse,
@@ -217,7 +217,7 @@ namespace Pug.Runtime
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(params ReadOnlySpan<AttributeItem> attributes) => htmlWriter.WriteAttributes(false, attributes);
+            public HtmlWriter WriteAttributes(params AttributeItem[] attributes) => htmlWriter.WriteAttributes(false, attributes);
 
             /// <summary>
             /// Writes an ordered sequence of explicit attributes and attribute spreads.
@@ -228,7 +228,7 @@ namespace Pug.Runtime
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(bool terse, params ReadOnlySpan<AttributeItem> attributes)
+            public HtmlWriter WriteAttributes(bool terse, params AttributeItem[] attributes)
             {
                 const string
                     c_class = "class",
@@ -315,18 +315,11 @@ namespace Pug.Runtime
             }
 
             /// <summary>
-            /// Writes an escaped content value.
-            /// </summary>
-            /// <param name="value">The value to write.</param>
-            /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteContent(object? value) => htmlWriter.WriteContent(values: [value]);
-
-            /// <summary>
             /// Writes escaped content values in order.
             /// </summary>
             /// <param name="values">The values to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteContent(params ReadOnlySpan<object?> values)
+            public HtmlWriter WriteContent(params object?[] values)
             {
                 for (int i = 0; i < values.Length; i++)
                     htmlWriter.WriteString(Stringify(values[i]));
@@ -335,18 +328,11 @@ namespace Pug.Runtime
             }
 
             /// <summary>
-            /// Writes a trusted content value without escaping it.
-            /// </summary>
-            /// <param name="value">The trusted value to write.</param>
-            /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteTrustedContent(object? value) => htmlWriter.WriteTrustedContent(values: [value]);
-
-            /// <summary>
             /// Writes trusted content values in order without escaping them.
             /// </summary>
             /// <param name="values">The trusted values to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteTrustedContent(params ReadOnlySpan<object?> values)
+            public HtmlWriter WriteTrustedContent(params object?[] values)
             {
                 for (int i = 0; i < values.Length; i++)
                     htmlWriter.WriteRaw(Stringify(values[i]));

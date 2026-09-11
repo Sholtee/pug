@@ -1,1 +1,1 @@
-await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "markdown", ["# Welcome ", name], []);
+await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "markdown", new global::System.Object[] { "# Welcome ", name }, new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>[] { });

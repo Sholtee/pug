@@ -22,6 +22,29 @@ namespace Pug.ASTLowerer
     internal sealed class FilterLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
     {
         #region Private
+        private static ArrayCreationExpressionSyntax CreateArray(TypeSyntax elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
+        (
+            ArrayType
+            (
+                elementType,
+                SingletonList
+                (
+                    ArrayRankSpecifier
+                    (
+                        SingletonSeparatedList<ExpressionSyntax>
+                        (
+                            OmittedArraySizeExpression()
+                        )
+                    )
+                )
+            ),
+            InitializerExpression
+            (
+                SyntaxKind.ArrayInitializerExpression,
+                SeparatedList(elements)
+            )
+        );
+
         private void Lower(FilterNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             List<ArgumentSyntax> arguments =
@@ -48,18 +71,12 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CollectionExpression
+                        CreateArray
                         (
-                            SeparatedList<CollectionElementSyntax>
+                            CreateType(context, typeof(object)),
+                            node.Content.Nodes.Select
                             (
-                                node.Content.Nodes.Select
-                                (
-                                    content =>
-                                    {
-                                        TextNode text = (TextNode) content;
-                                        return ExpressionElement(context.SetSourceMapping(text.Expression));
-                                    }
-                                )
+                                content => context.SetSourceMapping(((TextNode) content).Expression)
                             )
                         )
                     )
@@ -68,21 +85,16 @@ namespace Pug.ASTLowerer
                 (
                     Argument
                     (
-                        CollectionExpression
+                        CreateArray
                         (
-                            SeparatedList<CollectionElementSyntax>
+                            CreateType(context, typeof(KeyValuePair<string, object>)),
+                            node.Arguments.Select
                             (
-                                node.Arguments.Select
+                                argument => CreateObject
                                 (
-                                    argument => ExpressionElement
-                                    (
-                                        CreateObject
-                                        (
-                                            context,
-                                            typeof(KeyValuePair<string, object?>),
-                                            [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!)]
-                                        )
-                                    )
+                                    context,
+                                    typeof(KeyValuePair<string, object?>),
+                                    [CreateLiteral(context, argument.Name), context.SetSourceMapping(argument.Expression!)]
                                 )
                             )
                         )

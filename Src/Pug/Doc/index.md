@@ -171,6 +171,8 @@ await emails::Pug.Templates.Welcome(output, options);
 
 The generated path uses closed generic delegates and direct method groups; it performs no reflection, runtime discovery, dynamic loading, or dynamic code generation and is suitable for trimming and Native AOT. Catalog initialization is deferred until the static catalog is used. Runtime Roslyn compilation remains a separate dynamic-code path and is not Native-AOT compatible.
 
+Generated renderer scaffolding supports C# 8.0 and later. Embedded C# expressions and statements are preserved as authored, so templates that use newer C# features require the corresponding consuming language version.
+
 Source failures
 ---------------
 

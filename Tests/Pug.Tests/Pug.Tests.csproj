@@ -42,7 +42,7 @@
     <None Update="ASTLowerer\PugFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Include="ASTLowerer\TemplateData.cs">
+    <None Include="Compilation\TemplateData.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Compilation\PugFiles\**\*">

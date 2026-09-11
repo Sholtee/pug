@@ -7,13 +7,13 @@ namespace Pug.Generated
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Pug", "0.1.0.0")]
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute]
     [global::Pug.TemplateSourceAttribute("Views/Article.pug")]
-    internal static class Template_6F757D2ED15D6A89BC36B654CBC475A6
+    internal static class Template_5FCB45A1744945340C149BA5BA23A25E
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.ASTLowerer.Tests.TemplateData> __options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __options)
         {
             using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
             global::System.String Title = __options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.ASTLowerer.Tests.Product> Products = __options.Data.Products;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __options.Data.Products;
             global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
             global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
             global::System.Boolean IsAdmin = __options.Data.IsAdmin;
@@ -268,7 +268,7 @@ await Body
                         }
 
                         __htmlWriter.WriteFullEndElement();
-                        await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "markdown", ["  # ",
+                        await global::Pug.Runtime.FilterHelpers.WriteAsync(__htmlWriter, __options.Filters, "markdown", new global::System.Object[] { "  # ",
 
 #line (31, 13) - (31, 18) "Article.pug"
 Title
@@ -282,14 +282,14 @@ author
 #line default
 #line hidden
 
-                        , "."], [new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("flavor",
+                        , "." }, new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>[] { new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("flavor",
 
 #line (30, 24) - (30, 36) "Article.pug"
 "commonmark"
 #line default
 #line hidden
 
-                        ), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("sanitize", true)]);
+                        ), new global::System.Collections.Generic.KeyValuePair<global::System.String, global::System.Object>("sanitize", true) });
                     }));
                 }));
                 await panel(

@@ -3,9 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -43,7 +42,7 @@ namespace Pug.Runtime
         /// <param name="arguments">The evaluated named arguments in source order.</param>
         /// <returns>A task representing the asynchronous filter invocation and write.</returns>
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
-        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, ReadOnlySpan<object?> content, ReadOnlySpan<KeyValuePair<string, object?>> arguments)
+        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, object?[] content, KeyValuePair<string, object?>[] arguments)
         {
             StringBuilder contentBuilder = new();
 
