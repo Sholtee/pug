@@ -36,7 +36,12 @@ namespace Pug.Runtime.Tests
         [TestCase("{...props}")]
         public static void WriteStartAttribute_ShouldAcceptHtmlAttributeNames(string name) =>
             Assert.That(
-                Render(htmlWriter => htmlWriter.WriteAttributeString(name, "value")),
+                Render(htmlWriter =>
+                {
+                    htmlWriter.WriteStartAttribute(null, name, null);
+                    htmlWriter.WriteString("value");
+                    htmlWriter.WriteEndAttribute();
+                }),
                 Is.EqualTo($"<element {name}=\"value\"></element>"));
 
         [TestCase("")]
@@ -54,7 +59,7 @@ namespace Pug.Runtime.Tests
             using HtmlWriter htmlWriter = new(output);
             htmlWriter.WriteStartElement("element");
 
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteAttributeString(name, "value"))!;
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartAttribute(null, name, null))!;
 
             Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
         }
@@ -66,7 +71,7 @@ namespace Pug.Runtime.Tests
             using MemoryStream output = new();
             using (HtmlWriter htmlWriter = new(output))
             {
-                htmlWriter.WriteStartElement(name);
+                htmlWriter.WriteStartElement(null, name, null);
                 htmlWriter.WriteFullEndElement();
             }
 
@@ -80,7 +85,7 @@ namespace Pug.Runtime.Tests
             using MemoryStream output = new();
             using HtmlWriter htmlWriter = new(output);
 
-            Assert.Throws<XmlException>(() => htmlWriter.WriteStartElement(name));
+            Assert.Throws<XmlException>(() => htmlWriter.WriteStartElement(null, name, null));
         }
 
         [TestCase(false, "<element/>")]
