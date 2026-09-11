@@ -123,7 +123,8 @@ namespace Pug.Runtime
             (
                 new StreamWriter(output, s_encoding, 1024, true)
             )
-        ) { }
+        )
+        { }
 
         /// <summary>
         /// Finishes the current element using compact empty-element syntax.
@@ -193,9 +194,7 @@ namespace Pug.Runtime
         {
             ValidateAttributeName(name, nameof(name));
             Flush();
-
-            byte[] attribute = s_encoding.GetBytes(string.Concat(" ", name));
-            BaseStream.Write(attribute, 0, attribute.Length);
+            _output.Write(string.Concat(" ", name));
         }
     }
 }

@@ -59,6 +59,20 @@ namespace Pug.Runtime.Tests
             Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
         }
 
+        [TestCase("element")]
+        [TestCase("namespace:element")]
+        public static void WriteStartElement_ShouldWriteValidXmlQualifiedNames(string name)
+        {
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
+            {
+                htmlWriter.WriteStartElement(name);
+                htmlWriter.WriteFullEndElement();
+            }
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo($"<{name}></{name}>"));
+        }
+
         [TestCase("invalid name")]
         [TestCase("a:b:c")]
         public static void WriteStartElement_ShouldRetainStructuredNameValidation(string name)
@@ -69,12 +83,64 @@ namespace Pug.Runtime.Tests
             Assert.Throws<XmlException>(() => htmlWriter.WriteStartElement(name));
         }
 
+        [TestCase(false, "<element/>")]
+        [TestCase(true, "<element>")]
+        public static void WriteEmptyElement_ShouldWriteRequestedSyntax(bool terse, string expected)
+        {
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
+            {
+                htmlWriter.WriteStartElement("element");
+                htmlWriter.WriteEmptyElement(terse);
+            }
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo(expected));
+        }
+
         [Test]
-        public static void WriteValuelessAttribute_ShouldWriteHtmlEmptyAttributeSyntax()
+        public static void WriteEmptyElement_ShouldRestoreWriterStateAndOutput()
+        {
+            using MemoryStream output = new();
+            using (HtmlWriter htmlWriter = new(output))
+            {
+                htmlWriter.WriteStartElement("parent");
+                htmlWriter.WriteStartElement("element");
+                htmlWriter.WriteEmptyElement(false);
+                htmlWriter.WriteString("content");
+                htmlWriter.WriteFullEndElement();
+            }
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<parent><element/>content</parent>"));
+        }
+
+        [TestCase("disabled")]
+        [TestCase("@click")]
+        [TestCase("{...props}")]
+        public static void WriteValuelessAttribute_ShouldWriteHtmlEmptyAttributeSyntax(string name)
         {
             Assert.That(
-                Render(htmlWriter => htmlWriter.WriteValuelessAttribute("disabled")),
-                Is.EqualTo("<element disabled></element>"));
+                Render(htmlWriter => htmlWriter.WriteValuelessAttribute(name)),
+                Is.EqualTo($"<element {name}></element>"));
+        }
+
+        [TestCase("")]
+        [TestCase("invalid name")]
+        [TestCase("invalid\"name")]
+        [TestCase("invalid'name")]
+        [TestCase("invalid>name")]
+        [TestCase("invalid/name")]
+        [TestCase("invalid=name")]
+        [TestCase("invalid\u0001name")]
+        [TestCase("invalid\uFDD0name")]
+        public static void WriteValuelessAttribute_ShouldRejectInvalidHtmlAttributeNames(string name)
+        {
+            using MemoryStream output = new();
+            using HtmlWriter htmlWriter = new(output);
+            htmlWriter.WriteStartElement("element");
+
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteValuelessAttribute(name))!;
+
+            Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
         }
 
         [Test]
