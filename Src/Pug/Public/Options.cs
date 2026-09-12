@@ -32,6 +32,14 @@ namespace Pug
         /// </summary>
         /// <remarks>Configure this registry before rendering. Concurrent mutations are not supported.</remarks>
         public Dictionary<string, FilterDelegate> Filters { get; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether rendered markup is indented.
+        /// </summary>
+        /// <remarks>
+        /// The default is <see langword="false"/>. Indentation may introduce significant whitespace between elements.
+        /// </remarks>
+        public bool PrettyPrint { get; set; }
     }
 
     /// <summary>
@@ -45,7 +53,11 @@ namespace Pug
     /// </example>
     public sealed class Options<TData> : Options where TData : notnull
     {
-        internal Options(TData data, Options options) : base(options.Filters) => Data = data;
+        internal Options(TData data, Options options) : base(options.Filters)
+        {
+            Data = data;
+            PrettyPrint = options.PrettyPrint;
+        }
 
         /// <summary>
         /// Creates render options containing the template data and an empty filter registry.

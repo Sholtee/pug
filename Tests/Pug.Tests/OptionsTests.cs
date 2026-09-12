@@ -23,6 +23,7 @@ namespace Pug.Tests
             {
                 Assert.That(options.Data, Is.SameAs(data));
                 Assert.That(options.Filters, Is.Empty);
+                Assert.That(options.PrettyPrint, Is.False);
             });
         }
 

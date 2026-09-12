@@ -11,7 +11,10 @@ namespace Pug.Generated
     {
         public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Tests.PageData> __options)
         {
-            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+            {
+                Formatting = __options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+            };
             string Title = __options.Data.Title;
             statement;
         }

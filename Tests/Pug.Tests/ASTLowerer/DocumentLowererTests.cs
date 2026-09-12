@@ -6,6 +6,7 @@
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -57,6 +58,7 @@ namespace Pug.ASTLowerer.Tests
                         .And.Contain(typeof(ValueTask))
                         .And.Contain(typeof(Options<>))
                         .And.Contain(typeof(HtmlWriter))
+                        .And.Contain(typeof(Formatting))
                 );
             });
         }

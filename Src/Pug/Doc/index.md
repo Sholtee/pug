@@ -34,6 +34,20 @@ Generated renderers are loaded into the same runtime assembly-load context as th
 
 Compiler diagnostics from embedded C# expressions and unbuffered statements are mapped back to their original Pug locations. Mapped failures raise `Pug.Exceptions.SourceException` and expose source-oriented diagnostics. A C# compilation failure outside mapped template source raises `CompilationException`; its `Errors` property exposes the individual Roslyn error diagnostics.
 
+Render formatting
+-----------------
+
+Renderers emit compact markup by default. Set `Options.PrettyPrint` to indent nested markup:
+
+```csharp
+await greeting(output, new Options
+{
+    PrettyPrint = true
+});
+```
+
+Pretty printing may introduce significant whitespace between elements. Trusted markup written by filters or other raw-output constructs is emitted unchanged rather than reformatted.
+
 Document-sensitive markup
 -------------------------
 
