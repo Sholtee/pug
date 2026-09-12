@@ -1,0 +1,20 @@
+- name: Beginner's guide
+  href: index.md
+- name: Runtime compilation
+  href: compilation.md
+- name: Source-generated templates
+  href: source-generation.md
+- name: Template data and C#
+  href: data-and-csharp.md
+- name: Template syntax
+  href: template-syntax.md
+- name: Rendering and HTML
+  href: rendering.md
+- name: Filters
+  href: filters.md
+- name: Diagnostics
+  href: diagnostics.md
+- name: PugJS differences
+  href: pugjs-differences.md
+- name: API reference
+  uid: Pug

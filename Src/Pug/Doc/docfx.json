@@ -4,17 +4,17 @@
       "src": "%PUBLISH_DIR%",
       "files": ["Pug.dll"]
     }],
-    "dest": "../../../BIN/DOC",
+    "dest": "../../../BIN/DOC/api",
     "filter": "docfxFilters.yml"
   }],
   "build": {
     "content": [
       {
-        "files": ["*.yml"],
+        "files": ["**/*.yml"],
         "src": "../../../BIN/DOC"
       },
       {
-        "files": ["index.md", "incompatibilities.md"]
+        "files": ["*.md", "toc.yml"]
       }
     ],
     "dest": "../../../Artifacts/docs/Pug",
