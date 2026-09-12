@@ -4,6 +4,20 @@
   "files": [
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/Pug.CodeGenerationOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "Pug.CodeGenerationOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.CodeGenerationOptions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/Pug.CodeGenerationOptions.yml\" sourcestartlinenumber=\"1\">Configures the C# emitted for templates.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/Pug.Compilation.CompilationOptions.yml",
       "output": {
         ".html": {

@@ -7,6 +7,60 @@ references:
   commentId: N:Pug
   fullName: Pug
   nameWithType: Pug
+- uid: Pug.CodeGenerationOptions
+  name: CodeGenerationOptions
+  href: Pug.CodeGenerationOptions.html
+  commentId: T:Pug.CodeGenerationOptions
+  fullName: Pug.CodeGenerationOptions
+  nameWithType: CodeGenerationOptions
+- uid: Pug.CodeGenerationOptions.#ctor
+  name: CodeGenerationOptions()
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor
+  commentId: M:Pug.CodeGenerationOptions.#ctor
+  name.vb: New()
+  fullName: Pug.CodeGenerationOptions.CodeGenerationOptions()
+  fullName.vb: Pug.CodeGenerationOptions.New()
+  nameWithType: CodeGenerationOptions.CodeGenerationOptions()
+  nameWithType.vb: CodeGenerationOptions.New()
+- uid: Pug.CodeGenerationOptions.#ctor*
+  name: CodeGenerationOptions
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor_
+  commentId: Overload:Pug.CodeGenerationOptions.#ctor
+  name.vb: New
+  fullName: Pug.CodeGenerationOptions.CodeGenerationOptions
+  fullName.vb: Pug.CodeGenerationOptions.New
+  nameWithType: CodeGenerationOptions.CodeGenerationOptions
+  nameWithType.vb: CodeGenerationOptions.New
+- uid: Pug.CodeGenerationOptions.Default
+  name: Default
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default
+  commentId: P:Pug.CodeGenerationOptions.Default
+  fullName: Pug.CodeGenerationOptions.Default
+  nameWithType: CodeGenerationOptions.Default
+- uid: Pug.CodeGenerationOptions.Default*
+  name: Default
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default_
+  commentId: Overload:Pug.CodeGenerationOptions.Default
+  fullName: Pug.CodeGenerationOptions.Default
+  nameWithType: CodeGenerationOptions.Default
+- uid: Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
+  name: DefaultInternalVariableNamePrefix
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_DefaultInternalVariableNamePrefix
+  commentId: F:Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
+  fullName: Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
+  nameWithType: CodeGenerationOptions.DefaultInternalVariableNamePrefix
+- uid: Pug.CodeGenerationOptions.InternalVariableNamePrefix
+  name: InternalVariableNamePrefix
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix
+  commentId: P:Pug.CodeGenerationOptions.InternalVariableNamePrefix
+  fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
+  nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
+- uid: Pug.CodeGenerationOptions.InternalVariableNamePrefix*
+  name: InternalVariableNamePrefix
+  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix_
+  commentId: Overload:Pug.CodeGenerationOptions.InternalVariableNamePrefix
+  fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
+  nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
 - uid: Pug.Compilation
   name: Pug.Compilation
   href: Pug.Compilation.html
@@ -37,6 +91,30 @@ references:
   fullName.vb: Pug.Compilation.CompilationOptions.New
   nameWithType: CompilationOptions.CompilationOptions
   nameWithType.vb: CompilationOptions.New
+- uid: Pug.Compilation.CompilationOptions.CodeGeneration
+  name: CodeGeneration
+  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration
+  commentId: P:Pug.Compilation.CompilationOptions.CodeGeneration
+  fullName: Pug.Compilation.CompilationOptions.CodeGeneration
+  nameWithType: CompilationOptions.CodeGeneration
+- uid: Pug.Compilation.CompilationOptions.CodeGeneration*
+  name: CodeGeneration
+  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration_
+  commentId: Overload:Pug.Compilation.CompilationOptions.CodeGeneration
+  fullName: Pug.Compilation.CompilationOptions.CodeGeneration
+  nameWithType: CompilationOptions.CodeGeneration
+- uid: Pug.Compilation.CompilationOptions.Default
+  name: Default
+  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default
+  commentId: P:Pug.Compilation.CompilationOptions.Default
+  fullName: Pug.Compilation.CompilationOptions.Default
+  nameWithType: CompilationOptions.Default
+- uid: Pug.Compilation.CompilationOptions.Default*
+  name: Default
+  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default_
+  commentId: Overload:Pug.Compilation.CompilationOptions.Default
+  fullName: Pug.Compilation.CompilationOptions.Default
+  nameWithType: CompilationOptions.Default
 - uid: Pug.Compilation.CompilationOptions.References
   name: References
   href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References
@@ -68,13 +146,13 @@ references:
   fullName: Pug.Compilation.TemplateCompiler
   nameWithType: TemplateCompiler
 - uid: Pug.Compilation.TemplateCompiler.#ctor(Pug.Compilation.CompilationOptions)
-  name: TemplateCompiler(CompilationOptions?)
+  name: TemplateCompiler(CompilationOptions)
   href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions_
   commentId: M:Pug.Compilation.TemplateCompiler.#ctor(Pug.Compilation.CompilationOptions)
   name.vb: New(CompilationOptions)
-  fullName: Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions?)
+  fullName: Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions)
   fullName.vb: Pug.Compilation.TemplateCompiler.New(Pug.Compilation.CompilationOptions)
-  nameWithType: TemplateCompiler.TemplateCompiler(CompilationOptions?)
+  nameWithType: TemplateCompiler.TemplateCompiler(CompilationOptions)
   nameWithType.vb: TemplateCompiler.New(CompilationOptions)
 - uid: Pug.Compilation.TemplateCompiler.#ctor*
   name: TemplateCompiler
