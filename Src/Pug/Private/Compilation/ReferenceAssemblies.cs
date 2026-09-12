@@ -20,7 +20,12 @@ namespace Pug.Compilation
     internal static class ReferenceAssemblies
     {
         #region Private
-        private static bool IsManagedAssembly(string path)
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        static bool IsManagedAssembly(string path)
         {
             using FileStream stream = File.OpenRead(path);
             using PEReader reader = new(stream);
@@ -37,7 +42,12 @@ namespace Pug.Compilation
 
         private static IReadOnlyCollection<string> FilterAssemblies(IEnumerable<string> paths) => [.. paths.Where(IsManagedAssembly).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-        private static IEnumerable<string>? GetReferencePackAssemblies(string frameworkDescription)
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        static IEnumerable<string>? GetReferencePackAssemblies(string frameworkDescription)
         {
             int separator = frameworkDescription.LastIndexOf(' ');
             if (separator < 0 || !Version.TryParse(frameworkDescription.Substring(separator + 1), out Version? version))
@@ -52,8 +62,15 @@ namespace Pug.Compilation
             };
         }
 
-        private static IEnumerable<string>? GetDotNetReferencePackAssemblies(string targetFrameworkPrefix, Version runtimeVersion)
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        static IEnumerable<string>? GetDotNetReferencePackAssemblies(string targetFrameworkPrefix, Version runtimeVersion)
         {
+            IEnumerable<string>? result = null;
+
             for (DirectoryInfo? directory = new(RuntimeEnvironment.GetRuntimeDirectory()); directory is not null; directory = directory.Parent)
             {
                 string packRoot = Path.Combine(directory.FullName, "packs", "Microsoft.NETCore.App.Ref");
@@ -80,7 +97,7 @@ namespace Pug.Compilation
                 }
 
                 if (selectedPack is null)
-                    return null;
+                    break;
 
                 string referenceDirectory = Path.Combine
                 (
@@ -89,15 +106,22 @@ namespace Pug.Compilation
                     $"{targetFrameworkPrefix}{runtimeVersion.Major}.{runtimeVersion.Minor}"
                 );
 
-                return Directory.Exists(referenceDirectory)
+                result = Directory.Exists(referenceDirectory)
                     ? Directory.EnumerateFiles(referenceDirectory, "*.dll", SearchOption.TopDirectoryOnly)
                     : null;
+
+                break;
             }
 
-            return null;
+            return result;
         }
 
-        private static IEnumerable<string>? GetNetFrameworkReferenceAssemblies(Version version)
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        static IEnumerable<string>? GetNetFrameworkReferenceAssemblies(Version version)
         {
             string referenceDirectory = Path.Combine
             (

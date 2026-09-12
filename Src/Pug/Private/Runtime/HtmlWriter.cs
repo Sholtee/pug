@@ -91,7 +91,7 @@ namespace Pug.Runtime
                     if (++i >= name.Length)
                         goto InvalidAttributeName;
 
-                    char lowSurrogate = name[++i];
+                    char lowSurrogate = name[i];
 
                     if (!char.IsLowSurrogate(lowSurrogate) || IsNonCharacter(char.ConvertToUtf32(chr, lowSurrogate)))
                         goto InvalidAttributeName;

@@ -11,6 +11,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Composition;
     using Exceptions;
     using Lexer;
     using Properties;
@@ -85,6 +86,28 @@ namespace Pug.Parser.Tests
             );
         }
 
+        [Test]
+        public static void Parse_DuplicateDoctypeShouldBeRejected()
+        {
+            Parser parser = new(new ComposedTemplate([], []));
+            DoctypeNode.Parse
+            (
+                parser,
+                new DoctypeToken { SourceSpan = Source(1, 1, 13), Value = "html" }
+            );
+            DoctypeToken duplicate = new() { SourceSpan = Source(2, 1, 12), Value = "xml" };
+
+            SourceException error = Assert.Throws<SourceException>(() => DoctypeNode.Parse(parser, duplicate))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DoctypeToken))));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                }
+            );
+        }
     }
 
     [TestFixture]

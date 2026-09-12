@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,7 +14,9 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Exceptions;
     using Parser;
+    using Properties;
 
     [TestFixture]
     internal sealed class ElementLowererTests : LowererTestsBase
@@ -188,6 +191,31 @@ namespace Pug.ASTLowerer.Tests
             );
 
             AssertCode(nameof(Lower_CodeBodyShouldBeScopedToElement), output);
+        }
+
+        [Test]
+        public void Lower_VoidElementWithContentShouldThrowSourceException()
+        {
+            SourceException exception = Assert.Throws<SourceException>
+            (
+                () => Lower
+                (
+                    CreateElement
+                    (
+                        LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("img")),
+                        body: new Block
+                        (
+                            CreateElement(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("span")))
+                        )
+                    )
+                )
+            )!;
+
+            Assert.That
+            (
+                exception.Diagnostics[0].Message,
+                Is.EqualTo(string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, "img"))
+            );
         }
     }
 }

@@ -34,6 +34,7 @@ namespace Pug.Runtime.Tests
         [TestCase("@[event]")]
         [TestCase(":[attribute]")]
         [TestCase("{...props}")]
+        [TestCase("emoji\U0001F600")]
         public static void WriteStartAttribute_ShouldAcceptHtmlAttributeNames(string name) =>
             Assert.That(
                 Render(htmlWriter =>
@@ -53,6 +54,7 @@ namespace Pug.Runtime.Tests
         [TestCase("invalid=name")]
         [TestCase("invalid\u0001name")]
         [TestCase("invalid\uFDD0name")]
+        [TestCase("invalid\U0001FFFFname")]
         public static void WriteStartAttribute_ShouldRejectInvalidHtmlAttributeNames(string name)
         {
             using MemoryStream output = new();
@@ -62,6 +64,28 @@ namespace Pug.Runtime.Tests
             ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartAttribute(null, name, null))!;
 
             Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
+        }
+
+        [Test]
+        public static void WriteStartAttribute_ShouldRejectUnpairedSurrogates()
+        {
+            string[] names =
+            [
+                string.Concat("invalid", '\uD800'),
+                string.Concat("invalid", '\uD800', "name"),
+                string.Concat("invalid", '\uDC00', "name")
+            ];
+
+            foreach (string name in names)
+            {
+                using MemoryStream output = new();
+                using HtmlWriter htmlWriter = new(output);
+                htmlWriter.WriteStartElement("element");
+
+                ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartAttribute(null, name, null))!;
+
+                Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
+            }
         }
 
         [TestCase("element")]
@@ -86,6 +110,15 @@ namespace Pug.Runtime.Tests
             using HtmlWriter htmlWriter = new(output);
 
             Assert.Throws<XmlException>(() => htmlWriter.WriteStartElement(null, name, null));
+        }
+
+        [Test]
+        public static void WriteStartElement_ExplicitPrefixShouldRetainNamespaceDisabledBehavior()
+        {
+            using MemoryStream output = new();
+            using HtmlWriter htmlWriter = new(output);
+
+            Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartElement("namespace", "element", null));
         }
 
         [TestCase(false, "<element/>")]

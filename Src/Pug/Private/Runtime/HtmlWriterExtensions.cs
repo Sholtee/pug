@@ -53,9 +53,6 @@ namespace Pug.Runtime
         {
             switch (values)
             {
-                case null:
-                    return;
-
                 case string:
                     goto default;
 
@@ -101,9 +98,6 @@ namespace Pug.Runtime
 
             switch (values)
             {
-                case null:
-                    return;
-
                 case IDictionary dict:
                     foreach (DictionaryEntry entry in dict)
                     {
@@ -195,6 +189,7 @@ namespace Pug.Runtime
             if (hasValue)
                 htmlWriter.WriteEndAttribute();
             else if (hasBooleanValue)
+                // When all matching values are valueless or true
                 WriteBooleanAttribute(htmlWriter, name, terse);
         }
 

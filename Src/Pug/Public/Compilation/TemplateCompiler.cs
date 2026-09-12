@@ -9,8 +9,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 namespace Pug.Compilation
 {
     using ASTLowerer;
@@ -52,12 +50,7 @@ namespace Pug.Compilation
         private readonly DocumentLowerer _documentLowerer = new();
 
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) =>
-        {
-            if (options is null)
-                throw new ArgumentNullException(nameof(options));
-
-            return render(output, new Options<object>(s_noData, options));
-        };
+            render(output, new Options<object>(s_noData, options) ?? throw new ArgumentNullException(nameof(options)));
 
         private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document) where TData : notnull
         {
@@ -73,19 +66,18 @@ namespace Pug.Compilation
 
             LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TData), document?.Name, context);
 
-            CompilationUnitSyntax compilationUnit = _documentLowerer.Lower(template, request, context);
-
             using MemoryStream image = new();
 
             Compiler.Emit
             (
-                compilationUnit,
+                _documentLowerer.Lower(template, request, context),
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 context.References,
                 image
             );
 
-            return (RenderDelegate<TData>) AssemblyLoadContext.Load<TData>(image)
+            return (RenderDelegate<TData>) AssemblyLoadContext
+                .Load<TData>(image)
                 .GetType($"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}", throwOnError: true)
                 .GetMethod(DocumentLowerer.RenderMethodName.Text, BindingFlags.Public | BindingFlags.Static)
                 .CreateDelegate(typeof(RenderDelegate<TData>));
