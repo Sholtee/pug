@@ -6,7 +6,12 @@
     <Nullable>enable</Nullable>
     <AnalysisMode>AllEnabledByDefault</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- IDE0005 is emitted during builds only when XML documentation mode is enabled. Test projects suppress the unrelated CS1591 warning. -->
+    <!--
+      Roslyn emits the hidden CS8019 diagnostic used by IDE0005 only when XML documentation
+      processing is enabled. Keep this repository-wide so command-line builds also detect
+      unused imports in test projects. Tests/Directory.Build.props suppresses the resulting
+      CS1591 warnings because test fixtures and test methods do not require XML documentation.
+    -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <BinBase>..\..\BIN\$(Configuration)\</BinBase>
