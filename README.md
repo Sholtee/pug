@@ -1,4 +1,4 @@
-# PUG ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
+# PUG [![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET) ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
 
 ## Directory Structure
 
@@ -61,5 +61,3 @@ pug/
 ## Documentation
 
 Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
-
-Use the local preview rather than opening the generated HTML files directly. The DocFX modern template loads the navigation bar, table of contents, and custom header links through JavaScript modules, which browsers do not load from `file://` URLs.
