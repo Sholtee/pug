@@ -12,23 +12,26 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Allocates deterministic generated identifiers within one lowering operation.
     /// </summary>
-    internal sealed class GeneratedNameAllocator
+    internal sealed class GeneratedNameAllocator(CodeGenerationOptions codeGeneration)
     {
         private readonly Dictionary<string, StrongBox<int>> _nextSuffixes = [];
 
         /// <summary>
-        /// Allocates the next identifier using the reserved <c>__</c> prefix and <paramref name="prefix"/>.
+        /// Allocates the next identifier using the configured prefix and <paramref name="name"/>.
         /// </summary>
-        public string Allocate(string prefix)
+        public string Allocate(string name)
         {
-            if (!_nextSuffixes.TryGetValue(prefix, out StrongBox<int>? nextSuffix))
+            if (!_nextSuffixes.TryGetValue(name, out StrongBox<int>? nextSuffix))
             {
                 nextSuffix = new();
-                _nextSuffixes.Add(prefix, nextSuffix);
+                _nextSuffixes.Add(name, nextSuffix);
             }
 
             int suffix = nextSuffix.Value++;
-            return string.Concat("__", prefix, "_", suffix.ToString(CultureInfo.InvariantCulture));
+            return codeGeneration.CreateInternalVariableName
+            (
+                string.Concat(name, "_", suffix.ToString(CultureInfo.InvariantCulture))
+            );
         }
     }
 }

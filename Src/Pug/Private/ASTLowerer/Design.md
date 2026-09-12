@@ -61,6 +61,8 @@ internal sealed record LoweringRequest
 
     public IReadOnlyDictionary<string, TypeSyntax> DataProperties { get; }
 
+    public CodeGenerationOptions CodeGeneration { get; }
+
     public TypeSyntax DataType { get; }
 
     public string GeneratedTypeName { get; }
@@ -266,8 +268,8 @@ Responsibilities:
 
 - Dispatching nodes through `LoweringRuleSet`.
 - Recursively lowering a `Block` into statements or a C# `BlockSyntax`.
-- Allocating identifiers with the reserved `__` prefix and deterministic suffixes, such as `__entry_0` and `__hasValues_0`.
-- Providing stable expressions for generated variables such as `__htmlWriter` and `__options`.
+- Allocating identifiers with the configured reserved prefix and deterministic suffixes, such as `__entry_0` and `__hasValues_0` with the default settings.
+- Providing stable expressions for generated variables such as `__output`, `__htmlWriter`, and `__options` with the default settings.
 - Carrying the current `LoweringRequest`.
 - Carrying the optional `CompilationContext` for runtime metadata references.
 - Applying source mappings to embedded C# and finalizing serializable syntax without reformatting mapped code.
@@ -295,6 +297,8 @@ internal sealed class LoweringContext
 
     public ExpressionSyntax Options { get; }
 
+    public ExpressionSyntax Output { get; }
+
     public LoweringRequest Request { get; }
 
     public CompilationContext? CompilationContext { get; }
@@ -305,8 +309,8 @@ internal sealed class LoweringContext
 
 Lowerers lower child blocks through this context, never by calling other lowerers directly. This centralizes recursive dispatch, generated names, and source mapping.
 
-Generated parameters and locals use the reserved `__` prefix, including `__output`.
-Template identifiers and data-property names must avoid it. The mixin callback
+Generated parameters and locals use the configured reserved prefix, which defaults to `__`.
+Template identifiers and data-property names must avoid the selected prefix. The mixin callback
 keeps its required name, `block`. The allocator uses per-prefix counters without
 inspecting or renaming user identifiers.
 

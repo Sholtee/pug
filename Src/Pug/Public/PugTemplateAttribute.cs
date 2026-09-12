@@ -5,8 +5,12 @@
 ********************************************************************************/
 using System;
 
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace Pug
 {
+    using Properties;
+
     /// <summary>
     /// Requests source generation for a PUG template.
     /// </summary>
@@ -27,7 +31,20 @@ namespace Pug
         /// <summary>
         /// Gets the exported <c>Pug.Templates</c> member name.
         /// </summary>
-        public string MemberName { get; } = memberName ?? throw new ArgumentNullException(nameof(memberName));
+        public string MemberName
+        {
+            get;
+            private set
+            {
+                if (value is null)
+                    throw new ArgumentNullException(nameof(value));
+
+                if (value.Length is 0 || !SyntaxFacts.IsValidIdentifier(value))
+                    throw new ArgumentException(Resources.PugTemplateAttribute_InvalidMemberName, nameof(value));
+
+                field = value;
+            }
+        } = memberName;
 
         /// <summary>
         /// Gets the template path relative to the project.

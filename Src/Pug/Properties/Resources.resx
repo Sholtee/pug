@@ -219,6 +219,9 @@
   <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
     <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>
+  <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
+    <value>Internal variable name prefix must be a non-empty C# identifier prefix.</value>
+  </data>
   <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
     <value>A document name is required.</value>
   </data>
@@ -230,5 +233,8 @@
   </data>
   <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
     <value>The value is not a supported literal.</value>
+  </data>
+  <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
+    <value>Member name must be a non-empty C# identifier.</value>
   </data>
 </root>

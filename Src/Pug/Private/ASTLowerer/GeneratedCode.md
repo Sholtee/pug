@@ -5,8 +5,8 @@ This document shows expected C# output for representative PUG constructs.
 - `__htmlWriter` is the active `HtmlWriter`.
 - `__options` is the active `Options<TData>`, holding template data and the filter registry.
 - Attribute examples show only setup and attribute writing. Ellipsis comments mark nested or optional output.
-- Generated parameters and locals use the reserved `__` prefix. Allocated names shown with `_0` may have different suffixes.
-- Template identifiers and data-property names must avoid `__`. The mixin callback keeps its required name, `block`.
+- Generated parameters and locals use the configured reserved prefix, which defaults to `__`. Allocated names shown with `_0` may have different suffixes.
+- Template identifiers and data-property names must avoid the selected prefix. The mixin callback keeps its required name, `block`.
 - User names stay unchanged; the generator does not check them for reserved-name collisions.
 
 Generated object creation uses explicit types rather than target-typed `new`.

@@ -28,6 +28,29 @@ await greeting(output, new Options());
 
 `CompilationOptions.References` adds assemblies available to inline C# expressions. `CompilationOptions.SourceFactory` can replace filesystem reads for entry files, includes, and inherited templates; supplied source documents retain absolute paths so relative references resolve consistently.
 
+`CompilationOptions.CodeGeneration.InternalVariableNamePrefix` changes the prefix reserved for parameters and locals in runtime-generated C#. The default is `__`, and `TemplateCompiler` snapshots the value when it is constructed:
+
+```csharp
+CompilationOptions options = new()
+{
+    CodeGeneration = new CodeGenerationOptions
+    {
+        InternalVariableNamePrefix = "_pug_"
+    }
+};
+TemplateCompiler compiler = new(options);
+```
+
+Source-generated templates read the equivalent `PugInternalVariableNamePrefix` MSBuild property:
+
+```xml
+<PropertyGroup>
+  <PugInternalVariableNamePrefix>_pug_</PugInternalVariableNamePrefix>
+</PropertyGroup>
+```
+
+Template-authored C# and data properties must not declare names beginning with the selected prefix.
+
 Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.
 
 Generated renderers are loaded into the same runtime assembly-load context as their model type, so strongly typed delegates remain compatible when the model comes from a plug-in or test context.
@@ -144,9 +167,9 @@ Runtime compilation declares its data contract through `Compile<TData>(Stream)`,
 
 At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
 
-Generated renderer parameters and local variables use the reserved `__` prefix,
-such as `__output`, `__options`, `__htmlWriter`, and `__entry_0`. Avoid this prefix
-in template identifiers and data-property names. User-defined names are preserved,
+Generated renderer parameters and local variables use the configured reserved prefix. With the default `__`,
+these names include `__output`, `__options`, `__htmlWriter`, and `__entry_0`. Avoid names beginning with the selected
+prefix in template identifiers and data-property names. User-defined names are preserved,
 so a template can use ordinary names such as `output`, `options`, and `htmlWriter`:
 
 ```pug

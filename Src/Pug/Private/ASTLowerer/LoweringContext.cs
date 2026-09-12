@@ -117,12 +117,17 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Gets the active HTML writer expression.
         /// </summary>
-        public IdentifierNameSyntax HtmlWriter { get; } = IdentifierName("__htmlWriter");
+        public IdentifierNameSyntax HtmlWriter { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("htmlWriter"));
 
         /// <summary>
         /// Gets the active render options expression.
         /// </summary>
-        public IdentifierNameSyntax Options { get; } = IdentifierName("__options");
+        public IdentifierNameSyntax Options { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("options"));
+
+        /// <summary>
+        /// Gets the active output stream expression.
+        /// </summary>
+        public IdentifierNameSyntax Output { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("output"));
 
         /// <summary>
         /// Gets the immutable inputs for this lowering operation.
@@ -142,6 +147,6 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Gets the generated-name allocator for this lowering operation.
         /// </summary>
-        public GeneratedNameAllocator Names { get; } = new();
+        public GeneratedNameAllocator Names { get; } = new(request.CodeGeneration);
     }
 }

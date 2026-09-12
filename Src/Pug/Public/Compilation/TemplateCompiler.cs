@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Text;
 
@@ -38,14 +37,10 @@ namespace Pug.Compilation
     /// Creates a compiler with a snapshot of the supplied settings.
     /// </remarks>
     /// <param name="options">Compilation settings, or <see langword="null"/> to use the defaults.</param>
-    public sealed class TemplateCompiler(CompilationOptions? options = null)
+    public sealed class TemplateCompiler(CompilationOptions options)
     {
         #region Private
         private static readonly object s_noData = new();
-
-        private readonly Assembly[] _references = options?.References.ToArray() ?? [];
-
-        private readonly Func<SourceDocument, TextReader>? _sourceFactory = options?.SourceFactory;
 
         private readonly DocumentLowerer _documentLowerer = new();
 
@@ -56,15 +51,21 @@ namespace Pug.Compilation
         {
             Document template = new Parser
             (
-                TemplateComposer.Compose(source, document, _sourceFactory)
+                TemplateComposer.Compose(source, options.SourceFactory, document)
             ).Parse();
 
             CompilationContext context = CompilationContext.CreateDefault();
 
-            foreach (Assembly reference in _references)
+            foreach (Assembly reference in options.References)
                 context.AddAssembly(reference);
 
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TData), document?.Name, context);
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime
+            (
+                typeof(TData),
+                document?.Name,
+                context,
+                codeGenerationOptions: options.CodeGeneration
+            );
 
             using MemoryStream image = new();
 
@@ -188,7 +189,7 @@ namespace Pug.Compilation
         public RenderDelegate<TData> CompileFile<TData>(string path) where TData : notnull
         {
             SourceDocument document = new(path, Path.GetFullPath(path));
-            using TextReader reader = _sourceFactory?.Invoke(document) ?? File.OpenText(document.FilePath);
+            using TextReader reader = options.SourceFactory(document);
             return Compile<TData>(reader, document);
         }
     }

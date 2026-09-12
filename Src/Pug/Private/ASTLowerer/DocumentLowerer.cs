@@ -27,8 +27,6 @@ namespace Pug.ASTLowerer
     internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
     {
         #region Private
-        private static readonly IdentifierNameSyntax s_outputParameterName = IdentifierName("__output");
-
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
         private static IEnumerable<LocalDeclarationStatementSyntax> CreateDataPropertyLocals(LoweringContext context)
@@ -88,7 +86,7 @@ namespace Pug.ASTLowerer
                                     (
                                         context,
                                         typeof(HtmlWriter),
-                                        [s_outputParameterName],
+                                        [context.Output],
                                         new Dictionary<string, ExpressionSyntax>
                                         {
                                             [nameof(XmlTextWriter.Formatting)] = ConditionalExpression
@@ -151,7 +149,7 @@ namespace Pug.ASTLowerer
                     SeparatedList
                     (
                         [
-                            Parameter(s_outputParameterName.Identifier).WithType
+                            Parameter(context.Output.Identifier).WithType
                             (
                                 CreateType(context, typeof(Stream))
                             ),
