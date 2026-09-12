@@ -4,23 +4,30 @@
       "src": "%PUBLISH_DIR%",
       "files": ["Pug.dll"]
     }],
-    "dest": "../../../BIN/DOC",
+    "dest": "../../../BIN/DOC/api",
     "filter": "docfxFilters.yml"
   }],
   "build": {
     "content": [
       {
-        "files": ["*.yml"],
+        "files": ["**/*.yml"],
         "src": "../../../BIN/DOC"
       },
       {
-        "files": ["index.md", "incompatibilities.md"]
+        "files": ["*.md", "toc.yml"]
       }
     ],
     "dest": "../../../Artifacts/docs/Pug",
+    "template": [
+      "default",
+      "modern",
+      "templates/material",
+      "templates/pug"
+    ],
     "globalMetadata": {
       "_appTitle": "PUG",
-      "_disableNavbar": true,
+      "_appName": "PUG",
+      "_disableNavbar": false,
       "_disableContribution": true
     },
     "xrefService": ["https://xref.docs.microsoft.com/query?uid={uid}"]

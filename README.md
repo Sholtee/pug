@@ -1,4 +1,4 @@
-# PUG ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
+# PUG [![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET) ![Tests](https://sholtee.github.io/pug/badges/tests-badge.svg) [![Coverage](https://sholtee.github.io/pug/badges/coverage-badge.svg)](https://sholtee.github.io/pug/CoverageReport/)
 
 ## Directory Structure
 
@@ -10,6 +10,7 @@ pug/
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
+|       |   `-- templates/                 Material theme and PUG-specific DocFX customization
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
@@ -56,3 +57,7 @@ pug/
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
+
+## Documentation
+
+Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
