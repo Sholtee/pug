@@ -1,238 +1,231 @@
 <!DOCTYPE html>
-<!--[if IE]><![endif]-->
 <html>
-
   <head>
     <meta charset="utf-8">
-      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
       <title>PUG | PUG </title>
-      <meta name="viewport" content="width=device-width">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="PUG | PUG ">
-    
-    
-      <link rel="shortcut icon" href="favicon.ico">
-      <link rel="stylesheet" href="styles/docfx.vendor.min.css">
-      <link rel="stylesheet" href="styles/docfx.css">
-      <link rel="stylesheet" href="styles/main.css">
-      <meta property="docfx:navrel" content="toc.html">
-      <meta property="docfx:tocrel" content="toc.html">
-    
-    
-    
-  </head>
-  <body data-spy="scroll" data-target="#affix" data-offset="120">
-    <div id="wrapper">
-      <header>
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/index.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
 
-        <div class="subnav navbar navbar-default">
-          <div class="container hide-when-search" id="breadcrumb">
-            <ul class="breadcrumb">
-              <li></li>
-            </ul>
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
           </div>
         </div>
-      </header>
-      <div role="main" class="container body-content hide-when-search">
-        <div class="article row grid">
-          <div class="col-md-10">
-            <article class="content wrap" id="_content" data-uid="">
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
 <h1 id="pug">PUG</h1>
 
-<p>PUG is an early-stage .NET implementation of the Pug template language. Public API documentation will grow with the package.</p>
-<p>PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where .NET semantics or simpler syntax fit better. See <a href="incompatibilities.html">known incompatibilities</a>.</p>
-<h2 id="runtime-compilation">Runtime compilation</h2>
-<p>The public runtime compilation API is in <code>Pug.Compilation</code>. <code>TemplateCompiler</code> compiles files, UTF-8 streams, and template text into reusable delegates. Model properties are bound when the template is compiled, so the model type is part of the compilation call:</p>
-<pre><code class="lang-csharp">using Pug;
+<p><a href="https://www.nuget.org/packages/Pug.NET"><img src="https://img.shields.io/nuget/v/Pug.NET" alt="NuGet Version"></a></p>
+<p>PUG is a .NET implementation of the Pug template language. It uses C# for template
+expressions and supports both runtime compilation and source-generated templates.</p>
+<p>PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where
+.NET semantics or simpler syntax fit better. If you are moving existing PugJS
+templates, start with <a href="pugjs-differences.html">PugJS differences</a>.</p>
+<h2 id="get-started">Get started</h2>
+<p>Install the <a href="https://www.nuget.org/packages/Pug.NET"><code>Pug.NET</code></a> package from
+NuGet. See the <a href="installation.html">installation guide</a> for .NET CLI, Visual
+Studio Package Manager Console, and project-file instructions.</p>
+<h3 id="compile-and-render-a-template">Compile and render a template</h3>
+<p><code>TemplateCompiler</code> can compile template text, files, and UTF-8 streams into
+reusable render delegates:</p>
+<pre><code class="lang-csharp">using System.IO;
+using System.Text;
+
+using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
+RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 
-await page(output, new Options&lt;PageData&gt;(data));
-</code></pre>
-<p>A template that does not use model data can be compiled without a type argument. Its renderer accepts non-generic <code>Options</code> containing the filter registry:</p>
-<pre><code class="lang-csharp">RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+using MemoryStream output = new();
 await greeting(output, new Options());
+
+string html = Encoding.UTF8.GetString(output.ToArray());
 </code></pre>
-<p><code>CompilationOptions.References</code> adds assemblies available to inline C# expressions. <code>CompilationOptions.SourceFactory</code> can replace filesystem reads for entry files, includes, and inherited templates; supplied source documents retain absolute paths so relative references resolve consistently.</p>
-<p><code>CompilationOptions.CodeGeneration.InternalVariableNamePrefix</code> changes the prefix reserved for parameters and locals in runtime-generated C#. The default is <code>__pug_</code>, and <code>TemplateCompiler</code> snapshots the value when it is constructed:</p>
-<pre><code class="lang-csharp">CompilationOptions options = new()
-{
-    CodeGeneration = new CodeGenerationOptions
-    {
-        InternalVariableNamePrefix = &quot;_custom_&quot;
-    }
-};
-TemplateCompiler compiler = new(options);
+<p>Keep the compiled delegate and reuse it for subsequent renders. See
+<a href="compilation.html">runtime compilation</a> for file compilation, assembly
+references, custom source loading, and lifecycle details.</p>
+<h3 id="render-model-data">Render model data</h3>
+<p>Compile the template with its public model type. Public readable model
+properties are available directly in template expressions:</p>
+<pre><code class="lang-csharp">public sealed record PageData(string Title);
+
+TemplateCompiler compiler = new(CompilationOptions.Default);
+RenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
+
+using MemoryStream output = new();
+await page(output, new Options&lt;PageData&gt;(new PageData(&quot;Welcome&quot;)));
 </code></pre>
-<p>Source-generated templates read the equivalent <code>PugInternalVariableNamePrefix</code> MSBuild property:</p>
-<pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;PugInternalVariableNamePrefix&gt;_custom_&lt;/PugInternalVariableNamePrefix&gt;
-&lt;/PropertyGroup&gt;
-</code></pre>
-<p>Template-authored C# and data properties must not declare names beginning with the selected prefix.</p>
-<p>Compilation is synchronous and captures a snapshot of the complete template. The resulting delegate can be reused and invoked concurrently when its output streams, model objects, and filters are safe for concurrent use. The compiler does not cache, reload, or unload compiled templates. Runtime compilation requires dynamic code generation and is not compatible with Native AOT.</p>
-<p>Generated renderers are loaded into the same runtime assembly-load context as their model type, so strongly typed delegates remain compatible when the model comes from a plug-in or test context.</p>
-<p>Compiler diagnostics from embedded C# expressions and unbuffered statements are mapped back to their original Pug locations. Mapped failures raise <code>Pug.Exceptions.SourceException</code> and expose source-oriented diagnostics. A C# compilation failure outside mapped template source raises <code>CompilationException</code>; its <code>Errors</code> property exposes the individual Roslyn error diagnostics.</p>
-<h2 id="render-formatting">Render formatting</h2>
-<p>Renderers emit compact markup by default. Set <code>Options.PrettyPrint</code> to indent nested markup:</p>
-<pre><code class="lang-csharp">await greeting(output, new Options
-{
-    PrettyPrint = true
-});
-</code></pre>
-<p>Pretty printing may introduce significant whitespace between elements. Trusted markup written by filters or other raw-output constructs is emitted unchanged rather than reformatted.</p>
-<h2 id="document-sensitive-markup">Document-sensitive markup</h2>
-<p>Element closing and Boolean attributes follow PugJS document modes. <code>doctype html</code>, or a static
-root <code>html</code> element when no doctype is declared, selects terse HTML. Other doctypes use non-terse
-markup, while an XML declaration selects XML behavior:</p>
-<p>Custom declarations are emitted verbatim; for example, <code>doctype custom stuff</code> renders
-<code>&lt;!DOCTYPE custom stuff&gt;</code>.</p>
+<p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
+for the data contract, expression continuations, typed bindings, and embedded
+C# statements.</p>
+<h3 id="choose-a-compilation-mode">Choose a compilation mode</h3>
 <table>
 <thead>
 <tr>
-<th>Construct</th>
-<th>HTML</th>
-<th>Non-terse</th>
-<th>XML</th>
+<th>Mode</th>
+<th>Use it when</th>
+<th>Native AOT</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>img</code></td>
-<td><code>&lt;img&gt;</code></td>
-<td><code>&lt;img/&gt;</code></td>
-<td><code>&lt;img&gt;&lt;/img&gt;</code></td>
+<td><a href="compilation.html">Runtime compilation</a></td>
+<td>Templates are discovered or changed at runtime</td>
+<td>No</td>
 </tr>
 <tr>
-<td><code>img/</code></td>
-<td><code>&lt;img/&gt;</code></td>
-<td><code>&lt;img/&gt;</code></td>
-<td><code>&lt;img/&gt;</code></td>
-</tr>
-<tr>
-<td><code>input(disabled)</code></td>
-<td><code>&lt;input disabled&gt;</code></td>
-<td><code>&lt;input disabled=&quot;disabled&quot;/&gt;</code></td>
-<td><code>&lt;input disabled=&quot;disabled&quot;&gt;&lt;/input&gt;</code></td>
+<td><a href="source-generation.html">Source generation</a></td>
+<td>Templates are known when the project is built</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>The PugJS void-element names are recognized exactly in non-XML modes. Dynamic tag names are never
-classified as void automatically. An implicit void element cannot contain meaningful nested content;
-whitespace-only literal text is ignored, while other content produces a source diagnostic.</p>
-<p>Boolean attribute values supplied explicitly or through a spread use the same rules as valueless
-attributes. <code>true</code> emits the attribute, mirrored to <code>name=&quot;name&quot;</code> outside terse HTML; <code>false</code> and
-<code>null</code> omit it.</p>
-<h2 id="attribute-spreads">Attribute spreads</h2>
-<p>Use <code>{...expression}</code> inside an attribute list to expand an attribute object and
-escape its values. Use <code>{!...expression}</code> only when every expanded value is trusted
-and should be written without escaping. Attribute items are applied from left to
-right, so explicit values and multiple spreads can override earlier values:</p>
-<pre><code class="lang-pug">div({...defaults} class=&quot;selected&quot; {!...trustedOverrides})
-</code></pre>
-<p>Double braces preserve spread-shaped framework syntax as a valueless attribute
-instead of evaluating it as a C# spread. Framework-specific names such as
-<code>@click</code>, <code>:prop</code>, and <code>#slot</code> are also emitted as ordinary HTML attributes:</p>
-<pre><code class="lang-pug">button({{...props}} @click=&quot;submit()&quot; disabled) Submit
-</code></pre>
-<p>Valueless attributes are Boolean attributes. Terse HTML uses the name-only syntax;
-non-terse and XML output mirror the name as the value.</p>
-<h2 id="escaping">Escaping</h2>
-<p>Template-authored literal text is trusted and preserves HTML markup and entities exactly. Evaluated
-<code>=</code> and <code>#{...}</code> values are HTML-escaped by default; use <code>!=</code> or <code>!{...}</code> only for trusted HTML.
-Evaluated attribute values follow the same distinction between <code>=</code> and <code>!=</code>.
-This follows the official Pug <a href="https://pugjs.org/language/plain-text.html">plain-text rules</a>, which
-explicitly allow literal HTML in template-authored inline and block text.</p>
-<h2 id="filters">Filters</h2>
-<p><code>Options</code> and <code>Options&lt;TData&gt;</code> carry the case-insensitive filter registry for a render; the generic form also carries strongly typed data. Register filters before rendering:</p>
-<pre><code class="lang-csharp">Options&lt;PageData&gt; options = new(new PageData(&quot;Welcome&quot;, 1));
-options.Filters[&quot;markdown&quot;] = RenderMarkdownAsync;
-</code></pre>
-<p>Unlike <a href="https://pugjs.org/language/filters.html">PugJS filters</a>, which run at compile time and receive
-<code>#{variable}</code> literally, filters here evaluate Pug interpolations containing C# expressions before
-invocation.
-Named arguments are also evaluated; a valueless argument becomes Boolean <code>true</code>.</p>
-<p>Filters run asynchronously and return trusted markup, which is written without HTML escaping.
-Filters are responsible for handling untrusted input safely. Invoking an unregistered filter throws
-<code>KeyNotFoundException</code>.</p>
-<p>A filtered include supplies an external file's literal, unescaped text to the same registered filter:</p>
-<pre><code class="lang-pug">article
-  include:markdown article.md
-  include:markdown(breaks=true) another-article.md
-</code></pre>
-<p>Files are opened through <code>CompilationOptions.SourceFactory</code>.</p>
-<h2 id="data-scope">Data scope</h2>
-<p>Runtime compilation declares its data contract through <code>Compile&lt;TData&gt;(Stream)</code>, which returns <code>RenderDelegate&lt;TData&gt;</code>. Source-generated templates declare the same contract at assembly scope:</p>
-<pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
-</code></pre>
-<p>The exported member name must be a non-empty C# identifier.</p>
-<p>At render entry, each public readable instance property is copied from <code>Options&lt;TData&gt;.Data</code> into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's <code>with</code> keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.</p>
-<p>Generated renderer parameters and local variables use the configured reserved prefix. With the default <code>__pug_</code>,
-these names include <code>__pug_output</code>, <code>__pug_options</code>, <code>__pug_htmlWriter</code>, and <code>__pug_entry_0</code>. Avoid names beginning with the selected
-prefix in template identifiers and data-property names. User-defined names are preserved,
-so a template can use ordinary names such as <code>output</code>, <code>options</code>, and <code>htmlWriter</code>:</p>
-<pre><code class="lang-pug">- string output = &quot;Hello&quot;
-p= output
-</code></pre>
-<p>The mixin callback parameter retains its required name, <code>block</code>. The prefix is a
-naming convention; the generator does not scan user code for collisions with
-reserved names.</p>
-<h2 id="source-generated-catalogs">Source-generated catalogs</h2>
-<p>Declare template files as additional compiler inputs so the generator can resolve entry templates, includes, and extensions without filesystem discovery:</p>
-<pre><code class="lang-xml">&lt;ItemGroup&gt;
-  &lt;AdditionalFiles Include=&quot;Views/**/*.pug&quot; /&gt;
-&lt;/ItemGroup&gt;
-</code></pre>
-<p>Each valid declaration emits an internal implementation in <code>Pug.Generated</code> and a cached, strongly typed property on the public assembly-scoped catalog:</p>
-<pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt;(data));
-</code></pre>
-<p>Generated implementation holders and the aggregate <code>Pug.Templates</code> catalog are marked with
-<code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>. Each named implementation holder
-also carries <code>TemplateSourceAttribute</code>, whose <code>Path</code> identifies the normalized logical template
-source. Catalog properties remain free of source metadata.</p>
-<p>Export names must be unique non-keyword C# identifiers, and the data type must be public because it appears in the public property signature. Paths are normalized before matching and identity hashing. Duplicate normalized path/data-type declarations and incompatible source declarations of <code>Pug.Templates</code> are reported as generator diagnostics.</p>
-<p>Different referenced template assemblies can each define <code>Pug.Templates</code>. When a consumer references more than one, assign C# reference aliases and select the intended catalog with <code>extern alias</code>:</p>
-<pre><code class="lang-csharp">extern alias emails;
-
-await emails::Pug.Templates.Welcome(output, options);
-</code></pre>
-<p>The generated path uses closed generic delegates and direct method groups; it performs no reflection, runtime discovery, dynamic loading, or dynamic code generation and is suitable for trimming and Native AOT. Catalog initialization is deferred until the static catalog is used. Runtime Roslyn compilation remains a separate dynamic-code path and is not Native-AOT compatible.</p>
-<p>Generated renderer scaffolding supports C# 8.0 and later. Embedded C# expressions and statements are preserved as authored, so templates that use newer C# features require the corresponding consuming language version.</p>
-<h2 id="source-failures">Source failures</h2>
-<p>Public exception types are in <code>Pug.Exceptions</code>. Source-located failures raise <code>SourceException</code>. Its <code>Diagnostics</code> collection contains <code>SourceDiagnostic</code> values with a message, severity, one-based <code>SourceLocation</code>, optional <code>SourceDocument</code>, and optional diagnostic code. This includes malformed source detected during lexing, invalid token sequences detected during parsing, failures encountered while composing included template sources, and C# compiler errors mapped to Pug expressions.</p>
-<p>Source-resolution failures retain their underlying exception as <code>InnerException</code>. Mapped compiler failures retain a <code>CompilationException</code> as their inner exception so advanced consumers can inspect the original Roslyn diagnostics. Compiler-produced source documents retain the logical mapped name; their physical <code>FilePath</code> is not available.</p>
+<p>Both modes produce strongly typed render delegates and use the same rendering
+options.</p>
+<h2 id="learn-the-language">Learn the language</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="basics.html">PUG basics</a></td>
+<td>Learn tags, indentation, attributes, text, values, and control flow</td>
+</tr>
+<tr>
+<td><a href="language-reference.html">Language reference</a></td>
+<td>Browse every language feature, organized like the PugJS reference</td>
+</tr>
+</tbody>
+</table>
+<h2 id="net-integration">.NET integration</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="compilation.html">Runtime compilation</a></td>
+<td>Compile files, streams, or text and configure source loading</td>
+</tr>
+<tr>
+<td><a href="source-generation.html">Source-generated templates</a></td>
+<td>Generate cached template catalogs during the build</td>
+</tr>
+<tr>
+<td><a href="data-and-csharp.html">Template data and C#</a></td>
+<td>Models, expressions, scope, and reserved generated names</td>
+</tr>
+<tr>
+<td><a href="rendering.html">Rendering options</a></td>
+<td>Configure compact or pretty-printed output</td>
+</tr>
+<tr>
+<td><a href="diagnostics.html">Diagnostics</a></td>
+<td>Handle source-located and generated-code failures</td>
+</tr>
+</tbody>
+</table>
+<h2 id="migration-and-api">Migration and API</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="pugjs-differences.html">PugJS differences</a></td>
+<td>Review intentional differences when migrating templates</td>
+</tr>
+<tr>
+<td><a class="xref" href="api/Pug.html">API reference</a></td>
+<td>Browse the generated public API documentation</td>
+</tr>
+</tbody>
+</table>
 
 </article>
-          </div>
 
-          <div class="hidden-sm col-md-2" role="complementary">
-            <div class="sideaffix">
-              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
-                <h5>In this article</h5>
-                <div></div>
-              </nav>
-            </div>
-          </div>
-        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
       </div>
 
-      <footer>
-        <div class="grad-bottom"></div>
-        <div class="footer">
-          <div class="container">
-            <span class="pull-right">
-              <a href="#top">Back to top</a>
-            </span>
-      
-      <span>Generated by <strong>DocFX</strong></span>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
 
-    <script type="text/javascript" src="styles/docfx.vendor.min.js"></script>
-    <script type="text/javascript" src="styles/docfx.js"></script>
-    <script type="text/javascript" src="styles/main.js"></script>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>PUG basics | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="PUG basics | PUG ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/basics.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="pug-basics">PUG basics</h1>
+
+<p>PUG describes an HTML document through indentation instead of closing tags.
+Each indented line belongs to the statement above it:</p>
+<pre><code class="lang-pug">doctype html
+html
+  head
+    title= Title
+  body
+    h1.page-title Hello #{Name}
+    ul
+      each (string item) in Items
+        li= item
+</code></pre>
+<p>Use one indentation style consistently throughout a template. Blank lines do
+not affect the document tree.</p>
+<h2 id="tags-and-attributes">Tags and attributes</h2>
+<p>A word at the start of a statement is an HTML tag. Put attributes in
+parentheses; commas are optional:</p>
+<pre><code class="lang-pug">a.button(href=&quot;/docs&quot; data-kind=Kind) Documentation
+</code></pre>
+<p><code>.button</code> adds a class and <code>#content</code> adds an ID. A statement beginning with a
+class or ID shorthand creates a <code>div</code>:</p>
+<pre><code class="lang-pug">#content.page
+  p.lead Welcome
+</code></pre>
+<p>Attribute values are C# expressions. See <a href="tags.html">tags</a> and
+<a href="attributes.html">attributes</a> for dynamic names, Boolean attributes, spreads,
+and self-closing elements.</p>
+<h2 id="text-and-values">Text and values</h2>
+<p>Text after a tag becomes its inline body. Use <code>|</code> for a standalone text line:</p>
+<pre><code class="lang-pug">p Welcome
+p
+  | Hello #{Name}
+</code></pre>
+<p>Template-authored text is trusted. Evaluated values are escaped by default:</p>
+<pre><code class="lang-pug">p= Title
+p Hello #{Name}
+</code></pre>
+<p>Use <code>!=</code> or <code>!{...}</code> only when a value contains trusted markup. See
+<a href="plain-text.html">plain text</a> and <a href="interpolation.html">interpolation</a> for the full
+output and escaping rules.</p>
+<h2 id="c-expressions-and-control-flow">C# expressions and control flow</h2>
+<p>PUG evaluates C#, not JavaScript. Public readable properties on the template
+model are available directly by name:</p>
+<pre><code class="lang-pug">if ShowGreeting
+  h1= Title
+else
+  p Nothing to show
+</code></pre>
+<p>Collections use explicitly typed bindings:</p>
+<pre><code class="lang-pug">each (Product product, int index) in Products
+  article(data-index=index)= product.Name
+else
+  p No products
+</code></pre>
+<p>Continue with <a href="data-and-csharp.html">template data and C#</a>, or browse the complete
+<a href="language-reference.html">language reference</a>.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

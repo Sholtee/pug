@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Code | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Code | PUG ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/code.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="code">Code</h1>
+
+<p>PUG embeds C# through namespace imports, rendered expressions, and unbuffered
+statements.</p>
+<h2 id="namespace-imports">Namespace imports</h2>
+<p>Place <code>using</code> directives in the template preamble, before the doctype and
+rendered body:</p>
+<pre><code class="lang-pug">using System.Linq
+using System.Collections.Generic
+
+doctype html
+</code></pre>
+<p>Imports are collected across the composed template, including included and
+inherited sources. Duplicate normalized imports are emitted once.</p>
+<h2 id="rendered-code">Rendered code</h2>
+<p>Use <code>=</code> and <code>#{...}</code> for escaped expression output or <code>!=</code> and <code>!{...}</code> for
+trusted output. See <a href="interpolation.html">interpolation</a>.</p>
+<h2 id="unbuffered-code">Unbuffered code</h2>
+<p>Prefix an inline C# statement with <code>-</code>, or indent a statement list below a bare
+<code>-</code>:</p>
+<pre><code class="lang-pug">- var title = &quot;Pug&quot;
+-
+  title = title.ToUpperInvariant();
+  Track(title);
+</code></pre>
+<p>The end of an inline unbuffered-code line acts as its C# statement terminator,
+so its final semicolon is optional. Indented code blocks are ordinary C#
+statement lists and require their normal semicolons.</p>
+<p>Unbuffered code must contain one or more syntactically valid C# statements. An
+empty bare <code>-</code> is rejected. Compilation-unit constructs such as namespace and
+type declarations are not statements and are also rejected.</p>
+<h2 id="unbuffered-code-cannot-own-pug-blocks">Unbuffered code cannot own PUG blocks</h2>
+<p>PUG does not attach indented template content to an unbuffered C# statement:</p>
+<pre><code class="lang-pug">//- Not supported
+- for (var x = 0; x &lt; 3; x++)
+  li= x
+</code></pre>
+<p>Structural control flow over rendered content must use PUG constructs. A
+counting loop can normally use <code>each</code>:</p>
+<pre><code class="lang-pug">each (int x) in Enumerable.Range(0, 3)
+  li= x
+</code></pre>
+<p>Stateful iteration can use <code>while</code> with ordinary unbuffered statements:</p>
+<pre><code class="lang-pug">- int x = 0
+while x &lt; 3
+  li= x
+  - x++
+</code></pre>
+<p>Keeping C# statements separate from template-owned blocks avoids special
+lowering for arbitrary C# constructs such as <code>for</code>, <code>using</code>, <code>lock</code>, and
+<code>try</code>/<code>catch</code>, including their scoping and clause-association rules.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

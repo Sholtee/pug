@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interpolation | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interpolation | PUG ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/interpolation.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="interpolation">Interpolation</h1>
+
+<p>PUG evaluates C# expressions and escapes their output by default. Use trusted
+output forms only for content that is already safe to render as markup.</p>
+<h2 id="rendered-expressions">Rendered expressions</h2>
+<p>Use <code>=</code> to render an escaped expression as a complete statement or tag body:</p>
+<pre><code class="lang-pug">= Title
+h1= Title
+</code></pre>
+<p>Use <code>!=</code> for trusted, unescaped output:</p>
+<pre><code class="lang-pug">article!= TrustedHtml
+</code></pre>
+<h2 id="text-interpolation">Text interpolation</h2>
+<p>Use <code>#{...}</code> for an escaped expression inside inline, piped, or pipeless text:</p>
+<pre><code class="lang-pug">p Hello #{Name}; status: #{GetStatus()}
+</code></pre>
+<p>Use <code>!{...}</code> for a trusted expression:</p>
+<pre><code class="lang-pug">p Trusted content: !{TrustedHtml}
+</code></pre>
+<p>Expressions may use <code>await</code>. A multiline C# expression requires the explicit
+continuation described in <a href="data-and-csharp.html#c-expressions">C# expressions</a>.</p>
+<h2 id="tag-interpolation">Tag interpolation</h2>
+<p>Use <code>#[...]</code> to place an inline PUG tag inside text:</p>
+<pre><code class="lang-pug">div This is #[span(class=importance): strong important] text
+</code></pre>
+<p>Interpolation content must start with a tag. Tag-local syntax remains
+available, including attributes, class and ID shorthand, dynamic tag names,
+attribute spreads, self-closing tags, inline text, and value interpolation.
+Colon expansion provides inline tag nesting:</p>
+<pre><code class="lang-pug">div #[span(data-kind=Kind): strong Hello #{Name}]
+</code></pre>
+<p>Tag interpolation does not accept layout tokens, so indentation-based nesting
+is not available. C# expressions within attributes, dynamic tag names, and
+value interpolation may use explicit continuation markers. Rendered
+expressions, statement constructs, piped text, mixin calls, pipeless content,
+and nested <code>#[...]</code> interpolation are not recognized in this mode. A word that
+is also a PUG keyword is treated as a tag name because this grammar is tag-only.</p>
+<h2 id="escaping-model">Escaping model</h2>
+<p>Template-authored literal text is trusted. Evaluated <code>=</code>, <code>#{...}</code>, and normal
+attribute values are escaped; <code>!=</code>, <code>!{...}</code>, and <code>attribute!=value</code> are not.
+The same choice applies to <a href="attributes.html#attribute-spreads">attribute spreads</a>.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

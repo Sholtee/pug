@@ -3,19 +3,19 @@ sorted: true
 references:
 - uid: Pug
   name: Pug
-  href: Pug.html
+  href: api/Pug.html
   commentId: N:Pug
   fullName: Pug
   nameWithType: Pug
 - uid: Pug.CodeGenerationOptions
   name: CodeGenerationOptions
-  href: Pug.CodeGenerationOptions.html
+  href: api/Pug.CodeGenerationOptions.html
   commentId: T:Pug.CodeGenerationOptions
   fullName: Pug.CodeGenerationOptions
   nameWithType: CodeGenerationOptions
 - uid: Pug.CodeGenerationOptions.#ctor
   name: CodeGenerationOptions()
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor
   commentId: M:Pug.CodeGenerationOptions.#ctor
   name.vb: New()
   fullName: Pug.CodeGenerationOptions.CodeGenerationOptions()
@@ -24,7 +24,7 @@ references:
   nameWithType.vb: CodeGenerationOptions.New()
 - uid: Pug.CodeGenerationOptions.#ctor*
   name: CodeGenerationOptions
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor_
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions__ctor_
   commentId: Overload:Pug.CodeGenerationOptions.#ctor
   name.vb: New
   fullName: Pug.CodeGenerationOptions.CodeGenerationOptions
@@ -33,49 +33,49 @@ references:
   nameWithType.vb: CodeGenerationOptions.New
 - uid: Pug.CodeGenerationOptions.Default
   name: Default
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default
   commentId: P:Pug.CodeGenerationOptions.Default
   fullName: Pug.CodeGenerationOptions.Default
   nameWithType: CodeGenerationOptions.Default
 - uid: Pug.CodeGenerationOptions.Default*
   name: Default
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default_
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default_
   commentId: Overload:Pug.CodeGenerationOptions.Default
   fullName: Pug.CodeGenerationOptions.Default
   nameWithType: CodeGenerationOptions.Default
 - uid: Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
   name: DefaultInternalVariableNamePrefix
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_DefaultInternalVariableNamePrefix
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_DefaultInternalVariableNamePrefix
   commentId: F:Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.DefaultInternalVariableNamePrefix
 - uid: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   name: InternalVariableNamePrefix
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix
   commentId: P:Pug.CodeGenerationOptions.InternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
 - uid: Pug.CodeGenerationOptions.InternalVariableNamePrefix*
   name: InternalVariableNamePrefix
-  href: Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix_
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_InternalVariableNamePrefix_
   commentId: Overload:Pug.CodeGenerationOptions.InternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
 - uid: Pug.Compilation
   name: Pug.Compilation
-  href: Pug.Compilation.html
+  href: api/Pug.Compilation.html
   commentId: N:Pug.Compilation
   fullName: Pug.Compilation
   nameWithType: Pug.Compilation
 - uid: Pug.Compilation.CompilationOptions
   name: CompilationOptions
-  href: Pug.Compilation.CompilationOptions.html
+  href: api/Pug.Compilation.CompilationOptions.html
   commentId: T:Pug.Compilation.CompilationOptions
   fullName: Pug.Compilation.CompilationOptions
   nameWithType: CompilationOptions
 - uid: Pug.Compilation.CompilationOptions.#ctor
   name: CompilationOptions()
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions__ctor
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions__ctor
   commentId: M:Pug.Compilation.CompilationOptions.#ctor
   name.vb: New()
   fullName: Pug.Compilation.CompilationOptions.CompilationOptions()
@@ -84,7 +84,7 @@ references:
   nameWithType.vb: CompilationOptions.New()
 - uid: Pug.Compilation.CompilationOptions.#ctor*
   name: CompilationOptions
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions__ctor_
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions__ctor_
   commentId: Overload:Pug.Compilation.CompilationOptions.#ctor
   name.vb: New
   fullName: Pug.Compilation.CompilationOptions.CompilationOptions
@@ -93,61 +93,61 @@ references:
   nameWithType.vb: CompilationOptions.New
 - uid: Pug.Compilation.CompilationOptions.CodeGeneration
   name: CodeGeneration
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration
   commentId: P:Pug.Compilation.CompilationOptions.CodeGeneration
   fullName: Pug.Compilation.CompilationOptions.CodeGeneration
   nameWithType: CompilationOptions.CodeGeneration
 - uid: Pug.Compilation.CompilationOptions.CodeGeneration*
   name: CodeGeneration
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration_
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration_
   commentId: Overload:Pug.Compilation.CompilationOptions.CodeGeneration
   fullName: Pug.Compilation.CompilationOptions.CodeGeneration
   nameWithType: CompilationOptions.CodeGeneration
 - uid: Pug.Compilation.CompilationOptions.Default
   name: Default
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default
   commentId: P:Pug.Compilation.CompilationOptions.Default
   fullName: Pug.Compilation.CompilationOptions.Default
   nameWithType: CompilationOptions.Default
 - uid: Pug.Compilation.CompilationOptions.Default*
   name: Default
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default_
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_Default_
   commentId: Overload:Pug.Compilation.CompilationOptions.Default
   fullName: Pug.Compilation.CompilationOptions.Default
   nameWithType: CompilationOptions.Default
 - uid: Pug.Compilation.CompilationOptions.References
   name: References
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References
   commentId: P:Pug.Compilation.CompilationOptions.References
   fullName: Pug.Compilation.CompilationOptions.References
   nameWithType: CompilationOptions.References
 - uid: Pug.Compilation.CompilationOptions.References*
   name: References
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References_
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References_
   commentId: Overload:Pug.Compilation.CompilationOptions.References
   fullName: Pug.Compilation.CompilationOptions.References
   nameWithType: CompilationOptions.References
 - uid: Pug.Compilation.CompilationOptions.SourceFactory
   name: SourceFactory
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory
   commentId: P:Pug.Compilation.CompilationOptions.SourceFactory
   fullName: Pug.Compilation.CompilationOptions.SourceFactory
   nameWithType: CompilationOptions.SourceFactory
 - uid: Pug.Compilation.CompilationOptions.SourceFactory*
   name: SourceFactory
-  href: Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory_
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory_
   commentId: Overload:Pug.Compilation.CompilationOptions.SourceFactory
   fullName: Pug.Compilation.CompilationOptions.SourceFactory
   nameWithType: CompilationOptions.SourceFactory
 - uid: Pug.Compilation.TemplateCompiler
   name: TemplateCompiler
-  href: Pug.Compilation.TemplateCompiler.html
+  href: api/Pug.Compilation.TemplateCompiler.html
   commentId: T:Pug.Compilation.TemplateCompiler
   fullName: Pug.Compilation.TemplateCompiler
   nameWithType: TemplateCompiler
 - uid: Pug.Compilation.TemplateCompiler.#ctor(Pug.Compilation.CompilationOptions)
   name: TemplateCompiler(CompilationOptions)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions_
   commentId: M:Pug.Compilation.TemplateCompiler.#ctor(Pug.Compilation.CompilationOptions)
   name.vb: New(CompilationOptions)
   fullName: Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions)
@@ -156,7 +156,7 @@ references:
   nameWithType.vb: TemplateCompiler.New(CompilationOptions)
 - uid: Pug.Compilation.TemplateCompiler.#ctor*
   name: TemplateCompiler
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler__ctor_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler__ctor_
   commentId: Overload:Pug.Compilation.TemplateCompiler.#ctor
   name.vb: New
   fullName: Pug.Compilation.TemplateCompiler.TemplateCompiler
@@ -165,7 +165,7 @@ references:
   nameWithType.vb: TemplateCompiler.New
 - uid: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument)
   name: Compile(Stream, SourceDocument?)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_
   commentId: M:Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument)
   name.vb: Compile(Stream, SourceDocument)
   fullName: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream, Pug.SourceDocument?)
@@ -174,13 +174,13 @@ references:
   nameWithType.vb: TemplateCompiler.Compile(Stream, SourceDocument)
 - uid: Pug.Compilation.TemplateCompiler.Compile*
   name: Compile
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_
   commentId: Overload:Pug.Compilation.TemplateCompiler.Compile
   fullName: Pug.Compilation.TemplateCompiler.Compile
   nameWithType: TemplateCompiler.Compile
 - uid: Pug.Compilation.TemplateCompiler.CompileFile(System.String)
   name: CompileFile(string)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_System_String_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_System_String_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileFile(System.String)
   name.vb: CompileFile(String)
   fullName: Pug.Compilation.TemplateCompiler.CompileFile(string)
@@ -189,13 +189,13 @@ references:
   nameWithType.vb: TemplateCompiler.CompileFile(String)
 - uid: Pug.Compilation.TemplateCompiler.CompileFile*
   name: CompileFile
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_
   commentId: Overload:Pug.Compilation.TemplateCompiler.CompileFile
   fullName: Pug.Compilation.TemplateCompiler.CompileFile
   nameWithType: TemplateCompiler.CompileFile
 - uid: Pug.Compilation.TemplateCompiler.CompileFile``1(System.String)
   name: CompileFile<TData>(string)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileFile``1(System.String)
   name.vb: CompileFile(Of TData)(String)
   fullName: Pug.Compilation.TemplateCompiler.CompileFile<TData>(string)
@@ -204,7 +204,7 @@ references:
   nameWithType.vb: TemplateCompiler.CompileFile(Of TData)(String)
 - uid: Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument)
   name: CompileText(string, SourceDocument?)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument)
   name.vb: CompileText(String, SourceDocument)
   fullName: Pug.Compilation.TemplateCompiler.CompileText(string, Pug.SourceDocument?)
@@ -213,13 +213,13 @@ references:
   nameWithType.vb: TemplateCompiler.CompileText(String, SourceDocument)
 - uid: Pug.Compilation.TemplateCompiler.CompileText*
   name: CompileText
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_
   commentId: Overload:Pug.Compilation.TemplateCompiler.CompileText
   fullName: Pug.Compilation.TemplateCompiler.CompileText
   nameWithType: TemplateCompiler.CompileText
 - uid: Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument)
   name: CompileText<TData>(string, SourceDocument?)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument)
   name.vb: CompileText(Of TData)(String, SourceDocument)
   fullName: Pug.Compilation.TemplateCompiler.CompileText<TData>(string, Pug.SourceDocument?)
@@ -228,7 +228,7 @@ references:
   nameWithType.vb: TemplateCompiler.CompileText(Of TData)(String, SourceDocument)
 - uid: Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument)
   name: Compile<TData>(Stream, SourceDocument?)
-  href: Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_
   commentId: M:Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument)
   name.vb: Compile(Of TData)(Stream, SourceDocument)
   fullName: Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream, Pug.SourceDocument?)
@@ -237,37 +237,37 @@ references:
   nameWithType.vb: TemplateCompiler.Compile(Of TData)(Stream, SourceDocument)
 - uid: Pug.Exceptions
   name: Pug.Exceptions
-  href: Pug.Exceptions.html
+  href: api/Pug.Exceptions.html
   commentId: N:Pug.Exceptions
   fullName: Pug.Exceptions
   nameWithType: Pug.Exceptions
 - uid: Pug.Exceptions.CompilationException
   name: CompilationException
-  href: Pug.Exceptions.CompilationException.html
+  href: api/Pug.Exceptions.CompilationException.html
   commentId: T:Pug.Exceptions.CompilationException
   fullName: Pug.Exceptions.CompilationException
   nameWithType: CompilationException
 - uid: Pug.Exceptions.CompilationException.Errors
   name: Errors
-  href: Pug.Exceptions.CompilationException.html#Pug_Exceptions_CompilationException_Errors
+  href: api/Pug.Exceptions.CompilationException.html#Pug_Exceptions_CompilationException_Errors
   commentId: P:Pug.Exceptions.CompilationException.Errors
   fullName: Pug.Exceptions.CompilationException.Errors
   nameWithType: CompilationException.Errors
 - uid: Pug.Exceptions.CompilationException.Errors*
   name: Errors
-  href: Pug.Exceptions.CompilationException.html#Pug_Exceptions_CompilationException_Errors_
+  href: api/Pug.Exceptions.CompilationException.html#Pug_Exceptions_CompilationException_Errors_
   commentId: Overload:Pug.Exceptions.CompilationException.Errors
   fullName: Pug.Exceptions.CompilationException.Errors
   nameWithType: CompilationException.Errors
 - uid: Pug.Exceptions.SourceDiagnostic
   name: SourceDiagnostic
-  href: Pug.Exceptions.SourceDiagnostic.html
+  href: api/Pug.Exceptions.SourceDiagnostic.html
   commentId: T:Pug.Exceptions.SourceDiagnostic
   fullName: Pug.Exceptions.SourceDiagnostic
   nameWithType: SourceDiagnostic
 - uid: Pug.Exceptions.SourceDiagnostic.#ctor(System.String,Pug.Exceptions.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
   name: SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_System_String_Pug_Exceptions_SourceDiagnosticSeverity_Pug_SourceLocation_Pug_SourceDocument_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_System_String_Pug_Exceptions_SourceDiagnosticSeverity_Pug_SourceLocation_Pug_SourceDocument_
   commentId: M:Pug.Exceptions.SourceDiagnostic.#ctor(System.String,Pug.Exceptions.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
   name.vb: New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
   fullName: Pug.Exceptions.SourceDiagnostic.SourceDiagnostic(string, Pug.Exceptions.SourceDiagnosticSeverity, Pug.SourceLocation, Pug.SourceDocument?)
@@ -276,7 +276,7 @@ references:
   nameWithType.vb: SourceDiagnostic.New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
 - uid: Pug.Exceptions.SourceDiagnostic.#ctor*
   name: SourceDiagnostic
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.#ctor
   name.vb: New
   fullName: Pug.Exceptions.SourceDiagnostic.SourceDiagnostic
@@ -285,103 +285,103 @@ references:
   nameWithType.vb: SourceDiagnostic.New
 - uid: Pug.Exceptions.SourceDiagnostic.Code
   name: Code
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code
   commentId: P:Pug.Exceptions.SourceDiagnostic.Code
   fullName: Pug.Exceptions.SourceDiagnostic.Code
   nameWithType: SourceDiagnostic.Code
 - uid: Pug.Exceptions.SourceDiagnostic.Code*
   name: Code
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.Code
   fullName: Pug.Exceptions.SourceDiagnostic.Code
   nameWithType: SourceDiagnostic.Code
 - uid: Pug.Exceptions.SourceDiagnostic.Document
   name: Document
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document
   commentId: P:Pug.Exceptions.SourceDiagnostic.Document
   fullName: Pug.Exceptions.SourceDiagnostic.Document
   nameWithType: SourceDiagnostic.Document
 - uid: Pug.Exceptions.SourceDiagnostic.Document*
   name: Document
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.Document
   fullName: Pug.Exceptions.SourceDiagnostic.Document
   nameWithType: SourceDiagnostic.Document
 - uid: Pug.Exceptions.SourceDiagnostic.Location
   name: Location
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location
   commentId: P:Pug.Exceptions.SourceDiagnostic.Location
   fullName: Pug.Exceptions.SourceDiagnostic.Location
   nameWithType: SourceDiagnostic.Location
 - uid: Pug.Exceptions.SourceDiagnostic.Location*
   name: Location
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.Location
   fullName: Pug.Exceptions.SourceDiagnostic.Location
   nameWithType: SourceDiagnostic.Location
 - uid: Pug.Exceptions.SourceDiagnostic.Message
   name: Message
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message
   commentId: P:Pug.Exceptions.SourceDiagnostic.Message
   fullName: Pug.Exceptions.SourceDiagnostic.Message
   nameWithType: SourceDiagnostic.Message
 - uid: Pug.Exceptions.SourceDiagnostic.Message*
   name: Message
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.Message
   fullName: Pug.Exceptions.SourceDiagnostic.Message
   nameWithType: SourceDiagnostic.Message
 - uid: Pug.Exceptions.SourceDiagnostic.Severity
   name: Severity
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity
   commentId: P:Pug.Exceptions.SourceDiagnostic.Severity
   fullName: Pug.Exceptions.SourceDiagnostic.Severity
   nameWithType: SourceDiagnostic.Severity
 - uid: Pug.Exceptions.SourceDiagnostic.Severity*
   name: Severity
-  href: Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity_
+  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity_
   commentId: Overload:Pug.Exceptions.SourceDiagnostic.Severity
   fullName: Pug.Exceptions.SourceDiagnostic.Severity
   nameWithType: SourceDiagnostic.Severity
 - uid: Pug.Exceptions.SourceDiagnosticSeverity
   name: SourceDiagnosticSeverity
-  href: Pug.Exceptions.SourceDiagnosticSeverity.html
+  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html
   commentId: T:Pug.Exceptions.SourceDiagnosticSeverity
   fullName: Pug.Exceptions.SourceDiagnosticSeverity
   nameWithType: SourceDiagnosticSeverity
 - uid: Pug.Exceptions.SourceDiagnosticSeverity.Error
   name: Error
-  href: Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Error
+  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Error
   commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Error
   fullName: Pug.Exceptions.SourceDiagnosticSeverity.Error
   nameWithType: SourceDiagnosticSeverity.Error
 - uid: Pug.Exceptions.SourceDiagnosticSeverity.Hidden
   name: Hidden
-  href: Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Hidden
+  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Hidden
   commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Hidden
   fullName: Pug.Exceptions.SourceDiagnosticSeverity.Hidden
   nameWithType: SourceDiagnosticSeverity.Hidden
 - uid: Pug.Exceptions.SourceDiagnosticSeverity.Information
   name: Information
-  href: Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Information
+  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Information
   commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Information
   fullName: Pug.Exceptions.SourceDiagnosticSeverity.Information
   nameWithType: SourceDiagnosticSeverity.Information
 - uid: Pug.Exceptions.SourceDiagnosticSeverity.Warning
   name: Warning
-  href: Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Warning
+  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Warning
   commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Warning
   fullName: Pug.Exceptions.SourceDiagnosticSeverity.Warning
   nameWithType: SourceDiagnosticSeverity.Warning
 - uid: Pug.Exceptions.SourceException
   name: SourceException
-  href: Pug.Exceptions.SourceException.html
+  href: api/Pug.Exceptions.SourceException.html
   commentId: T:Pug.Exceptions.SourceException
   fullName: Pug.Exceptions.SourceException
   nameWithType: SourceException
 - uid: Pug.Exceptions.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)
   name: SourceException(string, SourceLocation, SourceDocument?, Exception?)
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception_
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException__ctor_System_String_Pug_SourceLocation_Pug_SourceDocument_System_Exception_
   commentId: M:Pug.Exceptions.SourceException.#ctor(System.String,Pug.SourceLocation,Pug.SourceDocument,System.Exception)
   name.vb: New(String, SourceLocation, SourceDocument, Exception)
   fullName: Pug.Exceptions.SourceException.SourceException(string, Pug.SourceLocation, Pug.SourceDocument?, System.Exception?)
@@ -390,7 +390,7 @@ references:
   nameWithType.vb: SourceException.New(String, SourceLocation, SourceDocument, Exception)
 - uid: Pug.Exceptions.SourceException.#ctor*
   name: SourceException
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException__ctor_
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException__ctor_
   commentId: Overload:Pug.Exceptions.SourceException.#ctor
   name.vb: New
   fullName: Pug.Exceptions.SourceException.SourceException
@@ -399,19 +399,19 @@ references:
   nameWithType.vb: SourceException.New
 - uid: Pug.Exceptions.SourceException.Diagnostics
   name: Diagnostics
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_Diagnostics
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_Diagnostics
   commentId: P:Pug.Exceptions.SourceException.Diagnostics
   fullName: Pug.Exceptions.SourceException.Diagnostics
   nameWithType: SourceException.Diagnostics
 - uid: Pug.Exceptions.SourceException.Diagnostics*
   name: Diagnostics
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_Diagnostics_
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_Diagnostics_
   commentId: Overload:Pug.Exceptions.SourceException.Diagnostics
   fullName: Pug.Exceptions.SourceException.Diagnostics
   nameWithType: SourceException.Diagnostics
 - uid: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.Exceptions.SourceDiagnostic},System.Exception)
   name: FromDiagnostics(IEnumerable<SourceDiagnostic>, Exception?)
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_System_Collections_Generic_IEnumerable_Pug_Exceptions_SourceDiagnostic__System_Exception_
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_System_Collections_Generic_IEnumerable_Pug_Exceptions_SourceDiagnostic__System_Exception_
   commentId: M:Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.Exceptions.SourceDiagnostic},System.Exception)
   name.vb: FromDiagnostics(IEnumerable(Of SourceDiagnostic), Exception)
   fullName: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.Exceptions.SourceDiagnostic>, System.Exception?)
@@ -420,25 +420,25 @@ references:
   nameWithType.vb: SourceException.FromDiagnostics(IEnumerable(Of SourceDiagnostic), Exception)
 - uid: Pug.Exceptions.SourceException.FromDiagnostics*
   name: FromDiagnostics
-  href: Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_
   commentId: Overload:Pug.Exceptions.SourceException.FromDiagnostics
   fullName: Pug.Exceptions.SourceException.FromDiagnostics
   nameWithType: SourceException.FromDiagnostics
 - uid: Pug.FilterDelegate
   name: FilterDelegate
-  href: Pug.FilterDelegate.html
+  href: api/Pug.FilterDelegate.html
   commentId: T:Pug.FilterDelegate
   fullName: Pug.FilterDelegate
   nameWithType: FilterDelegate
 - uid: Pug.Options
   name: Options
-  href: Pug.Options.html
+  href: api/Pug.Options.html
   commentId: T:Pug.Options
   fullName: Pug.Options
   nameWithType: Options
 - uid: Pug.Options.#ctor
   name: Options()
-  href: Pug.Options.html#Pug_Options__ctor
+  href: api/Pug.Options.html#Pug_Options__ctor
   commentId: M:Pug.Options.#ctor
   name.vb: New()
   fullName: Pug.Options.Options()
@@ -447,7 +447,7 @@ references:
   nameWithType.vb: Options.New()
 - uid: Pug.Options.#ctor*
   name: Options
-  href: Pug.Options.html#Pug_Options__ctor_
+  href: api/Pug.Options.html#Pug_Options__ctor_
   commentId: Overload:Pug.Options.#ctor
   name.vb: New
   fullName: Pug.Options.Options
@@ -456,31 +456,31 @@ references:
   nameWithType.vb: Options.New
 - uid: Pug.Options.Filters
   name: Filters
-  href: Pug.Options.html#Pug_Options_Filters
+  href: api/Pug.Options.html#Pug_Options_Filters
   commentId: P:Pug.Options.Filters
   fullName: Pug.Options.Filters
   nameWithType: Options.Filters
 - uid: Pug.Options.Filters*
   name: Filters
-  href: Pug.Options.html#Pug_Options_Filters_
+  href: api/Pug.Options.html#Pug_Options_Filters_
   commentId: Overload:Pug.Options.Filters
   fullName: Pug.Options.Filters
   nameWithType: Options.Filters
 - uid: Pug.Options.PrettyPrint
   name: PrettyPrint
-  href: Pug.Options.html#Pug_Options_PrettyPrint
+  href: api/Pug.Options.html#Pug_Options_PrettyPrint
   commentId: P:Pug.Options.PrettyPrint
   fullName: Pug.Options.PrettyPrint
   nameWithType: Options.PrettyPrint
 - uid: Pug.Options.PrettyPrint*
   name: PrettyPrint
-  href: Pug.Options.html#Pug_Options_PrettyPrint_
+  href: api/Pug.Options.html#Pug_Options_PrettyPrint_
   commentId: Overload:Pug.Options.PrettyPrint
   fullName: Pug.Options.PrettyPrint
   nameWithType: Options.PrettyPrint
 - uid: Pug.Options`1
   name: Options<TData>
-  href: Pug.Options-1.html
+  href: api/Pug.Options-1.html
   commentId: T:Pug.Options`1
   name.vb: Options(Of TData)
   fullName: Pug.Options<TData>
@@ -489,7 +489,7 @@ references:
   nameWithType.vb: Options(Of TData)
 - uid: Pug.Options`1.#ctor(`0)
   name: Options(TData)
-  href: Pug.Options-1.html#Pug_Options_1__ctor__0_
+  href: api/Pug.Options-1.html#Pug_Options_1__ctor__0_
   commentId: M:Pug.Options`1.#ctor(`0)
   name.vb: New(TData)
   fullName: Pug.Options<TData>.Options(TData)
@@ -498,7 +498,7 @@ references:
   nameWithType.vb: Options(Of TData).New(TData)
 - uid: Pug.Options`1.#ctor*
   name: Options
-  href: Pug.Options-1.html#Pug_Options_1__ctor_
+  href: api/Pug.Options-1.html#Pug_Options_1__ctor_
   commentId: Overload:Pug.Options`1.#ctor
   name.vb: New
   fullName: Pug.Options<TData>.Options
@@ -507,7 +507,7 @@ references:
   nameWithType.vb: Options(Of TData).New
 - uid: Pug.Options`1.Data
   name: Data
-  href: Pug.Options-1.html#Pug_Options_1_Data
+  href: api/Pug.Options-1.html#Pug_Options_1_Data
   commentId: P:Pug.Options`1.Data
   fullName: Pug.Options<TData>.Data
   fullName.vb: Pug.Options(Of TData).Data
@@ -515,7 +515,7 @@ references:
   nameWithType.vb: Options(Of TData).Data
 - uid: Pug.Options`1.Data*
   name: Data
-  href: Pug.Options-1.html#Pug_Options_1_Data_
+  href: api/Pug.Options-1.html#Pug_Options_1_Data_
   commentId: Overload:Pug.Options`1.Data
   fullName: Pug.Options<TData>.Data
   fullName.vb: Pug.Options(Of TData).Data
@@ -523,13 +523,13 @@ references:
   nameWithType.vb: Options(Of TData).Data
 - uid: Pug.PugTemplateAttribute
   name: PugTemplateAttribute
-  href: Pug.PugTemplateAttribute.html
+  href: api/Pug.PugTemplateAttribute.html
   commentId: T:Pug.PugTemplateAttribute
   fullName: Pug.PugTemplateAttribute
   nameWithType: PugTemplateAttribute
 - uid: Pug.PugTemplateAttribute.#ctor(System.String,System.Type,System.String)
   name: PugTemplateAttribute(string, Type, string)
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_System_String_System_Type_System_String_
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_System_String_System_Type_System_String_
   commentId: M:Pug.PugTemplateAttribute.#ctor(System.String,System.Type,System.String)
   name.vb: New(String, Type, String)
   fullName: Pug.PugTemplateAttribute.PugTemplateAttribute(string, System.Type, string)
@@ -538,7 +538,7 @@ references:
   nameWithType.vb: PugTemplateAttribute.New(String, Type, String)
 - uid: Pug.PugTemplateAttribute.#ctor*
   name: PugTemplateAttribute
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_
   commentId: Overload:Pug.PugTemplateAttribute.#ctor
   name.vb: New
   fullName: Pug.PugTemplateAttribute.PugTemplateAttribute
@@ -547,49 +547,49 @@ references:
   nameWithType.vb: PugTemplateAttribute.New
 - uid: Pug.PugTemplateAttribute.DataType
   name: DataType
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType
   commentId: P:Pug.PugTemplateAttribute.DataType
   fullName: Pug.PugTemplateAttribute.DataType
   nameWithType: PugTemplateAttribute.DataType
 - uid: Pug.PugTemplateAttribute.DataType*
   name: DataType
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType_
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType_
   commentId: Overload:Pug.PugTemplateAttribute.DataType
   fullName: Pug.PugTemplateAttribute.DataType
   nameWithType: PugTemplateAttribute.DataType
 - uid: Pug.PugTemplateAttribute.MemberName
   name: MemberName
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName
   commentId: P:Pug.PugTemplateAttribute.MemberName
   fullName: Pug.PugTemplateAttribute.MemberName
   nameWithType: PugTemplateAttribute.MemberName
 - uid: Pug.PugTemplateAttribute.MemberName*
   name: MemberName
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName_
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName_
   commentId: Overload:Pug.PugTemplateAttribute.MemberName
   fullName: Pug.PugTemplateAttribute.MemberName
   nameWithType: PugTemplateAttribute.MemberName
 - uid: Pug.PugTemplateAttribute.Path
   name: Path
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path
   commentId: P:Pug.PugTemplateAttribute.Path
   fullName: Pug.PugTemplateAttribute.Path
   nameWithType: PugTemplateAttribute.Path
 - uid: Pug.PugTemplateAttribute.Path*
   name: Path
-  href: Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path_
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path_
   commentId: Overload:Pug.PugTemplateAttribute.Path
   fullName: Pug.PugTemplateAttribute.Path
   nameWithType: PugTemplateAttribute.Path
 - uid: Pug.RenderDelegate
   name: RenderDelegate
-  href: Pug.RenderDelegate.html
+  href: api/Pug.RenderDelegate.html
   commentId: T:Pug.RenderDelegate
   fullName: Pug.RenderDelegate
   nameWithType: RenderDelegate
 - uid: Pug.RenderDelegate`1
   name: RenderDelegate<TData>
-  href: Pug.RenderDelegate-1.html
+  href: api/Pug.RenderDelegate-1.html
   commentId: T:Pug.RenderDelegate`1
   name.vb: RenderDelegate(Of TData)
   fullName: Pug.RenderDelegate<TData>
@@ -598,19 +598,19 @@ references:
   nameWithType.vb: RenderDelegate(Of TData)
 - uid: Pug.Runtime
   name: Pug.Runtime
-  href: Pug.Runtime.html
+  href: api/Pug.Runtime.html
   commentId: N:Pug.Runtime
   fullName: Pug.Runtime
   nameWithType: Pug.Runtime
 - uid: Pug.Runtime.AttributeItem
   name: AttributeItem
-  href: Pug.Runtime.AttributeItem.html
+  href: api/Pug.Runtime.AttributeItem.html
   commentId: T:Pug.Runtime.AttributeItem
   fullName: Pug.Runtime.AttributeItem
   nameWithType: AttributeItem
 - uid: Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary)
   name: AttributeItem(IDictionary)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary)
   name.vb: New(IDictionary)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(System.Collections.IDictionary)
@@ -619,7 +619,7 @@ references:
   nameWithType.vb: AttributeItem.New(IDictionary)
 - uid: Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary,System.Boolean)
   name: AttributeItem(IDictionary, bool)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_System_Boolean_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_Collections_IDictionary_System_Boolean_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.Collections.IDictionary,System.Boolean)
   name.vb: New(IDictionary, Boolean)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(System.Collections.IDictionary, bool)
@@ -628,7 +628,7 @@ references:
   nameWithType.vb: AttributeItem.New(IDictionary, Boolean)
 - uid: Pug.Runtime.AttributeItem.#ctor(System.String)
   name: AttributeItem(string)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String)
   name.vb: New(String)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(string)
@@ -637,7 +637,7 @@ references:
   nameWithType.vb: AttributeItem.New(String)
 - uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object)
   name: AttributeItem(string, object?)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object)
   name.vb: New(String, Object)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(string, object?)
@@ -646,7 +646,7 @@ references:
   nameWithType.vb: AttributeItem.New(String, Object)
 - uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,Pug.Runtime.AttributeItemFlags)
   name: AttributeItem(string?, object?, AttributeItemFlags)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_Pug_Runtime_AttributeItemFlags_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_Pug_Runtime_AttributeItemFlags_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,Pug.Runtime.AttributeItemFlags)
   name.vb: New(String, Object, AttributeItemFlags)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(string?, object?, Pug.Runtime.AttributeItemFlags)
@@ -655,7 +655,7 @@ references:
   nameWithType.vb: AttributeItem.New(String, Object, AttributeItemFlags)
 - uid: Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,System.Boolean)
   name: AttributeItem(string, object?, bool)
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_System_Boolean_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_System_String_System_Object_System_Boolean_
   commentId: M:Pug.Runtime.AttributeItem.#ctor(System.String,System.Object,System.Boolean)
   name.vb: New(String, Object, Boolean)
   fullName: Pug.Runtime.AttributeItem.AttributeItem(string, object?, bool)
@@ -664,7 +664,7 @@ references:
   nameWithType.vb: AttributeItem.New(String, Object, Boolean)
 - uid: Pug.Runtime.AttributeItem.#ctor*
   name: AttributeItem
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem__ctor_
   commentId: Overload:Pug.Runtime.AttributeItem.#ctor
   name.vb: New
   fullName: Pug.Runtime.AttributeItem.AttributeItem
@@ -673,79 +673,79 @@ references:
   nameWithType.vb: AttributeItem.New
 - uid: Pug.Runtime.AttributeItem.Flags
   name: Flags
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags
   commentId: P:Pug.Runtime.AttributeItem.Flags
   fullName: Pug.Runtime.AttributeItem.Flags
   nameWithType: AttributeItem.Flags
 - uid: Pug.Runtime.AttributeItem.Flags*
   name: Flags
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Flags_
   commentId: Overload:Pug.Runtime.AttributeItem.Flags
   fullName: Pug.Runtime.AttributeItem.Flags
   nameWithType: AttributeItem.Flags
 - uid: Pug.Runtime.AttributeItem.Name
   name: Name
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name
   commentId: P:Pug.Runtime.AttributeItem.Name
   fullName: Pug.Runtime.AttributeItem.Name
   nameWithType: AttributeItem.Name
 - uid: Pug.Runtime.AttributeItem.Name*
   name: Name
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Name_
   commentId: Overload:Pug.Runtime.AttributeItem.Name
   fullName: Pug.Runtime.AttributeItem.Name
   nameWithType: AttributeItem.Name
 - uid: Pug.Runtime.AttributeItem.Value
   name: Value
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value
   commentId: P:Pug.Runtime.AttributeItem.Value
   fullName: Pug.Runtime.AttributeItem.Value
   nameWithType: AttributeItem.Value
 - uid: Pug.Runtime.AttributeItem.Value*
   name: Value
-  href: Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value_
+  href: api/Pug.Runtime.AttributeItem.html#Pug_Runtime_AttributeItem_Value_
   commentId: Overload:Pug.Runtime.AttributeItem.Value
   fullName: Pug.Runtime.AttributeItem.Value
   nameWithType: AttributeItem.Value
 - uid: Pug.Runtime.AttributeItemFlags
   name: AttributeItemFlags
-  href: Pug.Runtime.AttributeItemFlags.html
+  href: api/Pug.Runtime.AttributeItemFlags.html
   commentId: T:Pug.Runtime.AttributeItemFlags
   fullName: Pug.Runtime.AttributeItemFlags
   nameWithType: AttributeItemFlags
 - uid: Pug.Runtime.AttributeItemFlags.HasValue
   name: HasValue
-  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_HasValue
+  href: api/Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_HasValue
   commentId: F:Pug.Runtime.AttributeItemFlags.HasValue
   fullName: Pug.Runtime.AttributeItemFlags.HasValue
   nameWithType: AttributeItemFlags.HasValue
 - uid: Pug.Runtime.AttributeItemFlags.MustEscape
   name: MustEscape
-  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_MustEscape
+  href: api/Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_MustEscape
   commentId: F:Pug.Runtime.AttributeItemFlags.MustEscape
   fullName: Pug.Runtime.AttributeItemFlags.MustEscape
   nameWithType: AttributeItemFlags.MustEscape
 - uid: Pug.Runtime.AttributeItemFlags.None
   name: None
-  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_None
+  href: api/Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_None
   commentId: F:Pug.Runtime.AttributeItemFlags.None
   fullName: Pug.Runtime.AttributeItemFlags.None
   nameWithType: AttributeItemFlags.None
 - uid: Pug.Runtime.AttributeItemFlags.Spread
   name: Spread
-  href: Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_Spread
+  href: api/Pug.Runtime.AttributeItemFlags.html#Pug_Runtime_AttributeItemFlags_Spread
   commentId: F:Pug.Runtime.AttributeItemFlags.Spread
   fullName: Pug.Runtime.AttributeItemFlags.Spread
   nameWithType: AttributeItemFlags.Spread
 - uid: Pug.Runtime.FilterHelpers
   name: FilterHelpers
-  href: Pug.Runtime.FilterHelpers.html
+  href: api/Pug.Runtime.FilterHelpers.html
   commentId: T:Pug.Runtime.FilterHelpers
   fullName: Pug.Runtime.FilterHelpers
   nameWithType: FilterHelpers
 - uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
   name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string)
-  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_
   commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
   name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
   fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string)
@@ -754,7 +754,7 @@ references:
   nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
 - uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
   name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
-  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____
   commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
   name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
   fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string, object?[], System.Collections.Generic.KeyValuePair<string, object?>[])
@@ -763,19 +763,19 @@ references:
   nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
 - uid: Pug.Runtime.FilterHelpers.WriteAsync*
   name: WriteAsync
-  href: Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_
   commentId: Overload:Pug.Runtime.FilterHelpers.WriteAsync
   fullName: Pug.Runtime.FilterHelpers.WriteAsync
   nameWithType: FilterHelpers.WriteAsync
 - uid: Pug.Runtime.HtmlWriter
   name: HtmlWriter
-  href: Pug.Runtime.HtmlWriter.html
+  href: api/Pug.Runtime.HtmlWriter.html
   commentId: T:Pug.Runtime.HtmlWriter
   fullName: Pug.Runtime.HtmlWriter
   nameWithType: HtmlWriter
 - uid: Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
   name: HtmlWriter(Stream)
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_
   commentId: M:Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
   name.vb: New(Stream)
   fullName: Pug.Runtime.HtmlWriter.HtmlWriter(System.IO.Stream)
@@ -784,7 +784,7 @@ references:
   nameWithType.vb: HtmlWriter.New(Stream)
 - uid: Pug.Runtime.HtmlWriter.#ctor*
   name: HtmlWriter
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_
   commentId: Overload:Pug.Runtime.HtmlWriter.#ctor
   name.vb: New
   fullName: Pug.Runtime.HtmlWriter.HtmlWriter
@@ -793,7 +793,7 @@ references:
   nameWithType.vb: HtmlWriter.New
 - uid: Pug.Runtime.HtmlWriter.WriteEmptyElement(System.Boolean)
   name: WriteEmptyElement(bool)
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteEmptyElement_System_Boolean_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteEmptyElement_System_Boolean_
   commentId: M:Pug.Runtime.HtmlWriter.WriteEmptyElement(System.Boolean)
   name.vb: WriteEmptyElement(Boolean)
   fullName: Pug.Runtime.HtmlWriter.WriteEmptyElement(bool)
@@ -802,13 +802,13 @@ references:
   nameWithType.vb: HtmlWriter.WriteEmptyElement(Boolean)
 - uid: Pug.Runtime.HtmlWriter.WriteEmptyElement*
   name: WriteEmptyElement
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteEmptyElement_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteEmptyElement_
   commentId: Overload:Pug.Runtime.HtmlWriter.WriteEmptyElement
   fullName: Pug.Runtime.HtmlWriter.WriteEmptyElement
   nameWithType: HtmlWriter.WriteEmptyElement
 - uid: Pug.Runtime.HtmlWriter.WriteStartAttribute(System.String,System.String,System.String)
   name: WriteStartAttribute(string?, string, string?)
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_System_String_System_String_System_String_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_System_String_System_String_System_String_
   commentId: M:Pug.Runtime.HtmlWriter.WriteStartAttribute(System.String,System.String,System.String)
   name.vb: WriteStartAttribute(String, String, String)
   fullName: Pug.Runtime.HtmlWriter.WriteStartAttribute(string?, string, string?)
@@ -817,13 +817,13 @@ references:
   nameWithType.vb: HtmlWriter.WriteStartAttribute(String, String, String)
 - uid: Pug.Runtime.HtmlWriter.WriteStartAttribute*
   name: WriteStartAttribute
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartAttribute_
   commentId: Overload:Pug.Runtime.HtmlWriter.WriteStartAttribute
   fullName: Pug.Runtime.HtmlWriter.WriteStartAttribute
   nameWithType: HtmlWriter.WriteStartAttribute
 - uid: Pug.Runtime.HtmlWriter.WriteStartElement(System.String,System.String,System.String)
   name: WriteStartElement(string?, string, string?)
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_System_String_System_String_System_String_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_System_String_System_String_System_String_
   commentId: M:Pug.Runtime.HtmlWriter.WriteStartElement(System.String,System.String,System.String)
   name.vb: WriteStartElement(String, String, String)
   fullName: Pug.Runtime.HtmlWriter.WriteStartElement(string?, string, string?)
@@ -832,13 +832,13 @@ references:
   nameWithType.vb: HtmlWriter.WriteStartElement(String, String, String)
 - uid: Pug.Runtime.HtmlWriter.WriteStartElement*
   name: WriteStartElement
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteStartElement_
   commentId: Overload:Pug.Runtime.HtmlWriter.WriteStartElement
   fullName: Pug.Runtime.HtmlWriter.WriteStartElement
   nameWithType: HtmlWriter.WriteStartElement
 - uid: Pug.Runtime.HtmlWriter.WriteValuelessAttribute(System.String)
   name: WriteValuelessAttribute(string)
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_System_String_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_System_String_
   commentId: M:Pug.Runtime.HtmlWriter.WriteValuelessAttribute(System.String)
   name.vb: WriteValuelessAttribute(String)
   fullName: Pug.Runtime.HtmlWriter.WriteValuelessAttribute(string)
@@ -847,19 +847,19 @@ references:
   nameWithType.vb: HtmlWriter.WriteValuelessAttribute(String)
 - uid: Pug.Runtime.HtmlWriter.WriteValuelessAttribute*
   name: WriteValuelessAttribute
-  href: Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteValuelessAttribute_
   commentId: Overload:Pug.Runtime.HtmlWriter.WriteValuelessAttribute
   fullName: Pug.Runtime.HtmlWriter.WriteValuelessAttribute
   nameWithType: HtmlWriter.WriteValuelessAttribute
 - uid: Pug.Runtime.HtmlWriterExtensions
   name: HtmlWriterExtensions
-  href: Pug.Runtime.HtmlWriterExtensions.html
+  href: api/Pug.Runtime.HtmlWriterExtensions.html
   commentId: T:Pug.Runtime.HtmlWriterExtensions
   fullName: Pug.Runtime.HtmlWriterExtensions
   nameWithType: HtmlWriterExtensions
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])
   name: WriteAttributes(HtmlWriter, params AttributeItem[])
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___
   commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])
   name.vb: WriteAttributes(HtmlWriter, ParamArray AttributeItem())
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, params Pug.Runtime.AttributeItem[])
@@ -868,7 +868,7 @@ references:
   nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, ParamArray AttributeItem())
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])
   name: WriteAttributes(HtmlWriter, bool, params AttributeItem[])
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___
   commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])
   name.vb: WriteAttributes(HtmlWriter, Boolean, ParamArray AttributeItem())
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, bool, params Pug.Runtime.AttributeItem[])
@@ -877,13 +877,13 @@ references:
   nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, Boolean, ParamArray AttributeItem())
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes*
   name: WriteAttributes
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_
   commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteAttributes
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes
   nameWithType: HtmlWriterExtensions.WriteAttributes
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])
   name: WriteContent(HtmlWriter, params object?[])
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___
   commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])
   name.vb: WriteContent(HtmlWriter, ParamArray Object())
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, params object?[])
@@ -892,13 +892,13 @@ references:
   nameWithType.vb: HtmlWriterExtensions.WriteContent(HtmlWriter, ParamArray Object())
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteContent*
   name: WriteContent
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_
   commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteContent
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent
   nameWithType: HtmlWriterExtensions.WriteContent
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])
   name: WriteTrustedContent(HtmlWriter, params object?[])
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___
   commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])
   name.vb: WriteTrustedContent(HtmlWriter, ParamArray Object())
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, params object?[])
@@ -907,25 +907,25 @@ references:
   nameWithType.vb: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, ParamArray Object())
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*
   name: WriteTrustedContent
-  href: Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_
   commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent
   nameWithType: HtmlWriterExtensions.WriteTrustedContent
 - uid: Pug.Runtime.IEnumerableExtensions
   name: IEnumerableExtensions
-  href: Pug.Runtime.IEnumerableExtensions.html
+  href: api/Pug.Runtime.IEnumerableExtensions.html
   commentId: T:Pug.Runtime.IEnumerableExtensions
   fullName: Pug.Runtime.IEnumerableExtensions
   nameWithType: IEnumerableExtensions
 - uid: Pug.Runtime.IEnumerableExtensions.Each*
   name: Each
-  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each_
+  href: api/Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each_
   commentId: Overload:Pug.Runtime.IEnumerableExtensions.Each
   fullName: Pug.Runtime.IEnumerableExtensions.Each
   nameWithType: IEnumerableExtensions.Each
 - uid: Pug.Runtime.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
   name: Each<TValue>(IEnumerable)
-  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__1_System_Collections_IEnumerable_
+  href: api/Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__1_System_Collections_IEnumerable_
   commentId: M:Pug.Runtime.IEnumerableExtensions.Each``1(System.Collections.IEnumerable)
   name.vb: Each(Of TValue)(IEnumerable)
   fullName: Pug.Runtime.IEnumerableExtensions.Each<TValue>(System.Collections.IEnumerable)
@@ -934,7 +934,7 @@ references:
   nameWithType.vb: IEnumerableExtensions.Each(Of TValue)(IEnumerable)
 - uid: Pug.Runtime.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
   name: Each<TKey, TValue>(IEnumerable)
-  href: Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__2_System_Collections_IEnumerable_
+  href: api/Pug.Runtime.IEnumerableExtensions.html#Pug_Runtime_IEnumerableExtensions_Each__2_System_Collections_IEnumerable_
   commentId: M:Pug.Runtime.IEnumerableExtensions.Each``2(System.Collections.IEnumerable)
   name.vb: Each(Of TKey, TValue)(IEnumerable)
   fullName: Pug.Runtime.IEnumerableExtensions.Each<TKey, TValue>(System.Collections.IEnumerable)
@@ -943,13 +943,13 @@ references:
   nameWithType.vb: IEnumerableExtensions.Each(Of TKey, TValue)(IEnumerable)
 - uid: Pug.Runtime.MixinBlock
   name: MixinBlock
-  href: Pug.Runtime.MixinBlock.html
+  href: api/Pug.Runtime.MixinBlock.html
   commentId: T:Pug.Runtime.MixinBlock
   fullName: Pug.Runtime.MixinBlock
   nameWithType: MixinBlock
 - uid: Pug.Runtime.MixinBlock.#ctor(System.Func{System.Threading.Tasks.ValueTask})
   name: MixinBlock(Func<ValueTask>)
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_System_Func_System_Threading_Tasks_ValueTask__
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_System_Func_System_Threading_Tasks_ValueTask__
   commentId: M:Pug.Runtime.MixinBlock.#ctor(System.Func{System.Threading.Tasks.ValueTask})
   name.vb: New(Func(Of ValueTask))
   fullName: Pug.Runtime.MixinBlock.MixinBlock(System.Func<System.Threading.Tasks.ValueTask>)
@@ -958,7 +958,7 @@ references:
   nameWithType.vb: MixinBlock.New(Func(Of ValueTask))
 - uid: Pug.Runtime.MixinBlock.#ctor*
   name: MixinBlock
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock__ctor_
   commentId: Overload:Pug.Runtime.MixinBlock.#ctor
   name.vb: New
   fullName: Pug.Runtime.MixinBlock.MixinBlock
@@ -967,31 +967,31 @@ references:
   nameWithType.vb: MixinBlock.New
 - uid: Pug.Runtime.MixinBlock.Callback
   name: Callback
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback
   commentId: P:Pug.Runtime.MixinBlock.Callback
   fullName: Pug.Runtime.MixinBlock.Callback
   nameWithType: MixinBlock.Callback
 - uid: Pug.Runtime.MixinBlock.Callback*
   name: Callback
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback_
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_Callback_
   commentId: Overload:Pug.Runtime.MixinBlock.Callback
   fullName: Pug.Runtime.MixinBlock.Callback
   nameWithType: MixinBlock.Callback
 - uid: Pug.Runtime.MixinBlock.GetAwaiter
   name: GetAwaiter()
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter
   commentId: M:Pug.Runtime.MixinBlock.GetAwaiter
   fullName: Pug.Runtime.MixinBlock.GetAwaiter()
   nameWithType: MixinBlock.GetAwaiter()
 - uid: Pug.Runtime.MixinBlock.GetAwaiter*
   name: GetAwaiter
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter_
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_GetAwaiter_
   commentId: Overload:Pug.Runtime.MixinBlock.GetAwaiter
   fullName: Pug.Runtime.MixinBlock.GetAwaiter
   nameWithType: MixinBlock.GetAwaiter
 - uid: Pug.Runtime.MixinBlock.op_Implicit(Pug.Runtime.MixinBlock)~System.Boolean
   name: implicit operator bool(MixinBlock)
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_Pug_Runtime_MixinBlock__System_Boolean
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_Pug_Runtime_MixinBlock__System_Boolean
   commentId: M:Pug.Runtime.MixinBlock.op_Implicit(Pug.Runtime.MixinBlock)~System.Boolean
   name.vb: CType(MixinBlock)
   fullName: Pug.Runtime.MixinBlock.implicit operator bool(Pug.Runtime.MixinBlock)
@@ -1000,7 +1000,7 @@ references:
   nameWithType.vb: MixinBlock.CType(MixinBlock)
 - uid: Pug.Runtime.MixinBlock.op_Implicit*
   name: implicit operator
-  href: Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_
+  href: api/Pug.Runtime.MixinBlock.html#Pug_Runtime_MixinBlock_op_Implicit_
   commentId: Overload:Pug.Runtime.MixinBlock.op_Implicit
   isSpec: "True"
   name.vb: CType
@@ -1010,13 +1010,13 @@ references:
   nameWithType.vb: MixinBlock.CType
 - uid: Pug.SourceDocument
   name: SourceDocument
-  href: Pug.SourceDocument.html
+  href: api/Pug.SourceDocument.html
   commentId: T:Pug.SourceDocument
   fullName: Pug.SourceDocument
   nameWithType: SourceDocument
 - uid: Pug.SourceDocument.#ctor(System.String,System.String)
   name: SourceDocument(string, string?)
-  href: Pug.SourceDocument.html#Pug_SourceDocument__ctor_System_String_System_String_
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument__ctor_System_String_System_String_
   commentId: M:Pug.SourceDocument.#ctor(System.String,System.String)
   name.vb: New(String, String)
   fullName: Pug.SourceDocument.SourceDocument(string, string?)
@@ -1025,7 +1025,7 @@ references:
   nameWithType.vb: SourceDocument.New(String, String)
 - uid: Pug.SourceDocument.#ctor*
   name: SourceDocument
-  href: Pug.SourceDocument.html#Pug_SourceDocument__ctor_
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument__ctor_
   commentId: Overload:Pug.SourceDocument.#ctor
   name.vb: New
   fullName: Pug.SourceDocument.SourceDocument
@@ -1034,37 +1034,37 @@ references:
   nameWithType.vb: SourceDocument.New
 - uid: Pug.SourceDocument.FilePath
   name: FilePath
-  href: Pug.SourceDocument.html#Pug_SourceDocument_FilePath
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument_FilePath
   commentId: P:Pug.SourceDocument.FilePath
   fullName: Pug.SourceDocument.FilePath
   nameWithType: SourceDocument.FilePath
 - uid: Pug.SourceDocument.FilePath*
   name: FilePath
-  href: Pug.SourceDocument.html#Pug_SourceDocument_FilePath_
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument_FilePath_
   commentId: Overload:Pug.SourceDocument.FilePath
   fullName: Pug.SourceDocument.FilePath
   nameWithType: SourceDocument.FilePath
 - uid: Pug.SourceDocument.Name
   name: Name
-  href: Pug.SourceDocument.html#Pug_SourceDocument_Name
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument_Name
   commentId: P:Pug.SourceDocument.Name
   fullName: Pug.SourceDocument.Name
   nameWithType: SourceDocument.Name
 - uid: Pug.SourceDocument.Name*
   name: Name
-  href: Pug.SourceDocument.html#Pug_SourceDocument_Name_
+  href: api/Pug.SourceDocument.html#Pug_SourceDocument_Name_
   commentId: Overload:Pug.SourceDocument.Name
   fullName: Pug.SourceDocument.Name
   nameWithType: SourceDocument.Name
 - uid: Pug.SourceLocation
   name: SourceLocation
-  href: Pug.SourceLocation.html
+  href: api/Pug.SourceLocation.html
   commentId: T:Pug.SourceLocation
   fullName: Pug.SourceLocation
   nameWithType: SourceLocation
 - uid: Pug.SourceLocation.#ctor(System.Int32,System.Int32)
   name: SourceLocation(int, int)
-  href: Pug.SourceLocation.html#Pug_SourceLocation__ctor_System_Int32_System_Int32_
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation__ctor_System_Int32_System_Int32_
   commentId: M:Pug.SourceLocation.#ctor(System.Int32,System.Int32)
   name.vb: New(Integer, Integer)
   fullName: Pug.SourceLocation.SourceLocation(int, int)
@@ -1073,7 +1073,7 @@ references:
   nameWithType.vb: SourceLocation.New(Integer, Integer)
 - uid: Pug.SourceLocation.#ctor*
   name: SourceLocation
-  href: Pug.SourceLocation.html#Pug_SourceLocation__ctor_
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation__ctor_
   commentId: Overload:Pug.SourceLocation.#ctor
   name.vb: New
   fullName: Pug.SourceLocation.SourceLocation
@@ -1082,37 +1082,37 @@ references:
   nameWithType.vb: SourceLocation.New
 - uid: Pug.SourceLocation.Column
   name: Column
-  href: Pug.SourceLocation.html#Pug_SourceLocation_Column
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation_Column
   commentId: P:Pug.SourceLocation.Column
   fullName: Pug.SourceLocation.Column
   nameWithType: SourceLocation.Column
 - uid: Pug.SourceLocation.Column*
   name: Column
-  href: Pug.SourceLocation.html#Pug_SourceLocation_Column_
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation_Column_
   commentId: Overload:Pug.SourceLocation.Column
   fullName: Pug.SourceLocation.Column
   nameWithType: SourceLocation.Column
 - uid: Pug.SourceLocation.Line
   name: Line
-  href: Pug.SourceLocation.html#Pug_SourceLocation_Line
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation_Line
   commentId: P:Pug.SourceLocation.Line
   fullName: Pug.SourceLocation.Line
   nameWithType: SourceLocation.Line
 - uid: Pug.SourceLocation.Line*
   name: Line
-  href: Pug.SourceLocation.html#Pug_SourceLocation_Line_
+  href: api/Pug.SourceLocation.html#Pug_SourceLocation_Line_
   commentId: Overload:Pug.SourceLocation.Line
   fullName: Pug.SourceLocation.Line
   nameWithType: SourceLocation.Line
 - uid: Pug.TemplateSourceAttribute
   name: TemplateSourceAttribute
-  href: Pug.TemplateSourceAttribute.html
+  href: api/Pug.TemplateSourceAttribute.html
   commentId: T:Pug.TemplateSourceAttribute
   fullName: Pug.TemplateSourceAttribute
   nameWithType: TemplateSourceAttribute
 - uid: Pug.TemplateSourceAttribute.#ctor(System.String)
   name: TemplateSourceAttribute(string)
-  href: Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute__ctor_System_String_
+  href: api/Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute__ctor_System_String_
   commentId: M:Pug.TemplateSourceAttribute.#ctor(System.String)
   name.vb: New(String)
   fullName: Pug.TemplateSourceAttribute.TemplateSourceAttribute(string)
@@ -1121,7 +1121,7 @@ references:
   nameWithType.vb: TemplateSourceAttribute.New(String)
 - uid: Pug.TemplateSourceAttribute.#ctor*
   name: TemplateSourceAttribute
-  href: Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute__ctor_
+  href: api/Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute__ctor_
   commentId: Overload:Pug.TemplateSourceAttribute.#ctor
   name.vb: New
   fullName: Pug.TemplateSourceAttribute.TemplateSourceAttribute
@@ -1130,13 +1130,13 @@ references:
   nameWithType.vb: TemplateSourceAttribute.New
 - uid: Pug.TemplateSourceAttribute.Path
   name: Path
-  href: Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute_Path
+  href: api/Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute_Path
   commentId: P:Pug.TemplateSourceAttribute.Path
   fullName: Pug.TemplateSourceAttribute.Path
   nameWithType: TemplateSourceAttribute.Path
 - uid: Pug.TemplateSourceAttribute.Path*
   name: Path
-  href: Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute_Path_
+  href: api/Pug.TemplateSourceAttribute.html#Pug_TemplateSourceAttribute_Path_
   commentId: Overload:Pug.TemplateSourceAttribute.Path
   fullName: Pug.TemplateSourceAttribute.Path
   nameWithType: TemplateSourceAttribute.Path

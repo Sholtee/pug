@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Source-generated templates | PUG </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Source-generated templates | PUG ">
+      
+      
+      <link rel="icon" href="favicon.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/source-generation.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            PUG
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="source-generated-templates">Source-generated templates</h1>
+
+<p>Source generation compiles templates that are known when the project is built.
+It produces cached, strongly typed delegates without runtime discovery or
+dynamic code generation.</p>
+<h2 id="declare-template-inputs">Declare template inputs</h2>
+<p>Declare template files as additional compiler inputs so the generator can
+resolve entry templates, includes, and extensions without filesystem
+discovery:</p>
+<pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;AdditionalFiles Include=&quot;Views/**/*.pug&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>Declare each exported renderer at assembly scope with its template path, public
+data type, and exported member name:</p>
+<pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
+</code></pre>
+<p>The exported member name must be a non-empty, non-keyword C# identifier. The
+data type must be public because it appears in the public property signature.</p>
+<h2 id="render-from-the-generated-catalog">Render from the generated catalog</h2>
+<p>Each valid declaration emits an internal implementation in <code>Pug.Generated</code>
+and a cached, strongly typed property on the public assembly-scoped catalog:</p>
+<pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt;(data));
+</code></pre>
+<p>Generated implementation holders and the aggregate <code>Pug.Templates</code> catalog are
+marked with <code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>.
+Each named implementation holder also carries <code>TemplateSourceAttribute</code>, whose
+<code>Path</code> identifies the normalized logical template source. Catalog properties
+remain free of source metadata.</p>
+<p>Export names must be unique. Paths are normalized before matching and identity
+hashing. Duplicate normalized path/data-type declarations and incompatible
+source declarations of <code>Pug.Templates</code> are reported as generator diagnostics.</p>
+<h2 id="reference-multiple-template-assemblies">Reference multiple template assemblies</h2>
+<p>Different referenced template assemblies can each define <code>Pug.Templates</code>.
+When a consumer references more than one, assign C# reference aliases and
+select the intended catalog with <code>extern alias</code>:</p>
+<pre><code class="lang-csharp">extern alias emails;
+
+await emails::Pug.Templates.Welcome(output, options);
+</code></pre>
+<h2 id="build-and-runtime-characteristics">Build and runtime characteristics</h2>
+<p>The generated path uses closed generic delegates and direct method groups. It
+performs no reflection, runtime discovery, dynamic loading, or dynamic code
+generation and is suitable for trimming and Native AOT. Catalog initialization
+is deferred until the static catalog is used.</p>
+<p>Generated renderer scaffolding supports C# 8.0 and later. Embedded C#
+expressions and statements are preserved as authored, so templates that use
+newer C# features require the corresponding consuming language version.</p>
+<p>See <a href="data-and-csharp.html#reserved-generated-names">reserved generated names</a> to
+configure the source generator's internal-name prefix.</p>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
