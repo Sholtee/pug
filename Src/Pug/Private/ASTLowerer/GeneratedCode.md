@@ -81,10 +81,15 @@ The renderer receives `Options<TData>`, so the lowerer knows the data type befor
 building the syntax tree. See [source-generator input](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
 
 The render body starts by creating an `HtmlWriter` for UTF-8 markup that leaves
-the output stream open:
+the output stream open. The render options select indented or compact formatting:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+{
+    Formatting = __options.PrettyPrint
+        ? global::System.Xml.Formatting.Indented
+        : global::System.Xml.Formatting.None
+};
 ```
 
 Before mixin declarations or template statements, each public readable instance
@@ -101,7 +106,12 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output);
+using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+{
+    Formatting = __options.PrettyPrint
+        ? global::System.Xml.Formatting.Indented
+        : global::System.Xml.Formatting.None
+};
 global::System.String Title = __options.Data.Title;
 global::System.Int32 Count = __options.Data.Count;
 ```

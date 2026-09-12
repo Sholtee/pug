@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -87,7 +88,31 @@ namespace Pug.ASTLowerer
                                     (
                                         context,
                                         typeof(HtmlWriter),
-                                        [s_outputParameterName]
+                                        [s_outputParameterName],
+                                        new Dictionary<string, ExpressionSyntax>
+                                        {
+                                            [nameof(XmlTextWriter.Formatting)] = ConditionalExpression
+                                            (
+                                                MemberAccessExpression
+                                                (
+                                                    SyntaxKind.SimpleMemberAccessExpression,
+                                                    context.Options,
+                                                    IdentifierName(nameof(Options.PrettyPrint))
+                                                ),
+                                                MemberAccessExpression
+                                                (
+                                                    SyntaxKind.SimpleMemberAccessExpression,
+                                                    CreateType(context, typeof(Formatting)),
+                                                    IdentifierName(nameof(Formatting.Indented))
+                                                ),
+                                                MemberAccessExpression
+                                                (
+                                                    SyntaxKind.SimpleMemberAccessExpression,
+                                                    CreateType(context, typeof(Formatting)),
+                                                    IdentifierName(nameof(Formatting.None))
+                                                )
+                                            )
+                                        }
                                     )
                                 )
                             )
