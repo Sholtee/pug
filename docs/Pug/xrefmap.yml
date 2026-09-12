@@ -388,6 +388,18 @@ references:
   commentId: Overload:Pug.Options.Filters
   fullName: Pug.Options.Filters
   nameWithType: Options.Filters
+- uid: Pug.Options.PrettyPrint
+  name: PrettyPrint
+  href: Pug.Options.html#Pug_Options_PrettyPrint
+  commentId: P:Pug.Options.PrettyPrint
+  fullName: Pug.Options.PrettyPrint
+  nameWithType: Options.PrettyPrint
+- uid: Pug.Options.PrettyPrint*
+  name: PrettyPrint
+  href: Pug.Options.html#Pug_Options_PrettyPrint_
+  commentId: Overload:Pug.Options.PrettyPrint
+  fullName: Pug.Options.PrettyPrint
+  nameWithType: Options.PrettyPrint
 - uid: Pug.Options`1
   name: Options<TData>
   href: Pug.Options-1.html
