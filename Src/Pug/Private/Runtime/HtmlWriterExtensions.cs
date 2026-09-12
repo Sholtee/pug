@@ -195,6 +195,7 @@ namespace Pug.Runtime
             if (hasValue)
                 htmlWriter.WriteEndAttribute();
             else if (hasBooleanValue)
+                // When all matching values are valueless or true
                 WriteBooleanAttribute(htmlWriter, name, terse);
         }
 
