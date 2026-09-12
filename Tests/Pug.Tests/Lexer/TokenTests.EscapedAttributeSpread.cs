@@ -69,6 +69,21 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
+        public static void WriteTo_FollowingItemShouldBeSeparatedByWhitespace()
+        {
+            using SourceReader source = new(new StringReader("{{...attrs}} next"));
+            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
+            (
+                new LexerState(source)
+            );
+            using StringWriter output = new();
+
+            token.WriteTo(new TokenWriter(output));
+
+            Assert.That(output.ToString(), Is.EqualTo("{{...attrs}} "));
+        }
+
+        [Test]
         public static void TryTokenize_ShouldRecognizeClosingAttributeList()
         {
             const string c_input = "{{...attrs}}";

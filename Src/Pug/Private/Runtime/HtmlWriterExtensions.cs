@@ -53,9 +53,6 @@ namespace Pug.Runtime
         {
             switch (values)
             {
-                case null:
-                    return;
-
                 case string:
                     goto default;
 
@@ -101,9 +98,6 @@ namespace Pug.Runtime
 
             switch (values)
             {
-                case null:
-                    return;
-
                 case IDictionary dict:
                     foreach (DictionaryEntry entry in dict)
                     {

@@ -120,6 +120,31 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
+        public static void WriteAttributes_ShouldMergeEnumerableClassValues()
+        {
+            Queue<object?> classes = new();
+            classes.Enqueue("primary");
+            classes.Enqueue(null);
+            classes.Enqueue("selected");
+
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes(new AttributeItem("class", classes))),
+                Is.EqualTo("<element class=\"primary selected\" />")
+            );
+        }
+
+        [Test]
+        public static void WriteAttributes_TerseTrueClassShouldBeValueless()
+        {
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes(true, new AttributeItem("class", true))),
+                Is.EqualTo("<element class />")
+            );
+        }
+
+        [Test]
         public static void WriteAttributes_ShouldMergeClassAndStyleFromSpread()
         {
             Dictionary<string, object> attributes = new()
@@ -300,6 +325,20 @@ namespace Pug.Runtime.Tests
             );
 
             Assert.That(style, Is.EqualTo("<element style=\"color:red;display:block;width:1px;\" />"));
+        }
+
+        [Test]
+        public static void WriteAttributes_ShouldSeparateStyleFragments()
+        {
+            Assert.That
+            (
+                Render(xmlWriter => xmlWriter.WriteAttributes
+                (
+                    new AttributeItem("style", "color:red"),
+                    new("style", "display:block")
+                )),
+                Is.EqualTo("<element style=\"color:red;display:block\" />")
+            );
         }
 
         [Test]

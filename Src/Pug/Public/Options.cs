@@ -52,7 +52,7 @@ namespace Pug
         /// </summary>
         /// <param name="data">The template data object.</param>
         /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
-        public Options(TData data) => Data = data is null ? throw new ArgumentNullException(nameof(data)) : data;
+        public Options(TData data) => Data = data ?? throw new ArgumentNullException(nameof(data));
 
         /// <summary>
         /// Gets the template data object.

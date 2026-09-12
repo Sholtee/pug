@@ -24,6 +24,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(CSharpSyntax.Empty.Syntax.IsMissing, Is.True);
                     Assert.That(CSharpSyntax.Empty.SourceSpan, Is.Null);
                     Assert.That(CSharpSyntax.Empty.ToFullString(), Is.Empty);
+                    Assert.That(CSharpSyntax.Empty.ToString(), Is.Empty);
                 }
             );
         }

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -72,6 +73,14 @@ namespace Pug.Compilation.Tests
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => References.GetOrAdd(assembly))!;
 
             Assert.That(exception.Message, Is.EqualTo(Resources.AssemblyReferenceList_DynamicAssembly));
+        }
+
+        [Test]
+        public void NonGenericEnumerator_ShouldEnumerateReferences()
+        {
+            IEnumerator enumerator = ((IEnumerable) References).GetEnumerator();
+
+            Assert.That(enumerator.MoveNext(), Is.False);
         }
     }
 }
