@@ -4,6 +4,10 @@
 # Author: Denes Solti
 #
 
+param(
+  [string]$Serve
+)
+
 $ErrorActionPreference = "Stop"
 
 $ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
@@ -11,13 +15,15 @@ $ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
 & (Join-Path $PSScriptRoot "Install-Tools.ps1")
 
 $ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
+$SOURCE = Join-Path $ROOT "Src"
+$generatedDocs = @{}
 
 # used in docfx.json
 $ENV:PUBLISH_DIR = [System.IO.Path]::Combine($ROOT, "BIN", "Published")
 
 Remove-Item ([System.IO.Path]::Combine($ROOT, "Artifacts", "docs")) -Recurse -Force -ErrorAction SilentlyContinue
 
-foreach ($csproj in (Get-ChildItem -Path $ROOT -Filter *.csproj -Recurse)) {
+foreach ($csproj in (Get-ChildItem -Path $SOURCE -Filter *.csproj -Recurse)) {
   $docfxJson = [System.IO.Path]::Combine($csproj.Directory.FullName, "Doc", "docfx.json")
   if (-not (Test-Path $docfxJson)) { continue }
 
@@ -41,5 +47,16 @@ foreach ($csproj in (Get-ChildItem -Path $ROOT -Filter *.csproj -Recurse)) {
   dotnet tool run docfx $docfxJson
   if (-not $?) { throw "Failed to compile the docs" }
 
+  $docfx = Get-Content -Path $docfxJson -Raw | ConvertFrom-Json
+  $docsPath = [System.IO.Path]::GetFullPath((Join-Path (Split-Path $docfxJson) $docfx.build.dest))
+  $generatedDocs[(Split-Path $docsPath -Leaf)] = $docsPath
+
   Write-Host "-------------------------------Done-------------------------------`n"
+}
+
+if ($Serve) {
+  if (-not $generatedDocs.ContainsKey($Serve)) { throw "Documentation site not found: $Serve" }
+
+  dotnet tool run docfx -- serve $generatedDocs[$Serve] --open-browser
+  if (-not $?) { throw "Failed to serve the docs" }
 }

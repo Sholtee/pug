@@ -73,6 +73,7 @@ img {
 
 /** NAVBAR **/
 .navbar-brand > img {
+  display: none;
   box-shadow: none;
   color: var(--bs-nav-link-color);
 }
