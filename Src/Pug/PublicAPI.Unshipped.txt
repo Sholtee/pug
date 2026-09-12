@@ -1,5 +1,5 @@
 #nullable enable
-const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__" -> string!
+const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
 Pug.CodeGenerationOptions
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string!
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void

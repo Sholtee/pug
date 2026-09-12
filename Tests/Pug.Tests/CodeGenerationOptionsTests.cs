@@ -41,10 +41,10 @@ namespace Pug.Tests
         {
             CodeGenerationOptions options = new()
             {
-                InternalVariableNamePrefix = "_pug_"
+                InternalVariableNamePrefix = "_custom_"
             };
 
-            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo("_pug_"));
+            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo("_custom_"));
         }
 
         [Test]
@@ -97,12 +97,12 @@ namespace Pug.Tests
                 (
                     new Dictionary<string, string>
                     {
-                        ["build_property.PugInternalVariableNamePrefix"] = "_pug_"
+                        ["build_property.PugInternalVariableNamePrefix"] = "_custom_"
                     }
                 )
             );
 
-            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo("_pug_"));
+            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo("_custom_"));
         }
     }
 }

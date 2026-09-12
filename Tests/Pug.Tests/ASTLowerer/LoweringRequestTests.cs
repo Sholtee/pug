@@ -187,7 +187,7 @@ namespace Pug.ASTLowerer.Tests
         {
             CodeGenerationOptions options = new()
             {
-                InternalVariableNamePrefix = "_pug_"
+                InternalVariableNamePrefix = "_custom_"
             };
             LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug", options);
 

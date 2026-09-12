@@ -21,15 +21,15 @@ namespace Pug
     public sealed record CodeGenerationOptions
     {
         /// <summary>
-        /// The default prefix reserved for generated parameters and local variables. It is <c>__</c>.
+        /// The default prefix reserved for generated parameters and local variables. It is <c>__pug_</c>.
         /// </summary>
-        public const string DefaultInternalVariableNamePrefix = "__";
+        public const string DefaultInternalVariableNamePrefix = "__pug_";
 
         /// <summary>
         /// Gets or initializes the prefix reserved for generated parameters and local variables.
         /// </summary>
         /// <remarks>
-        /// The default is <c>__</c>. The configured value is prepended verbatim to names such as
+        /// The default is <c>__pug_</c>. The configured value is prepended verbatim to names such as
         /// <c>output</c>, <c>options</c>, <c>htmlWriter</c>, and allocator-generated locals. Template-authored
         /// C# and data properties must not declare names that begin with the configured prefix.
         /// </remarks>

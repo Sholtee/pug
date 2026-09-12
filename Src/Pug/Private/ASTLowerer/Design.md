@@ -268,8 +268,8 @@ Responsibilities:
 
 - Dispatching nodes through `LoweringRuleSet`.
 - Recursively lowering a `Block` into statements or a C# `BlockSyntax`.
-- Allocating identifiers with the configured reserved prefix and deterministic suffixes, such as `__entry_0` and `__hasValues_0` with the default settings.
-- Providing stable expressions for generated variables such as `__output`, `__htmlWriter`, and `__options` with the default settings.
+- Allocating identifiers with the configured reserved prefix and deterministic suffixes, such as `__pug_entry_0` and `__pug_hasValues_0` with the default settings.
+- Providing stable expressions for generated variables such as `__pug_output`, `__pug_htmlWriter`, and `__pug_options` with the default settings.
 - Carrying the current `LoweringRequest`.
 - Carrying the optional `CompilationContext` for runtime metadata references.
 - Applying source mappings to embedded C# and finalizing serializable syntax without reformatting mapped code.
@@ -309,7 +309,7 @@ internal sealed class LoweringContext
 
 Lowerers lower child blocks through this context, never by calling other lowerers directly. This centralizes recursive dispatch, generated names, and source mapping.
 
-Generated parameters and locals use the configured reserved prefix, which defaults to `__`.
+Generated parameters and locals use the configured reserved prefix, which defaults to `__pug_`.
 Template identifiers and data-property names must avoid the selected prefix. The mixin callback
 keeps its required name, `block`. The allocator uses per-prefix counters without
 inspecting or renaming user identifiers.

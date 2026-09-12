@@ -1,4 +1,4 @@
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Before ");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )value);
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Before ");
+global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )value);
 separator;
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" after");
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )" after");

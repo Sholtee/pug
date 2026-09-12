@@ -28,14 +28,14 @@ await greeting(output, new Options());
 
 `CompilationOptions.References` adds assemblies available to inline C# expressions. `CompilationOptions.SourceFactory` can replace filesystem reads for entry files, includes, and inherited templates; supplied source documents retain absolute paths so relative references resolve consistently.
 
-`CompilationOptions.CodeGeneration.InternalVariableNamePrefix` changes the prefix reserved for parameters and locals in runtime-generated C#. The default is `__`, and `TemplateCompiler` snapshots the value when it is constructed:
+`CompilationOptions.CodeGeneration.InternalVariableNamePrefix` changes the prefix reserved for parameters and locals in runtime-generated C#. The default is `__pug_`, and `TemplateCompiler` snapshots the value when it is constructed:
 
 ```csharp
 CompilationOptions options = new()
 {
     CodeGeneration = new CodeGenerationOptions
     {
-        InternalVariableNamePrefix = "_pug_"
+        InternalVariableNamePrefix = "_custom_"
     }
 };
 TemplateCompiler compiler = new(options);
@@ -45,7 +45,7 @@ Source-generated templates read the equivalent `PugInternalVariableNamePrefix` M
 
 ```xml
 <PropertyGroup>
-  <PugInternalVariableNamePrefix>_pug_</PugInternalVariableNamePrefix>
+  <PugInternalVariableNamePrefix>_custom_</PugInternalVariableNamePrefix>
 </PropertyGroup>
 ```
 
@@ -169,8 +169,8 @@ The exported member name must be a non-empty C# identifier.
 
 At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
 
-Generated renderer parameters and local variables use the configured reserved prefix. With the default `__`,
-these names include `__output`, `__options`, `__htmlWriter`, and `__entry_0`. Avoid names beginning with the selected
+Generated renderer parameters and local variables use the configured reserved prefix. With the default `__pug_`,
+these names include `__pug_output`, `__pug_options`, `__pug_htmlWriter`, and `__pug_entry_0`. Avoid names beginning with the selected
 prefix in template identifiers and data-property names. User-defined names are preserved,
 so a template can use ordinary names such as `output`, `options`, and `htmlWriter`:
 

@@ -1,1 +1,1 @@
-__htmlWriter.WriteComment(" Rendered comment");
+__pug_htmlWriter.WriteComment(" Rendered comment");

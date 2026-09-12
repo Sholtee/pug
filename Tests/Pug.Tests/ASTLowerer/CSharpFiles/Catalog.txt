@@ -10,23 +10,23 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Catalog.pug")]
     internal static class Template_03C72AD339ECC0CA014EEBDFB6EDE501
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __pug_options)
         {
-            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
             {
-                Formatting = __options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+                Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            global::System.String Title = __options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __options.Data.Products;
-            global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = __options.Data.IsAdmin;
-            global::System.String ElementName = __options.Data.ElementName;
-            global::System.String TrustedHtml = __options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = __options.Data.Body;
-            __htmlWriter.WriteDocType("html", null, null, null);
-            __htmlWriter.WriteStartElement("html");
-            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("lang",
+            global::System.String Title = __pug_options.Data.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Data.Products;
+            global::System.Collections.IDictionary Attributes = __pug_options.Data.Attributes;
+            global::System.Boolean IsAuthenticated = __pug_options.Data.IsAuthenticated;
+            global::System.Boolean IsAdmin = __pug_options.Data.IsAdmin;
+            global::System.String ElementName = __pug_options.Data.ElementName;
+            global::System.String TrustedHtml = __pug_options.Data.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Data.Body;
+            __pug_htmlWriter.WriteDocType("html", null, null, null);
+            __pug_htmlWriter.WriteStartElement("html");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("lang",
 
 #line (5, 11) - (5, 15) "Catalog.pug"
 "en"
@@ -35,11 +35,11 @@ namespace Pug.Generated
 
             ));
             {
-                __htmlWriter.WriteStartElement("head");
+                __pug_htmlWriter.WriteStartElement("head");
                 {
-                    __htmlWriter.WriteStartElement("title");
+                    __pug_htmlWriter.WriteStartElement("title");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (7, 12) - (7, 17) "Catalog.pug"
 Title
@@ -49,15 +49,15 @@ Title
                         );
                     }
 
-                    __htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteFullEndElement();
                 }
 
-                __htmlWriter.WriteFullEndElement();
-                __htmlWriter.WriteStartElement("body");
+                __pug_htmlWriter.WriteFullEndElement();
+                __pug_htmlWriter.WriteStartElement("body");
                 {
-                    __htmlWriter.WriteComment(" Catalog content");
-                    __htmlWriter.WriteStartElement("header");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("id", "top", false), new global::Pug.Runtime.AttributeItem("class", "page-header", false), new global::Pug.Runtime.AttributeItem("data-title",
+                    __pug_htmlWriter.WriteComment(" Catalog content");
+                    __pug_htmlWriter.WriteStartElement("header");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("id", "top", false), new global::Pug.Runtime.AttributeItem("class", "page-header", false), new global::Pug.Runtime.AttributeItem("data-title",
 
 #line (11, 39) - (11, 44) "Catalog.pug"
 Title
@@ -66,9 +66,9 @@ Title
 
                     ));
                     {
-                        __htmlWriter.WriteStartElement("h1");
+                        __pug_htmlWriter.WriteStartElement("h1");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (12, 12) - (12, 17) "Catalog.pug"
 Title
@@ -76,10 +76,10 @@ Title
 #line hidden
 
                             );
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" ");
-                            __htmlWriter.WriteStartElement("small");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )" ");
+                            __pug_htmlWriter.WriteStartElement("small");
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (12, 29) - (12, 43) "Catalog.pug"
 Products.Count
@@ -87,13 +87,13 @@ Products.Count
 #line hidden
 
                                 );
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )" products");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )" products");
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
 
-                        __htmlWriter.WriteFullEndElement();
+                        __pug_htmlWriter.WriteFullEndElement();
                         if (
 
 #line (13, 10) - (13, 17) "Catalog.pug"
@@ -103,8 +103,8 @@ IsAdmin
 
                         )
                         {
-                            __htmlWriter.WriteStartElement("a");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
+                            __pug_htmlWriter.WriteStartElement("a");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (14, 16) - (14, 24) "Catalog.pug"
 "/admin"
@@ -113,10 +113,10 @@ IsAdmin
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Manage catalog");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Manage catalog");
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
                         else if (
 
@@ -127,8 +127,8 @@ IsAuthenticated
 
                         )
                         {
-                            __htmlWriter.WriteStartElement("a");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
+                            __pug_htmlWriter.WriteStartElement("a");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (16, 16) - (16, 26) "Catalog.pug"
 "/account"
@@ -137,15 +137,15 @@ IsAuthenticated
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"My account");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"My account");
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
                         else
                         {
-                            __htmlWriter.WriteStartElement("a");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
+                            __pug_htmlWriter.WriteStartElement("a");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (18, 16) - (18, 24) "Catalog.pug"
 "/login"
@@ -154,16 +154,16 @@ IsAuthenticated
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Sign in");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Sign in");
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
                     }
 
-                    __htmlWriter.WriteFullEndElement();
-                    __htmlWriter.WriteStartElement("main");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "catalog", false), new global::Pug.Runtime.AttributeItem(
+                    __pug_htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteStartElement("main");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "catalog", false), new global::Pug.Runtime.AttributeItem(
 
 #line (19, 22) - (19, 32) "Catalog.pug"
 Attributes
@@ -193,8 +193,8 @@ new[] { "grid", "responsive" }
 
                     , false));
                     {
-                        global::System.Boolean __hasValues_0 = false;
-                        foreach (global::System.Collections.Generic.KeyValuePair<int, Product> __entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, Product>(
+                        global::System.Boolean __pug_hasValues_0 = false;
+                        foreach (global::System.Collections.Generic.KeyValuePair<int, Product> __pug_entry_0 in global::Pug.Runtime.IEnumerableExtensions.Each<int, Product>(
 
 #line (20, 44) - (20, 89) "Catalog.pug"
 Products.Where(product => product.Stock >= 0)
@@ -203,11 +203,11 @@ Products.Where(product => product.Stock >= 0)
 
                         ))
                         {
-                            __hasValues_0 = true;
-                            Product product = __entry_0.Value;
-                            int index = __entry_0.Key;
-                            __htmlWriter.WriteStartElement("article");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "product", false), new global::Pug.Runtime.AttributeItem("data-index",
+                            __pug_hasValues_0 = true;
+                            Product product = __pug_entry_0.Value;
+                            int index = __pug_entry_0.Key;
+                            __pug_htmlWriter.WriteStartElement("article");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "product", false), new global::Pug.Runtime.AttributeItem("data-index",
 
 #line (21, 36) - (21, 41) "Catalog.pug"
 index
@@ -216,9 +216,9 @@ index
 
                             ));
                             {
-                                __htmlWriter.WriteStartElement("h2");
+                                __pug_htmlWriter.WriteStartElement("h2");
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (22, 15) - (22, 27) "Catalog.pug"
 product.Name
@@ -228,7 +228,7 @@ product.Name
                                     );
                                 }
 
-                                __htmlWriter.WriteFullEndElement();
+                                __pug_htmlWriter.WriteFullEndElement();
                                 switch (
 
 #line (23, 16) - (23, 29) "Catalog.pug"
@@ -256,10 +256,10 @@ string status = "Sold out"
 #line hidden
 
 
-                                        __htmlWriter.WriteStartElement("p");
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
+                                        __pug_htmlWriter.WriteStartElement("p");
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (26, 25) - (26, 31) "Catalog.pug"
 status
@@ -269,7 +269,7 @@ status
                                             );
                                         }
 
-                                        __htmlWriter.WriteFullEndElement();
+                                        __pug_htmlWriter.WriteFullEndElement();
                                         break;
                                     }
 
@@ -299,10 +299,10 @@ string status = "Almost gone"
 #line hidden
 
 
-                                        __htmlWriter.WriteStartElement("p");
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
+                                        __pug_htmlWriter.WriteStartElement("p");
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (30, 25) - (30, 31) "Catalog.pug"
 status
@@ -312,7 +312,7 @@ status
                                             );
                                         }
 
-                                        __htmlWriter.WriteFullEndElement();
+                                        __pug_htmlWriter.WriteFullEndElement();
                                         break;
                                     }
 
@@ -327,10 +327,10 @@ string status = "Available"
 #line hidden
 
 
-                                        __htmlWriter.WriteStartElement("p");
-                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
+                                        __pug_htmlWriter.WriteStartElement("p");
+                                        global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "status", false));
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (33, 25) - (33, 31) "Catalog.pug"
 status
@@ -340,15 +340,15 @@ status
                                             );
                                         }
 
-                                        __htmlWriter.WriteFullEndElement();
+                                        __pug_htmlWriter.WriteFullEndElement();
                                         break;
                                     }
                                 }
 
-                                __htmlWriter.WriteStartElement("ul");
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "tags", false));
+                                __pug_htmlWriter.WriteStartElement("ul");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "tags", false));
                                 {
-                                    global::System.Boolean __hasValues_1 = false;
+                                    global::System.Boolean __pug_hasValues_1 = false;
                                     foreach (string tag in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
 
 #line (35, 34) - (35, 46) "Catalog.pug"
@@ -358,10 +358,10 @@ product.Tags
 
                                     ))
                                     {
-                                        __hasValues_1 = true;
-                                        __htmlWriter.WriteStartElement("li");
+                                        __pug_hasValues_1 = true;
+                                        __pug_htmlWriter.WriteStartElement("li");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (36, 19) - (36, 22) "Catalog.pug"
 tag
@@ -371,23 +371,23 @@ tag
                                             );
                                         }
 
-                                        __htmlWriter.WriteFullEndElement();
+                                        __pug_htmlWriter.WriteFullEndElement();
                                     }
 
-                                    if (!__hasValues_1)
+                                    if (!__pug_hasValues_1)
                                     {
-                                        __htmlWriter.WriteStartElement("li");
+                                        __pug_htmlWriter.WriteStartElement("li");
                                         {
-                                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No tags");
+                                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"No tags");
                                         }
 
-                                        __htmlWriter.WriteFullEndElement();
+                                        __pug_htmlWriter.WriteFullEndElement();
                                     }
                                 }
 
-                                __htmlWriter.WriteFullEndElement();
-                                __htmlWriter.WriteStartElement("button");
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("disabled"), new global::Pug.Runtime.AttributeItem("data-product",
+                                __pug_htmlWriter.WriteFullEndElement();
+                                __pug_htmlWriter.WriteStartElement("button");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("disabled"), new global::Pug.Runtime.AttributeItem("data-product",
 
 #line (39, 40) - (39, 52) "Catalog.pug"
 product.Name
@@ -396,28 +396,28 @@ product.Name
 
                                 ));
                                 {
-                                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Add to cart");
+                                    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Add to cart");
                                 }
 
-                                __htmlWriter.WriteFullEndElement();
+                                __pug_htmlWriter.WriteFullEndElement();
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
 
-                        if (!__hasValues_0)
+                        if (!__pug_hasValues_0)
                         {
-                            __htmlWriter.WriteStartElement("p");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "empty", false));
+                            __pug_htmlWriter.WriteStartElement("p");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "empty", false));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"No products found");
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"No products found");
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
                         }
                     }
 
-                    __htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteFullEndElement();
                     if (!(
 
 #line (42, 12) - (42, 27) "Catalog.pug"
@@ -427,16 +427,16 @@ IsAuthenticated
 
                     ))
                     {
-                        __htmlWriter.WriteStartElement("p");
+                        __pug_htmlWriter.WriteStartElement("p");
                         {
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )"Sign in to save your favorites.");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Sign in to save your favorites.");
                         }
 
-                        __htmlWriter.WriteFullEndElement();
+                        __pug_htmlWriter.WriteFullEndElement();
                     }
 
-                    __htmlWriter.WriteStartElement("nav");
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "pagination", false));
+                    __pug_htmlWriter.WriteStartElement("nav");
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("class", "pagination", false));
                     {
 
 
@@ -456,8 +456,8 @@ page <= 3
 
                         )
                         {
-                            __htmlWriter.WriteStartElement("a");
-                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
+                            __pug_htmlWriter.WriteStartElement("a");
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("href",
 
 #line (47, 16) - (47, 39) "Catalog.pug"
 "/catalog?page=" + page
@@ -466,7 +466,7 @@ page <= 3
 
                             ));
                             {
-                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (47, 42) - (47, 46) "Catalog.pug"
 page
@@ -476,7 +476,7 @@ page
                                 );
                             }
 
-                            __htmlWriter.WriteFullEndElement();
+                            __pug_htmlWriter.WriteFullEndElement();
 
 
 #line (48, 11) - (48, 17) "Catalog.pug"
@@ -489,8 +489,8 @@ page++
                         }
                     }
 
-                    __htmlWriter.WriteFullEndElement();
-                    __htmlWriter.WriteStartElement((
+                    __pug_htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteStartElement((
 
 #line (49, 7) - (49, 18) "Catalog.pug"
 ElementName
@@ -498,7 +498,7 @@ ElementName
 #line hidden
 
                     ).ToString());
-                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__htmlWriter, true, new global::Pug.Runtime.AttributeItem("data-kind",
+                    global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem("data-kind",
 
 #line (49, 30) - (49, 41) "Catalog.pug"
 "promotion"
@@ -507,7 +507,7 @@ ElementName
 
                     ));
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )
 
 #line (50, 11) - (50, 22) "Catalog.pug"
 TrustedHtml
@@ -517,15 +517,15 @@ TrustedHtml
                         );
                     }
 
-                    __htmlWriter.WriteFullEndElement();
-                    __htmlWriter.WriteStartElement("br");
-                    __htmlWriter.WriteEmptyElement(false);
+                    __pug_htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteStartElement("br");
+                    __pug_htmlWriter.WriteEmptyElement(false);
                 }
 
-                __htmlWriter.WriteFullEndElement();
+                __pug_htmlWriter.WriteFullEndElement();
             }
 
-            __htmlWriter.WriteFullEndElement();
+            __pug_htmlWriter.WriteFullEndElement();
         }
     }
 }

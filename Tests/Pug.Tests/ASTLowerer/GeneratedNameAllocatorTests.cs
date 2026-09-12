@@ -20,8 +20,8 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(first, Is.EqualTo("__entry_0"));
-                Assert.That(second, Is.EqualTo("__entry_1"));
+                Assert.That(first, Is.EqualTo("__pug_entry_0"));
+                Assert.That(second, Is.EqualTo("__pug_entry_1"));
             });
         }
 
@@ -35,8 +35,8 @@ namespace Pug.ASTLowerer.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(entry, Is.EqualTo("__entry_0"));
-                Assert.That(hasValues, Is.EqualTo("__hasValues_0"));
+                Assert.That(entry, Is.EqualTo("__pug_entry_0"));
+                Assert.That(hasValues, Is.EqualTo("__pug_hasValues_0"));
             });
         }
 
@@ -47,11 +47,11 @@ namespace Pug.ASTLowerer.Tests
             (
                 new CodeGenerationOptions
                 {
-                    InternalVariableNamePrefix = "_pug_"
+                    InternalVariableNamePrefix = "_custom_"
                 }
             );
 
-            Assert.That(allocator.Allocate("entry"), Is.EqualTo("_pug_entry_0"));
+            Assert.That(allocator.Allocate("entry"), Is.EqualTo("_custom_entry_0"));
         }
     }
 }

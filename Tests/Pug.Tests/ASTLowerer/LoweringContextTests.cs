@@ -299,7 +299,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("__htmlWriter"));
+            Assert.That(context.HtmlWriter.ToString(), Is.EqualTo("__pug_htmlWriter"));
         }
 
         [Test]
@@ -315,7 +315,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.Options.ToString(), Is.EqualTo("__options"));
+            Assert.That(context.Options.ToString(), Is.EqualTo("__pug_options"));
         }
 
         [Test]
@@ -331,7 +331,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.Output.ToString(), Is.EqualTo("__output"));
+            Assert.That(context.Output.ToString(), Is.EqualTo("__pug_output"));
         }
 
         [Test]

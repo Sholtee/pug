@@ -9,13 +9,13 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_F8138DA0C8E84E8132BF4C381D29DD7C
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Tests.PageData> __options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.Options<global::Pug.Tests.PageData> __pug_options)
         {
-            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
             {
-                Formatting = __options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+                Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            string Title = __options.Data.Title;
+            string Title = __pug_options.Data.Title;
             statement;
         }
     }

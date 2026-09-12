@@ -1,2 +1,2 @@
-__htmlWriter.WriteStartElement("div");
-__htmlWriter.WriteFullEndElement();
+__pug_htmlWriter.WriteStartElement("div");
+__pug_htmlWriter.WriteFullEndElement();

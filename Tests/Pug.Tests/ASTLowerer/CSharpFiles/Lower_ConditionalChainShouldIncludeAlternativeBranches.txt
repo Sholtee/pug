@@ -1,12 +1,12 @@
 if (firstCondition)
 {
-    __htmlWriter.WriteComment(" first");
+    __pug_htmlWriter.WriteComment(" first");
 }
 else if (secondCondition)
 {
-    __htmlWriter.WriteComment(" second");
+    __pug_htmlWriter.WriteComment(" second");
 }
 else
 {
-    __htmlWriter.WriteComment(" fallback");
+    __pug_htmlWriter.WriteComment(" fallback");
 }

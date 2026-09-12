@@ -2,7 +2,7 @@ switch (role)
 {
     case Role.User:
     {
-        __htmlWriter.WriteComment(" User");
+        __pug_htmlWriter.WriteComment(" User");
         break;
     }
 

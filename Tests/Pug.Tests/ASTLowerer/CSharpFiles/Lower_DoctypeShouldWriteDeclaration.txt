@@ -1,1 +1,1 @@
-__htmlWriter.WriteDocType("html", null, null, null);
+__pug_htmlWriter.WriteDocType("html", null, null, null);

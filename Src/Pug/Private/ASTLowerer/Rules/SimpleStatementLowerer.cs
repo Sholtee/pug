@@ -78,7 +78,7 @@ namespace Pug.ASTLowerer
         }
 
         /// <summary>
-        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__htmlWriter.WriteComment(value)</c> for
+        /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes <c>__pug_htmlWriter.WriteComment(value)</c> for
         /// a rendered comment; a silent comment produces no statement.
         /// </summary>
         private void Lower(CommentNode node, LoweringContext context, IList<StatementSyntax> output)

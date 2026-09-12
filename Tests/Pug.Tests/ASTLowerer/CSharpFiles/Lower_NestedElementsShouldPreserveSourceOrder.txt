@@ -1,6 +1,6 @@
-__htmlWriter.WriteStartElement("div");
+__pug_htmlWriter.WriteStartElement("div");
 {
-    __htmlWriter.WriteStartElement("span");
-    __htmlWriter.WriteFullEndElement();
+    __pug_htmlWriter.WriteStartElement("span");
+    __pug_htmlWriter.WriteFullEndElement();
 }
-__htmlWriter.WriteFullEndElement();
+__pug_htmlWriter.WriteFullEndElement();
