@@ -26,7 +26,7 @@ namespace Pug.Tests
             PropertyNameCaseInsensitive = true
         };
 
-        private static string ReadExpectedHtml(string htmlFile) => File.ReadAllText(htmlFile).NormalizeLineEndings().TrimEnd('\n');
+        private static string ReadExpectedOutput(string outputFile) => File.ReadAllText(outputFile).NormalizeLineEndings().TrimEnd('\n');
 
         public static IEnumerable<TestCaseData> Cases
         {
@@ -36,16 +36,24 @@ namespace Pug.Tests
                     fixtureDirectory = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles"),
                     auxiliaryDirectory = Path.Combine(fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar;
 
-                foreach (string htmlFile in Directory.EnumerateFiles(fixtureDirectory, "*.html", SearchOption.AllDirectories).OrderBy(static path => path, StringComparer.Ordinal))
+                IEnumerable<string> outputFiles =
+                [
+                    ..Directory.EnumerateFiles(fixtureDirectory, "*.html", SearchOption.AllDirectories),
+                    ..Directory.EnumerateFiles(fixtureDirectory, "*.pretty", SearchOption.AllDirectories)
+                ];
+
+                foreach (string outputFile in outputFiles.OrderBy(static path => path, StringComparer.Ordinal))
                 {
-                    if (htmlFile.StartsWith(auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
+                    if (outputFile.StartsWith(auxiliaryDirectory, StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     string
-                        pugFile = Path.ChangeExtension(htmlFile, ".pug"),
-                        jsonFile = Path.ChangeExtension(htmlFile, ".json");
+                        pugFile = Path.ChangeExtension(outputFile, ".pug"),
+                        jsonFile = Path.ChangeExtension(outputFile, ".json");
 
-                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null, htmlFile).SetName
+                    bool prettyPrint = string.Equals(Path.GetExtension(outputFile), ".pretty", StringComparison.OrdinalIgnoreCase);
+
+                    yield return new TestCaseData(pugFile, File.Exists(jsonFile) ? jsonFile : null, outputFile, prettyPrint).SetName
                     (
                         $"{nameof(CompileFile_ShouldRenderExpectedHtml)}({pugFile.Substring(fixtureDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/')})"
                     );
@@ -54,14 +62,24 @@ namespace Pug.Tests
         }
 
         [TestCaseSource(nameof(Cases))]
-        public static async Task CompileFile_ShouldRenderExpectedHtml(string pugFile, string? jsonFile, string htmlFile)
+        public static async Task CompileFile_ShouldRenderExpectedHtml(string pugFile, string? jsonFile, string outputFile, bool prettyPrint)
         {
             using MemoryStream output = new();
 
             if (jsonFile is null)
             {
                 RenderDelegate template = new TemplateCompiler().CompileFile(pugFile);
-                await template(output, RegisterFilters(new Options())).ConfigureAwait(false);
+                await template
+                (
+                    output,
+                    RegisterFilters
+                    (
+                        new Options
+                        {
+                            PrettyPrint = prettyPrint
+                        }
+                    )
+                ).ConfigureAwait(false);
             }
             else
             {
@@ -74,12 +92,22 @@ namespace Pug.Tests
                     s_jsonSerializerOptions
                 )!;
 
-                await template(output, RegisterFilters(new Options<PugTestData>(data))).ConfigureAwait(false);
+                await template
+                (
+                    output,
+                    RegisterFilters
+                    (
+                        new Options<PugTestData>(data)
+                        {
+                            PrettyPrint = prettyPrint
+                        }
+                    )
+                ).ConfigureAwait(false);
             }
 
             string
                 actual = Encoding.UTF8.GetString(output.ToArray()).NormalizeLineEndings(),
-                expected = ReadExpectedHtml(htmlFile);
+                expected = ReadExpectedOutput(outputFile);
 
             Assert.That(actual, Is.EqualTo(expected));
         }
