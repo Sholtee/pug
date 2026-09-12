@@ -64,16 +64,26 @@ C# statements.
 Both modes produce strongly typed render delegates and use the same rendering
 options.
 
-## Documentation
+## Learn the language
+
+| Topic | Description |
+| --- | --- |
+| [PUG basics](basics.md) | Learn tags, indentation, attributes, text, values, and control flow |
+| [Language reference](language-reference.md) | Browse every language feature, organized like the PugJS reference |
+
+## .NET integration
 
 | Topic | Description |
 | --- | --- |
 | [Runtime compilation](compilation.md) | Compile files, streams, or text and configure source loading |
 | [Source-generated templates](source-generation.md) | Generate cached template catalogs during the build |
-| [Template data and C#](data-and-csharp.md) | Models, expressions, typed bindings, and unbuffered code |
-| [Template syntax](template-syntax.md) | Tag interpolation, inline content, raw HTML, and mixin calls |
-| [Rendering and HTML](rendering.md) | Formatting, escaping, document modes, and attribute spreads |
-| [Filters](filters.md) | Register runtime filters and process filtered includes |
+| [Template data and C#](data-and-csharp.md) | Models, expressions, scope, and reserved generated names |
+| [Rendering options](rendering.md) | Configure compact or pretty-printed output |
 | [Diagnostics](diagnostics.md) | Handle source-located and generated-code failures |
+
+## Migration and API
+
+| Topic | Description |
+| --- | --- |
 | [PugJS differences](pugjs-differences.md) | Review intentional differences when migrating templates |
 | [API reference](xref:Pug) | Browse the generated public API documentation |
