@@ -18,9 +18,16 @@
       }
     ],
     "dest": "../../../Artifacts/docs/Pug",
+    "template": [
+      "default",
+      "modern",
+      "templates/material",
+      "templates/pug"
+    ],
     "globalMetadata": {
       "_appTitle": "PUG",
-      "_disableNavbar": true,
+      "_appName": "PUG",
+      "_disableNavbar": false,
       "_disableContribution": true
     },
     "xrefService": ["https://xref.docs.microsoft.com/query?uid={uid}"]

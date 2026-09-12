@@ -10,6 +10,7 @@ pug/
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
 |       |-- Doc/                           DocFX documentation sources
+|       |   `-- templates/                 Material theme and PUG-specific DocFX customization
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
