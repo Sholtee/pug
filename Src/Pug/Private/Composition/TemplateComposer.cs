@@ -79,8 +79,6 @@ namespace Pug.Composition
             public void Dispose() => Reader.Dispose();
         }
 
-        private static readonly Func<SourceDocument, TextReader> s_fileSourceFactory = static document => File.OpenText(document.FilePath!);
-
         private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
 
         private readonly Func<SourceDocument, TextReader> _sourceFactory;
@@ -89,7 +87,7 @@ namespace Pug.Composition
 
         private readonly List<Token> _tokens = [];
 
-        private TemplateComposer(Func<SourceDocument, TextReader>? sourceFactory) => _sourceFactory = sourceFactory ?? s_fileSourceFactory;
+        private TemplateComposer(Func<SourceDocument, TextReader> sourceFactory) => _sourceFactory = sourceFactory;
 
         /// <summary>
         /// Adds a source to the active reference chain, rejecting circular references.
@@ -382,7 +380,7 @@ namespace Pug.Composition
         /// </summary>
         /// <param name="filePath">The entry template file path.</param>
         /// <param name="sourceFactory">The factory used to open the entry, included, and extended sources.</param>
-        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader>? sourceFactory = null)
+        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory)
         {
             TemplateComposer composer = new(sourceFactory);
 
@@ -395,9 +393,9 @@ namespace Pug.Composition
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
         /// <param name="sourceReader">The entry template text. This reader remains open.</param>
-        /// <param name="document">The entry source document, if known.</param>
         /// <param name="sourceFactory">The factory used to open included and extended sources.</param>
-        public static ComposedTemplate Compose(TextReader sourceReader, SourceDocument? document = null, Func<SourceDocument, TextReader>? sourceFactory = null)
+        /// <param name="document">The entry source document, if known.</param>
+        public static ComposedTemplate Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null)
         {
             TemplateComposer composer = new(sourceFactory);
 

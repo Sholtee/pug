@@ -1,10 +1,10 @@
-global::System.Boolean __hasValues_0 = false;
+global::System.Boolean __pug_hasValues_0 = false;
 foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(expression))
 {
-    __hasValues_0 = true;
-    __htmlWriter.WriteComment(" body");
+    __pug_hasValues_0 = true;
+    __pug_htmlWriter.WriteComment(" body");
 }
-if (!__hasValues_0)
+if (!__pug_hasValues_0)
 {
-    __htmlWriter.WriteComment(" empty");
+    __pug_htmlWriter.WriteComment(" empty");
 }

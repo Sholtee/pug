@@ -56,7 +56,7 @@ namespace Pug.Compilation.Tests
         {
             SourceException exception = Assert.Throws<SourceException>
             (
-                () => new TemplateCompiler().CompileText
+                () => new TemplateCompiler(CompilationOptions.Default).CompileText
                 (
                     File.ReadAllText(pugFile),
                     new SourceDocument(Path.GetFileName(pugFile), pugFile)

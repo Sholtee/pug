@@ -140,7 +140,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::System.String Title = __options.Data.Title;")
+                Is.EqualTo("global::System.String Title = __pug_options.Data.Title;")
             );
         }
 
@@ -169,8 +169,39 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("string Title = __options.Data.Title;")
+                Is.EqualTo("string Title = __pug_options.Data.Title;")
             );
+        }
+
+        [Test]
+        public void Lower_CustomInternalVariableNamePrefixShouldApplyToScaffolding()
+        {
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration
+            (
+                SourceTypes.PageData,
+                "Views/Page.pug",
+                new CodeGenerationOptions
+                {
+                    InternalVariableNamePrefix = "_custom_"
+                }
+            );
+
+            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            (
+                new Document([], new Block(), null),
+                request
+            );
+            MethodDeclarationSyntax renderMethod = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+            LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().First();
+            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.Statements.OfType<LocalDeclarationStatementSyntax>().Skip(1).Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(renderMethod.ParameterList.Parameters[0].Identifier.ValueText, Is.EqualTo("_custom_output"));
+                Assert.That(renderMethod.ParameterList.Parameters[1].Identifier.ValueText, Is.EqualTo("_custom_options"));
+                Assert.That(htmlWriter.Declaration.Variables.Single().Identifier.ValueText, Is.EqualTo("_custom_htmlWriter"));
+                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_options.Data.Title;"));
+            });
         }
 
         [Test]

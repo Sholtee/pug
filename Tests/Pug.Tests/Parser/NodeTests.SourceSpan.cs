@@ -9,6 +9,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Compilation;
     using Composition;
     using Lexer;
 
@@ -30,7 +31,7 @@ namespace Pug.Parser.Tests
             };
 
             using StringReader source = new("");
-            Parser parser = new(TemplateComposer.Compose(source));
+            Parser parser = new(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
 
             Assert.That(DoctypeNode.Parse(parser, token).Source, Is.EqualTo(Source(2, 3, 4)));
         }

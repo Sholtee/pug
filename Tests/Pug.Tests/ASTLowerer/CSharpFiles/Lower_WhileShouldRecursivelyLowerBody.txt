@@ -1,4 +1,4 @@
 while (condition)
 {
-    __htmlWriter.WriteComment(" body");
+    __pug_htmlWriter.WriteComment(" body");
 }

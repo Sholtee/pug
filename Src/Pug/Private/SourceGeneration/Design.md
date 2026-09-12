@@ -23,6 +23,15 @@ Source generation passes a `null` compilation context to `DocumentLowerer.Lower`
 It produces the same type syntax without collecting runtime metadata references;
 Roslyn already manages the consuming compilation's references.
 
+## Code-generation options
+
+The package exposes `PugInternalVariableNamePrefix` as a `CompilerVisibleProperty`.
+Source-generation orchestration reads `build_property.PugInternalVariableNamePrefix`
+from the global `AnalyzerConfigOptions`, converts it through
+`CodeGenerationOptions.FromAnalyzerConfigOptions`, and passes the resulting options
+to `LoweringRequest.CreateForSourceGeneration`. Missing properties retain the runtime
+default, so both generation paths produce identical scaffolding unless explicitly configured.
+
 ## High-level flow
 
 ```text

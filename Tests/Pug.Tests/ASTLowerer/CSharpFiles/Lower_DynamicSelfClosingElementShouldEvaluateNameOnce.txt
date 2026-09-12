@@ -1,2 +1,2 @@
-__htmlWriter.WriteStartElement((elementName).ToString());
-__htmlWriter.WriteEmptyElement(false);
+__pug_htmlWriter.WriteStartElement((elementName).ToString());
+__pug_htmlWriter.WriteEmptyElement(false);

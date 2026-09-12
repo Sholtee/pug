@@ -26,6 +26,7 @@ namespace Pug.ASTLowerer
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
     /// <param name="DataProperties">The public readable instance properties available to generated template code.</param>
+    /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
     internal sealed record LoweringRequest
@@ -33,6 +34,7 @@ namespace Pug.ASTLowerer
         TypeSyntax DataType,
         string GeneratedTypeName,
         IReadOnlyDictionary<string, TypeSyntax> DataProperties,
+        CodeGenerationOptions CodeGeneration,
         bool RequiresSerializableOutput,
         string? TemplatePath
     );
@@ -99,12 +101,20 @@ namespace Pug.ASTLowerer
         /// <param name="documentName">The machine-independent logical document name, or <see langword="null"/> for an anonymous template.</param>
         /// <param name="compilationContext">The context that collects runtime compilation dependencies.</param>
         /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
+        /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
         /// <remarks>
         /// A document with a non-empty logical name produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false)
+        public static LoweringRequest CreateForRuntime
+        (
+            Type dataType,
+            string? documentName,
+            CompilationContext compilationContext,
+            bool requiresSerializableOutput = false,
+            CodeGenerationOptions? codeGenerationOptions = null
+        )
         {
             TypeSyntax dataTypeSyntax = CreateType(compilationContext, dataType);
             string? templatePath = documentName is { Length: > 0 }
@@ -118,6 +128,7 @@ namespace Pug.ASTLowerer
                     ? CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
                 CreateRuntimeDataProperties(dataType, compilationContext),
+                codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 templatePath
             );
@@ -139,8 +150,9 @@ namespace Pug.ASTLowerer
         /// </summary>
         /// <param name="dataType">The semantic symbol of the template data type.</param>
         /// <param name="documentName">The machine-independent logical document name.</param>
+        /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
         /// <exception cref="ArgumentException"><paramref name="documentName"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName)
+        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName, CodeGenerationOptions? codeGenerationOptions = null)
         {
             if (string.IsNullOrWhiteSpace(documentName))
                 throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
@@ -153,6 +165,7 @@ namespace Pug.ASTLowerer
                 dataTypeSyntax,
                 CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax),
                 CreateSourceDataProperties(dataType),
+                codeGenerationOptions ?? CodeGenerationOptions.Default,
                 true,
                 templatePath
             );

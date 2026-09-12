@@ -11,27 +11,27 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/MergedUsings.pug")]
     internal static class Template_1AE3D158A10572D7B06FA519F779F697
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __pug_options)
         {
-            using global::Pug.Runtime.HtmlWriter __htmlWriter = new global::Pug.Runtime.HtmlWriter(__output)
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
             {
-                Formatting = __options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
+                Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            global::System.String Title = __options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __options.Data.Products;
-            global::System.Collections.IDictionary Attributes = __options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = __options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = __options.Data.IsAdmin;
-            global::System.String ElementName = __options.Data.ElementName;
-            global::System.String TrustedHtml = __options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = __options.Data.Body;
+            global::System.String Title = __pug_options.Data.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Data.Products;
+            global::System.Collections.IDictionary Attributes = __pug_options.Data.Attributes;
+            global::System.Boolean IsAuthenticated = __pug_options.Data.IsAuthenticated;
+            global::System.Boolean IsAdmin = __pug_options.Data.IsAdmin;
+            global::System.String ElementName = __pug_options.Data.ElementName;
+            global::System.String TrustedHtml = __pug_options.Data.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Data.Body;
             async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
             {
-                __htmlWriter.WriteStartElement("section");
+                __pug_htmlWriter.WriteStartElement("section");
                 {
-                    __htmlWriter.WriteStartElement("h1");
+                    __pug_htmlWriter.WriteStartElement("h1");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
 await Task.FromResult(heading)
@@ -41,10 +41,10 @@ await Task.FromResult(heading)
                         );
                     }
 
-                    __htmlWriter.WriteFullEndElement();
-                    __htmlWriter.WriteStartElement("p");
+                    __pug_htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
 
 #line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
 count.ToString("N0", CultureInfo.InvariantCulture)
@@ -54,10 +54,10 @@ count.ToString("N0", CultureInfo.InvariantCulture)
                         );
                     }
 
-                    __htmlWriter.WriteFullEndElement();
+                    __pug_htmlWriter.WriteFullEndElement();
                 }
 
-                __htmlWriter.WriteFullEndElement();
+                __pug_htmlWriter.WriteFullEndElement();
             }
 
 #line (6, 3) - (6, 49) "MergedUsings.pug"

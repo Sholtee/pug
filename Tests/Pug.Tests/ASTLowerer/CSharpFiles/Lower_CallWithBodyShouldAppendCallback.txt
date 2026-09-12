@@ -1,4 +1,4 @@
 await panel("Details", block: new global::Pug.Runtime.MixinBlock(async () =>
 {
-    __htmlWriter.WriteComment(" caller");
+    __pug_htmlWriter.WriteComment(" caller");
 }));

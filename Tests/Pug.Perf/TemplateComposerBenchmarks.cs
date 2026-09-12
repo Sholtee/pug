@@ -71,8 +71,8 @@ namespace Pug.Perf
             return TemplateComposer.Compose
             (
                 source,
-                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
-                static _ => new StringReader(s_source)
+                static _ => new StringReader(s_source),
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug"))
             ).Tokens.Count;
         }
     }

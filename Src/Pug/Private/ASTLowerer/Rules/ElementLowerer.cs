@@ -90,8 +90,8 @@ namespace Pug.ASTLowerer
                     node.Source.Document
                 );
 
-            // __htmlWriter.WriteStartElement("div"); or
-            // __htmlWriter.WriteStartElement((elementName).ToString());
+            // __pug_htmlWriter.WriteStartElement("div"); or
+            // __pug_htmlWriter.WriteStartElement((elementName).ToString());
             ExpressionSyntax
                 sourceName = context.SetSourceMapping(node.Name),
                 name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
@@ -163,7 +163,7 @@ namespace Pug.ASTLowerer
                 // Call the extension as a fully qualified static method because generated documents do not import
                 // Pug.Runtime:
                 //   global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-                //       __htmlWriter, false, new global::Pug.Runtime.AttributeItem(...), ...);
+                //       __pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem(...), ...);
                 attributes.Insert(0, context.HtmlWriter);
                 attributes.Insert(1, CreateLiteral(context, terse));
 
