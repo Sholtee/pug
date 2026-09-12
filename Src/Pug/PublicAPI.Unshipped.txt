@@ -5,7 +5,6 @@ Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string!
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void
 Pug.Compilation.CompilationOptions
 Pug.Compilation.CompilationOptions.CodeGeneration.init -> void
-Pug.Compilation.CompilationOptions.CompilationOptions() -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.get -> Pug.CodeGenerationOptions!
 Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutable.ImmutableList<System.Reflection.Assembly!>!
 Pug.Compilation.CompilationOptions.References.init -> void

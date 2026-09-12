@@ -25,7 +25,7 @@ namespace Pug.Compilation
     /// </remarks>
     /// <example>
     /// <code>
-    /// TemplateCompiler compiler = new();
+    /// TemplateCompiler compiler = new(CompilationOptions.Default);
     /// RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
     /// await page(output, new Options&lt;PageData&gt;(data));
     ///
@@ -36,7 +36,7 @@ namespace Pug.Compilation
     /// <remarks>
     /// Creates a compiler with a snapshot of the supplied settings.
     /// </remarks>
-    /// <param name="options">Compilation settings, or <see langword="null"/> to use the defaults.</param>
+    /// <param name="options">Compilation settings.</param>
     public sealed class TemplateCompiler(CompilationOptions options)
     {
         #region Private

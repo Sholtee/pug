@@ -20,6 +20,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Compilation;
     using Composition;
     using Exceptions;
     using Lexer;
@@ -109,7 +110,7 @@ namespace Pug.Parser.Tests
         {
             try
             {
-                ComposedTemplate template = TemplateComposer.Compose(pugFile);
+                ComposedTemplate template = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
                 return JsonSerializer.SerializeToNode(new Parser(template).Parse(), s_serializerOptions);
             }
 #pragma warning disable CA1031

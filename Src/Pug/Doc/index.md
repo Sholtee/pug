@@ -13,7 +13,7 @@ The public runtime compilation API is in `Pug.Compilation`. `TemplateCompiler` c
 using Pug;
 using Pug.Compilation;
 
-TemplateCompiler compiler = new();
+TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
 await page(output, new Options<PageData>(data));
@@ -164,6 +164,8 @@ Runtime compilation declares its data contract through `Compile<TData>(Stream)`,
 ```csharp
 [assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
 ```
+
+The exported member name must be a non-empty C# identifier.
 
 At render entry, each public readable instance property is copied from `Options<TData>.Data` into a local variable with the same name. Template expressions can therefore use those properties directly, similar to JavaScript's `with` keyword but with C# type checking. Template data should be a simple POCO with cheap, side-effect-free property getters.
 

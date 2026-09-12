@@ -19,8 +19,10 @@ namespace Pug.Compilation
     /// </remarks>
     /// <example>
     /// <code>
-    /// CompilationOptions options = new();                            
-    /// options.References.Add(typeof(TemplateHelpers).Assembly);             TODO: FIX THIS
+    /// CompilationOptions options = new()
+    /// {
+    ///     References = [typeof(TemplateHelpers).Assembly]
+    /// };
     /// TemplateCompiler compiler = new(options);
     /// </code>
     /// </example>
@@ -57,8 +59,12 @@ namespace Pug.Compilation
         public Func<SourceDocument, TextReader> SourceFactory { get; init; } = static document => File.OpenText(document.FilePath);
 
         /// <summary>
-        /// TODO
+        /// Gets the default runtime compilation settings.
         /// </summary>
+        /// <remarks>
+        /// The default settings use <see cref="CodeGenerationOptions.Default"/>, add no assembly references,
+        /// and open template sources from the filesystem.
+        /// </remarks>
         public static CompilationOptions Default { get; } = new();
     }
 }

@@ -45,6 +45,12 @@ namespace Pug.Tests
         );
 
         [Test]
+        public static void Constructor_ShouldThrowForInvalidMemberName() => Assert.Throws<ArgumentException>
+        (
+            static () => _ = new PugTemplateAttribute("Views/Page.pug", typeof(string), "1")
+        );
+
+        [Test]
         public static void AttributeUsage_ShouldAllowMultipleAssemblyAttributes()
         {
             AttributeUsageAttribute usage = typeof(PugTemplateAttribute).GetCustomAttribute<AttributeUsageAttribute>()!;

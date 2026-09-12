@@ -21,7 +21,7 @@ namespace Pug
     public sealed record CodeGenerationOptions
     {
         /// <summary>
-        /// The default prefix reserved for generated parameters and local variables. It is is <c>__</c>.
+        /// The default prefix reserved for generated parameters and local variables. It is <c>__</c>.
         /// </summary>
         public const string DefaultInternalVariableNamePrefix = "__";
 
@@ -52,7 +52,7 @@ namespace Pug
 
 
         /// <summary>
-        /// TODO
+        /// Gets the default code-generation settings.
         /// </summary>
         public static CodeGenerationOptions Default { get; } = new();
     }

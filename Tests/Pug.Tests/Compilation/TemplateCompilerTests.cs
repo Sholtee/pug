@@ -17,8 +17,10 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task Compile_StreamShouldRenderAndLeaveSourceOpen()
         {
-            CompilationOptions options = new();
-            options.References.Add(typeof(TemplateCompilerTests).Assembly);
+            CompilationOptions options = new()
+            {
+                References = [typeof(TemplateCompilerTests).Assembly]
+            };
             TemplateCompiler compiler = new(options);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
             using MemoryStream output = new();
@@ -42,7 +44,7 @@ namespace Pug.Compilation.Tests
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p= ElementName"));
             using MemoryStream output = new();
 
-            RenderDelegate<TemplateData> render = new TemplateCompiler().Compile<TemplateData>(source);
+            RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).Compile<TemplateData>(source);
             await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
 
             Assert.Multiple
@@ -58,7 +60,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_ShouldRender()
         {
-            RenderDelegate render = new TemplateCompiler().CompileText("p Text");
+            RenderDelegate render = new TemplateCompiler(CompilationOptions.Default).CompileText("p Text");
             using MemoryStream output = new();
 
             await render(output, new Options()).ConfigureAwait(false);
@@ -69,7 +71,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_GenericShouldRenderData()
         {
-            RenderDelegate<TemplateData> render = new TemplateCompiler().CompileText<TemplateData>("p= ElementName");
+            RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
             using MemoryStream output = new();
 
             await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
@@ -87,7 +89,7 @@ namespace Pug.Compilation.Tests
                 using (StreamWriter writer = File.CreateText(path))
                     await writer.WriteAsync("p File").ConfigureAwait(false);
 
-                RenderDelegate render = new TemplateCompiler().CompileFile(path);
+                RenderDelegate render = new TemplateCompiler(CompilationOptions.Default).CompileFile(path);
                 using MemoryStream output = new();
 
                 await render(output, new Options()).ConfigureAwait(false);
@@ -110,7 +112,7 @@ namespace Pug.Compilation.Tests
                 using (StreamWriter writer = File.CreateText(path))
                     await writer.WriteAsync("p= ElementName").ConfigureAwait(false);
 
-                RenderDelegate<TemplateData> render = new TemplateCompiler().CompileFile<TemplateData>(path);
+                RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).CompileFile<TemplateData>(path);
                 using MemoryStream output = new();
 
                 await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);

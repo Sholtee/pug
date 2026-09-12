@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
+    using Compilation;
     using Composition;
     using Exceptions;
     using Lexer;
@@ -28,7 +29,7 @@ namespace Pug.Parser.Tests
         protected static Document ParseDocument(string input)
         {
             using StringReader source = new(input);
-            ComposedTemplate tokens = TemplateComposer.Compose(source, TestDocument);
+            ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory, TestDocument);
 
             return new Parser(tokens).Parse();
         }

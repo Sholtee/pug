@@ -10,6 +10,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace Pug.Perf
 {
+    using Compilation;
     using Composition;
     using Parser;
 
@@ -35,7 +36,7 @@ namespace Pug.Perf
         public object Parse()
         {
             using StringReader source = new(_source);
-            ComposedTemplate tokens = TemplateComposer.Compose(source);
+            ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory);
 
             return new Parser(tokens).Parse();
         }

@@ -183,6 +183,18 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void CreateForSourceGeneration_ShouldExposeCodeGenerationOptions()
+        {
+            CodeGenerationOptions options = new()
+            {
+                InternalVariableNamePrefix = "_pug_"
+            };
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug", options);
+
+            Assert.That(request.CodeGeneration, Is.EqualTo(options));
+        }
+
+        [Test]
         public void CreateForSourceGeneration_MissingDocumentNameShouldThrow()
         {
             ArgumentException exception = Assert.Throws<ArgumentException>

@@ -13,7 +13,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Allocate_RepeatedPrefixShouldIncrementSuffix()
         {
-            GeneratedNameAllocator allocator = new();
+            GeneratedNameAllocator allocator = new(CodeGenerationOptions.Default);
             string
                 first = allocator.Allocate("entry"),
                 second = allocator.Allocate("entry");
@@ -28,7 +28,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Allocate_DifferentPrefixShouldStartAtZero()
         {
-            GeneratedNameAllocator allocator = new();
+            GeneratedNameAllocator allocator = new(CodeGenerationOptions.Default);
             string
                 entry = allocator.Allocate("entry"),
                 hasValues = allocator.Allocate("hasValues");
@@ -38,6 +38,20 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(entry, Is.EqualTo("__entry_0"));
                 Assert.That(hasValues, Is.EqualTo("__hasValues_0"));
             });
+        }
+
+        [Test]
+        public void Allocate_CustomInternalVariableNamePrefixShouldBeApplied()
+        {
+            GeneratedNameAllocator allocator = new
+            (
+                new CodeGenerationOptions
+                {
+                    InternalVariableNamePrefix = "_pug_"
+                }
+            );
+
+            Assert.That(allocator.Allocate("entry"), Is.EqualTo("_pug_entry_0"));
         }
     }
 }

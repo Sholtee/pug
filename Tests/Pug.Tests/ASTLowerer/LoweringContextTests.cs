@@ -327,6 +327,22 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Constructor_ShouldCreateOutputIdentifier()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.Output.ToString(), Is.EqualTo("__output"));
+        }
+
+        [Test]
+        public void Output_ShouldReturnCachedExpression()
+        {
+            LoweringContext context = CreateContext();
+
+            Assert.That(context.Output, Is.SameAs(context.Output));
+        }
+
+        [Test]
         public void Constructor_ShouldCreateGeneratedNameAllocator()
         {
             LoweringContext context = CreateContext();

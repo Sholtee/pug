@@ -174,6 +174,37 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Lower_CustomInternalVariableNamePrefixShouldApplyToScaffolding()
+        {
+            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration
+            (
+                SourceTypes.PageData,
+                "Views/Page.pug",
+                new CodeGenerationOptions
+                {
+                    InternalVariableNamePrefix = "_pug_"
+                }
+            );
+
+            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            (
+                new Document([], new Block(), null),
+                request
+            );
+            MethodDeclarationSyntax renderMethod = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+            LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().First();
+            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.Statements.OfType<LocalDeclarationStatementSyntax>().Skip(1).Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(renderMethod.ParameterList.Parameters[0].Identifier.ValueText, Is.EqualTo("_pug_output"));
+                Assert.That(renderMethod.ParameterList.Parameters[1].Identifier.ValueText, Is.EqualTo("_pug_options"));
+                Assert.That(htmlWriter.Declaration.Variables.Single().Identifier.ValueText, Is.EqualTo("_pug_htmlWriter"));
+                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _pug_options.Data.Title;"));
+            });
+        }
+
+        [Test]
         public void Lower_ShouldCreateDocumentScaffoldingAndLowerBody()
         {
             LoweringRuleSet rules = new LoweringRuleSet().Register<DoctypeNode>
