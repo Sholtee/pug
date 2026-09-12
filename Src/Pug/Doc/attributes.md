@@ -1,6 +1,7 @@
 # Attributes
 
-Put attributes in parentheses after a tag. Commas are optional, and an
+Put attributes in parentheses after a tag. Separate unambiguous attributes with
+whitespace, or use commas to terminate their expressions explicitly. An
 attribute list may span multiple lines:
 
 ```pug
