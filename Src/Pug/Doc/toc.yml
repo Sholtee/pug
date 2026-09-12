@@ -1,5 +1,7 @@
 - name: Guides
   items:
+  - name: Installation
+    href: installation.md
   - name: Beginner's guide
     href: index.md
   - name: PUG basics

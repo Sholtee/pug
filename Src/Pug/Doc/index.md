@@ -1,5 +1,7 @@
 # PUG
 
+[![NuGet Version](https://img.shields.io/nuget/v/Pug.NET)](https://www.nuget.org/packages/Pug.NET)
+
 PUG is an early-stage .NET implementation of the Pug template language. It
 uses C# for template expressions and supports both runtime compilation and
 source-generated templates.
@@ -9,6 +11,10 @@ PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where
 templates, start with [PugJS differences](pugjs-differences.md).
 
 ## Get started
+
+Install the [`Pug.NET`](https://www.nuget.org/packages/Pug.NET) package from
+NuGet. See the [installation guide](installation.md) for .NET CLI, Visual
+Studio Package Manager Console, and project-file instructions.
 
 ### Compile and render a template
 
