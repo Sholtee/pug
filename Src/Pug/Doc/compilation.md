@@ -77,14 +77,14 @@ authors must avoid.
 
 ### Reuse named templates
 
-Set `CompilationOptions.TryResolveFromContext` to reuse a named runtime template
+Set `CompilationOptions.ReuseNamedRenderers` to reuse a named runtime template
 that has already been loaded in the scope selected by the compiled assembly
 loader:
 
 ```csharp
 CompilationOptions options = new()
 {
-    TryResolveFromContext = true
+    ReuseNamedRenderers = true
 };
 TemplateCompiler compiler = new(options);
 ```
@@ -128,7 +128,7 @@ Compilation is synchronous and captures a snapshot of the complete template.
 The resulting delegate can be reused and invoked concurrently when its output
 streams, model objects, and filters are safe for concurrent use. The compiler
 does not reload or unload compiled templates. It does not reuse runtime
-compilations unless `CompilationOptions.TryResolveFromContext` is enabled for a
+compilations unless `CompilationOptions.ReuseNamedRenderers` is enabled for a
 named template.
 
 The compiled assembly loader controls where generated renderers are loaded.

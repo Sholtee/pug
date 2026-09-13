@@ -23,7 +23,7 @@ namespace Pug.Compilation
     /// <remarks>
     /// Keep the returned delegate for subsequent renders. Each compilation has independent state.
     /// Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
-    /// <see cref="CompilationOptions.TryResolveFromContext"/> can reuse the first renderer loaded for a named
+    /// <see cref="CompilationOptions.ReuseNamedRenderers"/> can reuse the first renderer loaded for a named
     /// template and model assembly through <see cref="CompilationOptions.AssemblyLoader"/>.
     /// Use source-generated templates when dynamic code generation is unavailable.
     /// </remarks>
@@ -64,15 +64,15 @@ namespace Pug.Compilation
                 codeGenerationOptions: options.CodeGeneration
             );
 
-            bool resolveFromContext = options.TryResolveFromContext && request.TemplatePath is not null;
+            bool reuseNamedRenderer = options.ReuseNamedRenderers && request.TemplatePath is not null;
 
             string
                 typeName = $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
-                assemblyName = resolveFromContext ? typeName : $"Pug.Generated.{Guid.NewGuid():N}";
+                assemblyName = reuseNamedRenderer ? typeName : $"Pug.Generated.{Guid.NewGuid():N}";
 
             Assembly
                 contextAssembly = typeof(TData).Assembly,
-                assembly = resolveFromContext
+                assembly = reuseNamedRenderer
                     ? CompiledAssemblyCache.GetOrAdd
                     (
                         new CompiledAssemblyRequest
@@ -87,7 +87,7 @@ namespace Pug.Compilation
                     : CompileAssembly();
 
             return (RenderDelegate<TData>) assembly
-                .GetType($"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}", throwOnError: true)
+                .GetType(typeName, throwOnError: true)
                 .GetMethod(DocumentLowerer.RenderMethodName.Text, BindingFlags.Public | BindingFlags.Static)
                 .CreateDelegate(typeof(RenderDelegate<TData>));
 

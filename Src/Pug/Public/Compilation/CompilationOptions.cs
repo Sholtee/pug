@@ -69,7 +69,7 @@ namespace Pug.Compilation
         public Func<SourceDocument, TextReader> SourceFactory { get; init; } = static document => File.OpenText(document.FilePath);
 
         /// <summary>
-        /// Gets a value indicating whether named templates are resolved through <see cref="AssemblyLoader"/> before compilation.
+        /// Gets a value indicating whether renderers for named templates are reused across compiler instances.
         /// </summary>
         /// <remarks>
         /// The default is <see langword="false"/>. When enabled, the normalized non-empty
@@ -78,7 +78,7 @@ namespace Pug.Compilation
         /// renderer is reused for that identity for the lifetime of the model assembly; later source and compilation
         /// option changes are not observed. Anonymous templates are always compiled independently.
         /// </remarks>
-        public bool TryResolveFromContext { get; init; }
+        public bool ReuseNamedRenderers { get; init; }
 
         /// <summary>
         /// Gets the default runtime compilation settings.
