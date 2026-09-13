@@ -97,8 +97,9 @@ namespace Pug.Tests
                     output,
                     RegisterFilters
                     (
-                        new Options<PugTestData>(data)
+                        new Options<PugTestData>
                         {
+                            Data = data,
                             PrettyPrint = prettyPrint
                         }
                     )

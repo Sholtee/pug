@@ -12,7 +12,7 @@ using Pug.Compilation;
 TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
-await page(output, new Options<PageData>(data));
+await page(output, new Options<PageData> { Data = data });
 ```
 
 A template that does not use model data can be compiled without a type

@@ -53,13 +53,10 @@ namespace Pug.Tests
             )
         );
 
-        private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : Options
+        private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : Options => options with
         {
-            foreach (KeyValuePair<string, FilterDelegate> filter in s_filters)
-                options.Filters.Add(filter.Key, filter.Value);
-
-            return options;
-        }
+            Filters = options.Filters.AddRange(s_filters)
+        };
 
         private static ValueTask<string> Uppercase(string content, IReadOnlyDictionary<string, object?> _) => new(content.ToUpperInvariant());
 

@@ -14,10 +14,13 @@ namespace Pug.Tests
     internal sealed class OptionsTests
     {
         [Test]
-        public static void Constructor_ShouldExposeDataAndEmptyFilterRegistry()
+        public static void Initializer_ShouldExposeDataAndEmptyFilterRegistry()
         {
             object data = new();
-            Options<object> options = new(data);
+            Options<object> options = new()
+            {
+                Data = data
+            };
 
             Assert.Multiple(() =>
             {
@@ -28,23 +31,29 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void Constructor_ShouldThrowForNullData() => Assert.Throws<ArgumentNullException>
+        public static void Data_ShouldThrowForNullValue() => Assert.Throws<ArgumentNullException>
         (
-            static () => _ = new Options<string>(null!)
+            static () => _ = new Options<string>
+            {
+                Data = null!
+            }
         );
 
         [Test]
-        public static void Filters_ShouldBeCaseInsensitiveAndMutable()
+        public static void Filters_ShouldBeCaseInsensitiveAndImmutable()
         {
-            Options<object> options = new(new object());
+            Options options = new();
             FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
-
-            options.Filters["markdown"] = filter;
+            Options updatedOptions = options with
+            {
+                Filters = options.Filters.Add("markdown", filter)
+            };
 
             Assert.Multiple(() =>
             {
-                Assert.That(options.Filters["markdown"], Is.SameAs(filter));
-                Assert.That(options.Filters["MARKDOWN"], Is.SameAs(filter));
+                Assert.That(options.Filters, Is.Empty);
+                Assert.That(updatedOptions.Filters["markdown"], Is.SameAs(filter));
+                Assert.That(updatedOptions.Filters["MARKDOWN"], Is.SameAs(filter));
             });
         }
 
@@ -59,7 +68,14 @@ namespace Pug.Tests
                 return default;
             };
 
-            ValueTask render = renderer(null!, new Options<string>(c_data));
+            ValueTask render = renderer
+            (
+                null!,
+                new Options<string>
+                {
+                    Data = c_data
+                }
+            );
 
             Assert.That(actualData, Is.EqualTo(c_data));
             return render.AsTask();
