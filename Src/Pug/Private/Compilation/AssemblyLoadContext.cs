@@ -21,9 +21,11 @@ namespace Pug.Compilation
     /// </remarks>
     internal static class AssemblyLoadContext
     {
-        private static readonly Func<Assembly, Stream, Assembly>? s_loader = BuildLoader();
+        private delegate Assembly LoadFromStreamDelegate(Assembly useContextOf, Stream stream);
 
-        private static Func<Assembly, Stream, Assembly>? BuildLoader()
+        private static readonly LoadFromStreamDelegate? s_loader = BuildLoader();
+
+        private static LoadFromStreamDelegate? BuildLoader()
         {
             Type? assemblyLoadContextType = Type.GetType("System.Runtime.Loader.AssemblyLoadContext, System.Runtime.Loader", throwOnError: false);
             if (assemblyLoadContextType is null)
@@ -34,7 +36,7 @@ namespace Pug.Compilation
                 stream = Expression.Parameter(typeof(Stream), nameof(stream));
 
             return Expression
-                .Lambda<Func<Assembly, Stream, Assembly>>
+                .Lambda<LoadFromStreamDelegate>
                 (
                     Expression.Call
                     (
