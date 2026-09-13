@@ -150,7 +150,9 @@ await greeting(output, new Options());</code></pre>
 
   <h2 id="Pug_Compilation_TemplateCompiler_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation has independent state.
-Runtime compilation loads a new assembly and does not provide an unloading mechanism.
+Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
+<a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers">ReuseNamedRenderers</a> can reuse the first renderer loaded for a named
+template and model assembly through <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a>.
 Use source-generated templates when dynamic code generation is unavailable.</p>
 </div>
 
@@ -198,7 +200,9 @@ await greeting(output, new Options());</code></pre>
 
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation has independent state.
-Runtime compilation loads a new assembly and does not provide an unloading mechanism.
+Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
+<a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers">ReuseNamedRenderers</a> can reuse the first renderer loaded for a named
+template and model assembly through <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a>.
 Use source-generated templates when dynamic code generation is unavailable.</p>
 </div>
 

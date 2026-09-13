@@ -125,14 +125,52 @@ TemplateCompiler compiler = new(options);
 <p>See <a href="data-and-csharp.html#reserved-generated-names">reserved generated names</a>
 for the equivalent source-generation setting and the identifiers that template
 authors must avoid.</p>
+<h3 id="reuse-named-templates">Reuse named templates</h3>
+<p>Set <code>CompilationOptions.ReuseNamedRenderers</code> to reuse a named runtime template
+that has already been loaded in the scope selected by the compiled assembly
+loader:</p>
+<pre><code class="lang-csharp">CompilationOptions options = new()
+{
+    ReuseNamedRenderers = true
+};
+TemplateCompiler compiler = new(options);
+</code></pre>
+<p>The normalized non-empty <code>SourceDocument.Name</code> and model type identify the
+generated assembly. Concurrent compiler instances targeting the same identity
+share one compilation. The first successfully loaded renderer remains associated
+with that identity for the lifetime of the model assembly, so later source,
+reference, source-factory, and code-generation option changes are not observed.</p>
+<p><code>CompileFile</code> uses its supplied path as the logical document name. <code>Compile</code> and
+<code>CompileText</code> participate only when supplied a <code>SourceDocument</code> with a non-empty
+name. Anonymous stream and text templates are always compiled independently.</p>
+<h3 id="isolated-assembly-loading">Isolated assembly loading</h3>
+<p>By default, PUG searches the current application domain and loads generated
+assemblies using the APIs available in .NET Standard 2.0. This portable behavior
+does not select a dedicated <code>System.Runtime.Loader.AssemblyLoadContext</code>.</p>
+<p>When a model type belongs to a dedicated context, supply an
+<code>ICompiledAssemblyLoader</code> that finds and loads generated assemblies in the
+context associated with the supplied model assembly. This is required by some
+test runners and plug-in hosts to preserve runtime type identity:</p>
+<pre><code class="lang-csharp">CompilationOptions options = CompilationOptions.Default with
+{
+    AssemblyLoader = new AssemblyLoadContextCompiledAssemblyLoader()
+};
+TemplateCompiler compiler = new(options);
+</code></pre>
+<p>The repository test project contains a complete, tested
+<a href="https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextCompiledAssemblyLoader.cs">AssemblyLoadContext implementation</a>
+that can be copied into a .NET Core or modern .NET application.</p>
 <h2 id="compilation-lifecycle">Compilation lifecycle</h2>
 <p>Compilation is synchronous and captures a snapshot of the complete template.
 The resulting delegate can be reused and invoked concurrently when its output
 streams, model objects, and filters are safe for concurrent use. The compiler
-does not cache, reload, or unload compiled templates.</p>
-<p>Generated renderers are loaded into the same runtime assembly-load context as
-their model type, so strongly typed delegates remain compatible when the model
-comes from a plug-in or test context.</p>
+does not reload or unload compiled templates. It does not reuse runtime
+compilations unless <code>CompilationOptions.ReuseNamedRenderers</code> is enabled for a
+named template.</p>
+<p>The compiled assembly loader controls where generated renderers are loaded.
+Use a context-aware implementation when the model comes from an isolated
+plug-in or test context so strongly typed delegates retain compatible runtime
+type identities.</p>
 <p>Runtime compilation requires dynamic code generation and is not compatible
 with Native AOT. Use <a href="source-generation.html">source-generated templates</a> when
 dynamic code generation is unavailable.</p>

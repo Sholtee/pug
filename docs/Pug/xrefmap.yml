@@ -91,6 +91,18 @@ references:
   fullName.vb: Pug.Compilation.CompilationOptions.New
   nameWithType: CompilationOptions.CompilationOptions
   nameWithType.vb: CompilationOptions.New
+- uid: Pug.Compilation.CompilationOptions.AssemblyLoader
+  name: AssemblyLoader
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader
+  commentId: P:Pug.Compilation.CompilationOptions.AssemblyLoader
+  fullName: Pug.Compilation.CompilationOptions.AssemblyLoader
+  nameWithType: CompilationOptions.AssemblyLoader
+- uid: Pug.Compilation.CompilationOptions.AssemblyLoader*
+  name: AssemblyLoader
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader_
+  commentId: Overload:Pug.Compilation.CompilationOptions.AssemblyLoader
+  fullName: Pug.Compilation.CompilationOptions.AssemblyLoader
+  nameWithType: CompilationOptions.AssemblyLoader
 - uid: Pug.Compilation.CompilationOptions.CodeGeneration
   name: CodeGeneration
   href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_CodeGeneration
@@ -127,6 +139,18 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.References
   fullName: Pug.Compilation.CompilationOptions.References
   nameWithType: CompilationOptions.References
+- uid: Pug.Compilation.CompilationOptions.ReuseNamedRenderers
+  name: ReuseNamedRenderers
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers
+  commentId: P:Pug.Compilation.CompilationOptions.ReuseNamedRenderers
+  fullName: Pug.Compilation.CompilationOptions.ReuseNamedRenderers
+  nameWithType: CompilationOptions.ReuseNamedRenderers
+- uid: Pug.Compilation.CompilationOptions.ReuseNamedRenderers*
+  name: ReuseNamedRenderers
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers_
+  commentId: Overload:Pug.Compilation.CompilationOptions.ReuseNamedRenderers
+  fullName: Pug.Compilation.CompilationOptions.ReuseNamedRenderers
+  nameWithType: CompilationOptions.ReuseNamedRenderers
 - uid: Pug.Compilation.CompilationOptions.SourceFactory
   name: SourceFactory
   href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_SourceFactory
@@ -139,6 +163,39 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.SourceFactory
   fullName: Pug.Compilation.CompilationOptions.SourceFactory
   nameWithType: CompilationOptions.SourceFactory
+- uid: Pug.Compilation.ICompiledAssemblyLoader
+  name: ICompiledAssemblyLoader
+  href: api/Pug.Compilation.ICompiledAssemblyLoader.html
+  commentId: T:Pug.Compilation.ICompiledAssemblyLoader
+  fullName: Pug.Compilation.ICompiledAssemblyLoader
+  nameWithType: ICompiledAssemblyLoader
+- uid: Pug.Compilation.ICompiledAssemblyLoader.Find(System.Reflection.Assembly,System.String)
+  name: Find(Assembly, string)
+  href: api/Pug.Compilation.ICompiledAssemblyLoader.html#Pug_Compilation_ICompiledAssemblyLoader_Find_System_Reflection_Assembly_System_String_
+  commentId: M:Pug.Compilation.ICompiledAssemblyLoader.Find(System.Reflection.Assembly,System.String)
+  name.vb: Find(Assembly, String)
+  fullName: Pug.Compilation.ICompiledAssemblyLoader.Find(System.Reflection.Assembly, string)
+  fullName.vb: Pug.Compilation.ICompiledAssemblyLoader.Find(System.Reflection.Assembly, String)
+  nameWithType: ICompiledAssemblyLoader.Find(Assembly, string)
+  nameWithType.vb: ICompiledAssemblyLoader.Find(Assembly, String)
+- uid: Pug.Compilation.ICompiledAssemblyLoader.Find*
+  name: Find
+  href: api/Pug.Compilation.ICompiledAssemblyLoader.html#Pug_Compilation_ICompiledAssemblyLoader_Find_
+  commentId: Overload:Pug.Compilation.ICompiledAssemblyLoader.Find
+  fullName: Pug.Compilation.ICompiledAssemblyLoader.Find
+  nameWithType: ICompiledAssemblyLoader.Find
+- uid: Pug.Compilation.ICompiledAssemblyLoader.Load(System.Reflection.Assembly,System.IO.Stream)
+  name: Load(Assembly, Stream)
+  href: api/Pug.Compilation.ICompiledAssemblyLoader.html#Pug_Compilation_ICompiledAssemblyLoader_Load_System_Reflection_Assembly_System_IO_Stream_
+  commentId: M:Pug.Compilation.ICompiledAssemblyLoader.Load(System.Reflection.Assembly,System.IO.Stream)
+  fullName: Pug.Compilation.ICompiledAssemblyLoader.Load(System.Reflection.Assembly, System.IO.Stream)
+  nameWithType: ICompiledAssemblyLoader.Load(Assembly, Stream)
+- uid: Pug.Compilation.ICompiledAssemblyLoader.Load*
+  name: Load
+  href: api/Pug.Compilation.ICompiledAssemblyLoader.html#Pug_Compilation_ICompiledAssemblyLoader_Load_
+  commentId: Overload:Pug.Compilation.ICompiledAssemblyLoader.Load
+  fullName: Pug.Compilation.ICompiledAssemblyLoader.Load
+  nameWithType: ICompiledAssemblyLoader.Load
 - uid: Pug.Compilation.TemplateCompiler
   name: TemplateCompiler
   href: api/Pug.Compilation.TemplateCompiler.html

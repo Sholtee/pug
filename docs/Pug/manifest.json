@@ -32,6 +32,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.Compilation.ICompiledAssemblyLoader.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.Compilation.ICompiledAssemblyLoader.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.Compilation.ICompiledAssemblyLoader",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.Compilation.ICompiledAssemblyLoader.yml\" sourcestartlinenumber=\"1\">Finds and loads assemblies produced by runtime template compilation.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/api/Pug.Compilation.TemplateCompiler.yml",
       "output": {
         ".html": {

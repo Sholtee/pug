@@ -193,6 +193,43 @@ Model data and filters belong to the options supplied when rendering.</p>
 </h2>
 
 
+  <a id="Pug_Compilation_CompilationOptions_AssemblyLoader_" data-uid="Pug.Compilation.CompilationOptions.AssemblyLoader*"></a>
+
+  <h3 id="Pug_Compilation_CompilationOptions_AssemblyLoader" data-uid="Pug.Compilation.CompilationOptions.AssemblyLoader">
+  AssemblyLoader
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationOptions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the strategy used to find and load assemblies produced by runtime template compilation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ICompiledAssemblyLoader AssemblyLoader { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Pug.Compilation.ICompiledAssemblyLoader.html">ICompiledAssemblyLoader</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="Pug_Compilation_CompilationOptions_AssemblyLoader_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The default searches the current application domain and loads assemblies using APIs available
+in .NET Standard 2.0. Supply a custom implementation when model types are loaded into an isolated
+runtime assembly-loading scope. The loader must support concurrent calls.</p>
+</div>
+
+
+
+
   <a id="Pug_Compilation_CompilationOptions_CodeGeneration_" data-uid="Pug.Compilation.CompilationOptions.CodeGeneration*"></a>
 
   <h3 id="Pug_Compilation_CompilationOptions_CodeGeneration" data-uid="Pug.Compilation.CompilationOptions.CodeGeneration">
@@ -257,8 +294,8 @@ Model data and filters belong to the options supplied when rendering.</p>
 
 
   <h4 class="section" id="Pug_Compilation_CompilationOptions_Default_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The default settings use <a class="xref" href="Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default">Default</a>, add no assembly references,
-and open template sources from the filesystem.</p>
+  <div class="markdown level1 remarks"><p>The default settings use <a class="xref" href="Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default">Default</a>, the default compiled assembly loader,
+add no assembly references, open template sources from the filesystem, and do not resolve named templates.</p>
 </div>
 
 
@@ -296,6 +333,45 @@ and open template sources from the filesystem.</p>
   <div class="markdown level1 remarks"><p>Framework references, the model assembly, and assemblies required by generated code are
 collected automatically. Additional assemblies and their direct dependencies must be loadable
 and have physical assembly files. Dynamic assemblies are not supported.</p>
+</div>
+
+
+
+
+  <a id="Pug_Compilation_CompilationOptions_ReuseNamedRenderers_" data-uid="Pug.Compilation.CompilationOptions.ReuseNamedRenderers*"></a>
+
+  <h3 id="Pug_Compilation_CompilationOptions_ReuseNamedRenderers" data-uid="Pug.Compilation.CompilationOptions.ReuseNamedRenderers">
+  ReuseNamedRenderers
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationOptions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets a value indicating whether renderers for named templates are reused across compiler instances.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool ReuseNamedRenderers { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="Pug_Compilation_CompilationOptions_ReuseNamedRenderers_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The default is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. When enabled, the normalized non-empty
+<a class="xref" href="Pug.SourceDocument.html#Pug_SourceDocument_Name">Name</a> and model type identify a generated assembly that is shared
+by concurrent compilers targeting the same model assembly. The first successfully loaded
+renderer is reused for that identity for the lifetime of the model assembly; later source and compilation
+option changes are not observed. Anonymous templates are always compiled independently.</p>
 </div>
 
 
