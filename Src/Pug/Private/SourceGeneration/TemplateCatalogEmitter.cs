@@ -84,7 +84,7 @@ namespace Pug.SourceGeneration
                 (
                     PropertyDeclaration
                     (
-                        CreateType(compilationContext: null, typeof(RenderDelegate<>), dataType),
+                        CreateType(dependencyCollector: null, typeof(RenderDelegate<>), dataType),
                         Identifier(memberName)
                     )
                     .WithModifiers
@@ -138,7 +138,7 @@ namespace Pug.SourceGeneration
         /// </summary>
         public static CompilationUnitSyntax EmitMetadata() => CreateCompilationUnit
         (
-            CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(compilationContext: null))
+            CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(dependencyCollector: null))
         );
     }
 }

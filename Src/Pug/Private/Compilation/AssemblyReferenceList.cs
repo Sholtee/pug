@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -21,15 +20,13 @@ namespace Pug.Compilation
     internal sealed class AssemblyReferenceList : IReadOnlyCollection<MetadataReference>
     {
         #region Private
-        private static readonly Dictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
-
-        private static readonly ConcurrentDictionary<string, Assembly> s_loadedAssemblies = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly IReadOnlyDictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
 
         private static readonly AssemblyReferenceList s_frameworkProvidedAssemblies = new(ReferenceAssemblies.FrameworkProvided);
 
         private readonly Dictionary<string, PortableExecutableReference> _items;
 
-        private static Dictionary<string, Lazy<PortableExecutableReference>> CreateRuntimeAssemblyReferences()
+        private static IReadOnlyDictionary<string, Lazy<PortableExecutableReference>> CreateRuntimeAssemblyReferences()
         {
             Dictionary<string, Lazy<PortableExecutableReference>> result = new(StringComparer.OrdinalIgnoreCase);
 
@@ -45,32 +42,26 @@ namespace Pug.Compilation
             return result;
         }
 
-        private static Assembly GetOrLoadAssembly(AssemblyName assemblyName) => s_loadedAssemblies.GetOrAdd
-        (
-            assemblyName.FullName!,
-            static fullName =>
-            {
-                foreach (Assembly loadedAssembly in AppDomain.CurrentDomain.GetAssemblies())
-                    if (string.Equals(loadedAssembly.GetName().FullName, fullName, StringComparison.OrdinalIgnoreCase))
-                        return loadedAssembly;
-
-                return Assembly.Load(fullName);
-            }
-        );
-
         /// <summary>
         /// Gets or adds an assembly reference by simple name. Runtime assemblies are returned from the shared cache without being added.
         /// </summary>
-        private MetadataReference GetOrAddCore(string assemblyPath, AssemblyName assemblyName)
+        private MetadataReference GetOrAddCore(string assemblyPath, AssemblyName assemblyName, out bool added)
         {
             string name = assemblyName.Name;
 
             if (s_runtimeAssemblies.TryGetValue(name, out Lazy<PortableExecutableReference>? runtimeAssembly))
+            {
+                added = false;
                 return runtimeAssembly.Value;
+            }
 
             if (_items.TryGetValue(name, out PortableExecutableReference? reference))
+            {
+                added = false;
                 return reference;
+            }
 
+            added = true;
             return _items[name] = MetadataReference.CreateFromFile(assemblyPath);
         }
 
@@ -102,25 +93,17 @@ namespace Pug.Compilation
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         /// <summary>
-        /// Gets or adds the assembly at <paramref name="assemblyPath"/>.
-        /// </summary>
-        public MetadataReference GetOrAdd(string assemblyPath) => GetOrAddCore(assemblyPath, AssemblyName.GetAssemblyName(assemblyPath));
-
-        /// <summary>
         /// Gets or adds <paramref name="assembly"/>.
         /// </summary>
-        public MetadataReference GetOrAdd(Assembly assembly)
+        /// <param name="assembly">The assembly.</param>
+        /// <param name="added">Whether the reference was added.</param>
+        public MetadataReference GetOrAdd(Assembly assembly, out bool added)
         {
             if (assembly.IsDynamic)
                 throw new InvalidOperationException(Resources.AssemblyReferenceList_DynamicAssembly);
 
-            return GetOrAddCore(assembly.Location, assembly.GetName());
+            return GetOrAddCore(assembly.Location, assembly.GetName(), out added);
         }
-
-        /// <summary>
-        /// Gets or adds the assembly identified by <paramref name="assemblyName"/>.
-        /// </summary>
-        public MetadataReference GetOrAdd(AssemblyName assemblyName) => GetOrAdd(GetOrLoadAssembly(assemblyName));
 
         /// <summary>
         /// Creates a reference list initialized with the active framework's contract assemblies.

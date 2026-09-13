@@ -43,10 +43,10 @@ namespace Pug.ASTLowerer.Tests
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
         {
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(object), "Views/Page.pug", compilationContext, requiresSerializableOutput);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(object), "Views/Page.pug", dependencyCollector, requiresSerializableOutput);
 
-            return new LoweringContext(new LoweringRuleSet(), request, compilationContext, DocumentMode.NonTerse);
+            return new LoweringContext(new LoweringRuleSet(), request, dependencyCollector, DocumentMode.NonTerse);
         }
 
         private static SourceSpan CreateSourceSpan() => new
@@ -270,14 +270,14 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Constructor_ShouldExposeCompilationContext()
+        public void Constructor_ShouldExposeDependencyCollector()
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringContext context = new(rules, request, compilationContext, DocumentMode.NonTerse);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            LoweringContext context = new(rules, request, dependencyCollector, DocumentMode.NonTerse);
 
-            Assert.That(context.CompilationContext, Is.SameAs(compilationContext));
+            Assert.That(context.DependencyCollector, Is.SameAs(dependencyCollector));
         }
 
         [Test]

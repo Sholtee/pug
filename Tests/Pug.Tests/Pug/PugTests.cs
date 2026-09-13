@@ -68,7 +68,7 @@ namespace Pug.Tests
 
             if (jsonFile is null)
             {
-                RenderDelegate template = new TemplateCompiler(CompilationOptions.Default).CompileFile(pugFile);
+                RenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
                 await template
                 (
                     output,
@@ -83,7 +83,7 @@ namespace Pug.Tests
             }
             else
             {
-                RenderDelegate<PugTestData> template = new TemplateCompiler(CompilationOptions.Default).CompileFile<PugTestData>(pugFile);
+                RenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
                 using StreamReader reader = File.OpenText(jsonFile);
                 string json = await reader.ReadToEndAsync().ConfigureAwait(false);
                 PugTestData data = JsonSerializer.Deserialize<PugTestData>

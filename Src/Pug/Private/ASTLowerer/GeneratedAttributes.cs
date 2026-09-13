@@ -30,11 +30,11 @@ namespace Pug.ASTLowerer
         {
         }
 
-        private static AttributeListSyntax CreateAttributeList(CompilationContext? compilationContext, Type attributeType, params object?[] arguments) => AttributeList
+        private static AttributeListSyntax CreateAttributeList(DependencyCollector? dependencyCollector, Type attributeType, params object?[] arguments) => AttributeList
         (
             SingletonSeparatedList
             (
-                CreateAttribute(compilationContext, attributeType, arguments)
+                CreateAttribute(dependencyCollector, attributeType, arguments)
             )
         );
         #endregion
@@ -42,16 +42,16 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Creates generated-code and coverage metadata, optionally including template provenance.
         /// </summary>
-        public static SyntaxList<AttributeListSyntax> Create(CompilationContext? compilationContext, string? templatePath = null)
+        public static SyntaxList<AttributeListSyntax> Create(DependencyCollector? dependencyCollector, string? templatePath = null)
         {
             List<AttributeListSyntax> result =
             [
-                CreateAttributeList(compilationContext, typeof(GeneratedCodeAttribute), "Pug", s_generatorVersion),
-                CreateAttributeList(compilationContext, typeof(ExcludeFromCodeCoverageAttribute))
+                CreateAttributeList(dependencyCollector, typeof(GeneratedCodeAttribute), "Pug", s_generatorVersion),
+                CreateAttributeList(dependencyCollector, typeof(ExcludeFromCodeCoverageAttribute))
             ];
 
             if (templatePath is not null)
-                result.Add(CreateAttributeList(compilationContext, typeof(TemplateSourceAttribute), templatePath));
+                result.Add(CreateAttributeList(dependencyCollector, typeof(TemplateSourceAttribute), templatePath));
 
             return List(result);
         }

@@ -198,9 +198,9 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
+        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null)
         {
-            LoweringContext context = new(rules, request, compilationContext, document.DocType?.Mode ?? DocumentMode.NonTerse);
+            LoweringContext context = new(rules, request, dependencyCollector, document.DocType?.Mode ?? DocumentMode.NonTerse);
 
             CompilationUnitSyntax unit = CompilationUnit()
                 .WithUsings
@@ -221,7 +221,7 @@ namespace Pug.ASTLowerer
                                 ClassDeclaration(request.GeneratedTypeName)
                                     .WithAttributeLists
                                     (
-                                        GeneratedAttributes.Create(compilationContext, request.TemplatePath)
+                                        GeneratedAttributes.Create(dependencyCollector, request.TemplatePath)
                                     )
                                     .WithModifiers
                                     (

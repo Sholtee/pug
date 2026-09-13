@@ -8,6 +8,8 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Compilation
 {
     using ASTLowerer;
@@ -20,7 +22,9 @@ namespace Pug.Compilation
     /// </summary>
     /// <remarks>
     /// Keep the returned delegate for subsequent renders. Each compilation has independent state.
-    /// Runtime compilation loads a new assembly and does not provide an unloading mechanism.
+    /// Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
+    /// <see cref="CompilationOptions.ReuseNamedRenderers"/> can reuse the first renderer loaded for a named
+    /// template and model assembly through <see cref="CompilationOptions.AssemblyLoader"/>.
     /// Use source-generated templates when dynamic code generation is unavailable.
     /// </remarks>
     /// <example>
@@ -42,48 +46,71 @@ namespace Pug.Compilation
         #region Private
         private static readonly object s_noData = new();
 
-        private readonly DocumentLowerer _documentLowerer = new();
-
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) =>
             render(output, new Options<object>(s_noData, options) ?? throw new ArgumentNullException(nameof(options)));
 
         private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document) where TData : notnull
         {
-            Document template = new Parser
-            (
-                TemplateComposer.Compose(source, options.SourceFactory, document)
-            ).Parse();
-
-            CompilationContext context = CompilationContext.CreateDefault();
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
             foreach (Assembly reference in options.References)
-                context.AddAssembly(reference);
+                dependencyCollector.AddAssembly(reference);
 
             LoweringRequest request = LoweringRequestFactory.CreateForRuntime
             (
                 typeof(TData),
                 document?.Name,
-                context,
+                dependencyCollector,
                 codeGenerationOptions: options.CodeGeneration
             );
 
-            using MemoryStream image = new();
+            bool reuseNamedRenderer = options.ReuseNamedRenderers && request.TemplatePath is not null;
 
-            Compiler.Emit
-            (
-                _documentLowerer.Lower(template, request, context),
-                $"Pug.Generated.{Guid.NewGuid():N}",
-                context.References,
-                image
-            );
+            string
+                typeName = $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
+                assemblyName = reuseNamedRenderer ? typeName : $"Pug.Generated.{Guid.NewGuid():N}";
 
-            return (RenderDelegate<TData>) AssemblyLoadContext
-                .Load<TData>(image)
-                .GetType($"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}", throwOnError: true)
+            Assembly
+                contextAssembly = typeof(TData).Assembly,
+                assembly = reuseNamedRenderer
+                    ? CompiledAssemblyCache.GetOrAdd
+                    (
+                        new CompiledAssemblyRequest
+                        (
+                            contextAssembly,
+                            options.AssemblyLoader,
+                            assemblyName,
+                            typeName,
+                            CompileAssembly
+                        )
+                    )
+                    : CompileAssembly();
+
+            return (RenderDelegate<TData>) assembly
+                .GetType(typeName, throwOnError: true)
                 .GetMethod(DocumentLowerer.RenderMethodName.Text, BindingFlags.Public | BindingFlags.Static)
                 .CreateDelegate(typeof(RenderDelegate<TData>));
-        }
 
+            Assembly CompileAssembly()
+            {
+                ComposedTemplate template = TemplateComposer.Compose(source, options.SourceFactory, document);
+
+                CompilationUnitSyntax unit = new DocumentLowerer().Lower
+                (
+                    new Parser(template).Parse(),
+                    request,
+                    dependencyCollector
+                );
+
+                using MemoryStream image = new();
+
+                Compiler.Emit(unit, assemblyName, dependencyCollector.References, image);
+
+                image.Seek(0, SeekOrigin.Begin);
+
+                return options.AssemblyLoader.Load(contextAssembly, image);
+            }
+        }
         #endregion
 
         /// <summary>

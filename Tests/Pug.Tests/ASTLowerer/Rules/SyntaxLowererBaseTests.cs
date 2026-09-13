@@ -63,7 +63,7 @@ namespace Pug.ASTLowerer.Tests
         (
             new LoweringRuleSet(),
             LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.Data, "Views/Data.pug"),
-            CompilationContext.CreateDefault(),
+            DependencyCollector.CreateDefault(),
             DocumentMode.NonTerse
         );
 
@@ -90,7 +90,7 @@ namespace Pug.ASTLowerer.Tests
         {
             SyntaxLowererBase.CreateType(_context, typeof(Nested));
 
-            Assert.That(_context.CompilationContext!.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
+            Assert.That(_context.DependencyCollector!.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
         }
 
         [Test]
@@ -98,11 +98,11 @@ namespace Pug.ASTLowerer.Tests
         {
             SyntaxLowererBase.CreateType(_context, typeof(Nested));
 
-            Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
+            Assert.That(_context.DependencyCollector!.Types, Does.Contain(typeof(Nested)));
         }
 
         [Test]
-        public void CreateType_ShouldNotRequireCompilationContext()
+        public void CreateType_ShouldNotRequireDependencyCollector()
         {
             LoweringContext context = new
             (
@@ -182,7 +182,7 @@ namespace Pug.ASTLowerer.Tests
         {
             _ = SyntaxLowererBase.CreateArray(_context, typeof(Nested), []);
 
-            Assert.That(_context.CompilationContext!.Types, Does.Contain(typeof(Nested)));
+            Assert.That(_context.DependencyCollector!.Types, Does.Contain(typeof(Nested)));
         }
 
         [Test]
@@ -194,19 +194,19 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateAttribute_CompilationContextShouldRegisterAttributeType()
+        public void CreateAttribute_DependencyCollectorShouldRegisterAttributeType()
         {
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
-            _ = SyntaxFactoryBase.CreateAttribute(compilationContext, typeof(ObsoleteAttribute));
+            _ = SyntaxFactoryBase.CreateAttribute(dependencyCollector, typeof(ObsoleteAttribute));
 
-            Assert.That(compilationContext.Types, Does.Contain(typeof(ObsoleteAttribute)));
+            Assert.That(dependencyCollector.Types, Does.Contain(typeof(ObsoleteAttribute)));
         }
 
         [Test]
         public void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
         {
-            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute(compilationContext: null, typeof(ObsoleteAttribute));
+            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute(dependencyCollector: null, typeof(ObsoleteAttribute));
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute"));
         }

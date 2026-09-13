@@ -20,12 +20,12 @@ namespace Pug.ASTLowerer
         /// </summary>
         /// <remarks>
         /// Nested generic types retain their enclosing type, while non-nested types are qualified through either
-        /// <c>global::</c> or the alias assigned by the compilation context.
+        /// <c>global::</c> or the alias assigned by the dependency collector.
         /// </remarks>
 #if DEBUG
         internal
 #endif
-        protected static TypeSyntax CreateType(LoweringContext context, Type type) => CreateType(context.CompilationContext, type);
+        protected static TypeSyntax CreateType(LoweringContext context, Type type) => CreateType(context.DependencyCollector, type);
 
         /// <summary>
         /// Converts a generic <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/> using the supplied type arguments.
@@ -34,7 +34,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static TypeSyntax CreateType(LoweringContext context, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
-            CreateType(context.CompilationContext, type, typeArguments);
+            CreateType(context.DependencyCollector, type, typeArguments);
 
         /// <summary>
         /// Converts an object representing a supported constant to a C# literal expression.
@@ -43,7 +43,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => CreateLiteral(context.CompilationContext, value);
+        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => CreateLiteral(context.DependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions.
@@ -52,7 +52,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static ArrayCreationExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
-            CreateArray(context.CompilationContext, elementType, elements);
+            CreateArray(context.DependencyCollector, elementType, elements);
 
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals.
@@ -61,7 +61,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateAttribute(context.CompilationContext, type, arguments, initializers);
+            CreateAttribute(context.DependencyCollector, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer.
@@ -70,6 +70,6 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static ObjectCreationExpressionSyntax CreateObject(LoweringContext context, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateObject(context.CompilationContext, type, arguments, initializers);
+            CreateObject(context.DependencyCollector, type, arguments, initializers);
     }
 }
