@@ -106,6 +106,23 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
+        public static async Task CompileText_ReuseNamedRenderersShouldCompileAnonymousTemplatesIndependently()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with
+            {
+                ReuseNamedRenderers = true
+            };
+
+            _ = new TemplateCompiler(options).CompileText("p First");
+            RenderDelegate render = new TemplateCompiler(options).CompileText("p Second");
+            using MemoryStream output = new();
+
+            await render(output, new Options()).ConfigureAwait(false);
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Second</p>"));
+        }
+
+        [Test]
         public static void CompileText_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
         {
             TrackingCompiledAssemblyLoader loader = new();
@@ -165,6 +182,72 @@ namespace Pug.Compilation.Tests
                 await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
 
                 Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>aside</p>"));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Test]
+        public static async Task CompileFile_ReuseNamedRenderersShouldReuseFirstRendererAcrossCompilerInstances()
+        {
+            string path = Path.GetTempFileName();
+
+            try
+            {
+                using (StreamWriter writer = File.CreateText(path))
+                    await writer.WriteAsync("p First").ConfigureAwait(false);
+
+                CompilationOptions options = TestCompilationOptions.Default with
+                {
+                    ReuseNamedRenderers = true
+                };
+
+                _ = new TemplateCompiler(options).CompileFile(path);
+
+                using (StreamWriter writer = File.CreateText(path))
+                    await writer.WriteAsync("p Second").ConfigureAwait(false);
+
+                RenderDelegate render = new TemplateCompiler(options).CompileFile(path);
+                using MemoryStream output = new();
+
+                await render(output, new Options()).ConfigureAwait(false);
+
+                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>First</p>"));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Test]
+        public static async Task CompileFile_DisabledReuseNamedRenderersShouldCompileUpdatedSource()
+        {
+            string path = Path.GetTempFileName();
+
+            try
+            {
+                using (StreamWriter writer = File.CreateText(path))
+                    await writer.WriteAsync("p First").ConfigureAwait(false);
+
+                CompilationOptions options = TestCompilationOptions.Default with
+                {
+                    ReuseNamedRenderers = false
+                };
+
+                _ = new TemplateCompiler(options).CompileFile(path);
+
+                using (StreamWriter writer = File.CreateText(path))
+                    await writer.WriteAsync("p Second").ConfigureAwait(false);
+
+                RenderDelegate render = new TemplateCompiler(options).CompileFile(path);
+                using MemoryStream output = new();
+
+                await render(output, new Options()).ConfigureAwait(false);
+
+                Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Second</p>"));
             }
             finally
             {
