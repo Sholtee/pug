@@ -15,20 +15,12 @@ namespace Pug.Compilation
     /// <summary>
     /// Collects the types and assembly references required by a runtime compilation.
     /// </summary>
-    internal sealed class DependencyCollector
+    internal sealed class DependencyCollector(AssemblyReferenceList references)
     {
         private readonly HashSet<Assembly> _processedAssemblies = [];
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private readonly AssemblyReferenceList _references;
-
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly HashSet<Type> _types = [];
-
-        /// <summary>
-        /// Creates a dependency collector backed by <paramref name="references"/>.
-        /// </summary>
-        internal DependencyCollector(AssemblyReferenceList references) => _references = references;
 
         /// <summary>
         /// Adds <paramref name="type"/> and the containing assembly's direct dependencies.
@@ -48,11 +40,11 @@ namespace Pug.Compilation
         /// </summary>
         public MetadataReference AddAssembly(Assembly assembly)
         {
-            MetadataReference result = _references.GetOrAdd(assembly);
+            MetadataReference result = references.GetOrAdd(assembly);
 
             if (_processedAssemblies.Add(assembly))
                 foreach (AssemblyName dependency in assembly.GetReferencedAssemblies())
-                    _references.GetOrAdd(dependency);
+                    references.GetOrAdd(dependency);
 
             return result;
         }
@@ -65,7 +57,7 @@ namespace Pug.Compilation
         /// <summary>
         /// Gets the references collected for the compilation.
         /// </summary>
-        public IReadOnlyCollection<MetadataReference> References => _references;
+        public IReadOnlyCollection<MetadataReference> References => references;
 
         /// <summary>
         /// Creates a collector initialized with the active framework's contract assemblies.
