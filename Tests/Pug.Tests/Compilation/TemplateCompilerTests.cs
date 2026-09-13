@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,13 +12,38 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal static class TemplateCompilerTests
     {
+        #region Private
+        private sealed class TrackingCompiledAssemblyLoader : ICompiledAssemblyLoader
+        {
+            private readonly ICompiledAssemblyLoader _inner = TestCompilationOptions.Default.AssemblyLoader;
+
+            /// <inheritdoc/>
+            public Assembly? Find(Assembly contextAssembly, string typeName) => _inner.Find(contextAssembly, typeName);
+
+            /// <inheritdoc/>
+            public Assembly Load(Assembly contextAssembly, Stream assemblyImage)
+            {
+                ContextAssembly = contextAssembly;
+                ImagePosition = assemblyImage.Position;
+
+                return _inner.Load(contextAssembly, assemblyImage);
+            }
+
+            public Assembly? ContextAssembly { get; private set; }
+
+            public long? ImagePosition { get; private set; }
+        }
+        #endregion
+
         [Test]
         public static async Task Compile_StreamShouldRenderAndLeaveSourceOpen()
         {
-            CompilationOptions options = new()
+            CompilationOptions options = TestCompilationOptions.Default with
             {
                 References = [typeof(TemplateCompilerTests).Assembly]
             };
@@ -44,7 +70,7 @@ namespace Pug.Compilation.Tests
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p= ElementName"));
             using MemoryStream output = new();
 
-            RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).Compile<TemplateData>(source);
+            RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source);
             await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
 
             Assert.Multiple
@@ -60,7 +86,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_ShouldRender()
         {
-            RenderDelegate render = new TemplateCompiler(CompilationOptions.Default).CompileText("p Text");
+            RenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text");
             using MemoryStream output = new();
 
             await render(output, new Options()).ConfigureAwait(false);
@@ -71,12 +97,33 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_GenericShouldRenderData()
         {
-            RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
+            RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
             using MemoryStream output = new();
 
             await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>aside</p>"));
+        }
+
+        [Test]
+        public static void CompileText_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
+        {
+            TrackingCompiledAssemblyLoader loader = new();
+            CompilationOptions options = TestCompilationOptions.Default with
+            {
+                AssemblyLoader = loader
+            };
+
+            _ = new TemplateCompiler(options).CompileText<TemplateData>("p Text");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(loader.ContextAssembly, Is.SameAs(typeof(TemplateData).Assembly));
+                    Assert.That(loader.ImagePosition, Is.Zero);
+                }
+            );
         }
 
         [Test]
@@ -89,7 +136,7 @@ namespace Pug.Compilation.Tests
                 using (StreamWriter writer = File.CreateText(path))
                     await writer.WriteAsync("p File").ConfigureAwait(false);
 
-                RenderDelegate render = new TemplateCompiler(CompilationOptions.Default).CompileFile(path);
+                RenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path);
                 using MemoryStream output = new();
 
                 await render(output, new Options()).ConfigureAwait(false);
@@ -112,7 +159,7 @@ namespace Pug.Compilation.Tests
                 using (StreamWriter writer = File.CreateText(path))
                     await writer.WriteAsync("p= ElementName").ConfigureAwait(false);
 
-                RenderDelegate<TemplateData> render = new TemplateCompiler(CompilationOptions.Default).CompileFile<TemplateData>(path);
+                RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path);
                 using MemoryStream output = new();
 
                 await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);

@@ -4,12 +4,19 @@ Pug.CodeGenerationOptions
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string!
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void
 Pug.Compilation.CompilationOptions
+Pug.Compilation.CompilationOptions.AssemblyLoader.get -> Pug.Compilation.ICompiledAssemblyLoader!
+Pug.Compilation.CompilationOptions.AssemblyLoader.init -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.init -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.get -> Pug.CodeGenerationOptions!
 Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutable.ImmutableList<System.Reflection.Assembly!>!
 Pug.Compilation.CompilationOptions.References.init -> void
 Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>!
 Pug.Compilation.CompilationOptions.SourceFactory.init -> void
+Pug.Compilation.CompilationOptions.TryResolveFromContext.get -> bool
+Pug.Compilation.CompilationOptions.TryResolveFromContext.init -> void
+Pug.Compilation.ICompiledAssemblyLoader
+Pug.Compilation.ICompiledAssemblyLoader.Find(System.Reflection.Assembly! contextAssembly, string! typeName) -> System.Reflection.Assembly?
+Pug.Compilation.ICompiledAssemblyLoader.Load(System.Reflection.Assembly! contextAssembly, System.IO.Stream! assemblyImage) -> System.Reflection.Assembly!
 Pug.Compilation.TemplateCompiler
 Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate!
 Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream! source, Pug.SourceDocument? document = null) -> Pug.RenderDelegate<TData>!
