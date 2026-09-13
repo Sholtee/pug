@@ -20,13 +20,13 @@ namespace Pug.Compilation
     internal sealed class AssemblyReferenceList : IReadOnlyCollection<MetadataReference>
     {
         #region Private
-        private static readonly Dictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
+        private static readonly IReadOnlyDictionary<string, Lazy<PortableExecutableReference>> s_runtimeAssemblies = CreateRuntimeAssemblyReferences();
 
         private static readonly AssemblyReferenceList s_frameworkProvidedAssemblies = new(ReferenceAssemblies.FrameworkProvided);
 
         private readonly Dictionary<string, PortableExecutableReference> _items;
 
-        private static Dictionary<string, Lazy<PortableExecutableReference>> CreateRuntimeAssemblyReferences()
+        private static IReadOnlyDictionary<string, Lazy<PortableExecutableReference>> CreateRuntimeAssemblyReferences()
         {
             Dictionary<string, Lazy<PortableExecutableReference>> result = new(StringComparer.OrdinalIgnoreCase);
 
