@@ -12,11 +12,20 @@ For code and tests, prefer targeted discovery under the documented source, test,
 
 ## Serena Workflow
 
-When Serena MCP tools are available for a code-related task, activate the repository root as the Serena project and read Serena's initial instructions before inspecting source symbols.
+At the start of every user turn, determine whether the request introduces code-related work. Repeat this check even when earlier turns in the same session were discussion, planning, documentation, or other non-code work.
 
-Use Serena for focused code navigation, symbol overviews, symbol reads, reference lookup, bug diagnosis, and symbol edits when it can answer cleanly. Use shell reads such as `Get-Content` only for narrow patch context, exact diffs, non-code files, or command-oriented verification.
+Before searching, reading, diagnosing, or editing source code:
 
-Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files. If Serena is unavailable during a code-related task, continue with the approved environment-specific alternatives and mention the fallback.
+1. Inspect the complete tool inventory for Serena, including deferred or lazy-loaded tools. Do not conclude that Serena is unavailable merely because it is absent from the initially displayed tool definitions.
+2. If Serena is available and its instructions have not been read in the current session, call `initial_instructions`.
+3. Activate the repository root as the Serena project.
+4. Use Serena for focused code navigation, symbol overviews, symbol reads, reference lookup, bug diagnosis, and symbol edits when it can answer cleanly.
+
+Treat Serena as unavailable only after checking the complete tool inventory, or when its initialization or activation fails. In that case, continue with the approved environment-specific alternatives and mention the fallback.
+
+Use shell reads such as `Get-Content` only for narrow patch context, exact diffs, non-code files, or command-oriented verification.
+
+Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files.
 
 ## Internal Code Conventions
 
