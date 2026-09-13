@@ -51,16 +51,33 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public void GetOrAdd_ShouldResolvePathsAndNamesToTheSameReference()
+        public void GetOrAdd_ShouldResolvePathToTheSameReference()
         {
             Assembly assembly = typeof(TestAttribute).Assembly;
 
-            MetadataReference fromPath = References.GetOrAdd(assembly.Location);
-            MetadataReference fromName = References.GetOrAdd(assembly.GetName());
+            MetadataReference
+                fromAssembly = References.GetOrAdd(assembly),
+                fromPath = References.GetOrAdd(assembly.Location);
 
             Assert.Multiple(() =>
             {
-                Assert.That(fromName, Is.SameAs(fromPath));
+                Assert.That(fromPath, Is.SameAs(fromAssembly));
+                Assert.That(References, Has.Count.EqualTo(1));
+            });
+        }
+
+        [Test]
+        public void GetOrAdd_ShouldResolveNameToTheSameReference()
+        {
+            Assembly assembly = typeof(TestAttribute).Assembly;
+
+            MetadataReference
+                fromAssembly = References.GetOrAdd(assembly),
+                fromName = References.GetOrAdd(assembly.GetName());
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(fromName, Is.SameAs(fromAssembly));
                 Assert.That(References, Has.Count.EqualTo(1));
             });
         }
