@@ -1,5 +1,5 @@
 /********************************************************************************
-* CompilationContextTests.cs                                                    *
+* DependencyCollectorTests.cs                                                   *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -12,22 +12,22 @@ using NUnit.Framework;
 namespace Pug.Compilation.Tests
 {
     [TestFixture]
-    internal sealed class CompilationContextTests
+    internal sealed class DependencyCollectorTests
     {
         [Test]
         public void AddType_ShouldNormalizeElementTypesAndCollectDependenciesOnce()
         {
             AssemblyReferenceList references = new();
-            CompilationContext context = new(references);
+            DependencyCollector dependencyCollector = new(references);
 
-            MetadataReference first = context.AddType(typeof(CompilationContextTests[]));
+            MetadataReference first = dependencyCollector.AddType(typeof(DependencyCollectorTests[]));
             int referenceCount = references.Count;
-            MetadataReference second = context.AddType(typeof(CompilationContextTests).MakeByRefType());
+            MetadataReference second = dependencyCollector.AddType(typeof(DependencyCollectorTests).MakeByRefType());
 
             Assert.Multiple(() =>
             {
                 Assert.That(second, Is.SameAs(first));
-                Assert.That(context.Types, Is.EqualTo(new[] { typeof(CompilationContextTests) }));
+                Assert.That(dependencyCollector.Types, Is.EqualTo(new[] { typeof(DependencyCollectorTests) }));
                 Assert.That(references, Has.Count.EqualTo(referenceCount));
                 Assert.That(references.Select(static reference => Path.GetFileNameWithoutExtension(reference.Display)), Does.Contain("Pug"));
                 Assert.That(Path.GetFileNameWithoutExtension(first.Display), Is.EqualTo("Pug.Tests"));
@@ -37,6 +37,6 @@ namespace Pug.Compilation.Tests
 
         [Test]
         public void CreateDefault_ShouldIncludeFrameworkReferences() =>
-            Assert.That(CompilationContext.CreateDefault().References, Is.Not.Empty);
+            Assert.That(DependencyCollector.CreateDefault().References, Is.Not.Empty);
     }
 }

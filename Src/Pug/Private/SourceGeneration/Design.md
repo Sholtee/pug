@@ -10,7 +10,7 @@ See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract an
 ## Lowering request
 
 A source generator supplies a stable template identity and the consuming
-compilation's resolved `ITypeSymbol`, without creating a `CompilationContext`.
+compilation's resolved `ITypeSymbol`, without creating a `DependencyCollector`.
 `LoweringRequest.CreateForSourceGeneration` derives type syntax and data-property
 metadata from the symbol.
 
@@ -19,7 +19,7 @@ type. Missing identities are rejected: randomness would break deterministic buil
 and incremental caching. The shared [holder-naming policy](../ASTLowerer/Design.md#lowering-request)
 produces the deterministic holder name.
 
-Source generation passes a `null` compilation context to `DocumentLowerer.Lower`.
+Source generation passes a `null` dependency collector to `DocumentLowerer.Lower`.
 It produces the same type syntax without collecting runtime metadata references;
 Roslyn already manages the consuming compilation's references.
 

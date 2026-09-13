@@ -1,5 +1,5 @@
 /********************************************************************************
-* CompilationContext.cs                                                         *
+* DependencyCollector.cs                                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,7 +15,7 @@ namespace Pug.Compilation
     /// <summary>
     /// Collects the types and assembly references required by a runtime compilation.
     /// </summary>
-    internal sealed class CompilationContext
+    internal sealed class DependencyCollector
     {
         private readonly HashSet<Assembly> _processedAssemblies = [];
 
@@ -26,9 +26,9 @@ namespace Pug.Compilation
         private readonly HashSet<Type> _types = [];
 
         /// <summary>
-        /// Creates a compilation context backed by <paramref name="references"/>.
+        /// Creates a dependency collector backed by <paramref name="references"/>.
         /// </summary>
-        internal CompilationContext(AssemblyReferenceList references) => _references = references;
+        internal DependencyCollector(AssemblyReferenceList references) => _references = references;
 
         /// <summary>
         /// Adds <paramref name="type"/> and the containing assembly's direct dependencies.
@@ -68,8 +68,8 @@ namespace Pug.Compilation
         public IReadOnlyCollection<MetadataReference> References => _references;
 
         /// <summary>
-        /// Creates a context initialized with the active framework's contract assemblies.
+        /// Creates a collector initialized with the active framework's contract assemblies.
         /// </summary>
-        public static CompilationContext CreateDefault() => new(AssemblyReferenceList.CreateFrameworkProvided());
+        public static DependencyCollector CreateDefault() => new(AssemblyReferenceList.CreateFrameworkProvided());
     }
 }

@@ -54,16 +54,16 @@ namespace Pug.Compilation
                 TemplateComposer.Compose(source, options.SourceFactory, document)
             ).Parse();
 
-            CompilationContext context = CompilationContext.CreateDefault();
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
             foreach (Assembly reference in options.References)
-                context.AddAssembly(reference);
+                dependencyCollector.AddAssembly(reference);
 
             LoweringRequest request = LoweringRequestFactory.CreateForRuntime
             (
                 typeof(TData),
                 document?.Name,
-                context,
+                dependencyCollector,
                 codeGenerationOptions: options.CodeGeneration
             );
 
@@ -71,9 +71,9 @@ namespace Pug.Compilation
 
             Compiler.Emit
             (
-                _documentLowerer.Lower(template, request, context),
+                _documentLowerer.Lower(template, request, dependencyCollector),
                 $"Pug.Generated.{Guid.NewGuid():N}",
-                context.References,
+                dependencyCollector.References,
                 image
             );
 

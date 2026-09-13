@@ -77,7 +77,7 @@ namespace Pug.ASTLowerer
             return type.GetGenericArguments().Skip(type.DeclaringType?.GetGenericArguments().Length ?? 0);
         }
 
-        private static TypeSyntax CreateTypeCore(CompilationContext? compilationContext, Type type, IReadOnlyList<TypeSyntax>? typeArguments)
+        private static TypeSyntax CreateTypeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyList<TypeSyntax>? typeArguments)
         {
             if (type == typeof(void))
                 return PredefinedType
@@ -88,7 +88,7 @@ namespace Pug.ASTLowerer
             if (type.IsArray)
                 return ArrayType
                 (
-                    CreateTypeCore(compilationContext, type.GetElementType()!, null)
+                    CreateTypeCore(dependencyCollector, type.GetElementType()!, null)
                 )
                 .WithRankSpecifiers
                 (
@@ -109,7 +109,7 @@ namespace Pug.ASTLowerer
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) CreateTypeCore(compilationContext, GetEnclosingType(type)!, null)
+                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type)!, null)
                 );
 
             string[] parts = GetDelimitedName(type);
@@ -122,7 +122,7 @@ namespace Pug.ASTLowerer
             IEnumerable<TypeSyntax> genericArguments = typeArguments is null
                 ? GetOwnGenericArguments(type).Select
                 (
-                    genericArgument => CreateTypeCore(compilationContext, genericArgument, null)
+                    genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
                 )
                 : typeArguments;
 
@@ -139,7 +139,7 @@ namespace Pug.ASTLowerer
                     : IdentifierName(parts[^1])
             );
 
-            compilationContext?.AddType(type);
+            dependencyCollector?.AddType(type);
 
             if (type is { IsNested: false, IsGenericParameter: false })
                 names[0] = AliasQualifiedName
@@ -154,7 +154,7 @@ namespace Pug.ASTLowerer
             return Qualify(names);
         }
 
-        private static ExpressionSyntax CreateLiteralCore(CompilationContext? compilationContext, object? value) => value switch
+        private static ExpressionSyntax CreateLiteralCore(DependencyCollector? dependencyCollector, object? value) => value switch
         {
             null => LiteralExpression(SyntaxKind.NullLiteralExpression),
             int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
@@ -163,17 +163,17 @@ namespace Pug.ASTLowerer
             string text => LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(text)),
             Enum enumeration => CastExpression
             (
-                CreateTypeCore(compilationContext, enumeration.GetType(), null),
-                CreateLiteralCore(compilationContext, Convert.ToInt32(enumeration))
+                CreateTypeCore(dependencyCollector, enumeration.GetType(), null),
+                CreateLiteralCore(dependencyCollector, Convert.ToInt32(enumeration))
             ),
             _ => throw new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, nameof(value))
         };
 
-        private static AttributeSyntax CreateAttributeCore(CompilationContext? compilationContext, Type type, IReadOnlyCollection<object?>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
+        private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
         {
             AttributeSyntax attribute = Attribute
             (
-                (NameSyntax) CreateTypeCore(compilationContext, type, null)
+                (NameSyntax) CreateTypeCore(dependencyCollector, type, null)
             );
 
             List<AttributeArgumentSyntax> attributeArguments = [];
@@ -185,7 +185,7 @@ namespace Pug.ASTLowerer
                     (
                         argument => AttributeArgument
                         (
-                            CreateLiteralCore(compilationContext, argument)
+                            CreateLiteralCore(dependencyCollector, argument)
                         )
                     )
                 );
@@ -223,7 +223,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static TypeSyntax CreateType(CompilationContext? compilationContext, Type type) => CreateTypeCore(compilationContext, type, null);
+        protected static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type) => CreateTypeCore(dependencyCollector, type, null);
 
         /// <summary>
         /// Converts a generic <see cref="Type"/> to fully qualified Roslyn type syntax using the supplied type arguments and optionally registers it for runtime compilation.
@@ -231,8 +231,8 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static TypeSyntax CreateType(CompilationContext? compilationContext, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
-            CreateTypeCore(compilationContext, type, typeArguments);
+        protected static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
+            CreateTypeCore(dependencyCollector, type, typeArguments);
 
         /// <summary>
         /// Qualifies a sequence of names from left to right.
@@ -265,7 +265,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax CreateLiteral(CompilationContext? compilationContext, object? value) => CreateLiteralCore(compilationContext, value);
+        protected static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, object? value) => CreateLiteralCore(dependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
@@ -273,11 +273,11 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ArrayCreationExpressionSyntax CreateArray(CompilationContext? compilationContext, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
+        protected static ArrayCreationExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
         (
             ArrayType
             (
-                CreateType(compilationContext, elementType),
+                CreateType(dependencyCollector, elementType),
                 SingletonList
                 (
                     ArrayRankSpecifier
@@ -302,8 +302,8 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static AttributeSyntax CreateAttribute(CompilationContext? compilationContext, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateAttributeCore(compilationContext, type, arguments, initializers);
+        protected static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+            CreateAttributeCore(dependencyCollector, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer, optionally registering its type for runtime compilation.
@@ -311,11 +311,11 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ObjectCreationExpressionSyntax CreateObject(CompilationContext? compilationContext, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        protected static ObjectCreationExpressionSyntax CreateObject(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
         {
             ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression
             (
-                CreateType(compilationContext, type)
+                CreateType(dependencyCollector, type)
             );
 
             if (arguments?.Count > 0)

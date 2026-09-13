@@ -44,23 +44,23 @@ namespace Pug.Compilation.Tests
             }
         }
 
-        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, CompilationContext context, bool requiresSerializableOutput) => new DocumentLowerer().Lower
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => new DocumentLowerer().Lower
         (
             ParseTemplate(name),
             LoweringRequestFactory.CreateForRuntime
             (
                 typeof(TemplateData),
                 $"Views/{name}.pug",
-                context,
+                dependencyCollector,
                 requiresSerializableOutput
             ),
-            context
+            dependencyCollector
         );
 
         private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
         {
-            CompilationContext references = CompilationContext.CreateDefault();
-            references.AddType(typeof(Options<>));
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            dependencyCollector.AddType(typeof(Options<>));
 
             CSharpCompilation compilation = CSharpCompilation.Create
             (
@@ -72,7 +72,7 @@ namespace Pug.Compilation.Tests
                         new CSharpParseOptions(languageVersion)
                     )
                 ],
-                references.References,
+                dependencyCollector.References,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
@@ -124,8 +124,8 @@ namespace Pug.Compilation.Tests
         [TestCase("InternalNames")]
         public void RuntimeTemplate_ShouldCompileWithCollectedReferences(string name)
         {
-            CompilationContext context = CompilationContext.CreateDefault();
-            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, context, requiresSerializableOutput: false);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            CompilationUnitSyntax unit = LowerRuntimeTemplate(name, dependencyCollector, requiresSerializableOutput: false);
 
             AssertCompiles
             (
@@ -133,7 +133,7 @@ namespace Pug.Compilation.Tests
                 (
                     $"Pug.Generated.{name}",
                     [CSharpSyntaxTree.Create(unit, new CSharpParseOptions(LanguageVersion.Latest))],
-                    context.References,
+                    dependencyCollector.References,
                     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                 )
             );

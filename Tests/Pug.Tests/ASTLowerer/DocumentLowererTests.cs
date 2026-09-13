@@ -31,14 +31,14 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
                 new Document([], new Block(), null),
                 request,
-                compilationContext
+                dependencyCollector
             );
 
             ParameterSyntax options = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[1];
@@ -52,7 +52,7 @@ namespace Pug.ASTLowerer.Tests
                 );
                 Assert.That
                 (
-                    compilationContext.Types,
+                    dependencyCollector.Types,
                     Does.Contain(typeof(Data))
                         .And.Contain(typeof(Stream))
                         .And.Contain(typeof(ValueTask))
@@ -86,14 +86,14 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
         {
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
             CompilationUnitSyntax result = new DocumentLowerer().Lower
             (
                 new Document([], new Block(), null),
                 request,
-                compilationContext
+                dependencyCollector
             );
             string[] attributes =
             [
@@ -117,8 +117,8 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_RuntimeDataPropertiesShouldCreateLocals()
         {
-            CompilationContext compilationContext = CompilationContext.CreateDefault();
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, compilationContext);
+            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, dependencyCollector);
             Document document = new
             (
                 [],
@@ -126,7 +126,7 @@ namespace Pug.ASTLowerer.Tests
                 null
             );
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request, compilationContext);
+            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request, dependencyCollector);
             LocalDeclarationStatementSyntax propertyLocal = result
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()

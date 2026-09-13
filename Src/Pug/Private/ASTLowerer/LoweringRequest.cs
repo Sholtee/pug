@@ -99,7 +99,7 @@ namespace Pug.ASTLowerer
         /// </summary>
         /// <param name="dataType">The reflection-backed template data type.</param>
         /// <param name="documentName">The machine-independent logical document name, or <see langword="null"/> for an anonymous template.</param>
-        /// <param name="compilationContext">The context that collects runtime compilation dependencies.</param>
+        /// <param name="dependencyCollector">The collector for runtime compilation dependencies.</param>
         /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
         /// <remarks>
@@ -111,12 +111,12 @@ namespace Pug.ASTLowerer
         (
             Type dataType,
             string? documentName,
-            CompilationContext compilationContext,
+            DependencyCollector dependencyCollector,
             bool requiresSerializableOutput = false,
             CodeGenerationOptions? codeGenerationOptions = null
         )
         {
-            TypeSyntax dataTypeSyntax = CreateType(compilationContext, dataType);
+            TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
             string? templatePath = documentName is { Length: > 0 }
                 ? NormalizeDocumentName(documentName)
                 : null;
@@ -127,20 +127,20 @@ namespace Pug.ASTLowerer
                 templatePath is not null
                     ? CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
-                CreateRuntimeDataProperties(dataType, compilationContext),
+                CreateRuntimeDataProperties(dataType, dependencyCollector),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 templatePath
             );
 
-            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, CompilationContext compilationContext) => dataType
+            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, DependencyCollector dependencyCollector) => dataType
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public)
                 .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
                 .GroupBy(static property => property.Name, StringComparer.Ordinal)
                 .ToDictionary
                 (
                     static group => group.Key,
-                    group => CreateType(compilationContext, group.First().PropertyType),
+                    group => CreateType(dependencyCollector, group.First().PropertyType),
                     StringComparer.Ordinal
                 );
         }

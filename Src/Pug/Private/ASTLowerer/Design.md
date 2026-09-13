@@ -7,7 +7,7 @@ The AST lowerer converts a parsed PUG document into a Roslyn C# syntax tree. Lik
 - `DocumentLowerer` combines rules and per-operation context, and creates document-wide C# scaffolding.
 - `LoweringRuleSet` dispatches concrete parser nodes to registered lowerers.
 - Concrete lowerers generate C# for related node types.
-- `LoweringContext` holds per-operation mutable state, including an optional runtime `CompilationContext`, and lowers nested blocks.
+- `LoweringContext` holds per-operation mutable state, including an optional runtime `DependencyCollector`, and lowers nested blocks.
 - `SyntaxLowererBase` provides shared Roslyn construction helpers.
 
 See [GeneratedCode.md](GeneratedCode.md) for generated syntax and behavior.
@@ -38,7 +38,7 @@ DocumentLowerer              Owns the selected rule set and creates the C# scaff
           |      |
           |      `-- ElementLowerer, OutputLowerer, CaseLowerer, ...
           |
-          +-- CompilationContext?
+          +-- DependencyCollector?
           |
           `-- GeneratedNameAllocator
    |
@@ -55,7 +55,7 @@ CompilationUnitSyntax
 ```csharp
 internal sealed record LoweringRequest
 {
-    public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, CompilationContext compilationContext, bool requiresSerializableOutput = false);
+    public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, DependencyCollector dependencyCollector, bool requiresSerializableOutput = false);
 
     public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName);
 
@@ -75,8 +75,8 @@ The name `DataType` follows parser properties such as `ExpressionSyntax Value` a
 
 The factories retain metadata for public readable instance properties and expose types as `TypeSyntax` to lowerers:
 
-- Runtime compilation creates a `CompilationContext` and calls `CreateForRuntime`. The factory reflects data properties, converts reflection-backed `Type` values to fully qualified syntax, and registers them with the context.
-- Symbol-backed callers use `CreateForSourceGeneration` without a `CompilationContext`. See the [source-generation requirements](../SourceGeneration/Design.md#lowering-request).
+- Runtime compilation creates a `DependencyCollector` and calls `CreateForRuntime`. The factory reflects data properties, converts reflection-backed `Type` values to fully qualified syntax, and registers them with the collector.
+- Symbol-backed callers use `CreateForSourceGeneration` without a `DependencyCollector`. See the [source-generation requirements](../SourceGeneration/Design.md#lowering-request).
 
 Generated holder naming:
 
@@ -89,7 +89,7 @@ Deterministic names use SHA-256 over the normalized identity's UTF-8 bytes, a nu
 
 ## Document-lowering entry point
 
-`DocumentLowerer` composes the internal lowering subsystem and exposes its public entry point. Its parameterless constructor reuses one immutable default rule set. Its primary constructor accepts alternative rules for focused tests or explicit composition. Each operation receives an optional `CompilationContext`; the lowerer does not retain it.
+`DocumentLowerer` composes the internal lowering subsystem and exposes its public entry point. Its parameterless constructor reuses one immutable default rule set. Its primary constructor accepts alternative rules for focused tests or explicit composition. Each operation receives an optional `DependencyCollector`; the lowerer does not retain it.
 
 ```csharp
 internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
@@ -100,9 +100,9 @@ internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
     {
     }
 
-    public CompilationUnitSyntax Lower(Document document, LoweringRequest request, CompilationContext? compilationContext = null)
+    public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null)
     {
-        LoweringContext context = new(rules, request, compilationContext);
+        LoweringContext context = new(rules, request, dependencyCollector);
         return CreateCompilationUnit(document, context);
     }
 }
@@ -110,9 +110,9 @@ internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
 
 `DocumentLowerer` neither switches over node types nor builds elements, loops, filters, or mixins.
 
-## Compilation-context ownership
+## Dependency-collector ownership
 
-`CompilationContext` collects runtime metadata references. Source generation does not need it because Roslyn manages the consuming compilation's references. Its lifetime is independent of `DocumentLowerer` and `Document`:
+`DependencyCollector` collects runtime metadata references. Source generation does not need it because Roslyn manages the consuming compilation's references. Its lifetime is independent of `DocumentLowerer` and `Document`:
 
 - The usual one-document/one-compilation flow passes a fresh context to one `Lower` call.
 - Documents share a context only when intentionally emitted into one compilation with a shared reference set.
@@ -128,7 +128,7 @@ This prevents reference leaks between unrelated outputs and allows safe reuse of
 It provides only reusable Roslyn operations:
 
 - Converting reflection types to fully qualified `TypeSyntax` values.
-- Registering reflection types through `CompilationContext` when one is present.
+- Registering reflection types through `DependencyCollector` when one is present.
 - Creating supported literal expressions.
 - Creating generated C# attributes.
 - Creating object expressions with constructor arguments and initializers.
@@ -137,7 +137,7 @@ It provides only reusable Roslyn operations:
 ```csharp
 internal abstract class SyntaxLowererBase
 {
-    public static TypeSyntax CreateType(CompilationContext? compilationContext, Type type);
+    public static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type);
 
     protected static TypeSyntax CreateType(LoweringContext context, Type type);
 
@@ -153,7 +153,7 @@ internal abstract class SyntaxLowererBase
 
 Concrete lowerers inherit and call these helpers directly with the current `LoweringContext`. The generic type overload fills the reflection type's directly declared generic parameters with caller-supplied Roslyn syntax.
 
-All type helpers share conversion and optional reference-registration logic. `LoweringRequest.CreateForRuntime` calls the public static `CompilationContext` overload directly. Type construction needs no context, and `LoweringContext` holds no separate syntax-factory instance.
+All type helpers share conversion and optional reference-registration logic. `LoweringRequest.CreateForRuntime` calls the public static `DependencyCollector` overload directly. Type construction needs no context, and `LoweringContext` holds no separate syntax-factory instance.
 
 Construct-specific helpers belong in their lowerers: attribute-item creation in `ElementLowerer`, and mixin callback creation in `MixinLowerer`.
 
@@ -197,7 +197,7 @@ Registration and dispatch rules:
 - Missing registrations produce an internal lowering error with the node type and source span.
 - Caller-visible exception text belongs in `Resources.resx`.
 
-Each rule set retains its delegates and their lowerer instances for its lifetime. These lowerers are stateless and retain no `CompilationContext`.
+Each rule set retains its delegates and their lowerer instances for its lifetime. These lowerers are stateless and retain no `DependencyCollector`.
 
 ### Default registrations
 
@@ -271,7 +271,7 @@ Responsibilities:
 - Allocating identifiers with the configured reserved prefix and deterministic suffixes, such as `__pug_entry_0` and `__pug_hasValues_0` with the default settings.
 - Providing stable expressions for generated variables such as `__pug_output`, `__pug_htmlWriter`, and `__pug_options` with the default settings.
 - Carrying the current `LoweringRequest`.
-- Carrying the optional `CompilationContext` for runtime metadata references.
+- Carrying the optional `DependencyCollector` for runtime metadata references.
 - Applying source mappings to embedded C# and finalizing serializable syntax without reformatting mapped code.
 
 Conceptual API:
@@ -279,7 +279,7 @@ Conceptual API:
 ```csharp
 internal sealed class LoweringContext
 {
-    public LoweringContext(LoweringRuleSet rules, LoweringRequest request, CompilationContext? compilationContext);
+    public LoweringContext(LoweringRuleSet rules, LoweringRequest request, DependencyCollector? dependencyCollector);
 
     public void Lower(Block block, IList<StatementSyntax> output);
 
@@ -301,7 +301,7 @@ internal sealed class LoweringContext
 
     public LoweringRequest Request { get; }
 
-    public CompilationContext? CompilationContext { get; }
+    public DependencyCollector? DependencyCollector { get; }
 
     public GeneratedNameAllocator Names { get; }
 }
@@ -464,17 +464,17 @@ Target differences beyond `DataType` may later need more `LoweringRequest` prope
 
 ## Runtime data types
 
-`LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax, hiding the data type's origin from lowerers. The optional `CompilationContext` tracks runtime types introduced by generated syntax within one emitted runtime compilation.
+`LoweringRequest.DataType` and the name-to-type `DataProperties` map use target-neutral syntax, hiding the data type's origin from lowerers. The optional `DependencyCollector` tracks runtime types introduced by generated syntax within one emitted runtime compilation.
 
 For runtime compilation:
 
 ```text
-CompilationContext + System.Type
+DependencyCollector + System.Type
    -> LoweringRequest.CreateForRuntime
-   -> SyntaxLowererBase.CreateType(CompilationContext, Type)
-   -> TypeSyntax + reference registration in that CompilationContext
+   -> SyntaxLowererBase.CreateType(DependencyCollector, Type)
+   -> TypeSyntax + reference registration in that collector
    -> deterministic document-backed name or random anonymous-runtime name
-   -> DocumentLowerer.Lower(..., CompilationContext)
+   -> DocumentLowerer.Lower(..., DependencyCollector)
 ```
 
 See the [source-generation design](../SourceGeneration/Design.md#high-level-flow) for the symbol-backed flow.
