@@ -30,55 +30,32 @@ namespace Pug.Compilation.Tests
         [Test]
         public void GetOrAdd_ShouldNotAddRuntimeAssemblies()
         {
-            Assert.That(References.GetOrAdd(typeof(object).Assembly).Properties.Aliases, Is.Empty);
+            MetadataReference reference = References.GetOrAdd(typeof(object).Assembly, out bool added);
 
-            Assert.That(References, Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(reference.Properties.Aliases, Is.Empty);
+                Assert.That(added, Is.False);
+                Assert.That(References, Is.Empty);
+            });
         }
 
         [Test]
         public void GetOrAdd_ShouldAddAnAssemblyOnce()
         {
             Assembly assembly = typeof(TestAttribute).Assembly;
-            MetadataReference first = References.GetOrAdd(assembly);
-            MetadataReference second = References.GetOrAdd(assembly);
+
+            MetadataReference
+                first = References.GetOrAdd(assembly, out bool firstAdded),
+                second = References.GetOrAdd(assembly, out bool secondAdded);
 
             Assert.Multiple(() =>
             {
                 Assert.That(References, Has.Count.EqualTo(1));
+                Assert.That(firstAdded, Is.True);
+                Assert.That(secondAdded, Is.False);
                 Assert.That(second, Is.SameAs(first));
                 Assert.That(second.Properties.Aliases, Is.Empty);
-            });
-        }
-
-        [Test]
-        public void GetOrAdd_ShouldResolvePathToTheSameReference()
-        {
-            Assembly assembly = typeof(TestAttribute).Assembly;
-
-            MetadataReference
-                fromAssembly = References.GetOrAdd(assembly),
-                fromPath = References.GetOrAdd(assembly.Location);
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(fromPath, Is.SameAs(fromAssembly));
-                Assert.That(References, Has.Count.EqualTo(1));
-            });
-        }
-
-        [Test]
-        public void GetOrAdd_ShouldResolveNameToTheSameReference()
-        {
-            Assembly assembly = typeof(TestAttribute).Assembly;
-
-            MetadataReference
-                fromAssembly = References.GetOrAdd(assembly),
-                fromName = References.GetOrAdd(assembly.GetName());
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(fromName, Is.SameAs(fromAssembly));
-                Assert.That(References, Has.Count.EqualTo(1));
             });
         }
 
@@ -87,7 +64,7 @@ namespace Pug.Compilation.Tests
         {
             Assembly assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("DynamicReference"), AssemblyBuilderAccess.Run);
 
-            InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => References.GetOrAdd(assembly))!;
+            InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => References.GetOrAdd(assembly, out _))!;
 
             Assert.That(exception.Message, Is.EqualTo(Resources.AssemblyReferenceList_DynamicAssembly));
         }

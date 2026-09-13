@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.IO;
 using System.Linq;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;
@@ -48,6 +49,23 @@ namespace Pug.Compilation.Tests
                 Assert.That(references, Has.Count.EqualTo(referenceCount));
                 Assert.That(references.Select(static reference => Path.GetFileNameWithoutExtension(reference.Display)), Does.Contain("Pug"));
             });
+        }
+
+        [Test]
+        public void AddType_ShouldCollectTransitiveDependencies()
+        {
+            Assembly assembly = typeof(DependencyCollectorTests).Assembly;
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceList());
+
+            Assert.That(assembly.GetReferencedAssemblies().Select(static dependency => dependency.Name), Does.Not.Contain("Castle.Core"));
+
+            dependencyCollector.AddType(typeof(DependencyCollectorTests));
+
+            Assert.That
+            (
+                dependencyCollector.References.Select(static reference => Path.GetFileNameWithoutExtension(reference.Display)),
+                Does.Contain("Castle.Core")
+            );
         }
 
         [Test]
