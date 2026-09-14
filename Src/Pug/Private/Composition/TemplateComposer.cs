@@ -315,7 +315,7 @@ namespace Pug.Composition
 
                 return new ResolvedTemplateSource(_sourceFactory(document), document);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 throw new SourceException
                 (
