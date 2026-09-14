@@ -48,13 +48,13 @@ static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic
 Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
 Pug.Options
-Pug.Options.Filters.get -> System.Collections.Generic.Dictionary<string!, Pug.FilterDelegate!>!
-Pug.Options.Options() -> void
+Pug.Options.Filters.get -> System.Collections.Immutable.ImmutableDictionary<string!, Pug.FilterDelegate!>!
+Pug.Options.Filters.init -> void
 Pug.Options.PrettyPrint.get -> bool
-Pug.Options.PrettyPrint.set -> void
+Pug.Options.PrettyPrint.init -> void
 Pug.Options<TData>
 Pug.Options<TData>.Data.get -> TData
-Pug.Options<TData>.Options(TData data) -> void
+Pug.Options<TData>.Data.init -> void
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.DataType.get -> System.Type!
 Pug.PugTemplateAttribute.MemberName.get -> string!

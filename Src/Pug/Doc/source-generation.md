@@ -32,7 +32,7 @@ Each valid declaration emits an internal implementation in `Pug.Generated`
 and a cached, strongly typed property on the public assembly-scoped catalog:
 
 ```csharp
-await Pug.Templates.Page(output, new Options<PageData>(data));
+await Pug.Templates.Page(output, new Options<PageData> { Data = data });
 ```
 
 Generated implementation holders and the aggregate `Pug.Templates` catalog are

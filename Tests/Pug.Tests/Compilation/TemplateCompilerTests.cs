@@ -71,7 +71,7 @@ namespace Pug.Compilation.Tests
             using MemoryStream output = new();
 
             RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source);
-            await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
+            await render(output, new Options<TemplateData> { Data = new TemplateData() }).ConfigureAwait(false);
 
             Assert.Multiple
             (
@@ -100,7 +100,7 @@ namespace Pug.Compilation.Tests
             RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
             using MemoryStream output = new();
 
-            await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
+            await render(output, new Options<TemplateData> { Data = new TemplateData() }).ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>aside</p>"));
         }
@@ -179,7 +179,7 @@ namespace Pug.Compilation.Tests
                 RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path);
                 using MemoryStream output = new();
 
-                await render(output, new Options<TemplateData>(new TemplateData())).ConfigureAwait(false);
+                await render(output, new Options<TemplateData> { Data = new TemplateData() }).ConfigureAwait(false);
 
                 Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>aside</p>"));
             }

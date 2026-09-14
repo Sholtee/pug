@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections;
+using System.Collections.Immutable;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -37,6 +38,21 @@ namespace Pug.Compilation.Tests
                 Assert.That(reference.Properties.Aliases, Is.Empty);
                 Assert.That(added, Is.False);
                 Assert.That(References, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void GetOrAdd_ShouldUseAssemblyVersionCompatibleWithRequestedAssembly()
+        {
+            Assembly assembly = typeof(ImmutableArray<>).Assembly;
+            AssemblyReferenceList references = AssemblyReferenceList.CreateFrameworkProvided();
+
+            MetadataReference reference = references.GetOrAdd(assembly, out _);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(AssemblyName.GetAssemblyName(reference.Display!).Version, Is.GreaterThanOrEqualTo(assembly.GetName().Version!));
+                Assert.That(references, Does.Contain(reference));
             });
         }
 

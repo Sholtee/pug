@@ -1,12 +1,18 @@
 # Filters
 
-`Options` and `Options<TData>` carry the case-insensitive filter registry for a
-render. The generic form also carries strongly typed data. Register filters
-before rendering:
+`Options` and `Options<TData>` carry an immutable, case-insensitive filter
+registry for a render. The generic form also carries strongly typed data.
+Create a modified options record to register filters before rendering:
 
 ```csharp
-Options<PageData> options = new(new PageData("Welcome", 1));
-options.Filters["markdown"] = RenderMarkdownAsync;
+Options<PageData> options = new()
+{
+    Data = new PageData("Welcome", 1)
+};
+options = options with
+{
+    Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
+};
 ```
 
 PugJS filters run at compile time and receive their blocks as literal text, so

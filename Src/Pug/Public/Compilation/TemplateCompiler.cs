@@ -31,7 +31,7 @@ namespace Pug.Compilation
     /// <code>
     /// TemplateCompiler compiler = new(CompilationOptions.Default);
     /// RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-    /// await page(output, new Options&lt;PageData&gt;(data));
+    /// await page(output, new Options&lt;PageData&gt; { Data = data });
     ///
     /// RenderDelegate greeting = compiler.CompileText("h1 Hello");
     /// await greeting(output, new Options());
@@ -46,8 +46,16 @@ namespace Pug.Compilation
         #region Private
         private static readonly object s_noData = new();
 
-        private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) =>
-            render(output, new Options<object>(s_noData, options) ?? throw new ArgumentNullException(nameof(options)));
+        private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
+        (
+            output,
+            new Options<object>
+            {
+                Data = s_noData,
+                Filters = options.Filters,
+                PrettyPrint = options.PrettyPrint
+            }
+        );
 
         private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document) where TData : notnull
         {
