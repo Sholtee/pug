@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -29,10 +30,10 @@ namespace Pug.Parser
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
-    internal sealed class Parser(ComposedTemplate source)
+    internal sealed class Parser(ComposedTemplate source, CancellationToken cancellationToken = default)
     {
         #region Private
-        private readonly TokenCursor _tokens = new(source.Tokens);
+        private readonly TokenCursor _tokens = new(source.Tokens, cancellationToken);
 
         private Block ParseBlock()
         {

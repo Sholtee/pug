@@ -24,6 +24,20 @@ RenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new Options());
 ```
 
+Every `TemplateCompiler` compilation method accepts an optional cancellation
+token. Cancellation stops composition, parsing, lowering, or Roslyn compilation
+and throws `OperationCanceledException`:
+
+```csharp
+using System.Threading;
+
+RenderDelegate<PageData> page = compiler.CompileFile<PageData>
+(
+    "Views/Page.pug",
+    cancellationToken
+);
+```
+
 ## Configure compilation
 
 ### Additional assembly references

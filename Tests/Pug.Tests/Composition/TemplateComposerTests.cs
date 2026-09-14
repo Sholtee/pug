@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -97,6 +98,20 @@ namespace Pug.Composition.Tests
                     Assert.That(document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
+        }
+
+        [Test]
+        public static void Compose_CanceledTokenShouldStopComposition()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+            using StringReader source = new("p Text");
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory, cancellationToken: cancellationToken)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]

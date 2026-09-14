@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -198,9 +199,18 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null)
+        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null, CancellationToken cancellationToken = default)
         {
-            LoweringContext context = new(rules, request, dependencyCollector, document.DocType?.Mode ?? DocumentMode.NonTerse);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            LoweringContext context = new
+            (
+                rules,
+                request,
+                dependencyCollector,
+                document.DocType?.Mode ?? DocumentMode.NonTerse,
+                cancellationToken
+            );
 
             CompilationUnitSyntax unit = CompilationUnit()
                 .WithUsings

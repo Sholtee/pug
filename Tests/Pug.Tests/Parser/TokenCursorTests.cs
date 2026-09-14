@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Threading;
 
 using NUnit.Framework;
 
@@ -63,6 +64,22 @@ namespace Pug.Parser.Tests
 
             Assert.That(cursor.MoveNext(), Is.False);
             Assert.That(cursor.Previous, Is.SameAs(s_second));
+        }
+
+        [Test]
+        public static void MoveNext_CanceledTokenShouldLeaveCursorUntouched()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+            TokenCursor cursor = new([s_first], cancellationToken);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => cursor.MoveNext())!;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
+                Assert.That(cursor.Current, Is.Null);
+                Assert.That(cursor.Previous, Is.Null);
+            });
         }
 
         [Test]

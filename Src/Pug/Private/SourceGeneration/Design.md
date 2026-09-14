@@ -23,6 +23,10 @@ Source generation passes a `null` dependency collector to `DocumentLowerer.Lower
 It produces the same type syntax without collecting runtime metadata references;
 Roslyn already manages the consuming compilation's references.
 
+Source-generation orchestration passes Roslyn's cancellation token through
+template composition, parsing, and `DocumentLowerer.Lower`. Cancellation remains
+operation-scoped and is not stored in `LoweringRequest` or code-generation options.
+
 ## Code-generation options
 
 The package exposes `PugInternalVariableNamePrefix` as a `CompilerVisibleProperty`.

@@ -3,9 +3,11 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -92,6 +94,19 @@ namespace Pug.Compilation.Tests
             await render(output, new Options()).ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Text</p>"));
+        }
+
+        [Test]
+        public static void CompileText_CanceledTokenShouldStopCompilation()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text", cancellationToken: cancellationToken)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]

@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -172,6 +173,20 @@ namespace Pug.Lexer.Tests
                 foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
                     yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
             }
+        }
+
+        [Test]
+        public static void Tokenize_CanceledTokenShouldStopTokenization()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+            using SourceReader source = new(new StringReader("p Text"));
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => Lexer.Tokenize(source, cancellationToken: cancellationToken).ToArray()
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [TestCaseSource(nameof(Cases))]
