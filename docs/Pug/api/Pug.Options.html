@@ -98,7 +98,7 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class Options</code></pre>
+    <pre><code class="lang-csharp hljs">public record Options : IEquatable&lt;Options&gt;</code></pre>
   </div>
 
 
@@ -112,6 +112,12 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
     </dd>
   </dl>
 
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.Options.html">Options</a>&gt;</div>
+    </dd>
+  </dl>
 
   <dl class="typelist derived">
     <dt>Derived</dt>
@@ -150,7 +156,10 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
 
   <h2 id="Pug_Options_examples">Examples</h2>
   <pre><code class="lang-csharp">Options options = new();
-options.Filters["markdown"] = RenderMarkdownAsync;
+options = options with
+{
+    Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
+};
 await render(output, options);</code></pre>
 
 
@@ -167,8 +176,7 @@ await render(output, options);</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Creates render options with an empty filter registry.</p>
-</div>
+  <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -203,7 +211,7 @@ await render(output, options);</code></pre>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Dictionary&lt;string, FilterDelegate&gt; Filters { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public ImmutableDictionary&lt;string, FilterDelegate&gt; Filters { get; init; }</code></pre>
   </div>
 
 
@@ -212,7 +220,7 @@ await render(output, options);</code></pre>
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2">Dictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.immutable.immutabledictionary-2">ImmutableDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a>&gt;</dt>
     <dd></dd>
   </dl>
 
@@ -220,7 +228,7 @@ await render(output, options);</code></pre>
 
 
   <h4 class="section" id="Pug_Options_Filters_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Configure this registry before rendering. Concurrent mutations are not supported.</p>
+  <div class="markdown level1 remarks"><p>The default registry is empty.</p>
 </div>
 
 
@@ -233,12 +241,12 @@ await render(output, options);</code></pre>
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets or sets a value indicating whether rendered markup is indented.</p>
+  <div class="markdown level1 summary"><p>Gets or initializes a value indicating whether rendered markup is indented.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public bool PrettyPrint { get; set; }</code></pre>
+    <pre><code class="lang-csharp hljs">public bool PrettyPrint { get; init; }</code></pre>
   </div>
 
 

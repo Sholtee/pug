@@ -89,7 +89,7 @@ data type must be public because it appears in the public property signature.</p
 <h2 id="render-from-the-generated-catalog">Render from the generated catalog</h2>
 <p>Each valid declaration emits an internal implementation in <code>Pug.Generated</code>
 and a cached, strongly typed property on the public assembly-scoped catalog:</p>
-<pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt;(data));
+<pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt; { Data = data });
 </code></pre>
 <p>Generated implementation holders and the aggregate <code>Pug.Templates</code> catalog are
 marked with <code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>.

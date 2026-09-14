@@ -544,15 +544,15 @@ references:
   fullName.vb: Pug.Options(Of TData)
   nameWithType: Options<TData>
   nameWithType.vb: Options(Of TData)
-- uid: Pug.Options`1.#ctor(`0)
-  name: Options(TData)
-  href: api/Pug.Options-1.html#Pug_Options_1__ctor__0_
-  commentId: M:Pug.Options`1.#ctor(`0)
-  name.vb: New(TData)
-  fullName: Pug.Options<TData>.Options(TData)
-  fullName.vb: Pug.Options(Of TData).New(TData)
-  nameWithType: Options<TData>.Options(TData)
-  nameWithType.vb: Options(Of TData).New(TData)
+- uid: Pug.Options`1.#ctor
+  name: Options()
+  href: api/Pug.Options-1.html#Pug_Options_1__ctor
+  commentId: M:Pug.Options`1.#ctor
+  name.vb: New()
+  fullName: Pug.Options<TData>.Options()
+  fullName.vb: Pug.Options(Of TData).New()
+  nameWithType: Options<TData>.Options()
+  nameWithType.vb: Options(Of TData).New()
 - uid: Pug.Options`1.#ctor*
   name: Options
   href: api/Pug.Options-1.html#Pug_Options_1__ctor_

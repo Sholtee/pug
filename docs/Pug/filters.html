@@ -69,11 +69,17 @@
         <article data-uid="">
 <h1 id="filters">Filters</h1>
 
-<p><code>Options</code> and <code>Options&lt;TData&gt;</code> carry the case-insensitive filter registry for a
-render. The generic form also carries strongly typed data. Register filters
-before rendering:</p>
-<pre><code class="lang-csharp">Options&lt;PageData&gt; options = new(new PageData(&quot;Welcome&quot;, 1));
-options.Filters[&quot;markdown&quot;] = RenderMarkdownAsync;
+<p><code>Options</code> and <code>Options&lt;TData&gt;</code> carry an immutable, case-insensitive filter
+registry for a render. The generic form also carries strongly typed data.
+Create a modified options record to register filters before rendering:</p>
+<pre><code class="lang-csharp">Options&lt;PageData&gt; options = new()
+{
+    Data = new PageData(&quot;Welcome&quot;, 1)
+};
+options = options with
+{
+    Filters = options.Filters.Add(&quot;markdown&quot;, RenderMarkdownAsync)
+};
 </code></pre>
 <p>PugJS filters run at compile time and receive their blocks as literal text, so
 <code>#{variable}</code> is not evaluated and dynamic content or options are unsupported.

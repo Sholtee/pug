@@ -79,7 +79,7 @@ using Pug.Compilation;
 TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
 
-await page(output, new Options&lt;PageData&gt;(data));
+await page(output, new Options&lt;PageData&gt; { Data = data });
 </code></pre>
 <p>A template that does not use model data can be compiled without a type
 argument. Its renderer accepts non-generic <code>Options</code> containing the filter

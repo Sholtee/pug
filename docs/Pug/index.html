@@ -109,7 +109,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
 
 using MemoryStream output = new();
-await page(output, new Options&lt;PageData&gt;(new PageData(&quot;Welcome&quot;)));
+await page(output, new Options&lt;PageData&gt; { Data = new PageData(&quot;Welcome&quot;) });
 </code></pre>
 <p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
 for the data contract, expression continuations, typed bindings, and embedded

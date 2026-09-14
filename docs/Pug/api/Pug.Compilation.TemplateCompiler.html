@@ -142,7 +142,7 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
   <h2 id="Pug_Compilation_TemplateCompiler_examples">Examples</h2>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-await page(output, new Options&lt;PageData&gt;(data));
+await page(output, new Options&lt;PageData&gt; { Data = data });
 
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new Options());</code></pre>
@@ -192,7 +192,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__examples">Examples</h4>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-await page(output, new Options&lt;PageData&gt;(data));
+await page(output, new Options&lt;PageData&gt; { Data = data });
 
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new Options());</code></pre>
