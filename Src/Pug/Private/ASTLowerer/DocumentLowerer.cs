@@ -173,6 +173,11 @@ namespace Pug.ASTLowerer
         #endregion
 
         /// <summary>
+        /// Gets the shared document lowerer using the default node-lowering rules.
+        /// </summary>
+        public static DocumentLowerer Default { get; } = new(s_defaultRules);
+
+        /// <summary>
         /// Gets the namespace declaration shared by generated template implementations.
         /// </summary>
         public static NamespaceDeclarationSyntax Namespace { get; } = NamespaceDeclaration
@@ -188,13 +193,6 @@ namespace Pug.ASTLowerer
         /// Gets the identifier token for the generated template render method.
         /// </summary>
         public static SyntaxToken RenderMethodName { get; } = Identifier("RenderAsync");
-
-        /// <summary>
-        /// Creates a document lowerer with the default node-lowering rules.
-        /// </summary>
-        public DocumentLowerer() : this(s_defaultRules)
-        {
-        }
 
         /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.

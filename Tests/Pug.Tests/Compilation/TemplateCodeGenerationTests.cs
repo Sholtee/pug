@@ -44,7 +44,7 @@ namespace Pug.Compilation.Tests
             }
         }
 
-        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => new DocumentLowerer().Lower
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => DocumentLowerer.Default.Lower
         (
             ParseTemplate(name),
             LoweringRequestFactory.CreateForRuntime
@@ -76,7 +76,7 @@ namespace Pug.Compilation.Tests
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            CompilationUnitSyntax unit = new DocumentLowerer().Lower
+            CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
             (
                 ParseTemplate(name),
                 LoweringRequestFactory.CreateForSourceGeneration

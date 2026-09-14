@@ -106,7 +106,7 @@ namespace Pug.Compilation
             {
                 ComposedTemplate template = TemplateComposer.Compose(source, options.SourceFactory, document, cancellationToken);
 
-                CompilationUnitSyntax unit = new DocumentLowerer().Lower
+                CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
                 (
                     Parser.Parse(template, cancellationToken),
                     request,
