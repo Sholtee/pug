@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Threading;
 
 using NUnit.Framework;
 
@@ -120,7 +121,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new("| first\n| second");
             ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory);
 
-            Document document = new Parser(tokens).Parse();
+            Document document = Parser.Parse(tokens);
             Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
 
             OutputNode
@@ -159,7 +160,19 @@ namespace Pug.Parser.Tests
             using StringReader source = new("else");
             ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory);
 
-            Assert.Throws<SourceException>(() => new Parser(tokens).Parse());
+            Assert.Throws<SourceException>(() => Parser.Parse(tokens));
+        }
+
+        [Test]
+        public static void Parse_CanceledTokenShouldStopParsing()
+        {
+            using StringReader source = new("p Text");
+            ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory);
+            CancellationToken cancellationToken = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => Parser.Parse(tokens, cancellationToken))!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]
@@ -167,7 +180,7 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new("\nusing System\n\nhtml");
 
-            Document document = new Parser(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory)).Parse();
+            Document document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
 
             Assert.That(document.DocType, Is.SameAs(DocType.Html));
         }
@@ -177,7 +190,7 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new("div\nhtml");
 
-            Document document = new Parser(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory)).Parse();
+            Document document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
 
             Assert.That(document.DocType, Is.Null);
         }
@@ -187,7 +200,7 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new("#{tagName}");
 
-            Document document = new Parser(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory)).Parse();
+            Document document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
 
             Assert.That(document.DocType, Is.Null);
         }
@@ -197,7 +210,7 @@ namespace Pug.Parser.Tests
         {
             using StringReader source = new("doctype xml\nhtml");
 
-            Document document = new Parser(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory)).Parse();
+            Document document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
 
             Assert.That(document.DocType, Is.SameAs(DocType.Xml));
         }

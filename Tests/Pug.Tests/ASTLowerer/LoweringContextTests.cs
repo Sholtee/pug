@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -24,7 +25,7 @@ namespace Pug.ASTLowerer.Tests
     internal sealed class LoweringContextTests
     {
         #region Private
-        private static LoweringContext CreateContext()
+        private static LoweringContext CreateContext(CancellationToken cancellationToken = default)
         {
             LoweringRuleSet rules = new();
             rules = rules.Register<DoctypeNode>
@@ -38,7 +39,14 @@ namespace Pug.ASTLowerer.Tests
                 )
             );
 
-            return new LoweringContext(rules, LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"), null, DocumentMode.NonTerse);
+            return new LoweringContext
+            (
+                rules,
+                LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                null,
+                DocumentMode.NonTerse,
+                cancellationToken
+            );
         }
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
@@ -207,6 +215,20 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(output[0].ToString(), Is.EqualTo("existing;"));
                 Assert.That(output[1].ToString(), Is.EqualTo("statement;"));
             });
+        }
+
+        [Test]
+        public void Lower_CanceledTokenShouldStopLowering()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+            LoweringContext context = CreateContext(cancellationToken);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => context.Lower(new Block(new DoctypeNode(default, DocType.Parse("statement"))))
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]

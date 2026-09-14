@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -25,7 +26,14 @@ namespace Pug.Compilation
         /// <summary>
         /// Emits <paramref name="compilationUnit"/> to <paramref name="output"/>.
         /// </summary>
-        public static void Emit(CompilationUnitSyntax compilationUnit, string assemblyName, IEnumerable<MetadataReference> references, Stream output)
+        public static void Emit
+        (
+            CompilationUnitSyntax compilationUnit,
+            string assemblyName,
+            IEnumerable<MetadataReference> references,
+            Stream output,
+            CancellationToken cancellationToken = default
+        )
         {
             SyntaxTree syntaxTree = CSharpSyntaxTree.Create
             (
@@ -46,7 +54,7 @@ namespace Pug.Compilation
                 )
             );
 
-            EmitResult result = compilation.Emit(output);
+            EmitResult result = compilation.Emit(output, cancellationToken: cancellationToken);
 
             if (!result.Success)
             {

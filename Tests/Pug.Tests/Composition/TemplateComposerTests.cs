@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -97,6 +98,20 @@ namespace Pug.Composition.Tests
                     Assert.That(document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
+        }
+
+        [Test]
+        public static void Compose_CanceledTokenShouldStopComposition()
+        {
+            CancellationToken cancellationToken = new(canceled: true);
+            using StringReader source = new("p Text");
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory, cancellationToken: cancellationToken)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]
@@ -416,6 +431,32 @@ namespace Pug.Composition.Tests
                         documents[1].FilePath,
                         Is.EqualTo(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")))
                     );
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldNotWrapCancellationDuringReferencedSourceResolution()
+        {
+            string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
+            CancellationToken cancellationToken = new(canceled: true);
+            OperationCanceledException cancellationException = new(cancellationToken);
+
+            TextReader Open(SourceDocument document)
+            {
+                if (document.Name == "Missing.pug")
+                    throw cancellationException;
+                return File.OpenText(document.FilePath!);
+            }
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TemplateComposer.Compose(entryFilePath, Open))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception, Is.SameAs(cancellationException));
+                    Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
                 }
             );
         }

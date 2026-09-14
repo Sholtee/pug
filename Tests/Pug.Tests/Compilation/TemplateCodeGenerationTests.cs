@@ -34,7 +34,7 @@ namespace Pug.Compilation.Tests
                     Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
                     CompilationOptions.Default.SourceFactory
                 );
-                return new Parser(reader).Parse();
+                return Parser.Parse(reader);
             }
             catch (SourceException exception)
             {
@@ -44,7 +44,7 @@ namespace Pug.Compilation.Tests
             }
         }
 
-        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => new DocumentLowerer().Lower
+        private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => DocumentLowerer.Default.Lower
         (
             ParseTemplate(name),
             LoweringRequestFactory.CreateForRuntime
@@ -76,7 +76,7 @@ namespace Pug.Compilation.Tests
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            CompilationUnitSyntax unit = new DocumentLowerer().Lower
+            CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
             (
                 ParseTemplate(name),
                 LoweringRequestFactory.CreateForSourceGeneration

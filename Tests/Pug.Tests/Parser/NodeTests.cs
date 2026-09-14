@@ -31,7 +31,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new(input);
             ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory, TestDocument);
 
-            return new Parser(tokens).Parse();
+            return Parser.Parse(tokens);
         }
 
         protected static TNode AssertParses<TNode>(string input) where TNode : Node

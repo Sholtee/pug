@@ -89,15 +89,18 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_DuplicateDoctypeShouldBeRejected()
         {
-            Parser parser = new(new ComposedTemplate([], []));
-            DoctypeNode.Parse
+            ComposedTemplate template = new
             (
-                parser,
-                new DoctypeToken { SourceSpan = Source(1, 1, 13), Value = "html" }
+                [
+                    new DoctypeToken { SourceSpan = Source(1, 1, 13), Value = "html" },
+                    new NewlineToken { SourceSpan = Source(2, 1, 1) },
+                    new DoctypeToken { SourceSpan = Source(2, 1, 12), Value = "xml" },
+                    new EosToken { SourceSpan = Source(2, 12, 12) }
+                ],
+                []
             );
-            DoctypeToken duplicate = new() { SourceSpan = Source(2, 1, 12), Value = "xml" };
 
-            SourceException error = Assert.Throws<SourceException>(() => DoctypeNode.Parse(parser, duplicate))!;
+            SourceException error = Assert.Throws<SourceException>(() => Parser.Parse(template))!;
 
             Assert.Multiple
             (

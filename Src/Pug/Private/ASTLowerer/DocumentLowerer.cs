@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -172,6 +173,11 @@ namespace Pug.ASTLowerer
         #endregion
 
         /// <summary>
+        /// Gets the shared document lowerer using the default node-lowering rules.
+        /// </summary>
+        public static DocumentLowerer Default { get; } = new(s_defaultRules);
+
+        /// <summary>
         /// Gets the namespace declaration shared by generated template implementations.
         /// </summary>
         public static NamespaceDeclarationSyntax Namespace { get; } = NamespaceDeclaration
@@ -189,18 +195,20 @@ namespace Pug.ASTLowerer
         public static SyntaxToken RenderMethodName { get; } = Identifier("RenderAsync");
 
         /// <summary>
-        /// Creates a document lowerer with the default node-lowering rules.
-        /// </summary>
-        public DocumentLowerer() : this(s_defaultRules)
-        {
-        }
-
-        /// <summary>
         /// Lowers <paramref name="document"/> into a complete C# compilation unit.
         /// </summary>
-        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null)
+        public CompilationUnitSyntax Lower(Document document, LoweringRequest request, DependencyCollector? dependencyCollector = null, CancellationToken cancellationToken = default)
         {
-            LoweringContext context = new(rules, request, dependencyCollector, document.DocType?.Mode ?? DocumentMode.NonTerse);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            LoweringContext context = new
+            (
+                rules,
+                request,
+                dependencyCollector,
+                document.DocType?.Mode ?? DocumentMode.NonTerse,
+                cancellationToken
+            );
 
             CompilationUnitSyntax unit = CompilationUnit()
                 .WithUsings

@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 namespace Pug.Parser
 {
@@ -15,7 +16,7 @@ namespace Pug.Parser
     /// <summary>
     /// Provides single-token lookahead over a composed template token stream.
     /// </summary>
-    internal sealed class TokenCursor(IReadOnlyList<Token> source)
+    internal sealed class TokenCursor(IReadOnlyList<Token> source, CancellationToken cancellationToken = default)
     {
         private int _nextIndex;
 
@@ -57,6 +58,8 @@ namespace Pug.Parser
         /// </summary>
         public bool MoveNext()
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (Current is not null)
                 Previous = Current;
 

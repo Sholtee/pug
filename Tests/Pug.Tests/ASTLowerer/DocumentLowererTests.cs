@@ -29,12 +29,16 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Default_ShouldReturnSharedInstance() =>
+            Assert.That(DocumentLowerer.Default, Is.SameAs(DocumentLowerer.Default));
+
+        [Test]
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
             LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
             (
                 new Document([], new Block(), null),
                 request,
@@ -68,7 +72,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
             (
                 new Document([], new Block(), null),
                 request
@@ -89,7 +93,7 @@ namespace Pug.ASTLowerer.Tests
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
             LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
             (
                 new Document([], new Block(), null),
                 request,
@@ -126,7 +130,7 @@ namespace Pug.ASTLowerer.Tests
                 null
             );
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request, dependencyCollector);
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request, dependencyCollector);
             LocalDeclarationStatementSyntax propertyLocal = result
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
@@ -155,7 +159,7 @@ namespace Pug.ASTLowerer.Tests
                 null
             );
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower(document, request);
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request);
             LocalDeclarationStatementSyntax propertyLocal = result
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
@@ -186,7 +190,7 @@ namespace Pug.ASTLowerer.Tests
                 }
             );
 
-            CompilationUnitSyntax result = new DocumentLowerer().Lower
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
             (
                 new Document([], new Block(), null),
                 request

@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -21,7 +22,14 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Holds the mutable state and services for one lowering operation.
     /// </summary>
-    internal sealed class LoweringContext(LoweringRuleSet rules, LoweringRequest request, DependencyCollector? dependencyCollector, DocumentMode documentMode)
+    internal sealed class LoweringContext
+    (
+        LoweringRuleSet rules,
+        LoweringRequest request,
+        DependencyCollector? dependencyCollector,
+        DocumentMode documentMode,
+        CancellationToken cancellationToken = default
+    )
     {
         #region Private
         private const string c_sourceMapping = "Pug.SourceMapping";
@@ -96,7 +104,10 @@ namespace Pug.ASTLowerer
         public void Lower(Block block, IList<StatementSyntax> output)
         {
             foreach (Node node in block.Nodes)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
                 rules.Lower(node, this, output);
+            }
         }
 
         /// <summary>

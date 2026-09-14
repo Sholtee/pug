@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -29,10 +30,23 @@ namespace Pug.Parser
     /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
-    internal sealed class Parser(ComposedTemplate source)
+    internal sealed class Parser
     {
         #region Private
-        private readonly TokenCursor _tokens = new(source.Tokens);
+        private readonly ComposedTemplate _source;
+
+        private readonly TokenCursor _tokens;
+
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        Parser(ComposedTemplate source, CancellationToken cancellationToken = default)
+        {
+            _source = source;
+            _tokens = new(source.Tokens, cancellationToken);
+        }
 
         private Block ParseBlock()
         {
@@ -239,6 +253,14 @@ namespace Pug.Parser
         }
 
         /// <summary>
+        /// Parses a composed token stream into the PUG document representation.
+        /// </summary>
+        /// <param name="source">The composed token stream to parse.</param>
+        /// <param name="cancellationToken">A token that can cancel parsing.</param>
+        public static Document Parse(ComposedTemplate source, CancellationToken cancellationToken = default) =>
+            new Parser(source, cancellationToken).Parse();
+
+        /// <summary>
         /// Parses the complete composed token stream.
         /// </summary>
         public Document Parse()
@@ -263,7 +285,7 @@ namespace Pug.Parser
             )
                 DocumentType = DocType.Html;
 
-            return new Document(source.Usings, body, DocumentType);
+            return new Document(_source.Usings, body, DocumentType);
         }
 
         /// <summary>

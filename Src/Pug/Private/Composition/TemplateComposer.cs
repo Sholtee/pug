@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -79,6 +80,8 @@ namespace Pug.Composition
             public void Dispose() => Reader.Dispose();
         }
 
+        private readonly CancellationToken _cancellationToken;
+
         private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
 
         private readonly Func<SourceDocument, TextReader> _sourceFactory;
@@ -87,7 +90,11 @@ namespace Pug.Composition
 
         private readonly List<Token> _tokens = [];
 
-        private TemplateComposer(Func<SourceDocument, TextReader> sourceFactory) => _sourceFactory = sourceFactory;
+        private TemplateComposer(Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
+        {
+            _cancellationToken = cancellationToken;
+            _sourceFactory = sourceFactory;
+        }
 
         /// <summary>
         /// Adds a source to the active reference chain, rejecting circular references.
@@ -173,6 +180,8 @@ namespace Pug.Composition
 
             foreach (Token token in tokens.Span)
             {
+                _cancellationToken.ThrowIfCancellationRequested();
+
                 switch (token)
                 {
                     case BlockToken block:
@@ -306,7 +315,7 @@ namespace Pug.Composition
 
                 return new ResolvedTemplateSource(_sourceFactory(document), document);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 throw new SourceException
                 (
@@ -323,7 +332,7 @@ namespace Pug.Composition
         /// </summary>
         private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, int indentationWidth, out ExtendsToken? extends)
         {
-            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, indentationWidth)]);
+            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, indentationWidth, _cancellationToken)]);
 
             ReadOnlySpan<Token> tokenSpan = tokens.Span;
 
@@ -369,6 +378,8 @@ namespace Pug.Composition
 
         private ComposedTemplate Compose(ResolvedTemplateSource source)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
+
             ReadTemplate(source, indentationWidth: 0, isEntry: true, reference: null);
 
             return new ComposedTemplate(_tokens, _usings);
@@ -380,9 +391,10 @@ namespace Pug.Composition
         /// </summary>
         /// <param name="filePath">The entry template file path.</param>
         /// <param name="sourceFactory">The factory used to open the entry, included, and extended sources.</param>
-        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory)
+        /// <param name="cancellationToken">A token that can cancel composition.</param>
+        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(sourceFactory);
+            TemplateComposer composer = new(sourceFactory, cancellationToken);
 
             using ResolvedTemplateSource source = composer.ResolveSource(filePath, Resources.TemplateComposer_SourceResolutionFailed);
 
@@ -395,9 +407,10 @@ namespace Pug.Composition
         /// <param name="sourceReader">The entry template text. This reader remains open.</param>
         /// <param name="sourceFactory">The factory used to open included and extended sources.</param>
         /// <param name="document">The entry source document, if known.</param>
-        public static ComposedTemplate Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null)
+        /// <param name="cancellationToken">A token that can cancel composition.</param>
+        public static ComposedTemplate Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(sourceFactory);
+            TemplateComposer composer = new(sourceFactory, cancellationToken);
 
             using ResolvedTemplateSource source = new(sourceReader, document, leaveOpen: true);
 
