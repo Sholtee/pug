@@ -108,7 +108,7 @@ namespace Pug.Compilation
 
                 CompilationUnitSyntax unit = new DocumentLowerer().Lower
                 (
-                    new Parser(template, cancellationToken).Parse(),
+                    Parser.Parse(template, cancellationToken),
                     request,
                     dependencyCollector,
                     cancellationToken

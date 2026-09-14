@@ -38,7 +38,7 @@ namespace Pug.Perf
             using StringReader source = new(_source);
             ComposedTemplate tokens = TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory);
 
-            return new Parser(tokens).Parse();
+            return Parser.Parse(tokens);
         }
     }
 }
