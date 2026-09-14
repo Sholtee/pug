@@ -220,78 +220,78 @@ references:
   fullName.vb: Pug.Compilation.TemplateCompiler.New
   nameWithType: TemplateCompiler.TemplateCompiler
   nameWithType.vb: TemplateCompiler.New
-- uid: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument)
-  name: Compile(Stream, SourceDocument?)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_
-  commentId: M:Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument)
-  name.vb: Compile(Stream, SourceDocument)
-  fullName: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream, Pug.SourceDocument?)
-  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream, Pug.SourceDocument)
-  nameWithType: TemplateCompiler.Compile(Stream, SourceDocument?)
-  nameWithType.vb: TemplateCompiler.Compile(Stream, SourceDocument)
+- uid: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  name: Compile(Stream, SourceDocument?, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  name.vb: Compile(Stream, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.Compile(Stream, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.Compile(Stream, SourceDocument, CancellationToken)
 - uid: Pug.Compilation.TemplateCompiler.Compile*
   name: Compile
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile_
   commentId: Overload:Pug.Compilation.TemplateCompiler.Compile
   fullName: Pug.Compilation.TemplateCompiler.Compile
   nameWithType: TemplateCompiler.Compile
-- uid: Pug.Compilation.TemplateCompiler.CompileFile(System.String)
-  name: CompileFile(string)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_System_String_
-  commentId: M:Pug.Compilation.TemplateCompiler.CompileFile(System.String)
-  name.vb: CompileFile(String)
-  fullName: Pug.Compilation.TemplateCompiler.CompileFile(string)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(String)
-  nameWithType: TemplateCompiler.CompileFile(string)
-  nameWithType.vb: TemplateCompiler.CompileFile(String)
+- uid: Pug.Compilation.TemplateCompiler.CompileFile(System.String,System.Threading.CancellationToken)
+  name: CompileFile(string, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_System_String_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.CompileFile(System.String,System.Threading.CancellationToken)
+  name.vb: CompileFile(String, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileFile(string, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(String, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileFile(string, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileFile(String, CancellationToken)
 - uid: Pug.Compilation.TemplateCompiler.CompileFile*
   name: CompileFile
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile_
   commentId: Overload:Pug.Compilation.TemplateCompiler.CompileFile
   fullName: Pug.Compilation.TemplateCompiler.CompileFile
   nameWithType: TemplateCompiler.CompileFile
-- uid: Pug.Compilation.TemplateCompiler.CompileFile``1(System.String)
-  name: CompileFile<TData>(string)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_
-  commentId: M:Pug.Compilation.TemplateCompiler.CompileFile``1(System.String)
-  name.vb: CompileFile(Of TData)(String)
-  fullName: Pug.Compilation.TemplateCompiler.CompileFile<TData>(string)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(Of TData)(String)
-  nameWithType: TemplateCompiler.CompileFile<TData>(string)
-  nameWithType.vb: TemplateCompiler.CompileFile(Of TData)(String)
-- uid: Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument)
-  name: CompileText(string, SourceDocument?)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_
-  commentId: M:Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument)
-  name.vb: CompileText(String, SourceDocument)
-  fullName: Pug.Compilation.TemplateCompiler.CompileText(string, Pug.SourceDocument?)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(String, Pug.SourceDocument)
-  nameWithType: TemplateCompiler.CompileText(string, SourceDocument?)
-  nameWithType.vb: TemplateCompiler.CompileText(String, SourceDocument)
+- uid: Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)
+  name: CompileFile<TData>(string, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)
+  name.vb: CompileFile(Of TData)(String, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileFile<TData>(string, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(Of TData)(String, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileFile<TData>(string, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileFile(Of TData)(String, CancellationToken)
+- uid: Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  name: CompileText(string, SourceDocument?, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  name.vb: CompileText(String, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileText(string, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(String, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileText(string, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileText(String, SourceDocument, CancellationToken)
 - uid: Pug.Compilation.TemplateCompiler.CompileText*
   name: CompileText
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_
   commentId: Overload:Pug.Compilation.TemplateCompiler.CompileText
   fullName: Pug.Compilation.TemplateCompiler.CompileText
   nameWithType: TemplateCompiler.CompileText
-- uid: Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument)
-  name: CompileText<TData>(string, SourceDocument?)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_
-  commentId: M:Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument)
-  name.vb: CompileText(Of TData)(String, SourceDocument)
-  fullName: Pug.Compilation.TemplateCompiler.CompileText<TData>(string, Pug.SourceDocument?)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(Of TData)(String, Pug.SourceDocument)
-  nameWithType: TemplateCompiler.CompileText<TData>(string, SourceDocument?)
-  nameWithType.vb: TemplateCompiler.CompileText(Of TData)(String, SourceDocument)
-- uid: Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument)
-  name: Compile<TData>(Stream, SourceDocument?)
-  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_
-  commentId: M:Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument)
-  name.vb: Compile(Of TData)(Stream, SourceDocument)
-  fullName: Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream, Pug.SourceDocument?)
-  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(Of TData)(System.IO.Stream, Pug.SourceDocument)
-  nameWithType: TemplateCompiler.Compile<TData>(Stream, SourceDocument?)
-  nameWithType.vb: TemplateCompiler.Compile(Of TData)(Stream, SourceDocument)
+- uid: Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  name: CompileText<TData>(string, SourceDocument?, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  name.vb: CompileText(Of TData)(String, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileText<TData>(string, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(Of TData)(String, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileText<TData>(string, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileText(Of TData)(String, SourceDocument, CancellationToken)
+- uid: Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  name: Compile<TData>(Stream, SourceDocument?, CancellationToken)
+  href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  name.vb: Compile(Of TData)(Stream, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(Of TData)(System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.Compile<TData>(Stream, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.Compile(Of TData)(Stream, SourceDocument, CancellationToken)
 - uid: Pug.Exceptions
   name: Pug.Exceptions
   href: api/Pug.Exceptions.html

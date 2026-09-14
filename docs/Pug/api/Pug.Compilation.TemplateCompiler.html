@@ -215,8 +215,8 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <a id="Pug_Compilation_TemplateCompiler_Compile_" data-uid="Pug.Compilation.TemplateCompiler.Compile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_" data-uid="Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument)">
-  Compile(Stream, SourceDocument?)
+  <h3 id="Pug_Compilation_TemplateCompiler_Compile_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
+  Compile(Stream, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -225,7 +225,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate Compile(Stream source, SourceDocument? document = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate Compile(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -235,6 +235,9 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 </dd>
     <dt><code>document</code> <a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></dt>
     <dd><p>The source identity. Supply a file path to resolve relative includes and inheritance.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -272,14 +275,17 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
     <dd><p>The source or an assembly reference cannot be read.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Compilation_TemplateCompiler_CompileFile_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_CompileFile_System_String_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile(System.String)">
-  CompileFile(string)
+  <h3 id="Pug_Compilation_TemplateCompiler_CompileFile_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile(System.String,System.Threading.CancellationToken)">
+  CompileFile(string, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -288,13 +294,16 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate CompileFile(string path)</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate CompileFile(string path, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The template path, relative to the current directory or absolute.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -338,14 +347,17 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>An assembly reference is unsupported.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Compilation_TemplateCompiler_CompileFile_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile``1(System.String)">
-  CompileFile&lt;TData&gt;(string)
+  <h3 id="Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)">
+  CompileFile&lt;TData&gt;(string, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -354,13 +366,16 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileFile&lt;TData&gt;(string path) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileFile&lt;TData&gt;(string path, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The template path, relative to the current directory or absolute.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -410,14 +425,17 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
     <dd><p>An assembly reference is unsupported.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Compilation_TemplateCompiler_CompileText_" data-uid="Pug.Compilation.TemplateCompiler.CompileText*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_" data-uid="Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument)">
-  CompileText(string, SourceDocument?)
+  <h3 id="Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
+  CompileText(string, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -426,7 +444,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate CompileText(string source, SourceDocument? document = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate CompileText(string source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -436,6 +454,9 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 </dd>
     <dt><code>document</code> <a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></dt>
     <dd><p>The source identity. Supply a file path to resolve relative includes and inheritance.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -470,14 +491,17 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
     <dd><p>An included source or an assembly reference cannot be read.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Compilation_TemplateCompiler_CompileText_" data-uid="Pug.Compilation.TemplateCompiler.CompileText*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_" data-uid="Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument)">
-  CompileText&lt;TData&gt;(string, SourceDocument?)
+  <h3 id="Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
+  CompileText&lt;TData&gt;(string, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -486,7 +510,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileText&lt;TData&gt;(string source, SourceDocument? document = null) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileText&lt;TData&gt;(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -496,6 +520,9 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 </dd>
     <dt><code>document</code> <a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></dt>
     <dd><p>The source identity. Supply a file path to resolve relative includes and inheritance.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -536,14 +563,17 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
     <dd><p>An included source or an assembly reference cannot be read.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Compilation_TemplateCompiler_Compile_" data-uid="Pug.Compilation.TemplateCompiler.Compile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_" data-uid="Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument)">
-  Compile&lt;TData&gt;(Stream, SourceDocument?)
+  <h3 id="Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
+  Compile&lt;TData&gt;(Stream, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -552,7 +582,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; Compile&lt;TData&gt;(Stream source, SourceDocument? document = null) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; Compile&lt;TData&gt;(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -562,6 +592,9 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 </dd>
     <dt><code>document</code> <a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></dt>
     <dd><p>The source identity. Supply a file path to resolve relative includes and inheritance.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>A token that can cancel compilation.</p>
 </dd>
   </dl>
 
@@ -604,6 +637,9 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
     <dd><p>The source or an assembly reference cannot be read.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p><code class="paramref">cancellationToken</code> is canceled.</p>
 </dd>
   </dl>
 

@@ -87,6 +87,17 @@ registry:</p>
 <pre><code class="lang-csharp">RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 await greeting(output, new Options());
 </code></pre>
+<p>Every <code>TemplateCompiler</code> compilation method accepts an optional cancellation
+token. Cancellation stops composition, parsing, lowering, or Roslyn compilation
+and throws <code>OperationCanceledException</code>:</p>
+<pre><code class="lang-csharp">using System.Threading;
+
+RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;
+(
+    &quot;Views/Page.pug&quot;,
+    cancellationToken
+);
+</code></pre>
 <h2 id="configure-compilation">Configure compilation</h2>
 <h3 id="additional-assembly-references">Additional assembly references</h3>
 <p><code>CompilationOptions.References</code> adds assemblies available to inline C#
