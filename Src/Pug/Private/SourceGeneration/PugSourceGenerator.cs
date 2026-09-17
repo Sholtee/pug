@@ -44,7 +44,7 @@ namespace Pug.SourceGeneration
 
             if (!options.IsValid)
             {
-                context.ReportDiagnostic(options.ErrorDiagnostic);
+                ReportDiagnostic(options.ErrorDiagnostic);
                 return;
             }
 
@@ -62,25 +62,25 @@ namespace Pug.SourceGeneration
 
                 if (!declaration.IsValid)
                 {
-                    context.ReportDiagnostic(declaration.ErrorDiagnostic);
+                    ReportDiagnostic(declaration.ErrorDiagnostic);
                     continue;
                 }
 
                 if (!memberNames.Add(declaration.MemberName))
                 {
-                    context.ReportDiagnostic(Diagnostic.Create(GeneratorDiagnostics.DuplicateExport, declaration.Location, declaration.MemberName));
+                    ReportErrorDiagnostic(GeneratorDiagnostics.DuplicateExport, declaration.Location, declaration.MemberName);
                     continue;
                 }
 
                 if (declaration.ResolvePath(options.ProjectDirectory) is not { } templatePath)
                 {
-                    context.ReportDiagnostic(Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, declaration.Location, Resources.SourceGenerator_InvalidPath));
+                    ReportErrorDiagnostic(GeneratorDiagnostics.InvalidDeclaration, declaration.Location, Resources.SourceGenerator_InvalidPath);
                     continue;
                 }
 
                 if (!sources.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is not { } source)
                 {
-                    context.ReportDiagnostic(Diagnostic.Create(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath));
+                    ReportErrorDiagnostic(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath);
                     continue;
                 }
 
@@ -108,41 +108,34 @@ namespace Pug.SourceGeneration
                             context.CancellationToken
                         );
 
-                        // The lowerer has already finalized whitespace and serialized source mappings.
                         AddSource($"{request.GeneratedTypeName}.g.cs", implementation);
                     }
 
-                    CompilationUnitSyntax catalog = TemplateCatalogEmitter
-                        .Emit(declaration.MemberName, request.DataType, request.GeneratedTypeName)
-                        .NormalizeWhitespace();
+                    CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit(declaration.MemberName, request.DataType, request.GeneratedTypeName);
 
                     AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
                 }
                 catch (SourceException exception)
                 {
                     foreach (SourceDiagnostic diagnostic in exception.Diagnostics)
-                        context.ReportDiagnostic
-                        (
-                            Diagnostic.Create
-                            (
-                                GeneratorDiagnostics.TemplateFailure,
-                                sources.GetLocation(diagnostic, declaration.Location),
-                                (DiagnosticSeverity) diagnostic.Severity,
-                                additionalLocations: null,
-                                properties: null,
-                                diagnostic.Message
-                            )
-                        );
+                        ReportErrorDiagnostic(GeneratorDiagnostics.TemplateFailure, sources.GetLocation(diagnostic, declaration.Location), diagnostic.Message);
                 }
             }
 
             if (implementations.Count > 0)
-                AddSource("Pug.Templates.Metadata.g.cs", TemplateCatalogEmitter.EmitMetadata().NormalizeWhitespace());
+                AddSource("Pug.Templates.Metadata.g.cs", TemplateCatalogEmitter.EmitMetadata());
 
             void AddSource(string hintName, CompilationUnitSyntax unit) => context.AddSource
             (
                 hintName,
                 SourceText.From(unit.ToFullString(), Encoding.UTF8)
+            );
+
+            void ReportDiagnostic(Diagnostic diagnostic) => context.ReportDiagnostic(diagnostic);
+
+            void ReportErrorDiagnostic(DiagnosticDescriptor descriptor, Location? location, params object?[] messageArgs) => context.ReportDiagnostic
+            (
+                Diagnostic.Create(descriptor, location, DiagnosticSeverity.Error, null, null, messageArgs)
             );
         }
         #endregion

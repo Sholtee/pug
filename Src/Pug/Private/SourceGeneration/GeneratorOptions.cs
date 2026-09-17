@@ -55,7 +55,7 @@ namespace Pug.SourceGeneration
             {
                 return new GeneratorOptions
                 {
-                    ErrorDiagnostic = Diagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, exception.Message)
+                    ErrorDiagnostic = Diagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, DiagnosticSeverity.Error, null, null, exception.Message)
                 };
             }
 

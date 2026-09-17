@@ -81,7 +81,7 @@ namespace Pug.SourceGeneration
                 null,
                 null,
                 location,
-                Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, message)
+                Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, DiagnosticSeverity.Error, null, null, message)
             );
         }
         #endregion

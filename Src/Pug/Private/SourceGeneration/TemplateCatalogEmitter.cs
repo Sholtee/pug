@@ -133,7 +133,7 @@ namespace Pug.SourceGeneration
                     )
                 )
             )
-        );
+        ).NormalizeWhitespace();
 
         /// <summary>
         /// Emits the generated metadata applied once to the partial template catalog.
@@ -141,6 +141,6 @@ namespace Pug.SourceGeneration
         public static CompilationUnitSyntax EmitMetadata() => CreateCompilationUnit
         (
             CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(dependencyCollector: null))
-        );
+        ).NormalizeWhitespace();
     }
 }
