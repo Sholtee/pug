@@ -94,8 +94,19 @@ namespace Pug.SourceGeneration
         public bool IsValid => ErrorDiagnostic is null;
 
         /// <summary>
-        /// Resolves and validates the template path relative to the declaring C# file.
+        /// Resolves the template path relative to the C# file containing the declaration.
+        /// Returns the resulting path relative to the project root, with forward-slash separators.
         /// </summary>
+        /// <example>
+        /// | Step                                       | Value                       |
+        /// | ------------------------------------------ | --------------------------- |
+        /// | Project directory                          | `C:\App`                    |
+        /// | C# file containing the declaration         | `C:\App\Pages\Home.cs`      |
+        /// | Template path in the declaration           | `..\Templates\Home.pug`     |
+        /// | C# file's directory                        | `C:\App\Pages`              |
+        /// | Template path resolved from that directory | `C:\App\Templates\Home.pug` |
+        /// | Returned project-relative path             | `Templates/Home.pug`        |
+        /// </example>
         public string? ResolvePath(string projectDirectory)
         {
             string
@@ -142,6 +153,5 @@ namespace Pug.SourceGeneration
                 static (context, cancellation) => context.Attributes.Select(attr => Read(attr, cancellation))
             )
             .SelectMany(static (items, _) => items);
-
     }
 }
