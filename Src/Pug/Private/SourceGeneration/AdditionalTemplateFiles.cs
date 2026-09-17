@@ -9,6 +9,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -18,11 +19,11 @@ namespace Pug.SourceGeneration
 {
     using Properties;
 
-    internal sealed class AdditionalTemplateFile(AdditionalText text, CancellationToken cancellation)
+    internal sealed class AdditionalTemplateFile(AdditionalText text, string fullPath, CancellationToken cancellation)
     {
         private SourceText? _text;
 
-        public string Path { get; } = text.Path;
+        public string FullPath { get; } = fullPath;
 
         public SourceText? Text => _text ??= text.GetText(cancellation);
     }
@@ -33,10 +34,11 @@ namespace Pug.SourceGeneration
     internal sealed class AdditionalTemplateFiles(ImmutableArray<AdditionalText> files, string projectDirectory, CancellationToken cancellation)
     {
         private readonly IReadOnlyDictionary<string, AdditionalTemplateFile> _files = files
+            .Select(f => new AdditionalTemplateFile(f, GetFullPath(projectDirectory, f.Path), cancellation))
             .ToDictionary
             (
-                f => GetFullPath(projectDirectory, f.Path).Normalize(),
-                f => new AdditionalTemplateFile(f, cancellation),
+                f => f.FullPath.Normalize(NormalizationForm.FormC),
+                f => f,
                 Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
             );
 
@@ -105,7 +107,7 @@ namespace Pug.SourceGeneration
                 0
             );
 
-            return Location.Create(file.Path, span, text.Lines.GetLinePositionSpan(span));
+            return Location.Create(file.FullPath, span, text.Lines.GetLinePositionSpan(span));
         }
     }
 }

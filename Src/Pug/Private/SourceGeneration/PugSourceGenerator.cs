@@ -96,7 +96,7 @@ namespace Pug.SourceGeneration
                         (
                             reader,
                             sources.Open,
-                            new SourceDocument(request.TemplatePath!, file.Path),
+                            new SourceDocument(request.TemplatePath!, file.FullPath),
                             context.CancellationToken
                         );
 
