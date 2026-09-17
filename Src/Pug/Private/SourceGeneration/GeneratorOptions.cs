@@ -64,6 +64,14 @@ namespace Pug.SourceGeneration
                 : defaultValue;
         }
 
+        /// <summary>
+        /// Creates an incremental provider for options from the global analyzer configuration.
+        /// </summary>
+        /// <param name="context">The generator initialization context.</param>
+        /// <returns>
+        /// Options for the current compilation, including a stored diagnostic for invalid
+        /// configuration that is reported during source output.
+        /// </returns>
         public static IncrementalValueProvider<GeneratorOptions> ReadAll(IncrementalGeneratorInitializationContext context) => context.AnalyzerConfigOptionsProvider.Select
         (
             static (provider, _) => FromAnalyzerConfigOptions(provider.GlobalOptions)

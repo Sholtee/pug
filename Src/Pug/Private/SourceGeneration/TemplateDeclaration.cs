@@ -84,7 +84,6 @@ namespace Pug.SourceGeneration
                 Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, message)
             );
         }
-
         #endregion
 
         /// <summary>
@@ -127,9 +126,13 @@ namespace Pug.SourceGeneration
         }
 
         /// <summary>
-        /// TODO
+        /// Creates an incremental provider for assembly-level <see cref="PugTemplateAttribute"/> declarations.
         /// </summary>
-        /// <returns></returns>
+        /// <param name="context">The generator initialization context.</param>
+        /// <returns>
+        /// One declaration per attribute, including invalid declarations whose diagnostics are
+        /// reported during source output.
+        /// </returns>
         public static IncrementalValuesProvider<TemplateDeclaration> ReadAll(IncrementalGeneratorInitializationContext context) => context
             .SyntaxProvider
             .ForAttributeWithMetadataName
