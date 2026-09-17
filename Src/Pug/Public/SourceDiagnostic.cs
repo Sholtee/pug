@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Exceptions
+namespace Pug
 {
     /// <summary>
     /// Describes a diagnostic associated with a template source location.

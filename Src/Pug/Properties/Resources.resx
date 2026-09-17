@@ -237,4 +237,31 @@
   <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
     <value>Member name must be a non-empty C# identifier.</value>
   </data>
+  <data name="SourceGenerator_DiagnosticTitle" xml:space="preserve">
+    <value>PUG source generation</value>
+  </data>
+  <data name="SourceGenerator_DiagnosticMessage" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SourceGenerator_InvalidDeclaration" xml:space="preserve">
+    <value>A template declaration requires a path, data type, and export name.</value>
+  </data>
+  <data name="SourceGenerator_InvalidPath" xml:space="preserve">
+    <value>Template path must be relative to its declaring C# file and remain within the project directory.</value>
+  </data>
+  <data name="SourceGenerator_InvalidDataType" xml:space="preserve">
+    <value>Template data type must be public and usable as a closed generic type argument.</value>
+  </data>
+  <data name="SourceGenerator_InvalidMemberName" xml:space="preserve">
+    <value>Export name must be a non-keyword C# identifier other than 'Templates'.</value>
+  </data>
+  <data name="SourceGenerator_MissingInput" xml:space="preserve">
+    <value>Template '{0}' must be a readable AdditionalFiles input.</value>
+  </data>
+  <data name="SourceGenerator_InvalidProjectDirectory" xml:space="preserve">
+    <value>MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty.</value>
+  </data>
+  <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
+    <value>Template export '{0}' is already declared.</value>
+  </data>
 </root>

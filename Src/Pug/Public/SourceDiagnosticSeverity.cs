@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-namespace Pug.Exceptions
+namespace Pug
 {
     /// <summary>
     /// Specifies the severity of a source diagnostic.

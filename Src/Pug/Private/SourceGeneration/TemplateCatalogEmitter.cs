@@ -20,13 +20,15 @@ namespace Pug.SourceGeneration
     /// </summary>
     internal sealed class TemplateCatalogEmitter : SyntaxFactoryBase
     {
+        public const string CatalogName = "Templates";
+
         #region Private
         [ExcludeFromCodeCoverage]
         private TemplateCatalogEmitter()
         {
         }
 
-        private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration("Templates").WithModifiers
+        private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration(CatalogName).WithModifiers
         (
             TokenList
             (

@@ -1,7 +1,7 @@
 #nullable enable
 const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
 Pug.CodeGenerationOptions
-Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string!
+Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string?
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void
 Pug.Compilation.CompilationOptions
 Pug.Compilation.CompilationOptions.AssemblyLoader.get -> Pug.Compilation.ICompiledAssemblyLoader!
@@ -41,10 +41,22 @@ Pug.Exceptions.SourceDiagnosticSeverity.Hidden = 0 -> Pug.Exceptions.SourceDiagn
 Pug.Exceptions.SourceDiagnosticSeverity.Information = 1 -> Pug.Exceptions.SourceDiagnosticSeverity
 Pug.Exceptions.SourceDiagnosticSeverity.Warning = 2 -> Pug.Exceptions.SourceDiagnosticSeverity
 Pug.Exceptions.SourceException
-Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Exceptions.SourceDiagnostic!>!
+Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
+Pug.SourceDiagnostic
+Pug.SourceDiagnostic.Code.get -> string?
+Pug.SourceDiagnostic.Code.init -> void
+Pug.SourceDiagnostic.Document.get -> Pug.SourceDocument?
+Pug.SourceDiagnostic.Location.get -> Pug.SourceLocation
+Pug.SourceDiagnostic.Message.get -> string!
+Pug.SourceDiagnostic.Severity.get -> Pug.SourceDiagnosticSeverity
+Pug.SourceDiagnostic.SourceDiagnostic(string! message, Pug.SourceDiagnosticSeverity severity, Pug.SourceLocation location, Pug.SourceDocument? document = null) -> void
+Pug.SourceDiagnosticSeverity
+Pug.SourceDiagnosticSeverity.Error = 3 -> Pug.SourceDiagnosticSeverity
+Pug.SourceDiagnosticSeverity.Hidden = 0 -> Pug.SourceDiagnosticSeverity
+Pug.SourceDiagnosticSeverity.Information = 1 -> Pug.SourceDiagnosticSeverity
+Pug.SourceDiagnosticSeverity.Warning = 2 -> Pug.SourceDiagnosticSeverity
 static Pug.CodeGenerationOptions.Default.get -> Pug.CodeGenerationOptions!
 static Pug.Compilation.CompilationOptions.Default.get -> Pug.Compilation.CompilationOptions!
-static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.Exceptions.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
 Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
 Pug.Options
@@ -78,3 +90,4 @@ Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
 Pug.TemplateSourceAttribute
 Pug.TemplateSourceAttribute.Path.get -> string!
 Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
+static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!

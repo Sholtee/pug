@@ -4,6 +4,7 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <Description>PUG library.</Description>
     <Version>0.1.0-alpha.1</Version>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,18 @@
   <ItemGroup>
     <None Include="Pug.props" Pack="true" PackagePath="buildTransitive" />
   </ItemGroup>
+
+  <Target Name="IncludeSourceGeneratorInPackage" Condition="'$(TargetFramework)'=='netstandard2.0'" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+
+      <!-- Analyzer dependencies must be colocated; the compiler supplies Roslyn itself. -->
+      <_SourceGeneratorDependency Include="@(RuntimeCopyLocalItems);@(ResourceCopyLocalItems)"
+                                  Condition="'%(NuGetPackageId)'!='Microsoft.CodeAnalysis.Common' and '%(NuGetPackageId)'!='Microsoft.CodeAnalysis.CSharp'" />
+      <TfmSpecificPackageFile Include="@(_SourceGeneratorDependency)"
+                              PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <Compile Update="Private\Lexer\Tokens.*.cs">

@@ -18,7 +18,7 @@ namespace Pug
     /// Runtime compilers snapshot these settings when they are constructed. For source generation,
     /// set the corresponding MSBuild properties in the consuming project.
     /// </remarks>
-    public sealed record CodeGenerationOptions
+    public record CodeGenerationOptions
     {
         /// <summary>
         /// The default prefix reserved for generated parameters and local variables. It is <c>__pug_</c>.
@@ -35,25 +35,24 @@ namespace Pug
         /// </remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The assigned value is empty or is not a valid C# identifier prefix.</exception>
-        public string InternalVariableNamePrefix
+        public string? InternalVariableNamePrefix
         {
             get;
             init
             {
-                if (value is null)
-                    throw new ArgumentNullException(nameof(value));
-
-                if (value.Length is 0 || !SyntaxFacts.IsValidIdentifier($"{value}value"))
+                if (value is not { Length: > 0 } || !SyntaxFacts.IsValidIdentifier($"{value}value"))
                     throw new ArgumentException(Resources.CodeGenerationOptions_InvalidInternalVariableNamePrefix, nameof(value));
 
                 field = value;
             }
-        } = DefaultInternalVariableNamePrefix;
-
+        }
 
         /// <summary>
         /// Gets the default code-generation settings.
         /// </summary>
-        public static CodeGenerationOptions Default { get; } = new();
+        public static CodeGenerationOptions Default { get; } = new()
+        {
+            InternalVariableNamePrefix = DefaultInternalVariableNamePrefix
+        };
     }
 }
