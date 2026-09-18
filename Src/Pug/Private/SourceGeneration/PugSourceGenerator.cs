@@ -68,19 +68,19 @@ namespace Pug.SourceGeneration
 
                 if (!memberNames.Add(declaration.MemberName))
                 {
-                    ReportErrorDiagnostic(GeneratorDiagnostics.DuplicateExport, declaration.Location, declaration.MemberName);
+                    CreateDiagnosticAndReport(GeneratorDiagnostics.DuplicateExport, declaration.Location, declaration.MemberName);
                     continue;
                 }
 
                 if (declaration.ResolvePath(options.ProjectDirectory) is not { } templatePath)
                 {
-                    ReportErrorDiagnostic(GeneratorDiagnostics.InvalidDeclaration, declaration.Location, Resources.SourceGenerator_InvalidPath);
+                    CreateDiagnosticAndReport(GeneratorDiagnostics.InvalidDeclaration, declaration.Location, Resources.SourceGenerator_InvalidPath);
                     continue;
                 }
 
                 if (!sources.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is not { } source)
                 {
-                    ReportErrorDiagnostic(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath);
+                    CreateDiagnosticAndReport(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath);
                     continue;
                 }
 
@@ -88,7 +88,7 @@ namespace Pug.SourceGeneration
 
                 try
                 {
-                    if (implementations.Add(request.GeneratedTypeName))
+                    if (!implementations.Contains(request.GeneratedTypeName))
                     {
                         using TextReader reader = new SourceTextReader(source);
 
@@ -109,6 +109,9 @@ namespace Pug.SourceGeneration
                         );
 
                         AddSource($"{request.GeneratedTypeName}.g.cs", implementation);
+
+                        // Mark the implementation generated after the code has been augmented
+                        implementations.Add(request.GeneratedTypeName);
                     }
 
                     CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit(declaration.MemberName, request.DataType, request.GeneratedTypeName);
@@ -118,7 +121,13 @@ namespace Pug.SourceGeneration
                 catch (SourceException exception)
                 {
                     foreach (SourceDiagnostic diagnostic in exception.Diagnostics)
-                        ReportErrorDiagnostic(GeneratorDiagnostics.TemplateFailure, sources.GetLocation(diagnostic, declaration.Location), diagnostic.Message);
+                        CreateDiagnosticAndReport
+                        (
+                            GeneratorDiagnostics.TemplateFailure,
+                            sources.GetLocation(diagnostic, declaration.Location),
+                            diagnostic.Message,
+                            (DiagnosticSeverity) diagnostic.Severity
+                        );
                 }
             }
 
@@ -133,9 +142,9 @@ namespace Pug.SourceGeneration
 
             void ReportDiagnostic(Diagnostic diagnostic) => context.ReportDiagnostic(diagnostic);
 
-            void ReportErrorDiagnostic(DiagnosticDescriptor descriptor, Location? location, params object?[] messageArgs) => context.ReportDiagnostic
+            void CreateDiagnosticAndReport(DiagnosticDescriptor descriptor, Location? location, string message, DiagnosticSeverity severity = DiagnosticSeverity.Error) => ReportDiagnostic
             (
-                Diagnostic.Create(descriptor, location, DiagnosticSeverity.Error, null, null, messageArgs)
+                Diagnostic.Create(descriptor, location, severity, null, null, message)
             );
         }
         #endregion
