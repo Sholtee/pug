@@ -49,7 +49,9 @@ pug/
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
-            `-- CSharpFiles/               Expected generated C# snapshots
+            |-- CSharpFiles/               Expected generated C# snapshots
+            `-- PugFiles/                  Source generation failure fixtures
+                `-- Invalid/               Malformed template cases and expected diagnostics
 ```
 
 ## Projects

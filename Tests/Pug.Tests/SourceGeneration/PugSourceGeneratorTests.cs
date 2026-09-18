@@ -23,14 +23,15 @@ namespace Pug.SourceGeneration.Tests
     using Compilation;
 
     [TestFixture]
-    internal sealed class PugSourceGeneratorTests
+    internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
         private static readonly string
             s_projectDirectory = Environment.CurrentDirectory,
             s_pugDirectory = Path.Combine(s_projectDirectory, "Pug"),
             s_fixtureDirectory = Path.Combine(s_pugDirectory, "PugFiles"),
-            s_auxiliaryDirectory = Path.Combine(s_fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar;
+            s_auxiliaryDirectory = Path.Combine(s_fixtureDirectory, "Auxiliary") + Path.DirectorySeparatorChar,
+            s_invalidFixtureDirectory = Path.Combine(s_projectDirectory, "SourceGeneration", "PugFiles", "Invalid");
 
         private static readonly ImmutableArray<AdditionalText> s_additionalFiles =
         [
