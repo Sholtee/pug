@@ -41,13 +41,13 @@ namespace Pug.SourceGeneration
             _ => false
         };
 
-        private static TemplateDeclaration Read(AttributeData attribute, CancellationToken cancellationToken)
+        private static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
         {
             Location location = attribute.ApplicationSyntaxReference!.GetSyntax(cancellationToken).GetLocation();
 
             ImmutableArray<TypedConstant> arguments = attribute.ConstructorArguments;
 
-            if (arguments.Length is not 3 || arguments[0].Value is not string path || arguments[2].Value is not string memberName)
+            if (arguments.Length is not (2 or 3) || arguments[0].Value is not string path || arguments[^1].Value is not string memberName)
                 return Invalid(Resources.SourceGenerator_InvalidDeclaration);
 
             if (string.IsNullOrWhiteSpace(path))
@@ -56,7 +56,9 @@ namespace Pug.SourceGeneration
             if (!SyntaxFacts.IsValidIdentifier(memberName) || memberName is TemplateCatalogEmitter.CatalogName)
                 return Invalid(Resources.SourceGenerator_InvalidMemberName);
 
-            if (arguments[1].Value is not ITypeSymbol dataType || !IsPublicDataType(dataType))
+            ITypeSymbol? dataType = arguments.Length is 2 ? objectType : arguments[1].Value as ITypeSymbol;
+
+            if (dataType is null || !IsPublicDataType(dataType))
                 return Invalid(Resources.SourceGenerator_InvalidDataType);
 
             try
@@ -150,7 +152,11 @@ namespace Pug.SourceGeneration
             (
                 typeof(PugTemplateAttribute).FullName,
                 static (node, _) => node is CompilationUnitSyntax,
-                static (context, cancellation) => context.Attributes.Select(attr => Read(attr, cancellation))
+                static (context, cancellation) =>
+                {
+                    ITypeSymbol objectType = context.SemanticModel.Compilation.GetSpecialType(SpecialType.System_Object);
+                    return context.Attributes.Select(attr => Read(attr, objectType, cancellation));
+                }
             )
             .SelectMany(static (items, _) => items);
     }

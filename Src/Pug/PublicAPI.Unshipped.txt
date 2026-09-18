@@ -59,6 +59,7 @@ Pug.PugTemplateAttribute.DataType.get -> System.Type!
 Pug.PugTemplateAttribute.MemberName.get -> string!
 Pug.PugTemplateAttribute.Path.get -> string!
 Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, System.Type! dataType, string! memberName) -> void
+Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, string! memberName) -> void
 Pug.RenderDelegate
 Pug.RenderDelegate<TData>
 Pug.SourceDocument

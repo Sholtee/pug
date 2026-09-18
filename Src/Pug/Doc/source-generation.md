@@ -39,6 +39,9 @@ The export name must be a non-keyword C# identifier other than `Templates`,
 and each export name must be unique in the project. Multiple names may export
 the same template and data type.
 
+For a source-generated template without model data, declare 
+`[assembly: PugTemplate("Views/Hello.pug", "Hello")]`.
+
 ## Render from the generated catalog
 
 Each distinct template and data-type pair creates an internal implementation

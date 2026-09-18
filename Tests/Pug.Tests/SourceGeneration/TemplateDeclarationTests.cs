@@ -90,6 +90,21 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void ReadAll_AttributeWithoutDataTypeShouldUseObject()
+        {
+            TemplateDeclaration declaration = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Home\")]").Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(declaration.IsValid, Is.True);
+                    Assert.That(declaration.DataType!.SpecialType, Is.EqualTo(SpecialType.System_Object));
+                }
+            );
+        }
+
+        [Test]
         public static void ReadAll_ShouldReturnOneDeclarationPerAttribute()
         {
             List<TemplateDeclaration> declarations = ReadDeclarations
@@ -153,7 +168,7 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void ResolvePath_ShouldReturnProjectRelativeForwardSlashPath()
         {
-            
+
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, @"..\Templates\Home.pug");
 
             Assert.That(declaration.ResolvePath(s_projectDirectory), Is.EqualTo("Templates/Home.pug"));
