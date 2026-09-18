@@ -39,7 +39,7 @@ namespace Pug.SourceGeneration
             (
                 f => f.FullPath.Normalize(NormalizationForm.FormC),
                 f => f,
-                Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
+                StringComparer.OrdinalIgnoreCase
             );
 
         private static string GetFullPath(string projectDirectory, string path) => Path.GetFullPath

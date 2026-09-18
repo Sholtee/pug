@@ -1,9 +1,10 @@
 /********************************************************************************
-* AdditionalTemplateFilesTests.cs                                                *
+* AdditionalTemplateFilesTests.cs                                               *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -22,17 +23,140 @@ namespace Pug.SourceGeneration.Tests
     [TestFixture]
     internal sealed class AdditionalTemplateFilesTests
     {
-        private sealed class MemoryAdditionalText(string path, string content) : AdditionalText
+        private static readonly string s_projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
+
+        private sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
         {
+            public int ReadCount { get; private set; }
+
             public override string Path { get; } = path;
 
-            public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(content);
+            public override SourceText? GetText(CancellationToken cancellationToken = default)
+            {
+                ReadCount++;
+                return content is null ? null : SourceText.From(content);
+            }
+        }
+
+        [Test]
+        public static void AdditionalTemplateFile_TextShouldBeLoadedOnlyOnce()
+        {
+            MemoryAdditionalText input = new("Views/Page.pug", "p cached");
+            AdditionalTemplateFile file = new(input, input.Path, CancellationToken.None);
+
+            SourceText?
+                first = file.Text,
+                second = file.Text;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(second, Is.SameAs(first));
+                    Assert.That(input.ReadCount, Is.EqualTo(1));
+                }
+            );
+        }
+
+        public static IEnumerable<TestCaseData> TryGetTestCases
+        {
+            get
+            {
+                yield return new TestCaseData(Path.Combine(s_projectDirectory, "Views", "cafe\u0301.pug"), true);
+                yield return new TestCaseData("Views\\cafe\u0301.pug", true);
+                yield return new TestCaseData("Views/../Views/cafe\u0301.pug", true);
+                yield return new TestCaseData("views/CAF\u00c9.pug", true);
+                yield return new TestCaseData("Views/Missing.pug", false);
+            }
+        }
+
+        [TestCaseSource(nameof(TryGetTestCases))]
+        public static void TryGet_ShouldResolveAbsoluteAndNormalizedPaths(string path, bool exist)
+        {
+            AdditionalTemplateFiles files = new
+            (
+                [new MemoryAdditionalText("Views/caf\u00e9.pug", "p found")],
+                s_projectDirectory,
+                CancellationToken.None
+            );
+
+            Assert.That(files.TryGet(path, out _), Is.EqualTo(exist));
+        }
+
+        [Test]
+        public static void Open_ShouldReadRegisteredTemplateText()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "p page")], s_projectDirectory, CancellationToken.None);
+
+            using TextReader reader = files.Open(new SourceDocument("Page", "Views/Page.pug"));
+
+            Assert.That(reader.ReadToEnd(), Is.EqualTo("p page"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Open_MissingOrUnavailableTextShouldThrow(bool registered)
+        {
+            AdditionalTemplateFiles files = new
+            (
+                registered ? [new MemoryAdditionalText("Views/Page.pug", null)] : [],
+                s_projectDirectory,
+                CancellationToken.None
+            );
+
+            FileNotFoundException? exception = Assert.Throws<FileNotFoundException>
+            (
+                () => files.Open(new SourceDocument("Page", "Views/Page.pug"))
+            );
+
+            Assert.That(exception!.FileName, Is.EqualTo("Views/Page.pug"));
+        }
+
+        [TestCase(2, 2, 1, 1)]
+        [TestCase(0, 0, 0, 0)]
+        [TestCase(99, 99, 1, 2)]
+        public static void GetLocation_ShouldMapAndClampOneBasedCoordinates(int line, int column, int expectedLine, int expectedColumn)
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(expectedLine));
+                    Assert.That(location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(expectedColumn));
+                    Assert.That(location.SourceSpan.Length, Is.Zero);
+                    Assert.That(location.SourceTree, Is.Null);
+                    Assert.That(location.GetLineSpan().Path, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Page.pug")));
+                }
+            );
+        }
+
+        [Test]
+        public static void GetLocation_UnknownDocumentShouldUseFallback()
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+            Location fallback = Location.Create("declaration.cs", new TextSpan(0, 0), new LinePositionSpan());
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
+
+            Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
+        }
+
+        [Test]
+        public static void GetLocation_UnavailableTextShouldUseFallback()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", null)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
+
+            Assert.That(files.GetLocation(diagnostic, Location.None), Is.SameAs(Location.None));
         }
 
         [Test]
         public static void RelativeAdditionalTextPaths_ShouldResolveNestedIncludesFromProjectDirectory()
         {
-            string projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
             ImmutableArray<AdditionalText> files =
             [
                 new MemoryAdditionalText("Views/Entry.pug", "include Shared/Child.pug\n"),
@@ -40,7 +164,7 @@ namespace Pug.SourceGeneration.Tests
                 new MemoryAdditionalText("Views/Shared/Nested/Leaf.pug", "p done\n")
             ];
 
-            AdditionalTemplateFiles sources = new(files, projectDirectory, CancellationToken.None);
+            AdditionalTemplateFiles sources = new(files, s_projectDirectory, CancellationToken.None);
             Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
 
             using TextReader reader = new SourceTextReader(entry.Text!);
@@ -50,11 +174,11 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(entry.FullPath, Is.EqualTo(Path.Combine(projectDirectory, "Views", "Entry.pug")));
+                    Assert.That(entry.FullPath, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Entry.pug")));
                     Assert.That
                     (
                         template.Tokens.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
-                        Is.EqualTo(Path.Combine(projectDirectory, "Views", "Shared", "Nested", "Leaf.pug"))
+                        Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Shared", "Nested", "Leaf.pug"))
                     );
                 }
             );
