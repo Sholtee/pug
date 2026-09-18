@@ -58,7 +58,7 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        public static IEnumerable<TestCaseData> TryGetTestCases
+        public static IEnumerable<TestCaseData> TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases
         {
             get
             {
@@ -70,7 +70,7 @@ namespace Pug.SourceGeneration.Tests
             }
         }
 
-        [TestCaseSource(nameof(TryGetTestCases))]
+        [TestCaseSource(nameof(TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases))]
         public static void TryGet_ShouldResolveAbsoluteAndNormalizedPaths(string path, bool exist)
         {
             AdditionalTemplateFiles files = new
