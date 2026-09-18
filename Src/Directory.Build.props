@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include=".\Icon.png" Pack="true" PackagePath="" />
     <None Include=".\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
@@ -36,9 +37,10 @@
     <CreateNupkg>true</CreateNupkg>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>PUG</PackageTags>
+    <PackageIcon>Icon.png</PackageIcon>
+    <RepositoryUrl>https://github.com/Sholtee/pug</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageReleaseNotes>See Src/$(MSBuildProjectName)/HISTORY.md</PackageReleaseNotes>
+    <PackageReleaseNotes>See https://github.com/Sholtee/pug/blob/master/Src/$(MSBuildProjectName)/HISTORY.md</PackageReleaseNotes>
   </PropertyGroup>
 
 </Project>

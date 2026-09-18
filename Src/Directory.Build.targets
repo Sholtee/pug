@@ -1,5 +1,12 @@
 <Project>
 
+  <Target Name="GeneratePackageIcon"
+          BeforeTargets="_GetPackageFiles"
+          Inputs="$(MSBuildThisFileDirectory)../pug.svg;$(MSBuildThisFileDirectory)../Scripts/resvg.json;$(MSBuildThisFileDirectory)../Scripts/Create-PackageIcon.ps1"
+          Outputs="$(MSBuildProjectDirectory)/Icon.png">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../Scripts/Create-PackageIcon.ps1&quot; &quot;$(MSBuildProjectDirectory)&quot;" />
+  </Target>
+
   <Target Name="AddCommitHash" BeforeTargets="BeforeCompile">
     <Exec Command="git rev-parse HEAD" ConsoleToMSBuild="true" Condition="Exists('$(MSBuildThisFileDirectory)..\.git\HEAD')">
       <Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash" />
