@@ -1,7 +1,7 @@
 <Project>
 
   <Target Name="GeneratePackageIcon"
-          BeforeTargets="_GetPackageFiles"
+          BeforeTargets="BeforeBuild;_GetPackageFiles"
           Inputs="$(MSBuildThisFileDirectory)../pug.svg;$(MSBuildThisFileDirectory)../Scripts/resvg.json;$(MSBuildThisFileDirectory)../Scripts/Create-PackageIcon.ps1"
           Outputs="$(MSBuildProjectDirectory)/Icon.png">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../Scripts/Create-PackageIcon.ps1&quot; &quot;$(MSBuildProjectDirectory)&quot;" />
