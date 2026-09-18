@@ -4,7 +4,10 @@
 # Author: Denes Solti
 #
 
-param([Parameter(Position = 0)][string]$filter = "*")
+param(
+    [Parameter(Position = 0)][string]$filter = "*",
+    [switch]$inProcess
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -21,5 +24,15 @@ dotnet build-server shutdown
 dotnet build $PROJECT --configuration Release
 if (-not $?) { throw "Build failed" }
 
-& (Get-ChildItem -Path ([System.IO.Path]::Combine($ROOT, "BIN", "Release")) -Recurse -Filter "Pug.Perf.exe") --filter $filter --artifacts ([System.IO.Path]::Combine($ROOT, "Artifacts", "BenchmarkDotNet"))
+$BENCHMARK = Get-ChildItem -Path ([System.IO.Path]::Combine($ROOT, "BIN", "Release")) -Recurse -Filter "Pug.Perf.exe"
+$BENCHMARK_ARGS = @(
+    "--filter", $filter,
+    "--artifacts", [System.IO.Path]::Combine($ROOT, "Artifacts", "BenchmarkDotNet")
+)
+
+if ($inProcess) {
+    $BENCHMARK_ARGS += "--inProcess"
+}
+
+& $BENCHMARK.FullName @BENCHMARK_ARGS
 if (-not $?) { throw "Test session failed" }
