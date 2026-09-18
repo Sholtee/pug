@@ -152,11 +152,15 @@ namespace Pug.SourceGeneration
             (
                 typeof(PugTemplateAttribute).FullName,
                 static (node, _) => node is CompilationUnitSyntax,
-                static (context, cancellation) =>
-                {
-                    ITypeSymbol objectType = context.SemanticModel.Compilation.GetSpecialType(SpecialType.System_Object);
-                    return context.Attributes.Select(attr => Read(attr, objectType, cancellation));
-                }
+                static (context, cancellation) => context.Attributes.Select
+                (
+                    attr => Read
+                    (
+                        attr,
+                        context.SemanticModel.Compilation.GetSpecialType(SpecialType.System_Object),
+                        cancellation
+                    )
+                )
             )
             .SelectMany(static (items, _) => items);
     }
