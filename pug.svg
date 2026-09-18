@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="512" height="512" viewBox="-6 -6 140 140" fill="none" role="img" aria-labelledby="pug-title pug-desc">
-  <title id="pug-title">Pug — Fluent</title>
+  <title id="pug-title">Pug - Fluent</title>
   <defs>
     <radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="46" cy="31" r="91">
       <stop offset="0" stop-color="#FFF1D6"/>
