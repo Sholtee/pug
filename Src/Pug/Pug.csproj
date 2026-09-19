@@ -24,16 +24,18 @@
     <ItemGroup>
       <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
 
-      <!-- Analyzer dependencies must be colocated; the compiler supplies Roslyn itself. -->
-      <_SourceGeneratorDependency Include="@(RuntimeCopyLocalItems);@(ResourceCopyLocalItems)"
-                                  Condition="'%(NuGetPackageId)'!='Microsoft.CodeAnalysis.Common' and '%(NuGetPackageId)'!='Microsoft.CodeAnalysis.CSharp'" />
-      <TfmSpecificPackageFile Include="@(_SourceGeneratorDependency)"
-                              PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
+      <!-- Analyzer dependencies must be colocated; the compiler supplies Roslyn and System assemblies. -->
+      <_SourceGeneratorDependency
+        Include="@(RuntimeCopyLocalItems);@(ResourceCopyLocalItems)"
+        Exclude="%(RootDir)%(Directory)System.*.dll"
+        Condition="'%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.Common' and '%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.CSharp'" />
+      <TfmSpecificPackageFile
+        Include="@(_SourceGeneratorDependency)"
+        PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
     </ItemGroup>
   </Target>
 
-  <Target Name="GeneratePackageIcon"
-          BeforeTargets="BeforeBuild;_GetPackageFiles">
+  <Target Name="GeneratePackageIcon" BeforeTargets="BeforeBuild;_GetPackageFiles">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-PackageIcon.ps1&quot; &quot;$(MSBuildProjectDirectory)&quot;" />
   </Target>
 
