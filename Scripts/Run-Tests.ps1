@@ -33,7 +33,7 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
 
 $testProjects = @(
   Get-ChildItem -Path (Join-Path $ROOT "Tests") -Recurse -File -Filter "*.csproj" |
-    Where-Object { $_.BaseName -match "\.Tests?$" } |
+    Where-Object { $_.BaseName -match "Tests?$" } |
     Sort-Object -Property FullName
 )
 if ($testProjects.Count -eq 0) { throw "No test projects found" }

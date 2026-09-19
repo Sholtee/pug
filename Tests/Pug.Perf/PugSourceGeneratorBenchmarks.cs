@@ -69,24 +69,6 @@ namespace Pug.Perf
             public override bool TryGetValue(string key, out string value) => _values.TryGetValue(key, out value!);
         }
 
-        private sealed class RoslynPipelineBaseline : IIncrementalGenerator
-        {
-            public void Initialize(IncrementalGeneratorInitializationContext context)
-            {
-                IncrementalValuesProvider<int> declarations = context.SyntaxProvider.ForAttributeWithMetadataName
-                (
-                    typeof(PugTemplateAttribute).FullName!,
-                    static (node, _) => node is Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax,
-                    static (attributeContext, _) => attributeContext.Attributes.Length
-                );
-
-                context.RegisterSourceOutput
-                (
-                    declarations.Collect().Combine(context.AdditionalTextsProvider.Collect()).Combine(context.AnalyzerConfigOptionsProvider),
-                    static (_, _) => { }
-                );
-            }
-        }
         #endregion
 
         [Params("Small.pug", "Medium.pug", "Large.pug")]
@@ -128,8 +110,8 @@ namespace Pug.Perf
             );
 
             // RunGenerators returns a new driver with the incremental cache. Keep that result
-            // for warm runs; the cold benchmarks discard their results, so _generatorDriver
-            // and _baselineDriver remain cold across invocations.
+            // for warm runs; the cold benchmark discards its result, so _generatorDriver
+            // remains cold across invocations.
             _warmDriver = _generatorDriver.RunGenerators(_compilation);
 
             if (_warmDriver.GetRunResult().GeneratedTrees.IsEmpty || _warmDriver.GetRunResult().Diagnostics.Any(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error))

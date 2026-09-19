@@ -24,7 +24,9 @@ pug/
 |       `-- Public/                        Public API surface
 |           |-- Compilation/               Runtime compilation API
 |           `-- Exceptions/                Public exception types
-`-- Tests/                                 Unit and performance test projects
+`-- Tests/                                 Unit, integration, and performance test projects
+    |-- Pug.IntegrationTests/              Consumer tests against the locally built NuGet package
+    |   `-- PugFiles/                      Templates compiled by the source generator during the build
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
@@ -58,6 +60,7 @@ pug/
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
+- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using the local NuGet package.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
 ## Documentation

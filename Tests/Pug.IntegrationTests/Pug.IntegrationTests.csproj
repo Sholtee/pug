@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\UnitTests.props" />
+
+  <PropertyGroup>
+    <PugInternalVariableNamePrefix>_integration_</PugInternalVariableNamePrefix>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)..\..\.nuget\integration-packages</RestorePackagesPath>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The mapped local feed contains only the freshly packed version, including prereleases. -->
+    <PackageReference Include="Pug" Version="*-*" />
+    <AdditionalFiles Include="PugFiles\**\*.pug" />
+  </ItemGroup>
+
+  <!-- This per-project restore hook also runs during solution restore, once before framework builds. -->
+  <Target Name="CreateLocalPugPackage" BeforeTargets="_GenerateRestoreGraphProjectEntry">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-NuGetPackages.ps1&quot; Pug" />
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Clear-IntegrationPackageCache.ps1&quot;" />
+  </Target>
+
+</Project>
