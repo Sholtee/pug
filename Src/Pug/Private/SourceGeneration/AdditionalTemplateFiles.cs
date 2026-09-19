@@ -19,13 +19,13 @@ namespace Pug.SourceGeneration
 {
     using Properties;
 
-    internal sealed class AdditionalTemplateFile(AdditionalText text, string fullPath, CancellationToken cancellation)
+    internal sealed record AdditionalTemplateFile(SourceText? Text, string FullPath)
     {
-        private SourceText? _text;
+        public string Fingerprint => field ??= Pug.Fingerprint.Create(Text?.GetChecksum() ?? [], FullPath);
 
-        public string FullPath { get; } = fullPath;
+        public override int GetHashCode() => Fingerprint.GetHashCode();
 
-        public SourceText? Text => _text ??= text.GetText(cancellation);
+        public bool Equals(AdditionalTemplateFile? other) => other?.Fingerprint.Equals(Fingerprint) is true;
     }
 
     /// <summary>
@@ -34,18 +34,31 @@ namespace Pug.SourceGeneration
     internal sealed class AdditionalTemplateFiles(ImmutableArray<AdditionalText> files, string projectDirectory, CancellationToken cancellation)
     {
         private readonly IReadOnlyDictionary<string, AdditionalTemplateFile> _files = files
-            .Select(f => new AdditionalTemplateFile(f, GetFullPath(projectDirectory, f.Path), cancellation))
+            .Select
+            (
+                file => new AdditionalTemplateFile
+                (
+                    file.GetText(cancellation),
+                    NormalizePath(projectDirectory, file.Path)
+                )
+            )
             .ToDictionary
             (
-                f => f.FullPath.Normalize(NormalizationForm.FormC),
-                f => f,
-                StringComparer.OrdinalIgnoreCase
+                static file => file.FullPath,
+                static file => file,
+                PathComparer
             );
 
         private static string GetFullPath(string projectDirectory, string path) => Path.GetFullPath
         (
             Path.Combine(projectDirectory, path.Replace('\\', Path.DirectorySeparatorChar))
         );
+
+        private static string NormalizePath(string projectDirectory, string path) => GetFullPath(projectDirectory, path).Normalize(NormalizationForm.FormC);
+
+        public static StringComparer PathComparer { get; } = Path.DirectorySeparatorChar is '\\'
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
 
         /// <summary>
         /// Finds an additional template file by its path.
@@ -55,7 +68,7 @@ namespace Pug.SourceGeneration
         /// <returns><see langword="true"/> if the file was found; otherwise, <see langword="false"/>.</returns>
         public bool TryGet(string path, [NotNullWhen(true)] out AdditionalTemplateFile file) => _files.TryGetValue
         (
-            GetFullPath(projectDirectory, path).Normalize(),
+            NormalizePath(projectDirectory, path),
             out file
         );
 

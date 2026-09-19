@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -29,15 +28,7 @@ namespace Pug.ASTLowerer
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
-    internal sealed record LoweringRequest
-    (
-        TypeSyntax DataType,
-        string GeneratedTypeName,
-        IReadOnlyDictionary<string, TypeSyntax> DataProperties,
-        CodeGenerationOptions CodeGeneration,
-        bool RequiresSerializableOutput,
-        string? TemplatePath
-    );
+    internal sealed record LoweringRequest(TypeSyntax DataType, string GeneratedTypeName, IReadOnlyDictionary<string, TypeSyntax> DataProperties, CodeGenerationOptions CodeGeneration, bool RequiresSerializableOutput, string? TemplatePath);
 
     /// <summary>
     /// Creates lowering requests from reflection-backed types or Roslyn symbols.
@@ -60,38 +51,11 @@ namespace Pug.ASTLowerer
             // - U + 0065 U+0301 — e plus a combining accent
             .Normalize(NormalizationForm.FormC);
 
-        private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType)
-        {
-            const int c_hashByteCount = 16;
+        private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType) =>
+            Fingerprint.Create(documentName, dataType.NormalizeWhitespace().ToFullString());
 
-            byte[] input = Encoding.UTF8.GetBytes
-            (
-                string.Concat
-                (
-                    documentName,
-                    "\0",
-                    dataType.NormalizeWhitespace().ToFullString()
-                )
-            );
-
-            using SHA256 algorithm = SHA256.Create();
-            byte[] hash = algorithm.ComputeHash(input);
-            char[] name = new char[c_generatedTypePrefix.Length + c_hashByteCount * 2];
-
-            c_generatedTypePrefix.CopyTo(0, name, 0, c_generatedTypePrefix.Length);
-
-            for (int sourceIndex = 0, targetIndex = c_generatedTypePrefix.Length; sourceIndex < c_hashByteCount; sourceIndex++)
-            {
-                name[targetIndex++] = GetHexValue(hash[sourceIndex] / c_hashByteCount);
-                name[targetIndex++] = GetHexValue(hash[sourceIndex] % c_hashByteCount);
-            }
-
-            return new string(name);
-
-            static char GetHexValue(int value) => (char) (value < 10 ? value + '0' : value - 10 + 'A');
-        }
-
-        private static string CreateRandomGeneratedTypeName() => string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
+        private static string CreateRandomGeneratedTypeName() =>
+            string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
         #endregion
 
         /// <summary>
@@ -107,16 +71,10 @@ namespace Pug.ASTLowerer
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime
-        (
-            Type dataType,
-            string? documentName,
-            DependencyCollector dependencyCollector,
-            bool requiresSerializableOutput = false,
-            CodeGenerationOptions? codeGenerationOptions = null
-        )
+        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, DependencyCollector dependencyCollector, bool requiresSerializableOutput = false, CodeGenerationOptions? codeGenerationOptions = null)
         {
             TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
+
             string? templatePath = documentName is { Length: > 0 }
                 ? NormalizeDocumentName(documentName)
                 : null;
@@ -127,22 +85,20 @@ namespace Pug.ASTLowerer
                 templatePath is not null
                     ? CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
-                CreateRuntimeDataProperties(dataType, dependencyCollector),
+                dataType
+                    .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                    .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
+                    .GroupBy(static property => property.Name, StringComparer.Ordinal)
+                    .ToDictionary
+                    (
+                        static group => group.Key,
+                        group => CreateType(dependencyCollector, group.First().PropertyType),
+                        StringComparer.Ordinal
+                    ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 templatePath
             );
-
-            static IReadOnlyDictionary<string, TypeSyntax> CreateRuntimeDataProperties(Type dataType, DependencyCollector dependencyCollector) => dataType
-                .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
-                .GroupBy(static property => property.Name, StringComparer.Ordinal)
-                .ToDictionary
-                (
-                    static group => group.Key,
-                    group => CreateType(dependencyCollector, group.First().PropertyType),
-                    StringComparer.Ordinal
-                );
         }
 
         /// <summary>
@@ -158,54 +114,23 @@ namespace Pug.ASTLowerer
                 throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
 
             TypeSyntax dataTypeSyntax = ParseType(dataType);
+
             string templatePath = NormalizeDocumentName(documentName);
 
             return new LoweringRequest
             (
                 dataTypeSyntax,
                 CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax),
-                CreateSourceDataProperties(dataType),
+                dataType.GetProperties().ToDictionary
+                (
+                    static property => property.Name,
+                    static property => ParseType(property.Type),
+                    StringComparer.Ordinal
+                ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 true,
                 templatePath
             );
-
-            static IReadOnlyDictionary<string, TypeSyntax> CreateSourceDataProperties(ITypeSymbol dataType)
-            {
-                Dictionary<string, TypeSyntax> result = new(StringComparer.Ordinal);
-
-                if (dataType is not INamedTypeSymbol namedDataType)
-                    return result;
-
-                AddProperties(namedDataType);
-
-                for (INamedTypeSymbol? baseType = namedDataType.BaseType; baseType is not null; baseType = baseType.BaseType)
-                    AddProperties(baseType);
-
-                if (namedDataType.TypeKind is TypeKind.Interface)
-                    foreach (INamedTypeSymbol @interface in namedDataType.AllInterfaces)
-                        AddProperties(@interface);
-
-                return result;
-
-                void AddProperties(INamedTypeSymbol type)
-                {
-                    foreach (IPropertySymbol property in type.GetMembers().OfType<IPropertySymbol>())
-                    {
-                        if (property is not { DeclaredAccessibility: Accessibility.Public, IsIndexer: false, IsStatic: false, GetMethod.DeclaredAccessibility: Accessibility.Public })
-                            continue;
-
-                        if (result.ContainsKey(property.Name))
-                            continue;
-
-                        result.Add
-                        (
-                            property.Name,
-                            ParseType(property.Type)
-                        );
-                    }
-                }
-            }
 
             static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }

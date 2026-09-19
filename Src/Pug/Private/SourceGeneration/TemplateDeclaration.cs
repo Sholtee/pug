@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -13,33 +15,40 @@ using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
     using Properties;
 
     /// <summary>
-    /// Captures one assembly declaration without retaining its data-type symbol or semantic model.
+    /// Captures one assembly declaration with structural equality for incremental generation.
     /// </summary>
     internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, Diagnostic? ErrorDiagnostic) : IHasErrorDiagnostic
     {
         #region Private
-        private static bool IsPublicDataType(ITypeSymbol type) => type switch
+        private static string? GetDataTypeFingerprint(ITypeSymbol? dataType)
         {
-            IArrayTypeSymbol array => IsPublicDataType(array.ElementType),
-            INamedTypeSymbol named => named is
+            if (dataType is null)
+                return null;
+
+            return Fingerprint.Create(GetComponents());
+
+            IEnumerable<string> GetComponents()
             {
-                TypeKind: not TypeKind.Error,
-                SpecialType: not SpecialType.System_Void,
-                IsUnboundGenericType: false,
-                IsRefLikeType: false,
-                IsStatic: false,
-                DeclaredAccessibility: Accessibility.Public
-            } &&
-                (named.ContainingType is null || IsPublicDataType(named.ContainingType)) &&
-                named.TypeArguments.All(IsPublicDataType),
-            _ => false
-        };
+                yield return dataType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+                foreach (IPropertySymbol property in dataType.GetProperties())
+                {
+                    yield return property.Name;
+                    yield return property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                }
+            }
+        }
+
+        private static string? GetDiagnosticFingerprint(Diagnostic? diagnostic) => diagnostic is null
+            ? null
+            : Fingerprint.Create(diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage());
 
         private static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
         {
@@ -58,7 +67,7 @@ namespace Pug.SourceGeneration
 
             ITypeSymbol? dataType = arguments.Length is 2 ? objectType : arguments[1].Value as ITypeSymbol;
 
-            if (dataType is null || !IsPublicDataType(dataType))
+            if (dataType is null || !dataType.IsPublicType)
                 return Invalid(Resources.SourceGenerator_InvalidDataType);
 
             try
@@ -86,7 +95,36 @@ namespace Pug.SourceGeneration
                 Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, DiagnosticSeverity.Error, null, null, message)
             );
         }
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+        private (string?, string?, string?, string?, TextSpan, string, LinePositionSpan) EqualityKey
+        {
+            get
+            {
+                FileLinePositionSpan lineSpan = Location.GetLineSpan();
+                return
+                (
+                    TemplatePath,
+                    MemberName,
+                    DataTypeFingerprint,
+                    DiagnosticFingerprint,
+                    Location.SourceSpan,
+                    lineSpan.Path,
+                    lineSpan.Span
+                );
+            }
+        }
         #endregion
+
+        /// <summary>
+        /// Gets the fingerprint of the data-type shape used by template lowering.
+        /// </summary>
+        public string? DataTypeFingerprint { get; } = GetDataTypeFingerprint(DataType);
+
+        /// <summary>
+        /// Gets the fingerprint of the declaration's error diagnostic, if present.
+        /// </summary>
+        public string? DiagnosticFingerprint { get; } = GetDiagnosticFingerprint(ErrorDiagnostic);
 
         /// <summary>
         /// Indicates whether the declaration contains a valid template export.
@@ -94,6 +132,15 @@ namespace Pug.SourceGeneration
         [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName))]
         [MemberNotNullWhen(false, nameof(ErrorDiagnostic))]
         public bool IsValid => ErrorDiagnostic is null;
+
+        /// <summary>
+        /// Compares the declaration inputs used by incremental generation.
+        /// </summary>
+        public bool Equals(TemplateDeclaration? other) =>
+            ReferenceEquals(this, other) || other is not null && EqualityKey == other.EqualityKey;
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => EqualityKey.GetHashCode();
 
         /// <summary>
         /// Resolves the template path relative to the C# file containing the declaration.
