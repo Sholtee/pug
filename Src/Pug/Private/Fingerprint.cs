@@ -18,7 +18,7 @@ namespace Pug
         private static readonly byte[] s_separator = [0];
 
         /// <summary>
-        /// Computes the Base64-encoded SHA-256 digest of UTF-8 components separated by null bytes.
+        /// Computes the uppercase hexadecimal SHA-256 digest of UTF-8 components separated by null bytes.
         /// </summary>
         public static string Create(params IEnumerable<object?> components)
         {
@@ -38,12 +38,12 @@ namespace Pug
                     null => [],
                     _ => Encoding.UTF8.GetBytes(component.ToString())
                 };
-                
+
                 algorithm.TransformBlock(bytes, 0, bytes.Length, null, 0);
             }
 
             algorithm.TransformFinalBlock([], 0, 0);
-            return Convert.ToBase64String(algorithm.Hash!);
+            return BitConverter.ToString(algorithm.Hash).Replace("-", string.Empty);
         }
     }
 }

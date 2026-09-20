@@ -51,8 +51,9 @@ namespace Pug.ASTLowerer
             // - U + 0065 U+0301 — e plus a combining accent
             .Normalize(NormalizationForm.FormC);
 
+        // The generated name identifies a template/model pair and stays stable when model properties change
         private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType) =>
-            Fingerprint.Create(documentName, dataType.NormalizeWhitespace().ToFullString());
+            string.Concat(c_generatedTypePrefix, Fingerprint.Create(documentName, dataType.NormalizeWhitespace().ToFullString()));
 
         private static string CreateRandomGeneratedTypeName() =>
             string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
