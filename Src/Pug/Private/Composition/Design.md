@@ -4,8 +4,10 @@ Composition resolves PUG includes and inheritance before parsing. It eagerly
 produces one complete token stream and a collection of namespace imports, so
 the parser and AST lowerer can work independently of source readers and file I/O.
 
-See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the downstream lowering
-pipeline and [SourceGeneration/Design.md](../SourceGeneration/Design.md) for
+See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
+[Parser/Design.md](../Parser/Design.md) for the downstream AST,
+[ASTLowerer/Design.md](../ASTLowerer/Design.md) for lowering, and
+[SourceGeneration/Design.md](../SourceGeneration/Design.md) for
 compile-time inputs and incremental caching.
 
 ## Key classes

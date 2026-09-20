@@ -4,7 +4,8 @@ The AST lowerer converts a parsed PUG `Document` into a Roslyn
 `CompilationUnitSyntax`. Runtime compilation and source generation share the
 same lowering rules and generated render implementation.
 
-See [Composition/Design.md](../Composition/Design.md) for input composition,
+See [Parser/Design.md](../Parser/Design.md) for the input AST,
+[Composition/Design.md](../Composition/Design.md) for input composition,
 [GeneratedCode.md](GeneratedCode.md) for output examples, and
 [SourceGeneration/Design.md](../SourceGeneration/Design.md) for generator
 orchestration and catalog emission.
