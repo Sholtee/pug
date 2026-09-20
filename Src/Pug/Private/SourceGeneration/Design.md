@@ -10,6 +10,10 @@ See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract an
 
 ## Key classes
 
+The pipeline passes read-only snapshots between stages. Declarations, options,
+and generation results are records, and the template-file index exposes read-only
+access. Updates produce new snapshots, keeping cached inputs and results stable.
+
 | Class | Purpose |
 | --- | --- |
 | [PugSourceGenerator](PugSourceGenerator.cs) | Connects incremental inputs, coordinates generation, and publishes sources and diagnostics. |
@@ -42,6 +46,19 @@ flowchart TD
     output --> catalog["Pug.Templates exports and metadata"]
 ```
 
+## Change tracking and caching
+
+The IDE or build host supplies updated C# declarations and data types,
+`AdditionalFiles`, and analyzer configuration through Roslyn's incremental
+providers. Roslyn's generator driver retains intermediate results between updates
+and reruns affected stages. An additional-file change rebuilds the shared file
+index and reruns composition. Before parsing and lowering, Roslyn compares the
+resulting `TemplateGeneration` records by entry path, data-type shape, variable
+prefix, and dependency fingerprints. Equal records reuse the previous lowering
+result, including failures, so an unrelated file edit can leave parsing and
+lowering cached. Dependencies remain tracked on failure; correcting an invalid
+file or registering a missing one invalidates the affected result.
+
 ## Design rules
 
 - **Explicit inputs.** Entry templates, includes, and layouts come only from
@@ -50,10 +67,6 @@ flowchart TD
 - **Shared implementations.** Exports with the same resolved path and data-type
   fingerprint share composition and lowering. Each alias keeps its own catalog
   member and diagnostic location; export names must be unique.
-- **Incremental reuse.** Additional-file changes rerun composition. Parsing and
-  lowering are reused when the entry path, data-type shape, variable prefix, and
-  dependency fingerprints are unchanged. Failed and missing dependencies are
-  tracked so fixing them triggers regeneration.
 - **Configuration.** `Pug.props` exposes `MSBuildProjectDirectory` and
   `PugInternalVariableNamePrefix` to the generator. The project directory is
   required; an omitted or empty prefix uses the runtime default. Invalid
