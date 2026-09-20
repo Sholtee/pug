@@ -136,19 +136,15 @@ namespace Pug.SourceGeneration
             FileFingerprints.SequenceEqual(other.FileFingerprints, StringComparer.Ordinal);
 
         /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            HashCode result = new();
-
-            result.Add(TemplatePath, StringComparer.Ordinal);
-            result.Add(DataTypeFingerprint, StringComparer.Ordinal);
-            result.Add(Request?.CodeGeneration.InternalVariableNamePrefix, StringComparer.Ordinal);
-
-            foreach (string fingerprint in FileFingerprints!)
-                result.Add(fingerprint, StringComparer.Ordinal);
-
-            return result.ToHashCode();
-        }
+        public override int GetHashCode() => Fingerprint.Create
+        (
+            [
+                TemplatePath,
+                DataTypeFingerprint,
+                Request?.CodeGeneration.InternalVariableNamePrefix,
+                ..FileFingerprints!
+            ]
+        ).GetHashCode();
 
         /// <summary>
         /// TODO
