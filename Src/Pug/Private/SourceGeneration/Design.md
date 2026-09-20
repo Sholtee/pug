@@ -5,7 +5,8 @@
 implementations and a public `Pug.Templates` catalog. It shares composition,
 parsing, and AST lowering with runtime compilation.
 
-See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract and
+See [Composition/Design.md](../Composition/Design.md) for template composition,
+[ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract, and
 [GeneratedCode.md](GeneratedCode.md) for declaration and output examples.
 
 ## Key classes
