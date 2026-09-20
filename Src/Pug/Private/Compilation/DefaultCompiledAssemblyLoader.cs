@@ -15,9 +15,7 @@ namespace Pug.Compilation
     /// </summary>
     internal sealed class DefaultCompiledAssemblyLoader : ICompiledAssemblyLoader
     {
-        #region Private
         private DefaultCompiledAssemblyLoader() { }
-        #endregion
 
         /// <inheritdoc/>
         public Assembly? Find(Assembly contextAssembly, string typeName) => AppDomain
