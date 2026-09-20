@@ -31,23 +31,23 @@ namespace Pug.SourceGeneration
     {
         #region Private
         private static Diagnostic WithFallbackLocation(Diagnostic diagnostic, Location fallback) => Diagnostic.Create
-                (
-                    diagnostic.Id,
-                    diagnostic.Descriptor.Category,
-                    diagnostic.GetMessage(),
-                    diagnostic.Severity,
-                    diagnostic.DefaultSeverity,
-                    diagnostic.Descriptor.IsEnabledByDefault,
-                    diagnostic.WarningLevel,
-                    diagnostic.IsSuppressed,
-                    diagnostic.Descriptor.Title,
-                    diagnostic.Descriptor.Description,
-                    diagnostic.Descriptor.HelpLinkUri,
-                    fallback,
-                    diagnostic.AdditionalLocations,
-                    diagnostic.Descriptor.CustomTags,
-                    diagnostic.Properties
-                );
+        (
+            diagnostic.Id,
+            diagnostic.Descriptor.Category,
+            diagnostic.GetMessage(),
+            diagnostic.Severity,
+            diagnostic.DefaultSeverity,
+            diagnostic.Descriptor.IsEnabledByDefault,
+            diagnostic.WarningLevel,
+            diagnostic.IsSuppressed,
+            diagnostic.Descriptor.Title,
+            diagnostic.Descriptor.Description,
+            diagnostic.Descriptor.HelpLinkUri,
+            fallback,
+            diagnostic.AdditionalLocations,
+            diagnostic.Descriptor.CustomTags,
+            diagnostic.Properties
+        );
 
         /// <summary>
         /// Reports diagnostics and emits shared template implementations and one catalog member per valid export.
@@ -92,7 +92,7 @@ namespace Pug.SourceGeneration
                 if (!declaration.IsValid)
                     continue;
 
-                TemplateGeneration template = templates[declaration.Fingerprint];
+                TemplateGeneration template = templates[declaration.GenerationKey];
 
                 ReportDiagnostics(template.Diagnostics, declaration.Location);
 
@@ -176,11 +176,11 @@ namespace Pug.SourceGeneration
             IncrementalValuesProvider<TemplateGeneration> generations = TemplateGeneration.ReadAll(context, declarations, options);
 
             // Index lowered implementations separately so export-name or location changes can reuse the lookup.
-            IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> templatesByFingerprint = generations.Collect().Select
+            IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> templatesByGenerationKey = generations.Collect().Select
             (
                 static (templates, _) => templates.ToImmutableDictionary
                 (
-                    static template => template.DeclarationFingerprint!,
+                    static template => template.GenerationKey!,
                     StringComparer.Ordinal
                 )
             );
@@ -190,7 +190,7 @@ namespace Pug.SourceGeneration
             // the corresponding lowered implementation comes from the cache.
             context.RegisterSourceOutput
             (
-                declarations.Combine(templatesByFingerprint).Combine(options),
+                declarations.Combine(templatesByGenerationKey).Combine(options),
                 static (productionContext, input) => Generate(productionContext, input.Left.Left, input.Left.Right, input.Right)
             );
         }

@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -26,34 +27,23 @@ namespace Pug.SourceGeneration
     internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, IReadOnlyCollection<Diagnostic>? Diagnostics) : IHasDiagnostics
     {
         #region Private
-        private static string? GetDataTypeFingerprint(ITypeSymbol? dataType)
+        private static string GetGenerationKey(string? templatePath, ITypeSymbol? dataType)
         {
-            if (dataType is null)
-                return null;
+            return Fingerprint.Create(GetComponents());
 
-            return Pug.Fingerprint.Create(GetComponents());
-
-            IEnumerable<string> GetComponents()
+            IEnumerable<string?> GetComponents()
             {
-                yield return dataType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                yield return templatePath;
+                yield return dataType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
-                foreach (IPropertySymbol property in dataType.GetProperties())
-                {
-                    yield return property.Name;
-                    yield return property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-                }
+                if (dataType is not null)
+                    foreach (IPropertySymbol property in dataType.GetProperties())
+                    {
+                        yield return property.Name;
+                        yield return property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                    }
             }
         }
-
-        private static string? GetDiagnosticFingerprint(IReadOnlyCollection<Diagnostic>? diagnostics) => diagnostics is null
-            ? null
-            : Pug.Fingerprint.Create
-            (
-                diagnostics.SelectMany
-                (
-                    static diagnostic => new object[] { diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage() }
-                )
-            );
 
 #if DEBUG
         internal
@@ -106,6 +96,16 @@ namespace Pug.SourceGeneration
             );
         }
 
+        // Copy only the inputs so both lazy keys are recomputed on first use of the new record.
+        private TemplateDeclaration(TemplateDeclaration original)
+        {
+            DataType = original.DataType;
+            TemplatePath = original.TemplatePath;
+            MemberName = original.MemberName;
+            Location = original.Location;
+            Diagnostics = original.Diagnostics;
+        }
+
         private TemplateDeclaration ReportError(DiagnosticDescriptor descriptor, string message) => new
         (
             DataType,
@@ -115,18 +115,42 @@ namespace Pug.SourceGeneration
             [Diagnostic.Create(descriptor, Location, DiagnosticSeverity.Error, null, null, message)]
         );
 
+        /// <summary>
+        /// Gets the declaration inputs used by incremental equality, including the export name,
+        /// diagnostics, and source location in addition to <see cref="GenerationKey"/>.
+        /// </summary>
+        /// <remarks>
+        /// These extra inputs let the catalog and diagnostic locations refresh when an attribute
+        /// changes while the shared lowered template can still be reused.
+        /// </remarks>
+        /// <example>
+        /// These attributes share a generation key but have different equality keys because their
+        /// export names and source locations differ:
+        /// <code>
+        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Home")]
+        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Landing")]
+        /// </code>
+        /// Moving either attribute to another line also changes its equality key, so diagnostics
+        /// follow the new location without requiring the template to be lowered again.
+        /// </example>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private object EqualityKey
+        private IStructuralEquatable EqualityKey
         {
             get
             {
+                if (field is not null)
+                    return field;
+
                 FileLinePositionSpan lineSpan = Location.GetLineSpan();
-                return
+
+                return field =
                 (
-                    TemplatePath,
+                    GenerationKey,
                     MemberName,
-                    DataTypeFingerprint,
-                    DiagnosticFingerprint,
+                    // Equals and GetHashCode use StructuralComparisons.StructuralEqualityComparer through
+                    // IStructuralEquatable, which recursively compares and hashes its tuple contents,
+                    // ignoring array identity.
+                    Diagnostics?.Select(static diagnostic => (diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage())).ToArray(),
                     Location.SourceSpan,
                     lineSpan.Path,
                     lineSpan.Span
@@ -136,35 +160,43 @@ namespace Pug.SourceGeneration
         #endregion
 
         /// <summary>
-        /// Gets the fingerprint of the data-type shape used by template lowering.
+        /// Gets the key created from the template path, model type name, and property names/types,
+        /// shared by export aliases that use the same lowered template code.
         /// </summary>
-        public string? DataTypeFingerprint { get; } = GetDataTypeFingerprint(DataType);
-
-        /// <summary>
-        /// Gets the fingerprint of the declaration's diagnostics, if present.
-        /// </summary>
-        public string? DiagnosticFingerprint { get; } = GetDiagnosticFingerprint(Diagnostics);
-
-        /// <summary>
-        /// Gets the fingerprint of the template path and data-type shape, shared by export aliases.
-        /// </summary>
-        public string Fingerprint => field ??= Pug.Fingerprint.Create(TemplatePath, DataTypeFingerprint);
+        /// <remarks>
+        /// Export names, declaration locations, and diagnostics do not affect this key.
+        /// Model property changes affect the key even when the model type name stays the same.
+        /// </remarks>
+        /// <example>
+        /// After resolving paths, these declarations refer to the same template and model, so they
+        /// share a generation key and one lowered implementation despite exposing different names:
+        /// <code>
+        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Home")]
+        /// [assembly: PugTemplate("Views/Home.pug", typeof(PageData), "Landing")]
+        /// </code>
+        /// A different template path or model type produces a different generation key:
+        /// <code>
+        /// [assembly: PugTemplate("Views/About.pug", typeof(PageData), "About")]
+        /// [assembly: PugTemplate("Views/Home.pug", typeof(AdminData), "AdminHome")]
+        /// </code>
+        /// </example>
+        public string GenerationKey => field ??= GetGenerationKey(TemplatePath, DataType);
 
         /// <summary>
         /// Indicates whether the declaration contains a valid template export.
         /// </summary>
-        [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName), nameof(DataTypeFingerprint), nameof(Fingerprint))]
-        [MemberNotNullWhen(false, nameof(Diagnostics), nameof(DiagnosticFingerprint))]
+        [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName))]
+        [MemberNotNullWhen(false, nameof(Diagnostics))]
         public bool IsValid => Diagnostics is null;
 
         /// <summary>
         /// Compares the declaration inputs used by incremental generation.
         /// </summary>
         public bool Equals(TemplateDeclaration? other) =>
-            ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey);
+            ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey, StructuralComparisons.StructuralEqualityComparer);
 
         /// <inheritdoc/>
-        public override int GetHashCode() => EqualityKey.GetHashCode();
+        public override int GetHashCode() => EqualityKey.GetHashCode(StructuralComparisons.StructuralEqualityComparer);
 
         /// <summary>
         /// Resolves the template path relative to the C# file containing the declaration.

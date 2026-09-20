@@ -60,13 +60,18 @@ result, including failures, so an unrelated file edit can leave parsing and
 lowering cached. Dependencies remain tracked on failure; correcting an invalid
 file or registering a missing one invalidates the affected result.
 
+`TemplateDeclaration.GenerationKey` identifies the template path and model shape
+shared by export aliases. Declaration equality additionally includes the export
+name, diagnostic contents, and source location, so catalog entries and diagnostics
+refresh even when the lowered implementation can be reused.
+
 ## Design rules
 
 - **Explicit inputs.** Entry templates, includes, and layouts come only from
   `AdditionalFiles`. Attribute paths are relative to the declaring C# file and
   must resolve inside the project directory.
-- **Shared implementations.** Exports with the same resolved path and data-type
-  fingerprint share composition and lowering. Each alias keeps its own catalog
+- **Shared implementations.** Exports with the same resolved path and model shape
+  share a generation key, composition, and lowering. Each alias keeps its own catalog
   member and diagnostic location; export names must be unique.
 - **Configuration.** `Pug.props` exposes `MSBuildProjectDirectory` and
   `PugInternalVariableNamePrefix` to the generator. The project directory is

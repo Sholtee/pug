@@ -61,7 +61,7 @@ namespace Pug.SourceGeneration
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private object EqualityKey =>
         (
-            DeclarationFingerprint,
+            GenerationKey,
             // Changing the internal variable prefix invalidates cached template generation.
             Request?.CodeGeneration.InternalVariableNamePrefix,
             string.Concat(FileFingerprints)
@@ -87,7 +87,7 @@ namespace Pug.SourceGeneration
 
             TemplateGeneration generation = new(templateFiles)
             {
-                DeclarationFingerprint = declaration.Fingerprint,
+                GenerationKey = declaration.GenerationKey,
                 Request = LoweringRequestFactory.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options)
             };
 
@@ -195,9 +195,9 @@ namespace Pug.SourceGeneration
         public IReadOnlyList<string> FileFingerprints { get; private init; } = [];
 
         /// <summary>
-        /// Gets the resolved declaration fingerprint used to match this implementation to its exports.
+        /// Gets the generation key used to match this implementation to its exports.
         /// </summary>
-        public string? DeclarationFingerprint { get; private init; }
+        public string? GenerationKey { get; private init; }
 
         /// <summary>
         /// Indicates whether the template has composed successfully and has no composition or lowering error.
@@ -236,7 +236,7 @@ namespace Pug.SourceGeneration
             );
 
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
-            // Equal declaration fingerprints, variable prefixes, and dependency fingerprints reuse the
+            // Equal generation keys, variable prefixes, and dependency fingerprints reuse the
             // previous Lower result (including failures); new or changed inputs are parsed and lowered.
             return templates.Select(static (template, cancellationToken) => template.Lower(cancellationToken));
 
@@ -254,7 +254,7 @@ namespace Pug.SourceGeneration
                     if (!declaration.IsValid)
                         continue;
 
-                    if (inputs.Add(declaration.Fingerprint))
+                    if (inputs.Add(declaration.GenerationKey))
                         yield return Create(declaration, sources, options, cancellationToken);
                 }
             }

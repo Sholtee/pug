@@ -51,6 +51,19 @@ namespace Pug.SourceGeneration.Tests
             return collector.Declarations;
         }
 
+        private static TemplateDeclaration CreateInvalidDeclaration(string id, DiagnosticSeverity severity, string message)
+        {
+            DiagnosticDescriptor descriptor = new(id, "Title", "{0}", "Tests", DiagnosticSeverity.Error, true);
+            return new TemplateDeclaration
+            (
+                null,
+                null,
+                null,
+                Location.None,
+                [Diagnostic.Create(descriptor, Location.None, severity, null, null, message)]
+            );
+        }
+
         private static TemplateDeclaration CreateDeclaration(string projectDirectory, string templatePath)
         {
             Location location = CSharpSyntaxTree.ParseText
@@ -69,6 +82,181 @@ namespace Pug.SourceGeneration.Tests
             );
         }
         #endregion
+
+        [TestCase(nameof(TemplateDeclaration.DataType))]
+        [TestCase(nameof(TemplateDeclaration.TemplatePath))]
+        [TestCase(nameof(TemplateDeclaration.MemberName))]
+        [TestCase(nameof(TemplateDeclaration.Location))]
+        [TestCase(nameof(TemplateDeclaration.Diagnostics))]
+        public static void With_ChangedInputShouldRecomputeCachedKeys(string input)
+        {
+            TemplateDeclaration original = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(string), \"Home\")]").Single();
+
+            string originalKey = original.GenerationKey;
+            int originalHashCode = original.GetHashCode();
+
+            TemplateDeclaration changed = input switch
+            {
+                nameof(TemplateDeclaration.DataType) => original with { DataType = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(int), \"Home\")]").Single().DataType },
+                nameof(TemplateDeclaration.TemplatePath) => original with { TemplatePath = "Views/Other.pug" },
+                nameof(TemplateDeclaration.MemberName) => original with { MemberName = "Landing" },
+                nameof(TemplateDeclaration.Location) => original with { Location = Location.None },
+                _ => original with { Diagnostics = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Changed").Diagnostics }
+            };
+
+            TemplateDeclaration expected = new
+            (
+                changed.DataType,
+                changed.TemplatePath,
+                changed.MemberName,
+                changed.Location,
+                changed.Diagnostics
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(changed.GenerationKey, Is.EqualTo(expected.GenerationKey));
+                    Assert.That(changed, Is.EqualTo(expected));
+                    Assert.That(changed.GetHashCode(), Is.EqualTo(expected.GetHashCode()));
+                    Assert.That(changed, Is.Not.EqualTo(original));
+                    Assert.That(original.GenerationKey, Is.EqualTo(originalKey));
+                    Assert.That(original.GetHashCode(), Is.EqualTo(originalHashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void With_UnchangedCopyShouldPreserveDeclarationInputs()
+        {
+            TemplateDeclaration original = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(string), \"Home\")]").Single() with
+            {
+                Diagnostics = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original").Diagnostics
+            };
+
+            string originalKey = original.GenerationKey;
+            int originalHashCode = original.GetHashCode();
+
+            TemplateDeclaration copy = original with { };
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(copy.GenerationKey, Is.EqualTo(originalKey));
+                    Assert.That(copy, Is.EqualTo(original));
+                    Assert.That(copy.GetHashCode(), Is.EqualTo(originalHashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_EquivalentDeclarationsFromDifferentCompilationsShouldHaveEqualHashes()
+        {
+            const string c_source = "[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(string), \"Home\")]";
+
+            TemplateDeclaration
+                first = ReadDeclarations(c_source).Single(),
+                second = ReadDeclarations(c_source).Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first, Is.EqualTo(second));
+                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_DifferentExportNamesShouldShareGenerationKeyButRemainUnequal()
+        {
+            TemplateDeclaration
+                first = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Home\")]").Single(),
+                second = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Away\")]").Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first.GenerationKey, Is.EqualTo(second.GenerationKey));
+                    Assert.That(first, Is.Not.EqualTo(second));
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_MovedDeclarationShouldShareGenerationKeyButRemainUnequal()
+        {
+            const string c_source = "[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Home\")]";
+
+            TemplateDeclaration
+                first = ReadDeclarations(c_source).Single(),
+                second = ReadDeclarations("\n" + c_source).Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first.GenerationKey, Is.EqualTo(second.GenerationKey));
+                    Assert.That(first, Is.Not.EqualTo(second));
+                }
+            );
+        }
+
+        [TestCase("Views/Other.pug", "Model", "string Name")]
+        [TestCase("Views/Home.pug", "OtherModel", "string Name")]
+        [TestCase("Views/Home.pug", "Model", "string OtherName")]
+        [TestCase("Views/Home.pug", "Model", "int Name")]
+        public static void GenerationKey_ChangedLoweringInputShouldProduceDifferentKey(string templatePath, string typeName, string property)
+        {
+            TemplateDeclaration
+                first = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(Model), \"Home\")] public class Model { public string Name { get; } }").Single(),
+                second = ReadDeclarations($"[assembly: Pug.PugTemplate(\"{templatePath}\", typeof({typeName}), \"Home\")] public class {typeName} {{ public {property} {{ get; }} }}").Single();
+
+            Assert.That(first.GenerationKey, Is.Not.EqualTo(second.GenerationKey));
+        }
+
+        [Test]
+        public static void Equals_EquivalentDiagnosticContentsShouldHaveEqualHashes()
+        {
+            TemplateDeclaration
+                first = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original"),
+                second = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first, Is.EqualTo(second));
+                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+                }
+            );
+        }
+
+        [TestCase("TEST002", DiagnosticSeverity.Error, "Original")]
+        [TestCase("TEST001", DiagnosticSeverity.Warning, "Original")]
+        [TestCase("TEST001", DiagnosticSeverity.Error, "Changed")]
+        public static void Equals_ChangedDiagnosticContentShouldBeUnequal(string id, DiagnosticSeverity severity, string message)
+        {
+            TemplateDeclaration
+                first = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original"),
+                second = CreateInvalidDeclaration(id, severity, message);
+
+            Assert.That(first, Is.Not.EqualTo(second));
+        }
+
+        [Test]
+        public static void Equals_NullAndEmptyDiagnosticsShouldBeUnequal()
+        {
+            TemplateDeclaration
+                first = new(null, null, null, Location.None, null),
+                second = new(null, null, null, Location.None, []);
+
+            Assert.That(first, Is.Not.EqualTo(second));
+        }
 
         [Test]
         public static void ReadAll_ValidAttributeShouldCaptureDeclaration()
