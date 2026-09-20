@@ -97,6 +97,7 @@ namespace Pug.SourceGeneration
         }
 
         // Copy only the inputs so both lazy keys are recomputed on first use of the new record.
+        // This constructor is used by the "with" operator.
         private TemplateDeclaration(TemplateDeclaration original)
         {
             DataType = original.DataType;

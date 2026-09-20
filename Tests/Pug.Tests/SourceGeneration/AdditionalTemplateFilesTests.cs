@@ -38,6 +38,73 @@ namespace Pug.SourceGeneration.Tests
             }
         }
 
+        [TestCase("p changed", "Views/Page.pug")]
+        [TestCase("p original", "Views/Other.pug")]
+        [TestCase(null, "Views/Page.pug")]
+        public static void With_ChangedFileInputsShouldRecomputeCachedFingerprint(string? content, string path)
+        {
+            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
+            string fingerprint = original.Fingerprint;
+            int hashCode = original.GetHashCode();
+
+            AdditionalTemplateFile changed = original with
+            {
+                Text = content is null ? null : SourceText.From(content),
+                FullPath = path
+            };
+            AdditionalTemplateFile expected = new(changed.Text, changed.FullPath);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(changed.Fingerprint, Is.EqualTo(expected.Fingerprint));
+                    Assert.That(changed, Is.EqualTo(expected));
+                    Assert.That(changed.GetHashCode(), Is.EqualTo(expected.GetHashCode()));
+                    Assert.That(changed, Is.Not.EqualTo(original));
+                    Assert.That(original.Fingerprint, Is.EqualTo(fingerprint));
+                    Assert.That(original.GetHashCode(), Is.EqualTo(hashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void With_UnchangedFileCopyShouldPreserveTextAndPath()
+        {
+            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
+            int hashCode = original.GetHashCode();
+
+            AdditionalTemplateFile copy = original with { };
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(copy.Text, Is.SameAs(original.Text));
+                    Assert.That(copy.FullPath, Is.EqualTo(original.FullPath));
+                    Assert.That(copy, Is.EqualTo(original));
+                    Assert.That(copy.GetHashCode(), Is.EqualTo(hashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_SeparateTextSnapshotsWithSameContentAndPathShouldBeEqual()
+        {
+            AdditionalTemplateFile
+                first = new(SourceText.From("p same"), "Views/Page.pug"),
+                second = new(SourceText.From("p same"), "Views/Page.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first, Is.EqualTo(second));
+                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+                }
+            );
+        }
+
         [Test]
         public static void AdditionalTemplateFiles_TextShouldBeLoadedOnlyOnce()
         {

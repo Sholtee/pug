@@ -35,6 +35,7 @@ namespace Pug.Perf
 
         private BenchmarkAdditionalText
             _file = null!,
+            _equivalentFile = null!,
             _changedFile = null!;
 
         private sealed class BenchmarkAdditionalText(string path, string content) : AdditionalText
@@ -86,6 +87,7 @@ namespace Pug.Perf
                 filePath = Path.Combine(projectDirectory, Input);
 
             _file = new BenchmarkAdditionalText(filePath, source);
+            _equivalentFile = new BenchmarkAdditionalText(filePath, source);
             _changedFile = new BenchmarkAdditionalText(filePath, source + Environment.NewLine);
 
             DependencyCollector dependencies = DependencyCollector.CreateDefault();
@@ -126,5 +128,8 @@ namespace Pug.Perf
 
         [Benchmark]
         public GeneratorDriver TemplateChange() => _warmDriver.ReplaceAdditionalText(_file, _changedFile).RunGenerators(_compilation);
+
+        [Benchmark]
+        public GeneratorDriver EquivalentTemplateText() => _warmDriver.ReplaceAdditionalText(_file, _equivalentFile).RunGenerators(_compilation);
     }
 }

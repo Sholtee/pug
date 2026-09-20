@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -56,15 +57,29 @@ namespace Pug.SourceGeneration
             Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)
         );
 
+        // Copy only the inputs so the lazy key is recomputed on first use of the new record.
+        // This constructor is used by the "with" operator.
+        private TemplateGeneration(TemplateGeneration original)
+        {
+            _templateFiles = original._templateFiles;
+            Diagnostics = original.Diagnostics;
+            Implementation = original.Implementation;
+            Request = original.Request;
+            Template = original.Template;
+            FileFingerprints = original.FileFingerprints;
+            GenerationKey = original.GenerationKey;
+        }
+
         private TemplateGeneration(AdditionalTemplateFiles templateFiles) => _templateFiles = templateFiles;
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private object EqualityKey =>
+        private IStructuralEquatable EqualityKey => field ??=
         (
             GenerationKey,
             // Changing the internal variable prefix invalidates cached template generation.
             Request?.CodeGeneration.InternalVariableNamePrefix,
-            string.Concat(FileFingerprints)
+            // Structural comparison needs an array; adapt other lists once when this key is created.
+            FileFingerprints as string[] ?? FileFingerprints.ToArray()
         );
 
         /// <summary>
@@ -263,9 +278,9 @@ namespace Pug.SourceGeneration
         /// <summary>
         /// Compares the inputs that determine generated code, excluding pipeline results.
         /// </summary>
-        public bool Equals(TemplateGeneration? other) => ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey);
+        public bool Equals(TemplateGeneration? other) => ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey, StructuralComparisons.StructuralEqualityComparer);
 
         /// <inheritdoc/>
-        public override int GetHashCode() => EqualityKey.GetHashCode();
+        public override int GetHashCode() => EqualityKey.GetHashCode(StructuralComparisons.StructuralEqualityComparer);
     }
 }

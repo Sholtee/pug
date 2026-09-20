@@ -21,6 +21,22 @@ namespace Pug.SourceGeneration
 
     internal sealed record AdditionalTemplateFile(SourceText? Text, string FullPath)
     {
+        // Copy only the inputs so the lazy key is recomputed on first use of the new record.
+        // This constructor is used by the "with" operator.
+        private AdditionalTemplateFile(AdditionalTemplateFile original)
+        {
+            Text = original.Text;
+            FullPath = original.FullPath;
+        }
+
+        /// <summary>
+        /// Gets the lazily cached identity of this file's content checksum and full path.
+        /// </summary>
+        /// <remarks>
+        /// Used by file equality and dependency tracking to invalidate template generation when
+        /// an entry, include, or layout changes. Unlike <see cref="TemplateDeclaration.GenerationKey"/>,
+        /// this identity includes file contents, so it changes when a template is edited in place.
+        /// </remarks>
         public string Fingerprint => field ??= Pug.Fingerprint.Create(Text?.GetChecksum() ?? [], FullPath);
 
         public override int GetHashCode() => Fingerprint.GetHashCode();
