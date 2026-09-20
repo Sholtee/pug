@@ -49,16 +49,32 @@ namespace Pug.SourceGeneration
                 PathComparer
             );
 
-        private static string GetFullPath(string projectDirectory, string path) => Path.GetFullPath
-        (
-            Path.Combine(projectDirectory, path.Replace('\\', Path.DirectorySeparatorChar))
-        );
-
-        private static string NormalizePath(string projectDirectory, string path) => GetFullPath(projectDirectory, path).Normalize(NormalizationForm.FormC);
+        private static string NormalizePath(string projectDirectory, string path) => Path
+            .GetFullPath
+            (
+                Path.Combine
+                (
+                    projectDirectory,
+                    path.Replace('\\', Path.DirectorySeparatorChar)
+                )
+            )
+            .Normalize(NormalizationForm.FormC);
 
         public static StringComparer PathComparer { get; } = Path.DirectorySeparatorChar is '\\'
             ? StringComparer.OrdinalIgnoreCase
             : StringComparer.Ordinal;
+
+        /// <summary>
+        /// Normalizes a dependency path using this project's directory.
+        /// </summary>
+        public string NormalizePath(string path) => NormalizePath(projectDirectory, path);
+
+        /// <summary>
+        /// Gets a dependency fingerprint, including a stable fingerprint for a missing file.
+        /// </summary>
+        public string GetFingerprint(string path) => TryGet(path, out AdditionalTemplateFile file)
+            ? file.Fingerprint
+            : Fingerprint.Create(NormalizePath(path));
 
         /// <summary>
         /// Finds an additional template file by its path.
@@ -68,7 +84,7 @@ namespace Pug.SourceGeneration
         /// <returns><see langword="true"/> if the file was found; otherwise, <see langword="false"/>.</returns>
         public bool TryGet(string path, [NotNullWhen(true)] out AdditionalTemplateFile file) => _files.TryGetValue
         (
-            NormalizePath(projectDirectory, path),
+            NormalizePath(path),
             out file
         );
 
@@ -116,7 +132,11 @@ namespace Pug.SourceGeneration
 
             TextSpan span = new
             (
-                line.Start + Math.Min(Math.Max(diagnostic.Location.Column - 1, 0), line.Span.Length),
+                line.Start + Math.Min
+                (
+                    Math.Max(diagnostic.Location.Column - 1, 0),
+                    line.Span.Length
+                ),
                 0
             );
 

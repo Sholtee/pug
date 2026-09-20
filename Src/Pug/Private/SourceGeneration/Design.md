@@ -17,10 +17,32 @@ packed under `buildTransitive` and exposes `MSBuildProjectDirectory` and
 ## Incremental inputs
 
 `TemplateDeclaration.ReadAll` discovers assembly attributes with
-`ForAttributeWithMetadataName`. `Initialize` combines the collected
-declarations, `AdditionalTextsProvider` files, and global
-`AnalyzerConfigOptionsProvider` values in one source-output registration.
+`ForAttributeWithMetadataName`. `Initialize` combines declarations,
+`AdditionalTextsProvider` files, and global `AnalyzerConfigOptionsProvider`
+values for composition, then lowers each template in a separate incremental step.
+The collected declarations and generation results feed one source-output registration.
 If there are no declarations, generation stops before validating options.
+
+Declarations use structural record equality over the template path, export name,
+data-type fingerprint, diagnostic fingerprint, and source location. The data-type
+fingerprint and lowering both use `ITypeSymbolExtensions.GetProperties` to discover
+public readable instance properties with the same inheritance and name-precedence
+rules.
+
+Data-type shapes, diagnostics, and template files use `Fingerprint.Create`, which
+accepts `params IEnumerable<object?>`. It feeds byte sequences directly and other
+components as UTF-8 text into SHA-256, with null-byte separators, then encodes the hash
+as Base64. File fingerprints combine the source text's checksum and normalized full
+path. A missing file uses an empty checksum and its normalized path.
+
+`TemplateGeneration` is a standalone internal record carrying composition and lowering
+results. Its custom equality compares the entry path, data-type fingerprint, variable
+prefix, and ordered dependency fingerprints. Payloads such as syntax trees and errors
+are excluded, allowing unchanged inputs to reuse lowering results. Dependencies are
+tracked before opening them so adding a previously missing file invalidates the result.
+`IsValid` requires a lowering request, a composed template, and no error; a lowered
+implementation is not required. Lowering checks this property, then uses `with`
+expressions to attach either an implementation or an error.
 
 `GeneratorOptions` requires an absolute `build_property.MSBuildProjectDirectory`.
 It reads `build_property.PugInternalVariableNamePrefix`, falling back to the

@@ -24,7 +24,7 @@ namespace Pug.SourceGeneration
     /// <summary>
     /// Captures one assembly declaration with structural equality for incremental generation.
     /// </summary>
-    internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, Diagnostic? ErrorDiagnostic) : IHasErrorDiagnostic
+    internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, IReadOnlyCollection<Diagnostic>? Diagnostics) : IHasDiagnostics
     {
         #region Private
         private static string? GetDataTypeFingerprint(ITypeSymbol? dataType)
@@ -92,7 +92,7 @@ namespace Pug.SourceGeneration
                 null,
                 null,
                 location,
-                Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, DiagnosticSeverity.Error, null, null, message)
+                [Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, DiagnosticSeverity.Error, null, null, message)]
             );
         }
 
@@ -130,8 +130,8 @@ namespace Pug.SourceGeneration
         /// Indicates whether the declaration contains a valid template export.
         /// </summary>
         [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName))]
-        [MemberNotNullWhen(false, nameof(ErrorDiagnostic))]
-        public bool IsValid => ErrorDiagnostic is null;
+        [MemberNotNullWhen(false, nameof(Diagnostics))]
+        public bool IsValid => Diagnostics is null;
 
         /// <summary>
         /// Compares the declaration inputs used by incremental generation.

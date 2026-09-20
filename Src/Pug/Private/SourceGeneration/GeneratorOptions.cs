@@ -4,16 +4,18 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Pug.SourceGeneration
 {
-    using Microsoft.CodeAnalysis;
     using Properties;
 
-    internal sealed record GeneratorOptions : CodeGenerationOptions, IHasErrorDiagnostic
+    internal sealed record GeneratorOptions : CodeGenerationOptions, IHasDiagnostics
     {
         public string? ProjectDirectory
         {
@@ -27,14 +29,14 @@ namespace Pug.SourceGeneration
             }
         }
 
-        public Diagnostic? ErrorDiagnostic { get; init; }
+        public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
 
         /// <summary>
         /// Indicates whether the generator options are valid.
         /// </summary>
         [MemberNotNullWhen(true, nameof(ProjectDirectory))]
-        [MemberNotNullWhen(false, nameof(ErrorDiagnostic))]
-        public bool IsValid => ErrorDiagnostic is null;
+        [MemberNotNullWhen(false, nameof(Diagnostics))]
+        public bool IsValid => Diagnostics is null;
 
         /// <summary>
         /// Creates options from the global analyzer configuration populated by MSBuild
@@ -55,7 +57,10 @@ namespace Pug.SourceGeneration
             {
                 return new GeneratorOptions
                 {
-                    ErrorDiagnostic = Diagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, DiagnosticSeverity.Error, null, null, exception.Message)
+                    Diagnostics =
+                    [
+                        Diagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, DiagnosticSeverity.Error, null, null, exception.Message)
+                    ]
                 };
             }
 
