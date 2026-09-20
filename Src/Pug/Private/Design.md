@@ -47,7 +47,7 @@ unchanged results. Neither path needs to read or parse templates while rendering
 | [AST lowerer](ASTLowerer/Design.md) | Converts the AST and model shape into Roslyn syntax, including render scaffolding and source mappings. |
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
-| [Runtime helpers](Runtime) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
+| [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
 
 ## Compilation and rendering
 
