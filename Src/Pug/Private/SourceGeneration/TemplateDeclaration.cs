@@ -46,9 +46,15 @@ namespace Pug.SourceGeneration
             }
         }
 
-        private static string? GetDiagnosticFingerprint(Diagnostic? diagnostic) => diagnostic is null
+        private static string? GetDiagnosticFingerprint(IReadOnlyCollection<Diagnostic>? diagnostics) => diagnostics is null
             ? null
-            : Fingerprint.Create(diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage());
+            : Fingerprint.Create
+            (
+                diagnostics.SelectMany
+                (
+                    static diagnostic => new object[] { diagnostic.Id, diagnostic.Severity, diagnostic.GetMessage() }
+                )
+            );
 
         private static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
         {
@@ -122,9 +128,9 @@ namespace Pug.SourceGeneration
         public string? DataTypeFingerprint { get; } = GetDataTypeFingerprint(DataType);
 
         /// <summary>
-        /// Gets the fingerprint of the declaration's error diagnostic, if present.
+        /// Gets the fingerprint of the declaration's diagnostics, if present.
         /// </summary>
-        public string? DiagnosticFingerprint { get; } = GetDiagnosticFingerprint(ErrorDiagnostic);
+        public string? DiagnosticFingerprint { get; } = GetDiagnosticFingerprint(Diagnostics);
 
         /// <summary>
         /// Indicates whether the declaration contains a valid template export.

@@ -27,32 +27,41 @@ namespace Pug.SourceGeneration
     /// </summary>
     internal sealed record TemplateGeneration : IHasDiagnostics
     {
-        private static TemplateGeneration Report(params IEnumerable<Diagnostic> diagnostics) => new()
+        #region Private
+        private readonly AdditionalTemplateFiles _templateFiles;
+
+        private TemplateGeneration Report(params IEnumerable<Diagnostic> diagnostics) => this with
         {
             Diagnostics = [.. diagnostics]
         };
 
-        private static TemplateGeneration Report(IEnumerable<SourceDiagnostic> diagnostics, AdditionalTemplateFiles templateFiles, Location fallback) => Report
+        private TemplateGeneration Report(IEnumerable<SourceDiagnostic> diagnostics) => Report
         (
             diagnostics.Select
             (
                 diagnostic => Diagnostic.Create
                 (
                     GeneratorDiagnostics.TemplateFailure,
-                    templateFiles.GetLocation(diagnostic, fallback),
-                    diagnostic.Message,
-                    (DiagnosticSeverity) diagnostic.Severity
+                    _templateFiles.GetLocation(diagnostic, Location.None),
+                    (DiagnosticSeverity) diagnostic.Severity,
+                    null,
+                    null,
+                    diagnostic.Message
                 )
             )
         );
 
-        private static TemplateGeneration ReportError(DiagnosticDescriptor descriptor, Location location, string message) => Report
+        private TemplateGeneration ReportError(DiagnosticDescriptor descriptor, string message) => Report
         (
-            Diagnostic.Create(descriptor, location, DiagnosticSeverity.Error, null, null, message)
+            Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)
         );
 
+        private TemplateGeneration(AdditionalTemplateFiles templateFiles) => _templateFiles = templateFiles;
+        #endregion
+
         /// <summary>
-        /// Gets the composition or lowering diagnostics, if any.
+        /// Gets the composition or lowering diagnostics, if any. Diagnostics without a source
+        /// location are attached to each export declaration during source output.
         /// </summary>
         public IReadOnlyCollection<Diagnostic>? Diagnostics { get; private init; }
 
@@ -62,7 +71,7 @@ namespace Pug.SourceGeneration
         public CompilationUnitSyntax? Implementation { get; private init; }
 
         /// <summary>
-        /// Gets the template's lowering request, if its entry text was found.
+        /// Gets the template's lowering request, if its path was resolved.
         /// </summary>
         public LoweringRequest? Request { get; private init; }
 
@@ -77,9 +86,9 @@ namespace Pug.SourceGeneration
         public string? TemplatePath { get; private init; }
 
         /// <summary>
-        /// Ordered dependency fingerprints.
+        /// Ordered dependency fingerprints, including dependencies encountered before a failure.
         /// </summary>
-        public IReadOnlyList<string>? FileFingerprints { get; private init; }
+        public IReadOnlyList<string> FileFingerprints { get; private init; } = [];
 
         /// <summary>
         /// The shape of the template's data type.
@@ -91,16 +100,16 @@ namespace Pug.SourceGeneration
         /// </summary>
         [MemberNotNullWhen(true, nameof(Request), nameof(Template))]
         public bool IsValid =>
+            Request is not null &&
             Template is not null &&
-            Diagnostics?.Any(static d => d.Severity is DiagnosticSeverity.Error) is false;
+            Diagnostics?.Any(static d => d.Severity is DiagnosticSeverity.Error) is not true;
 
         /// <summary>
-        /// TODO
+        /// Parses and lowers a successfully composed template, preserving its input fingerprints on failure.
         /// </summary>
-        /// <param name="templateFiles"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        public TemplateGeneration Lower(AdditionalTemplateFiles templateFiles, CancellationToken cancellationToken)
+        /// <param name="cancellationToken">The token used to cancel parsing and lowering.</param>
+        /// <returns>The generation result containing an implementation or source diagnostics.</returns>
+        public TemplateGeneration Lower(CancellationToken cancellationToken)
         {
             if (!IsValid)
                 return this;
@@ -119,7 +128,7 @@ namespace Pug.SourceGeneration
             }
             catch (SourceException exception)
             {
-                return Report(exception.Diagnostics, templateFiles, Location.None /*templateFiles must provide a valid location*/);
+                return Report(exception.Diagnostics);
             }
         }
 
@@ -131,85 +140,84 @@ namespace Pug.SourceGeneration
             other is not null &&
             TemplatePath == other.TemplatePath &&
             DataTypeFingerprint == other.DataTypeFingerprint &&
-            // When GeneratorOptions.InternalVariableNamePrefix changes we need to reload all templates
             Request?.CodeGeneration.InternalVariableNamePrefix == other.Request?.CodeGeneration.InternalVariableNamePrefix &&
             FileFingerprints.SequenceEqual(other.FileFingerprints, StringComparer.Ordinal);
 
         /// <inheritdoc/>
-        public override int GetHashCode() => Fingerprint.Create
-        (
-            [
-                TemplatePath,
-                DataTypeFingerprint,
-                Request?.CodeGeneration.InternalVariableNamePrefix,
-                ..FileFingerprints!
-            ]
-        ).GetHashCode();
+        public override int GetHashCode()
+        {
+            int hash = (TemplatePath, DataTypeFingerprint, Request?.CodeGeneration.InternalVariableNamePrefix).GetHashCode();
+
+            foreach (string fingerprint in FileFingerprints)
+                hash = unchecked(hash * 31 + StringComparer.Ordinal.GetHashCode(fingerprint));
+
+            return hash;
+        }
 
         /// <summary>
-        /// TODO
+        /// Composes a template and records all dependencies that determine its result, including missing inputs.
         /// </summary>
-        /// <param name="declaration"></param>
-        /// <param name="templateFiles"></param>
-        /// <param name="options"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
+        /// <param name="declaration">A valid template declaration.</param>
+        /// <param name="templateFiles">The additional files available for composition and diagnostic mapping.</param>
+        /// <param name="options">The valid generator configuration.</param>
+        /// <param name="cancellationToken">The token used to cancel composition.</param>
+        /// <returns>The composed template or diagnostics, together with its input fingerprints.</returns>
         public static TemplateGeneration Create(TemplateDeclaration declaration, AdditionalTemplateFiles templateFiles, GeneratorOptions options, CancellationToken cancellationToken)
         {
             Debug.Assert(options.IsValid, "Options must be valid");
             Debug.Assert(declaration.IsValid, "Template declaration must be valid");
 
-            HashSet<string> referencedPaths = new(AdditionalTemplateFiles.PathComparer);
+            TemplateGeneration generation = new(templateFiles)
+            {
+                DataTypeFingerprint = declaration.DataTypeFingerprint,
+            };
 
             if (declaration.ResolvePath(options.ProjectDirectory!) is not { Length: > 0 } templatePath)
-                return ReportError(GeneratorDiagnostics.MissingInput, declaration.Location, Resources.SourceGenerator_InvalidPath);
+                return generation.ReportError(GeneratorDiagnostics.InvalidDeclaration, Resources.SourceGenerator_InvalidPath);
 
-            referencedPaths.Add(templateFiles.NormalizePath(templatePath));
+            generation = generation with
+            {
+                Request = LoweringRequestFactory.CreateForSourceGeneration(declaration.DataType!, templatePath, options),
+                TemplatePath = templatePath
+            };
+
+            HashSet<string> referencedPaths = new(AdditionalTemplateFiles.PathComparer)
+            {
+                templateFiles.NormalizePath(templatePath)
+            };
 
             if (!templateFiles.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is not { } source)
-                return ReportError(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath);
-
-            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(declaration.DataType!, templatePath, options);
-
-            try
-            {
-                using TextReader reader = new SourceTextReader(source);
-
-                ComposedTemplate template = TemplateComposer.Compose
-                (
-                    reader,
-                    OpenAndTrack,
-                    new SourceDocument(request.TemplatePath!, file.FullPath),
-                    cancellationToken
-                );
-
-                return new TemplateGeneration
+                generation = generation.ReportError(GeneratorDiagnostics.MissingInput, templatePath);
+            else
+                try
                 {
-                    DataTypeFingerprint = declaration.DataTypeFingerprint,
-                    Request = request,
-                    Template = template,
-                    TemplatePath = templatePath,
-                    FileFingerprints = [..referencedPaths.Select(templateFiles.GetFingerprint).OrderBy(fp => fp)]
-                };
-            }
-            catch (SourceException exception)
+                    using TextReader reader = new SourceTextReader(source);
+
+                    generation = generation with
+                    {
+                        Template = TemplateComposer.Compose
+                        (
+                            reader,
+                            OpenAndTrack,
+                            new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
+                            cancellationToken
+                        )
+                    };
+                }
+                catch (SourceException exception)
+                {
+                    generation = generation.Report(exception.Diagnostics);
+                }
+
+            return generation with
             {
-                return Report
-                (
-                    exception.Diagnostics,
-                    templateFiles,
-                    declaration.Location
-                );
-            }
+                FileFingerprints = [.. referencedPaths.Select(templateFiles.GetFingerprint).OrderBy(static fp => fp, StringComparer.Ordinal)]
+            };
 
             TextReader OpenAndTrack(SourceDocument document)
             {
                 // Record before opening so missing references are tracked too.
-                referencedPaths.Add
-                (
-                    templateFiles.NormalizePath(document.FilePath!)
-                );
-
+                referencedPaths.Add(templateFiles.NormalizePath(document.FilePath!));
                 return templateFiles.Open(document);
             }
         }

@@ -84,7 +84,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(declaration.MemberName, Is.EqualTo("Home"));
                     Assert.That(declaration.DataType!.SpecialType, Is.EqualTo(SpecialType.System_String));
                     Assert.That(declaration.Location.GetLineSpan().Path, Is.EqualTo("Pages/Home.cs"));
-                    Assert.That(declaration.ErrorDiagnostic, Is.Null);
+                    Assert.That(declaration.Diagnostics, Is.Null);
                 }
             );
         }
@@ -157,8 +157,8 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(declaration.IsValid, Is.False);
-                    Assert.That(declaration.ErrorDiagnostic!.Id, Is.EqualTo("PUG001"));
-                    Assert.That(declaration.ErrorDiagnostic.Location, Is.EqualTo(declaration.Location));
+                    Assert.That(declaration.Diagnostics!.Single().Id, Is.EqualTo("PUG001"));
+                    Assert.That(declaration.Diagnostics!.Single().Location, Is.EqualTo(declaration.Location));
                 }
             );
         }

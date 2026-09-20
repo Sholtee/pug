@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.Diagnostics;
 using NUnit.Framework;
@@ -46,7 +47,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(options.IsValid, Is.True);
                     Assert.That(options.ProjectDirectory, Is.EqualTo(projectDirectory));
                     Assert.That(options.InternalVariableNamePrefix, Is.EqualTo("_custom_"));
-                    Assert.That(options.ErrorDiagnostic, Is.Null);
+                    Assert.That(options.Diagnostics, Is.Null);
                 }
             );
         }
@@ -79,7 +80,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(options.IsValid, Is.False);
-                    Assert.That(options.ErrorDiagnostic!.Id, Is.EqualTo("PUG004"));
+                    Assert.That(options.Diagnostics!.Single().Id, Is.EqualTo("PUG004"));
                 }
             );
         }
@@ -94,7 +95,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(options.IsValid, Is.False);
-                    Assert.That(options.ErrorDiagnostic!.Id, Is.EqualTo("PUG004"));
+                    Assert.That(options.Diagnostics!.Single().Id, Is.EqualTo("PUG004"));
                 }
             );
         }
