@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -50,7 +49,28 @@ namespace Pug.SourceGeneration
                     diagnostic.Properties
                 );
 
-        private static void Generate(SourceProductionContext context, ImmutableArray<TemplateDeclaration> declarations, ImmutableArray<TemplateGeneration> templates, GeneratorOptions options)
+        /// <summary>
+        /// Reports diagnostics and emits shared template implementations and one catalog member per valid export.
+        /// </summary>
+        /// <remarks>
+        /// Iterates <paramref name="declarations"/> because <paramref name="templates"/> contains only distinct
+        /// generation results for valid declarations, deduplicated by template path and data type.
+        /// Multiple declarations can export the same implementation under different names, so each declaration
+        /// needs its own catalog member while the shared implementation is emitted only once.
+        /// <para>
+        /// Invalid declarations have no generation result, but their diagnostics must still be reported.
+        /// </para>
+        /// <para>
+        /// Declarations also supply current export names and fallback diagnostic locations. These details are
+        /// excluded from template generation equality, allowing cached implementations to be reused when an
+        /// export is renamed or its declaration moves without retaining stale names or locations.
+        /// </para>
+        /// </remarks>
+        /// <param name="context">The context used to report diagnostics and add generated source.</param>
+        /// <param name="declarations">All resolved export declarations, including invalid declarations.</param>
+        /// <param name="templates">Distinct generation results for valid declarations, indexed by declaration fingerprint and possibly reused from the cache.</param>
+        /// <param name="options">The generator options and their validation diagnostics.</param>
+        private static void Generate(SourceProductionContext context, ImmutableArray<TemplateDeclaration> declarations, ImmutableDictionary<string, TemplateGeneration> templates, GeneratorOptions options)
         {
             if (declarations.IsEmpty)
                 return;
@@ -59,12 +79,6 @@ namespace Pug.SourceGeneration
 
             if (!options.IsValid)
                 return;
-
-            Dictionary<string, TemplateGeneration> templatesByFingerprint = templates.ToDictionary
-            (
-                static template => template.DeclarationFingerprint!,
-                StringComparer.Ordinal
-            );
 
             // Different export names may share a path and data type, so emit their implementation only once.
             HashSet<string> implementations = new(StringComparer.Ordinal);
@@ -78,7 +92,7 @@ namespace Pug.SourceGeneration
                 if (!declaration.IsValid)
                     continue;
 
-                TemplateGeneration template = templatesByFingerprint[declaration.Fingerprint];
+                TemplateGeneration template = templates[declaration.Fingerprint];
 
                 ReportDiagnostics(template.Diagnostics, declaration.Location);
 
@@ -161,12 +175,22 @@ namespace Pug.SourceGeneration
 
             IncrementalValuesProvider<TemplateGeneration> generations = TemplateGeneration.ReadAll(context, declarations, options);
 
-            // Collect the implementations for one output pass and a single metadata fragment.
+            // Index lowered implementations separately so export-name or location changes can reuse the lookup.
+            IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> templatesByFingerprint = generations.Collect().Select
+            (
+                static (templates, _) => templates.ToImmutableDictionary
+                (
+                    static template => template.DeclarationFingerprint!,
+                    StringComparer.Ordinal
+                )
+            );
+
+            // Emit the collected implementations in one output pass with a single metadata fragment.
             // Resolved declarations supply export names and fallback diagnostic locations even when
             // the corresponding lowered implementation comes from the cache.
             context.RegisterSourceOutput
             (
-                declarations.Combine(generations.Collect()).Combine(options),
+                declarations.Combine(templatesByFingerprint).Combine(options),
                 static (productionContext, input) => Generate(productionContext, input.Left.Left, input.Left.Right, input.Right)
             );
         }
