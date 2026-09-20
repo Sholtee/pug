@@ -79,3 +79,4 @@ Pug.TemplateSourceAttribute
 Pug.TemplateSourceAttribute.Path.get -> string!
 Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
 static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
+virtual Pug.CodeGenerationOptions.IsValid.get -> bool

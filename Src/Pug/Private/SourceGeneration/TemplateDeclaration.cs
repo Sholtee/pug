@@ -15,7 +15,6 @@ using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
@@ -32,7 +31,7 @@ namespace Pug.SourceGeneration
             if (dataType is null)
                 return null;
 
-            return Fingerprint.Create(GetComponents());
+            return Pug.Fingerprint.Create(GetComponents());
 
             IEnumerable<string> GetComponents()
             {
@@ -48,7 +47,7 @@ namespace Pug.SourceGeneration
 
         private static string? GetDiagnosticFingerprint(IReadOnlyCollection<Diagnostic>? diagnostics) => diagnostics is null
             ? null
-            : Fingerprint.Create
+            : Pug.Fingerprint.Create
             (
                 diagnostics.SelectMany
                 (
@@ -56,7 +55,12 @@ namespace Pug.SourceGeneration
                 )
             );
 
-        private static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
         {
             Location location = attribute.ApplicationSyntaxReference!.GetSyntax(cancellationToken).GetLocation();
 
@@ -102,8 +106,17 @@ namespace Pug.SourceGeneration
             );
         }
 
+        private TemplateDeclaration ReportError(DiagnosticDescriptor descriptor, string message) => new
+        (
+            DataType,
+            TemplatePath,
+            MemberName,
+            Location,
+            [Diagnostic.Create(descriptor, Location, DiagnosticSeverity.Error, null, null, message)]
+        );
+
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        private (string?, string?, string?, string?, TextSpan, string, LinePositionSpan) EqualityKey
+        private object EqualityKey
         {
             get
             {
@@ -133,25 +146,32 @@ namespace Pug.SourceGeneration
         public string? DiagnosticFingerprint { get; } = GetDiagnosticFingerprint(Diagnostics);
 
         /// <summary>
+        /// Gets the fingerprint of the template path and data-type shape, shared by export aliases.
+        /// </summary>
+        public string Fingerprint => field ??= Pug.Fingerprint.Create(TemplatePath, DataTypeFingerprint);
+
+        /// <summary>
         /// Indicates whether the declaration contains a valid template export.
         /// </summary>
-        [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName))]
-        [MemberNotNullWhen(false, nameof(Diagnostics))]
+        [MemberNotNullWhen(true, nameof(DataType), nameof(TemplatePath), nameof(MemberName), nameof(DataTypeFingerprint), nameof(Fingerprint))]
+        [MemberNotNullWhen(false, nameof(Diagnostics), nameof(DiagnosticFingerprint))]
         public bool IsValid => Diagnostics is null;
 
         /// <summary>
         /// Compares the declaration inputs used by incremental generation.
         /// </summary>
         public bool Equals(TemplateDeclaration? other) =>
-            ReferenceEquals(this, other) || other is not null && EqualityKey == other.EqualityKey;
+            ReferenceEquals(this, other) || EqualityKey.Equals(other?.EqualityKey);
 
         /// <inheritdoc/>
         public override int GetHashCode() => EqualityKey.GetHashCode();
 
         /// <summary>
         /// Resolves the template path relative to the C# file containing the declaration.
-        /// Returns the resulting path relative to the project root, with forward-slash separators.
+        /// Returns a new declaration with a project-relative path using forward-slash separators.
         /// </summary>
+        /// <param name="projectDirectory">The project root used to resolve the declaration's source file.</param>
+        /// <returns>A resolved declaration, or a declaration carrying an invalid-path diagnostic.</returns>
         /// <example>
         /// | Step                                       | Value                       |
         /// | ------------------------------------------ | --------------------------- |
@@ -162,33 +182,73 @@ namespace Pug.SourceGeneration
         /// | Template path resolved from that directory | `C:\App\Templates\Home.pug` |
         /// | Returned project-relative path             | `Templates/Home.pug`        |
         /// </example>
-        public string? ResolvePath(string projectDirectory)
+        public TemplateDeclaration ResolvePath(string projectDirectory)
         {
             string
                 path = TemplatePath!.Replace('\\', Path.DirectorySeparatorChar),
                 sourcePath = Location.SourceTree?.FilePath!;
 
             if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(sourcePath) || Path.IsPathRooted(path) || path.IndexOf(':') >= 0 || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
-                return null;
+                return InvalidPath();
 
             try
             {
                 if (Path.GetDirectoryName(Path.GetFullPath(Path.Combine(projectDirectory, sourcePath))) is not { Length: > 0 } sourceDirectory)
-                    return null;
+                    return InvalidPath();
 
                 string
                     fullPath = Path.GetFullPath(Path.Combine(sourceDirectory, path)),
                     projectRoot = Path.GetFullPath(projectDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
 
-                if (!fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                    return null;
+                if (fullPath.Length <= projectRoot.Length || !fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    return InvalidPath();
 
-                return fullPath[projectRoot.Length..].Replace(Path.DirectorySeparatorChar, '/');
+                return new TemplateDeclaration
+                (
+                    DataType,
+                    fullPath[projectRoot.Length..].Replace(Path.DirectorySeparatorChar, '/'),
+                    MemberName,
+                    Location,
+                    Diagnostics
+                );
             }
             catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                return null;
+                return InvalidPath();
             }
+
+            TemplateDeclaration InvalidPath() => ReportError(GeneratorDiagnostics.InvalidDeclaration, Resources.SourceGenerator_InvalidPath);
+        }
+
+        /// <summary>
+        /// Resolves declaration paths once, preserving declaration order and duplicate-export diagnostics.
+        /// </summary>
+        /// <param name="declarations">The declarations read from assembly attributes.</param>
+        /// <param name="options">The generator configuration containing the project directory.</param>
+        /// <param name="cancellationToken">The token used to cancel declaration resolution.</param>
+        /// <returns>Resolved declarations, including invalid declarations carrying their diagnostics.</returns>
+        public static ImmutableArray<TemplateDeclaration> ResolveAll(ImmutableArray<TemplateDeclaration> declarations, GeneratorOptions options, CancellationToken cancellationToken)
+        {
+            if (!options.IsValid)
+                return declarations;
+
+            HashSet<string> memberNames = new(StringComparer.Ordinal);
+
+            ImmutableArray<TemplateDeclaration>.Builder resolved = ImmutableArray.CreateBuilder<TemplateDeclaration>(declarations.Length);
+
+            foreach (TemplateDeclaration declaration in declarations)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (!declaration.IsValid)
+                    resolved.Add(declaration);
+                else if (!memberNames.Add(declaration.MemberName))
+                    resolved.Add(declaration.ReportError(GeneratorDiagnostics.DuplicateExport, declaration.MemberName));
+                else
+                    resolved.Add(declaration.ResolvePath(options.ProjectDirectory));
+            }
+
+            return resolved.MoveToImmutable();
         }
 
         /// <summary>

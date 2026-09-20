@@ -178,11 +178,11 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A document name is required..
+        ///   Looks up a localized string similar to A template path is required..
         /// </summary>
-        internal static string LoweringRequest_MissingDocumentName {
+        internal static string LoweringRequest_MissingTemplatePath {
             get {
-                return ResourceManager.GetString("LoweringRequest_MissingDocumentName", resourceCulture);
+                return ResourceManager.GetString("LoweringRequest_MissingTemplatePath", resourceCulture);
             }
         }
         

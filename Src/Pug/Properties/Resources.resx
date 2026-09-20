@@ -222,8 +222,8 @@
   <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
     <value>Internal variable name prefix must be a non-empty C# identifier prefix.</value>
   </data>
-  <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
-    <value>A document name is required.</value>
+  <data name="LoweringRequest_MissingTemplatePath" xml:space="preserve">
+    <value>A template path is required.</value>
   </data>
   <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
     <value>A lowering rule is already registered for node type '{0}'.</value>

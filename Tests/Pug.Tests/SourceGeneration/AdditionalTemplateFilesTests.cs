@@ -39,10 +39,11 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void AdditionalTemplateFile_TextShouldBeLoadedOnlyOnce()
+        public static void AdditionalTemplateFiles_TextShouldBeLoadedOnlyOnce()
         {
             MemoryAdditionalText input = new("Views/Page.pug", "p cached");
-            AdditionalTemplateFile file = new(input, input.Path, CancellationToken.None);
+            AdditionalTemplateFiles files = new([input], Path.GetTempPath(), CancellationToken.None);
+            files.TryGet(input.Path, out AdditionalTemplateFile file);
 
             SourceText?
                 first = file.Text,

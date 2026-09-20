@@ -17,6 +17,9 @@ namespace Pug.SourceGeneration
 
     internal sealed record GeneratorOptions : CodeGenerationOptions, IHasDiagnostics
     {
+        /// <summary>
+        /// The project directory provided by MSBuild. 
+        /// </summary>
         public string? ProjectDirectory
         {
             get;
@@ -29,6 +32,7 @@ namespace Pug.SourceGeneration
             }
         }
 
+        /// <inheritdoc/>
         public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
 
         /// <summary>
@@ -36,7 +40,7 @@ namespace Pug.SourceGeneration
         /// </summary>
         [MemberNotNullWhen(true, nameof(ProjectDirectory))]
         [MemberNotNullWhen(false, nameof(Diagnostics))]
-        public bool IsValid => Diagnostics is null;
+        public override bool IsValid => base.IsValid && Diagnostics is null;
 
         /// <summary>
         /// Creates options from the global analyzer configuration populated by MSBuild

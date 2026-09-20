@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -29,8 +30,9 @@ namespace Pug
         /// Gets or initializes the prefix reserved for generated parameters and local variables.
         /// </summary>
         /// <remarks>
-        /// The default is <c>__pug_</c>. The configured value is prepended verbatim to names such as
-        /// <c>output</c>, <c>options</c>, <c>htmlWriter</c>, and allocator-generated locals. Template-authored
+        /// The value is <see langword="null"/> when it has not been initialized. The <see cref="Default"/>
+        /// instance initializes it to <c>__pug_</c>. The configured value is prepended verbatim to names such
+        /// as <c>output</c>, <c>options</c>, <c>htmlWriter</c>, and allocator-generated locals. Template-authored
         /// C# and data properties must not declare names that begin with the configured prefix.
         /// </remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
@@ -46,6 +48,12 @@ namespace Pug
                 field = value;
             }
         }
+
+        /// <summary>
+        /// Workaround for https://github.com/dotnet/roslyn/issues/77313
+        /// </summary>
+        [MemberNotNullWhen(true, nameof(InternalVariableNamePrefix))]
+        public virtual bool IsValid => InternalVariableNamePrefix is not null;
 
         /// <summary>
         /// Gets the default code-generation settings.

@@ -171,25 +171,25 @@ namespace Pug.SourceGeneration.Tests
 
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, @"..\Templates\Home.pug");
 
-            Assert.That(declaration.ResolvePath(s_projectDirectory), Is.EqualTo("Templates/Home.pug"));
+            Assert.That(declaration.ResolvePath(s_projectDirectory).TemplatePath, Is.EqualTo("Templates/Home.pug"));
         }
 
         [TestCase(@"..\..\Outside.pug")]
         [TestCase(@"C:Other.pug")]
         [TestCase("")]
-        public static void ResolvePath_InvalidOrOutsidePathShouldReturnNull(string templatePath)
+        public static void ResolvePath_InvalidOrOutsidePathShouldReturnInvalidDeclaration(string templatePath)
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, templatePath);
 
-            Assert.That(declaration.ResolvePath(s_projectDirectory), Is.Null);
+            Assert.That(declaration.ResolvePath(s_projectDirectory).IsValid, Is.False);
         }
 
         [Test]
-        public static void ResolvePath_AbsoluteTemplatePathShouldReturnNull()
+        public static void ResolvePath_AbsoluteTemplatePathShouldReturnInvalidDeclaration()
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, Path.Combine(s_projectDirectory, "Templates", "Home.pug"));
 
-            Assert.That(declaration.ResolvePath(s_projectDirectory), Is.Null);
+            Assert.That(declaration.ResolvePath(s_projectDirectory).IsValid, Is.False);
         }
     }
 }

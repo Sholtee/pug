@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
+using System.Linq;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -16,12 +16,6 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
-    using ASTLowerer;
-    using Composition;
-    using Exceptions;
-    using Parser;
-    using Properties;
-
     /// <summary>
     /// Generates template implementations and their strongly typed catalog from assembly declarations.
     /// </summary>
@@ -37,98 +31,71 @@ namespace Pug.SourceGeneration
     internal sealed class PugSourceGenerator : IIncrementalGenerator
     {
         #region Private
-        private static void Generate(SourceProductionContext context, ImmutableArray<TemplateDeclaration> declarations, ImmutableArray<AdditionalText> files, GeneratorOptions options)
+        private static Diagnostic WithFallbackLocation(Diagnostic diagnostic, Location fallback) => Diagnostic.Create
+                (
+                    diagnostic.Id,
+                    diagnostic.Descriptor.Category,
+                    diagnostic.GetMessage(),
+                    diagnostic.Severity,
+                    diagnostic.DefaultSeverity,
+                    diagnostic.Descriptor.IsEnabledByDefault,
+                    diagnostic.WarningLevel,
+                    diagnostic.IsSuppressed,
+                    diagnostic.Descriptor.Title,
+                    diagnostic.Descriptor.Description,
+                    diagnostic.Descriptor.HelpLinkUri,
+                    fallback,
+                    diagnostic.AdditionalLocations,
+                    diagnostic.Descriptor.CustomTags,
+                    diagnostic.Properties
+                );
+
+        private static void Generate(SourceProductionContext context, ImmutableArray<TemplateDeclaration> declarations, ImmutableArray<TemplateGeneration> templates, GeneratorOptions options)
         {
             if (declarations.IsEmpty)
                 return;
 
+            ReportDiagnostics(options.Diagnostics);
+
             if (!options.IsValid)
-            {
-                ReportDiagnostic(options.ErrorDiagnostic);
                 return;
-            }
 
-            AdditionalTemplateFiles sources = new(files, options.ProjectDirectory, context.CancellationToken);
+            Dictionary<string, TemplateGeneration> templatesByFingerprint = templates.ToDictionary
+            (
+                static template => template.DeclarationFingerprint!,
+                StringComparer.Ordinal
+            );
 
-            HashSet<string>
-                memberNames = new(StringComparer.Ordinal),
-
-                // Different export names may share a path and data type, so emit their implementation only once
-                implementations = new(StringComparer.Ordinal);
+            // Different export names may share a path and data type, so emit their implementation only once.
+            HashSet<string> implementations = new(StringComparer.Ordinal);
 
             foreach (TemplateDeclaration declaration in declarations)
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
 
+                ReportDiagnostics(declaration.Diagnostics);
+
                 if (!declaration.IsValid)
-                {
-                    ReportDiagnostic(declaration.ErrorDiagnostic);
                     continue;
-                }
 
-                if (!memberNames.Add(declaration.MemberName))
-                {
-                    CreateDiagnosticAndReport(GeneratorDiagnostics.DuplicateExport, declaration.Location, declaration.MemberName);
+                TemplateGeneration template = templatesByFingerprint[declaration.Fingerprint];
+
+                ReportDiagnostics(template.Diagnostics, declaration.Location);
+
+                if (!template.IsLowered)
                     continue;
-                }
 
-                if (declaration.ResolvePath(options.ProjectDirectory) is not { } templatePath)
-                {
-                    CreateDiagnosticAndReport(GeneratorDiagnostics.InvalidDeclaration, declaration.Location, Resources.SourceGenerator_InvalidPath);
-                    continue;
-                }
+                if (implementations.Add(template.Request.GeneratedTypeName))
+                    AddSource($"{template.Request.GeneratedTypeName}.g.cs", template.Implementation);
 
-                if (!sources.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is not { } source)
-                {
-                    CreateDiagnosticAndReport(GeneratorDiagnostics.MissingInput, declaration.Location, templatePath);
-                    continue;
-                }
+                CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit
+                (
+                    declaration.MemberName,
+                    template.Request.DataType,
+                    template.Request.GeneratedTypeName
+                );
 
-                LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(declaration.DataType, templatePath, options);
-
-                try
-                {
-                    if (!implementations.Contains(request.GeneratedTypeName))
-                    {
-                        using TextReader reader = new SourceTextReader(source);
-
-                        ComposedTemplate template = TemplateComposer.Compose
-                        (
-                            reader,
-                            sources.Open,
-                            new SourceDocument(request.TemplatePath!, file.FullPath),
-                            context.CancellationToken
-                        );
-
-                        CompilationUnitSyntax implementation = DocumentLowerer.Default.Lower
-                        (
-                            Parser.Parse(template, context.CancellationToken),
-                            request,
-                            dependencyCollector: null,
-                            context.CancellationToken
-                        );
-
-                        AddSource($"{request.GeneratedTypeName}.g.cs", implementation);
-
-                        // Mark the implementation generated after the code has been augmented
-                        implementations.Add(request.GeneratedTypeName);
-                    }
-
-                    CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit(declaration.MemberName, request.DataType, request.GeneratedTypeName);
-
-                    AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
-                }
-                catch (SourceException exception)
-                {
-                    foreach (SourceDiagnostic diagnostic in exception.Diagnostics)
-                        CreateDiagnosticAndReport
-                        (
-                            GeneratorDiagnostics.TemplateFailure,
-                            sources.GetLocation(diagnostic, declaration.Location),
-                            diagnostic.Message,
-                            (DiagnosticSeverity) diagnostic.Severity
-                        );
-                }
+                AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
             }
 
             if (implementations.Count > 0)
@@ -140,29 +107,66 @@ namespace Pug.SourceGeneration
                 SourceText.From(unit.ToFullString(), Encoding.UTF8)
             );
 
-            void ReportDiagnostic(Diagnostic diagnostic) => context.ReportDiagnostic(diagnostic);
+            void ReportDiagnostics(IEnumerable<Diagnostic>? diagnostics, Location? fallback = null)
+            {
+                if (diagnostics is null)
+                    return;
 
-            void CreateDiagnosticAndReport(DiagnosticDescriptor descriptor, Location? location, string message, DiagnosticSeverity severity = DiagnosticSeverity.Error) => ReportDiagnostic
-            (
-                Diagnostic.Create(descriptor, location, severity, null, null, message)
-            );
+                foreach (Diagnostic diagnostic in diagnostics)
+                    context.ReportDiagnostic
+                    (
+                        diagnostic.Location == Location.None && fallback is not null
+                            ? WithFallbackLocation(diagnostic, fallback)
+                            : diagnostic
+                    );
+            }
         }
         #endregion
 
         /// <summary>
-        /// Registers declaration discovery, additional-file inputs, configuration, and source emission.
+        /// Registers incremental input discovery, composition, lowering, and source emission.
         /// </summary>
+        /// <remarks>
+        /// Roslyn owns the cached values between runs of the same generator driver. These providers
+        /// describe the dependency graph; downstream transforms run only when their inputs change.
+        /// <code>
+        /// declarations + additional-file snapshot + options
+        ///                         |
+        ///       compose one per path/data type
+        ///                         |
+        ///       compare TemplateGeneration input fingerprints
+        ///                  /                    \
+        ///             unchanged              new/changed
+        ///                 |                       |
+        ///       reuse lowered result         Parse + Lower
+        ///                  \                    /
+        ///                         Collect
+        ///                            |
+        ///           + current declarations and options
+        ///                            |
+        ///                    Generate exports
+        /// </code>
+        /// Composition still runs when the additional-file snapshot changes. The equality check
+        /// after composition lets unrelated file edits reuse the previous parsing and lowering result.
+        /// </remarks>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
-            IncrementalValuesProvider<TemplateDeclaration> declarations = TemplateDeclaration.ReadAll(context);
-
-            IncrementalValuesProvider<AdditionalText> files = context.AdditionalTextsProvider;
-
             IncrementalValueProvider<GeneratorOptions> options = GeneratorOptions.ReadAll(context);
 
+            // Resolve paths and duplicate exports once, preserving declaration order for diagnostics.
+            IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations = TemplateDeclaration.ReadAll(context).Collect().Combine(options).Select
+            (
+                static (input, cancellationToken) => TemplateDeclaration.ResolveAll(input.Left, input.Right, cancellationToken)
+            );
+
+            IncrementalValuesProvider<TemplateGeneration> generations = TemplateGeneration.ReadAll(context, declarations, options);
+
+            // Collect the implementations for one output pass and a single metadata fragment.
+            // Resolved declarations supply export names and fallback diagnostic locations even when
+            // the corresponding lowered implementation comes from the cache.
             context.RegisterSourceOutput
             (
-                declarations.Collect().Combine(files.Collect()).Combine(options),
+                declarations.Combine(generations.Collect()).Combine(options),
                 static (productionContext, input) => Generate(productionContext, input.Left.Left, input.Left.Right, input.Right)
             );
         }

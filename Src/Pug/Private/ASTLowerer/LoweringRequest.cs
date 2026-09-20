@@ -43,7 +43,7 @@ namespace Pug.ASTLowerer
         {
         }
 
-        private static string NormalizeDocumentName(string documentName) => documentName
+        private static string NormalizeTemplatePath(string templatePath) => templatePath
             .Replace('\\', '/')
             // Prevent visually identical Unicode paths from producing different hashes
             // For example, é may be represented as:
@@ -52,8 +52,8 @@ namespace Pug.ASTLowerer
             .Normalize(NormalizationForm.FormC);
 
         // The generated name identifies a template/model pair and stays stable when model properties change
-        private static string CreateDeterministicGeneratedTypeName(string documentName, TypeSyntax dataType) =>
-            string.Concat(c_generatedTypePrefix, Fingerprint.Create(documentName, dataType.NormalizeWhitespace().ToFullString()));
+        private static string CreateDeterministicGeneratedTypeName(string templatePath, TypeSyntax dataType) =>
+            string.Concat(c_generatedTypePrefix, Fingerprint.Create(templatePath, dataType.NormalizeWhitespace().ToFullString()));
 
         private static string CreateRandomGeneratedTypeName() =>
             string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
@@ -63,21 +63,21 @@ namespace Pug.ASTLowerer
         /// Creates a runtime request for a reflection-backed data type and registers it for compilation.
         /// </summary>
         /// <param name="dataType">The reflection-backed template data type.</param>
-        /// <param name="documentName">The machine-independent logical document name, or <see langword="null"/> for an anonymous template.</param>
+        /// <param name="templatePath">The machine-independent logical template path, or <see langword="null"/> for an anonymous template.</param>
         /// <param name="dependencyCollector">The collector for runtime compilation dependencies.</param>
         /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
         /// <remarks>
-        /// A document with a non-empty logical name produces a deterministic generated type name. Otherwise a random name
+        /// A template with a non-empty logical path produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime(Type dataType, string? documentName, DependencyCollector dependencyCollector, bool requiresSerializableOutput = false, CodeGenerationOptions? codeGenerationOptions = null)
+        public static LoweringRequest CreateForRuntime(Type dataType, string? templatePath, DependencyCollector dependencyCollector, bool requiresSerializableOutput = false, CodeGenerationOptions? codeGenerationOptions = null)
         {
             TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
 
-            string? templatePath = documentName is { Length: > 0 }
-                ? NormalizeDocumentName(documentName)
+            templatePath = templatePath is { Length: > 0 }
+                ? NormalizeTemplatePath(templatePath)
                 : null;
 
             return new LoweringRequest
@@ -106,17 +106,17 @@ namespace Pug.ASTLowerer
         /// Creates a deterministic source-generation request.
         /// </summary>
         /// <param name="dataType">The semantic symbol of the template data type.</param>
-        /// <param name="documentName">The machine-independent logical document name.</param>
+        /// <param name="templatePath">The project-relative logical template path.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
-        /// <exception cref="ArgumentException"><paramref name="documentName"/> is empty or whitespace.</exception>
-        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string documentName, CodeGenerationOptions? codeGenerationOptions = null)
+        /// <exception cref="ArgumentException"><paramref name="templatePath"/> is empty or whitespace.</exception>
+        public static LoweringRequest CreateForSourceGeneration(ITypeSymbol dataType, string templatePath, CodeGenerationOptions? codeGenerationOptions = null)
         {
-            if (string.IsNullOrWhiteSpace(documentName))
-                throw new ArgumentException(Resources.LoweringRequest_MissingDocumentName, nameof(documentName));
+            if (string.IsNullOrWhiteSpace(templatePath))
+                throw new ArgumentException(Resources.LoweringRequest_MissingTemplatePath, nameof(templatePath));
 
             TypeSyntax dataTypeSyntax = ParseType(dataType);
 
-            string templatePath = NormalizeDocumentName(documentName);
+            templatePath = NormalizeTemplatePath(templatePath);
 
             return new LoweringRequest
             (

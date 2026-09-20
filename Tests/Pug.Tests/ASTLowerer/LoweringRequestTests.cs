@@ -195,14 +195,14 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateForSourceGeneration_MissingDocumentNameShouldThrow()
+        public void CreateForSourceGeneration_MissingTemplatePathShouldThrow()
         {
             ArgumentException exception = Assert.Throws<ArgumentException>
             (
                 () => LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
             )!;
 
-            Assert.That(exception.ParamName, Is.EqualTo("documentName"));
+            Assert.That(exception.ParamName, Is.EqualTo("templatePath"));
         }
     }
 }
