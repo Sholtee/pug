@@ -138,5 +138,42 @@ namespace Pug.SourceGeneration.Tests
 
             Assert.That(reader.ReadToEnd(), Is.EqualTo("\u03b2eta"));
         }
+
+        [Test]
+        public static void Read_ZeroCountShouldPreserveBufferAndPosition()
+        {
+            using SourceTextReader reader = new(SourceText.From("abc"));
+            char[] buffer = ['_'];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(reader.Read(buffer, buffer.Length, 0), Is.Zero);
+                    Assert.That(new string(buffer), Is.EqualTo("_"));
+                    Assert.That(reader.Read(), Is.EqualTo('a'));
+                }
+            );
+        }
+
+        [Test]
+        public static void Read_EmptyTextShouldRemainAtEndAcrossAllReadMethods()
+        {
+            using SourceTextReader reader = new(SourceText.From(string.Empty));
+            char[] buffer = ['_'];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(reader.Peek(), Is.EqualTo(-1));
+                    Assert.That(reader.Read(), Is.EqualTo(-1));
+                    Assert.That(reader.Read(buffer, 0, 1), Is.Zero);
+                    Assert.That(reader.ReadToEnd(), Is.Empty);
+                    Assert.That(reader.Read(), Is.EqualTo(-1));
+                    Assert.That(new string(buffer), Is.EqualTo("_"));
+                }
+            );
+        }
     }
 }
