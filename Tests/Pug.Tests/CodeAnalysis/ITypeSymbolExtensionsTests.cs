@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
-namespace Pug.Tests
+namespace Pug.CodeAnalysis.Tests
 {
     using Compilation;
 

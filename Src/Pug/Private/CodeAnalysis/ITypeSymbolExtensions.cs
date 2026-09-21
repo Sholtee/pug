@@ -9,7 +9,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 
-namespace Pug
+namespace Pug.CodeAnalysis
 {
     internal static class ITypeSymbolExtensions
     {

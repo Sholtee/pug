@@ -14,6 +14,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.SourceGeneration
 {
     using ASTLowerer;
+    using CodeAnalysis;
 
     /// <summary>
     /// Emits strongly typed source-generated template catalog fragments and their shared metadata.

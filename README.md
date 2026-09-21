@@ -14,6 +14,7 @@ pug/
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
+|       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and eager token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
@@ -30,10 +31,11 @@ pug/
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
-        |-- ASTLowerer/                    AST lowering and syntax factory tests
+        |-- ASTLowerer/                    AST lowering tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
         |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
+        |-- CodeAnalysis/                  Shared Roslyn helper tests
         |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
         |   `-- PugFiles/
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots

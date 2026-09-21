@@ -15,6 +15,8 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
+    using CodeAnalysis;
+
     /// <summary>
     /// Generates template implementations and their strongly typed catalog from assembly declarations.
     /// </summary>
@@ -30,25 +32,6 @@ namespace Pug.SourceGeneration
     internal sealed class PugSourceGenerator : IIncrementalGenerator
     {
         #region Private
-        private static Diagnostic WithFallbackLocation(Diagnostic diagnostic, Location fallback) => Diagnostic.Create
-        (
-            diagnostic.Id,
-            diagnostic.Descriptor.Category,
-            diagnostic.GetMessage(),
-            diagnostic.Severity,
-            diagnostic.DefaultSeverity,
-            diagnostic.Descriptor.IsEnabledByDefault,
-            diagnostic.WarningLevel,
-            diagnostic.IsSuppressed,
-            diagnostic.Descriptor.Title,
-            diagnostic.Descriptor.Description,
-            diagnostic.Descriptor.HelpLinkUri,
-            fallback,
-            diagnostic.AdditionalLocations,
-            diagnostic.Descriptor.CustomTags,
-            diagnostic.Properties
-        );
-
         /// <summary>
         /// Reports diagnostics and emits shared template implementations and one catalog member per valid export.
         /// </summary>
@@ -130,7 +113,7 @@ namespace Pug.SourceGeneration
                     context.ReportDiagnostic
                     (
                         diagnostic.Location == Location.None && fallback is not null
-                            ? WithFallbackLocation(diagnostic, fallback)
+                            ? diagnostic.WithLocation(fallback)
                             : diagnostic
                     );
             }

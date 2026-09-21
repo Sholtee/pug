@@ -16,6 +16,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Compilation;
     using Properties;
 

@@ -10,6 +10,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
+
     /// <summary>
     /// Provides shared Roslyn construction operations for syntax lowerers.
     /// </summary>

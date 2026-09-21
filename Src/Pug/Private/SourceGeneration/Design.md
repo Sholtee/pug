@@ -60,11 +60,6 @@ result, including failures, so an unrelated file edit can leave parsing and
 lowering cached. Dependencies remain tracked on failure; correcting an invalid
 file or registering a missing one invalidates the affected result.
 
-`TemplateDeclaration.GenerationKey` identifies the template path and model shape
-shared by export aliases. Declaration equality additionally includes the export
-name, diagnostic contents, and source location, so catalog entries and diagnostics
-refresh even when the lowered implementation can be reused.
-
 ## Design rules
 
 - **Explicit inputs.** Entry templates, includes, and layouts come only from

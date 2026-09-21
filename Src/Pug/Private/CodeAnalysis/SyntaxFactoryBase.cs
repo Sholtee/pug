@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
-namespace Pug
+namespace Pug.CodeAnalysis
 {
     using Compilation;
     using Properties;

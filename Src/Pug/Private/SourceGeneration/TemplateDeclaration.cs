@@ -19,6 +19,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.SourceGeneration
 {
+    using CodeAnalysis;
     using Properties;
 
     /// <summary>
@@ -158,6 +159,65 @@ namespace Pug.SourceGeneration
                 );
             }
         }
+
+        /// <summary>
+        /// Resolves the template path relative to the C# file containing the declaration.
+        /// Returns a new declaration with a project-relative path using forward-slash separators.
+        /// </summary>
+        /// <param name="projectDirectory">The project root used to resolve the declaration's source file.</param>
+        /// <returns>A resolved declaration, or a declaration carrying an invalid-path diagnostic.</returns>
+        /// <example>
+        /// | Step                                       | Value                       |
+        /// | ------------------------------------------ | --------------------------- |
+        /// | Project directory                          | `C:\App`                    |
+        /// | C# file containing the declaration         | `C:\App\Pages\Home.cs`      |
+        /// | Template path in the declaration           | `..\Templates\Home.pug`     |
+        /// | C# file's directory                        | `C:\App\Pages`              |
+        /// | Template path resolved from that directory | `C:\App\Templates\Home.pug` |
+        /// | Returned project-relative path             | `Templates/Home.pug`        |
+        /// </example>
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        TemplateDeclaration ResolvePath(string projectDirectory)
+        {
+            string
+                path = TemplatePath!.Replace('\\', Path.DirectorySeparatorChar),
+                sourcePath = Location.SourceTree?.FilePath!;
+
+            if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(sourcePath) || path.IndexOf(':') >= 0 || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || Path.IsPathRooted(path))
+                return InvalidPath();
+
+            try
+            {
+                if (Path.GetDirectoryName(Path.GetFullPath(Path.Combine(projectDirectory, sourcePath))) is not { Length: > 0 } sourceDirectory)
+                    return InvalidPath();
+
+                string
+                    fullPath = Path.GetFullPath(Path.Combine(sourceDirectory, path)),
+                    projectRoot = Path.GetFullPath(projectDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+                if (fullPath.Length <= projectRoot.Length || !fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    return InvalidPath();
+
+                return new TemplateDeclaration
+                (
+                    DataType,
+                    fullPath[projectRoot.Length..].Replace(Path.DirectorySeparatorChar, '/'),
+                    MemberName,
+                    Location,
+                    Diagnostics
+                );
+            }
+            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return InvalidPath();
+            }
+
+            TemplateDeclaration InvalidPath() => ReportError(GeneratorDiagnostics.InvalidDeclaration, Resources.SourceGenerator_InvalidPath);
+        }
         #endregion
 
         /// <summary>
@@ -198,60 +258,6 @@ namespace Pug.SourceGeneration
 
         /// <inheritdoc/>
         public override int GetHashCode() => EqualityKey.GetHashCode(StructuralComparisons.StructuralEqualityComparer);
-
-        /// <summary>
-        /// Resolves the template path relative to the C# file containing the declaration.
-        /// Returns a new declaration with a project-relative path using forward-slash separators.
-        /// </summary>
-        /// <param name="projectDirectory">The project root used to resolve the declaration's source file.</param>
-        /// <returns>A resolved declaration, or a declaration carrying an invalid-path diagnostic.</returns>
-        /// <example>
-        /// | Step                                       | Value                       |
-        /// | ------------------------------------------ | --------------------------- |
-        /// | Project directory                          | `C:\App`                    |
-        /// | C# file containing the declaration         | `C:\App\Pages\Home.cs`      |
-        /// | Template path in the declaration           | `..\Templates\Home.pug`     |
-        /// | C# file's directory                        | `C:\App\Pages`              |
-        /// | Template path resolved from that directory | `C:\App\Templates\Home.pug` |
-        /// | Returned project-relative path             | `Templates/Home.pug`        |
-        /// </example>
-        public TemplateDeclaration ResolvePath(string projectDirectory)
-        {
-            string
-                path = TemplatePath!.Replace('\\', Path.DirectorySeparatorChar),
-                sourcePath = Location.SourceTree?.FilePath!;
-
-            if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(sourcePath) || Path.IsPathRooted(path) || path.IndexOf(':') >= 0 || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
-                return InvalidPath();
-
-            try
-            {
-                if (Path.GetDirectoryName(Path.GetFullPath(Path.Combine(projectDirectory, sourcePath))) is not { Length: > 0 } sourceDirectory)
-                    return InvalidPath();
-
-                string
-                    fullPath = Path.GetFullPath(Path.Combine(sourceDirectory, path)),
-                    projectRoot = Path.GetFullPath(projectDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-                if (fullPath.Length <= projectRoot.Length || !fullPath.StartsWith(projectRoot, Path.DirectorySeparatorChar is '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                    return InvalidPath();
-
-                return new TemplateDeclaration
-                (
-                    DataType,
-                    fullPath[projectRoot.Length..].Replace(Path.DirectorySeparatorChar, '/'),
-                    MemberName,
-                    Location,
-                    Diagnostics
-                );
-            }
-            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
-            {
-                return InvalidPath();
-            }
-
-            TemplateDeclaration InvalidPath() => ReportError(GeneratorDiagnostics.InvalidDeclaration, Resources.SourceGenerator_InvalidPath);
-        }
 
         /// <summary>
         /// Resolves declaration paths once, preserving declaration order and duplicate-export diagnostics.
