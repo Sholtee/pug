@@ -45,6 +45,7 @@ unchanged results. Neither path needs to read or parse templates while rendering
 | [Composition](Composition/Design.md) | Opens sources through the caller's factory, resolves includes and inheritance, and eagerly collects tokens and namespace imports. |
 | [Parser](Parser/Design.md) | Converts the composed stream into typed nodes and blocks without source I/O. |
 | [AST lowerer](ASTLowerer/Design.md) | Converts the AST and model shape into Roslyn syntax, including render scaffolding and source mappings. |
+| [Code analysis](CodeAnalysis/) | The `Pug.CodeAnalysis` namespace supplies shared Roslyn syntax construction, symbol inspection, and diagnostic transformations to lowering and source generation; it is supporting infrastructure rather than a pipeline stage. |
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
 | [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
