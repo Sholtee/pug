@@ -135,7 +135,10 @@ namespace Pug.SourceGeneration
         /// </summary>
         public static CompilationUnitSyntax EmitMetadata() => CreateCompilationUnit
         (
-            CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(dependencyCollector: null))
+            CreateCatalogDeclaration().WithAttributeLists
+            (
+                GeneratedAttributes.Create(dependencyCollector: null)
+            )
         ).NormalizeWhitespace();
     }
 }

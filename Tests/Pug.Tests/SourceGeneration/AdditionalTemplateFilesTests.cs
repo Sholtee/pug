@@ -180,10 +180,16 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(exception!.FileName, Is.EqualTo("Views/Page.pug"));
         }
 
-        [TestCase(2, 2, 1, 1)]
-        [TestCase(0, 0, 0, 0)]
-        [TestCase(99, 99, 1, 2)]
-        public static void GetLocation_ShouldMapAndClampOneBasedCoordinates(int line, int column, int expectedLine, int expectedColumn)
+        [TestCase(1, 1, 0, 0, 0)]
+        [TestCase(2, 2, 1, 1, 5)]
+        public static void GetLocation_ValidCoordinatesShouldMapToZeroBasedPosition
+        (
+            int line,
+            int column,
+            int expectedLine,
+            int expectedColumn,
+            int expectedOffset
+        )
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
             SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
@@ -196,7 +202,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(expectedLine));
                     Assert.That(location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(expectedColumn));
-                    Assert.That(location.SourceSpan.Length, Is.Zero);
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(expectedOffset, 0)));
                     Assert.That(location.SourceTree, Is.Null);
                     Assert.That(location.GetLineSpan().Path, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Page.pug")));
                 }
@@ -251,5 +257,125 @@ namespace Pug.SourceGeneration.Tests
                 }
             );
         }
+
+        [Test]
+        public static void Equals_NullFileShouldBeUnequal() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Equals(null),
+            Is.False
+        );
+
+        [Test]
+        public static void Fingerprint_UnavailableTextShouldDifferFromEmptyText() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Fingerprint,
+            Is.Not.EqualTo(new AdditionalTemplateFile(SourceText.From(string.Empty), "Page.pug").Fingerprint)
+        );
+
+        [Test]
+        public static void GetFingerprint_RegisteredFileShouldReturnFileFingerprint()
+        {
+            const string c_content = "p content";
+
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", c_content)], s_projectDirectory, CancellationToken.None);
+            AdditionalTemplateFile expected = new(SourceText.From(c_content), Path.Combine(s_projectDirectory, "Page.pug"));
+
+            Assert.That(files.GetFingerprint("Page.pug"), Is.EqualTo(expected.Fingerprint));
+        }
+
+        [Test]
+        public static void GetFingerprint_MissingPathShouldBeStableAcrossNormalizedSpellings()
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+
+            Assert.That(files.GetFingerprint("Views/../Page.pug"), Is.EqualTo(files.GetFingerprint("Page.pug")));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public static void GetFingerprint_RegisteringMissingFileShouldChangeFingerprint(string? content)
+        {
+            AdditionalTemplateFiles
+                missing = new([], s_projectDirectory, CancellationToken.None),
+                registered = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
+
+            Assert.That(registered.GetFingerprint("Page.pug"), Is.Not.EqualTo(missing.GetFingerprint("Page.pug")));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void GetLocation_DocumentWithoutPathShouldUseFallback(bool hasDocument)
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+            Location fallback = Location.Create("declaration.cs", new TextSpan(3, 2), new LinePositionSpan());
+            SourceDiagnostic diagnostic = new
+            (
+                "error",
+                SourceDiagnosticSeverity.Error,
+                new SourceLocation(1, 1),
+                hasDocument ? new SourceDocument("In-memory") : null
+            );
+
+            Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
+        }
+
+        [Test]
+        public static void GetLocation_EmptyTextShouldReturnStartOfFile()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", string.Empty)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(0, 0), new(0, 0))));
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(0, 0)));
+                }
+            );
+        }
+
+        [TestCase("abc\nxy", 0, 0, 0, 0, 0)]
+        [TestCase("abc\nxy", 99, 99, 1, 2, 6)]
+        [TestCase("abc\r\n", 99, 99, 1, 0, 5)]
+        [TestCase("abc\r\nxy", 1, 99, 0, 3, 3)]
+        [TestCase("abc\r\nxy", -1, -1, 0, 0, 0)]
+        public static void GetLocation_OutOfRangeCoordinatesShouldClampToValidSpan
+        (
+            string content,
+            int line,
+            int column,
+            int expectedLine,
+            int expectedColumn,
+            int expectedOffset
+        )
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(expectedLine, expectedColumn), new(expectedLine, expectedColumn))));
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(expectedOffset, 0)));
+                }
+            );
+        }
+
+        [Test]
+        public static void AdditionalTemplateFiles_DuplicateNormalizedPathsShouldBeRejected() => Assert.Throws<ArgumentException>
+        (
+            () => new AdditionalTemplateFiles
+            (
+                [new MemoryAdditionalText("Views/../Page.pug", "p one"), new MemoryAdditionalText("Page.pug", "p two")],
+                s_projectDirectory,
+                CancellationToken.None
+            )
+        );
     }
 }
