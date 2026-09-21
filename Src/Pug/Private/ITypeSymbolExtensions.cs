@@ -15,6 +15,14 @@ namespace Pug
     {
         extension(ITypeSymbol type)
         {
+            /// <summary>
+            /// Enumerates the named type and its ancestors.
+            /// </summary>
+            /// <remarks>
+            /// Types are returned from most derived to least derived. For an interface, inherited interfaces follow
+            /// the interface itself and each ancestor is returned once. A non-named type produces an empty sequence.
+            /// </remarks>
+            /// <returns>The named type hierarchy.</returns>
             public IEnumerable<INamedTypeSymbol> GetTypes()
             {
                 if (type is not INamedTypeSymbol namedType)
@@ -35,6 +43,7 @@ namespace Pug
             /// Properties on the data type take precedence over base-type and inherited-interface
             /// properties with the same name. Indexers and properties without a public getter are excluded.
             /// </remarks>
+            /// <returns>The eligible properties, ordered from the most-derived declaration to its ancestors.</returns>
             public IEnumerable<IPropertySymbol> GetProperties()
             {
                 HashSet<string> properties = new(StringComparer.Ordinal);
@@ -45,6 +54,14 @@ namespace Pug
                             yield return property;
             }
 
+            /// <summary>
+            /// Gets whether the type can be referenced through the public source-generation surface.
+            /// </summary>
+            /// <remarks>
+            /// Arrays are eligible when their element type is eligible. Named types must be public, bound,
+            /// non-static, non-ref-like, non-void types whose containing types and type arguments are also eligible.
+            /// </remarks>
+            /// <value><see langword="true"/> when the type is eligible; otherwise, <see langword="false"/>.</value>
             public bool IsPublicType => type switch
             {
                 IArrayTypeSymbol array => array.ElementType.IsPublicType,
