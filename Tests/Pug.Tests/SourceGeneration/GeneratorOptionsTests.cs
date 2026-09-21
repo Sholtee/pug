@@ -3,17 +3,21 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
 {
+    using Properties;
+
     [TestFixture]
-    internal sealed class GeneratorOptionsTests
+    internal sealed class GeneratorOptionsTests : SourceGenerationTestsBase
     {
         private sealed class TestAnalyzerConfigOptions(IReadOnlyDictionary<string, string> values) : AnalyzerConfigOptions
         {
@@ -32,6 +36,9 @@ namespace Pug.SourceGeneration.Tests
 
             return GeneratorOptions.FromAnalyzerConfigOptions(new TestAnalyzerConfigOptions(values));
         }
+
+        [SuppressMessage("Usage", "CA2208:Instantiate argument exceptions correctly", Justification = "Reproduces the message emitted by an init accessor whose implicit parameter is named 'value'.")]
+        private static string GetArgumentExceptionMessage(string message) => new ArgumentException(message, "value").Message;
 
         [Test]
         public static void FromAnalyzerConfigOptions_ValidPropertiesShouldBeUsed()
@@ -75,13 +82,12 @@ namespace Pug.SourceGeneration.Tests
         {
             GeneratorOptions options = Read(projectDirectory);
 
-            Assert.Multiple
+            AssertDiagnostic
             (
-                () =>
-                {
-                    Assert.That(options.IsValid, Is.False);
-                    Assert.That(options.Diagnostics!.Single().Id, Is.EqualTo("PUG004"));
-                }
+                options,
+                "PUG004",
+                GetArgumentExceptionMessage(Resources.SourceGenerator_InvalidProjectDirectory),
+                Location.None
             );
         }
 
@@ -90,13 +96,12 @@ namespace Pug.SourceGeneration.Tests
         {
             GeneratorOptions options = Read(Path.GetTempPath(), "invalid-");
 
-            Assert.Multiple
+            AssertDiagnostic
             (
-                () =>
-                {
-                    Assert.That(options.IsValid, Is.False);
-                    Assert.That(options.Diagnostics!.Single().Id, Is.EqualTo("PUG004"));
-                }
+                options,
+                "PUG004",
+                GetArgumentExceptionMessage(Resources.CodeGenerationOptions_InvalidInternalVariableNamePrefix),
+                Location.None
             );
         }
     }

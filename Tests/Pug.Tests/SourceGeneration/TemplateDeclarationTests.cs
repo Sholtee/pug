@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -22,7 +21,7 @@ namespace Pug.SourceGeneration.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class TemplateDeclarationTests
+    internal sealed class TemplateDeclarationTests : SourceGenerationTestsBase
     {
         #region Private
         private sealed class DeclarationCollector : IIncrementalGenerator
@@ -87,23 +86,8 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        private static Diagnostic AssertDiagnostic(TemplateDeclaration declaration, string id, string message)
-        {
-            Diagnostic diagnostic = declaration.Diagnostics!.Single();
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(declaration.IsValid, Is.False);
-                    Assert.That(diagnostic.Id, Is.EqualTo(id));
-                    Assert.That(diagnostic.GetMessage(CultureInfo.CurrentCulture), Is.EqualTo(message));
-                    Assert.That(diagnostic.Location, Is.EqualTo(declaration.Location));
-                }
-            );
-
-            return diagnostic;
-        }
+        private static Diagnostic AssertDiagnostic(TemplateDeclaration declaration, string id, string message) =>
+            AssertDiagnostic(declaration, id, message, declaration.Location);
         #endregion
 
         [TestCase(nameof(TemplateDeclaration.DataType))]
@@ -588,7 +572,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 resolved[2],
                 "PUG005",
-                string.Format(CultureInfo.CurrentCulture, Resources.SourceGenerator_DuplicateExport, duplicate.MemberName)
+                string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, duplicate.MemberName)
             );
 
             Assert.Multiple
