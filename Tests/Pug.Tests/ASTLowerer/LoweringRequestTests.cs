@@ -35,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_ShouldConvertReflectionBackedType()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
 
             Assert.That
             (
@@ -49,7 +49,7 @@ namespace Pug.ASTLowerer.Tests
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
-            _ = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, dependencyCollector);
+            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, dependencyCollector);
 
             Assert.That(dependencyCollector.Types, Does.Contain(typeof(TestData)));
         }
@@ -59,7 +59,7 @@ namespace Pug.ASTLowerer.Tests
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
-            _ = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, dependencyCollector);
+            _ = LoweringRequest.CreateForRuntime(typeof(TestData), null, dependencyCollector);
 
             Assert.That(dependencyCollector.References.Select(static reference => reference.Display), Does.Contain(typeof(TestData).Assembly.Location).IgnoreCase);
         }
@@ -67,7 +67,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
 
             Assert.Multiple(() =>
             {
@@ -82,20 +82,20 @@ namespace Pug.ASTLowerer.Tests
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), @"Views\Page.pug", dependencyCollector),
-                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Page.pug", dependencyCollector);
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), @"Views\Page.pug", dependencyCollector),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", dependencyCollector);
 
             Assert.Multiple(() =>
             {
                 Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
-                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_7281A4D85080CF46F3E98FF46D379ABD"));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_C9151EF53CA60E16159842CC542196203F484F01D875403F1C5A4EE13D4859B4"));
             });
         }
 
         [Test]
         public void CreateForRuntime_LogicalDocumentNameShouldExposeNormalizedTemplatePath()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), @"Views\Page.pug", DependencyCollector.CreateDefault());
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), @"Views\Page.pug", DependencyCollector.CreateDefault());
 
             Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
         }
@@ -106,8 +106,8 @@ namespace Pug.ASTLowerer.Tests
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, dependencyCollector),
-                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, dependencyCollector);
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), null, dependencyCollector),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), null, dependencyCollector);
 
             Assert.Multiple(() =>
             {
@@ -120,7 +120,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForRuntime_AnonymousRequestShouldOmitTemplatePath()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, DependencyCollector.CreateDefault());
 
             Assert.That(request.TemplatePath, Is.Null);
         }
@@ -131,8 +131,8 @@ namespace Pug.ASTLowerer.Tests
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
             LoweringRequest
-                first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/First.pug", dependencyCollector),
-                second = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Second.pug", dependencyCollector);
+                first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/First.pug", dependencyCollector),
+                second = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Second.pug", dependencyCollector);
 
             Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
         }
@@ -142,8 +142,8 @@ namespace Pug.ASTLowerer.Tests
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
-            LoweringRequest first = LoweringRequestFactory.CreateForRuntime(typeof(TestData), "Views/Page.pug", dependencyCollector),
-                second = LoweringRequestFactory.CreateForRuntime(typeof(OtherData), "Views/Page.pug", dependencyCollector);
+            LoweringRequest first = LoweringRequest.CreateForRuntime(typeof(TestData), "Views/Page.pug", dependencyCollector),
+                second = LoweringRequest.CreateForRuntime(typeof(OtherData), "Views/Page.pug", dependencyCollector);
 
             Assert.That(first.GeneratedTypeName, Is.Not.EqualTo(second.GeneratedTypeName));
         }
@@ -152,20 +152,20 @@ namespace Pug.ASTLowerer.Tests
         public void CreateForSourceGeneration_DocumentNameShouldCreateMachineIndependentName()
         {
             LoweringRequest
-                first = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug"),
-                second = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+                first = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug"),
+                second = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             Assert.Multiple(() =>
             {
                 Assert.That(first.GeneratedTypeName, Is.EqualTo(second.GeneratedTypeName));
-                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_F8138DA0C8E84E8132BF4C381D29DD7C"));
+                Assert.That(first.GeneratedTypeName, Is.EqualTo("Template_B3A593E25D954382E1083137E50F0330410B4C9FC23A028FB2DE11D0FC35314B"));
             });
         }
 
         [Test]
         public void CreateForSourceGeneration_DocumentNameShouldExposeNormalizedTemplatePath()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, @"Views\Page.pug");
 
             Assert.That(request.TemplatePath, Is.EqualTo("Views/Page.pug"));
         }
@@ -173,7 +173,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void CreateForSourceGeneration_ShouldDeterminePublicReadableInstanceProperties()
         {
-            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
 
             Assert.Multiple(() =>
             {
@@ -189,7 +189,7 @@ namespace Pug.ASTLowerer.Tests
             {
                 InternalVariableNamePrefix = "_custom_"
             };
-            LoweringRequest request = LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug", options);
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug", options);
 
             Assert.That(request.CodeGeneration, Is.EqualTo(options));
         }
@@ -199,7 +199,7 @@ namespace Pug.ASTLowerer.Tests
         {
             ArgumentException exception = Assert.Throws<ArgumentException>
             (
-                () => LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
+                () => LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, string.Empty)
             )!;
 
             Assert.That(exception.ParamName, Is.EqualTo("templatePath"));

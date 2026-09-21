@@ -26,7 +26,7 @@ namespace Pug.ASTLowerer.Tests
         protected static LoweringContext CreateContext(LoweringRuleSet rules) => new
         (
             rules,
-            LoweringRequestFactory.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+            LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
             null,
             DocumentMode.NonTerse
         );

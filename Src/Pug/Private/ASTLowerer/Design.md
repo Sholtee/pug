@@ -20,11 +20,10 @@ and access to the caller's optional dependency collector.
 | Class | Purpose |
 | --- | --- |
 | [DocumentLowerer](DocumentLowerer.cs) | Creates the context, implementation holder, and render-method scaffolding; finalizes the syntax tree. |
-| [LoweringRequest](LoweringRequest.cs) | Carries the data type and readable properties as Roslyn syntax, generated identity, and output options. |
-| [LoweringRequestFactory](LoweringRequest.cs) | Builds requests from runtime reflection or Roslyn symbols, hiding their differences from node lowerers. |
+| [LoweringRequest](LoweringRequest.cs) | Builds and carries the data type and readable properties as Roslyn syntax, generated identity, and output options. |
 | [LoweringRuleSet](LoweringRuleSet.cs) | Maps each concrete parser node type to its lowering delegate. |
 | [LoweringContext](LoweringContext.cs) | Lowers nested blocks, dispatches nodes, and manages state for one operation. |
-| [SyntaxLowererBase](Rules/SyntaxLowererBase.cs) | Adapts shared [SyntaxFactoryBase](../SyntaxFactoryBase.cs) construction helpers to the current context and dependency collector. |
+| [SyntaxLowererBase](Rules/SyntaxLowererBase.cs) | Adapts shared [SyntaxFactoryHelpers](../CodeAnalysis/SyntaxFactoryHelpers.cs) construction helpers to the current context and dependency collector. |
 | [GeneratedNameAllocator](GeneratedNameAllocator.cs) | Allocates deterministic local names using the configured reserved prefix. |
 | [SourceMappingExtensions](SourceMappingExtensions.cs) | Adds source directives that map embedded C# back to its PUG source. |
 | [DependencyCollector](../Compilation/DependencyCollector.cs) | Collects type references for a runtime compilation; its lifetime belongs to the caller. |
@@ -33,8 +32,7 @@ and access to the caller's optional dependency collector.
 
 ```mermaid
 flowchart TD
-    data["Runtime Type or Roslyn ITypeSymbol"] --> factory["LoweringRequestFactory"]
-    factory --> request["Read-only LoweringRequest"]
+    data["Runtime Type or Roslyn ITypeSymbol"] --> request["LoweringRequest.Create..."]
     document["Parsed Document"] --> lowerer["DocumentLowerer"]
     request --> lowerer
     lowerer --> context["Create context and lower the document body"]

@@ -1,5 +1,5 @@
 /********************************************************************************
-* SyntaxFactoryBaseTests.cs                                                     *
+* SyntaxFactoryHelpersTests.cs                                                  *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -21,7 +21,7 @@ namespace Pug.CodeAnalysis.Tests
     using Properties;
 
     [TestFixture]
-    internal sealed class SyntaxFactoryBaseTests
+    internal sealed class SyntaxFactoryHelpersTests
     {
         #region Private
         private sealed class Nested;
@@ -51,9 +51,9 @@ namespace Pug.CodeAnalysis.Tests
                 yield return [typeof(List<>), "global::System.Collections.Generic.List<T>"];
                 yield return [typeof(List<int>), "global::System.Collections.Generic.List<global::System.Int32>"];
                 yield return [typeof(Dictionary<string, int>), "global::System.Collections.Generic.Dictionary<global::System.String, global::System.Int32>"];
-                yield return [typeof(Nested), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryBaseTests.Nested"];
-                yield return [typeof(GrandParent<>.Parent<>.Child), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryBaseTests.GrandParent<T>.Parent<TValue>.Child"];
-                yield return [typeof(GrandParent<int>.Parent<string>.Child), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryBaseTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
+                yield return [typeof(Nested), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryHelpersTests.Nested"];
+                yield return [typeof(GrandParent<>.Parent<>.Child), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryHelpersTests.GrandParent<T>.Parent<TValue>.Child"];
+                yield return [typeof(GrandParent<int>.Parent<string>.Child), "global::Pug.CodeAnalysis.Tests.SyntaxFactoryHelpersTests.GrandParent<global::System.Int32>.Parent<global::System.String>.Child"];
             }
         }
 
@@ -62,12 +62,12 @@ namespace Pug.CodeAnalysis.Tests
 
         [TestCaseSource(nameof(CreateTypeTestCases))]
         public void CreateType_ShouldCreateEquivalentSyntax(Type type, string expected) =>
-            Assert.That(Normalize(SyntaxFactoryBase.CreateType(_dependencyCollector, type)), Is.EqualTo(expected));
+            Assert.That(Normalize(SyntaxFactoryHelpers.CreateType(_dependencyCollector, type)), Is.EqualTo(expected));
 
         [Test]
         public void CreateType_ShouldSpecializeGenericType()
         {
-            TypeSyntax actual = SyntaxFactoryBase.CreateType
+            TypeSyntax actual = SyntaxFactoryHelpers.CreateType
             (
                 _dependencyCollector,
                 typeof(KeyValuePair<,>),
@@ -81,7 +81,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateType_ShouldRegisterDeclaringAssembly()
         {
-            SyntaxFactoryBase.CreateType(_dependencyCollector, typeof(Nested));
+            SyntaxFactoryHelpers.CreateType(_dependencyCollector, typeof(Nested));
 
             Assert.That(_dependencyCollector.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
         }
@@ -89,7 +89,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateType_ShouldRegisterType()
         {
-            SyntaxFactoryBase.CreateType(_dependencyCollector, typeof(Nested));
+            SyntaxFactoryHelpers.CreateType(_dependencyCollector, typeof(Nested));
 
             Assert.That(_dependencyCollector.Types, Does.Contain(typeof(Nested)));
         }
@@ -97,14 +97,14 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateType_ShouldNotRequireDependencyCollector() => Assert.That
         (
-            Normalize(SyntaxFactoryBase.CreateType(null, typeof(Nested))),
-            Is.EqualTo("global::Pug.CodeAnalysis.Tests.SyntaxFactoryBaseTests.Nested")
+            Normalize(SyntaxFactoryHelpers.CreateType(null, typeof(Nested))),
+            Is.EqualTo("global::Pug.CodeAnalysis.Tests.SyntaxFactoryHelpersTests.Nested")
         );
 
         [Test]
         public void Qualify_NameSegmentsShouldCreateQualifiedName()
         {
-            NameSyntax actual = SyntaxFactoryBase.Qualify
+            NameSyntax actual = SyntaxFactoryHelpers.Qualify
             (
                 IdentifierName("System"),
                 IdentifierName("Collections"),
@@ -122,20 +122,20 @@ namespace Pug.CodeAnalysis.Tests
         [TestCase("pug", "\"pug\"")]
         [TestCase(BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance, "(global::System.Reflection.BindingFlags)22")]
         public void CreateLiteral_ShouldCreateEquivalentSyntax(object? literal, string expected) =>
-            Assert.That(Normalize(SyntaxFactoryBase.CreateLiteral(_dependencyCollector, literal)), Is.EqualTo(expected));
+            Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, literal)), Is.EqualTo(expected));
 
         [Test]
         public void CreateLiteral_ShouldRejectUnsupportedValues()
         {
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxFactoryBase.CreateLiteral(_dependencyCollector, typeof(string)))!;
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, typeof(string)))!;
 
-            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, "value").Message));
+            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryHelpers_UnsupportedLiteral, "value").Message));
         }
 
         [Test]
         public void CreateArray_ShouldCreateEquivalentSyntax()
         {
-            ArrayCreationExpressionSyntax actual = SyntaxFactoryBase.CreateArray
+            ArrayCreationExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
             (
                 _dependencyCollector,
                 typeof(object),
@@ -166,7 +166,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateArray_ShouldRegisterElementType()
         {
-            _ = SyntaxFactoryBase.CreateArray(_dependencyCollector, typeof(Nested), []);
+            _ = SyntaxFactoryHelpers.CreateArray(_dependencyCollector, typeof(Nested), []);
 
             Assert.That(_dependencyCollector.Types, Does.Contain(typeof(Nested)));
         }
@@ -174,7 +174,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateAttribute_ShouldCreateConstructorArguments()
         {
-            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute(_dependencyCollector, typeof(ObsoleteAttribute), ["message"]);
+            AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute(_dependencyCollector, typeof(ObsoleteAttribute), ["message"]);
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute(\"message\")"));
         }
@@ -184,7 +184,7 @@ namespace Pug.CodeAnalysis.Tests
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
 
-            _ = SyntaxFactoryBase.CreateAttribute(dependencyCollector, typeof(ObsoleteAttribute));
+            _ = SyntaxFactoryHelpers.CreateAttribute(dependencyCollector, typeof(ObsoleteAttribute));
 
             Assert.That(dependencyCollector.Types, Does.Contain(typeof(ObsoleteAttribute)));
         }
@@ -192,7 +192,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
         {
-            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute(dependencyCollector: null, typeof(ObsoleteAttribute));
+            AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute(dependencyCollector: null, typeof(ObsoleteAttribute));
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute"));
         }
@@ -200,7 +200,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateAttribute_ShouldCreateNamedArguments()
         {
-            AttributeSyntax actual = SyntaxFactoryBase.CreateAttribute
+            AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute
             (
                 _dependencyCollector,
                 typeof(ObsoleteAttribute),
@@ -216,7 +216,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateObject_ShouldCreateConstructorArguments()
         {
-            ExpressionSyntax actual = SyntaxFactoryBase.CreateObject(_dependencyCollector, typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateObject(_dependencyCollector, typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
 
             Assert.That(Normalize(actual), Is.EqualTo("new global::System.Collections.Generic.List<global::System.Int32>(4)"));
         }
@@ -224,7 +224,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateObject_ShouldCreateInitializerExpressions()
         {
-            ExpressionSyntax actual = SyntaxFactoryBase.CreateObject
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateObject
             (
                 _dependencyCollector,
                 typeof(List<int>),

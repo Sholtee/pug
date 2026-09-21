@@ -25,7 +25,7 @@ access. Updates produce new snapshots, keeping cached inputs and results stable.
 | [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Emits a catalog member for each export and shared catalog metadata. |
 | [GeneratorDiagnostics](GeneratorDiagnostics.cs) | Defines the generator's diagnostic IDs and messages. |
 
-The shared pipeline uses `LoweringRequestFactory` to describe the target data type,
+The shared pipeline uses `LoweringRequest.CreateForSourceGeneration` to describe the target data type,
 `TemplateComposer` to resolve includes and inheritance, `Parser` to build the AST,
 and `DocumentLowerer` to produce the C# implementation.
 

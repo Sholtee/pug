@@ -67,7 +67,7 @@ namespace Pug.Compilation
             foreach (Assembly reference in options.References)
                 dependencyCollector.AddAssembly(reference);
 
-            LoweringRequest request = LoweringRequestFactory.CreateForRuntime
+            LoweringRequest request = LoweringRequest.CreateForRuntime
             (
                 typeof(TData),
                 document?.Name,

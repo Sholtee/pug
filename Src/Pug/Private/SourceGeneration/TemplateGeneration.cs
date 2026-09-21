@@ -103,7 +103,7 @@ namespace Pug.SourceGeneration
             TemplateGeneration generation = new(templateFiles)
             {
                 GenerationKey = declaration.GenerationKey,
-                Request = LoweringRequestFactory.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options)
+                Request = LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options)
             };
 
             string templatePath = declaration.TemplatePath!;

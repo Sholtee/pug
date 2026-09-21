@@ -22,6 +22,8 @@ namespace Pug.ASTLowerer
     using Parser;
     using Runtime;
 
+    using static CodeAnalysis.SyntaxFactoryHelpers;
+
     /// <summary>
     /// Lowers a parser document into its generated C# container and render method.
     /// </summary>

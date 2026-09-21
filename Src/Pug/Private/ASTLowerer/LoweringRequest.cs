@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -20,6 +19,8 @@ namespace Pug.ASTLowerer
     using Compilation;
     using Properties;
 
+    using static CodeAnalysis.SyntaxFactoryHelpers;
+
     /// <summary>
     /// Contains immutable caller-supplied inputs for one lowering operation.
     /// </summary>
@@ -29,20 +30,10 @@ namespace Pug.ASTLowerer
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
-    internal sealed record LoweringRequest(TypeSyntax DataType, string GeneratedTypeName, IReadOnlyDictionary<string, TypeSyntax> DataProperties, CodeGenerationOptions CodeGeneration, bool RequiresSerializableOutput, string? TemplatePath);
-
-    /// <summary>
-    /// Creates lowering requests from reflection-backed types or Roslyn symbols.
-    /// </summary>
-    internal sealed class LoweringRequestFactory : SyntaxFactoryBase
+    internal sealed record LoweringRequest(TypeSyntax DataType, string GeneratedTypeName, IReadOnlyDictionary<string, TypeSyntax> DataProperties, CodeGenerationOptions CodeGeneration, bool RequiresSerializableOutput, string? TemplatePath)
     {
         #region Private
         private const string c_generatedTypePrefix = "Template_";
-
-        [ExcludeFromCodeCoverage]
-        private LoweringRequestFactory()
-        {
-        }
 
         private static string NormalizeTemplatePath(string templatePath) => templatePath
             .Replace('\\', '/')
@@ -137,4 +128,5 @@ namespace Pug.ASTLowerer
             static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
     }
+
 }

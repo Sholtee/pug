@@ -1,5 +1,5 @@
 /********************************************************************************
-* SyntaxFactoryBase.cs                                                          *
+* SyntaxFactoryHelpers.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,7 +20,7 @@ namespace Pug.CodeAnalysis
     /// <summary>
     /// Provides shared Roslyn syntax construction operations.
     /// </summary>
-    internal abstract class SyntaxFactoryBase
+    internal static class SyntaxFactoryHelpers
     {
         #region Private
         /// <summary>
@@ -166,7 +166,7 @@ namespace Pug.CodeAnalysis
                 CreateTypeCore(dependencyCollector, enumeration.GetType(), null),
                 CreateLiteralCore(dependencyCollector, Convert.ToInt32(enumeration))
             ),
-            _ => throw new ArgumentException(Resources.SyntaxFactoryBase_UnsupportedLiteral, nameof(value))
+            _ => throw new ArgumentException(Resources.SyntaxFactoryHelpers_UnsupportedLiteral, nameof(value))
         };
 
         private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
@@ -220,27 +220,18 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Converts <paramref name="type"/> to fully qualified Roslyn type syntax and optionally registers it for runtime compilation.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type) => CreateTypeCore(dependencyCollector, type, null);
+        public static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type) => CreateTypeCore(dependencyCollector, type, null);
 
         /// <summary>
         /// Converts a generic <see cref="Type"/> to fully qualified Roslyn type syntax using the supplied type arguments and optionally registers it for runtime compilation.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
+        public static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
             CreateTypeCore(dependencyCollector, type, typeArguments);
 
         /// <summary>
         /// Qualifies a sequence of names from left to right.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static NameSyntax Qualify(params IReadOnlyList<NameSyntax> names)
+        public static NameSyntax Qualify(params IReadOnlyList<NameSyntax> names)
         {
             return Qualify(names, names.Count - 1);
 
@@ -262,18 +253,12 @@ namespace Pug.CodeAnalysis
         /// Converts an object representing a supported constant to a C# literal expression.
         /// </summary>
         /// <exception cref="ArgumentException"><paramref name="value"/> is not a supported literal value.</exception>
-#if DEBUG
-        internal
-#endif
-        protected static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, object? value) => CreateLiteralCore(dependencyCollector, value);
+        public static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, object? value) => CreateLiteralCore(dependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static ArrayCreationExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
+        public static ArrayCreationExpressionSyntax CreateArray(DependencyCollector? dependencyCollector, Type elementType, IEnumerable<ExpressionSyntax> elements) => ArrayCreationExpression
         (
             ArrayType
             (
@@ -299,19 +284,13 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
             CreateAttributeCore(dependencyCollector, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer, optionally registering its type for runtime compilation.
         /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static ObjectCreationExpressionSyntax CreateObject(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
+        public static ObjectCreationExpressionSyntax CreateObject(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null)
         {
             ObjectCreationExpressionSyntax objectCreation = ObjectCreationExpression
             (
