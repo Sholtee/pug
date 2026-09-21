@@ -264,4 +264,7 @@
   <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
     <value>Template export '{0}' is already declared.</value>
   </data>
+  <data name="Fingerprint_UnsupportedComponentType" xml:space="preserve">
+    <value>Unsupported fingerprint component type.</value>
+  </data>
 </root>

@@ -95,6 +95,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported fingerprint component type..
+        /// </summary>
+        internal static string Fingerprint_UnsupportedComponentType {
+            get {
+                return ResourceManager.GetString("Fingerprint_UnsupportedComponentType", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
