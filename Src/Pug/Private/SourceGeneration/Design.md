@@ -44,7 +44,9 @@ flowchart TD
     lower --> output["Publish sources and diagnostics"]
     declarations --> output
     output --> implementations["Pug.Generated implementation holders"]
-    output --> catalog["Pug.Templates exports and metadata"]
+    output --> catalog["Pug.Templates exports"]
+    lower --> hasImplementation["Any successfully lowered implementation?"]
+    hasImplementation --> metadata["Publish shared catalog metadata when true"]
 ```
 
 ## Change tracking and caching
@@ -59,6 +61,9 @@ prefix, and dependency fingerprints. Equal records reuse the previous lowering
 result, including failures, so an unrelated file edit can leave parsing and
 lowering cached. Dependencies remain tracked on failure; correcting an invalid
 file or registering a missing one invalidates the affected result.
+
+Shared catalog metadata has a separate output driven only by whether any template
+was successfully lowered.
 
 ## Design rules
 

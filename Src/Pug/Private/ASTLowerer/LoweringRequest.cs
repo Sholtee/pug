@@ -44,11 +44,21 @@ namespace Pug.ASTLowerer
             .Normalize(NormalizationForm.FormC);
 
         // The generated name identifies a template/model pair and stays stable when model properties change
-        private static string CreateDeterministicGeneratedTypeName(string templatePath, TypeSyntax dataType) =>
-            string.Concat(c_generatedTypePrefix, Fingerprint.Create(templatePath, dataType.NormalizeWhitespace().ToFullString()));
+        private static string CreateDeterministicGeneratedTypeName(string templatePath, TypeSyntax dataType) => string.Concat
+        (
+            c_generatedTypePrefix,
+            Fingerprint.Create
+            (
+                templatePath,
+                dataType.NormalizeWhitespace().ToFullString()
+            )
+        );
 
-        private static string CreateRandomGeneratedTypeName() =>
-            string.Concat(c_generatedTypePrefix, Guid.NewGuid().ToString("N").ToUpperInvariant());
+        private static string CreateRandomGeneratedTypeName() => string.Concat
+        (
+            c_generatedTypePrefix,
+            Guid.NewGuid().ToString("N").ToUpperInvariant()
+        );
         #endregion
 
         /// <summary>

@@ -7,11 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.SourceGeneration
 {
@@ -58,7 +56,7 @@ namespace Pug.SourceGeneration
             if (declarations.IsEmpty)
                 return;
 
-            ReportDiagnostics(options.Diagnostics);
+            context.ReportDiagnostics(options.Diagnostics);
 
             if (!options.IsValid)
                 return;
@@ -70,20 +68,21 @@ namespace Pug.SourceGeneration
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
 
-                ReportDiagnostics(declaration.Diagnostics);
+                context.ReportDiagnostics(declaration.Diagnostics);
 
                 if (!declaration.IsValid)
                     continue;
 
                 TemplateGeneration template = templates[declaration.GenerationKey];
 
-                ReportDiagnostics(template.Diagnostics, declaration.Location);
+                // Missing templates have no source location, so report their diagnostics at the declaration.
+                context.ReportDiagnostics(template.Diagnostics, declaration.Location);
 
                 if (!template.IsLowered)
                     continue;
 
                 if (implementations.Add(template.Request.GeneratedTypeName))
-                    AddSource($"{template.Request.GeneratedTypeName}.g.cs", template.Implementation);
+                    context.AddSource($"{template.Request.GeneratedTypeName}.g.cs", template.Implementation);
 
                 CompilationUnitSyntax catalog = TemplateCatalogEmitter.Emit
                 (
@@ -92,30 +91,7 @@ namespace Pug.SourceGeneration
                     template.Request.GeneratedTypeName
                 );
 
-                AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
-            }
-
-            if (implementations.Count > 0)
-                AddSource("Pug.Templates.Metadata.g.cs", TemplateCatalogEmitter.EmitMetadata());
-
-            void AddSource(string hintName, CompilationUnitSyntax unit) => context.AddSource
-            (
-                hintName,
-                SourceText.From(unit.ToFullString(), Encoding.UTF8)
-            );
-
-            void ReportDiagnostics(IEnumerable<Diagnostic>? diagnostics, Location? fallback = null)
-            {
-                if (diagnostics is null)
-                    return;
-
-                foreach (Diagnostic diagnostic in diagnostics)
-                    context.ReportDiagnostic
-                    (
-                        diagnostic.Location == Location.None && fallback is not null
-                            ? diagnostic.WithLocation(fallback)
-                            : diagnostic
-                    );
+                context.AddSource($"Pug.Templates.Export.{declaration.MemberName}.g.cs", catalog);
             }
         }
         #endregion
@@ -145,6 +121,8 @@ namespace Pug.SourceGeneration
         /// </code>
         /// Composition still runs when the additional-file snapshot changes. The equality check
         /// after composition lets unrelated file edits reuse the previous parsing and lowering result.
+        /// Catalog metadata uses a separate boolean provider and is reused while the presence of
+        /// at least one successfully lowered implementation remains unchanged.
         /// </remarks>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
@@ -158,6 +136,22 @@ namespace Pug.SourceGeneration
 
             IncrementalValuesProvider<TemplateGeneration> generations = TemplateGeneration.ReadAll(context, declarations, options);
 
+            // Cache metadata independently; only the presence of a lowered implementation matters.
+            IncrementalValueProvider<bool> needsMetadata = generations
+                .Select(static (template, _) => template.IsLowered)
+                .Collect()
+                .Select(static (results, _) => results.Contains(true));
+
+            context.RegisterSourceOutput
+            (
+                needsMetadata,
+                static (context, emitMetadata) =>
+                {
+                    if (emitMetadata)
+                        context.AddSource("Pug.Templates.Metadata.g.cs", TemplateCatalogEmitter.EmitMetadata());
+                }
+            );
+
             // Index lowered implementations separately so export-name or location changes can reuse the lookup.
             IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> templatesByGenerationKey = generations.Collect().Select
             (
@@ -168,7 +162,7 @@ namespace Pug.SourceGeneration
                 )
             );
 
-            // Emit the collected implementations in one output pass with a single metadata fragment.
+            // Emit the collected implementations and catalog members in one output pass.
             // Resolved declarations supply export names and fallback diagnostic locations even when
             // the corresponding lowered implementation comes from the cache.
             context.RegisterSourceOutput
