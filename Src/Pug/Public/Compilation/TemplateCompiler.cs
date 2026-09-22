@@ -97,10 +97,14 @@ namespace Pug.Compilation
                     )
                     : CompileAssembly();
 
-            return (RenderDelegate<TData>) assembly
-                .GetType(typeName, throwOnError: true)
-                .GetMethod(DocumentLowerer.RenderMethodName.Text, BindingFlags.Public | BindingFlags.Static)
-                .CreateDelegate(typeof(RenderDelegate<TData>));
+            return (RenderDelegate<TData>) Delegate.CreateDelegate
+            (
+                typeof(RenderDelegate<TData>),
+                assembly.GetType(typeName, throwOnError: true),
+                DocumentLowerer.RenderMethodName.Text,
+                ignoreCase: false,
+                throwOnBindFailure: true
+            );
 
             Assembly CompileAssembly()
             {
