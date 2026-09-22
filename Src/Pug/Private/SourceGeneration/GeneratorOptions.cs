@@ -81,7 +81,7 @@ namespace Pug.SourceGeneration
         /// Options for the current compilation, including a stored diagnostic for invalid
         /// configuration that is reported during source output.
         /// </returns>
-        public static IncrementalValueProvider<GeneratorOptions> ReadAll(IncrementalGeneratorInitializationContext context) => context.AnalyzerConfigOptionsProvider.Select
+        public static IncrementalValueProvider<GeneratorOptions> CreateProvider(IncrementalGeneratorInitializationContext context) => context.AnalyzerConfigOptionsProvider.Select
         (
             static (provider, _) => FromAnalyzerConfigOptions(provider.GlobalOptions)
         );

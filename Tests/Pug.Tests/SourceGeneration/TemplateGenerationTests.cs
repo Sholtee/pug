@@ -25,12 +25,13 @@ namespace Pug.SourceGeneration.Tests
         #region Private
         private static CollectingGenerator<TemplateGeneration> CreateCollector(ImmutableArray<TemplateDeclaration> declarations) => new
         (
-            context => TemplateGeneration.ReadAll
+            context => TemplateGeneration.CreateProvider
             (
                 context,
                 context.CompilationProvider.Select((_, _) => declarations),
-                GeneratorOptions.ReadAll(context)
+                GeneratorOptions.CreateProvider(context)
             )
+            .SelectMany(static (items, _) => items.Values)
         );
 
         private static CSharpGeneratorDriver CreateGenerationDriver(IIncrementalGenerator collector, ImmutableArray<AdditionalText> files, bool validOptions = true) => CreateDriver
@@ -368,7 +369,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_ShouldSkipInvalidDeclarationsAndLowerEachDistinctInputOnce()
+        public static void CreateProvider_ShouldSkipInvalidDeclarationsAndLowerEachDistinctInputOnce()
         {
             TemplateDeclaration first = CreateDeclaration("Views/Page.pug");
 
@@ -395,14 +396,14 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
-                    Assert.That(collector.Results.Select(static generation => generation.GenerationKey), Is.EqualTo(new[] { first.GenerationKey, CreateDeclaration("Views/Other.pug").GenerationKey }));
+                    Assert.That(collector.Results.Select(static generation => generation.GenerationKey), Is.EquivalentTo(new[] { first.GenerationKey, CreateDeclaration("Views/Other.pug").GenerationKey }));
                     Assert.That(collector.Results.All(static generation => generation.IsLowered), Is.True);
                 }
             );
         }
 
         [Test]
-        public static void ReadAll_InvalidOptionsShouldProduceNoGenerations()
+        public static void CreateProvider_InvalidOptionsShouldProduceNoGenerations()
         {
             CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 
@@ -420,7 +421,7 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase("p content")]
         [TestCase("else\n  p orphan")]
-        public static void ReadAll_UnrelatedEditShouldReuseSuccessfulOrFailedLowering(string source)
+        public static void CreateProvider_UnrelatedEditShouldReuseSuccessfulOrFailedLowering(string source)
         {
             CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 
@@ -450,7 +451,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_AddingMissingDependencyShouldReplaceCachedFailure()
+        public static void CreateProvider_AddingMissingDependencyShouldReplaceCachedFailure()
         {
             CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 

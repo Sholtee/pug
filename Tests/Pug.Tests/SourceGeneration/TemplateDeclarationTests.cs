@@ -37,7 +37,13 @@ namespace Pug.SourceGeneration.Tests
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            CollectingGenerator<TemplateDeclaration> collector = new(TemplateDeclaration.ReadAll);
+            CollectingGenerator<TemplateDeclaration> collector = new
+            (
+                context => TemplateDeclaration.CreateProvider(context, GeneratorOptions.CreateProvider(context)).SelectMany
+                (
+                    static (declarations, _) => declarations
+                )
+            );
 
             CreateDriver(collector).RunGenerators(compilation);
 
@@ -255,7 +261,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_ValidAttributeShouldCaptureDeclaration()
+        public static void CreateProvider_ValidAttributeShouldCaptureDeclaration()
         {
             TemplateDeclaration declaration = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(string), \"Home\")]").Single();
 
@@ -274,7 +280,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_AttributeWithoutDataTypeShouldUseObject()
+        public static void CreateProvider_AttributeWithoutDataTypeShouldUseObject()
         {
             TemplateDeclaration declaration = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Home\")]").Single();
 
@@ -289,7 +295,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_ShouldReturnOneDeclarationPerAttribute()
+        public static void CreateProvider_ShouldReturnOneDeclarationPerAttribute()
         {
             List<TemplateDeclaration> declarations = ReadDeclarations
             (
@@ -309,7 +315,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ReadAll_PublicGenericTypeWithArrayArgumentShouldBeValid()
+        public static void CreateProvider_PublicGenericTypeWithArrayArgumentShouldBeValid()
         {
             TemplateDeclaration declaration = ReadDeclarations
             (
@@ -321,7 +327,7 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase("null, typeof(string), \"Home\"")]
         [TestCase("\"Views/Home.pug\", typeof(string), null")]
-        public static void ReadAll_MissingRequiredAttributeArgumentShouldReturnDiagnostic(string arguments)
+        public static void CreateProvider_MissingRequiredAttributeArgumentShouldReturnDiagnostic(string arguments)
         {
             TemplateDeclaration declaration = ReadDeclarations
             (
@@ -332,7 +338,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [TestCase("\"  \", typeof(string), \"Home\"")]
-        public static void ReadAll_InvalidTemplatePathShouldReturnDiagnostic(string arguments)
+        public static void CreateProvider_InvalidTemplatePathShouldReturnDiagnostic(string arguments)
         {
             TemplateDeclaration declaration = ReadDeclarations
             (
@@ -344,7 +350,7 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase("\"Views/Home.pug\", typeof(string), \"bad-name\"")]
         [TestCase("\"Views/Home.pug\", typeof(string), \"Templates\"")]
-        public static void ReadAll_InvalidExportNameShouldReturnDiagnostic(string arguments)
+        public static void CreateProvider_InvalidExportNameShouldReturnDiagnostic(string arguments)
         {
             TemplateDeclaration declaration = ReadDeclarations
             (
@@ -362,7 +368,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("\"Views/Home.pug\", typeof(System.Collections.Generic.List<>), \"Home\"")]
         [TestCase("\"Views/Home.pug\", typeof(System.Math), \"Home\"")]
         [TestCase("\"Views/Home.pug\", typeof(System.Span<int>), \"Home\"")]
-        public static void ReadAll_InvalidDataTypeShouldReturnDiagnostic(string arguments)
+        public static void CreateProvider_InvalidDataTypeShouldReturnDiagnostic(string arguments)
         {
             TemplateDeclaration declaration = ReadDeclarations
             (
@@ -481,7 +487,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("")]
         [TestCase("1")]
         [TestCase("1, 2, 3, 4")]
-        public static void ReadAll_UnexpectedConstructorArityShouldReturnDiagnostic(string arguments)
+        public static void CreateProvider_UnexpectedConstructorArityShouldReturnDiagnostic(string arguments)
         {
             TemplateDeclaration declaration = ReadDeclarations
             (

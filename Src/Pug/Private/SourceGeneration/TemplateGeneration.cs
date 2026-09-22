@@ -230,9 +230,9 @@ namespace Pug.SourceGeneration
         public bool IsLowered => IsValid && Implementation is not null;
 
         /// <summary>
-        /// Reads, composes, and lowers all distinct template generation inputs.
+        /// Creates an incremental provider that composes, lowers, and indexes all distinct template generation inputs.
         /// </summary>
-        public static IncrementalValuesProvider<TemplateGeneration> ReadAll(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations, IncrementalValueProvider<GeneratorOptions> options)
+        public static IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> CreateProvider(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations, IncrementalValueProvider<GeneratorOptions> options)
         {
             // Build one file index per file/options update, shared by all templates in this run.
             // Collect means that changing any additional file invalidates this snapshot.
@@ -253,9 +253,18 @@ namespace Pug.SourceGeneration
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
             // Equal generation keys, variable prefixes, and dependency fingerprints reuse the
             // previous Lower result (including failures); new or changed inputs are parsed and lowered.
-            return templates
+            IncrementalValuesProvider<TemplateGeneration> generations = templates
                 .Select(static (template, cancellationToken) => template.Lower(cancellationToken))
                 .WithTrackingName("TemplateLowering");
+
+            return generations.Collect().Select
+            (
+                static (items, _) => items.ToImmutableDictionary
+                (
+                    static item => item.GenerationKey!,
+                    StringComparer.Ordinal
+                )
+            );
 
             static IEnumerable<TemplateGeneration> CreateAll(ImmutableArray<TemplateDeclaration> declarations, AdditionalTemplateFiles? sources, GeneratorOptions options, CancellationToken cancellationToken)
             {

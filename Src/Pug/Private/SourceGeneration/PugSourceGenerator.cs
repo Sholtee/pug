@@ -126,49 +126,20 @@ namespace Pug.SourceGeneration
         /// </remarks>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
-            IncrementalValueProvider<GeneratorOptions> options = GeneratorOptions.ReadAll(context);
+            IncrementalValueProvider<GeneratorOptions> options = GeneratorOptions.CreateProvider(context);
 
-            // Resolve paths and duplicate exports once, preserving declaration order for diagnostics.
-            IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations = TemplateDeclaration.ReadAll(context).Collect().Combine(options).Select
-            (
-                static (input, cancellationToken) => TemplateDeclaration.ResolveAll(input.Left, input.Right, cancellationToken)
-            );
+            IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations = TemplateDeclaration.CreateProvider(context, options);
 
-            IncrementalValuesProvider<TemplateGeneration> generations = TemplateGeneration.ReadAll(context, declarations, options);
+            IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> generations = TemplateGeneration.CreateProvider(context, declarations, options);
 
-            // Cache metadata independently; only the presence of a lowered implementation matters.
-            IncrementalValueProvider<bool> needsMetadata = generations
-                .Select(static (template, _) => template.IsLowered)
-                .Collect()
-                .Select(static (results, _) => results.Contains(true))
-                .WithTrackingName("CatalogMetadata");
-
-            context.RegisterSourceOutput
-            (
-                needsMetadata,
-                static (context, emitMetadata) =>
-                {
-                    if (emitMetadata)
-                        context.AddSource("Pug.Templates.Metadata.g.cs", TemplateCatalogEmitter.EmitMetadata());
-                }
-            );
-
-            // Index lowered implementations separately so export-name or location changes can reuse the lookup.
-            IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> templatesByGenerationKey = generations.Collect().Select
-            (
-                static (templates, _) => templates.ToImmutableDictionary
-                (
-                    static template => template.GenerationKey!,
-                    StringComparer.Ordinal
-                )
-            );
+            TemplateCatalogEmitter.RegisterMetadataOutput(context, generations);
 
             // Emit the collected implementations and catalog members in one output pass.
             // Resolved declarations supply export names and fallback diagnostic locations even when
             // the corresponding lowered implementation comes from the cache.
             context.RegisterSourceOutput
             (
-                declarations.Combine(templatesByGenerationKey).Combine(options),
+                declarations.Combine(generations).Combine(options),
                 static (productionContext, input) => Generate(productionContext, input.Left.Left, input.Left.Right, input.Right)
             );
         }

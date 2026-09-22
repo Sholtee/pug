@@ -3,6 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Immutable;
+using System.Linq;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -12,6 +15,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.SourceGeneration
 {
     using ASTLowerer;
+    using CodeAnalysis;
 
     using static CodeAnalysis.SyntaxFactoryHelpers;
 
@@ -140,5 +144,28 @@ namespace Pug.SourceGeneration
                 GeneratedAttributes.Create(dependencyCollector: null)
             )
         ).NormalizeWhitespace();
+
+        /// <summary>
+        /// Registers the shared catalog metadata output when at least one template lowers successfully.
+        /// </summary>
+        /// <param name="context">The generator initialization context.</param>
+        /// <param name="generations">The indexed template generation provider.</param>
+        public static void RegisterMetadataOutput(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> generations)
+        {
+            // Cache metadata independently; only the presence of a lowered implementation matters.
+            IncrementalValueProvider<bool> needsMetadata = generations
+                .Select(static (items, _) => items.Values.Any(static item => item.IsLowered))
+                .WithTrackingName("CatalogMetadata");
+
+            context.RegisterSourceOutput
+            (
+                needsMetadata,
+                static (productionContext, emitMetadata) =>
+                {
+                    if (emitMetadata)
+                        productionContext.AddSource("Pug.Templates.Metadata.g.cs", EmitMetadata());
+                }
+            );
+        }
     }
 }

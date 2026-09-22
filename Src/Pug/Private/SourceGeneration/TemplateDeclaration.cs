@@ -294,11 +294,12 @@ namespace Pug.SourceGeneration
         /// Creates an incremental provider for assembly-level <see cref="PugTemplateAttribute"/> declarations.
         /// </summary>
         /// <param name="context">The generator initialization context.</param>
+        /// <param name="options">The generator options provider used to resolve declaration paths.</param>
         /// <returns>
-        /// One declaration per attribute, including invalid declarations whose diagnostics are
-        /// reported during source output.
+        /// A snapshot containing one resolved declaration per attribute, including invalid
+        /// declarations whose diagnostics are reported during source output.
         /// </returns>
-        public static IncrementalValuesProvider<TemplateDeclaration> ReadAll(IncrementalGeneratorInitializationContext context) => context
+        public static IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> CreateProvider(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<GeneratorOptions> options) => context
             .SyntaxProvider
             .ForAttributeWithMetadataName
             (
@@ -314,6 +315,12 @@ namespace Pug.SourceGeneration
                     )
                 )
             )
-            .SelectMany(static (items, _) => items);
+            .SelectMany(static (items, _) => items)
+            .Collect()
+            .Combine(options)
+            .Select
+            (
+                static (input, cancellationToken) => ResolveAll(input.Left, input.Right, cancellationToken)
+            );
     }
 }
