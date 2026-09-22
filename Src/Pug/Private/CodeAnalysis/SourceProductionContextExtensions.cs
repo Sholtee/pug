@@ -12,16 +12,29 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Pug.CodeAnalysis
 {
+    /// <summary>
+    /// Provides source emission and diagnostic reporting helpers for source generators.
+    /// </summary>
     internal static class SourceProductionContextExtensions
     {
         extension(SourceProductionContext context)
         {
+            /// <summary>
+            /// Adds a compilation unit to the generated sources using UTF-8 encoding.
+            /// </summary>
+            /// <param name="hintName">The unique name used to identify the generated source.</param>
+            /// <param name="unit">The compilation unit to emit.</param>
             public void AddSource(string hintName, CompilationUnitSyntax unit) => context.AddSource
             (
                 hintName,
                 SourceText.From(unit.ToFullString(), Encoding.UTF8)
             );
 
+            /// <summary>
+            /// Reports each supplied diagnostic, optionally assigning a fallback location to diagnostics without one.
+            /// </summary>
+            /// <param name="diagnostics">The diagnostics to report, or <see langword="null"/> to report none.</param>
+            /// <param name="fallback">The location assigned to diagnostics whose location is <see cref="Location.None"/>.</param>
             public void ReportDiagnostics(IEnumerable<Diagnostic>? diagnostics, Location? fallback = null)
             {
                 if (diagnostics is null)
