@@ -200,6 +200,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.RenderingOptionsExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.RenderingOptionsExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.RenderingOptionsExtensions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.RenderingOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for creating rendering options with registered filters.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/api/Pug.Runtime.AttributeItem.yml",
       "output": {
         ".html": {

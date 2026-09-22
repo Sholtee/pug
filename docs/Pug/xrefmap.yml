@@ -517,6 +517,27 @@ references:
   commentId: Overload:Pug.RenderingOptions.PrettyPrint
   fullName: Pug.RenderingOptions.PrettyPrint
   nameWithType: RenderingOptions.PrettyPrint
+- uid: Pug.RenderingOptionsExtensions
+  name: RenderingOptionsExtensions
+  href: api/Pug.RenderingOptionsExtensions.html
+  commentId: T:Pug.RenderingOptionsExtensions
+  fullName: Pug.RenderingOptionsExtensions
+  nameWithType: RenderingOptionsExtensions
+- uid: Pug.RenderingOptionsExtensions.WithFilter*
+  name: WithFilter
+  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter_
+  commentId: Overload:Pug.RenderingOptionsExtensions.WithFilter
+  fullName: Pug.RenderingOptionsExtensions.WithFilter
+  nameWithType: RenderingOptionsExtensions.WithFilter
+- uid: Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.FilterDelegate)
+  name: WithFilter<TOptions>(TOptions, string, FilterDelegate)
+  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_FilterDelegate_
+  commentId: M:Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.FilterDelegate)
+  name.vb: WithFilter(Of TOptions)(TOptions, String, FilterDelegate)
+  fullName: Pug.RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, Pug.FilterDelegate)
+  fullName.vb: Pug.RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, Pug.FilterDelegate)
+  nameWithType: RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, FilterDelegate)
+  nameWithType.vb: RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, FilterDelegate)
 - uid: Pug.RenderingOptions`1
   name: RenderingOptions<TModel>
   href: api/Pug.RenderingOptions-1.html

@@ -77,10 +77,7 @@ Create a modified options record to register filters before rendering:</p>
 {
     Model = new PageData(&quot;Welcome&quot;, 1)
 };
-options = options with
-{
-    Filters = options.Filters.Add(&quot;markdown&quot;, RenderMarkdownAsync)
-};
+options = options.WithFilter(&quot;markdown&quot;, RenderMarkdownAsync);
 </code></pre>
 <p>PugJS filters run at compile time and receive their blocks as literal text, so
 <code>#{variable}</code> is not evaluated and dynamic content or options are unsupported.
