@@ -140,7 +140,8 @@ namespace Pug.SourceGeneration
             IncrementalValueProvider<bool> needsMetadata = generations
                 .Select(static (template, _) => template.IsLowered)
                 .Collect()
-                .Select(static (results, _) => results.Contains(true));
+                .Select(static (results, _) => results.Contains(true))
+                .WithTrackingName("CatalogMetadata");
 
             context.RegisterSourceOutput
             (

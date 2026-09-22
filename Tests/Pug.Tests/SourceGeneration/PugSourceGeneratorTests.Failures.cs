@@ -17,6 +17,8 @@ using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
 {
+    using Properties;
+
     internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
@@ -62,6 +64,58 @@ namespace Pug.SourceGeneration.Tests
                     );
                 }
             }
+        }
+
+        [Test]
+        public static void PugSourceGenerator_DuplicateExportShouldReportDiagnosticAndKeepFirstExport()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("First.pug", "Page")]
+                [assembly: Pug.PugTemplate("Second.pug", "Page")]
+                """;
+
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText(VirtualPath("First.pug"), "p First"),
+                new MemoryAdditionalText(VirtualPath("Second.pug"), "p Second")
+            );
+
+            driver = driver.RunGenerators(CreateCompilation(c_source));
+
+            GeneratorRunResult result = driver.GetRunResult().Results.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    AssertDiagnostic(result.Diagnostics.Single(), "PUG005", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
+                    Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Pug.Templates.Export.", StringComparison.Ordinal)), Is.EqualTo(1));
+                    Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)), Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
+        public static void PugSourceGenerator_FailedSharedImplementationShouldNotEmitAliasCatalog()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                [assembly: Pug.PugTemplate("Entry.pug", "Alias")]
+                """;
+
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Id is "PUG003"), Is.True);
+                    Assert.That(GeneratedSources(driver), Is.Empty);
+                    Assert.That(augmented.GetDiagnostics().Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty);
+                }
+            );
         }
 
         [TestCaseSource(nameof(InvalidCases))]

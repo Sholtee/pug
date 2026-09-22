@@ -58,24 +58,20 @@ namespace Pug.SourceGeneration.Tests
             return new TestAnalyzerConfigOptions(values);
         }
 
-        protected static CSharpGeneratorDriver CreateDriver(IIncrementalGenerator generator, IEnumerable<AdditionalText>? files = null, AnalyzerConfigOptions? options = null, bool trackIncrementalGeneratorSteps = false)
+        protected static AnalyzerConfigOptionsProvider CreateAnalyzerConfigOptionsProvider(AnalyzerConfigOptions options)
         {
-            Mock<AnalyzerConfigOptionsProvider>? provider = null;
-
-            if (options is not null)
-            {
-                provider = new(MockBehavior.Strict);
-                provider.Setup(value => value.GlobalOptions).Returns(options);
-            }
-
-            return CSharpGeneratorDriver.Create
-            (
-                [generator.AsSourceGenerator()],
-                additionalTexts: files,
-                optionsProvider: provider?.Object,
-                driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps)
-            );
+            Mock<AnalyzerConfigOptionsProvider> provider = new(MockBehavior.Strict);
+            provider.Setup(value => value.GlobalOptions).Returns(options);
+            return provider.Object;
         }
+
+        protected static CSharpGeneratorDriver CreateDriver(IIncrementalGenerator generator, IEnumerable<AdditionalText>? files = null, AnalyzerConfigOptions? options = null, bool trackIncrementalGeneratorSteps = false) => CSharpGeneratorDriver.Create
+        (
+            [generator.AsSourceGenerator()],
+            additionalTexts: files,
+            optionsProvider: options is null ? null : CreateAnalyzerConfigOptionsProvider(options),
+            driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps)
+        );
 
         protected static Diagnostic AssertDiagnostic(Diagnostic diagnostic, string id, string message)
         {

@@ -253,7 +253,9 @@ namespace Pug.SourceGeneration
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
             // Equal generation keys, variable prefixes, and dependency fingerprints reuse the
             // previous Lower result (including failures); new or changed inputs are parsed and lowered.
-            return templates.Select(static (template, cancellationToken) => template.Lower(cancellationToken));
+            return templates
+                .Select(static (template, cancellationToken) => template.Lower(cancellationToken))
+                .WithTrackingName("TemplateLowering");
 
             static IEnumerable<TemplateGeneration> CreateAll(ImmutableArray<TemplateDeclaration> declarations, AdditionalTemplateFiles? sources, GeneratorOptions options, CancellationToken cancellationToken)
             {
