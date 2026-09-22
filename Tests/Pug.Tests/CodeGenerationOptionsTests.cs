@@ -13,11 +13,9 @@ namespace Pug.Tests
     internal sealed class CodeGenerationOptionsTests
     {
         [Test]
-        public void Constructor_ShouldUseDefaultInternalVariableNamePrefix()
+        public void Default_ShouldUseDefaultInternalVariableNamePrefix()
         {
-            CodeGenerationOptions options = new();
-
-            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
+            Assert.That(CodeGenerationOptions.Default.InternalVariableNamePrefix, Is.EqualTo(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
         }
 
         [Test]
@@ -32,7 +30,7 @@ namespace Pug.Tests
         }
 
         [Test]
-        public void InternalVariableNamePrefix_NullShouldThrow() => Assert.Throws<ArgumentNullException>
+        public void InternalVariableNamePrefix_NullShouldThrow() => Assert.Throws<ArgumentException>
         (
             static () => new CodeGenerationOptions { InternalVariableNamePrefix = null! }
         );
