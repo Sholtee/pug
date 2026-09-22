@@ -222,8 +222,8 @@
   <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
     <value>Internal variable name prefix must be a non-empty C# identifier prefix.</value>
   </data>
-  <data name="LoweringRequest_MissingDocumentName" xml:space="preserve">
-    <value>A document name is required.</value>
+  <data name="LoweringRequest_MissingTemplatePath" xml:space="preserve">
+    <value>A template path is required.</value>
   </data>
   <data name="LoweringRuleSet_DuplicateRegistration" xml:space="preserve">
     <value>A lowering rule is already registered for node type '{0}'.</value>
@@ -231,10 +231,40 @@
   <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
     <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
   </data>
-  <data name="SyntaxFactoryBase_UnsupportedLiteral" xml:space="preserve">
+  <data name="SyntaxFactoryHelpers_UnsupportedLiteral" xml:space="preserve">
     <value>The value is not a supported literal.</value>
   </data>
   <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
     <value>Member name must be a non-empty C# identifier.</value>
+  </data>
+  <data name="SourceGenerator_DiagnosticTitle" xml:space="preserve">
+    <value>PUG source generation</value>
+  </data>
+  <data name="SourceGenerator_DiagnosticMessage" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="SourceGenerator_InvalidDeclaration" xml:space="preserve">
+    <value>A template declaration requires a path, data type, and export name.</value>
+  </data>
+  <data name="SourceGenerator_InvalidPath" xml:space="preserve">
+    <value>Template path must be relative to its declaring C# file and remain within the project directory.</value>
+  </data>
+  <data name="SourceGenerator_InvalidDataType" xml:space="preserve">
+    <value>Template data type must be public and usable as a closed generic type argument.</value>
+  </data>
+  <data name="SourceGenerator_InvalidMemberName" xml:space="preserve">
+    <value>Export name must be a non-keyword C# identifier other than 'Templates'.</value>
+  </data>
+  <data name="SourceGenerator_MissingInput" xml:space="preserve">
+    <value>Template '{0}' must be a readable AdditionalFiles input.</value>
+  </data>
+  <data name="SourceGenerator_InvalidProjectDirectory" xml:space="preserve">
+    <value>MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty.</value>
+  </data>
+  <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
+    <value>Template export '{0}' is already declared.</value>
+  </data>
+  <data name="Fingerprint_UnsupportedComponentType" xml:space="preserve">
+    <value>Unsupported fingerprint component type.</value>
   </data>
 </root>

@@ -1,0 +1,25 @@
+{
+  "version": "0.47.0",
+  "platforms": {
+    "win-x64": {
+      "asset": "resvg-win64.zip",
+      "sha256": "5684e59ceaa53ce720b49efb441b0918ae99d04e8ce3f6f753664524592d67f1",
+      "executable": "resvg.exe"
+    },
+    "linux-x64": {
+      "asset": "resvg-linux-x86_64.tar.gz",
+      "sha256": "5c84dcbcd032fe7e8d96e616fd6807a2f9df6561d2e6582b37e91e63c6cb4fe7",
+      "executable": "resvg"
+    },
+    "osx-x64": {
+      "asset": "resvg-macos-x86_64.zip",
+      "sha256": "3f6d9ffb72ea347f964770b38a71b2f181209190e77278bbb9f179c0d05a0eaa",
+      "executable": "resvg"
+    },
+    "osx-arm64": {
+      "asset": "resvg-macos-aarch64.zip",
+      "sha256": "049f8cc5666ff6395987798feae04f7f31525b0047b063d8e07fcbb8d22f3675",
+      "executable": "resvg"
+    }
+  }
+}

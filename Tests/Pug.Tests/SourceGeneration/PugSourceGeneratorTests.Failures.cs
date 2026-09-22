@@ -1,0 +1,190 @@
+/********************************************************************************
+* PugSourceGeneratorTests.Failures.cs                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+using NUnit.Framework;
+
+namespace Pug.SourceGeneration.Tests
+{
+    using Properties;
+
+    internal sealed partial class PugSourceGeneratorTests
+    {
+        #region Private
+        private sealed record ExpectedDiagnostic(string Phase, string Id, string File, int Line, int Column);
+
+        private static IOrderedEnumerable<ExpectedDiagnostic> Order(IEnumerable<ExpectedDiagnostic> diagnostics) => diagnostics
+            .OrderBy(static diagnostic => diagnostic.Phase, StringComparer.Ordinal)
+            .ThenBy(static diagnostic => diagnostic.Id, StringComparer.Ordinal)
+            .ThenBy(static diagnostic => diagnostic.File, StringComparer.Ordinal)
+            .ThenBy(static diagnostic => diagnostic.Line)
+            .ThenBy(static diagnostic => diagnostic.Column);
+
+        private static string RelativePath(string path) => Path.GetFullPath(path)
+            .Substring(s_projectDirectory.Length + 1)
+            .Replace(Path.DirectorySeparatorChar, '/');
+
+        private static ExpectedDiagnostic Snapshot(Diagnostic diagnostic, string phase)
+        {
+            FileLinePositionSpan span = diagnostic.Location.GetMappedLineSpan();
+
+            return new ExpectedDiagnostic
+            (
+                phase,
+                diagnostic.Id,
+                RelativePath(span.Path),
+                span.StartLinePosition.Line + 1,
+                span.StartLinePosition.Character + 1
+            );
+        }
+        #endregion
+
+        public static IEnumerable<TestCaseData> InvalidCases
+        {
+            get
+            {
+                foreach (string expectedFile in Directory.EnumerateFiles(s_invalidFixtureDirectory, "Expected.errors.json", SearchOption.AllDirectories).OrderBy(static path => path, StringComparer.Ordinal))
+                {
+                    string caseName = Path.GetDirectoryName(expectedFile)!.Substring(s_invalidFixtureDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/');
+
+                    yield return new TestCaseData(expectedFile).SetName
+                    (
+                        $"{nameof(PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile)}({caseName})"
+                    );
+                }
+            }
+        }
+
+        [Test]
+        public static void PugSourceGenerator_DuplicateExportShouldReportDiagnosticAndKeepFirstExport()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("First.pug", "Page")]
+                [assembly: Pug.PugTemplate("Second.pug", "Page")]
+                """;
+
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText(VirtualPath("First.pug"), "p First"),
+                new MemoryAdditionalText(VirtualPath("Second.pug"), "p Second")
+            );
+
+            driver = driver.RunGenerators(CreateCompilation(c_source));
+
+            GeneratorRunResult result = driver.GetRunResult().Results.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    AssertDiagnostic(result.Diagnostics.Single(), "PUG005", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
+                    Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Pug.Templates.Export.", StringComparison.Ordinal)), Is.EqualTo(1));
+                    Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)), Is.EqualTo(1));
+                    Assert.That
+                    (
+                        result.GeneratedSources.Single(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)).SourceText.ToString(),
+                        Does.Contain("First").And.Not.Contain("Second")
+                    );
+                }
+            );
+        }
+
+        [Test]
+        public static void PugSourceGenerator_FailedSharedImplementationShouldNotEmitAliasCatalog()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                [assembly: Pug.PugTemplate("Entry.pug", "Alias")]
+                """;
+
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Id is "PUG003"), Is.True);
+                    Assert.That(GeneratedSources(driver), Is.Empty);
+                    Assert.That(augmented.GetDiagnostics().Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty);
+                }
+            );
+        }
+
+        [TestCaseSource(nameof(InvalidCases))]
+        public static void PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile(string expectedFile)
+        {
+            string
+                fixtureDirectory = Path.GetDirectoryName(expectedFile)!,
+                templatePath = RelativePath(Path.Combine(fixtureDirectory, "Entry.pug")),
+                source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(templatePath).Text}, \"Page\")]";
+
+            CSharpCompilation compilation = CSharpCompilation.Create
+            (
+                "Pug.Generated.Invalid.Tests",
+                [CSharpSyntaxTree.ParseText(source, path: "InvalidGeneratorTests.cs")],
+                s_references,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
+
+            ImmutableArray<AdditionalText> additionalFiles =
+            [
+                ..Directory
+                    .EnumerateFiles(fixtureDirectory, "*.pug", SearchOption.AllDirectories)
+                    .OrderBy(static path => path, StringComparer.Ordinal)
+                    .Select(static path => (AdditionalText) new FileAdditionalText(path))
+            ];
+
+            GeneratorDriver driver = CreateDriver
+            (
+                new PugSourceGenerator(),
+                additionalFiles,
+                CreateAnalyzerConfigOptions(s_projectDirectory)
+            );
+
+            driver.RunGeneratorsAndUpdateCompilation
+            (
+                compilation,
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out ImmutableArray<Diagnostic> generatorDiagnostics
+            );
+
+            using MemoryStream output = new();
+            EmitResult emit = augmented.Emit(output);
+
+            Diagnostic[] errors =
+            [
+                ..generatorDiagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error),
+                ..emit.Diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+            ];
+
+            IEnumerable<ExpectedDiagnostic> actualDiagnostics =
+            [
+                ..generatorDiagnostics
+                    .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    .Select(static diagnostic => Snapshot(diagnostic, "Generator")),
+                ..emit.Diagnostics
+                    .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    .Select(static diagnostic => Snapshot(diagnostic, "Compiler"))
+            ];
+
+            ExpectedDiagnostic[]
+                actual = [.. Order(actualDiagnostics)],
+                expected = [.. Order(JsonSerializer.Deserialize<ExpectedDiagnostic[]>(File.ReadAllText(expectedFile))!)];
+
+            Assert.That(actual, Is.EqualTo(expected), string.Join(Environment.NewLine, errors.Select(static diagnostic => diagnostic.ToString())));
+        }
+    }
+}

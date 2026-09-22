@@ -1,69 +1,95 @@
 # Source Generator Design
 
-## Purpose
+`PugSourceGenerator` is a Roslyn incremental generator that turns assembly-level
+`PugTemplateAttribute` declarations and registered `AdditionalFiles` into template
+implementations and a public `Pug.Templates` catalog. It shares composition,
+parsing, and AST lowering with runtime compilation.
 
-Source generation passes template and data-type metadata from the consuming
-compilation to the shared AST lowerer, then emits a public template catalog.
-See [ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract and
-[GeneratedCode.md](GeneratedCode.md) for generator output.
+See [Composition/Design.md](../Composition/Design.md) for template composition,
+[ASTLowerer/Design.md](../ASTLowerer/Design.md) for the lowering contract, and
+[GeneratedCode.md](GeneratedCode.md) for declaration and output examples.
 
-## Lowering request
+## Key classes
 
-A source generator supplies a stable template identity and the consuming
-compilation's resolved `ITypeSymbol`, without creating a `DependencyCollector`.
-`LoweringRequest.CreateForSourceGeneration` derives type syntax and data-property
-metadata from the symbol.
+The pipeline passes read-only snapshots between stages. Declarations, options,
+and generation results are records, and the template-file index exposes read-only
+access. Updates produce new snapshots, keeping cached inputs and results stable.
 
-The stable identity must combine the template path and fully qualified target
-type. Missing identities are rejected: randomness would break deterministic builds
-and incremental caching. The shared [holder-naming policy](../ASTLowerer/Design.md#lowering-request)
-produces the deterministic holder name.
+| Class | Purpose |
+| --- | --- |
+| [PugSourceGenerator](PugSourceGenerator.cs) | Connects incremental inputs, coordinates generation, and publishes sources and diagnostics. |
+| [TemplateDeclaration](TemplateDeclaration.cs) | Reads and validates attributes; identifies the template path, data type, and export name. |
+| [GeneratorOptions](GeneratorOptions.cs) | Reads the project directory and internal variable prefix from MSBuild configuration. |
+| [AdditionalTemplateFiles](AdditionalTemplateFiles.cs) | Indexes registered template files, resolves dependencies, and maps diagnostics to source locations. |
+| [TemplateGeneration](TemplateGeneration.cs) | Carries composition and lowering results, diagnostics, and the dependency fingerprints used for incremental reuse. |
+| [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Emits a catalog member for each export and shared catalog metadata. |
+| [GeneratorDiagnostics](GeneratorDiagnostics.cs) | Defines the generator's diagnostic IDs and messages. |
 
-Source generation passes a `null` dependency collector to `DocumentLowerer.Lower`.
-It produces the same type syntax without collecting runtime metadata references;
-Roslyn already manages the consuming compilation's references.
+The shared pipeline uses `LoweringRequest.CreateForSourceGeneration` to describe the target data type,
+`TemplateComposer` to resolve includes and inheritance, `Parser` to build the AST,
+and `DocumentLowerer` to produce the C# implementation.
 
-Source-generation orchestration passes Roslyn's cancellation token through
-template composition, parsing, and `DocumentLowerer.Lower`. Cancellation remains
-operation-scoped and is not stored in `LoweringRequest` or code-generation options.
+## Workflow
 
-## Code-generation options
-
-The package exposes `PugInternalVariableNamePrefix` as a `CompilerVisibleProperty`.
-Source-generation orchestration reads `build_property.PugInternalVariableNamePrefix`
-from the global `AnalyzerConfigOptions`, converts it through
-`CodeGenerationOptions.FromAnalyzerConfigOptions`, and passes the resulting options
-to `LoweringRequest.CreateForSourceGeneration`. Missing properties retain the runtime
-default, so both generation paths produce identical scaffolding unless explicitly configured.
-
-## High-level flow
-
-```text
-Assembly attribute path + data type + export member name
-   -> normalized stable identity + ITypeSymbol
-   -> LoweringRequest.CreateForSourceGeneration
-   -> TypeSyntax + readable property metadata
-   -> deterministic generated holder name
-   -> DocumentLowerer.Lower(..., null)
-   -> TemplateCatalogEmitter.Emit(member name, data type, holder name)
-   -> TemplateCatalogEmitter.EmitMetadata() once per compilation
-   -> internal Pug.Generated implementation + public partial Pug.Templates fragment
+```mermaid
+flowchart TD
+    attributes["Assembly template attributes"] --> declarations["Read and validate declarations"]
+    files["AdditionalFiles"] --> sources["Index template files"]
+    config["MSBuild properties"] --> options["Read generator options"]
+    options --> sources
+    declarations --> compose["Resolve paths and compose each unique template / data type"]
+    sources --> compose
+    options --> compose
+    compose --> lower["Parse and lower, or reuse the cached result"]
+    lower --> output["Publish sources and diagnostics"]
+    declarations --> output
+    output --> implementations["Pug.Generated implementation holders"]
+    output --> catalog["Pug.Templates exports"]
+    lower --> hasImplementation["Any successfully lowered implementation?"]
+    hasImplementation --> metadata["Publish shared catalog metadata when true"]
 ```
 
-## Catalog emission
+## Change tracking and caching
 
-Source-generation orchestration calls `TemplateCatalogEmitter` separately for
-each validated export. `DocumentLowerer` emits only the holder and render method,
-with no catalog options or generator-only behavior. Runtime compilation calls
-it directly and never emits `Pug.Templates`.
+The IDE or build host supplies updated C# declarations and data types,
+`AdditionalFiles`, and analyzer configuration through Roslyn's incremental
+providers. Roslyn's generator driver retains intermediate results between updates
+and reruns affected stages. An additional-file change rebuilds the shared file
+index and reruns composition. Before parsing and lowering, Roslyn compares the
+resulting `TemplateGeneration` records by entry path, data-type shape, variable
+prefix, and dependency fingerprints. Equal records reuse the previous lowering
+result, including failures, so an unrelated file edit can leave parsing and
+lowering cached. Dependencies remain tracked on failure; correcting an invalid
+file or registering a missing one invalidates the affected result.
 
-The emitter creates an independent partial catalog fragment per validated assembly
-declaration and caches a direct method-group delegate. With at least one valid
-template, it also creates one empty metadata fragment per compilation. This
-fragment holds type-level attributes once, keeping per-template output independent.
-See [GeneratedCode.md](GeneratedCode.md#template-catalog).
+Shared catalog metadata has a separate output driven only by whether any template
+was successfully lowered.
 
-## Verification strategy
+## Design rules
 
-Test that lowering with a `null` context succeeds, produces the expected type
-syntax, and never attempts reference collection.
+- **Explicit inputs.** Entry templates, includes, and layouts come only from
+  `AdditionalFiles`. Attribute paths are relative to the declaring C# file and
+  must resolve inside the project directory.
+- **Shared implementations.** Exports with the same resolved path and model shape
+  share a generation key, composition, and lowering. Each alias keeps its own catalog
+  member and diagnostic location; export names must be unique.
+- **Configuration.** `Pug.props` exposes `MSBuildProjectDirectory` and
+  `PugInternalVariableNamePrefix` to the generator. The project directory is
+  required; an omitted or empty prefix uses the runtime default. Invalid
+  configuration stops generation when template declarations are present.
+- **Output boundary.** The lowerer produces implementation holders; the catalog
+  emitter adds cached delegates and shared metadata. Output names are deterministic,
+  Roslyn owns compilation references, and cancellation flows through the pipeline.
+
+## Diagnostics
+
+| ID | Cause | Location |
+| --- | --- | --- |
+| `PUG001` | Invalid declaration or resolved path | Attribute declaration |
+| `PUG002` | Entry template missing from `AdditionalFiles` or unreadable | Attribute declaration |
+| `PUG003` | Composition, parsing, or lowering failure | Template source, falling back to the current export declaration |
+| `PUG004` | Invalid generator configuration | No source location |
+| `PUG005` | Duplicate export name | Later attribute declaration |
+
+Template diagnostics retain their severity. A declaration error does not prevent
+other declarations from being processed.

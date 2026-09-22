@@ -1,0 +1,46 @@
+/********************************************************************************
+* DocumentLowererBenchmarks.cs                                                  *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+
+using BenchmarkDotNet.Attributes;
+
+namespace Pug.Perf
+{
+    using ASTLowerer;
+    using Compilation;
+    using Composition;
+    using Parser;
+
+    [MemoryDiagnoser]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class DocumentLowererBenchmarks
+    {
+        private Document _document = null!;
+
+        private LoweringRequest _request = null!;
+
+        [Params("Small.pug", "Medium.pug", "Large.pug")]
+        public string Input { get; set; } = null!;
+
+        [Params(false, true)]
+        public bool RequireSerializableOutput { get; set; }
+
+        [GlobalSetup]
+        public void Setup()
+        {
+            using Stream resource = typeof(DocumentLowererBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{Input}")!;
+            using StreamReader reader = new(resource);
+            using StringReader source = new(reader.ReadToEnd());
+
+            _document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
+            _request = LoweringRequest.CreateForRuntime(typeof(object), Input, DependencyCollector.CreateDefault(), requiresSerializableOutput: RequireSerializableOutput);
+        }
+
+        [Benchmark]
+        public object Lower() => DocumentLowerer.Default.Lower(_document, _request);
+    }
+}

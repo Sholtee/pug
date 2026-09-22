@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <CompilerVisibleProperty Include="PugInternalVariableNamePrefix" />
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
   </ItemGroup>
 
 </Project>

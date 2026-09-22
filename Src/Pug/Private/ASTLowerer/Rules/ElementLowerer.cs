@@ -46,15 +46,6 @@ namespace Pug.ASTLowerer
             )
         );
 
-        private static bool HasMeaningfulContent(Block body) => body.Nodes.Any
-        (
-            static node =>
-                node is not TextNode text ||
-                text.Expression.Syntax is not LiteralExpressionSyntax literal ||
-                literal.Kind() is not SyntaxKind.StringLiteralExpression ||
-                !string.IsNullOrWhiteSpace(literal.Token.ValueText)
-        );
-
         private static bool IsVoidElement(string? name) => name is
             "area" or
             "base" or
@@ -82,7 +73,7 @@ namespace Pug.ASTLowerer
                 empty = node.IsSelfClosing || implicitVoid,
                 terse = context.DocumentMode is DocumentMode.Html;
 
-            if (implicitVoid && HasMeaningfulContent(node.Body))
+            if (implicitVoid && node.Body.HasMeaningfulContent)
                 throw new SourceException
                 (
                     string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, staticName),
@@ -182,25 +173,22 @@ namespace Pug.ASTLowerer
             if (!empty && node.Body.Nodes.Count > 0)
                 output.Add(context.LowerAsBlock(node.Body));
 
-            if (empty)
-            {
-                output.Add
-                (
-                    CreateCall
+            output.Add
+            (
+                empty
+                    ? CreateCall
                     (
                         context.HtmlWriter,
                         nameof(HtmlWriter.WriteEmptyElement),
                         CreateLiteral(context, terse && implicitVoid && !node.IsSelfClosing)
                     )
-                );
-            }
-            else
-            {
-                output.Add
-                (
-                    CreateCall(context.HtmlWriter, nameof(HtmlWriter.WriteFullEndElement))
-                );
-            }
+                    : CreateCall
+                    (
+                        context.HtmlWriter,
+                        nameof(HtmlWriter.WriteFullEndElement)
+                    )
+            );
+
         }
         #endregion
 

@@ -3,7 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
+using System.Collections.Immutable;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,19 +15,19 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.SourceGeneration
 {
     using ASTLowerer;
+    using CodeAnalysis;
+
+    using static CodeAnalysis.SyntaxFactoryHelpers;
 
     /// <summary>
     /// Emits strongly typed source-generated template catalog fragments and their shared metadata.
     /// </summary>
-    internal sealed class TemplateCatalogEmitter : SyntaxFactoryBase
+    internal static class TemplateCatalogEmitter
     {
-        #region Private
-        [ExcludeFromCodeCoverage]
-        private TemplateCatalogEmitter()
-        {
-        }
+        public const string CatalogName = "Templates";
 
-        private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration("Templates").WithModifiers
+        #region Private
+        private static ClassDeclarationSyntax CreateCatalogDeclaration() => ClassDeclaration(CatalogName).WithModifiers
         (
             TokenList
             (
@@ -131,14 +132,40 @@ namespace Pug.SourceGeneration
                     )
                 )
             )
-        );
+        ).NormalizeWhitespace();
 
         /// <summary>
         /// Emits the generated metadata applied once to the partial template catalog.
         /// </summary>
         public static CompilationUnitSyntax EmitMetadata() => CreateCompilationUnit
         (
-            CreateCatalogDeclaration().WithAttributeLists(GeneratedAttributes.Create(dependencyCollector: null))
-        );
+            CreateCatalogDeclaration().WithAttributeLists
+            (
+                GeneratedAttributes.Create(dependencyCollector: null)
+            )
+        ).NormalizeWhitespace();
+
+        /// <summary>
+        /// Registers the shared catalog metadata output when at least one template lowers successfully.
+        /// </summary>
+        /// <param name="context">The generator initialization context.</param>
+        /// <param name="generations">The indexed template generation provider.</param>
+        public static void RegisterMetadataOutput(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> generations)
+        {
+            // Cache metadata independently; only the presence of a lowered implementation matters.
+            IncrementalValueProvider<bool> needsMetadata = generations
+                .Select(static (items, _) => items.Values.Any(static item => item.IsLowered))
+                .WithTrackingName("CatalogMetadata");
+
+            context.RegisterSourceOutput
+            (
+                needsMetadata,
+                static (productionContext, emitMetadata) =>
+                {
+                    if (emitMetadata)
+                        productionContext.AddSource("Pug.Templates.Metadata.g.cs", EmitMetadata());
+                }
+            );
+        }
     }
 }

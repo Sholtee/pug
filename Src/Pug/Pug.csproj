@@ -1,9 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Description>PUG library.</Description>
+    <Description>A Pug-inspired HTML template engine for .NET with C# expressions, runtime compilation, and compile-time source generation.</Description>
     <Version>0.1.0-alpha.1</Version>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,25 @@
   <ItemGroup>
     <None Include="Pug.props" Pack="true" PackagePath="buildTransitive" />
   </ItemGroup>
+
+  <Target Name="IncludeSourceGeneratorInPackage" Condition="'$(TargetFramework)'=='netstandard2.0'" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+
+      <!-- Analyzer dependencies must be colocated; the compiler supplies Roslyn and System assemblies. -->
+      <_SourceGeneratorDependency
+        Include="@(RuntimeCopyLocalItems);@(ResourceCopyLocalItems)"
+        Exclude="%(RootDir)%(Directory)System.*.dll"
+        Condition="'%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.Common' and '%(NuGetPackageId)' != 'Microsoft.CodeAnalysis.CSharp'" />
+      <TfmSpecificPackageFile
+        Include="@(_SourceGeneratorDependency)"
+        PackagePath="analyzers/dotnet/cs/%(_SourceGeneratorDependency.DestinationSubDirectory)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="GeneratePackageIcon" BeforeTargets="BeforeBuild;_GetPackageFiles">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-PackageIcon.ps1&quot; &quot;$(MSBuildProjectDirectory)&quot;" />
+  </Target>
 
   <ItemGroup>
     <Compile Update="Private\Lexer\Tokens.*.cs">
@@ -52,6 +72,10 @@
   <PropertyGroup>
     <PolySharpUsePublicAccessibilityForGeneratedTypes>false</PolySharpUsePublicAccessibilityForGeneratedTypes>
     <PolySharpExcludeTypeForwardedToDeclarations>true</PolySharpExcludeTypeForwardedToDeclarations>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageTags>pug;templating;template-engine;pug-template-engine;html;</PackageTags>
   </PropertyGroup>
 
 </Project>

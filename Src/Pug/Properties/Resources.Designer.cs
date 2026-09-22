@@ -95,6 +95,15 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported fingerprint component type..
+        /// </summary>
+        internal static string Fingerprint_UnsupportedComponentType {
+            get {
+                return ResourceManager.GetString("Fingerprint_UnsupportedComponentType", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
@@ -178,11 +187,11 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A document name is required..
+        ///   Looks up a localized string similar to A template path is required..
         /// </summary>
-        internal static string LoweringRequest_MissingDocumentName {
+        internal static string LoweringRequest_MissingTemplatePath {
             get {
-                return ResourceManager.GetString("LoweringRequest_MissingDocumentName", resourceCulture);
+                return ResourceManager.GetString("LoweringRequest_MissingTemplatePath", resourceCulture);
             }
         }
         
@@ -250,11 +259,92 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        internal static string SourceGenerator_DiagnosticMessage {
+            get {
+                return ResourceManager.GetString("SourceGenerator_DiagnosticMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PUG source generation.
+        /// </summary>
+        internal static string SourceGenerator_DiagnosticTitle {
+            get {
+                return ResourceManager.GetString("SourceGenerator_DiagnosticTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Template export &apos;{0}&apos; is already declared..
+        /// </summary>
+        internal static string SourceGenerator_DuplicateExport {
+            get {
+                return ResourceManager.GetString("SourceGenerator_DuplicateExport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Template data type must be public and usable as a closed generic type argument..
+        /// </summary>
+        internal static string SourceGenerator_InvalidDataType {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidDataType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A template declaration requires a path, data type, and export name..
+        /// </summary>
+        internal static string SourceGenerator_InvalidDeclaration {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidDeclaration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export name must be a non-keyword C# identifier other than &apos;Templates&apos;..
+        /// </summary>
+        internal static string SourceGenerator_InvalidMemberName {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidMemberName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Template path must be relative to its declaring C# file and remain within the project directory..
+        /// </summary>
+        internal static string SourceGenerator_InvalidPath {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MSBuildProjectDirectory must be exposed as an absolute CompilerVisibleProperty..
+        /// </summary>
+        internal static string SourceGenerator_InvalidProjectDirectory {
+            get {
+                return ResourceManager.GetString("SourceGenerator_InvalidProjectDirectory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Template &apos;{0}&apos; must be a readable AdditionalFiles input..
+        /// </summary>
+        internal static string SourceGenerator_MissingInput {
+            get {
+                return ResourceManager.GetString("SourceGenerator_MissingInput", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The value is not a supported literal..
         /// </summary>
-        internal static string SyntaxFactoryBase_UnsupportedLiteral {
+        internal static string SyntaxFactoryHelpers_UnsupportedLiteral {
             get {
-                return ResourceManager.GetString("SyntaxFactoryBase_UnsupportedLiteral", resourceCulture);
+                return ResourceManager.GetString("SyntaxFactoryHelpers_UnsupportedLiteral", resourceCulture);
             }
         }
         

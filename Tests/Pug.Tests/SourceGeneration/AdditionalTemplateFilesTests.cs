@@ -1,0 +1,381 @@
+/********************************************************************************
+* AdditionalTemplateFilesTests.cs                                               *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using System.Threading;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
+
+using NUnit.Framework;
+
+namespace Pug.SourceGeneration.Tests
+{
+    using Composition;
+    using Lexer;
+
+    [TestFixture]
+    internal sealed class AdditionalTemplateFilesTests
+    {
+        private static readonly string s_projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
+
+        private sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
+        {
+            public int ReadCount { get; private set; }
+
+            public override string Path { get; } = path;
+
+            public override SourceText? GetText(CancellationToken cancellationToken = default)
+            {
+                ReadCount++;
+                return content is null ? null : SourceText.From(content);
+            }
+        }
+
+        [TestCase("p changed", "Views/Page.pug")]
+        [TestCase("p original", "Views/Other.pug")]
+        [TestCase(null, "Views/Page.pug")]
+        public static void With_ChangedFileInputsShouldRecomputeCachedFingerprint(string? content, string path)
+        {
+            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
+            string fingerprint = original.Fingerprint;
+            int hashCode = original.GetHashCode();
+
+            AdditionalTemplateFile changed = original with
+            {
+                Text = content is null ? null : SourceText.From(content),
+                FullPath = path
+            };
+            AdditionalTemplateFile expected = new(changed.Text, changed.FullPath);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(changed.Fingerprint, Is.EqualTo(expected.Fingerprint));
+                    Assert.That(changed, Is.EqualTo(expected));
+                    Assert.That(changed.GetHashCode(), Is.EqualTo(expected.GetHashCode()));
+                    Assert.That(changed, Is.Not.EqualTo(original));
+                    Assert.That(original.Fingerprint, Is.EqualTo(fingerprint));
+                    Assert.That(original.GetHashCode(), Is.EqualTo(hashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void With_UnchangedFileCopyShouldPreserveTextAndPath()
+        {
+            AdditionalTemplateFile original = new(SourceText.From("p original"), "Views/Page.pug");
+            int hashCode = original.GetHashCode();
+
+            AdditionalTemplateFile copy = original with { };
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(copy.Text, Is.SameAs(original.Text));
+                    Assert.That(copy.FullPath, Is.EqualTo(original.FullPath));
+                    Assert.That(copy, Is.EqualTo(original));
+                    Assert.That(copy.GetHashCode(), Is.EqualTo(hashCode));
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_SeparateTextSnapshotsWithSameContentAndPathShouldBeEqual()
+        {
+            AdditionalTemplateFile
+                first = new(SourceText.From("p same"), "Views/Page.pug"),
+                second = new(SourceText.From("p same"), "Views/Page.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first, Is.EqualTo(second));
+                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+                }
+            );
+        }
+
+        [Test]
+        public static void AdditionalTemplateFiles_TextShouldBeLoadedOnlyOnce()
+        {
+            MemoryAdditionalText input = new("Views/Page.pug", "p cached");
+            AdditionalTemplateFiles files = new([input], Path.GetTempPath(), CancellationToken.None);
+            files.TryGet(input.Path, out AdditionalTemplateFile file);
+
+            SourceText?
+                first = file.Text,
+                second = file.Text;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(second, Is.SameAs(first));
+                    Assert.That(input.ReadCount, Is.EqualTo(1));
+                }
+            );
+        }
+
+        public static IEnumerable<TestCaseData> TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases
+        {
+            get
+            {
+                yield return new TestCaseData(Path.Combine(s_projectDirectory, "Views", "cafe\u0301.pug"), true);
+                yield return new TestCaseData("Views\\cafe\u0301.pug", true);
+                yield return new TestCaseData("Views/../Views/cafe\u0301.pug", true);
+                yield return new TestCaseData("views/CAF\u00c9.pug", Path.DirectorySeparatorChar is '\\');
+                yield return new TestCaseData("Views/Missing.pug", false);
+            }
+        }
+
+        [TestCaseSource(nameof(TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases))]
+        public static void TryGet_ShouldResolveAbsoluteAndNormalizedPaths(string path, bool exist)
+        {
+            AdditionalTemplateFiles files = new
+            (
+                [new MemoryAdditionalText("Views/caf\u00e9.pug", "p found")],
+                s_projectDirectory,
+                CancellationToken.None
+            );
+
+            Assert.That(files.TryGet(path, out _), Is.EqualTo(exist));
+        }
+
+        [Test]
+        public static void Open_ShouldReadRegisteredTemplateText()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "p page")], s_projectDirectory, CancellationToken.None);
+
+            using TextReader reader = files.Open(new SourceDocument("Page", "Views/Page.pug"));
+
+            Assert.That(reader.ReadToEnd(), Is.EqualTo("p page"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Open_MissingOrUnavailableTextShouldThrow(bool registered)
+        {
+            AdditionalTemplateFiles files = new
+            (
+                registered ? [new MemoryAdditionalText("Views/Page.pug", null)] : [],
+                s_projectDirectory,
+                CancellationToken.None
+            );
+
+            FileNotFoundException? exception = Assert.Throws<FileNotFoundException>
+            (
+                () => files.Open(new SourceDocument("Page", "Views/Page.pug"))
+            );
+
+            Assert.That(exception!.FileName, Is.EqualTo("Views/Page.pug"));
+        }
+
+        [TestCase(1, 1, 0, 0, 0)]
+        [TestCase(2, 2, 1, 1, 5)]
+        public static void GetLocation_ValidCoordinatesShouldMapToZeroBasedPosition
+        (
+            int line,
+            int column,
+            int expectedLine,
+            int expectedColumn,
+            int expectedOffset
+        )
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(expectedLine));
+                    Assert.That(location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(expectedColumn));
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(expectedOffset, 0)));
+                    Assert.That(location.SourceTree, Is.Null);
+                    Assert.That(location.GetLineSpan().Path, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Page.pug")));
+                }
+            );
+        }
+
+        [Test]
+        public static void GetLocation_UnknownDocumentShouldUseFallback()
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+            Location fallback = Location.Create("declaration.cs", new TextSpan(0, 0), new LinePositionSpan());
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
+
+            Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
+        }
+
+        [Test]
+        public static void GetLocation_UnavailableTextShouldUseFallback()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", null)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
+
+            Assert.That(files.GetLocation(diagnostic, Location.None), Is.SameAs(Location.None));
+        }
+
+        [Test]
+        public static void RelativeAdditionalTextPaths_ShouldResolveNestedIncludesFromProjectDirectory()
+        {
+            ImmutableArray<AdditionalText> files =
+            [
+                new MemoryAdditionalText("Views/Entry.pug", "include Shared/Child.pug\n"),
+                new MemoryAdditionalText("Views/Shared/Child.pug", "include Nested/Leaf.pug\n"),
+                new MemoryAdditionalText("Views/Shared/Nested/Leaf.pug", "p done\n")
+            ];
+
+            AdditionalTemplateFiles sources = new(files, s_projectDirectory, CancellationToken.None);
+            Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
+
+            using TextReader reader = new SourceTextReader(entry.Text!);
+            ComposedTemplate template = TemplateComposer.Compose(reader, sources.Open, new SourceDocument("Views/Entry.pug", entry.FullPath));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(entry.FullPath, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Entry.pug")));
+                    Assert.That
+                    (
+                        template.Tokens.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
+                        Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Shared", "Nested", "Leaf.pug"))
+                    );
+                }
+            );
+        }
+
+        [Test]
+        public static void Equals_NullFileShouldBeUnequal() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Equals(null),
+            Is.False
+        );
+
+        [Test]
+        public static void Fingerprint_UnavailableTextShouldDifferFromEmptyText() => Assert.That
+        (
+            new AdditionalTemplateFile(null, "Page.pug").Fingerprint,
+            Is.Not.EqualTo(new AdditionalTemplateFile(SourceText.From(string.Empty), "Page.pug").Fingerprint)
+        );
+
+        [Test]
+        public static void GetFingerprint_RegisteredFileShouldReturnFileFingerprint()
+        {
+            const string c_content = "p content";
+
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", c_content)], s_projectDirectory, CancellationToken.None);
+            AdditionalTemplateFile expected = new(SourceText.From(c_content), Path.Combine(s_projectDirectory, "Page.pug"));
+
+            Assert.That(files.GetFingerprint("Page.pug"), Is.EqualTo(expected.Fingerprint));
+        }
+
+        [Test]
+        public static void GetFingerprint_MissingPathShouldBeStableAcrossNormalizedSpellings()
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+
+            Assert.That(files.GetFingerprint("Views/../Page.pug"), Is.EqualTo(files.GetFingerprint("Page.pug")));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public static void GetFingerprint_RegisteringMissingFileShouldChangeFingerprint(string? content)
+        {
+            AdditionalTemplateFiles
+                missing = new([], s_projectDirectory, CancellationToken.None),
+                registered = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
+
+            Assert.That(registered.GetFingerprint("Page.pug"), Is.Not.EqualTo(missing.GetFingerprint("Page.pug")));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void GetLocation_DocumentWithoutPathShouldUseFallback(bool hasDocument)
+        {
+            AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
+            Location fallback = Location.Create("declaration.cs", new TextSpan(3, 2), new LinePositionSpan());
+            SourceDiagnostic diagnostic = new
+            (
+                "error",
+                SourceDiagnosticSeverity.Error,
+                new SourceLocation(1, 1),
+                hasDocument ? new SourceDocument("In-memory") : null
+            );
+
+            Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
+        }
+
+        [Test]
+        public static void GetLocation_EmptyTextShouldReturnStartOfFile()
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", string.Empty)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(0, 0), new(0, 0))));
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(0, 0)));
+                }
+            );
+        }
+
+        [TestCase("abc\nxy", 0, 0, 0, 0, 0)]
+        [TestCase("abc\nxy", 99, 99, 1, 2, 6)]
+        [TestCase("abc\r\n", 99, 99, 1, 0, 5)]
+        [TestCase("abc\r\nxy", 1, 99, 0, 3, 3)]
+        [TestCase("abc\r\nxy", -1, -1, 0, 0, 0)]
+        public static void GetLocation_OutOfRangeCoordinatesShouldClampToValidSpan
+        (
+            string content,
+            int line,
+            int column,
+            int expectedLine,
+            int expectedColumn,
+            int expectedOffset
+        )
+        {
+            AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
+            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
+
+            Location location = files.GetLocation(diagnostic, Location.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(location.GetLineSpan().Span, Is.EqualTo(new LinePositionSpan(new(expectedLine, expectedColumn), new(expectedLine, expectedColumn))));
+                    Assert.That(location.SourceSpan, Is.EqualTo(new TextSpan(expectedOffset, 0)));
+                }
+            );
+        }
+
+        [Test]
+        public static void AdditionalTemplateFiles_DuplicateNormalizedPathsShouldBeRejected() => Assert.Throws<ArgumentException>
+        (
+            () => new AdditionalTemplateFiles
+            (
+                [new MemoryAdditionalText("Views/../Page.pug", "p one"), new MemoryAdditionalText("Page.pug", "p two")],
+                s_projectDirectory,
+                CancellationToken.None
+            )
+        );
+    }
+}

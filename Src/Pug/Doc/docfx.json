@@ -17,6 +17,12 @@
         "files": ["*.md", "toc.yml"]
       }
     ],
+    "resource": [
+      {
+        "files": ["pug.svg"],
+        "src": "../../.."
+      }
+    ],
     "dest": "../../../Artifacts/docs/Pug",
     "template": [
       "default",
@@ -27,6 +33,8 @@
     "globalMetadata": {
       "_appTitle": "PUG",
       "_appName": "PUG",
+      "_appLogoPath": "pug.svg",
+      "_appFaviconPath": "pug.svg",
       "_disableNavbar": false,
       "_disableContribution": true
     },

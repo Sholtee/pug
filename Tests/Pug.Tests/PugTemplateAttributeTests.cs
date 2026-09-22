@@ -27,6 +27,14 @@ namespace Pug.Tests
         }
 
         [Test]
+        public static void Constructor_WithoutDataTypeShouldUseObject()
+        {
+            PugTemplateAttribute attribute = new("Views/Page.pug", "Page");
+
+            Assert.That(attribute.DataType, Is.SameAs(typeof(object)));
+        }
+
+        [Test]
         public static void Constructor_ShouldThrowForNullPath() => Assert.Throws<ArgumentNullException>
         (
             static () => _ = new PugTemplateAttribute(null!, typeof(string), "Page")

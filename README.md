@@ -14,6 +14,7 @@ pug/
 |       |-- Private/                       Internal implementation details
 |       |   |-- ASTLowerer/                Pug AST lowering into C# syntax
 |       |   |   `-- Rules/                 Concrete parser-node lowering modules
+|       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and eager token composition
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
@@ -24,14 +25,17 @@ pug/
 |       `-- Public/                        Public API surface
 |           |-- Compilation/               Runtime compilation API
 |           `-- Exceptions/                Public exception types
-`-- Tests/                                 Unit and performance test projects
+`-- Tests/                                 Unit, integration, and performance test projects
+    |-- Pug.IntegrationTests/              Consumer tests against the locally built NuGet package
+    |   `-- PugFiles/                      Templates compiled by the source generator during the build
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
     `-- Pug.Tests/                         Unit tests
-        |-- ASTLowerer/                    AST lowering and syntax factory tests
+        |-- ASTLowerer/                    AST lowering tests
         |   |-- CSharpFiles/               Expected generated C# snapshots
         |   |-- PugFiles/                  Complete templates for C# generation and compilation tests
         |   `-- Rules/                     Concrete lowering rule tests
+        |-- CodeAnalysis/                  Shared Roslyn helper tests
         |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
         |   `-- PugFiles/
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
@@ -49,13 +53,17 @@ pug/
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
         `-- SourceGeneration/              Source generator and template catalog emitter tests
-            `-- CSharpFiles/               Expected generated C# snapshots
+            |-- CSharpFiles/               Expected generated C# snapshots
+            `-- PugFiles/                  Source generation fixtures
+                |-- Consuming/             C# consumers, templates, and expected rendered HTML
+                `-- Invalid/               Malformed template cases and expected diagnostics
 ```
 
 ## Projects
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
+- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using the local NuGet package.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
 ## Documentation

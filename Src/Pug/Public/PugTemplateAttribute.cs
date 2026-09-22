@@ -14,7 +14,12 @@ namespace Pug
     /// <summary>
     /// Requests source generation for a PUG template.
     /// </summary>
-    /// <param name="path">The template path relative to the project.</param>
+    /// <example>
+    /// <code>
+    /// [assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]
+    /// </code>
+    /// </example>
+    /// <param name="path">The template path relative to the C# file containing this declaration.</param>
     /// <param name="dataType">The template data type.</param>
     /// <param name="memberName">The exported <c>Pug.Templates</c> member name.</param>
     /// <exception cref="ArgumentNullException">
@@ -36,6 +41,22 @@ namespace Pug
         }
 
         /// <summary>
+        /// Requests source generation for a PUG template without a data model.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// [assembly: PugTemplate("Views/Page.pug", "Page")]
+        /// </code>
+        /// </example>
+        /// <param name="path">The template path relative to the C# file containing this declaration.</param>
+        /// <param name="memberName">The exported <c>Pug.Templates</c> member name.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="memberName"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentException"><paramref name="memberName"/> is empty or is not a valid C# identifier.</exception>
+        public PugTemplateAttribute(string path, string memberName) : this(path, typeof(object), memberName)
+        {
+        }
+
+        /// <summary>
         /// Gets the template data type.
         /// </summary>
         public Type DataType { get; } = dataType ?? throw new ArgumentNullException(nameof(dataType));
@@ -46,7 +67,7 @@ namespace Pug
         public string MemberName { get; } = ValidateMemberName(memberName);
 
         /// <summary>
-        /// Gets the template path relative to the project.
+        /// Gets the template path relative to the C# file containing this declaration.
         /// </summary>
         public string Path { get; } = path ?? throw new ArgumentNullException(nameof(path));
     }

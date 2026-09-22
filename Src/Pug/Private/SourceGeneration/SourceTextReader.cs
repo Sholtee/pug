@@ -1,0 +1,29 @@
+/********************************************************************************
+* SourceTextReader.cs                                                           *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.IO;
+
+using Microsoft.CodeAnalysis.Text;
+
+namespace Pug.SourceGeneration
+{
+    internal sealed class SourceTextReader(SourceText source) : TextReader
+    {
+        private int _position;
+
+        public override int Peek() => _position < source.Length ? source[_position] : -1;
+
+        public override int Read() => _position < source.Length ? source[_position++] : -1;
+
+        public override int Read(char[] buffer, int index, int count)
+        {
+            int charsToRead = Math.Min(count, source.Length - _position);
+            source.CopyTo(_position, buffer, index, charsToRead);
+            _position += charsToRead;
+            return charsToRead;
+        }
+    }
+}

@@ -17,18 +17,15 @@ namespace Pug.ASTLowerer
 {
     using Compilation;
 
+    using static CodeAnalysis.SyntaxFactoryHelpers;
+
     /// <summary>
     /// Creates metadata shared by generated declarations.
     /// </summary>
-    internal sealed class GeneratedAttributes : SyntaxFactoryBase
+    internal static class GeneratedAttributes
     {
         #region Private
         private static readonly string s_generatorVersion = typeof(GeneratedAttributes).Assembly.GetName().Version!.ToString();
-
-        [ExcludeFromCodeCoverage]
-        private GeneratedAttributes()
-        {
-        }
 
         private static AttributeListSyntax CreateAttributeList(DependencyCollector? dependencyCollector, Type attributeType, params object?[] arguments) => AttributeList
         (

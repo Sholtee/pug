@@ -10,10 +10,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
+
     /// <summary>
     /// Provides shared Roslyn construction operations for syntax lowerers.
     /// </summary>
-    internal abstract class SyntaxLowererBase : SyntaxFactoryBase
+    internal abstract class SyntaxLowererBase
     {
         /// <summary>
         /// Converts a <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/>.
@@ -25,7 +27,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static TypeSyntax CreateType(LoweringContext context, Type type) => CreateType(context.DependencyCollector, type);
+        protected static TypeSyntax CreateType(LoweringContext context, Type type) => SyntaxFactoryHelpers.CreateType(context.DependencyCollector, type);
 
         /// <summary>
         /// Converts a generic <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/> using the supplied type arguments.
@@ -34,7 +36,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static TypeSyntax CreateType(LoweringContext context, Type type, params IReadOnlyList<TypeSyntax> typeArguments) =>
-            CreateType(context.DependencyCollector, type, typeArguments);
+            SyntaxFactoryHelpers.CreateType(context.DependencyCollector, type, typeArguments);
 
         /// <summary>
         /// Converts an object representing a supported constant to a C# literal expression.
@@ -43,7 +45,7 @@ namespace Pug.ASTLowerer
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => CreateLiteral(context.DependencyCollector, value);
+        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => SyntaxFactoryHelpers.CreateLiteral(context.DependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions.
@@ -52,7 +54,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static ArrayCreationExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
-            CreateArray(context.DependencyCollector, elementType, elements);
+            SyntaxFactoryHelpers.CreateArray(context.DependencyCollector, elementType, elements);
 
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals.
@@ -61,7 +63,7 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateAttribute(context.DependencyCollector, type, arguments, initializers);
+            SyntaxFactoryHelpers.CreateAttribute(context.DependencyCollector, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer.
@@ -70,6 +72,6 @@ namespace Pug.ASTLowerer
         internal
 #endif
         protected static ObjectCreationExpressionSyntax CreateObject(LoweringContext context, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateObject(context.DependencyCollector, type, arguments, initializers);
+            SyntaxFactoryHelpers.CreateObject(context.DependencyCollector, type, arguments, initializers);
     }
 }
