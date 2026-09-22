@@ -133,7 +133,7 @@ namespace Pug.SourceGeneration.Tests
                 yield return new TestCaseData(Path.Combine(s_projectDirectory, "Views", "cafe\u0301.pug"), true);
                 yield return new TestCaseData("Views\\cafe\u0301.pug", true);
                 yield return new TestCaseData("Views/../Views/cafe\u0301.pug", true);
-                yield return new TestCaseData("views/CAF\u00c9.pug", true);
+                yield return new TestCaseData("views/CAF\u00c9.pug", Path.DirectorySeparatorChar is '\\');
                 yield return new TestCaseData("Views/Missing.pug", false);
             }
         }
