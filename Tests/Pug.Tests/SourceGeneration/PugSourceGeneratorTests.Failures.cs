@@ -88,12 +88,11 @@ namespace Pug.SourceGeneration.Tests
                     .Select(static path => (AdditionalText) new FileAdditionalText(path))
             ];
 
-            GeneratorDriver driver = CSharpGeneratorDriver.Create
+            GeneratorDriver driver = CreateDriver
             (
-                [new PugSourceGenerator().AsSourceGenerator()],
+                new PugSourceGenerator(),
                 additionalFiles,
-                CSharpParseOptions.Default,
-                new TestAnalyzerConfigOptionsProvider(s_projectDirectory)
+                CreateAnalyzerConfigOptions(s_projectDirectory)
             );
 
             driver.RunGeneratorsAndUpdateCompilation

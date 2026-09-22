@@ -13,7 +13,6 @@ using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
@@ -23,7 +22,7 @@ namespace Pug.SourceGeneration.Tests
     using Compilation;
 
     [TestFixture]
-    internal sealed partial class PugSourceGeneratorTests
+    internal sealed partial class PugSourceGeneratorTests : SourceGenerationTestsBase
     {
         #region Private
         private static readonly string
@@ -50,30 +49,6 @@ namespace Pug.SourceGeneration.Tests
             public override string Path { get; } = path;
 
             public override SourceText GetText(CancellationToken cancellationToken = default) => _text;
-        }
-
-        private sealed class TestAnalyzerConfigOptions(IReadOnlyDictionary<string, string> values) : AnalyzerConfigOptions
-        {
-            public override IEnumerable<string> Keys => values.Keys;
-
-            public override bool TryGetValue(string key, out string value) => values.TryGetValue(key, out value!);
-        }
-
-        private sealed class TestAnalyzerConfigOptionsProvider(string projectDirectory) : AnalyzerConfigOptionsProvider
-        {
-            private readonly AnalyzerConfigOptions _options = new TestAnalyzerConfigOptions
-            (
-                new Dictionary<string, string>
-                {
-                    ["build_property.MSBuildProjectDirectory"] = projectDirectory
-                }
-            );
-
-            public override AnalyzerConfigOptions GlobalOptions => _options;
-
-            public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _options;
-
-            public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _options;
         }
 
         private static IReadOnlyCollection<MetadataReference> CreateReferences()
@@ -126,12 +101,11 @@ namespace Pug.SourceGeneration.Tests
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            GeneratorDriver driver = CSharpGeneratorDriver.Create
+            GeneratorDriver driver = CreateDriver
             (
-                [new PugSourceGenerator().AsSourceGenerator()],
+                new PugSourceGenerator(),
                 s_additionalFiles,
-                CSharpParseOptions.Default,
-                new TestAnalyzerConfigOptionsProvider(s_projectDirectory)
+                CreateAnalyzerConfigOptions(s_projectDirectory)
             );
 
             driver = driver.RunGeneratorsAndUpdateCompilation

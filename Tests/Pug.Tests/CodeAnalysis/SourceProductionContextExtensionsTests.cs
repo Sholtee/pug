@@ -1,5 +1,5 @@
 /********************************************************************************
-* SourceProductionContextExtensionsTests.cs                                    *
+* SourceProductionContextExtensionsTests.cs                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/

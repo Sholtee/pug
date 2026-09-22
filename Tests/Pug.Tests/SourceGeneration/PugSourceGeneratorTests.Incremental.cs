@@ -9,29 +9,19 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
 {
+    using Properties;
+
     internal sealed partial class PugSourceGeneratorTests
     {
         #region Private
-        private sealed class MemoryAdditionalText(string path, string content) : AdditionalText
-        {
-            private readonly SourceText _text = SourceText.From(content, Encoding.UTF8);
-
-            public override string Path { get; } = path;
-
-            public override SourceText GetText(CancellationToken cancellationToken = default) => _text;
-        }
-
         private static string VirtualPath(string name) => Path.Combine(s_projectDirectory, "SourceGeneration", "Virtual", name);
 
         private static CSharpCompilation CreateCompilation(string source) => CSharpCompilation.Create
@@ -42,13 +32,8 @@ namespace Pug.SourceGeneration.Tests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
         );
 
-        private static CSharpGeneratorDriver CreateDriver(params AdditionalText[] files) => CSharpGeneratorDriver.Create
-        (
-            [new PugSourceGenerator().AsSourceGenerator()],
-            files.ToImmutableArray(),
-            CSharpParseOptions.Default,
-            new TestAnalyzerConfigOptionsProvider(s_projectDirectory)
-        );
+        private static CSharpGeneratorDriver CreatePugDriver(params AdditionalText[] files) =>
+            CreateDriver(new PugSourceGenerator(), files, CreateAnalyzerConfigOptions(s_projectDirectory));
 
         private static Dictionary<string, string> GeneratedSources(GeneratorDriver driver) => driver
             .GetRunResult()
@@ -89,7 +74,7 @@ namespace Pug.SourceGeneration.Tests
                 """;
 
             CSharpCompilation compilation = CreateCompilation(c_source);
-            GeneratorDriver driver = CreateDriver
+            GeneratorDriver driver = CreatePugDriver
             (
                 new MemoryAdditionalText(VirtualPath("Entry.pug"), "extends Layout.pug\nblock content\n  include Fragment.pug"),
                 new MemoryAdditionalText(VirtualPath("Layout.pug"), "main\n  block content\n    p Default"),
@@ -124,7 +109,7 @@ namespace Pug.SourceGeneration.Tests
                 [assembly: Pug.PugTemplate("Second.pug", "Page")]
                 """;
 
-            GeneratorDriver driver = CreateDriver
+            GeneratorDriver driver = CreatePugDriver
             (
                 new MemoryAdditionalText(VirtualPath("First.pug"), "p First"),
                 new MemoryAdditionalText(VirtualPath("Second.pug"), "p Second")
@@ -138,8 +123,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(result.Diagnostics, Has.Length.EqualTo(1));
-                    Assert.That(result.Diagnostics[0].Id, Is.EqualTo("PUG005"));
+                    AssertDiagnostic(result.Diagnostics.Single(), "PUG005", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Pug.Templates.Export.", StringComparison.Ordinal)), Is.EqualTo(1));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)), Is.EqualTo(1));
                 }
@@ -154,7 +138,7 @@ namespace Pug.SourceGeneration.Tests
                 [assembly: Pug.PugTemplate("Entry.pug", "Alias")]
                 """;
 
-            GeneratorDriver driver = CreateDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
             driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
 
             Assert.Multiple
@@ -181,7 +165,7 @@ namespace Pug.SourceGeneration.Tests
                 fragment = new(VirtualPath("Fragment.pug"), "p First"),
                 unrelated = new(VirtualPath("Unrelated.pug"), "p Unrelated");
 
-            GeneratorDriver driver = Run(CreateDriver(entry, layout, fragment, unrelated), compilation);
+            GeneratorDriver driver = Run(CreatePugDriver(entry, layout, fragment, unrelated), compilation);
             Dictionary<string, string> first = GeneratedSources(driver);
             string implementationName = first.Keys.Single(static name => name.StartsWith("Template_", StringComparison.Ordinal));
             Assert.That(first[implementationName], Does.Contain("First"));
@@ -226,8 +210,8 @@ namespace Pug.SourceGeneration.Tests
             CSharpCompilation compilation = CreateCompilation(c_declaration);
 
             GeneratorDriver
-                first = Run(CreateDriver(entry, fragment), compilation),
-                second = Run(CreateDriver(fragment, entry), compilation);
+                first = Run(CreatePugDriver(entry, fragment), compilation),
+                second = Run(CreatePugDriver(fragment, entry), compilation);
 
             Assert.That
             (

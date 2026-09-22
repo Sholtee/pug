@@ -11,7 +11,6 @@ using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -49,13 +48,6 @@ namespace Pug.SourceGeneration.Tests
             Location.None,
             null
         );
-
-        private sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
-        {
-            public override string Path { get; } = path;
-
-            public override SourceText? GetText(CancellationToken cancellationToken = default) => content is null ? null : SourceText.From(content);
-        }
 
         private static TemplateGeneration CreateGeneration(string source) => CreateGeneration([new MemoryAdditionalText("Views/Page.pug", source)]);
 

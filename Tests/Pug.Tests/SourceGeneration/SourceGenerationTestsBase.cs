@@ -6,10 +6,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 using Moq;
 using NUnit.Framework;
 
@@ -24,6 +27,15 @@ namespace Pug.SourceGeneration.Tests
             public override IEnumerable<string> Keys => values.Keys;
 
             public override bool TryGetValue(string key, out string value) => values.TryGetValue(key, out value!);
+        }
+
+        protected sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
+        {
+            private readonly SourceText? _text = content is null ? null : SourceText.From(content, Encoding.UTF8);
+
+            public override string Path { get; } = path;
+
+            public override SourceText? GetText(CancellationToken cancellationToken = default) => _text;
         }
 
         protected sealed class CollectingGenerator<T>(Func<IncrementalGeneratorInitializationContext, IncrementalValuesProvider<T>> createProvider) : IIncrementalGenerator
@@ -46,7 +58,7 @@ namespace Pug.SourceGeneration.Tests
             return new TestAnalyzerConfigOptions(values);
         }
 
-        protected static CSharpGeneratorDriver CreateDriver(IIncrementalGenerator generator, IEnumerable<AdditionalText>? files = null, AnalyzerConfigOptions? options = null)
+        protected static CSharpGeneratorDriver CreateDriver(IIncrementalGenerator generator, IEnumerable<AdditionalText>? files = null, AnalyzerConfigOptions? options = null, bool trackIncrementalGeneratorSteps = false)
         {
             Mock<AnalyzerConfigOptionsProvider>? provider = null;
 
@@ -56,7 +68,27 @@ namespace Pug.SourceGeneration.Tests
                 provider.Setup(value => value.GlobalOptions).Returns(options);
             }
 
-            return CSharpGeneratorDriver.Create([generator.AsSourceGenerator()], additionalTexts: files, optionsProvider: provider?.Object);
+            return CSharpGeneratorDriver.Create
+            (
+                [generator.AsSourceGenerator()],
+                additionalTexts: files,
+                optionsProvider: provider?.Object,
+                driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps)
+            );
+        }
+
+        protected static Diagnostic AssertDiagnostic(Diagnostic diagnostic, string id, string message)
+        {
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Id, Is.EqualTo(id));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(message));
+                }
+            );
+
+            return diagnostic;
         }
 
         protected static Diagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message)
@@ -68,8 +100,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(value.IsValid, Is.False);
-                    Assert.That(diagnostic.Id, Is.EqualTo(id));
-                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(message));
+                    AssertDiagnostic(diagnostic, id, message);
                 }
             );
 
