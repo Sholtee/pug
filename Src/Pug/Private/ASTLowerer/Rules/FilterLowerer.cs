@@ -33,7 +33,7 @@ namespace Pug.ASTLowerer
                     (
                         SyntaxKind.SimpleMemberAccessExpression,
                         context.Options,
-                        IdentifierName(nameof(Options<object>.Filters))
+                        IdentifierName(nameof(RenderingOptions<object>.Filters))
                     )
                 ),
                 Argument

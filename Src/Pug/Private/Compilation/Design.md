@@ -1,7 +1,7 @@
 # Compiler Design
 
 Runtime compilation turns PUG sources into `RenderDelegate` or
-`RenderDelegate<TData>` instances. `TemplateCompiler` coordinates the shared
+`RenderDelegate<TModel>` instances. `TemplateCompiler` coordinates the shared
 template pipeline; the internal compiler emits its Roslyn syntax into an assembly
 image, and a configurable loader supplies the assembly used to bind the renderer.
 
@@ -41,7 +41,7 @@ flowchart TD
     emit --> load["AssemblyLoader.Load"]
     cache -->|Yes| bind["Bind the static render method"]
     load --> bind
-    bind --> output["RenderDelegate / RenderDelegate<TData>"]
+    bind --> output["RenderDelegate / RenderDelegate<TModel>"]
 ```
 
 Model-free overloads use the same typed pipeline with an internal object

@@ -12,16 +12,16 @@ using Pug.Compilation;
 TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
-await page(output, new Options<PageData> { Data = data });
+await page(output, new RenderingOptions<PageData> { Model = data });
 ```
 
 A template that does not use model data can be compiled without a type
-argument. Its renderer accepts non-generic `Options` containing the filter
+argument. Its renderer accepts non-generic `RenderingOptions` containing the filter
 registry:
 
 ```csharp
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
-await greeting(output, new Options());
+await greeting(output, new RenderingOptions());
 ```
 
 Every `TemplateCompiler` compilation method accepts an optional cancellation

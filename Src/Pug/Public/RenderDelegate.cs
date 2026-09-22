@@ -17,17 +17,17 @@ namespace Pug
     /// <example>
     /// <code>
     /// RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
-    /// await render(output, new Options());
+    /// await render(output, new RenderingOptions());
     /// </code>
     /// </example>
-    public delegate ValueTask RenderDelegate(Stream output, Options options);
+    public delegate ValueTask RenderDelegate(Stream output, RenderingOptions options);
 
     /// <summary>
     /// Represents a compiled template renderer.
     /// </summary>
-    /// <typeparam name="TData">The template data type.</typeparam>
+    /// <typeparam name="TModel">The template model type.</typeparam>
     /// <param name="output">The <see cref="Stream"/> into which the renderer writes the output.</param>
     /// <param name="options">The strongly typed render options.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
-    public delegate ValueTask RenderDelegate<TData>(Stream output, Options<TData> options) where TData : notnull;
+    public delegate ValueTask RenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
 }

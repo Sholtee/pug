@@ -3,7 +3,7 @@
 This document shows expected C# output for representative PUG constructs.
 
 - `__pug_htmlWriter` is the active `HtmlWriter`.
-- `__pug_options` is the active `Options<TData>`, holding template data and the filter registry.
+- `__pug_options` is the active `RenderingOptions<TModel>`, holding the template model and filter registry.
 - Attribute examples show only setup and attribute writing. Ellipsis comments mark nested or optional output.
 - Generated parameters and locals use the configured reserved prefix, which defaults to `__pug_`. Allocated names shown with `_0` may have different suffixes.
 - Template identifiers and data-property names must avoid the selected prefix. The mixin callback keeps its required name, `block`.
@@ -36,7 +36,7 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.Options<global::Example.PageData> __pug_options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options)
         {
             // lowered renderer
         }
@@ -70,14 +70,14 @@ using System.Linq;
 Runtime compilation specifies the data type in its generic contract:
 
 ```csharp
-global::Pug.RenderDelegate<TData> Compile<TData>(global::System.IO.Stream source);
+global::Pug.RenderDelegate<TModel> Compile<TModel>(global::System.IO.Stream source);
 ```
 
 Model-free compilation uses the same contract with an internal `System.Object`
 placeholder. The public non-generic renderer wraps the callback and supplies the
 placeholder, preserving the caller's non-generic render options.
 
-The renderer receives `Options<TData>`, so the lowerer knows the data type before
+The renderer receives `RenderingOptions<TModel>`, so the lowerer knows the model type before
 building the syntax tree. See [source-generator input](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
 
 The render body starts by creating an `HtmlWriter` for UTF-8 markup that leaves
@@ -112,8 +112,8 @@ using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.
         ? global::System.Xml.Formatting.Indented
         : global::System.Xml.Formatting.None
 };
-global::System.String Title = __pug_options.Data.Title;
-global::System.Int32 Count = __pug_options.Data.Count;
+global::System.String Title = __pug_options.Model.Title;
+global::System.Int32 Count = __pug_options.Model.Count;
 ```
 
 Expressions can use `Title` and `Count` within their lexical scope without a

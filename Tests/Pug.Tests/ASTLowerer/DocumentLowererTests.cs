@@ -52,7 +52,7 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That
                 (
                     options.Type!.NormalizeWhitespace().ToFullString(),
-                    Is.EqualTo("global::Pug.Options<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
+                    Is.EqualTo("global::Pug.RenderingOptions<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
                 );
                 Assert.That
                 (
@@ -60,7 +60,7 @@ namespace Pug.ASTLowerer.Tests
                     Does.Contain(typeof(Data))
                         .And.Contain(typeof(Stream))
                         .And.Contain(typeof(ValueTask))
-                        .And.Contain(typeof(Options<>))
+                        .And.Contain(typeof(RenderingOptions<>))
                         .And.Contain(typeof(HtmlWriter))
                         .And.Contain(typeof(Formatting))
                 );
@@ -83,7 +83,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 options.Type!.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::Pug.Options<global::Pug.Tests.PageData>")
+                Is.EqualTo("global::Pug.RenderingOptions<global::Pug.Tests.PageData>")
             );
         }
 
@@ -144,7 +144,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::System.String Title = __pug_options.Data.Title;")
+                Is.EqualTo("global::System.String Title = __pug_options.Model.Title;")
             );
         }
 
@@ -173,7 +173,7 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("string Title = __pug_options.Data.Title;")
+                Is.EqualTo("string Title = __pug_options.Model.Title;")
             );
         }
 
@@ -204,7 +204,7 @@ namespace Pug.ASTLowerer.Tests
                 Assert.That(renderMethod.ParameterList.Parameters[0].Identifier.ValueText, Is.EqualTo("_custom_output"));
                 Assert.That(renderMethod.ParameterList.Parameters[1].Identifier.ValueText, Is.EqualTo("_custom_options"));
                 Assert.That(htmlWriter.Declaration.Variables.Single().Identifier.ValueText, Is.EqualTo("_custom_htmlWriter"));
-                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_options.Data.Title;"));
+                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_options.Model.Title;"));
             });
         }
 

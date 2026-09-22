@@ -60,7 +60,7 @@ namespace Pug.Compilation.Tests
         private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
         {
             DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
-            dependencyCollector.AddType(typeof(Options<>));
+            dependencyCollector.AddType(typeof(RenderingOptions<>));
 
             CSharpCompilation compilation = CSharpCompilation.Create
             (

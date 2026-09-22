@@ -11,20 +11,20 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/MergedUsings.pug")]
     internal static class Template_1AE3D158A10572D7B06FA519F779F697
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.Options<global::Pug.Compilation.Tests.TemplateData> __pug_options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Compilation.Tests.TemplateData> __pug_options)
         {
             using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            global::System.String Title = __pug_options.Data.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Data.Products;
-            global::System.Collections.IDictionary Attributes = __pug_options.Data.Attributes;
-            global::System.Boolean IsAuthenticated = __pug_options.Data.IsAuthenticated;
-            global::System.Boolean IsAdmin = __pug_options.Data.IsAdmin;
-            global::System.String ElementName = __pug_options.Data.ElementName;
-            global::System.String TrustedHtml = __pug_options.Data.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Data.Body;
+            global::System.String Title = __pug_options.Model.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Model.Products;
+            global::System.Collections.IDictionary Attributes = __pug_options.Model.Attributes;
+            global::System.Boolean IsAuthenticated = __pug_options.Model.IsAuthenticated;
+            global::System.Boolean IsAdmin = __pug_options.Model.IsAdmin;
+            global::System.String ElementName = __pug_options.Model.ElementName;
+            global::System.String TrustedHtml = __pug_options.Model.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Model.Body;
             async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
             {
                 __pug_htmlWriter.WriteStartElement("section");

@@ -6,7 +6,7 @@ code, attributes, and control flow.
 ## Data scope
 
 Runtime compilation declares its data contract through
-`Compile<TData>(Stream)`, which returns `RenderDelegate<TData>`.
+`Compile<TModel>(Stream)`, which returns `RenderDelegate<TModel>`.
 Source-generated templates declare the same contract at assembly scope:
 
 ```csharp
@@ -14,7 +14,7 @@ Source-generated templates declare the same contract at assembly scope:
 ```
 
 At render entry, each public readable instance property is copied from
-`Options<TData>.Data` into a local variable with the same name. Template
+`RenderingOptions<TModel>.Model` into a local variable with the same name. Template
 expressions can therefore use those properties directly, similar to
 JavaScript's `with` keyword but with C# type checking. Template data should be a
 simple POCO with cheap, side-effect-free property getters.

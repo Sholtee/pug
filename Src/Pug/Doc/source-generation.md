@@ -49,7 +49,7 @@ in `Pug.Generated`. Each export adds a cached, strongly typed property to the
 public `Pug.Templates` catalog:
 
 ```csharp
-await Pug.Templates.Page(output, new Options<PageData> { Data = data });
+await Pug.Templates.Page(output, new RenderingOptions<PageData> { Model = data });
 ```
 
 Generated implementation holders and the aggregate catalog carry

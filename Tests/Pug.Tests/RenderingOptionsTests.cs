@@ -1,5 +1,5 @@
 /********************************************************************************
-* OptionsTests.cs                                                               *
+* RenderingOptionsTests.cs                                                      *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -11,40 +11,40 @@ using NUnit.Framework;
 namespace Pug.Tests
 {
     [TestFixture]
-    internal sealed class OptionsTests
+    internal sealed class RenderingOptionsTests
     {
         [Test]
-        public static void Initializer_ShouldExposeDataAndEmptyFilterRegistry()
+        public static void Initializer_ShouldExposeModelAndEmptyFilterRegistry()
         {
             object data = new();
-            Options<object> options = new()
+            RenderingOptions<object> options = new()
             {
-                Data = data
+                Model = data
             };
 
             Assert.Multiple(() =>
             {
-                Assert.That(options.Data, Is.SameAs(data));
+                Assert.That(options.Model, Is.SameAs(data));
                 Assert.That(options.Filters, Is.Empty);
                 Assert.That(options.PrettyPrint, Is.False);
             });
         }
 
         [Test]
-        public static void Data_ShouldThrowForNullValue() => Assert.Throws<ArgumentNullException>
+        public static void Model_ShouldThrowForNullValue() => Assert.Throws<ArgumentNullException>
         (
-            static () => _ = new Options<string>
+            static () => _ = new RenderingOptions<string>
             {
-                Data = null!
+                Model = null!
             }
         );
 
         [Test]
         public static void Filters_ShouldBeCaseInsensitiveAndImmutable()
         {
-            Options options = new();
+            RenderingOptions options = new();
             FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
-            Options updatedOptions = options with
+            RenderingOptions updatedOptions = options with
             {
                 Filters = options.Filters.Add("markdown", filter)
             };
@@ -64,16 +64,16 @@ namespace Pug.Tests
             string? actualData = null;
             RenderDelegate<string> renderer = (stm, options) =>
             {
-                actualData = options.Data;
+                actualData = options.Model;
                 return default;
             };
 
             ValueTask render = renderer
             (
                 null!,
-                new Options<string>
+                new RenderingOptions<string>
                 {
-                    Data = c_data
+                    Model = c_data
                 }
             );
 

@@ -1,13 +1,14 @@
 # Filters
 
-`Options` and `Options<TData>` carry an immutable, case-insensitive filter
-registry for a render. The generic form also carries strongly typed data.
+`RenderingOptions` and `RenderingOptions<TModel>` carry an immutable,
+case-insensitive filter registry for a render. The generic form also carries a
+strongly typed model.
 Create a modified options record to register filters before rendering:
 
 ```csharp
-Options<PageData> options = new()
+RenderingOptions<PageData> options = new()
 {
-    Data = new PageData("Welcome", 1)
+    Model = new PageData("Welcome", 1)
 };
 options = options with
 {
