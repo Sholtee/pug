@@ -24,17 +24,6 @@ namespace Pug.SourceGeneration.Tests
     internal sealed class TemplateDeclarationTests : SourceGenerationTestsBase
     {
         #region Private
-        private sealed class DeclarationCollector : IIncrementalGenerator
-        {
-            public List<TemplateDeclaration> Declarations { get; } = [];
-
-            public void Initialize(IncrementalGeneratorInitializationContext context) => context.RegisterSourceOutput
-            (
-                TemplateDeclaration.ReadAll(context),
-                (_, declaration) => Declarations.Add(declaration)
-            );
-        }
-
         private static List<TemplateDeclaration> ReadDeclarations(string source)
         {
             DependencyCollector dependencies = DependencyCollector.CreateDefault();
@@ -48,11 +37,11 @@ namespace Pug.SourceGeneration.Tests
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
-            DeclarationCollector collector = new();
+            CollectingGenerator<TemplateDeclaration> collector = new(TemplateDeclaration.ReadAll);
 
-            CSharpGeneratorDriver.Create(collector.AsSourceGenerator()).RunGenerators(compilation);
+            CreateDriver(collector).RunGenerators(compilation);
 
-            return collector.Declarations;
+            return collector.Results;
         }
 
         private static TemplateDeclaration CreateInvalidDeclaration(string id, DiagnosticSeverity severity, string message)

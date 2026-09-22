@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -12,9 +11,7 @@ using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -27,48 +24,22 @@ namespace Pug.SourceGeneration.Tests
     internal sealed class TemplateGenerationTests : SourceGenerationTestsBase
     {
         #region Private
-
-        private sealed class GenerationCollector(ImmutableArray<TemplateDeclaration> declarations) : IIncrementalGenerator
-        {
-            public List<TemplateGeneration> Generations { get; } = [];
-
-            public void Initialize(IncrementalGeneratorInitializationContext context) => context.RegisterSourceOutput
+        private static CollectingGenerator<TemplateGeneration> CreateCollector(ImmutableArray<TemplateDeclaration> declarations) => new
+        (
+            context => TemplateGeneration.ReadAll
             (
-                TemplateGeneration.ReadAll
-                (
-                    context,
-                    context.CompilationProvider.Select((_, _) => declarations),
-                    GeneratorOptions.ReadAll(context)
-                ),
-                (_, generation) => Generations.Add(generation)
-            );
-        }
+                context,
+                context.CompilationProvider.Select((_, _) => declarations),
+                GeneratorOptions.ReadAll(context)
+            )
+        );
 
-        private sealed class TestAnalyzerConfigOptions(bool valid) : AnalyzerConfigOptions
-        {
-            public override bool TryGetValue(string key, out string value)
-            {
-                value = Path.Combine(Path.GetTempPath(), "PugTests");
-                return valid && key is "build_property.MSBuildProjectDirectory";
-            }
-        }
-
-        private static CSharpGeneratorDriver CreateDriver(GenerationCollector collector, ImmutableArray<AdditionalText> files, bool validOptions = true)
-        {
-            Mock<AnalyzerConfigOptionsProvider> mock = new(MockBehavior.Strict);
-            mock
-                .Setup(provider => provider.GlobalOptions)
-                .Returns(new TestAnalyzerConfigOptions(validOptions));
-
-            AnalyzerConfigOptionsProvider options = mock.Object;
-
-            return CSharpGeneratorDriver.Create
-            (
-                [collector.AsSourceGenerator()],
-                additionalTexts: files,
-                optionsProvider: options
-            );
-        }
+        private static CSharpGeneratorDriver CreateGenerationDriver(IIncrementalGenerator collector, ImmutableArray<AdditionalText> files, bool validOptions = true) => CreateDriver
+        (
+            collector,
+            files,
+            CreateAnalyzerConfigOptions(validOptions ? Path.Combine(Path.GetTempPath(), "PugTests") : null)
+        );
 
         private static TemplateDeclaration CreateDeclaration(string path, string member = "Page") => new
         (
@@ -94,22 +65,13 @@ namespace Pug.SourceGeneration.Tests
 
             return TemplateGeneration.Create
             (
-                new TemplateDeclaration
-                (
-                    CSharpCompilation
-                        .Create("TemplateGenerationTests", references: DependencyCollector.CreateDefault().References)
-                        .GetSpecialType(SpecialType.System_Object),
-                    templatePath,
-                    memberName,
-                    Location.None,
-                    null
-                ),
+                CreateDeclaration(templatePath, memberName),
                 new AdditionalTemplateFiles(inputs, projectDirectory, CancellationToken.None),
                 new GeneratorOptions
                 {
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
-                }, 
+                },
                 CancellationToken.None
             );
         }
@@ -418,7 +380,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration first = CreateDeclaration("Views/Page.pug");
 
-            GenerationCollector collector = new
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector
             (
                 [
                     first with { Diagnostics = [Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, Location.None, "invalid")] },
@@ -428,8 +390,8 @@ namespace Pug.SourceGeneration.Tests
                 ]
             );
 
-            GeneratorDriver driver = 
-                CreateDriver
+            GeneratorDriver driver =
+                CreateGenerationDriver
                 (
                     collector,
                     [new MemoryAdditionalText("Views/Page.pug", "p page"), new MemoryAdditionalText("Views/Other.pug", "p other")]
@@ -441,8 +403,8 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
-                    Assert.That(collector.Generations.Select(static generation => generation.GenerationKey), Is.EqualTo(new[] { first.GenerationKey, CreateDeclaration("Views/Other.pug").GenerationKey }));
-                    Assert.That(collector.Generations.All(static generation => generation.IsLowered), Is.True);
+                    Assert.That(collector.Results.Select(static generation => generation.GenerationKey), Is.EqualTo(new[] { first.GenerationKey, CreateDeclaration("Views/Other.pug").GenerationKey }));
+                    Assert.That(collector.Results.All(static generation => generation.IsLowered), Is.True);
                 }
             );
         }
@@ -450,16 +412,16 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void ReadAll_InvalidOptionsShouldProduceNoGenerations()
         {
-            GenerationCollector collector = new([CreateDeclaration("Views/Page.pug")]);
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 
-            GeneratorDriver driver = CreateDriver(collector, [], validOptions: false).RunGenerators(CSharpCompilation.Create("Consumer"));
+            GeneratorDriver driver = CreateGenerationDriver(collector, [], validOptions: false).RunGenerators(CSharpCompilation.Create("Consumer"));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
-                    Assert.That(collector.Generations, Is.Empty);
+                    Assert.That(collector.Results, Is.Empty);
                 }
             );
         }
@@ -468,19 +430,19 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("else\n  p orphan")]
         public static void ReadAll_UnrelatedEditShouldReuseSuccessfulOrFailedLowering(string source)
         {
-            GenerationCollector collector = new([CreateDeclaration("Views/Page.pug")]);
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 
             AdditionalText unrelated = new MemoryAdditionalText("Unused.pug", "p original");
 
-            GeneratorDriver driver = CreateDriver(collector, [new MemoryAdditionalText("Views/Page.pug", source), unrelated]);
+            GeneratorDriver driver = CreateGenerationDriver(collector, [new MemoryAdditionalText("Views/Page.pug", source), unrelated]);
 
             CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
 
             driver = driver.RunGenerators(compilation);
 
-            TemplateGeneration original = collector.Generations.Single();
+            TemplateGeneration original = collector.Results.Single();
 
-            collector.Generations.Clear();
+            collector.Results.Clear();
 
             driver = driver.ReplaceAdditionalText(unrelated, new MemoryAdditionalText("Unused.pug", "p changed")).RunGenerators(compilation);
 
@@ -490,7 +452,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                     Assert.That(original.IsLowered, Is.EqualTo(source is "p content"));
-                    Assert.That(collector.Generations, Is.Empty, "Equal inputs should keep the output callback cached, including failed lowering.");
+                    Assert.That(collector.Results, Is.Empty, "Equal inputs should keep the output callback cached, including failed lowering.");
                 }
             );
         }
@@ -498,17 +460,17 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void ReadAll_AddingMissingDependencyShouldReplaceCachedFailure()
         {
-            GenerationCollector collector = new([CreateDeclaration("Views/Page.pug")]);
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
 
-            GeneratorDriver driver = CreateDriver(collector, [new MemoryAdditionalText("Views/Page.pug", "include Shared.pug")]);
+            GeneratorDriver driver = CreateGenerationDriver(collector, [new MemoryAdditionalText("Views/Page.pug", "include Shared.pug")]);
 
             CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
 
             driver = driver.RunGenerators(compilation);
 
-            TemplateGeneration failed = collector.Generations.Single();
+            TemplateGeneration failed = collector.Results.Single();
 
-            collector.Generations.Clear();
+            collector.Results.Clear();
 
             driver = driver.AddAdditionalTexts([new MemoryAdditionalText("Views/Shared.pug", "p recovered")]).RunGenerators(compilation);
 
@@ -518,8 +480,8 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                     Assert.That(failed.IsValid, Is.False);
-                    Assert.That(collector.Generations.Single().IsLowered, Is.True);
-                    Assert.That(collector.Generations.Single(), Is.Not.EqualTo(failed));
+                    Assert.That(collector.Results.Single().IsLowered, Is.True);
+                    Assert.That(collector.Results.Single(), Is.Not.EqualTo(failed));
                 }
             );
         }

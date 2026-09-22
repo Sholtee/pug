@@ -4,12 +4,10 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -19,23 +17,8 @@ namespace Pug.SourceGeneration.Tests
     [TestFixture]
     internal sealed class GeneratorOptionsTests : SourceGenerationTestsBase
     {
-        private sealed class TestAnalyzerConfigOptions(IReadOnlyDictionary<string, string> values) : AnalyzerConfigOptions
-        {
-            public override IEnumerable<string> Keys => values.Keys;
-
-            public override bool TryGetValue(string key, out string value) => values.TryGetValue(key, out value!);
-        }
-
-        private static GeneratorOptions Read(string? projectDirectory, string? prefix = null)
-        {
-            Dictionary<string, string> values = [];
-            if (projectDirectory is not null)
-                values["build_property.MSBuildProjectDirectory"] = projectDirectory;
-            if (prefix is not null)
-                values["build_property.PugInternalVariableNamePrefix"] = prefix;
-
-            return GeneratorOptions.FromAnalyzerConfigOptions(new TestAnalyzerConfigOptions(values));
-        }
+        private static GeneratorOptions Read(string? projectDirectory, string? prefix = null) =>
+            GeneratorOptions.FromAnalyzerConfigOptions(CreateAnalyzerConfigOptions(projectDirectory, prefix));
 
         [SuppressMessage("Usage", "CA2208:Instantiate argument exceptions correctly", Justification = "Reproduces the message emitted by an init accessor whose implicit parameter is named 'value'.")]
         private static string GetArgumentExceptionMessage(string message) => new ArgumentException(message, "value").Message;

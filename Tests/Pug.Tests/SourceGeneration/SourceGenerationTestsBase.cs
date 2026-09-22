@@ -3,9 +3,14 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -14,6 +19,46 @@ namespace Pug.SourceGeneration.Tests
 
     internal abstract class SourceGenerationTestsBase
     {
+        private sealed class TestAnalyzerConfigOptions(IReadOnlyDictionary<string, string> values) : AnalyzerConfigOptions
+        {
+            public override IEnumerable<string> Keys => values.Keys;
+
+            public override bool TryGetValue(string key, out string value) => values.TryGetValue(key, out value!);
+        }
+
+        protected sealed class CollectingGenerator<T>(Func<IncrementalGeneratorInitializationContext, IncrementalValuesProvider<T>> createProvider) : IIncrementalGenerator
+        {
+            public List<T> Results { get; } = [];
+
+            public void Initialize(IncrementalGeneratorInitializationContext context) =>
+                context.RegisterSourceOutput(createProvider(context), (_, value) => Results.Add(value));
+        }
+
+        protected static AnalyzerConfigOptions CreateAnalyzerConfigOptions(string? projectDirectory, string? prefix = null)
+        {
+            Dictionary<string, string> values = [];
+
+            if (projectDirectory is not null)
+                values["build_property.MSBuildProjectDirectory"] = projectDirectory;
+            if (prefix is not null)
+                values["build_property.PugInternalVariableNamePrefix"] = prefix;
+
+            return new TestAnalyzerConfigOptions(values);
+        }
+
+        protected static CSharpGeneratorDriver CreateDriver(IIncrementalGenerator generator, IEnumerable<AdditionalText>? files = null, AnalyzerConfigOptions? options = null)
+        {
+            Mock<AnalyzerConfigOptionsProvider>? provider = null;
+
+            if (options is not null)
+            {
+                provider = new(MockBehavior.Strict);
+                provider.Setup(value => value.GlobalOptions).Returns(options);
+            }
+
+            return CSharpGeneratorDriver.Create([generator.AsSourceGenerator()], additionalTexts: files, optionsProvider: provider?.Object);
+        }
+
         protected static Diagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message)
         {
             Diagnostic diagnostic = value.Diagnostics!.Single();
