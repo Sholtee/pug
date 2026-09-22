@@ -7,7 +7,7 @@
       <meta name="title" content="Source-generated templates | PUG ">
       
       
-      <link rel="icon" href="favicon.ico">
+      <link rel="icon" href="pug.svg">
       <link rel="stylesheet" href="public/docfx.min.css">
       <link rel="stylesheet" href="public/main.css">
       <meta name="docfx:navrel" content="toc.html">
@@ -44,7 +44,7 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="index.html">
-            <img id="logo" class="svg" src="logo.svg" alt="PUG">
+            <img id="logo" class="svg" src="pug.svg" alt="PUG">
             PUG
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,36 +69,79 @@
         <article data-uid="">
 <h1 id="source-generated-templates">Source-generated templates</h1>
 
-<p>Source generation compiles templates that are known when the project is built.
-It produces cached, strongly typed delegates without runtime discovery or
-dynamic code generation.</p>
+<p>Source generation compiles templates during the project build and exposes
+cached, strongly typed render delegates. Installing the <code>Pug.NET</code> package
+also supplies the generator; each template and its dependencies must be
+declared as compiler inputs.</p>
 <h2 id="declare-template-inputs">Declare template inputs</h2>
-<p>Declare template files as additional compiler inputs so the generator can
-resolve entry templates, includes, and extensions without filesystem
-discovery:</p>
+<p>Add the entry templates and every file they include or extend to
+<code>AdditionalFiles</code> in your project file:</p>
 <pre><code class="lang-xml">&lt;ItemGroup&gt;
   &lt;AdditionalFiles Include=&quot;Views/**/*.pug&quot; /&gt;
 &lt;/ItemGroup&gt;
 </code></pre>
-<p>Declare each exported renderer at assembly scope with its template path, public
-data type, and exported member name:</p>
-<pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
+<p>If an include reads a file with another extension, register that file too.
+The generator reads these inputs through the compiler and does not search the
+filesystem for templates.</p>
+<p>Declare each exported renderer with an assembly attribute. For example, if
+this declaration is in <code>Templates.cs</code> beside the project file:</p>
+<pre><code class="lang-csharp">using Pug;
+
+[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
-<p>The exported member name must be a non-empty, non-keyword C# identifier. The
-data type must be public because it appears in the public property signature.</p>
+<p>The path is relative to the C# file containing the attribute. It must resolve
+inside the project directory and match a readable <code>AdditionalFiles</code> input.
+Relative includes and extensions are resolved from the template file that
+contains them. Paths are used as written; PUG does not add <code>.pug</code>.</p>
+<p>The data type must be public and usable as a closed generic type argument.
+The export name must be a non-keyword C# identifier other than <code>Templates</code>,
+and each export name must be unique in the project. Multiple names may export
+the same template and data type.</p>
+<p>For a source-generated template without model data, declare
+<code>[assembly: PugTemplate(&quot;Views/Hello.pug&quot;, &quot;Hello&quot;)]</code>.</p>
 <h2 id="render-from-the-generated-catalog">Render from the generated catalog</h2>
-<p>Each valid declaration emits an internal implementation in <code>Pug.Generated</code>
-and a cached, strongly typed property on the public assembly-scoped catalog:</p>
+<p>Each distinct template and data-type pair creates an internal implementation
+in <code>Pug.Generated</code>. Each export adds a cached, strongly typed property to the
+public <code>Pug.Templates</code> catalog:</p>
 <pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt; { Data = data });
 </code></pre>
-<p>Generated implementation holders and the aggregate <code>Pug.Templates</code> catalog are
-marked with <code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>.
-Each named implementation holder also carries <code>TemplateSourceAttribute</code>, whose
-<code>Path</code> identifies the normalized logical template source. Catalog properties
-remain free of source metadata.</p>
-<p>Export names must be unique. Paths are normalized before matching and identity
-hashing. Duplicate normalized path/data-type declarations and incompatible
-source declarations of <code>Pug.Templates</code> are reported as generator diagnostics.</p>
+<p>Generated implementation holders and the aggregate catalog carry
+<code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>. Each named
+holder also carries <code>TemplateSourceAttribute</code>, whose <code>Path</code> identifies the
+project-relative logical template source. Catalog properties do not carry
+source metadata.</p>
+<h2 id="build-diagnostics">Build diagnostics</h2>
+<p>The generator reports errors in the build output:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PUG001</code></td>
+<td>Attribute path, data type, or export name is invalid.</td>
+</tr>
+<tr>
+<td><code>PUG002</code></td>
+<td>The entry template is missing from <code>AdditionalFiles</code> or cannot be read.</td>
+</tr>
+<tr>
+<td><code>PUG003</code></td>
+<td>A template, include, or extension failed to compile. The diagnostic points to the PUG file when its location is available.</td>
+</tr>
+<tr>
+<td><code>PUG004</code></td>
+<td>Generator configuration is invalid, including a missing absolute project directory.</td>
+</tr>
+<tr>
+<td><code>PUG005</code></td>
+<td>An export name is declared more than once.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="reference-multiple-template-assemblies">Reference multiple template assemblies</h2>
 <p>Different referenced template assemblies can each define <code>Pug.Templates</code>.
 When a consumer references more than one, assign C# reference aliases and
@@ -108,15 +151,15 @@ select the intended catalog with <code>extern alias</code>:</p>
 await emails::Pug.Templates.Welcome(output, options);
 </code></pre>
 <h2 id="build-and-runtime-characteristics">Build and runtime characteristics</h2>
-<p>The generated path uses closed generic delegates and direct method groups. It
-performs no reflection, runtime discovery, dynamic loading, or dynamic code
-generation and is suitable for trimming and Native AOT. Catalog initialization
-is deferred until the static catalog is used.</p>
+<p>The generated path uses closed generic delegates and direct method groups.
+It performs no reflection, runtime discovery, dynamic loading, or dynamic
+code generation and is suitable for trimming and Native AOT. Catalog
+initialization is deferred until the static catalog is used.</p>
 <p>Generated renderer scaffolding supports C# 8.0 and later. Embedded C#
 expressions and statements are preserved as authored, so templates that use
 newer C# features require the corresponding consuming language version.</p>
-<p>See <a href="data-and-csharp.html#reserved-generated-names">reserved generated names</a> to
-configure the source generator's internal-name prefix.</p>
+<p>See <a href="data-and-csharp.html#reserved-generated-names">reserved generated names</a>
+to configure the source generator's internal-name prefix.</p>
 
 </article>
 

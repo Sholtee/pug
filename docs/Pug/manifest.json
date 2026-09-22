@@ -88,34 +88,6 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/api/Pug.Exceptions.SourceDiagnostic.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.Exceptions.SourceDiagnostic.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.Exceptions.SourceDiagnostic",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.Exceptions.SourceDiagnostic.yml\" sourcestartlinenumber=\"1\">Describes a diagnostic associated with a template source location.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/api/Pug.Exceptions.SourceDiagnosticSeverity.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.Exceptions.SourceDiagnosticSeverity.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.Exceptions.SourceDiagnosticSeverity",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.Exceptions.SourceDiagnosticSeverity.yml\" sourcestartlinenumber=\"1\">Specifies the severity of a source diagnostic.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/api/Pug.Exceptions.SourceException.yml",
       "output": {
         ".html": {
@@ -340,6 +312,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.SourceDiagnostic.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.SourceDiagnostic.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.SourceDiagnostic",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.SourceDiagnostic.yml\" sourcestartlinenumber=\"1\">Describes a diagnostic associated with a template source location.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.SourceDiagnosticSeverity.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.SourceDiagnosticSeverity.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.SourceDiagnosticSeverity",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.SourceDiagnosticSeverity.yml\" sourcestartlinenumber=\"1\">Specifies the severity of a source diagnostic.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/api/Pug.SourceDocument.yml",
       "output": {
         ".html": {
@@ -403,6 +403,16 @@
         },
         ".json": {
           "relative_path": "api/toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "../../../pug.svg",
+      "output": {
+        "resource": {
+          "relative_path": "pug.svg"
         }
       },
       "version": ""

@@ -7,7 +7,7 @@
       <meta name="title" content="Class CodeGenerationOptions | PUG ">
       
       <meta name="description" content="Configures the C# emitted for templates.">
-      <link rel="icon" href="../favicon.ico">
+      <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
       <meta name="docfx:navrel" content="../toc.html">
@@ -44,7 +44,7 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../index.html">
-            <img id="logo" class="svg" src="../logo.svg" alt="PUG">
+            <img id="logo" class="svg" src="../pug.svg" alt="PUG">
             PUG
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,7 @@ Class CodeGenerationOptions  <a class="header-action link-secondary" title="View
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed record CodeGenerationOptions : IEquatable&lt;CodeGenerationOptions&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public record CodeGenerationOptions : IEquatable&lt;CodeGenerationOptions&gt;</code></pre>
   </div>
 
 
@@ -125,6 +125,9 @@ Class CodeGenerationOptions  <a class="header-action link-secondary" title="View
     <dd>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
     </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
@@ -265,7 +268,7 @@ set the corresponding MSBuild properties in the consuming project.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string InternalVariableNamePrefix { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public string? InternalVariableNamePrefix { get; init; }</code></pre>
   </div>
 
 
@@ -282,8 +285,9 @@ set the corresponding MSBuild properties in the consuming project.</p>
 
 
   <h4 class="section" id="Pug_CodeGenerationOptions_InternalVariableNamePrefix_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The default is <code>_<em>pug</em></code>. The configured value is prepended verbatim to names such as
-<code>output</code>, <code>options</code>, <code>htmlWriter</code>, and allocator-generated locals. Template-authored
+  <div class="markdown level1 remarks"><p>The value is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when it has not been initialized. The <a class="xref" href="Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_Default">Default</a>
+instance initializes it to <code>_<em>pug</em></code>. The configured value is prepended verbatim to names such
+as <code>output</code>, <code>options</code>, <code>htmlWriter</code>, and allocator-generated locals. Template-authored
 C# and data properties must not declare names that begin with the configured prefix.</p>
 </div>
 
@@ -296,6 +300,38 @@ C# and data properties must not declare names that begin with the configured pre
     <dd><p>The assigned value is empty or is not a valid C# identifier prefix.</p>
 </dd>
   </dl>
+
+
+
+  <a id="Pug_CodeGenerationOptions_IsValid_" data-uid="Pug.CodeGenerationOptions.IsValid*"></a>
+
+  <h3 id="Pug_CodeGenerationOptions_IsValid" data-uid="Pug.CodeGenerationOptions.IsValid">
+  IsValid
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/CodeGenerationOptions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Workaround for <a href="https://github.com/dotnet/roslyn/issues/77313">https://github.com/dotnet/roslyn/issues/77313</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual bool IsValid { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
 
 
 

@@ -61,6 +61,18 @@ references:
   commentId: Overload:Pug.CodeGenerationOptions.InternalVariableNamePrefix
   fullName: Pug.CodeGenerationOptions.InternalVariableNamePrefix
   nameWithType: CodeGenerationOptions.InternalVariableNamePrefix
+- uid: Pug.CodeGenerationOptions.IsValid
+  name: IsValid
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_IsValid
+  commentId: P:Pug.CodeGenerationOptions.IsValid
+  fullName: Pug.CodeGenerationOptions.IsValid
+  nameWithType: CodeGenerationOptions.IsValid
+- uid: Pug.CodeGenerationOptions.IsValid*
+  name: IsValid
+  href: api/Pug.CodeGenerationOptions.html#Pug_CodeGenerationOptions_IsValid_
+  commentId: Overload:Pug.CodeGenerationOptions.IsValid
+  fullName: Pug.CodeGenerationOptions.IsValid
+  nameWithType: CodeGenerationOptions.IsValid
 - uid: Pug.Compilation
   name: Pug.Compilation
   href: api/Pug.Compilation.html
@@ -316,120 +328,6 @@ references:
   commentId: Overload:Pug.Exceptions.CompilationException.Errors
   fullName: Pug.Exceptions.CompilationException.Errors
   nameWithType: CompilationException.Errors
-- uid: Pug.Exceptions.SourceDiagnostic
-  name: SourceDiagnostic
-  href: api/Pug.Exceptions.SourceDiagnostic.html
-  commentId: T:Pug.Exceptions.SourceDiagnostic
-  fullName: Pug.Exceptions.SourceDiagnostic
-  nameWithType: SourceDiagnostic
-- uid: Pug.Exceptions.SourceDiagnostic.#ctor(System.String,Pug.Exceptions.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
-  name: SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_System_String_Pug_Exceptions_SourceDiagnosticSeverity_Pug_SourceLocation_Pug_SourceDocument_
-  commentId: M:Pug.Exceptions.SourceDiagnostic.#ctor(System.String,Pug.Exceptions.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
-  name.vb: New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
-  fullName: Pug.Exceptions.SourceDiagnostic.SourceDiagnostic(string, Pug.Exceptions.SourceDiagnosticSeverity, Pug.SourceLocation, Pug.SourceDocument?)
-  fullName.vb: Pug.Exceptions.SourceDiagnostic.New(String, Pug.Exceptions.SourceDiagnosticSeverity, Pug.SourceLocation, Pug.SourceDocument)
-  nameWithType: SourceDiagnostic.SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
-  nameWithType.vb: SourceDiagnostic.New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
-- uid: Pug.Exceptions.SourceDiagnostic.#ctor*
-  name: SourceDiagnostic
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic__ctor_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.#ctor
-  name.vb: New
-  fullName: Pug.Exceptions.SourceDiagnostic.SourceDiagnostic
-  fullName.vb: Pug.Exceptions.SourceDiagnostic.New
-  nameWithType: SourceDiagnostic.SourceDiagnostic
-  nameWithType.vb: SourceDiagnostic.New
-- uid: Pug.Exceptions.SourceDiagnostic.Code
-  name: Code
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code
-  commentId: P:Pug.Exceptions.SourceDiagnostic.Code
-  fullName: Pug.Exceptions.SourceDiagnostic.Code
-  nameWithType: SourceDiagnostic.Code
-- uid: Pug.Exceptions.SourceDiagnostic.Code*
-  name: Code
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Code_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.Code
-  fullName: Pug.Exceptions.SourceDiagnostic.Code
-  nameWithType: SourceDiagnostic.Code
-- uid: Pug.Exceptions.SourceDiagnostic.Document
-  name: Document
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document
-  commentId: P:Pug.Exceptions.SourceDiagnostic.Document
-  fullName: Pug.Exceptions.SourceDiagnostic.Document
-  nameWithType: SourceDiagnostic.Document
-- uid: Pug.Exceptions.SourceDiagnostic.Document*
-  name: Document
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Document_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.Document
-  fullName: Pug.Exceptions.SourceDiagnostic.Document
-  nameWithType: SourceDiagnostic.Document
-- uid: Pug.Exceptions.SourceDiagnostic.Location
-  name: Location
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location
-  commentId: P:Pug.Exceptions.SourceDiagnostic.Location
-  fullName: Pug.Exceptions.SourceDiagnostic.Location
-  nameWithType: SourceDiagnostic.Location
-- uid: Pug.Exceptions.SourceDiagnostic.Location*
-  name: Location
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Location_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.Location
-  fullName: Pug.Exceptions.SourceDiagnostic.Location
-  nameWithType: SourceDiagnostic.Location
-- uid: Pug.Exceptions.SourceDiagnostic.Message
-  name: Message
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message
-  commentId: P:Pug.Exceptions.SourceDiagnostic.Message
-  fullName: Pug.Exceptions.SourceDiagnostic.Message
-  nameWithType: SourceDiagnostic.Message
-- uid: Pug.Exceptions.SourceDiagnostic.Message*
-  name: Message
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Message_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.Message
-  fullName: Pug.Exceptions.SourceDiagnostic.Message
-  nameWithType: SourceDiagnostic.Message
-- uid: Pug.Exceptions.SourceDiagnostic.Severity
-  name: Severity
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity
-  commentId: P:Pug.Exceptions.SourceDiagnostic.Severity
-  fullName: Pug.Exceptions.SourceDiagnostic.Severity
-  nameWithType: SourceDiagnostic.Severity
-- uid: Pug.Exceptions.SourceDiagnostic.Severity*
-  name: Severity
-  href: api/Pug.Exceptions.SourceDiagnostic.html#Pug_Exceptions_SourceDiagnostic_Severity_
-  commentId: Overload:Pug.Exceptions.SourceDiagnostic.Severity
-  fullName: Pug.Exceptions.SourceDiagnostic.Severity
-  nameWithType: SourceDiagnostic.Severity
-- uid: Pug.Exceptions.SourceDiagnosticSeverity
-  name: SourceDiagnosticSeverity
-  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html
-  commentId: T:Pug.Exceptions.SourceDiagnosticSeverity
-  fullName: Pug.Exceptions.SourceDiagnosticSeverity
-  nameWithType: SourceDiagnosticSeverity
-- uid: Pug.Exceptions.SourceDiagnosticSeverity.Error
-  name: Error
-  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Error
-  commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Error
-  fullName: Pug.Exceptions.SourceDiagnosticSeverity.Error
-  nameWithType: SourceDiagnosticSeverity.Error
-- uid: Pug.Exceptions.SourceDiagnosticSeverity.Hidden
-  name: Hidden
-  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Hidden
-  commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Hidden
-  fullName: Pug.Exceptions.SourceDiagnosticSeverity.Hidden
-  nameWithType: SourceDiagnosticSeverity.Hidden
-- uid: Pug.Exceptions.SourceDiagnosticSeverity.Information
-  name: Information
-  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Information
-  commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Information
-  fullName: Pug.Exceptions.SourceDiagnosticSeverity.Information
-  nameWithType: SourceDiagnosticSeverity.Information
-- uid: Pug.Exceptions.SourceDiagnosticSeverity.Warning
-  name: Warning
-  href: api/Pug.Exceptions.SourceDiagnosticSeverity.html#Pug_Exceptions_SourceDiagnosticSeverity_Warning
-  commentId: F:Pug.Exceptions.SourceDiagnosticSeverity.Warning
-  fullName: Pug.Exceptions.SourceDiagnosticSeverity.Warning
-  nameWithType: SourceDiagnosticSeverity.Warning
 - uid: Pug.Exceptions.SourceException
   name: SourceException
   href: api/Pug.Exceptions.SourceException.html
@@ -466,13 +364,13 @@ references:
   commentId: Overload:Pug.Exceptions.SourceException.Diagnostics
   fullName: Pug.Exceptions.SourceException.Diagnostics
   nameWithType: SourceException.Diagnostics
-- uid: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.Exceptions.SourceDiagnostic},System.Exception)
+- uid: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.SourceDiagnostic},System.Exception)
   name: FromDiagnostics(IEnumerable<SourceDiagnostic>, Exception?)
-  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_System_Collections_Generic_IEnumerable_Pug_Exceptions_SourceDiagnostic__System_Exception_
-  commentId: M:Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.Exceptions.SourceDiagnostic},System.Exception)
+  href: api/Pug.Exceptions.SourceException.html#Pug_Exceptions_SourceException_FromDiagnostics_System_Collections_Generic_IEnumerable_Pug_SourceDiagnostic__System_Exception_
+  commentId: M:Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable{Pug.SourceDiagnostic},System.Exception)
   name.vb: FromDiagnostics(IEnumerable(Of SourceDiagnostic), Exception)
-  fullName: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.Exceptions.SourceDiagnostic>, System.Exception?)
-  fullName.vb: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable(Of Pug.Exceptions.SourceDiagnostic), System.Exception)
+  fullName: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic>, System.Exception?)
+  fullName.vb: Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable(Of Pug.SourceDiagnostic), System.Exception)
   nameWithType: SourceException.FromDiagnostics(IEnumerable<SourceDiagnostic>, Exception?)
   nameWithType.vb: SourceException.FromDiagnostics(IEnumerable(Of SourceDiagnostic), Exception)
 - uid: Pug.Exceptions.SourceException.FromDiagnostics*
@@ -584,6 +482,15 @@ references:
   commentId: T:Pug.PugTemplateAttribute
   fullName: Pug.PugTemplateAttribute
   nameWithType: PugTemplateAttribute
+- uid: Pug.PugTemplateAttribute.#ctor(System.String,System.String)
+  name: PugTemplateAttribute(string, string)
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_System_String_System_String_
+  commentId: M:Pug.PugTemplateAttribute.#ctor(System.String,System.String)
+  name.vb: New(String, String)
+  fullName: Pug.PugTemplateAttribute.PugTemplateAttribute(string, string)
+  fullName.vb: Pug.PugTemplateAttribute.New(String, String)
+  nameWithType: PugTemplateAttribute.PugTemplateAttribute(string, string)
+  nameWithType.vb: PugTemplateAttribute.New(String, String)
 - uid: Pug.PugTemplateAttribute.#ctor(System.String,System.Type,System.String)
   name: PugTemplateAttribute(string, Type, string)
   href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute__ctor_System_String_System_Type_System_String_
@@ -1065,6 +972,120 @@ references:
   fullName.vb: Pug.Runtime.MixinBlock.CType
   nameWithType: MixinBlock.implicit operator
   nameWithType.vb: MixinBlock.CType
+- uid: Pug.SourceDiagnostic
+  name: SourceDiagnostic
+  href: api/Pug.SourceDiagnostic.html
+  commentId: T:Pug.SourceDiagnostic
+  fullName: Pug.SourceDiagnostic
+  nameWithType: SourceDiagnostic
+- uid: Pug.SourceDiagnostic.#ctor(System.String,Pug.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
+  name: SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic__ctor_System_String_Pug_SourceDiagnosticSeverity_Pug_SourceLocation_Pug_SourceDocument_
+  commentId: M:Pug.SourceDiagnostic.#ctor(System.String,Pug.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)
+  name.vb: New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
+  fullName: Pug.SourceDiagnostic.SourceDiagnostic(string, Pug.SourceDiagnosticSeverity, Pug.SourceLocation, Pug.SourceDocument?)
+  fullName.vb: Pug.SourceDiagnostic.New(String, Pug.SourceDiagnosticSeverity, Pug.SourceLocation, Pug.SourceDocument)
+  nameWithType: SourceDiagnostic.SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
+  nameWithType.vb: SourceDiagnostic.New(String, SourceDiagnosticSeverity, SourceLocation, SourceDocument)
+- uid: Pug.SourceDiagnostic.#ctor*
+  name: SourceDiagnostic
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic__ctor_
+  commentId: Overload:Pug.SourceDiagnostic.#ctor
+  name.vb: New
+  fullName: Pug.SourceDiagnostic.SourceDiagnostic
+  fullName.vb: Pug.SourceDiagnostic.New
+  nameWithType: SourceDiagnostic.SourceDiagnostic
+  nameWithType.vb: SourceDiagnostic.New
+- uid: Pug.SourceDiagnostic.Code
+  name: Code
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Code
+  commentId: P:Pug.SourceDiagnostic.Code
+  fullName: Pug.SourceDiagnostic.Code
+  nameWithType: SourceDiagnostic.Code
+- uid: Pug.SourceDiagnostic.Code*
+  name: Code
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Code_
+  commentId: Overload:Pug.SourceDiagnostic.Code
+  fullName: Pug.SourceDiagnostic.Code
+  nameWithType: SourceDiagnostic.Code
+- uid: Pug.SourceDiagnostic.Document
+  name: Document
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Document
+  commentId: P:Pug.SourceDiagnostic.Document
+  fullName: Pug.SourceDiagnostic.Document
+  nameWithType: SourceDiagnostic.Document
+- uid: Pug.SourceDiagnostic.Document*
+  name: Document
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Document_
+  commentId: Overload:Pug.SourceDiagnostic.Document
+  fullName: Pug.SourceDiagnostic.Document
+  nameWithType: SourceDiagnostic.Document
+- uid: Pug.SourceDiagnostic.Location
+  name: Location
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Location
+  commentId: P:Pug.SourceDiagnostic.Location
+  fullName: Pug.SourceDiagnostic.Location
+  nameWithType: SourceDiagnostic.Location
+- uid: Pug.SourceDiagnostic.Location*
+  name: Location
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Location_
+  commentId: Overload:Pug.SourceDiagnostic.Location
+  fullName: Pug.SourceDiagnostic.Location
+  nameWithType: SourceDiagnostic.Location
+- uid: Pug.SourceDiagnostic.Message
+  name: Message
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Message
+  commentId: P:Pug.SourceDiagnostic.Message
+  fullName: Pug.SourceDiagnostic.Message
+  nameWithType: SourceDiagnostic.Message
+- uid: Pug.SourceDiagnostic.Message*
+  name: Message
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Message_
+  commentId: Overload:Pug.SourceDiagnostic.Message
+  fullName: Pug.SourceDiagnostic.Message
+  nameWithType: SourceDiagnostic.Message
+- uid: Pug.SourceDiagnostic.Severity
+  name: Severity
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Severity
+  commentId: P:Pug.SourceDiagnostic.Severity
+  fullName: Pug.SourceDiagnostic.Severity
+  nameWithType: SourceDiagnostic.Severity
+- uid: Pug.SourceDiagnostic.Severity*
+  name: Severity
+  href: api/Pug.SourceDiagnostic.html#Pug_SourceDiagnostic_Severity_
+  commentId: Overload:Pug.SourceDiagnostic.Severity
+  fullName: Pug.SourceDiagnostic.Severity
+  nameWithType: SourceDiagnostic.Severity
+- uid: Pug.SourceDiagnosticSeverity
+  name: SourceDiagnosticSeverity
+  href: api/Pug.SourceDiagnosticSeverity.html
+  commentId: T:Pug.SourceDiagnosticSeverity
+  fullName: Pug.SourceDiagnosticSeverity
+  nameWithType: SourceDiagnosticSeverity
+- uid: Pug.SourceDiagnosticSeverity.Error
+  name: Error
+  href: api/Pug.SourceDiagnosticSeverity.html#Pug_SourceDiagnosticSeverity_Error
+  commentId: F:Pug.SourceDiagnosticSeverity.Error
+  fullName: Pug.SourceDiagnosticSeverity.Error
+  nameWithType: SourceDiagnosticSeverity.Error
+- uid: Pug.SourceDiagnosticSeverity.Hidden
+  name: Hidden
+  href: api/Pug.SourceDiagnosticSeverity.html#Pug_SourceDiagnosticSeverity_Hidden
+  commentId: F:Pug.SourceDiagnosticSeverity.Hidden
+  fullName: Pug.SourceDiagnosticSeverity.Hidden
+  nameWithType: SourceDiagnosticSeverity.Hidden
+- uid: Pug.SourceDiagnosticSeverity.Information
+  name: Information
+  href: api/Pug.SourceDiagnosticSeverity.html#Pug_SourceDiagnosticSeverity_Information
+  commentId: F:Pug.SourceDiagnosticSeverity.Information
+  fullName: Pug.SourceDiagnosticSeverity.Information
+  nameWithType: SourceDiagnosticSeverity.Information
+- uid: Pug.SourceDiagnosticSeverity.Warning
+  name: Warning
+  href: api/Pug.SourceDiagnosticSeverity.html#Pug_SourceDiagnosticSeverity_Warning
+  commentId: F:Pug.SourceDiagnosticSeverity.Warning
+  fullName: Pug.SourceDiagnosticSeverity.Warning
+  nameWithType: SourceDiagnosticSeverity.Warning
 - uid: Pug.SourceDocument
   name: SourceDocument
   href: api/Pug.SourceDocument.html
