@@ -8,10 +8,8 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -111,56 +109,6 @@ namespace Pug.SourceGeneration.Tests
                     );
                 }
             }
-        }
-
-        [Test]
-        public static async Task PugSourceGenerator_TypedCatalogShouldCompileAndRenderIncludedInheritedTemplate()
-        {
-            const string c_source = """
-                [assembly: Pug.PugTemplate("Entry.pug", typeof(PageData), "Page")]
-
-                public sealed class PageData
-                {
-                    public string Name { get; set; } = "Ada";
-                }
-
-                public static class Consumer
-                {
-                    public static async System.Threading.Tasks.Task<string> Render()
-                    {
-                        using var output = new System.IO.MemoryStream();
-                        await Pug.Templates.Page(output, new Pug.Options<PageData> { Data = new PageData() });
-                        return System.Text.Encoding.UTF8.GetString(output.ToArray());
-                    }
-                }
-                """;
-
-            CSharpCompilation compilation = CreateCompilation(c_source);
-            GeneratorDriver driver = CreatePugDriver
-            (
-                new MemoryAdditionalText(VirtualPath("Entry.pug"), "extends Layout.pug\nblock content\n  include Fragment.pug"),
-                new MemoryAdditionalText(VirtualPath("Layout.pug"), "main\n  block content\n    p Default"),
-                new MemoryAdditionalText(VirtualPath("Fragment.pug"), "h1= Name")
-            );
-
-            driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(GeneratedSources(driver).Keys, Does.Contain("Pug.Templates.Export.Page.g.cs"));
-                    Assert.That(diagnostics.Concat(augmented.GetDiagnostics()).Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty);
-                }
-            );
-
-            using MemoryStream assemblyStream = new();
-            Assert.That(augmented.Emit(assemblyStream).Success);
-
-            Assembly assembly = Assembly.Load(assemblyStream.ToArray());
-            Task<string> render = (Task<string>) assembly.GetType("Consumer")!.GetMethod("Render")!.Invoke(null, null)!;
-
-            Assert.That(await render.ConfigureAwait(false), Is.EqualTo("<main><h1>Ada</h1></main>"));
         }
 
         [TestCaseSource(nameof(Cases))]

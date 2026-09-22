@@ -1,0 +1,20 @@
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+
+[assembly: Pug.PugTemplate("Entry.pug", typeof(PageData), "Page")]
+
+public sealed class PageData
+{
+    public string Name { get; set; } = "Ada";
+}
+
+public static class Consumer
+{
+    public static async Task<string> Render()
+    {
+        using MemoryStream output = new();
+        await Pug.Templates.Page(output, new Pug.Options<PageData> { Data = new PageData() });
+        return Encoding.UTF8.GetString(output.ToArray());
+    }
+}
