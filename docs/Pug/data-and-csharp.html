@@ -73,12 +73,12 @@
 code, attributes, and control flow.</p>
 <h2 id="data-scope">Data scope</h2>
 <p>Runtime compilation declares its data contract through
-<code>Compile&lt;TData&gt;(Stream)</code>, which returns <code>RenderDelegate&lt;TData&gt;</code>.
+<code>Compile&lt;TModel&gt;(Stream)</code>, which returns <code>RenderDelegate&lt;TModel&gt;</code>.
 Source-generated templates declare the same contract at assembly scope:</p>
 <pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
 <p>At render entry, each public readable instance property is copied from
-<code>Options&lt;TData&gt;.Data</code> into a local variable with the same name. Template
+<code>RenderingOptions&lt;TModel&gt;.Model</code> into a local variable with the same name. Template
 expressions can therefore use those properties directly, similar to
 JavaScript's <code>with</code> keyword but with C# type checking. Template data should be a
 simple POCO with cheap, side-effect-free property getters.</p>

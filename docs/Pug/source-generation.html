@@ -103,7 +103,7 @@ the same template and data type.</p>
 <p>Each distinct template and data-type pair creates an internal implementation
 in <code>Pug.Generated</code>. Each export adds a cached, strongly typed property to the
 public <code>Pug.Templates</code> catalog:</p>
-<pre><code class="lang-csharp">await Pug.Templates.Page(output, new Options&lt;PageData&gt; { Data = data });
+<pre><code class="lang-csharp">await Pug.Templates.Page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 </code></pre>
 <p>Generated implementation holders and the aggregate catalog carry
 <code>GeneratedCodeAttribute</code> and <code>ExcludeFromCodeCoverageAttribute</code>. Each named

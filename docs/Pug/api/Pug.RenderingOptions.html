@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class Options | PUG </title>
+      <title>Class RenderingOptions | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class Options | PUG ">
+      <meta name="title" content="Class RenderingOptions | PUG ">
       
       <meta name="description" content="Provides the settings used to render a template without model data.">
       <link rel="icon" href="../pug.svg">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.Options">
+        <article data-uid="Pug.RenderingOptions">
 
 
 
-  <h1 id="Pug_Options" data-uid="Pug.Options" class="text-break">
-Class Options  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_RenderingOptions" data-uid="Pug.RenderingOptions" class="text-break">
+Class RenderingOptions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -98,7 +98,7 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public record Options : IEquatable&lt;Options&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public record RenderingOptions : IEquatable&lt;RenderingOptions&gt;</code></pre>
   </div>
 
 
@@ -108,21 +108,21 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">Options</span></div>
+      <div><span class="xref">RenderingOptions</span></div>
     </dd>
   </dl>
 
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.Options.html">Options</a>&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a>&gt;</div>
     </dd>
   </dl>
 
   <dl class="typelist derived">
     <dt>Derived</dt>
     <dd>
-      <div><a class="xref" href="Pug.Options-1.html">Options&lt;TData&gt;</a></div>
+      <div><a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a></div>
     </dd>
   </dl>
 
@@ -154,8 +154,8 @@ Class Options  <a class="header-action link-secondary" title="View source" href=
 
 
 
-  <h2 id="Pug_Options_examples">Examples</h2>
-  <pre><code class="lang-csharp">Options options = new();
+  <h2 id="Pug_RenderingOptions_examples">Examples</h2>
+  <pre><code class="lang-csharp">RenderingOptions options = new();
 options = options with
 {
     Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
@@ -169,18 +169,18 @@ await render(output, options);</code></pre>
 </h2>
 
 
-  <a id="Pug_Options__ctor_" data-uid="Pug.Options.#ctor*"></a>
+  <a id="Pug_RenderingOptions__ctor_" data-uid="Pug.RenderingOptions.#ctor*"></a>
 
-  <h3 id="Pug_Options__ctor" data-uid="Pug.Options.#ctor">
-  Options()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderingOptions__ctor" data-uid="Pug.RenderingOptions.#ctor">
+  RenderingOptions()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Options()</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderingOptions()</code></pre>
   </div>
 
 
@@ -199,11 +199,11 @@ await render(output, options);</code></pre>
 </h2>
 
 
-  <a id="Pug_Options_Filters_" data-uid="Pug.Options.Filters*"></a>
+  <a id="Pug_RenderingOptions_Filters_" data-uid="Pug.RenderingOptions.Filters*"></a>
 
-  <h3 id="Pug_Options_Filters" data-uid="Pug.Options.Filters">
+  <h3 id="Pug_RenderingOptions_Filters" data-uid="Pug.RenderingOptions.Filters">
   Filters
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the case-insensitive registry of filters available to the template.</p>
@@ -227,18 +227,18 @@ await render(output, options);</code></pre>
 
 
 
-  <h4 class="section" id="Pug_Options_Filters_remarks">Remarks</h4>
+  <h4 class="section" id="Pug_RenderingOptions_Filters_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The default registry is empty.</p>
 </div>
 
 
 
 
-  <a id="Pug_Options_PrettyPrint_" data-uid="Pug.Options.PrettyPrint*"></a>
+  <a id="Pug_RenderingOptions_PrettyPrint_" data-uid="Pug.RenderingOptions.PrettyPrint*"></a>
 
-  <h3 id="Pug_Options_PrettyPrint" data-uid="Pug.Options.PrettyPrint">
+  <h3 id="Pug_RenderingOptions_PrettyPrint" data-uid="Pug.RenderingOptions.PrettyPrint">
   PrettyPrint
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets or initializes a value indicating whether rendered markup is indented.</p>
@@ -262,7 +262,7 @@ await render(output, options);</code></pre>
 
 
 
-  <h4 class="section" id="Pug_Options_PrettyPrint_remarks">Remarks</h4>
+  <h4 class="section" id="Pug_RenderingOptions_PrettyPrint_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The default is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. Indentation may introduce significant whitespace between elements.</p>
 </div>
 

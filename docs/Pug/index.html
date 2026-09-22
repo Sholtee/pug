@@ -92,7 +92,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 
 using MemoryStream output = new();
-await greeting(output, new Options());
+await greeting(output, new RenderingOptions());
 
 string html = Encoding.UTF8.GetString(output.ToArray());
 </code></pre>
@@ -110,7 +110,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
 
 using MemoryStream output = new();
-await page(output, new Options&lt;PageData&gt; { Data = new PageData(&quot;Welcome&quot;) });
+await page(output, new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
 </code></pre>
 <p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
 for the data contract, expression continuations, typed bindings, and embedded

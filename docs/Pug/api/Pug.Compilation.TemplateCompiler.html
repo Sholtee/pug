@@ -142,10 +142,10 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
   <h2 id="Pug_Compilation_TemplateCompiler_examples">Examples</h2>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-await page(output, new Options&lt;PageData&gt; { Data = data });
+await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
-await greeting(output, new Options());</code></pre>
+await greeting(output, new RenderingOptions());</code></pre>
 
 
   <h2 id="Pug_Compilation_TemplateCompiler_remarks">Remarks</h2>
@@ -192,10 +192,10 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__examples">Examples</h4>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-await page(output, new Options&lt;PageData&gt; { Data = data });
+await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
-await greeting(output, new Options());</code></pre>
+await greeting(output, new RenderingOptions());</code></pre>
 
 
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__remarks">Remarks</h4>
@@ -357,7 +357,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <a id="Pug_Compilation_TemplateCompiler_CompileFile_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile*"></a>
 
   <h3 id="Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)">
-  CompileFile&lt;TData&gt;(string, CancellationToken)
+  CompileFile&lt;TModel&gt;(string, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -366,7 +366,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileFile&lt;TData&gt;(string path, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; CompileFile&lt;TModel&gt;(string path, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -381,14 +381,14 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TData&gt;</dt>
-    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.Options-1.html">Options&lt;TData&gt;</a>.</p>
+    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
-    <dt><code>TData</code></dt>
+    <dt><code>TModel</code></dt>
     <dd><p>The model type, which must be accessible to the generated assembly.</p>
 </dd>
   </dl>
@@ -501,7 +501,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <a id="Pug_Compilation_TemplateCompiler_CompileText_" data-uid="Pug.Compilation.TemplateCompiler.CompileText*"></a>
 
   <h3 id="Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
-  CompileText&lt;TData&gt;(string, SourceDocument?, CancellationToken)
+  CompileText&lt;TModel&gt;(string, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -510,7 +510,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; CompileText&lt;TData&gt;(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; CompileText&lt;TModel&gt;(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -528,14 +528,14 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TData&gt;</dt>
-    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.Options-1.html">Options&lt;TData&gt;</a>.</p>
+    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
-    <dt><code>TData</code></dt>
+    <dt><code>TModel</code></dt>
     <dd><p>The model type, which must be accessible to the generated assembly.</p>
 </dd>
   </dl>
@@ -573,7 +573,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <a id="Pug_Compilation_TemplateCompiler_Compile_" data-uid="Pug.Compilation.TemplateCompiler.Compile*"></a>
 
   <h3 id="Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
-  Compile&lt;TData&gt;(Stream, SourceDocument?, CancellationToken)
+  Compile&lt;TModel&gt;(Stream, SourceDocument?, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompiler.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -582,7 +582,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TData&gt; Compile&lt;TData&gt;(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; Compile&lt;TModel&gt;(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -600,14 +600,14 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TData&gt;</dt>
-    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.Options-1.html">Options&lt;TData&gt;</a>.</p>
+    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
-    <dt><code>TData</code></dt>
+    <dt><code>TModel</code></dt>
     <dd><p>The model type, which must be accessible to the generated assembly.</p>
 </dd>
   </dl>

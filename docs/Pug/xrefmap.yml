@@ -263,14 +263,14 @@ references:
   fullName: Pug.Compilation.TemplateCompiler.CompileFile
   nameWithType: TemplateCompiler.CompileFile
 - uid: Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)
-  name: CompileFile<TData>(string, CancellationToken)
+  name: CompileFile<TModel>(string, CancellationToken)
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileFile__1_System_String_System_Threading_CancellationToken_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileFile``1(System.String,System.Threading.CancellationToken)
-  name.vb: CompileFile(Of TData)(String, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompiler.CompileFile<TData>(string, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(Of TData)(String, System.Threading.CancellationToken)
-  nameWithType: TemplateCompiler.CompileFile<TData>(string, CancellationToken)
-  nameWithType.vb: TemplateCompiler.CompileFile(Of TData)(String, CancellationToken)
+  name.vb: CompileFile(Of TModel)(String, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileFile<TModel>(string, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileFile(Of TModel)(String, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileFile<TModel>(string, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileFile(Of TModel)(String, CancellationToken)
 - uid: Pug.Compilation.TemplateCompiler.CompileText(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
   name: CompileText(string, SourceDocument?, CancellationToken)
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
@@ -287,23 +287,23 @@ references:
   fullName: Pug.Compilation.TemplateCompiler.CompileText
   nameWithType: TemplateCompiler.CompileText
 - uid: Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: CompileText<TData>(string, SourceDocument?, CancellationToken)
+  name: CompileText<TModel>(string, SourceDocument?, CancellationToken)
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_CompileText__1_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
   commentId: M:Pug.Compilation.TemplateCompiler.CompileText``1(System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: CompileText(Of TData)(String, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompiler.CompileText<TData>(string, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(Of TData)(String, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompiler.CompileText<TData>(string, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompiler.CompileText(Of TData)(String, SourceDocument, CancellationToken)
+  name.vb: CompileText(Of TModel)(String, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.CompileText<TModel>(string, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.CompileText(Of TModel)(String, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.CompileText<TModel>(string, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.CompileText(Of TModel)(String, SourceDocument, CancellationToken)
 - uid: Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: Compile<TData>(Stream, SourceDocument?, CancellationToken)
+  name: Compile<TModel>(Stream, SourceDocument?, CancellationToken)
   href: api/Pug.Compilation.TemplateCompiler.html#Pug_Compilation_TemplateCompiler_Compile__1_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
   commentId: M:Pug.Compilation.TemplateCompiler.Compile``1(System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: Compile(Of TData)(Stream, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompiler.Compile<TData>(System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(Of TData)(System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompiler.Compile<TData>(Stream, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompiler.Compile(Of TData)(Stream, SourceDocument, CancellationToken)
+  name.vb: Compile(Of TModel)(Stream, SourceDocument, CancellationToken)
+  fullName: Pug.Compilation.TemplateCompiler.Compile<TModel>(System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompiler.Compile(Of TModel)(System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompiler.Compile<TModel>(Stream, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompiler.Compile(Of TModel)(Stream, SourceDocument, CancellationToken)
 - uid: Pug.Exceptions
   name: Pug.Exceptions
   href: api/Pug.Exceptions.html
@@ -385,97 +385,6 @@ references:
   commentId: T:Pug.FilterDelegate
   fullName: Pug.FilterDelegate
   nameWithType: FilterDelegate
-- uid: Pug.Options
-  name: Options
-  href: api/Pug.Options.html
-  commentId: T:Pug.Options
-  fullName: Pug.Options
-  nameWithType: Options
-- uid: Pug.Options.#ctor
-  name: Options()
-  href: api/Pug.Options.html#Pug_Options__ctor
-  commentId: M:Pug.Options.#ctor
-  name.vb: New()
-  fullName: Pug.Options.Options()
-  fullName.vb: Pug.Options.New()
-  nameWithType: Options.Options()
-  nameWithType.vb: Options.New()
-- uid: Pug.Options.#ctor*
-  name: Options
-  href: api/Pug.Options.html#Pug_Options__ctor_
-  commentId: Overload:Pug.Options.#ctor
-  name.vb: New
-  fullName: Pug.Options.Options
-  fullName.vb: Pug.Options.New
-  nameWithType: Options.Options
-  nameWithType.vb: Options.New
-- uid: Pug.Options.Filters
-  name: Filters
-  href: api/Pug.Options.html#Pug_Options_Filters
-  commentId: P:Pug.Options.Filters
-  fullName: Pug.Options.Filters
-  nameWithType: Options.Filters
-- uid: Pug.Options.Filters*
-  name: Filters
-  href: api/Pug.Options.html#Pug_Options_Filters_
-  commentId: Overload:Pug.Options.Filters
-  fullName: Pug.Options.Filters
-  nameWithType: Options.Filters
-- uid: Pug.Options.PrettyPrint
-  name: PrettyPrint
-  href: api/Pug.Options.html#Pug_Options_PrettyPrint
-  commentId: P:Pug.Options.PrettyPrint
-  fullName: Pug.Options.PrettyPrint
-  nameWithType: Options.PrettyPrint
-- uid: Pug.Options.PrettyPrint*
-  name: PrettyPrint
-  href: api/Pug.Options.html#Pug_Options_PrettyPrint_
-  commentId: Overload:Pug.Options.PrettyPrint
-  fullName: Pug.Options.PrettyPrint
-  nameWithType: Options.PrettyPrint
-- uid: Pug.Options`1
-  name: Options<TData>
-  href: api/Pug.Options-1.html
-  commentId: T:Pug.Options`1
-  name.vb: Options(Of TData)
-  fullName: Pug.Options<TData>
-  fullName.vb: Pug.Options(Of TData)
-  nameWithType: Options<TData>
-  nameWithType.vb: Options(Of TData)
-- uid: Pug.Options`1.#ctor
-  name: Options()
-  href: api/Pug.Options-1.html#Pug_Options_1__ctor
-  commentId: M:Pug.Options`1.#ctor
-  name.vb: New()
-  fullName: Pug.Options<TData>.Options()
-  fullName.vb: Pug.Options(Of TData).New()
-  nameWithType: Options<TData>.Options()
-  nameWithType.vb: Options(Of TData).New()
-- uid: Pug.Options`1.#ctor*
-  name: Options
-  href: api/Pug.Options-1.html#Pug_Options_1__ctor_
-  commentId: Overload:Pug.Options`1.#ctor
-  name.vb: New
-  fullName: Pug.Options<TData>.Options
-  fullName.vb: Pug.Options(Of TData).New
-  nameWithType: Options<TData>.Options
-  nameWithType.vb: Options(Of TData).New
-- uid: Pug.Options`1.Data
-  name: Data
-  href: api/Pug.Options-1.html#Pug_Options_1_Data
-  commentId: P:Pug.Options`1.Data
-  fullName: Pug.Options<TData>.Data
-  fullName.vb: Pug.Options(Of TData).Data
-  nameWithType: Options<TData>.Data
-  nameWithType.vb: Options(Of TData).Data
-- uid: Pug.Options`1.Data*
-  name: Data
-  href: api/Pug.Options-1.html#Pug_Options_1_Data_
-  commentId: Overload:Pug.Options`1.Data
-  fullName: Pug.Options<TData>.Data
-  fullName.vb: Pug.Options(Of TData).Data
-  nameWithType: Options<TData>.Data
-  nameWithType.vb: Options(Of TData).Data
 - uid: Pug.PugTemplateAttribute
   name: PugTemplateAttribute
   href: api/Pug.PugTemplateAttribute.html
@@ -552,14 +461,105 @@ references:
   fullName: Pug.RenderDelegate
   nameWithType: RenderDelegate
 - uid: Pug.RenderDelegate`1
-  name: RenderDelegate<TData>
+  name: RenderDelegate<TModel>
   href: api/Pug.RenderDelegate-1.html
   commentId: T:Pug.RenderDelegate`1
-  name.vb: RenderDelegate(Of TData)
-  fullName: Pug.RenderDelegate<TData>
-  fullName.vb: Pug.RenderDelegate(Of TData)
-  nameWithType: RenderDelegate<TData>
-  nameWithType.vb: RenderDelegate(Of TData)
+  name.vb: RenderDelegate(Of TModel)
+  fullName: Pug.RenderDelegate<TModel>
+  fullName.vb: Pug.RenderDelegate(Of TModel)
+  nameWithType: RenderDelegate<TModel>
+  nameWithType.vb: RenderDelegate(Of TModel)
+- uid: Pug.RenderingOptions
+  name: RenderingOptions
+  href: api/Pug.RenderingOptions.html
+  commentId: T:Pug.RenderingOptions
+  fullName: Pug.RenderingOptions
+  nameWithType: RenderingOptions
+- uid: Pug.RenderingOptions.#ctor
+  name: RenderingOptions()
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions__ctor
+  commentId: M:Pug.RenderingOptions.#ctor
+  name.vb: New()
+  fullName: Pug.RenderingOptions.RenderingOptions()
+  fullName.vb: Pug.RenderingOptions.New()
+  nameWithType: RenderingOptions.RenderingOptions()
+  nameWithType.vb: RenderingOptions.New()
+- uid: Pug.RenderingOptions.#ctor*
+  name: RenderingOptions
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions__ctor_
+  commentId: Overload:Pug.RenderingOptions.#ctor
+  name.vb: New
+  fullName: Pug.RenderingOptions.RenderingOptions
+  fullName.vb: Pug.RenderingOptions.New
+  nameWithType: RenderingOptions.RenderingOptions
+  nameWithType.vb: RenderingOptions.New
+- uid: Pug.RenderingOptions.Filters
+  name: Filters
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_Filters
+  commentId: P:Pug.RenderingOptions.Filters
+  fullName: Pug.RenderingOptions.Filters
+  nameWithType: RenderingOptions.Filters
+- uid: Pug.RenderingOptions.Filters*
+  name: Filters
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_Filters_
+  commentId: Overload:Pug.RenderingOptions.Filters
+  fullName: Pug.RenderingOptions.Filters
+  nameWithType: RenderingOptions.Filters
+- uid: Pug.RenderingOptions.PrettyPrint
+  name: PrettyPrint
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_PrettyPrint
+  commentId: P:Pug.RenderingOptions.PrettyPrint
+  fullName: Pug.RenderingOptions.PrettyPrint
+  nameWithType: RenderingOptions.PrettyPrint
+- uid: Pug.RenderingOptions.PrettyPrint*
+  name: PrettyPrint
+  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_PrettyPrint_
+  commentId: Overload:Pug.RenderingOptions.PrettyPrint
+  fullName: Pug.RenderingOptions.PrettyPrint
+  nameWithType: RenderingOptions.PrettyPrint
+- uid: Pug.RenderingOptions`1
+  name: RenderingOptions<TModel>
+  href: api/Pug.RenderingOptions-1.html
+  commentId: T:Pug.RenderingOptions`1
+  name.vb: RenderingOptions(Of TModel)
+  fullName: Pug.RenderingOptions<TModel>
+  fullName.vb: Pug.RenderingOptions(Of TModel)
+  nameWithType: RenderingOptions<TModel>
+  nameWithType.vb: RenderingOptions(Of TModel)
+- uid: Pug.RenderingOptions`1.#ctor
+  name: RenderingOptions()
+  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1__ctor
+  commentId: M:Pug.RenderingOptions`1.#ctor
+  name.vb: New()
+  fullName: Pug.RenderingOptions<TModel>.RenderingOptions()
+  fullName.vb: Pug.RenderingOptions(Of TModel).New()
+  nameWithType: RenderingOptions<TModel>.RenderingOptions()
+  nameWithType.vb: RenderingOptions(Of TModel).New()
+- uid: Pug.RenderingOptions`1.#ctor*
+  name: RenderingOptions
+  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1__ctor_
+  commentId: Overload:Pug.RenderingOptions`1.#ctor
+  name.vb: New
+  fullName: Pug.RenderingOptions<TModel>.RenderingOptions
+  fullName.vb: Pug.RenderingOptions(Of TModel).New
+  nameWithType: RenderingOptions<TModel>.RenderingOptions
+  nameWithType.vb: RenderingOptions(Of TModel).New
+- uid: Pug.RenderingOptions`1.Model
+  name: Model
+  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1_Model
+  commentId: P:Pug.RenderingOptions`1.Model
+  fullName: Pug.RenderingOptions<TModel>.Model
+  fullName.vb: Pug.RenderingOptions(Of TModel).Model
+  nameWithType: RenderingOptions<TModel>.Model
+  nameWithType.vb: RenderingOptions(Of TModel).Model
+- uid: Pug.RenderingOptions`1.Model*
+  name: Model
+  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1_Model_
+  commentId: Overload:Pug.RenderingOptions`1.Model
+  fullName: Pug.RenderingOptions<TModel>.Model
+  fullName.vb: Pug.RenderingOptions(Of TModel).Model
+  nameWithType: RenderingOptions<TModel>.Model
+  nameWithType.vb: RenderingOptions(Of TModel).Model
 - uid: Pug.Runtime
   name: Pug.Runtime
   href: api/Pug.Runtime.html

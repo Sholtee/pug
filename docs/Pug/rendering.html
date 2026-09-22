@@ -71,9 +71,9 @@
 
 <p>PUG renderers emit UTF-8 markup and leave the supplied output stream open.</p>
 <h2 id="pretty-printing">Pretty printing</h2>
-<p>Renderers emit compact markup by default. Set <code>Options.PrettyPrint</code> to indent
+<p>Renderers emit compact markup by default. Set <code>RenderingOptions.PrettyPrint</code> to indent
 nested markup:</p>
-<pre><code class="lang-csharp">await greeting(output, new Options
+<pre><code class="lang-csharp">await greeting(output, new RenderingOptions
 {
     PrettyPrint = true
 });

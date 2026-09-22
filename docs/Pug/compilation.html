@@ -79,13 +79,13 @@ using Pug.Compilation;
 TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
 
-await page(output, new Options&lt;PageData&gt; { Data = data });
+await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 </code></pre>
 <p>A template that does not use model data can be compiled without a type
-argument. Its renderer accepts non-generic <code>Options</code> containing the filter
+argument. Its renderer accepts non-generic <code>RenderingOptions</code> containing the filter
 registry:</p>
 <pre><code class="lang-csharp">RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
-await greeting(output, new Options());
+await greeting(output, new RenderingOptions());
 </code></pre>
 <p>Every <code>TemplateCompiler</code> compilation method accepts an optional cancellation
 token. Cancellation stops composition, parsing, lowering, or Roslyn compilation

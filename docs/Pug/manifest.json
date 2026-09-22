@@ -130,34 +130,6 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/api/Pug.Options-1.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.Options-1.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.Options<TData>",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.Options-1.yml\" sourcestartlinenumber=\"1\">Provides the strongly typed data and named filters used to render a template.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
-      "source_relative_path": "../../../BIN/DOC/api/Pug.Options.yml",
-      "output": {
-        ".html": {
-          "relative_path": "api/Pug.Options.html"
-        }
-      },
-      "version": "",
-      "Uid": null,
-      "IsMRef": true,
-      "Title": "Pug.Options",
-      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.Options.yml\" sourcestartlinenumber=\"1\">Provides the settings used to render a template without model data.</p>\n"
-    },
-    {
-      "type": "ManagedReference",
       "source_relative_path": "../../../BIN/DOC/api/Pug.PugTemplateAttribute.yml",
       "output": {
         ".html": {
@@ -181,7 +153,7 @@
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Pug.RenderDelegate<TData>",
+      "Title": "Pug.RenderDelegate<TModel>",
       "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.RenderDelegate-1.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer.</p>\n"
     },
     {
@@ -197,6 +169,34 @@
       "IsMRef": true,
       "Title": "Pug.RenderDelegate",
       "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.RenderDelegate.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer that does not require model data.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.RenderingOptions-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.RenderingOptions-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.RenderingOptions<TModel>",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.RenderingOptions-1.yml\" sourcestartlinenumber=\"1\">Provides the strongly typed model and settings used to render a template.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "../../../BIN/DOC/api/Pug.RenderingOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Pug.RenderingOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Pug.RenderingOptions",
+      "Summary": "<p sourcefile=\"../../../BIN/DOC/api/Pug.RenderingOptions.yml\" sourcestartlinenumber=\"1\">Provides the settings used to render a template without model data.</p>\n"
     },
     {
       "type": "ManagedReference",

@@ -98,7 +98,7 @@ Delegate RenderDelegate  <a class="header-action link-secondary" title="View sou
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public delegate ValueTask RenderDelegate(Stream output, Options options)</code></pre>
+    <pre><code class="lang-csharp hljs">public delegate ValueTask RenderDelegate(Stream output, RenderingOptions options)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -106,7 +106,7 @@ Delegate RenderDelegate  <a class="header-action link-secondary" title="View sou
     <dt><code>output</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
     <dd><p>The stream receiving UTF-8 markup. The renderer leaves it open.</p>
 </dd>
-    <dt><code>options</code> <a class="xref" href="Pug.Options.html">Options</a></dt>
+    <dt><code>options</code> <a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a></dt>
     <dd><p>The render settings, including registered filters.</p>
 </dd>
   </dl>
@@ -127,7 +127,7 @@ Delegate RenderDelegate  <a class="header-action link-secondary" title="View sou
 
   <h2 id="Pug_RenderDelegate_examples">Examples</h2>
   <pre><code class="lang-csharp">RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
-await render(output, new Options());</code></pre>
+await render(output, new RenderingOptions());</code></pre>
 
 
 

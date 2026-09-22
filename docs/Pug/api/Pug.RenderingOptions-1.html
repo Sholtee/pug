@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class Options&lt;TData&gt; | PUG </title>
+      <title>Class RenderingOptions&lt;TModel&gt; | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class Options&lt;TData&gt; | PUG ">
+      <meta name="title" content="Class RenderingOptions&lt;TModel&gt; | PUG ">
       
-      <meta name="description" content="Provides the strongly typed data and named filters used to render a template.">
+      <meta name="description" content="Provides the strongly typed model and settings used to render a template.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.Options`1">
+        <article data-uid="Pug.RenderingOptions`1">
 
 
 
-  <h1 id="Pug_Options_1" data-uid="Pug.Options`1" class="text-break">
-Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_RenderingOptions_1" data-uid="Pug.RenderingOptions`1" class="text-break">
+Class RenderingOptions&lt;TModel&gt;  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -93,20 +93,20 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Provides the strongly typed data and named filters used to render a template.</p>
+  <div class="markdown summary"><p>Provides the strongly typed model and settings used to render a template.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed record Options&lt;TData&gt; : Options, IEquatable&lt;Options&gt;, IEquatable&lt;Options&lt;TData&gt;&gt; where TData : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed record RenderingOptions&lt;TModel&gt; : RenderingOptions, IEquatable&lt;RenderingOptions&gt;, IEquatable&lt;RenderingOptions&lt;TModel&gt;&gt; where TModel : notnull</code></pre>
   </div>
 
 
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
-    <dt><code>TData</code></dt>
-    <dd><p>The template data type.</p>
+    <dt><code>TModel</code></dt>
+    <dd><p>The template model type.</p>
 </dd>
   </dl>
 
@@ -114,16 +114,16 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><a class="xref" href="Pug.Options.html">Options</a></div>
-      <div><span class="xref">Options&lt;TData&gt;</span></div>
+      <div><a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a></div>
+      <div><span class="xref">RenderingOptions&lt;TModel&gt;</span></div>
     </dd>
   </dl>
 
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.Options.html">Options</a>&gt;</div>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.Options-1.html">Options</a>&lt;TData&gt;&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a>&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions</a>&lt;TModel&gt;&gt;</div>
     </dd>
   </dl>
 
@@ -132,10 +132,10 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
     <dt>Inherited Members</dt>
     <dd>
     <div>
-      <a class="xref" href="Pug.Options.html#Pug_Options_Filters">Options.Filters</a>
+      <a class="xref" href="Pug.RenderingOptions.html#Pug_RenderingOptions_Filters">RenderingOptions.Filters</a>
     </div>
     <div>
-      <a class="xref" href="Pug.Options.html#Pug_Options_PrettyPrint">Options.PrettyPrint</a>
+      <a class="xref" href="Pug.RenderingOptions.html#Pug_RenderingOptions_PrettyPrint">RenderingOptions.PrettyPrint</a>
     </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
@@ -159,8 +159,8 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
 
 
 
-  <h2 id="Pug_Options_1_examples">Examples</h2>
-  <pre><code class="lang-csharp">await render(output, new Options&lt;PageData&gt; { Data = data });</code></pre>
+  <h2 id="Pug_RenderingOptions_1_examples">Examples</h2>
+  <pre><code class="lang-csharp">await render(output, new RenderingOptions&lt;PageData&gt; { Model = data });</code></pre>
 
 
 
@@ -169,18 +169,18 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
 </h2>
 
 
-  <a id="Pug_Options_1__ctor_" data-uid="Pug.Options`1.#ctor*"></a>
+  <a id="Pug_RenderingOptions_1__ctor_" data-uid="Pug.RenderingOptions`1.#ctor*"></a>
 
-  <h3 id="Pug_Options_1__ctor" data-uid="Pug.Options`1.#ctor">
-  Options()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderingOptions_1__ctor" data-uid="Pug.RenderingOptions`1.#ctor">
+  RenderingOptions()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Options()</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderingOptions()</code></pre>
   </div>
 
 
@@ -199,19 +199,19 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
 </h2>
 
 
-  <a id="Pug_Options_1_Data_" data-uid="Pug.Options`1.Data*"></a>
+  <a id="Pug_RenderingOptions_1_Model_" data-uid="Pug.RenderingOptions`1.Model*"></a>
 
-  <h3 id="Pug_Options_1_Data" data-uid="Pug.Options`1.Data">
-  Data
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Options.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderingOptions_1_Model" data-uid="Pug.RenderingOptions`1.Model">
+  Model
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets or initializes the template data object.</p>
+  <div class="markdown level1 summary"><p>Gets or initializes the template model.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public required TData Data { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public required TModel Model { get; init; }</code></pre>
   </div>
 
 
@@ -220,14 +220,14 @@ Class Options&lt;TData&gt;  <a class="header-action link-secondary" title="View 
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><span class="xref">TData</span></dt>
+    <dt><span class="xref">TModel</span></dt>
     <dd></dd>
   </dl>
 
 
 
 
-  <h4 class="section" id="Pug_Options_1_Data_remarks">Remarks</h4>
+  <h4 class="section" id="Pug_RenderingOptions_1_Model_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>Generated render code exposes all public readable instance properties as statically typed locals.</p>
 </div>
 
