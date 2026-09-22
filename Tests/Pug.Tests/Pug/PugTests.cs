@@ -74,7 +74,7 @@ namespace Pug.Tests
                     output,
                     RegisterFilters
                     (
-                        new Options
+                        new RenderingOptions
                         {
                             PrettyPrint = prettyPrint
                         }
@@ -97,9 +97,9 @@ namespace Pug.Tests
                     output,
                     RegisterFilters
                     (
-                        new Options<PugTestData>
+                        new RenderingOptions<PugTestData>
                         {
-                            Data = data,
+                            Model = data,
                             PrettyPrint = prettyPrint
                         }
                     )

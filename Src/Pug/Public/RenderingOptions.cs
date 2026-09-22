@@ -1,5 +1,5 @@
 /********************************************************************************
-* Options.cs                                                                    *
+* RenderingOptions.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -13,7 +13,7 @@ namespace Pug
     /// </summary>
     /// <example>
     /// <code>
-    /// Options options = new();
+    /// RenderingOptions options = new();
     /// options = options with
     /// {
     ///     Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
@@ -21,7 +21,7 @@ namespace Pug
     /// await render(output, options);
     /// </code>
     /// </example>
-    public record Options
+    public record RenderingOptions
     {
         /// <summary>
         /// Gets the case-insensitive registry of filters available to the template.
@@ -40,24 +40,24 @@ namespace Pug
     }
 
     /// <summary>
-    /// Provides the strongly typed data and named filters used to render a template.
+    /// Provides the strongly typed model and settings used to render a template.
     /// </summary>
-    /// <typeparam name="TData">The template data type.</typeparam>
+    /// <typeparam name="TModel">The template model type.</typeparam>
     /// <example>
     /// <code>
-    /// await render(output, new Options&lt;PageData&gt; { Data = data });
+    /// await render(output, new RenderingOptions&lt;PageData&gt; { Model = data });
     /// </code>
     /// </example>
-    public sealed record Options<TData> : Options where TData : notnull
+    public sealed record RenderingOptions<TModel> : RenderingOptions where TModel : notnull
     {
         /// <summary>
-        /// Gets or initializes the template data object.
+        /// Gets or initializes the template model.
         /// </summary>
         /// <remarks>
         /// Generated render code exposes all public readable instance properties as statically typed locals.
         /// </remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-        public required TData Data
+        public required TModel Model
         {
             get;
             init => field = value ?? throw new ArgumentNullException(nameof(value));

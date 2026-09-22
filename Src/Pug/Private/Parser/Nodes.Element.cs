@@ -20,13 +20,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
     /// </summary>
-    internal sealed record ElementAttribute
-    (
-        SourceSpan Source,
-        string Name,
-        CSharpSyntax<ExpressionSyntax>? Expression,
-        bool MustEscape
-    ) : ElementAttributeItem(Source)
+    internal sealed record ElementAttribute(SourceSpan Source, string Name, CSharpSyntax<ExpressionSyntax>? Expression, bool MustEscape) : ElementAttributeItem(Source)
     {
         private static CSharpSyntax<ExpressionSyntax> CreateStaticValue(string value) => new
         (
@@ -103,14 +97,7 @@ namespace Pug.Parser
     /// <summary>
     /// Represents an element.
     /// </summary>
-    internal sealed record ElementNode
-    (
-        SourceSpan Source,
-        CSharpSyntax<ExpressionSyntax> Name,
-        IReadOnlyList<ElementAttributeItem> Attributes,
-        bool IsSelfClosing,
-        Block Body
-    ) : Node(Source)
+    internal sealed record ElementNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Name, IReadOnlyList<ElementAttributeItem> Attributes, bool IsSelfClosing, Block Body) : Node(Source)
     {
         #region Private
         private static CSharpSyntax<ExpressionSyntax> CreateStaticName(string value) => new

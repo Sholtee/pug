@@ -5,7 +5,7 @@ The fixtures in this directory are adapted from the
 
 Each runnable case has a `.pug` input and a matching output snapshot. A `.html`
 snapshot expects compact output, while a `.pretty` snapshot contains the expected
-indented output and enables `Options.PrettyPrint`. Cases that need model data also
+indented output and enables `RenderingOptions.PrettyPrint`. Cases that need model data also
 have a sibling `.json` file, which is deserialized into the public, strongly typed
 `PugTestData` contract. JSON property matching is case-insensitive. Cases without
 JSON continue to use the model-free compiler API.

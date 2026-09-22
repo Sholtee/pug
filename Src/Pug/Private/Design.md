@@ -25,9 +25,9 @@ flowchart TD
     lower -->|Runtime| emit["Roslyn emit + assembly loader"]
     lower -->|Build time| publish["Generated C# + Pug.Templates catalog"]
     publish --> build["Consumer C# compilation"]
-    emit --> renderer["RenderDelegate / RenderDelegate{TData}"]
+    emit --> renderer["RenderDelegate / RenderDelegate{TModel}"]
     build --> renderer
-    options["Render options: data, filters, formatting"] --> render["Invoke generated render method"]
+    options["Render options: model, filters, formatting"] --> render["Invoke generated render method"]
     renderer --> render
     render --> helpers["Runtime helpers: HtmlWriter, attributes, filters, iteration"]
     helpers --> output["UTF-8 markup in the output stream"]
@@ -62,8 +62,8 @@ unchanged results. Neither path needs to read or parse templates while rendering
   come from registered `AdditionalFiles`. The generator emits implementation
   holders and a `Pug.Templates` catalog into the consumer's compilation, which owns
   assembly references and C# compilation.
-- **Rendering.** The caller invokes a delegate with an output stream and `Options`
-  or `Options<TData>`. Generated code reads model properties, executes template
+- **Rendering.** The caller invokes a delegate with an output stream and `RenderingOptions`
+  or `RenderingOptions<TModel>`. Generated code reads model properties, executes template
   C#, and uses runtime helpers to write markup. Filters and pretty-printing are
   selected per render. The delegate returns a `ValueTask` and leaves the output
   stream open.

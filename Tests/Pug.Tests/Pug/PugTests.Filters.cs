@@ -53,7 +53,7 @@ namespace Pug.Tests
             )
         );
 
-        private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : Options => options with
+        private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : RenderingOptions => options with
         {
             Filters = options.Filters.AddRange(s_filters)
         };

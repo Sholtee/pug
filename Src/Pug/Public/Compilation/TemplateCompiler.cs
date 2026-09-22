@@ -32,10 +32,10 @@ namespace Pug.Compilation
     /// <code>
     /// TemplateCompiler compiler = new(CompilationOptions.Default);
     /// RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
-    /// await page(output, new Options&lt;PageData&gt; { Data = data });
+    /// await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
     ///
     /// RenderDelegate greeting = compiler.CompileText("h1 Hello");
-    /// await greeting(output, new Options());
+    /// await greeting(output, new RenderingOptions());
     /// </code>
     /// </example>
     /// <remarks>
@@ -50,15 +50,15 @@ namespace Pug.Compilation
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
             output,
-            new Options<object>
+            new RenderingOptions<object>
             {
-                Data = s_noData,
+                Model = s_noData,
                 Filters = options.Filters,
                 PrettyPrint = options.PrettyPrint
             }
         );
 
-        private RenderDelegate<TData> Compile<TData>(TextReader source, SourceDocument? document, CancellationToken cancellationToken) where TData : notnull
+        private RenderDelegate<TModel> Compile<TModel>(TextReader source, SourceDocument? document, CancellationToken cancellationToken) where TModel : notnull
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -69,7 +69,7 @@ namespace Pug.Compilation
 
             LoweringRequest request = LoweringRequest.CreateForRuntime
             (
-                typeof(TData),
+                typeof(TModel),
                 document?.Name,
                 dependencyCollector,
                 codeGenerationOptions: options.CodeGeneration
@@ -82,7 +82,7 @@ namespace Pug.Compilation
                 assemblyName = reuseNamedRenderer ? typeName : $"Pug.Generated.{Guid.NewGuid():N}";
 
             Assembly
-                contextAssembly = typeof(TData).Assembly,
+                contextAssembly = typeof(TModel).Assembly,
                 assembly = reuseNamedRenderer
                     ? CompiledAssemblyCache.GetOrAdd
                     (
@@ -97,9 +97,9 @@ namespace Pug.Compilation
                     )
                     : CompileAssembly();
 
-            return (RenderDelegate<TData>) Delegate.CreateDelegate
+            return (RenderDelegate<TModel>) Delegate.CreateDelegate
             (
-                typeof(RenderDelegate<TData>),
+                typeof(RenderDelegate<TModel>),
                 assembly.GetType(typeName, throwOnError: true),
                 DocumentLowerer.RenderMethodName.Text,
                 ignoreCase: false,
@@ -148,11 +148,11 @@ namespace Pug.Compilation
         /// <summary>
         /// Compiles a source stream into a strongly typed renderer.
         /// </summary>
-        /// <typeparam name="TData">The model type, which must be accessible to the generated assembly.</typeparam>
+        /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
         /// <param name="source">The UTF-8 source stream, read from its current position and left open. A byte-order mark can select another encoding.</param>
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <param name="cancellationToken">A token that can cancel compilation.</param>
-        /// <returns>A reusable renderer accepting <see cref="Options{TData}"/>.</returns>
+        /// <returns>A reusable renderer accepting <see cref="RenderingOptions{TModel}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
         /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
@@ -160,7 +160,7 @@ namespace Pug.Compilation
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TData> Compile<TData>(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull
+        public RenderDelegate<TModel> Compile<TModel>(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
         {
             using StreamReader reader = new
             (
@@ -170,7 +170,7 @@ namespace Pug.Compilation
                 bufferSize: 1024,
                 leaveOpen: true
             );
-            return Compile<TData>(reader, document, cancellationToken);
+            return Compile<TModel>(reader, document, cancellationToken);
         }
 
         /// <summary>
@@ -191,21 +191,21 @@ namespace Pug.Compilation
         /// <summary>
         /// Compiles template text into a strongly typed renderer.
         /// </summary>
-        /// <typeparam name="TData">The model type, which must be accessible to the generated assembly.</typeparam>
+        /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
         /// <param name="source">The Pug template text.</param>
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <param name="cancellationToken">A token that can cancel compilation.</param>
-        /// <returns>A reusable renderer accepting <see cref="Options{TData}"/>.</returns>
+        /// <returns>A reusable renderer accepting <see cref="RenderingOptions{TModel}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TData> CompileText<TData>(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TData : notnull
+        public RenderDelegate<TModel> CompileText<TModel>(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
         {
             using StringReader reader = new(source);
-            return Compile<TData>(reader, document, cancellationToken);
+            return Compile<TModel>(reader, document, cancellationToken);
         }
 
         /// <summary>
@@ -228,10 +228,10 @@ namespace Pug.Compilation
         /// <summary>
         /// Compiles a template file into a strongly typed renderer.
         /// </summary>
-        /// <typeparam name="TData">The model type, which must be accessible to the generated assembly.</typeparam>
+        /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
         /// <param name="path">The template path, relative to the current directory or absolute.</param>
         /// <param name="cancellationToken">A token that can cancel compilation.</param>
-        /// <returns>A reusable renderer accepting <see cref="Options{TData}"/>.</returns>
+        /// <returns>A reusable renderer accepting <see cref="RenderingOptions{TModel}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="path"/> is empty or invalid.</exception>
         /// <exception cref="NotSupportedException"><paramref name="path"/> has an unsupported format.</exception>
@@ -241,11 +241,11 @@ namespace Pug.Compilation
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TData> CompileFile<TData>(string path, CancellationToken cancellationToken = default) where TData : notnull
+        public RenderDelegate<TModel> CompileFile<TModel>(string path, CancellationToken cancellationToken = default) where TModel : notnull
         {
             SourceDocument document = new(path, Path.GetFullPath(path));
             using TextReader reader = options.SourceFactory(document);
-            return Compile<TData>(reader, document, cancellationToken);
+            return Compile<TModel>(reader, document, cancellationToken);
         }
     }
 }

@@ -56,7 +56,7 @@ namespace Pug.ASTLowerer
                                         (
                                             SyntaxKind.SimpleMemberAccessExpression,
                                             context.Options,
-                                            IdentifierName(nameof(Options<object>.Data))
+                                            IdentifierName(nameof(RenderingOptions<object>.Model))
                                         ),
                                         IdentifierName(property.Key)
                                     )
@@ -98,7 +98,7 @@ namespace Pug.ASTLowerer
                                                 (
                                                     SyntaxKind.SimpleMemberAccessExpression,
                                                     context.Options,
-                                                    IdentifierName(nameof(Options.PrettyPrint))
+                                                    IdentifierName(nameof(RenderingOptions.PrettyPrint))
                                                 ),
                                                 MemberAccessExpression
                                                 (
@@ -158,7 +158,7 @@ namespace Pug.ASTLowerer
                             ),
                             Parameter(context.Options.Identifier).WithType
                             (
-                                CreateType(context, typeof(Options<>), context.Request.DataType)
+                                CreateType(context, typeof(RenderingOptions<>), context.Request.DataType)
                             )
                         ]
                     )

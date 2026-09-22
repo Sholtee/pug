@@ -31,7 +31,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate greeting = compiler.CompileText("h1 Hello");
 
 using MemoryStream output = new();
-await greeting(output, new Options());
+await greeting(output, new RenderingOptions());
 
 string html = Encoding.UTF8.GetString(output.ToArray());
 ```
@@ -54,7 +54,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 RenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
 
 using MemoryStream output = new();
-await page(output, new Options<PageData> { Data = new PageData("Welcome") });
+await page(output, new RenderingOptions<PageData> { Model = new PageData("Welcome") });
 ```
 
 Expressions are C#, not JavaScript. See [template data and C#](data-and-csharp.md)
