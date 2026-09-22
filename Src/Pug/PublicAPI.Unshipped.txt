@@ -29,6 +29,9 @@ Pug.Exceptions.CompilationException
 Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
 Pug.Exceptions.SourceException
 Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
+Pug.RenderingOptionsExtensions
+Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!)
+Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!).WithFilter(string! filterName, Pug.FilterDelegate! filterDelegate) -> TOptions!
 Pug.SourceDiagnostic
 Pug.SourceDiagnostic.Code.get -> string?
 Pug.SourceDiagnostic.Code.init -> void
