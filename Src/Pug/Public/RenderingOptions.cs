@@ -14,10 +14,7 @@ namespace Pug
     /// <example>
     /// <code>
     /// RenderingOptions options = new();
-    /// options = options with
-    /// {
-    ///     Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
-    /// };
+    /// options = options.WithFilter("markdown", RenderMarkdownAsync);
     /// await render(output, options);
     /// </code>
     /// </example>
@@ -27,8 +24,12 @@ namespace Pug
         /// Gets the case-insensitive registry of filters available to the template.
         /// </summary>
         /// <remarks>The default registry is empty.</remarks>
-        public ImmutableDictionary<string, FilterDelegate> Filters { get; init; } =
-            ImmutableDictionary.Create<string, FilterDelegate>(StringComparer.OrdinalIgnoreCase);
+        /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+        public ImmutableDictionary<string, FilterDelegate> Filters
+        {
+            get;
+            init => field = value ?? throw new ArgumentNullException(nameof(value));
+        } = ImmutableDictionary.Create<string, FilterDelegate>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Gets or initializes a value indicating whether rendered markup is indented.
@@ -61,6 +62,35 @@ namespace Pug
         {
             get;
             init => field = value ?? throw new ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// Provides extension methods for creating rendering options with registered filters.
+    /// </summary>
+    public static class RenderingOptionsExtensions
+    {
+        extension<TOptions>(TOptions options) where TOptions : RenderingOptions
+        {
+            /// <summary>
+            /// Creates a copy of the rendering options with the specified filter registered.
+            /// </summary>
+            /// <param name="filterName">The case-insensitive name used to invoke the filter from a template.</param>
+            /// <param name="filterDelegate">The filter implementation.</param>
+            /// <returns>A copy of the rendering options containing the registered filter.</returns>
+            /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
+            /// <exception cref="ArgumentException">A filter with the same name and a different implementation is already registered.</exception>
+            public TOptions WithFilter(string filterName, FilterDelegate filterDelegate)
+            {
+                return options with
+                {
+                    Filters = options.Filters.Add
+                    (
+                        filterName ?? throw new ArgumentNullException(nameof(filterName)),
+                        filterDelegate ?? throw new ArgumentNullException(nameof(filterDelegate))
+                    )
+                };
+            }
         }
     }
 }

@@ -40,14 +40,11 @@ namespace Pug.Tests
         );
 
         [Test]
-        public static void Filters_ShouldBeCaseInsensitiveAndImmutable()
+        public static void WithFilter_ShouldAddCaseInsensitiveFilterWithoutMutatingOptions()
         {
             RenderingOptions options = new();
             FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
-            RenderingOptions updatedOptions = options with
-            {
-                Filters = options.Filters.Add("markdown", filter)
-            };
+            RenderingOptions updatedOptions = options.WithFilter("markdown", filter);
 
             Assert.Multiple(() =>
             {
@@ -55,6 +52,40 @@ namespace Pug.Tests
                 Assert.That(updatedOptions.Filters["markdown"], Is.SameAs(filter));
                 Assert.That(updatedOptions.Filters["MARKDOWN"], Is.SameAs(filter));
             });
+        }
+
+        [Test]
+        public static void WithFilter_ShouldThrowForNullName()
+        {
+            FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>
+            (
+                () => new RenderingOptions().WithFilter(null!, filter)
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("filterName"));
+        }
+
+        [Test]
+        public static void WithFilter_ShouldThrowForNullDelegate()
+        {
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>
+            (
+                static () => new RenderingOptions().WithFilter("markdown", null!)
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("filterDelegate"));
+        }
+
+        [Test]
+        public static void WithFilter_ShouldThrowForExistingNameWithDifferentDelegate()
+        {
+            FilterDelegate first = static (_, _) => new ValueTask<string>("first");
+            FilterDelegate second = static (_, _) => new ValueTask<string>("second");
+            RenderingOptions options = new RenderingOptions().WithFilter("markdown", first);
+
+            Assert.Throws<ArgumentException>(() => options.WithFilter("MARKDOWN", second));
         }
 
         [Test]

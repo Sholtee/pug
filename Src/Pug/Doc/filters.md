@@ -10,10 +10,7 @@ RenderingOptions<PageData> options = new()
 {
     Model = new PageData("Welcome", 1)
 };
-options = options with
-{
-    Filters = options.Filters.Add("markdown", RenderMarkdownAsync)
-};
+options = options.WithFilter("markdown", RenderMarkdownAsync);
 ```
 
 PugJS filters run at compile time and receive their blocks as literal text, so
