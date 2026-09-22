@@ -80,7 +80,7 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase("Page")]
         [TestCase("Alias")]
-        public static void PugSourceGenerator_RemovedAliasShouldRetainSharedImplementation(string remainingExport)
+        public static void PugSourceGenerator_RemovedOneExportShouldRetainSharedImplementation(string remainingExport)
         {
             GeneratorDriver driver = Run
             (

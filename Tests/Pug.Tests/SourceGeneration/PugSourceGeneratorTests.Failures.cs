@@ -60,7 +60,7 @@ namespace Pug.SourceGeneration.Tests
 
                     yield return new TestCaseData(expectedFile).SetName
                     (
-                        $"{nameof(PugSourceGenerator_ShouldReportExpectedDiagnosticsForInvalidFile)}({caseName})"
+                        $"{nameof(PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile)}({caseName})"
                     );
                 }
             }
@@ -91,6 +91,11 @@ namespace Pug.SourceGeneration.Tests
                     AssertDiagnostic(result.Diagnostics.Single(), "PUG005", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Pug.Templates.Export.", StringComparison.Ordinal)), Is.EqualTo(1));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)), Is.EqualTo(1));
+                    Assert.That
+                    (
+                        result.GeneratedSources.Single(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)).SourceText.ToString(),
+                        Does.Contain("First").And.Not.Contain("Second")
+                    );
                 }
             );
         }
@@ -119,7 +124,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [TestCaseSource(nameof(InvalidCases))]
-        public static void PugSourceGenerator_ShouldReportExpectedDiagnosticsForInvalidFile(string expectedFile)
+        public static void PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile(string expectedFile)
         {
             string
                 fixtureDirectory = Path.GetDirectoryName(expectedFile)!,
