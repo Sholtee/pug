@@ -1,13 +1,39 @@
 #nullable enable
 const Pug.CodeGenerationOptions.DefaultInternalVariableNamePrefix = "__pug_" -> string!
+override Pug.CodeGenerationOptions.Equals(object? obj) -> bool
+override Pug.CodeGenerationOptions.GetHashCode() -> int
+override Pug.CodeGenerationOptions.ToString() -> string!
+override Pug.Compilation.CompilationOptions.Equals(object? obj) -> bool
+override Pug.Compilation.CompilationOptions.GetHashCode() -> int
+override Pug.Compilation.CompilationOptions.ToString() -> string!
+override Pug.RenderingOptions.Equals(object? obj) -> bool
+override Pug.RenderingOptions.GetHashCode() -> int
+override Pug.RenderingOptions.ToString() -> string!
+override Pug.RenderingOptions<TModel>.<Clone>$() -> Pug.RenderingOptions!
+override Pug.RenderingOptions<TModel>.Equals(object? obj) -> bool
+override Pug.RenderingOptions<TModel>.GetHashCode() -> int
+override Pug.RenderingOptions<TModel>.ToString() -> string!
+override Pug.SourceDiagnostic.Equals(object? obj) -> bool
+override Pug.SourceDiagnostic.GetHashCode() -> int
+override Pug.SourceDiagnostic.ToString() -> string!
+override Pug.SourceDocument.Equals(object? obj) -> bool
+override Pug.SourceDocument.GetHashCode() -> int
+override Pug.SourceDocument.ToString() -> string!
+override Pug.SourceLocation.GetHashCode() -> int
+override sealed Pug.RenderingOptions<TModel>.Equals(Pug.RenderingOptions? other) -> bool
 Pug.CodeGenerationOptions
+Pug.CodeGenerationOptions.CodeGenerationOptions() -> void
+Pug.CodeGenerationOptions.CodeGenerationOptions(Pug.CodeGenerationOptions! original) -> void
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.get -> string?
 Pug.CodeGenerationOptions.InternalVariableNamePrefix.init -> void
 Pug.Compilation.CompilationOptions
+Pug.Compilation.CompilationOptions.<Clone>$() -> Pug.Compilation.CompilationOptions!
 Pug.Compilation.CompilationOptions.AssemblyLoader.get -> Pug.Compilation.ICompiledAssemblyLoader!
 Pug.Compilation.CompilationOptions.AssemblyLoader.init -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.init -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.get -> Pug.CodeGenerationOptions!
+Pug.Compilation.CompilationOptions.CompilationOptions() -> void
+Pug.Compilation.CompilationOptions.Equals(Pug.Compilation.CompilationOptions? other) -> bool
 Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutable.ImmutableList<System.Reflection.Assembly!>!
 Pug.Compilation.CompilationOptions.References.init -> void
 Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>!
@@ -29,13 +55,19 @@ Pug.Exceptions.CompilationException
 Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
 Pug.Exceptions.SourceException
 Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
+Pug.RenderingOptions.RenderingOptions() -> void
+Pug.RenderingOptions.RenderingOptions(Pug.RenderingOptions! original) -> void
+Pug.RenderingOptions<TModel>.Equals(Pug.RenderingOptions<TModel>? other) -> bool
+Pug.RenderingOptions<TModel>.RenderingOptions() -> void
 Pug.RenderingOptionsExtensions
 Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!)
 Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!).WithFilter(string! filterName, Pug.FilterDelegate! filterDelegate) -> TOptions!
 Pug.SourceDiagnostic
+Pug.SourceDiagnostic.<Clone>$() -> Pug.SourceDiagnostic!
 Pug.SourceDiagnostic.Code.get -> string?
 Pug.SourceDiagnostic.Code.init -> void
 Pug.SourceDiagnostic.Document.get -> Pug.SourceDocument?
+Pug.SourceDiagnostic.Equals(Pug.SourceDiagnostic? other) -> bool
 Pug.SourceDiagnostic.Location.get -> Pug.SourceLocation
 Pug.SourceDiagnostic.Message.get -> string!
 Pug.SourceDiagnostic.Severity.get -> Pug.SourceDiagnosticSeverity
@@ -45,7 +77,14 @@ Pug.SourceDiagnosticSeverity.Error = 3 -> Pug.SourceDiagnosticSeverity
 Pug.SourceDiagnosticSeverity.Hidden = 0 -> Pug.SourceDiagnosticSeverity
 Pug.SourceDiagnosticSeverity.Information = 1 -> Pug.SourceDiagnosticSeverity
 Pug.SourceDiagnosticSeverity.Warning = 2 -> Pug.SourceDiagnosticSeverity
+Pug.SourceDocument.<Clone>$() -> Pug.SourceDocument!
+Pug.SourceDocument.Deconstruct(out string! Name, out string? FilePath) -> void
+Pug.SourceDocument.Equals(Pug.SourceDocument? other) -> bool
+Pug.SourceLocation.Deconstruct(out int Line, out int Column) -> void
+Pug.SourceLocation.Equals(Pug.SourceLocation other) -> bool
 static Pug.CodeGenerationOptions.Default.get -> Pug.CodeGenerationOptions!
+static Pug.CodeGenerationOptions.operator !=(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
+static Pug.CodeGenerationOptions.operator ==(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.Default.get -> Pug.Compilation.CompilationOptions!
 Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.FilterDelegate
@@ -81,5 +120,31 @@ Pug.SourceLocation.SourceLocation(int Line, int Column) -> void
 Pug.TemplateSourceAttribute
 Pug.TemplateSourceAttribute.Path.get -> string!
 Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
+static Pug.Compilation.CompilationOptions.operator !=(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
+static Pug.Compilation.CompilationOptions.operator ==(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
 static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
+static Pug.RenderingOptions.operator !=(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
+static Pug.RenderingOptions.operator ==(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
+static Pug.RenderingOptions<TModel>.operator !=(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool
+static Pug.RenderingOptions<TModel>.operator ==(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool
+static Pug.RenderingOptionsExtensions.WithFilter<TOptions>(this TOptions! options, string! filterName, Pug.FilterDelegate! filterDelegate) -> TOptions!
+static Pug.SourceDiagnostic.operator !=(Pug.SourceDiagnostic? left, Pug.SourceDiagnostic? right) -> bool
+static Pug.SourceDiagnostic.operator ==(Pug.SourceDiagnostic? left, Pug.SourceDiagnostic? right) -> bool
+static Pug.SourceDocument.operator !=(Pug.SourceDocument? left, Pug.SourceDocument? right) -> bool
+static Pug.SourceDocument.operator ==(Pug.SourceDocument? left, Pug.SourceDocument? right) -> bool
+static Pug.SourceLocation.operator !=(Pug.SourceLocation left, Pug.SourceLocation right) -> bool
+static Pug.SourceLocation.operator ==(Pug.SourceLocation left, Pug.SourceLocation right) -> bool
+virtual Pug.CodeGenerationOptions.<Clone>$() -> Pug.CodeGenerationOptions!
+virtual Pug.CodeGenerationOptions.EqualityContract.get -> System.Type!
+virtual Pug.CodeGenerationOptions.Equals(Pug.CodeGenerationOptions? other) -> bool
 virtual Pug.CodeGenerationOptions.IsValid.get -> bool
+virtual Pug.CodeGenerationOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Pug.FilterDelegate.Invoke(string! content, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> System.Threading.Tasks.ValueTask<string!>
+virtual Pug.RenderDelegate.Invoke(System.IO.Stream! output, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask
+virtual Pug.RenderDelegate<TModel>.Invoke(System.IO.Stream! output, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask
+virtual Pug.RenderingOptions.<Clone>$() -> Pug.RenderingOptions!
+virtual Pug.RenderingOptions.EqualityContract.get -> System.Type!
+virtual Pug.RenderingOptions.Equals(Pug.RenderingOptions? other) -> bool
+virtual Pug.RenderingOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Pug.SourceLocation.Equals(object obj) -> bool
+~override Pug.SourceLocation.ToString() -> string
