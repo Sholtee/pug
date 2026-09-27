@@ -62,6 +62,10 @@ code are collected automatically. Additional assemblies must be non-dynamic
 and have physical assembly files. Their direct dependencies must also be
 loadable.
 
+Reusing a `TemplateCompiler` reuses framework and application assembly metadata 
+while each compilation independently selects its references and collects
+dependencies.
+
 ### Template source loading
 
 `CompilationOptions.SourceFactory` can replace filesystem reads for entry

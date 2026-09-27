@@ -36,7 +36,8 @@ await greeting(output, new RenderingOptions());
 string html = Encoding.UTF8.GetString(output.ToArray());
 ```
 
-Keep the compiled delegate and reuse it for subsequent renders. See
+Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
+`TemplateCompiler` also reuses assembly metadata across compilations. See
 [runtime compilation](compilation.md) for file compilation, assembly
 references, custom source loading, optional named-template reuse, custom
 assembly loading for isolated hosts, cooperative cancellation, and lifecycle

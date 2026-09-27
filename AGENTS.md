@@ -27,6 +27,10 @@ Use shell reads such as `Get-Content` only for narrow patch context, exact diffs
 
 Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files.
 
+## Design Documentation
+
+Keep `Design.md` files concise: describe responsibilities, workflow, key decisions, and important constraints. Link to source or related documentation instead of repeating implementation details or method-by-method walkthroughs.
+
 ## Internal Code Conventions
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
