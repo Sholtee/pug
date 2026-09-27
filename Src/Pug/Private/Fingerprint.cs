@@ -102,11 +102,23 @@ namespace Pug
                 BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(1), payload.Length);
 
                 algorithm.TransformBlock(header, 0, header.Length, null, 0);
-                algorithm.TransformBlock(payload, 0, payload.Length, null, 0);
+                if (payload.Length > 0)
+                    algorithm.TransformBlock(payload, 0, payload.Length, null, 0);
             }
 
             algorithm.TransformFinalBlock([], 0, 0);
-            return BitConverter.ToString(algorithm.Hash).Replace("-", string.Empty);
+            const string c_hexDigits = "0123456789ABCDEF";
+
+            byte[] hash = algorithm.Hash;
+            Span<char> characters = stackalloc char[hash.Length * 2];
+
+            for (int i = 0; i < hash.Length; i++)
+            {
+                characters[i * 2] = c_hexDigits[hash[i] >> 4];
+                characters[i * 2 + 1] = c_hexDigits[hash[i] & 0xF];
+            }
+
+            return characters.ToString();
         }
     }
 }
