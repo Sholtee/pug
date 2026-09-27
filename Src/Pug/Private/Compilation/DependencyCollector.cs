@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
@@ -13,36 +12,39 @@ using Microsoft.CodeAnalysis;
 
 namespace Pug.Compilation
 {
+    using Properties;
+
     /// <summary>
     /// Collects the types and assembly references required by a runtime compilation.
     /// </summary>
-    internal sealed class DependencyCollector(AssemblyReferenceList references)
+    /// <param name="referenceProvider">The provider supplying reusable reference entries and resolving dependencies.</param>
+    internal sealed class DependencyCollector(AssemblyReferenceProvider referenceProvider)
     {
-        private static readonly ConcurrentDictionary<string, Assembly> s_loadedAssemblies = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, AssemblyReferenceEntry> _referencesBySimpleName = CreateInitialReferences(referenceProvider);
 
         /// <summary>
-        /// Gets an already loaded assembly or loads the assembly identified by <paramref name="assemblyName"/>.
+        /// Creates the compilation's reference dictionary from framework entries, falling back to runtime entries.
         /// </summary>
-        private static Assembly GetOrLoadAssembly(AssemblyName assemblyName) => s_loadedAssemblies.GetOrAdd
-        (
-            assemblyName.FullName!,
-            static fullName =>
-            {
-                foreach (Assembly loadedAssembly in AppDomain.CurrentDomain.GetAssemblies())
-                    if (string.Equals(loadedAssembly.GetName().FullName, fullName, StringComparison.OrdinalIgnoreCase))
-                        return loadedAssembly;
+        private static Dictionary<string, AssemblyReferenceEntry> CreateInitialReferences(AssemblyReferenceProvider referenceProvider)
+        {
+            IReadOnlyDictionary<string, AssemblyReferenceEntry> initialReferences = referenceProvider.FrameworkReferences ?? referenceProvider.RuntimeReferences;
 
-                return Assembly.Load(fullName);
-            }
-        );
+            Dictionary<string, AssemblyReferenceEntry> result = new(initialReferences.Count, StringComparer.OrdinalIgnoreCase);
+
+            foreach (KeyValuePair<string, AssemblyReferenceEntry> kvp in initialReferences)
+                result.Add(kvp.Key, kvp.Value);
+
+            return result;
+        }
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly HashSet<Type> _types = [];
 
         /// <summary>
-        /// Adds <paramref name="type"/> and the containing assembly's dependencies.
+        /// Registers <paramref name="type"/> and collects its containing assembly's dependencies.
         /// </summary>
-        /// <returns>The metadata reference declaring <paramref name="type"/>.</returns>
+        /// <param name="type">The type to register; array, pointer, and by-reference types are unwrapped to their element type.</param>
+        /// <returns>The metadata reference declaring the registered type.</returns>
         public MetadataReference AddType(Type type)
         {
             if (type.HasElementType)
@@ -55,30 +57,48 @@ namespace Pug.Compilation
         /// <summary>
         /// Adds an assembly and its dependencies to the compilation references.
         /// </summary>
+        /// <param name="assembly">The assembly whose reference and dependencies are required.</param>
+        /// <returns>The selected metadata reference for <paramref name="assembly"/>.</returns>
+        /// <exception cref="InvalidOperationException"><paramref name="assembly"/> is dynamic.</exception>
         public MetadataReference AddAssembly(Assembly assembly)
         {
-            MetadataReference result = references.GetOrAdd(assembly, out bool added);
+            if (assembly.IsDynamic)
+                throw new InvalidOperationException(Resources.AssemblyReferenceList_DynamicAssembly);
 
-            if (added)
-                foreach (AssemblyName dependency in assembly.GetReferencedAssemblies())
-                    AddAssembly(GetOrLoadAssembly(dependency));
+            AssemblyName assemblyName = assembly.GetName();
+
+            if (_referencesBySimpleName.TryGetValue(assemblyName.Name, out AssemblyReferenceEntry storedReference) && HasSufficientVersion(storedReference.Name, assemblyName))
+                return storedReference.Reference;
+
+            if (referenceProvider.RuntimeReferences.TryGetValue(assemblyName.Name, out storedReference) && HasSufficientVersion(storedReference.Name, assemblyName))
+                return storedReference.Reference;
+
+            // Select the additional entry, replacing any lower-version entry for the same simple name.
+            MetadataReference result = (_referencesBySimpleName[assemblyName.Name] = referenceProvider.GetOrAddReferenceEntry(assembly)).Reference;
+
+            foreach (AssemblyName dependency in assembly.GetReferencedAssemblies())
+                AddAssembly(referenceProvider.GetOrLoadAssembly(dependency));
 
             return result;
+
+            static bool HasSufficientVersion(AssemblyName available, AssemblyName requested) => available.Version!.CompareTo(requested.Version) >= 0;
         }
 
         /// <summary>
-        /// Gets the registered types.
+        /// Gets the registered types after element-type normalization.
         /// </summary>
-        public IReadOnlyCollection<Type> Types => _types;
+        public IEnumerable<Type> Types => _types;
 
         /// <summary>
-        /// Gets the references collected for the compilation.
+        /// Gets the Roslyn metadata references selected for this compilation, resolving entries as they are enumerated.
         /// </summary>
-        public IReadOnlyCollection<MetadataReference> References => references;
-
-        /// <summary>
-        /// Creates a collector initialized with the active framework's contract assemblies.
-        /// </summary>
-        public static DependencyCollector CreateDefault() => new(AssemblyReferenceList.CreateFrameworkProvided());
+        public IEnumerable<MetadataReference> MetadataReferences
+        {
+            get
+            {
+                foreach (AssemblyReferenceEntry reference in _referencesBySimpleName.Values)
+                    yield return reference.Reference;
+            }
+        }
     }
 }
