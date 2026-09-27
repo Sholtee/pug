@@ -8,7 +8,6 @@ using System.IO;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
 
-using Microsoft.CodeAnalysis;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests

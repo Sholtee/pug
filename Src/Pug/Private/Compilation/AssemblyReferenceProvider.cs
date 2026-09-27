@@ -43,7 +43,7 @@ namespace Pug.Compilation
                 {
                     assemblyReferenceEntry = new AssemblyReferenceEntry(assemblyPath);
                 }
-                catch
+                catch(BadImageFormatException)
                 {
                     continue;
                 }
