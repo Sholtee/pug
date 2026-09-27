@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -23,48 +22,47 @@ namespace Pug.Compilation
     internal static class CompiledAssemblyCache
     {
         #region Private
+        private sealed class AssemblyEntry
+        {
+            private Assembly? _assembly;
+
+            private Assembly Initialize(CompiledAssemblyRequest request)
+            {
+                lock (this)
+                {
+                    if (_assembly is not null)
+                        return _assembly;
+
+                    // Another compiler may have loaded this type with context resolution disabled.
+                    Assembly assembly =
+                        request.Loader.Find(request.ContextAssembly, request.TypeName)
+                        ?? request.Factory();
+
+                    Volatile.Write(ref _assembly, assembly);
+                    return assembly;
+                }
+            }
+
+            public Assembly GetOrAdd(CompiledAssemblyRequest request) =>
+                Volatile.Read(ref _assembly) ?? Initialize(request);
+        }
+
         private sealed class AssemblyCache
         {
-            private readonly ConcurrentDictionary<string, Lazy<Assembly>> _assemblies = new(StringComparer.Ordinal);
-
-            // Keep the capturing factory on the miss path so cache hits do not allocate a closure.
-            private Lazy<Assembly> Add(CompiledAssemblyRequest request) => _assemblies.GetOrAdd
-            (
-                request.AssemblyName,
-                _ => new Lazy<Assembly>
-                (
-                    // Another compiler may have loaded this type with context resolution disabled.
-                    () => request.Loader.Find(request.ContextAssembly, request.TypeName) ?? request.Factory(),
-                    LazyThreadSafetyMode.ExecutionAndPublication
-                )
-            );
+            private readonly ConcurrentDictionary<string, AssemblyEntry> _assemblies = new(StringComparer.Ordinal);
 
             /// <summary>
             /// Coordinates one build per assembly name without blocking unrelated templates.
             /// </summary>
             public Assembly GetOrAdd(CompiledAssemblyRequest request)
             {
-                if (!_assemblies.TryGetValue(request.AssemblyName, out Lazy<Assembly>? operation))
-                    operation = Add(request);
+                AssemblyEntry entry = _assemblies.GetOrAdd
+                (
+                    request.AssemblyName,
+                    static _ => new AssemblyEntry()
+                );
 
-                try
-                {
-                    return operation.Value;
-                }
-                catch
-                {
-                    // ExecutionAndPublication caches factory exceptions in the Lazy instance.
-                    // Remove the failed operation so a later call can retry, then rethrow
-                    // the original exception.
-                    ICollection<KeyValuePair<string, Lazy<Assembly>>> coll = _assemblies;
-
-                    coll.Remove
-                    (
-                        new KeyValuePair<string, Lazy<Assembly>>(request.AssemblyName, operation)
-                    );
-
-                    throw;
-                }
+                return entry.GetOrAdd(request);
             }
         }
 
