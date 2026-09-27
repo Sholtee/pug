@@ -52,7 +52,10 @@ namespace Pug.Compilation
             assemblyImage.Seek(0, SeekOrigin.Begin);
 
             if (assemblyImage is MemoryStream memoryImage)
+            {
+                memoryImage.Position = memoryImage.Length;
                 return Assembly.Load(memoryImage.ToArray());
+            }
 
             using MemoryStream image = new();
 
