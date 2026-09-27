@@ -8,6 +8,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Pug.Compilation
@@ -16,7 +17,7 @@ namespace Pug.Compilation
     /// Supplies reusable assembly reference entries and resolves assemblies for a runtime compiler.
     /// </summary>
     /// <remarks>Each <see cref="TemplateCompiler"/> owns a provider shared by its compilations.</remarks>
-    internal sealed class AssemblyReferenceProvider
+    internal sealed class AssemblyReferenceProvider(IAssemblyLoader assemblyLoader)
     {
         #region Private
         private const string c_dllSearchPattern = "*.dll";
@@ -26,7 +27,9 @@ namespace Pug.Compilation
             Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
         );
 
-        private readonly ConcurrentDictionary<string, Assembly> _loadedAssemblies = new(StringComparer.OrdinalIgnoreCase);
+        // ConditionalWeakTable lets an entry disappear when its referencing assembly is otherwise unreachable
+        // so a long-lived compiler won't prevent collectible contexts from unloading.
+        private readonly ConditionalWeakTable<Assembly, ConcurrentDictionary<string, Assembly>> _loadedAssemblies = new();
 
         /// <summary>
         /// Creates deferred reference entries keyed by simple assembly name, skipping files whose identities cannot be read.
@@ -43,7 +46,7 @@ namespace Pug.Compilation
                 {
                     assemblyReferenceEntry = new AssemblyReferenceEntry(assemblyPath);
                 }
-                catch(BadImageFormatException)
+                catch (BadImageFormatException)
                 {
                     continue;
                 }
@@ -177,21 +180,33 @@ namespace Pug.Compilation
         #endregion
 
         /// <summary>
-        /// Gets a cached assembly, finds an already loaded assembly with the requested identity, or loads it.
+        /// Creates a provider using the default assembly loader.
         /// </summary>
+        public AssemblyReferenceProvider() : this(DefaultAssemblyLoader.Instance) { }
+
+        /// <summary>
+        /// Gets a cached dependency or resolves it through the configured loader.
+        /// </summary>
+        /// <param name="contextAssembly">The referencing assembly that identifies the loading scope.</param>
         /// <param name="assemblyName">The full assembly identity to resolve.</param>
-        /// <returns>The resolved assembly, cached by its full identity.</returns>
-        public Assembly GetOrLoadAssembly(AssemblyName assemblyName) => _loadedAssemblies.GetOrAdd
-        (
-            assemblyName.FullName,
-            static fullName =>
-                Array.Find
-                (
-                    AppDomain.CurrentDomain.GetAssemblies(),
-                    asm => string.Equals(asm.GetName().FullName, fullName, StringComparison.OrdinalIgnoreCase)
-                )
-                ?? Assembly.Load(fullName)
-        );
+        /// <returns>The resolved assembly, cached by referencing assembly and full identity.</returns>
+        public Assembly GetOrLoadAssembly(Assembly contextAssembly, AssemblyName assemblyName)
+        {
+            ConcurrentDictionary<string, Assembly> loadedAssemblies = _loadedAssemblies.GetValue
+            (
+                contextAssembly,
+                static _ => new ConcurrentDictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase)
+            );
+
+            if (loadedAssemblies.TryGetValue(assemblyName.FullName, out Assembly assembly))
+                return assembly;
+
+            return loadedAssemblies.GetOrAdd
+            (
+                assemblyName.FullName,
+                assemblyLoader.Resolve(contextAssembly, assemblyName)
+            );
+        }
 
         /// <summary>
         /// Gets deferred entries for framework contract assemblies, keyed by simple name, or <see langword="null"/> when unavailable.

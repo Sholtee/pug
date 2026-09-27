@@ -124,21 +124,28 @@ assemblies using the APIs available in .NET Standard 2.0. This portable behavior
 does not select a dedicated `System.Runtime.Loader.AssemblyLoadContext`.
 
 When a model type belongs to a dedicated context, supply an
-`ICompiledAssemblyLoader` that finds and loads generated assemblies in the
-context associated with the supplied model assembly. This is required by some
+`IAssemblyLoader` that finds and loads generated assemblies in the
+context associated with the supplied model assembly, and resolves dependencies
+in the context of the assembly declaring each reference. This is required by some
 test runners and plug-in hosts to preserve runtime type identity:
 
 ```csharp
 CompilationOptions options = CompilationOptions.Default with
 {
-    AssemblyLoader = new AssemblyLoadContextCompiledAssemblyLoader()
+    AssemblyLoader = new AssemblyLoadContextLoader()
 };
 TemplateCompiler compiler = new(options);
 ```
 
 The repository test project contains a complete, tested
-[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextCompiledAssemblyLoader.cs)
+[AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
 that can be copied into a .NET Core or modern .NET application.
+
+The loader implements three operations: `Find` locates a generated type, `Load`
+loads an emitted assembly image, and `Resolve` resolves a dependency by assembly
+identity. `Find` and `Load` receive the model assembly; `Resolve` receives the
+referencing assembly, including at each step of transitive dependency traversal.
+All operations must support concurrent calls.
 
 ## Compilation lifecycle
 
@@ -149,7 +156,8 @@ does not reload or unload compiled templates. It does not reuse runtime
 compilations unless `CompilationOptions.ReuseNamedRenderers` is enabled for a
 named template.
 
-The compiled assembly loader controls where generated renderers are loaded.
+The assembly loader controls dependency resolution and where generated renderers
+are loaded.
 Use a context-aware implementation when the model comes from an isolated
 plug-in or test context so strongly typed delegates retain compatible runtime
 type identities.

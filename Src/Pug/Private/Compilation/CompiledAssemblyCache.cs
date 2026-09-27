@@ -14,7 +14,7 @@ namespace Pug.Compilation
     /// <summary>
     /// Describes a context-scoped compiled assembly resolution.
     /// </summary>
-    internal readonly record struct CompiledAssemblyRequest(Assembly ContextAssembly, ICompiledAssemblyLoader Loader, string AssemblyName, string TypeName, Func<Assembly> Factory);
+    internal readonly record struct CompiledAssemblyRequest(Assembly ContextAssembly, IAssemblyLoader Loader, string AssemblyName, string TypeName, Func<Assembly> Factory);
 
     /// <summary>
     /// Coordinates runtime template compilation for each model assembly.

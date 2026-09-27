@@ -40,8 +40,10 @@ Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 `TemplateCompiler` also reuses assembly metadata across compilations. See
 [runtime compilation](compilation.md) for file compilation, assembly
 references, custom source loading, optional named-template reuse, custom
-assembly loading for isolated hosts, cooperative cancellation, and lifecycle
-details.
+assembly loading and dependency resolution through `IAssemblyLoader` for isolated
+hosts, cooperative cancellation, and lifecycle details.
+`IAssemblyLoader.Find` reports ambiguous loaded type names with
+`AmbiguousMatchException`.
 
 ### Render model data
 

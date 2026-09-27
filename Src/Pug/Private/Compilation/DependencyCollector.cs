@@ -77,7 +77,7 @@ namespace Pug.Compilation
             MetadataReference result = (_referencesBySimpleName[assemblyName.Name] = referenceProvider.GetOrAddReferenceEntry(assembly)).Reference;
 
             foreach (AssemblyName dependency in assembly.GetReferencedAssemblies())
-                AddAssembly(referenceProvider.GetOrLoadAssembly(dependency));
+                AddAssembly(referenceProvider.GetOrLoadAssembly(assembly, dependency));
 
             return result;
 

@@ -29,14 +29,14 @@ namespace Pug.Compilation
     public sealed record CompilationOptions
     {
         /// <summary>
-        /// Gets the strategy used to find and load assemblies produced by runtime template compilation.
+        /// Gets the strategy used to resolve dependencies and find and load generated assemblies.
         /// </summary>
         /// <remarks>
         /// The default searches the current application domain and loads assemblies using APIs available
         /// in .NET Standard 2.0. Supply a custom implementation when model types are loaded into an isolated
         /// runtime assembly-loading scope. The loader must support concurrent calls.
         /// </remarks>
-        public ICompiledAssemblyLoader AssemblyLoader { get; init; } = DefaultCompiledAssemblyLoader.Instance;
+        public IAssemblyLoader AssemblyLoader { get; init; } = DefaultAssemblyLoader.Instance;
 
         /// <summary>
         /// Gets the settings that control generated C# identifiers and scaffolding.

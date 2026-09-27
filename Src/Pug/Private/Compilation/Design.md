@@ -23,7 +23,7 @@ entries are shared within a compiler; optional named-assembly reuse spans compil
 | [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Discovers and caches reference entries and resolves assemblies. |
 | [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Holds an assembly identity, path, and lazy metadata reference. |
 | [CompiledAssemblyCache](CompiledAssemblyCache.cs) | Coordinates named-assembly resolution across compilers. |
-| [DefaultCompiledAssemblyLoader](DefaultCompiledAssemblyLoader.cs) | Finds generated types and loads emitted images. |
+| [DefaultAssemblyLoader](DefaultAssemblyLoader.cs) | Resolves dependencies, finds generated types, and loads emitted images. |
 
 ## Workflow
 
@@ -54,7 +54,9 @@ references, the model, and types required by generated code.
 Additional entries are cached by assembly location, sharing metadata across
 assembly instances for the same path while keeping different paths separate.
 Path comparison ignores case on Windows and is ordinal elsewhere; resolved
-reflection assemblies are cached separately by full identity. Metadata
+reflection assemblies are cached separately by referencing assembly and full
+dependency identity, with weak referencing-assembly keys. Resolution delegates
+to the configured loader and failures are not cached. Metadata
 is created synchronously on first use, reused thereafter, and retried on failure.
 Each compilation traverses its own dependencies and resolves only selected
 entries, so previously cached additions do not become implicit inputs.
@@ -63,8 +65,9 @@ Provider caches last for the compiler's lifetime.
 
 ## Assembly loading and reuse
 
-[ICompiledAssemblyLoader](../../Public/Compilation/ICompiledAssemblyLoader.cs)
-discovers and loads assemblies using the model assembly as context. The default
+[IAssemblyLoader](../../Public/Compilation/IAssemblyLoader.cs)
+resolves dependencies using the referencing assembly as context, and discovers
+and loads generated assemblies using the model assembly as context. The default
 loader searches the current application domain and uses `Assembly.Load`; custom
 loaders must support concurrent calls. The compiler disposes the image stream
 after loading.

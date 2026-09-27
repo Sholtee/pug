@@ -49,7 +49,7 @@ namespace Pug.Compilation
         #region Private
         private static readonly object s_noData = new();
 
-        private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new();
+        private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
 
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
