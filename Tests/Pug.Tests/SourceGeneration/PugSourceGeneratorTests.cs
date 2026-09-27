@@ -81,10 +81,10 @@ namespace Pug.SourceGeneration.Tests
 
         private static IReadOnlyCollection<MetadataReference> CreateReferences()
         {
-            DependencyCollector dependencies = DependencyCollector.CreateDefault();
+            DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
             dependencies.AddType(typeof(Pug.Tests.PugTestData));
-            return dependencies.References;
+            return [..dependencies.MetadataReferences];
         }
         #endregion
 

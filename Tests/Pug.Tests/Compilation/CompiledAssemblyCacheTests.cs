@@ -30,7 +30,7 @@ namespace Pug.Compilation.Tests
             (
                 CSharpSyntaxTree.ParseText("public sealed class GeneratedType { }").GetCompilationUnitRoot(),
                 $"Pug.Generated.{Guid.NewGuid():N}",
-                AssemblyReferenceList.CreateFrameworkProvided(),
+                new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
                 image
             );
 

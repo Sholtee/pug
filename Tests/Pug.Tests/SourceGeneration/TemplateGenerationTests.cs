@@ -43,7 +43,7 @@ namespace Pug.SourceGeneration.Tests
 
         private static TemplateDeclaration CreateDeclaration(string path, string member = "Page") => new
         (
-            CSharpCompilation.Create("Models", references: DependencyCollector.CreateDefault().References).GetSpecialType(SpecialType.System_Object),
+            CSharpCompilation.Create("Models", references: new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences).GetSpecialType(SpecialType.System_Object),
             path,
             member,
             Location.None,

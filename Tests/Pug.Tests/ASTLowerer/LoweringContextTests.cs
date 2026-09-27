@@ -51,7 +51,7 @@ namespace Pug.ASTLowerer.Tests
 
         private static LoweringContext CreateContext(bool requiresSerializableOutput)
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), "Views/Page.pug", dependencyCollector, requiresSerializableOutput);
 
             return new LoweringContext(new LoweringRuleSet(), request, dependencyCollector, DocumentMode.NonTerse);
@@ -296,7 +296,7 @@ namespace Pug.ASTLowerer.Tests
         {
             LoweringRuleSet rules = new();
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             LoweringContext context = new(rules, request, dependencyCollector, DocumentMode.NonTerse);
 
             Assert.That(context.DependencyCollector, Is.SameAs(dependencyCollector));
