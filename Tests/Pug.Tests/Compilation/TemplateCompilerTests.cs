@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -19,9 +20,16 @@ namespace Pug.Compilation.Tests
     internal static class TemplateCompilerTests
     {
         #region Private
-        private sealed class TrackingCompiledAssemblyLoader : ICompiledAssemblyLoader
+        private sealed class TrackingAssemblyLoader : IAssemblyLoader
         {
-            private readonly ICompiledAssemblyLoader _inner = TestCompilationOptions.Default.AssemblyLoader;
+            private readonly IAssemblyLoader _inner = TestCompilationOptions.Default.AssemblyLoader;
+
+            /// <inheritdoc/>
+            public Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName)
+            {
+                Resolutions.Enqueue((contextAssembly, assemblyName));
+                return _inner.Resolve(contextAssembly, assemblyName);
+            }
 
             /// <inheritdoc/>
             public Assembly? Find(Assembly contextAssembly, string typeName) => _inner.Find(contextAssembly, typeName);
@@ -41,6 +49,8 @@ namespace Pug.Compilation.Tests
             public long? ImagePosition { get; private set; }
 
             public int LoadCount { get; private set; }
+
+            public ConcurrentQueue<(Assembly Context, AssemblyName Name)> Resolutions { get; } = new();
         }
 
         private static void WithTemporaryFile(string source, Action<string> test)
@@ -130,7 +140,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_ReuseNamedRenderersShouldCompileAnonymousTemplatesIndependently()
         {
-            TrackingCompiledAssemblyLoader loader = new();
+            TrackingAssemblyLoader loader = new();
             CompilationOptions options = TestCompilationOptions.Default with
             {
                 ReuseNamedRenderers = true,
@@ -146,7 +156,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
         {
-            TrackingCompiledAssemblyLoader loader = new();
+            TrackingAssemblyLoader loader = new();
             CompilationOptions options = TestCompilationOptions.Default with
             {
                 AssemblyLoader = loader
@@ -160,6 +170,41 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(loader.ContextAssembly, Is.SameAs(typeof(TemplateData).Assembly));
                     Assert.That(loader.ImagePosition, Is.Zero);
+                }
+            );
+        }
+
+        [Test]
+        public static void CompileText_CustomAssemblyLoaderShouldResolveTransitiveDependenciesUsingTheirReferencingAssemblies()
+        {
+            TrackingAssemblyLoader loader = new();
+            CompilationOptions options = TestCompilationOptions.Default with
+            {
+                AssemblyLoader = loader
+            };
+
+            _ = new TemplateCompiler(options).CompileText<TemplateData>("p Text");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        loader.Resolutions,
+                        Has.Some.Matches<(Assembly Context, AssemblyName Name)>
+                        (
+                            resolution => ReferenceEquals(resolution.Context, typeof(TemplateData).Assembly) && resolution.Name.Name == "Moq"
+                        )
+                    );
+                    Assert.That
+                    (
+                        loader.Resolutions,
+                        Has.Some.Matches<(Assembly Context, AssemblyName Name)>
+                        (
+                            resolution => ReferenceEquals(resolution.Context, typeof(Moq.Mock).Assembly) && resolution.Name.Name == "Castle.Core"
+                        )
+                    );
                 }
             );
         }
@@ -202,7 +247,7 @@ namespace Pug.Compilation.Tests
                 "p First",
                 path =>
                 {
-                    TrackingCompiledAssemblyLoader loader = new();
+                    TrackingAssemblyLoader loader = new();
                     CompilationOptions options = TestCompilationOptions.Default with
                     {
                         ReuseNamedRenderers = true,
@@ -228,7 +273,7 @@ namespace Pug.Compilation.Tests
                 "p First",
                 path =>
                 {
-                    TrackingCompiledAssemblyLoader loader = new();
+                    TrackingAssemblyLoader loader = new();
                     CompilationOptions options = TestCompilationOptions.Default with
                     {
                         ReuseNamedRenderers = false,

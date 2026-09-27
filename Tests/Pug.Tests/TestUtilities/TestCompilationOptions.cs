@@ -18,7 +18,7 @@ namespace Pug.TestUtilities
 #if NETCOREAPP
             return CompilationOptions.Default with
             {
-                AssemblyLoader = new AssemblyLoadContextCompiledAssemblyLoader()
+                AssemblyLoader = new AssemblyLoadContextLoader()
             };
 #else
             return CompilationOptions.Default;

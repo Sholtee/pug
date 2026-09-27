@@ -7,7 +7,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+#if NETCOREAPP
+using System.Runtime.Loader;
+#endif
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -139,18 +143,111 @@ namespace Pug.Compilation.Tests
             AssemblyReferenceProvider provider = new();
             Assembly assembly = typeof(AssemblyReferenceProviderTests).Assembly;
 
-            Assert.That(provider.GetOrLoadAssembly(assembly.GetName()), Is.SameAs(assembly));
+            Assert.That(provider.GetOrLoadAssembly(assembly, assembly.GetName()), Is.SameAs(assembly));
         }
 
         [Test]
         public static void GetOrLoadAssembly_ShouldReuseAssemblyForCaseInsensitiveIdentity()
         {
-            AssemblyReferenceProvider provider = new();
-            AssemblyName name = typeof(AssemblyReferenceProviderTests).Assembly.GetName();
-            Assembly first = provider.GetOrLoadAssembly(name);
+            Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
+            AssemblyName name = context.GetName();
+            Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
+            loader.Setup(value => value.Resolve(context, name)).Returns(context);
+            AssemblyReferenceProvider provider = new(loader.Object);
+            Assembly first = provider.GetOrLoadAssembly(context, name);
 
-            Assert.That(provider.GetOrLoadAssembly(new AssemblyName(name.FullName.ToUpperInvariant())), Is.SameAs(first));
+            Assert.That(provider.GetOrLoadAssembly(context, new AssemblyName(name.FullName.ToUpperInvariant())), Is.SameAs(first));
+            loader.Verify(value => value.Resolve(context, name), Times.Once);
         }
+
+        [Test]
+        public static void GetOrLoadAssembly_ShouldUseConfiguredLoaderEvenWhenIdentityIsAlreadyLoaded()
+        {
+            Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
+            AssemblyName name = context.GetName();
+            TestAssembly resolved = new(context.Location);
+            Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
+            loader.Setup(value => value.Resolve(context, name)).Returns(resolved);
+            AssemblyReferenceProvider provider = new(loader.Object);
+
+            Assert.That(provider.GetOrLoadAssembly(context, name), Is.SameAs(resolved));
+        }
+
+        [Test]
+        public static void GetOrLoadAssembly_ShouldKeepSameIdentitySeparateForDifferentContextAssemblies()
+        {
+            string path = typeof(AssemblyReferenceProviderTests).Assembly.Location;
+            TestAssembly firstContext = new(path), secondContext = new(path), firstDependency = new(path), secondDependency = new(path);
+            AssemblyName name = firstDependency.GetName();
+            Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
+            loader.Setup(value => value.Resolve(firstContext, name)).Returns(firstDependency);
+            loader.Setup(value => value.Resolve(secondContext, name)).Returns(secondDependency);
+            AssemblyReferenceProvider provider = new(loader.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(provider.GetOrLoadAssembly(firstContext, name), Is.SameAs(firstDependency));
+                    Assert.That(provider.GetOrLoadAssembly(secondContext, name), Is.SameAs(secondDependency));
+                    Assert.That(provider.GetOrLoadAssembly(firstContext, name), Is.SameAs(firstDependency));
+                }
+            );
+            loader.Verify(value => value.Resolve(firstContext, name), Times.Once);
+            loader.Verify(value => value.Resolve(secondContext, name), Times.Once);
+        }
+
+        [Test]
+        public static void GetOrLoadAssembly_FailedResolutionCanBeRetried()
+        {
+            Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
+            AssemblyName name = context.GetName();
+            Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
+            loader
+                .SetupSequence(value => value.Resolve(context, name))
+                .Throws<FileNotFoundException>()
+                .Returns(context);
+            AssemblyReferenceProvider provider = new(loader.Object);
+
+            Assert.Throws<FileNotFoundException>(() => provider.GetOrLoadAssembly(context, name));
+            Assert.That(provider.GetOrLoadAssembly(context, name), Is.SameAs(context));
+        }
+
+#if NETCOREAPP
+        [Test]
+        public static void GetOrLoadAssembly_ShouldResolveSameIdentityInEachIsolatedLoadContext()
+        {
+            AssemblyLoadContext
+                first = new(null, isCollectible: true),
+                second = new(null, isCollectible: true);
+
+            AssemblyReferenceProvider provider = new(new AssemblyLoadContextLoader());
+
+            try
+            {
+                Assembly
+                    firstContext = first.LoadFromAssemblyPath(typeof(AssemblyReferenceProviderTests).Assembly.Location),
+                    secondContext = second.LoadFromAssemblyPath(typeof(AssemblyReferenceProviderTests).Assembly.Location),
+                    firstDependency = first.LoadFromAssemblyPath(typeof(Mock).Assembly.Location),
+                    secondDependency = second.LoadFromAssemblyPath(typeof(Mock).Assembly.Location);
+                AssemblyName name = firstDependency.GetName();
+
+                Assert.Multiple
+                (
+                    () =>
+                    {
+                        Assert.That(provider.GetOrLoadAssembly(firstContext, name), Is.SameAs(firstDependency));
+                        Assert.That(provider.GetOrLoadAssembly(secondContext, name), Is.SameAs(secondDependency));
+                    }
+                );
+            }
+            finally
+            {
+                first.Unload();
+                second.Unload();
+            }
+        }
+#endif
 
         [TestCase(".NET")]
         [TestCase(".NET invalid")]
