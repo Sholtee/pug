@@ -108,8 +108,8 @@ namespace Pug.Compilation.Tests
                 image
             );
             Assembly facade = s_defaultLoader.Load(typeof(CompiledAssemblyCacheTests).Assembly, image);
-            Assert.That(facade.GetType(typeof(object).FullName!), Is.SameAs(typeof(object)));
 
+            Assert.That(facade.GetType(typeof(object).FullName!), Is.SameAs(typeof(object)));
             Assert.That(s_defaultLoader.Find(typeof(CompiledAssemblyCacheTests).Assembly, typeof(object).FullName!), Is.SameAs(typeof(object).Assembly));
         }
 
