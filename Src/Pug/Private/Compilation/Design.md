@@ -51,8 +51,10 @@ The provider prefers installed framework reference assemblies, falling back to
 runtime DLLs. Each collector starts with those references and adds explicit
 references, the model, and types required by generated code.
 
-Additional entries are cached by supplied `Assembly` to preserve its location;
-resolved reflection assemblies are cached separately by full identity. Metadata
+Additional entries are cached by assembly location, sharing metadata across
+assembly instances for the same path while keeping different paths separate.
+Path comparison ignores case on Windows and is ordinal elsewhere; resolved
+reflection assemblies are cached separately by full identity. Metadata
 is created synchronously on first use, reused thereafter, and retried on failure.
 Each compilation traverses its own dependencies and resolves only selected
 entries, so previously cached additions do not become implicit inputs.

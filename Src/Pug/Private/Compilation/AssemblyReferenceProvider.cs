@@ -21,7 +21,10 @@ namespace Pug.Compilation
         #region Private
         private const string c_dllSearchPattern = "*.dll";
 
-        private readonly ConcurrentDictionary<Assembly, AssemblyReferenceEntry> _additionalReferences = new();
+        private readonly ConcurrentDictionary<string, AssemblyReferenceEntry> _additionalReferences = new
+        (
+            Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
+        );
 
         private readonly ConcurrentDictionary<string, Assembly> _loadedAssemblies = new(StringComparer.OrdinalIgnoreCase);
 
@@ -205,12 +208,12 @@ namespace Pug.Compilation
         /// <summary>
         /// Gets a cached additional reference entry or creates one from the supplied assembly's location.
         /// </summary>
-        /// <param name="assembly">The loaded assembly used as the cache key and metadata source.</param>
+        /// <param name="assembly">The loaded assembly whose location identifies the cached metadata source.</param>
         /// <returns>An entry whose metadata reference is resolved when first accessed.</returns>
         public AssemblyReferenceEntry GetOrAddReferenceEntry(Assembly assembly) => _additionalReferences.GetOrAdd
         (
-            assembly,
-            static source => new AssemblyReferenceEntry(source.GetName(), source.Location)
+            assembly.Location,
+            static path => new AssemblyReferenceEntry(path)
         );
     }
 }
