@@ -20,6 +20,7 @@ using NUnit.Framework;
 namespace Pug.SourceGeneration.Tests
 {
     using Compilation;
+    using Pug.Tests;
 
     [TestFixture]
     internal sealed partial class PugSourceGeneratorTests : SourceGenerationTestsBase
@@ -83,7 +84,7 @@ namespace Pug.SourceGeneration.Tests
         {
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
-            dependencies.AddType(typeof(Pug.Tests.PugTestData));
+            dependencies.AddType(typeof(PugTestData));
             return [..dependencies.MetadataReferences];
         }
         #endregion
