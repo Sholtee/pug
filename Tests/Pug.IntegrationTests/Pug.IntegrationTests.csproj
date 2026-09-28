@@ -1,8 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\UnitTests.props" />
 
   <PropertyGroup>
+    <_PugPackageTargetFramework>$(TargetFrameworks.Split(';').GetValue(0))</_PugPackageTargetFramework>
     <PugInternalVariableNamePrefix>_integration_</PugInternalVariableNamePrefix>
     <RestorePackagesPath>$(MSBuildThisFileDirectory)..\..\.nuget\integration-packages</RestorePackagesPath>
     <UseSharedCompilation>false</UseSharedCompilation>
@@ -10,14 +11,31 @@
 
   <ItemGroup>
     <!-- The mapped local feed contains only the freshly packed version, including prereleases. -->
-    <PackageReference Include="Pug" Version="*-*" />
+    <PackageReference Include="Pug" Version="$(PugVersion)" />
     <AdditionalFiles Include="PugFiles\**\*.pug" />
   </ItemGroup>
 
-  <!-- This per-project restore hook also runs during solution restore, once before framework builds. -->
-  <Target Name="CreateLocalPugPackage" BeforeTargets="_GenerateRestoreGraphProjectEntry">
+  <!-- Track package inputs for Visual Studio and incremental execution:
+  
+       missing package or changed input -> pack clear cached Pug, and restore during design-time builds;
+       unchanged -> skip.
+  -->
+  <ItemGroup>
+    <_PugPackageInput Include="../../Src/Pug/**/*;../../Src/Directory.Build.props;../../Directory.Build.props;../../NuGet.Config;$(MSBuildProjectFullPath)" />
+    <AdditionalDesignTimeBuildInput Include="@(_PugPackageInput)" ContentSensitive="true" />
+    <_PugLocalPackage Include="../../Artifacts/NuGet/Pug.$(PugVersion).nupkg" />
+  </ItemGroup>
+
+  <!-- NuGet collects package references during both command-line and Visual Studio design-time restore. -->
+  <Target Name="CreateLocalPugPackage"
+          BeforeTargets="CollectPackageReferences"
+          Condition="'$(TargetFramework)' == '$(_PugPackageTargetFramework)'"
+          Inputs="@(_PugPackageInput)"
+          Outputs="@(_PugLocalPackage)">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Create-NuGetPackages.ps1&quot; Pug" />
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../../Scripts/Clear-IntegrationPackageCache.ps1&quot;" />
+    <!-- Design-time callers may only collect references, so restore the repacked version explicitly. -->
+    <Exec Command="dotnet restore &quot;$(MSBuildProjectFullPath)&quot; --force" Condition="'$(DesignTimeBuild)' == 'true'" />
   </Target>
 
 </Project>

@@ -3,6 +3,7 @@
   <PropertyGroup>
     <LangVersion>14</LangVersion>
     <Authors>Denes Solti</Authors>
+    <PugVersion>0.1.0-alpha.1</PugVersion>
     <Nullable>enable</Nullable>
     <AnalysisMode>AllEnabledByDefault</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
