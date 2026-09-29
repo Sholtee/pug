@@ -1,0 +1,70 @@
+#
+# Run-IntegrationTests.ps1
+#
+# Author: Denes Solti
+#
+
+param([switch] $Coverage)
+
+$ErrorActionPreference = "Stop"
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = "true"
+
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$runId = [Guid]::NewGuid().ToString("N")
+$runDirectory = Join-Path $root ".dotnet/integration-tests/$runId"
+$resultsDirectory = Join-Path $root "Artifacts/IntegrationTests/$runId"
+$feed = Join-Path $runDirectory "feed"
+$project = Join-Path $root "Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj"
+New-Item -ItemType Directory -Path $feed, $resultsDirectory -Force | Out-Null
+
+# Resolve the config's relative feed path inside this run's isolated workspace.
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Run-IntegrationTests.NuGet.Config") -Destination (Join-Path $runDirectory "NuGet.Config")
+
+$properties = @(
+  "-p:RestoreConfigFile=$runDirectory/NuGet.Config"
+  "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
+  "-p:BinBase=$runDirectory/BIN/"
+  "-p:UseSharedCompilation=false"
+)
+$consumerProperties = $properties + @(
+  "-p:ObjBase=$runDirectory/OBJ/Pug.IntegrationTests/"
+  "-p:PugIntegrationRunDirectory=$runDirectory"
+)
+
+Push-Location $root
+try {
+  Write-Host "Integration workspace: $runDirectory"
+  Write-Host "Integration results: $resultsDirectory"
+
+  Write-Host "`n--- Pack Pug (Release) ---"
+  dotnet pack (Join-Path $root "Src/Pug/Pug.csproj") --configuration Release --output $feed --disable-build-servers @properties "-p:ObjBase=$runDirectory/OBJ/Pug/"
+  if ($LASTEXITCODE -ne 0) { throw "Integration package creation failed" }
+
+  Write-Host "`n--- Restore integration tests ---"
+  dotnet restore $project --disable-build-servers @consumerProperties
+  if ($LASTEXITCODE -ne 0) { throw "Integration test restore failed" }
+
+  Write-Host "`n--- Build integration tests ---"
+  dotnet build $project --configuration Debug --no-restore --disable-build-servers @consumerProperties
+  if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
+
+  Write-Host "`n--- Run integration tests ---"
+  $testArguments = @(
+    "test", $project, "--configuration", "Debug", "--no-build", "--no-restore"
+    "-p:TestTfmsInParallel=false"
+    "--logger", "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml"
+  ) + $consumerProperties
+
+  if ($Coverage) {
+    & (Join-Path $PSScriptRoot "Install-Tools.ps1")
+    dotnet tool run dotnet-coverage collect `
+      --settings (Join-Path $root "Tests/CoverageSettings.xml") `
+      --output (Join-Path $resultsDirectory "Pug.IntegrationTests.Coverage.xml") `
+      dotnet @testArguments
+  } else {
+    dotnet @testArguments
+  }
+  if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
+} finally {
+  Pop-Location
+}

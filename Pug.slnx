@@ -1,8 +1,5 @@
 <Solution>
   <Folder Name="/Tests/">
-    <Project Path="Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj">
-      <Build Solution="Release|*" Project="false" />
-    </Project>
     <Project Path="Tests/Pug.Perf/Pug.Perf.csproj" />
     <Project Path="Tests/Pug.Tests/Pug.Tests.csproj">
       <Build Solution="Release|*" Project="false" />

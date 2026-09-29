@@ -26,7 +26,7 @@ pug/
 |           |-- Compilation/               Runtime compilation API
 |           `-- Exceptions/                Public exception types
 `-- Tests/                                 Unit, integration, and performance test projects
-    |-- Pug.IntegrationTests/              Consumer tests against the locally built NuGet package
+    |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
@@ -63,8 +63,14 @@ pug/
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
-- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using the local NuGet package.
+- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
+
+## Tests
+
+Run `./Scripts/Run-Tests.ps1` for unit and package integration tests with a combined coverage report. Run `./Scripts/Run-IntegrationTests.ps1` for package integration tests only, or add `-Coverage` to collect their coverage.
+
+The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence using a fresh package feed, cache, and build directories for each invocation. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations and cleanup.
 
 ## Documentation
 

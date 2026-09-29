@@ -14,7 +14,9 @@ $ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
 $ARTIFACTS = Join-Path $ROOT "Artifacts"
 
 foreach ($dir in @("Artifacts"; "BIN"; "OBJ")) {
-  Remove-Item (Join-Path $ROOT $dir)  -Recurse -Force -ErrorAction SilentlyContinue
+  $target = [System.IO.Path]::GetFullPath((Join-Path $ROOT $dir))
+  if ([System.IO.Path]::GetDirectoryName($target) -ne $ROOT.Path) { throw "Invalid cleanup path" }
+  if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
 }
 
 function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {
@@ -33,7 +35,7 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
 
 $testProjects = @(
   Get-ChildItem -Path (Join-Path $ROOT "Tests") -Recurse -File -Filter "*.csproj" |
-    Where-Object { $_.BaseName -match "Tests?$" } |
+    Where-Object { $_.BaseName -match "Tests?$" -and $_.BaseName -ne "Pug.IntegrationTests" } |
     Sort-Object -Property FullName
 )
 if ($testProjects.Count -eq 0) { throw "No test projects found" }
@@ -42,8 +44,10 @@ foreach ($testProject in $testProjects) {
   Run-Tests $testProject
 }
 
+& (Join-Path $PSScriptRoot "Run-IntegrationTests.ps1") -Coverage
+
 dotnet tool run reportgenerator `
-  -reports:((Get-ChildItem -Path $ARTIFACTS -File -Filter '*.Coverage.xml' | Select-Object -ExpandProperty FullName) -join ';') `
+  -reports:((Get-ChildItem -Path $ARTIFACTS -Recurse -File -Filter '*.Coverage.xml' | Select-Object -ExpandProperty FullName) -join ';') `
   -targetdir:(Join-Path $ARTIFACTS 'CoverageReport') `
   -reporttypes:Html_Dark
 if (-not $?) { throw "Failed to generate the coverage report" }

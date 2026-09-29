@@ -36,9 +36,13 @@ jobs:
              3.1.x
              10.0.x
 
-      - name: Run tests
+      - name: Run unit tests
         shell: pwsh
         run: |
           dotnet build-server shutdown
           dotnet test Pug.slnx
           if (!$?) { throw "Test session failed" }
+
+      - name: Run package integration tests
+        shell: pwsh
+        run: ./Scripts/Run-IntegrationTests.ps1

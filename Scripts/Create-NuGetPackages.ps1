@@ -26,7 +26,7 @@ if ($csproj.Length -ne 1) { throw "Expected exactly one project named '$project'
 
 Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
 
-dotnet pack $csproj[0].FullName --configuration Release --output $PACKAGES --include-symbols -p:SymbolPackageFormat=snupkg
+dotnet pack $csproj[0].FullName --configuration Release --output $PACKAGES --include-symbols -p:SymbolPackageFormat=snupkg --disable-build-servers
 if (-not $?) { throw "Package creation failed" }
 
 Write-Host "-------------------------------Done-------------------------------`n"
