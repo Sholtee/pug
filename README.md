@@ -6,14 +6,16 @@
 pug/
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
-|-- .dotnet/                               Ignored local test workspaces
+|-- .dotnet/                               Ignored local build and test workspaces
 |   |-- tests/                             Unit test workspaces by run ID
 |   |-- integration-tests/                 Package integration workspaces by run ID
-|   `-- perf-tests/                         Performance workspaces by run ID
+|   |-- perf-tests/                         Performance workspaces by run ID
+|   `-- nuget-packages/                     Package creation workspaces by run ID
 |-- Artifacts/                             Generated output
 |   |-- Tests/                             Unit results and coverage reports by run ID
 |   |-- IntegrationTests/                  Package integration results by run ID
-|   `-- BenchmarkDotNet/                    Performance logs and reports by run ID
+|   |-- BenchmarkDotNet/                    Performance logs and reports by run ID
+|   `-- NuGet/                              NuGet and symbol packages by run ID
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
@@ -89,6 +91,12 @@ Run `./Scripts/Run-PerfTests.ps1 "*Parser*"` for a focused benchmark run, or omi
 The runner accepts `-RunId`, for example `./Scripts/Run-PerfTests.ps1 "*Parser*" -RunId local-perf`; otherwise it generates a GUID.
 
 Remove a finished run's workspace and results directories manually when no longer needed.
+
+## NuGet packages
+
+Run `./Scripts/Create-NuGetPackages.ps1 Pug` to create Release NuGet and symbol packages. Add `-RunId local-package` to choose a run ID, or omit it to generate a GUID. CI can supply a stable run ID to locate the output.
+
+Each invocation isolates builds and restored packages under `.dotnet/nuget-packages/<run-id>` and writes `.nupkg` and `.snupkg` files under `Artifacts/NuGet/<run-id>`. Existing run directories are rejected; previous packages and shared build outputs are preserved. Remove a finished run's workspace and package directory manually when no longer needed.
 
 ## Documentation
 
