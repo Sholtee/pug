@@ -58,7 +58,7 @@ try {
   $testArguments = @(
     "test", $project, "--configuration", "Debug", "--no-build", "--no-restore", "--disable-build-servers"
     "-p:TestTfmsInParallel=false"
-    "--results-directory", (Join-Path $resultsDirectory "TestResults")
+    "--results-directory", $resultsDirectory
     "--logger", "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml"
   ) + $consumerProperties
 

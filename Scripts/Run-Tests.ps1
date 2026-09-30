@@ -31,7 +31,7 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
     dotnet @(
       "test", $project.FullName, "--configuration", "Debug", "--disable-build-servers"
       "-p:TestTfmsInParallel=false"
-      "--results-directory", (Join-Path $resultsDirectory $shortName)
+      "--results-directory", $resultsDirectory
       "--logger", "junit;LogFilePath=$resultsDirectory/$shortName.{framework}.Results.xml"
       "-p:PugTestRunDirectory=$runDirectory"
       "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
