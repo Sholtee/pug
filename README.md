@@ -6,6 +6,12 @@
 pug/
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
+|-- .dotnet/                               Ignored local test workspaces
+|   |-- tests/                             Unit test workspaces by run ID
+|   `-- integration-tests/                 Package integration workspaces by run ID
+|-- Artifacts/                             Generated output
+|   |-- Tests/                             Unit results and combined coverage reports by run ID
+|   `-- IntegrationTests/                  Package integration results by run ID
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
@@ -70,7 +76,7 @@ pug/
 
 Run `./Scripts/Run-Tests.ps1` for unit and package integration tests with a combined coverage report. Run `./Scripts/Run-IntegrationTests.ps1` for package integration tests only, or add `-Coverage` to collect their coverage.
 
-The full test runner requires PowerShell 7.6 or newer to load the .NET 10 SDK's MSBuild API. It selects projects from `Pug.slnx` whose names match `Tests?$`, then runs package integration tests separately.
+Unit test builds and package caches are isolated under `.dotnet/tests/<run-id>`, with separate intermediate directories for each project. Unit JUnit results are retained per project and framework under `Artifacts/Tests/<run-id>`, alongside coverage and the combined `CoverageReport`. Integration workspaces and results remain under `.dotnet/integration-tests/<run-id>` and `Artifacts/IntegrationTests/<run-id>`. Coverage is combined only from the current run.
 
 The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence using a fresh package feed, cache, and build directories for each invocation. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations and cleanup.
 

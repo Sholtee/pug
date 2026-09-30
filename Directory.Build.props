@@ -16,8 +16,10 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <BinBase>..\..\BIN\$(Configuration)\</BinBase>
+    <BinBase Condition="'$(PugTestRunDirectory)' != ''">$(PugTestRunDirectory)/BIN/$(Configuration)/</BinBase>
     <OutputPath>$(BinBase)$(MSBuildProjectName)\</OutputPath>
     <ObjBase>..\..\OBJ\$(MSBuildProjectName)\</ObjBase>
+    <ObjBase Condition="'$(PugTestRunDirectory)' != ''">$(PugTestRunDirectory)/OBJ/$(MSBuildProjectName)/</ObjBase>
     <BaseIntermediateOutputPath>$(ObjBase)</BaseIntermediateOutputPath>
     <ProjectAssetsFile>$(ObjBase)project.assets.json</ProjectAssetsFile>
     <RestoreOutputPath>$(ObjBase)</RestoreOutputPath>
