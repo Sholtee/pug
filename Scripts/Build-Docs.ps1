@@ -50,14 +50,13 @@ try {
       "-p:UseSharedCompilation=false"
     )
 
-    $tfms = dotnet msbuild $csproj.FullName -nologo -getProperty:TargetFrameworks @properties
+    $frameworks = dotnet msbuild $csproj.FullName -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
     if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
-    if ([string]::IsNullOrWhiteSpace($tfms)) {
-      $tfms = dotnet msbuild $csproj.FullName -nologo -getProperty:TargetFramework @properties
-      if ($LASTEXITCODE -ne 0) { throw "Failed to determine target framework" }
-    }
 
-    $tfm = $tfms.Trim() -split ';' | Where-Object { $_ } | Select-Object -Last 1
+    $frameworks = ($frameworks | ConvertFrom-Json).Properties
+    $tfms = if ([string]::IsNullOrWhiteSpace($frameworks.TargetFrameworks)) { $frameworks.TargetFramework } else { $frameworks.TargetFrameworks }
+
+    $tfm = ($tfms.Trim() -split ';')[-1]
     Write-Host "TFM: $tfm"
 
     dotnet publish $csproj.FullName -c Release -f $tfm -o $env:PUBLISH_DIR --disable-build-servers @properties

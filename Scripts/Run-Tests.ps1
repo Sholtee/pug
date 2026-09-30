@@ -22,7 +22,7 @@ $resultsDirectory = Join-Path $root "Artifacts/Tests/$RunId"
 New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
 
 function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {
-  $shortName = [System.IO.Path]::GetFileNameWithoutExtension($project.Name)
+  $shortName = $project.BaseName
 
   Write-Host "`n-------------------------------------------$shortName tests (with coverage)-------------------------------------------"
   dotnet tool run dotnet-coverage collect `
