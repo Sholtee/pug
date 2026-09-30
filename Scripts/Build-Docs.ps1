@@ -70,9 +70,7 @@ try {
     dotnet tool run docfx -- build $docfxJson --output $docsDirectory
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile the docs" }
 
-    $docfx = Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json
-    $docsPath = Join-Path $docsDirectory $docfx.build.dest
-    $generatedDocs[(Split-Path $docsPath -Leaf)] = $docsPath
+    $generatedDocs[$csproj.BaseName] = (Join-Path $docsDirectory (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest)
 
     Write-Host "-------------------------------Done-------------------------------`n"
   }
