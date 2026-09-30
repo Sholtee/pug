@@ -8,10 +8,12 @@ pug/
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local test workspaces
 |   |-- tests/                             Unit test workspaces by run ID
-|   `-- integration-tests/                 Package integration workspaces by run ID
+|   |-- integration-tests/                 Package integration workspaces by run ID
+|   `-- perf-tests/                         Performance workspaces by run ID
 |-- Artifacts/                             Generated output
 |   |-- Tests/                             Unit results and combined coverage reports by run ID
-|   `-- IntegrationTests/                  Package integration results by run ID
+|   |-- IntegrationTests/                  Package integration results by run ID
+|   `-- BenchmarkDotNet/                    Performance logs and reports by run ID
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
@@ -79,6 +81,14 @@ Run `./Scripts/Run-Tests.ps1` for unit and package integration tests with a comb
 Unit test builds and package caches are isolated under `.dotnet/tests/<run-id>`, with separate intermediate directories for each project. Unit JUnit results are retained per project and framework under `Artifacts/Tests/<run-id>`, alongside coverage and the combined `CoverageReport`. Integration workspaces and results remain under `.dotnet/integration-tests/<run-id>` and `Artifacts/IntegrationTests/<run-id>`. Coverage is combined only from the current run.
 
 The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence using a fresh package feed, cache, and build directories for each invocation. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations and cleanup.
+
+## Performance tests
+
+Run `./Scripts/Run-PerfTests.ps1 "*Parser*"` for a focused benchmark run, or omit the filter to run all benchmarks. Add `-inProcess` to enable BenchmarkDotNet's in-process job.
+
+The runner accepts `-RunId`, for example `./Scripts/Run-PerfTests.ps1 "*Parser*" -RunId local-perf`; otherwise it generates a GUID.
+
+Remove a finished run's workspace and results directories manually when no longer needed.
 
 ## Documentation
 

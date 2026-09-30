@@ -129,7 +129,7 @@ Place new performance tests in `Tests/Pug.Perf`. Follow the existing benchmark s
 
 Run performance tests with `Scripts/Run-PerfTests.ps1`. Pass a BenchmarkDotNet filter as the first positional argument when a focused run is enough, for example `.\Scripts\Run-PerfTests.ps1 "*Parser*"`.
 
-The performance script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release, clears generated `Artifacts` and `BIN` output, runs the generated `Pug.Perf.exe`, and writes BenchmarkDotNet output under `Artifacts/BenchmarkDotNet`.
+The performance script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release and runs the generated `Pug.Perf.dll` with `dotnet`. It accepts an optional `-RunId` (a GUID by default), isolates builds and package caches under `.dotnet/perf-tests/<run-id>`, and writes BenchmarkDotNet output under `Artifacts/BenchmarkDotNet/<run-id>`. Existing run directories are rejected; other sessions and shared build outputs are preserved.
 
 For performance-sensitive code changes, add or update focused benchmarks and run the narrowest useful filter. Report the filter used, the benchmark summary location, and the important timing/allocation results.
 

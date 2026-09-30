@@ -26,6 +26,7 @@ permissions:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   POWERSHELL_TELEMETRY_OPTOUT: true
+  PERF_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   perf-tests:
@@ -42,7 +43,9 @@ jobs:
 
       - name: Run tests
         shell: pwsh
-        run: ./Scripts/Run-PerfTests.ps1 "${{ inputs.filter }}"
+        env:
+          BENCHMARK_FILTER: ${{ inputs.filter }}
+        run: ./Scripts/Run-PerfTests.ps1 $env:BENCHMARK_FILTER -RunId $env:PERF_RUN_ID
 
       - name: Upload artifacts to gh-pages
         shell: pwsh
@@ -56,6 +59,6 @@ jobs:
             Remove-Item -Path $benchmarks -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -Path $benchmarks -ItemType Directory -Force
 
-            Copy-Item -Path ([System.IO.Path]::Combine($ROOT, "Artifacts", "BenchmarkDotNet", "results", "*.md")) -Destination $benchmarks -Force
-            Copy-Item -Path ([System.IO.Path]::Combine($ROOT, "Artifacts", "BenchmarkDotNet", "results", "*.html")) -Destination $benchmarks -Force -ErrorAction SilentlyContinue
+            Copy-Item -Path (Join-Path $ROOT "Artifacts/BenchmarkDotNet/$env:PERF_RUN_ID/results/*.md") -Destination $benchmarks -Force
+            Copy-Item -Path (Join-Path $ROOT "Artifacts/BenchmarkDotNet/$env:PERF_RUN_ID/results/*.html") -Destination $benchmarks -Force -ErrorAction SilentlyContinue
           } "${{ secrets.GITHUB_TOKEN }}"

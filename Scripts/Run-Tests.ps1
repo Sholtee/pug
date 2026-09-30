@@ -19,9 +19,6 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $runDirectory = Join-Path $root ".dotnet/tests/$RunId"
 $resultsDirectory = Join-Path $root "Artifacts/Tests/$RunId"
 
-foreach ($directory in @($runDirectory, $resultsDirectory)) {
-  if (Test-Path -LiteralPath $directory) { throw "Run directory already exists: $directory. Use a new RunId." }
-}
 New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
 
 function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {

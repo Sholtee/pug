@@ -18,9 +18,7 @@ $runDirectory = Join-Path $root ".dotnet/integration-tests/$RunId"
 $resultsDirectory = Join-Path $root "Artifacts/IntegrationTests/$RunId"
 $feed = Join-Path $runDirectory "feed"
 $project = Join-Path $root "Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj"
-foreach ($directory in @($runDirectory, $resultsDirectory)) {
-  if (Test-Path -LiteralPath $directory) { throw "Run directory already exists: $directory. Use a new RunId." }
-}
+
 New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
 New-Item -ItemType Directory -Path $feed | Out-Null
 
