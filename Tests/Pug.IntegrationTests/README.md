@@ -10,7 +10,7 @@ From the repository root, run:
 ./Scripts/Run-IntegrationTests.ps1
 ```
 
-Add `-Coverage` to collect coverage. `Scripts/Run-Tests.ps1` runs both unit and integration tests with coverage and generates the combined report. Both CI test workflows use `Run-Tests.ps1`.
+Integration tests run without coverage. `Scripts/Run-Tests.ps1` runs unit tests and collects their coverage independently. Both CI workflows have separate integration-test jobs; the PR workflow runs them on Windows and Linux, and master artifact publishing waits for both test jobs to pass.
 
 The integration project is intentionally outside `Pug.slnx`. Visual Studio and `dotnet test Pug.slnx` run the ordinary solution without preparing a local package. Direct integration-project restore, build, or test commands fail with an instruction to use the runner.
 
@@ -25,4 +25,4 @@ Each invocation creates a fresh workspace under `.dotnet/integration-tests/<run-
 
 Windows runs `net48`, `netcoreapp3.1`, and `net10.0`; other platforms run the two .NET Core/.NET frameworks. The runner stops on the first failed step.
 
-JUnit results are retained per framework in `Artifacts/IntegrationTests/<run-id>`, alongside coverage when requested.
+JUnit results are retained per framework in `Artifacts/IntegrationTests/<run-id>`.

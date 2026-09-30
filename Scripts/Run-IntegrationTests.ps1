@@ -5,7 +5,6 @@
 #
 
 param(
-  [switch] $Coverage,
   [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
   [string] $RunId = [Guid]::NewGuid().ToString("N")
 )
@@ -55,22 +54,12 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
 
   Write-Host "`n--- Run integration tests ---"
-  $testArguments = @(
+  dotnet @(
     "test", $project, "--configuration", "Debug", "--no-build", "--no-restore", "--disable-build-servers"
     "-p:TestTfmsInParallel=false"
     "--results-directory", $resultsDirectory
     "--logger", "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml"
-  ) + $consumerProperties
-
-  if ($Coverage) {
-    & (Join-Path $PSScriptRoot "Install-Tools.ps1")
-    dotnet tool run dotnet-coverage collect `
-      --settings (Join-Path $root "Tests/CoverageSettings.xml") `
-      --output (Join-Path $resultsDirectory "Pug.IntegrationTests.Coverage.xml") `
-      dotnet @testArguments
-  } else {
-    dotnet @testArguments
-  }
+  ) @consumerProperties
   if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
 } finally {
   Pop-Location

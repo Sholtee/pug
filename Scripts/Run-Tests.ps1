@@ -64,10 +64,8 @@ try {
     Run-Tests $testProject
   }
 
-  & (Join-Path $PSScriptRoot "Run-IntegrationTests.ps1") -Coverage -RunId $RunId
-
   dotnet tool run reportgenerator `
-    -reports:((Get-ChildItem -LiteralPath $resultsDirectory, (Join-Path $root "Artifacts/IntegrationTests/$RunId") -Recurse -File -Filter '*.Coverage.xml' | Select-Object -ExpandProperty FullName) -join ';') `
+    -reports:((Get-ChildItem -LiteralPath $resultsDirectory -Recurse -File -Filter '*.Coverage.xml' | Select-Object -ExpandProperty FullName) -join ';') `
     -targetdir:(Join-Path $resultsDirectory 'CoverageReport') `
     -reporttypes:Html_Dark
   if ($LASTEXITCODE -ne 0) { throw "Failed to generate the coverage report" }

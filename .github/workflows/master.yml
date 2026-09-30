@@ -32,7 +32,7 @@ jobs:
              3.1.x
              10.0.x
 
-      - name: Run tests
+      - name: Run unit tests
         shell: pwsh
         run: ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
 
@@ -85,6 +85,24 @@ jobs:
           name: test-results
           path: ./Artifacts
 
+  integration-tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+             3.1.x
+             10.0.x
+
+      - name: Run integration tests
+        shell: pwsh
+        run: ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+
   create-api-docs:
     runs-on: windows-latest
     steps:
@@ -109,6 +127,7 @@ jobs:
   upload-artifacts:
     needs:
       - test
+      - integration-tests
       - create-api-docs
     runs-on: windows-latest
     permissions:
