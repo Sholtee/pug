@@ -16,6 +16,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   POWERSHELL_TELEMETRY_OPTOUT: true
   TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+  DOCS_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   test:
@@ -116,13 +117,13 @@ jobs:
 
       - name: Generate API docs
         shell: pwsh
-        run: ./Scripts/Build-Docs.ps1
+        run: ./Scripts/Build-Docs.ps1 -RunId $env:DOCS_RUN_ID
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
           name: docs
-          path: ./Artifacts/docs
+          path: ./Artifacts/docs/${{ env.DOCS_RUN_ID }}
 
   upload-artifacts:
     needs:

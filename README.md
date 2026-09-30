@@ -9,13 +9,15 @@ pug/
 |-- .dotnet/                               Ignored local build and test workspaces
 |   |-- tests/                             Unit test workspaces by run ID
 |   |-- integration-tests/                 Package integration workspaces by run ID
-|   |-- perf-tests/                         Performance workspaces by run ID
-|   `-- nuget-packages/                     Package creation workspaces by run ID
+|   |-- perf-tests/                        Performance workspaces by run ID
+|   |-- nuget-packages/                    Package creation workspaces by run ID
+|   `-- docs/                              Documentation workspaces by run ID
 |-- Artifacts/                             Generated output
 |   |-- Tests/                             Unit results and coverage reports by run ID
 |   |-- IntegrationTests/                  Package integration results by run ID
-|   |-- BenchmarkDotNet/                    Performance logs and reports by run ID
-|   `-- NuGet/                              NuGet and symbol packages by run ID
+|   |-- BenchmarkDotNet/                   Performance logs and reports by run ID
+|   |-- NuGet/                             NuGet and symbol packages by run ID
+|   `-- docs/                              Documentation sites by run ID
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
@@ -101,3 +103,7 @@ Each invocation isolates builds and restored packages under `.dotnet/nuget-packa
 ## Documentation
 
 Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
+
+Add `-RunId local-docs` to choose a run ID, or omit it to generate a GUID. Builds, restored packages, published assemblies, and DocFX API metadata are isolated under `.dotnet/docs/<run-id>`. Generated sites are retained under `Artifacts/docs/<run-id>/<site>`; `-Serve Pug` previews the current run's Pug site.
+
+Existing run directories are rejected; earlier documentation and shared build outputs are preserved. CI supplies a run ID and uploads only that run's sites, preserving their published URLs. Remove a finished run's workspace and site directory manually when no longer needed.
