@@ -4,6 +4,8 @@
 # Author: Denes Solti
 #
 
+#Requires -Version 7.6
+
 $ErrorActionPreference = "Stop"
 
 $ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
@@ -14,9 +16,7 @@ $ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
 $ARTIFACTS = Join-Path $ROOT "Artifacts"
 
 foreach ($dir in @("Artifacts"; "BIN"; "OBJ")) {
-  $target = [System.IO.Path]::GetFullPath((Join-Path $ROOT $dir))
-  if ([System.IO.Path]::GetDirectoryName($target) -ne $ROOT.Path) { throw "Invalid cleanup path" }
-  if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
+  Remove-Item (Join-Path $ROOT $dir)  -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {
@@ -33,9 +33,13 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
   if (-not $?) { throw "Test session failed" }
 }
 
+# Load MSBuild from the SDK selected by dotnet without building or restoring the project.
+[void][System.Reflection.Assembly]::LoadFrom((Join-Path (dotnet msbuild (Join-Path $ROOT "Src/Pug/Pug.csproj") -nologo -getProperty:MSBuildBinPath) "Microsoft.Build.dll"))
+
 $testProjects = @(
-  Get-ChildItem -Path (Join-Path $ROOT "Tests") -Recurse -File -Filter "*.csproj" |
-    Where-Object { $_.BaseName -match "Tests?$" -and $_.BaseName -ne "Pug.IntegrationTests" } |
+  [Microsoft.Build.Construction.SolutionFile]::Parse((Join-Path $ROOT "Pug.slnx")).ProjectsInOrder |
+    Where-Object { $_.ProjectType -eq "KnownToBeMSBuildFormat" -and $_.ProjectName -match "Tests?$" } |
+    ForEach-Object { Get-Item -LiteralPath $_.AbsolutePath } |
     Sort-Object -Property FullName
 )
 if ($testProjects.Count -eq 0) { throw "No test projects found" }

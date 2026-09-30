@@ -70,6 +70,8 @@ pug/
 
 Run `./Scripts/Run-Tests.ps1` for unit and package integration tests with a combined coverage report. Run `./Scripts/Run-IntegrationTests.ps1` for package integration tests only, or add `-Coverage` to collect their coverage.
 
+The full test runner requires PowerShell 7.6 or newer to load the .NET 10 SDK's MSBuild API. It selects projects from `Pug.slnx` whose names match `Tests?$`, then runs package integration tests separately.
+
 The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence using a fresh package feed, cache, and build directories for each invocation. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations and cleanup.
 
 ## Documentation
