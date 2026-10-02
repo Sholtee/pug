@@ -251,12 +251,11 @@ namespace Pug.Composition
                 int
                     contentStart = position,
                     contentCount = 0,
-                    currentIndentationWidth = indentationWidth,
-                    tokenCount = tokens.Count;
+                    currentIndentationWidth = indentationWidth;
 
                 IndentationWidth = indentationWidth;
 
-                while (position < tokenCount)
+                while (position < tokens.Count)
                 {
                     Token token = tokens[position];
 
