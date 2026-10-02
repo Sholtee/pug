@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -25,7 +26,7 @@ namespace Pug.Composition
         #region Private
         private readonly Dictionary<TemplateCacheKey, ComposedTemplate> _fragments = [];
 
-        private readonly CompositionTraversal _traversal = new(sourceObserved);
+        private readonly KeyedList<TemplateSourceIdentity, TemplateSource> _references = new(static source => source.Identity);
 
         /// <summary>
         /// Appends unique namespace imports while preserving their source order.
@@ -71,6 +72,55 @@ namespace Pug.Composition
         );
 
         /// <summary>
+        /// Observes a source and adds it to the active reference chain after checking for cycles.
+        /// </summary>
+        private void AddReference(TemplateSource source, KeywordValueToken? reference)
+        {
+            // Observe before validation/opening so failures retain dependency fingerprints.
+            sourceObserved?.Invoke(source.Document!);
+
+            if (_references.Contains(source.Identity))
+                throw CreateCircularReferenceException(reference!, source);
+
+            _references.Add(source);
+        }
+
+        /// <summary>
+        /// Creates a source exception describing the active circular reference chain.
+        /// </summary>
+        private SourceException CreateCircularReferenceException(KeywordValueToken reference, TemplateSource source)
+        {
+            const string c_arrow = " -> ";
+
+            StringBuilder referenceChain = new();
+
+            for (int index = _references.IndexOfKey(source.Identity); index < _references.Count; index++)
+            {
+                if (referenceChain.Length > 0)
+                    referenceChain.Append(c_arrow);
+
+                TemplateSource referencedSource = _references[index];
+                referenceChain.Append(referencedSource.Document?.Name ?? referencedSource.Identity.FilePath);
+            }
+
+            referenceChain
+                .Append(c_arrow)
+                .Append(source.Document?.Name ?? source.Identity.FilePath);
+
+            return new SourceException
+            (
+                string.Format
+                (
+                    Resources.Culture,
+                    Resources.TemplateTokenReader_CircularReference,
+                    referenceChain
+                ),
+                reference.SourceSpan.Start,
+                reference.SourceSpan.Document
+            );
+        }
+
+        /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
         private IReadOnlyList<Token> ComposeInheritance(TokenizedTemplate template, KeyedList<string, NameSyntax> usings)
@@ -82,8 +132,8 @@ namespace Pug.Composition
                 composer.AddLayer(template.Body);
 
                 TemplateSource parent = ResolveSource(extends.Value, extends);
-                
-                _traversal.PushReference(parent, extends);
+
+                AddReference(parent, extends);
 
                 template = TokenizeSource(parent, null, extends);
 
@@ -101,7 +151,7 @@ namespace Pug.Composition
             // Filtered includes provide literal content without lexing it as Pug.
             TemplateSource source = ResolveSource(include.Value, include);
 
-            _traversal.ObserveLiteral(source);
+            sourceObserved?.Invoke(source.Document!);
 
             using SourceReader reader = OpenSource(source, include);
 
@@ -202,7 +252,10 @@ namespace Pug.Composition
             if (reference is not null && _fragments.TryGetValue(cacheKey, out ComposedTemplate? cached))
                 return cached;
 
-            int referenceCheckpoint = _traversal.BeginFragment(source, reference);
+            int referenceCheckpoint = _references.Count;
+
+            AddReference(source, reference);
+            
             try
             {
                 TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
@@ -231,7 +284,8 @@ namespace Pug.Composition
             }
             finally
             {
-                _traversal.EndFragment(referenceCheckpoint);
+                while (_references.Count > referenceCheckpoint)
+                    _references.RemoveAt(_references.Count - 1);
             }
         }
 
