@@ -25,10 +25,7 @@ namespace Pug.Composition
             ? Path.GetFullPath(filePath)
             : null;
 
-        public bool Equals(TemplateSourceIdentity other) =>
-            FilePath is { } path &&
-            other.FilePath is { } otherPath &&
-            s_filePathComparer.Equals(path, otherPath);
+        public bool Equals(TemplateSourceIdentity other) => FilePath is not null && s_filePathComparer.Equals(FilePath, other.FilePath);
 
         public override bool Equals(object? obj) => obj is TemplateSourceIdentity other && Equals(other);
 

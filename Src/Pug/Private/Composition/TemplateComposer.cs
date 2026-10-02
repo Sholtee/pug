@@ -60,8 +60,7 @@ namespace Pug.Composition
                 reference switch
                 {
                     ExtendsToken => Resources.TemplateTokenReader_ExtendsSourceResolutionFailed,
-                    IncludeToken => Resources.TemplateTokenReader_IncludeSourceResolutionFailed,
-                    IncludePathToken => Resources.TemplateTokenReader_IncludeSourceResolutionFailed,
+                    IncludeToken or IncludePathToken => Resources.TemplateTokenReader_IncludeSourceResolutionFailed,
                     _ => throw new ArgumentOutOfRangeException(nameof(reference))
                 },
                 reference.Value
