@@ -25,6 +25,9 @@ namespace Pug.Compilation
     /// Keep the returned delegate for subsequent renders. Each compilation selects its references independently.
     /// Reusing a compiler also reuses framework and application assembly metadata. Assembly files must remain unchanged for the
     /// lifetime of the compiler; use a new compiler with matching loaded assemblies after replacing those files.
+    /// Included and extended templates reuse tokenized sources.
+    /// Their sources must remain unchanged for the compiler's lifetime; create a new compiler after changing those sources.
+    /// Caller-supplied entry text is read on each compilation unless named-renderer reuse applies.
     /// Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
     /// <see cref="CompilationOptions.ReuseNamedRenderers"/> can reuse the first renderer loaded for a named
     /// template and model assembly through <see cref="CompilationOptions.AssemblyLoader"/>.
@@ -50,6 +53,8 @@ namespace Pug.Compilation
         private static readonly object s_noData = new();
 
         private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
+
+        private readonly TemplateTokenizationCache _tokenizationCache = new();
 
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
@@ -112,7 +117,14 @@ namespace Pug.Compilation
 
             Assembly CompileAssembly()
             {
-                ComposedTemplate template = TemplateComposer.Compose(source, options.SourceFactory, document, cancellationToken);
+                ComposedTemplate template = TemplateComposer.Compose
+                (
+                    source,
+                    _tokenizationCache,
+                    options.SourceFactory,
+                    document,
+                    cancellationToken
+                );
 
                 CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
                 (

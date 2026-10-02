@@ -55,16 +55,18 @@ namespace Pug.SourceGeneration.Tests
         private static TemplateGeneration CreateGeneration(ImmutableArray<AdditionalText> inputs, string prefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix, string templatePath = "Views/Page.pug", string memberName = "Page")
         {
             string projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests");
+            AdditionalTemplateFiles templateFiles = new(inputs, projectDirectory, CancellationToken.None);
 
             return TemplateGeneration.Create
             (
                 CreateDeclaration(templatePath, memberName),
-                new AdditionalTemplateFiles(inputs, projectDirectory, CancellationToken.None),
+                templateFiles,
                 new GeneratorOptions
                 {
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
                 },
+                new(),
                 CancellationToken.None
             );
         }

@@ -55,25 +55,79 @@ namespace Pug.Perf
     [MemoryDiagnoser]
     [ShortRunJob]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateComposerLargeTemplateBenchmarks
+    public class TemplateTokenizationCacheBenchmarks
     {
         #region Private
-        private static readonly string s_source = "using System.Text\n" + string.Concat(Enumerable.Repeat("p Content\n", 10_000));
+        private SourceDocument[] _documents = null!;
+
+        private Dictionary<string, string> _sources = null!;
+
+        private int Compose(SourceDocument document, TemplateTokenizationCache cache) => TemplateComposer.Compose
+        (
+            document,
+            cache,
+            Open,
+            static _ => { },
+            default
+        ).Tokens.Count;
+
+        private StringReader Open(SourceDocument document) => new(_sources[document.FilePath!]);
         #endregion
 
-        [Params(false, true)]
-        public bool Included { get; set; }
+        [Params(4, 16)]
+        public int TemplateCount { get; set; }
+
+        [GlobalSetup]
+        public void Setup()
+        {
+            const string c_page = "extends Shared/Layout.pug\nblock content\n  main\n    include Shared/Card.pug\n    include Shared/Card.pug";
+
+            string
+                root = Path.GetFullPath(Path.Combine("BenchmarkTemplates", "TokenizationCache")),
+                shared = Path.Combine(root, "Shared");
+
+            Dictionary<string, string> sources = new(Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            {
+                [Path.Combine(shared, "Badge.pug")] = "span.badge New",
+                [Path.Combine(shared, "Card.pug")] = "article.card\n  include Badge.pug",
+                [Path.Combine(shared, "Footer.pug")] = "footer Copyright",
+                [Path.Combine(shared, "Header.pug")] = "header\n  h1 Site",
+                [Path.Combine(shared, "Layout.pug")] = "doctype html\nhtml\n  body\n    include Header.pug\n    block content\n    include Footer.pug"
+            };
+
+            _documents = new SourceDocument[TemplateCount];
+
+            for (int index = 0; index < _documents.Length; index++)
+            {
+                string path = Path.Combine(root, $"Page{index}.pug");
+                sources.Add(path, c_page);
+                _documents[index] = new SourceDocument(Path.GetFileName(path), path);
+            }
+
+            _sources = sources;
+        }
+
+        [Benchmark(Baseline = true)]
+        public int IsolatedTokenization()
+        {
+            int tokenCount = 0;
+
+            foreach (SourceDocument document in _documents)
+                tokenCount += Compose(document, new TemplateTokenizationCache());
+
+            return tokenCount;
+        }
 
         [Benchmark]
-        public int ReadAllTokens()
+        public int SharedTokenization()
         {
-            using StringReader source = new(Included ? "include Child.pug" : s_source);
-            return TemplateComposer.Compose
-            (
-                source,
-                static _ => new StringReader(s_source),
-                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug"))
-            ).Tokens.Count;
+            TemplateTokenizationCache cache = new();
+            int tokenCount = 0;
+
+            foreach (SourceDocument document in _documents)
+                tokenCount += Compose(document, cache);
+
+            return tokenCount;
         }
     }
 }

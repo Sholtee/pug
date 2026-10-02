@@ -6,11 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -23,164 +20,152 @@ namespace Pug.Composition
     /// <summary>
     /// Resolves template inheritance and includes into a complete token sequence and namespace list.
     /// </summary>
-    internal sealed class TemplateComposer
+    internal sealed class TemplateComposer(TemplateTokenizationCache tokenizationCache, Func<SourceDocument, TextReader> sourceFactory, Action<SourceDocument>? sourceObserved, CancellationToken cancellationToken)
     {
         #region Private
-        /// <summary>
-        /// Retains source metadata used to describe a circular template reference.
-        /// </summary>
-        private sealed record SourceReference(TemplateSourceIdentity Identity, SourceDocument? Document);
-
-        /// <summary>
-        /// Identifies one resolved template source during composition.
-        /// </summary>
-        /// <remarks>
-        /// File-backed identities compare the absolute paths produced by <see cref="Path.GetFullPath(string)"/>.
-        /// The comparison is case-insensitive on Windows and case-sensitive on other platforms. File-system
-        /// aliases such as symbolic links, junctions, bind mounts, and hard links are not resolved.
-        /// </remarks>
-        /// <param name="filePath">The source file path. A <see langword="null"/> or empty value creates an anonymous identity.</param>
-        private sealed class TemplateSourceIdentity(string? filePath) : IEquatable<TemplateSourceIdentity>
+        private readonly record struct FragmentCacheKey(TemplateSourceIdentity Identity, string? Name)
         {
-            private static readonly StringComparer s_filePathComparer = Path.DirectorySeparatorChar is '\\'
-                ? StringComparer.OrdinalIgnoreCase
-                : StringComparer.Ordinal;
-
-            public TemplateSourceIdentity(SourceDocument? document) : this(document?.FilePath)
+            public FragmentCacheKey(TemplateSource source) : this(source.Identity, source.Document?.Name)
             {
             }
+        }
 
-            public string? FilePath { get; } = filePath is { Length: > 0 }
-                ? Path.GetFullPath(filePath)
-                : null;
+        private readonly Dictionary<FragmentCacheKey, ComposedTemplate> _fragments = [];
 
-            public bool Equals(TemplateSourceIdentity? other) => ReferenceEquals(this, other) ||
+        private readonly CompositionTraversal _traversal = new(sourceObserved);
+
+        /// <summary>
+        /// Appends unique namespace imports while preserving their source order.
+        /// </summary>
+        private static void AppendUsings(IEnumerable<NameSyntax> source, KeyedList<string, NameSyntax> output)
+        {
+            foreach (NameSyntax @using in source)
+                if (!output.Contains(@using.ToFullString()))
+                    output.Add(@using);
+        }
+
+        /// <summary>
+        /// Creates a source exception for a failed entry, include, or inheritance resolution.
+        /// </summary>
+        private static SourceException CreateSourceResolutionException(Exception exception, string filePath, SourceDocument? errorDocument, ValueToken<string>? reference) => new
+        (
+            string.Format
             (
-                FilePath is { } filePath &&
-                other?.FilePath is { } otherFilePath &&
-                s_filePathComparer.Equals(filePath, otherFilePath)
+                Resources.Culture,
+                reference switch
+                {
+                    ExtendsToken => Resources.TemplateTokenReader_ExtendsSourceResolutionFailed,
+                    null => Resources.TemplateComposer_SourceResolutionFailed,
+                    _ => Resources.TemplateTokenReader_IncludeSourceResolutionFailed
+                },
+                reference?.Value ?? Path.GetFileName(filePath)
+            ),
+            reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
+            errorDocument,
+            exception
+        );
+
+        /// <summary>
+        /// Applies inheritance at zero indentation before expanding surviving includes.
+        /// </summary>
+        private IReadOnlyList<Token> ComposeInheritance(TokenizedTemplate template, KeyedList<string, NameSyntax> usings)
+        {
+            InheritanceComposer composer = new();
+
+            while (template.Extends is { } extends)
+            {
+                composer.AddLayer(template.Body);
+
+                TemplateSource parent = ResolveSource(extends.Value, extends);
+                _traversal.PushReference(parent, extends);
+
+                template = TokenizeSource(parent, null, extends, isCacheable: true);
+                AppendUsings(template.Usings, usings);
+            }
+
+            return composer.Compose(template.Body);
+        }
+
+        /// <summary>
+        /// Appends a filtered include as literal pipeless text.
+        /// </summary>
+        private void AppendLiteralInclude(IncludePathToken include, List<Token> output)
+        {
+            // Filtered includes provide literal content without lexing it as Pug.
+            TemplateSource source = ResolveSource(include.Value, include);
+
+            _traversal.ObserveLiteral(source);
+
+            using SourceReader reader = OpenSource(source, include);
+
+            string content = reader.ReadUntil(0, []).ToString();
+
+            output.Add
+            (
+                new StartPipelessTextToken
+                {
+                    SourceSpan = include.SourceSpan
+                }
             );
 
-            public override bool Equals(object? obj) => Equals(obj as TemplateSourceIdentity);
-
-            public override int GetHashCode() => FilePath is { } filePath
-                ? s_filePathComparer.GetHashCode(filePath)
-                : RuntimeHelpers.GetHashCode(this);
-        }
-
-        /// <summary>
-        /// Owns a resolved template or raw include source and its canonical identity.
-        /// </summary>
-        private sealed class ResolvedTemplateSource(TextReader source, SourceDocument? document, bool leaveOpen = false) : IDisposable
-        {
-            public TemplateSourceIdentity Identity { get; } = new(document);
-
-            public SourceReader Reader { get; } = new(source, document, leaveOpen: leaveOpen);
-
-            public void Dispose() => Reader.Dispose();
-        }
-
-        private readonly CancellationToken _cancellationToken;
-
-        private readonly KeyedList<TemplateSourceIdentity, SourceReference> _references = new(static reference => reference.Identity);
-
-        private readonly Func<SourceDocument, TextReader> _sourceFactory;
-
-        private readonly KeyedList<string, NameSyntax> _usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
-
-        private readonly List<Token> _tokens = [];
-
-        private TemplateComposer(Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
-        {
-            _cancellationToken = cancellationToken;
-            _sourceFactory = sourceFactory;
-        }
-
-        /// <summary>
-        /// Adds a source to the active reference chain, rejecting circular references.
-        /// </summary>
-        private void AddSourceReference(ResolvedTemplateSource source, KeywordValueToken? reference)
-        {
-            if (_references.Contains(source.Identity))
-                throw CreateCircularReferenceException(reference!, source);
-
-            _references.Add(new SourceReference(source.Identity, source.Reader.Document));
-        }
-
-        /// <summary>
-        /// Creates a diagnostic describing the circular reference completed by the given source.
-        /// </summary>
-        private SourceException CreateCircularReferenceException(KeywordValueToken reference, ResolvedTemplateSource source)
-        {
-            const string c_arrow = " -> ";
-
-            int firstSourceIndex = _references.IndexOfKey(source.Identity);
-            StringBuilder referenceChain = new();
-
-            for (int index = firstSourceIndex; index < _references.Count; index++)
-            {
-                if (referenceChain.Length > 0)
-                    referenceChain.Append(c_arrow);
-
-                SourceReference sourceReference = _references[index];
-                referenceChain.Append(sourceReference.Document?.Name ?? sourceReference.Identity.FilePath);
-            }
-
-            referenceChain
-                .Append(c_arrow)
-                .Append(source.Reader.Document?.Name ?? source.Identity.FilePath);
-
-            return new SourceException
+            output.Add
             (
-                string.Format
-                (
-                    Resources.Culture,
-                    Resources.TemplateTokenReader_CircularReference,
-                    referenceChain
-                ),
-                reference.SourceSpan.Start,
-                reference.SourceSpan.Document
+                new TextInterpolationToken
+                {
+                    SourceSpan = new(reader.Document, reader.Location, reader.Consume(content.Length)),
+                    Expression = new CSharpSyntax<ExpressionSyntax>
+                    (
+                        SyntaxFactory.LiteralExpression
+                        (
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal(content)
+                        ),
+                        null
+                    ),
+                    MustEscape = true
+                }
             );
         }
 
         /// <summary>
-        /// Reads and composes every layer in an inheritance chain at the supplied mounting indentation.
+        /// Composes and appends a template include at its mounting indentation.
         /// </summary>
-        private ReadOnlyMemory<Token> ReadInheritance(ReadOnlyMemory<Token> body, ExtendsToken extends, int indentationWidth)
+        private void AppendTemplateInclude(IncludeToken include, int indentationWidth, List<Token> output, KeyedList<string, NameSyntax> usings)
         {
-            InheritanceComposer composer = new(indentationWidth);
-            composer.AddLayer(body);
+            ComposedTemplate fragment = ComposeFragment
+            (
+                ResolveSource(include.Value, include),
+                null,
+                include,
+                isCacheable: true
+            );
 
-            while (true)
+            AppendUsings(fragment.Usings, usings);
+
+            for (int tokenIndex = 0, tokenCount = fragment.Tokens.Count; tokenIndex < tokenCount; tokenIndex++)
             {
-                using ResolvedTemplateSource parent = ResolveReferencedSource
-                (
-                    extends,
-                    Resources.TemplateTokenReader_ExtendsSourceResolutionFailed
-                );
+                cancellationToken.ThrowIfCancellationRequested();
 
-                AddSourceReference(parent, extends);
+                Token includedToken = fragment.Tokens[tokenIndex];
 
-                body = ReadSource(parent, indentationWidth, out ExtendsToken? parentExtends);
-
-                if (parentExtends is null)
-                    return composer.Compose(body);
-
-                composer.AddLayer(body);
-                extends = parentExtends;
+                if (includedToken is not EosToken)
+                    output.Add
+                    (
+                        includedToken.Rebase(indentationWidth)
+                    );
             }
         }
 
         /// <summary>
-        /// Appends effective tokens, expanding includes at their current indentation.
+        /// Appends effective tokens, inserting zero-offset include fragments at their current indentation.
         /// </summary>
-        private void AppendTokens(ReadOnlyMemory<Token> tokens, int indentationWidth, bool isEntry)
+        private void AppendTokens(IReadOnlyList<Token> tokens, List<Token> output, KeyedList<string, NameSyntax> usings)
         {
-            int currentIndentationWidth = indentationWidth;
-
-            foreach (Token token in tokens.Span)
+            for (int tokenIndex = 0, currentIndentationWidth = 0, tokenCount = tokens.Count; tokenIndex < tokenCount; tokenIndex++)
             {
-                _cancellationToken.ThrowIfCancellationRequested();
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Token token = tokens[tokenIndex];
 
                 switch (token)
                 {
@@ -191,104 +176,69 @@ namespace Pug.Composition
                         throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     case IncludePathToken includePath:
-                    {
-                        // Pass the included file to the filter as literal pipeless text without lexing its contents.
-                        using ResolvedTemplateSource source = ResolveReferencedSource
-                        (
-                            includePath,
-                            Resources.TemplateTokenReader_IncludeSourceResolutionFailed
-                        );
-
-                        string content = source.Reader.ReadUntil(0, []).ToString();
-
-                        _tokens.Add
-                        (
-                            new StartPipelessTextToken
-                            {
-                                SourceSpan = includePath.SourceSpan
-                            }
-                        );
-
-                        // A literal expression preserves file text without re-lexing it and also
-                        // retains exact whitespace when the composed tokens are written as Pug.
-                        _tokens.Add
-                        (
-                            new TextInterpolationToken
-                            {
-                                SourceSpan = new
-                                (
-                                    source.Reader.Document,
-                                    source.Reader.Location,
-                                    source.Reader.Consume(content.Length)
-                                ),
-                                Expression = new CSharpSyntax<ExpressionSyntax>
-                                (
-                                    SyntaxFactory.LiteralExpression
-                                    (
-                                        SyntaxKind.StringLiteralExpression,
-                                        SyntaxFactory.Literal(content)
-                                    ),
-                                    null
-                                ),
-                                MustEscape = true
-                            }
-                        );
+                        AppendLiteralInclude(includePath, output);
                         continue;
-                    }
 
                     case IncludeToken include:
-                    {
-                        using ResolvedTemplateSource source = ResolveReferencedSource
-                        (
-                            include,
-                            Resources.TemplateTokenReader_IncludeSourceResolutionFailed
-                        );
-
-                        ReadTemplate(source, currentIndentationWidth, isEntry: false, include);
+                        AppendTemplateInclude(include, currentIndentationWidth, output, usings);
                         continue;
-                    }
 
                     case IndentationToken indentation:
                         currentIndentationWidth = indentation.Width;
                         break;
-
-                    case EosToken when !isEntry:
-                        continue;
                 }
 
-                _tokens.Add(token);
+                output.Add(token);
             }
         }
 
         /// <summary>
-        /// Reads a template at the supplied indentation, composes its inheritance, and appends its effective tokens.
+        /// Composes one independent zero-offset fragment and publishes it only after success.
         /// </summary>
-        private void ReadTemplate(ResolvedTemplateSource source, int indentationWidth, bool isEntry, KeywordValueToken? reference)
+        private ComposedTemplate ComposeFragment(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference, bool isCacheable)
         {
-            int firstReferenceIndex = _references.Count;
+            FragmentCacheKey cacheKey = new(source);
 
+            if (isCacheable && _fragments.TryGetValue(cacheKey, out ComposedTemplate? cached))
+                return cached;
+
+            int referenceCheckpoint = _traversal.BeginFragment(source, reference);
             try
             {
-                AddSourceReference(source, reference);
+                TokenizedTemplate template = TokenizeSource(source, entryReader, reference, isCacheable);
 
-                ReadOnlyMemory<Token> body = ReadSource(source, indentationWidth, out ExtendsToken? extends);
+                KeyedList<string, NameSyntax> usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
 
-                if (extends is not null)
-                    body = ReadInheritance(body, extends, indentationWidth);
+                AppendUsings(template.Usings, usings);
 
-                AppendTokens(body, indentationWidth, isEntry);
+                List<Token> tokens = [];
+
+                AppendTokens
+                (
+                    template.Extends is null
+                        ? template.Body
+                        : ComposeInheritance(template, usings),
+                    tokens,
+                    usings
+                );
+
+                ComposedTemplate result = new(tokens, usings);
+
+                if (isCacheable)
+                    _fragments.Add(cacheKey, result);
+
+                return result;
             }
             finally
             {
-                while (_references.Count > firstReferenceIndex)
-                    _references.RemoveAt(_references.Count - 1);
+                _traversal.EndFragment(referenceCheckpoint);
             }
         }
 
         /// <summary>
-        /// Resolves a source path and wraps failures with the available source context.
+        /// Resolves a source identity without opening its reader.
         /// </summary>
-        private ResolvedTemplateSource ResolveSource(string filePath, string resolutionFailureMessage, ValueToken<string>? reference = null)
+        private static TemplateSource ResolveSource(string filePath, ValueToken<string>? reference = null)
         {
             SourceDocument? errorDocument = reference?.SourceSpan.Document;
 
@@ -304,117 +254,135 @@ namespace Pug.Composition
                         filePath
                     );
 
-                SourceDocument document = new
-                (
-                    Path.GetFileName(filePath),
-                    Path.GetFullPath(filePath)
-                );
+                SourceDocument document = new(Path.GetFileName(filePath), Path.GetFullPath(filePath));
 
-                if (reference is null)
-                    errorDocument = document;
-
-                return new ResolvedTemplateSource(_sourceFactory(document), document);
+                return new(document);
             }
             catch (Exception exception) when (exception is not (SourceException or OperationCanceledException))
             {
-                throw new SourceException
+                throw CreateSourceResolutionException(exception, filePath, errorDocument, reference);
+            }
+        }
+
+        /// <summary>
+        /// Opens a resolved source and wraps failures with the available source context.
+        /// </summary>
+        private SourceReader OpenSource(TemplateSource source, ValueToken<string>? reference)
+        {
+            try
+            {
+                return new SourceReader(sourceFactory(source.Document!), source.Document);
+            }
+            catch (Exception exception) when (exception is not (SourceException or OperationCanceledException))
+            {
+                throw CreateSourceResolutionException
                 (
-                    string.Format(Resources.Culture, resolutionFailureMessage, reference?.Value ?? Path.GetFileName(filePath)),
-                    reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
-                    errorDocument,
-                    exception
+                    exception,
+                    source.Identity.FilePath!,
+                    reference?.SourceSpan.Document ?? source.Document,
+                    reference
                 );
             }
         }
 
         /// <summary>
-        /// Tokenizes a source, collects its preamble, and returns its effective body.
+        /// Tokenizes a source at zero indentation and extracts its preamble.
         /// </summary>
-        private ReadOnlyMemory<Token> ReadSource(ResolvedTemplateSource source, int indentationWidth, out ExtendsToken? extends)
+        private TokenizedTemplate TokenizeSource(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference, bool isCacheable)
         {
-            ReadOnlyMemory<Token> tokens = new([.. Lexer.Tokenize(source.Reader, indentationWidth, _cancellationToken)]);
+            if (isCacheable && tokenizationCache.FindSource(source) is { } cached)
+                return cached;
 
-            ReadOnlySpan<Token> tokenSpan = tokens.Span;
+            using SourceReader reader = entryReader is null
+                ? OpenSource(source, reference)
+                : new SourceReader(entryReader, source.Document, leaveOpen: true);
 
-            int index = 0;
+            TokenizedTemplate result = TokenizedTemplate.Create(reader, cancellationToken);
 
-            bool hasHeader = false;
+            if (isCacheable)
+                tokenizationCache.StoreSource(source, result);
 
-            while (true)
-            {
-                if (tokenSpan[index] is NewlineToken or SilentCommentToken)
-                    index++;
-                else if (tokenSpan[index] is UsingToken @using)
-                {
-                    NameSyntax usingName = @using
-                        .Value
-                        .WithoutTrivia()
-                        .NormalizeWhitespace();
-
-                    if (!_usings.Contains(usingName.ToFullString()))
-                        _usings.Add(usingName);
-
-                    hasHeader = true;
-                    index++;
-                }
-                else
-                    break;
-            }
-
-            if ((extends = tokenSpan[index] as ExtendsToken) is not null)
-            {
-                hasHeader = true;
-
-                do
-                    index++;
-                while (tokenSpan[index] is NewlineToken or SilentCommentToken);
-            }
-
-            return tokens[(hasHeader ? index : 0)..];
-        }
-
-        private ResolvedTemplateSource ResolveReferencedSource(ValueToken<string> reference, string resolutionFailureMessage) =>
-            ResolveSource(reference.Value, resolutionFailureMessage, reference);
-
-        private ComposedTemplate Compose(ResolvedTemplateSource source)
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-
-            ReadTemplate(source, indentationWidth: 0, isEntry: true, reference: null);
-
-            return new ComposedTemplate(_tokens, _usings);
+            return result;
         }
         #endregion
 
         /// <summary>
         /// Composes a physical entry template and closes all sources opened by the factory before returning.
         /// </summary>
-        /// <param name="filePath">The entry template file path.</param>
-        /// <param name="sourceFactory">The factory used to open the entry, included, and extended sources.</param>
-        /// <param name="cancellationToken">A token that can cancel composition.</param>
-        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken = default)
+        public static ComposedTemplate Compose
+        (
+            string filePath,
+            Func<SourceDocument, TextReader> sourceFactory,
+            CancellationToken cancellationToken = default
+        )
         {
-            TemplateComposer composer = new(sourceFactory, cancellationToken);
+            TemplateComposer composer = new(new(), sourceFactory, null, cancellationToken);
 
-            using ResolvedTemplateSource source = composer.ResolveSource(filePath, Resources.TemplateComposer_SourceResolutionFailed);
+            return composer.ComposeFragment
+            (
+                ResolveSource(filePath),
+                null,
+                null,
+                isCacheable: false
+            );
+        }
 
-            return composer.Compose(source);
+        /// <summary>
+        /// Composes a registered source while caching its referenced sources for the supplied snapshot.
+        /// </summary>
+        public static ComposedTemplate Compose
+        (
+            SourceDocument document,
+            TemplateTokenizationCache tokenizationCache,
+            Func<SourceDocument, TextReader> sourceFactory,
+            Action<SourceDocument> sourceObserved,
+            CancellationToken cancellationToken
+        )
+        {
+            TemplateComposer composer = new(tokenizationCache, sourceFactory, sourceObserved, cancellationToken);
+
+            return composer.ComposeFragment
+            (
+                new TemplateSource(document),
+                null,
+                null,
+                isCacheable: false
+            );
         }
 
         /// <summary>
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
-        /// <param name="sourceReader">The entry template text. This reader remains open.</param>
-        /// <param name="sourceFactory">The factory used to open included and extended sources.</param>
-        /// <param name="document">The entry source document, if known.</param>
-        /// <param name="cancellationToken">A token that can cancel composition.</param>
-        public static ComposedTemplate Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null, CancellationToken cancellationToken = default)
+        public static ComposedTemplate Compose
+        (
+            TextReader sourceReader,
+            Func<SourceDocument, TextReader> sourceFactory,
+            SourceDocument? document = null,
+            CancellationToken cancellationToken = default
+        ) =>
+            Compose(sourceReader, new TemplateTokenizationCache(), sourceFactory, document, cancellationToken);
+
+        /// <summary>
+        /// Composes caller-owned template text while caching its referenced sources.
+        /// </summary>
+        public static ComposedTemplate Compose
+        (
+            TextReader sourceReader,
+            TemplateTokenizationCache tokenizationCache,
+            Func<SourceDocument, TextReader> sourceFactory,
+            SourceDocument? document,
+            CancellationToken cancellationToken
+        )
         {
-            TemplateComposer composer = new(sourceFactory, cancellationToken);
+            TemplateComposer composer = new(tokenizationCache, sourceFactory, null, cancellationToken);
 
-            using ResolvedTemplateSource source = new(sourceReader, document, leaveOpen: true);
-
-            return composer.Compose(source);
+            return composer.ComposeFragment
+            (
+                new TemplateSource(document),
+                sourceReader,
+                null,
+                isCacheable: false
+            );
         }
     }
 }

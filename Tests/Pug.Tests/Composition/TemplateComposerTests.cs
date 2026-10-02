@@ -363,7 +363,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
-                    Assert.That(sharedReaders, Has.Count.EqualTo(2));
+                    Assert.That(sharedReaders, Has.Count.EqualTo(1));
                     Assert.That(sharedReaders.All(static source => source.IsDisposed), Is.True);
                 }
             );
@@ -485,9 +485,8 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(childFilePath));
-                    Assert.That(entryReaders, Has.Count.EqualTo(2));
+                    Assert.That(entryReaders, Has.Count.EqualTo(1));
                     Assert.That(entryReaders[0].IsDisposed, Is.True);
-                    Assert.That(entryReaders[1].IsDisposed, Is.True);
                     Assert.That(childReaders.Single().IsDisposed, Is.True);
                 }
             );
