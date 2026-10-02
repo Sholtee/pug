@@ -37,7 +37,7 @@ namespace Pug.Composition.Tests
 
             using StringWriter output = new() { NewLine = "\n" };
 
-            new TokenWriter(output).Write(composer.Compose(Tokenize(root)).ToArray());
+            new TokenWriter(output).Write(composer.Compose(Tokenize(root)));
             return output.ToString();
         }
 
@@ -63,7 +63,7 @@ namespace Pug.Composition.Tests
             Token[] tokens = Tokenize("main\n  include Partial.pug\nfooter");
             InheritanceComposer composer = new();
 
-            Assert.That(composer.Compose(tokens).ToArray(), Is.EqualTo(tokens));
+            Assert.That(composer.Compose(tokens), Is.EqualTo(tokens));
         }
 
         [Test]
@@ -81,7 +81,7 @@ namespace Pug.Composition.Tests
             InheritanceComposer composer = new();
             composer.AddLayer(Array.Empty<Token>());
 
-            Assert.That(composer.Compose(root).ToArray(), Is.EqualTo(root));
+            Assert.That(composer.Compose(root), Is.EqualTo(root));
         }
 
         [Test]
@@ -211,8 +211,7 @@ namespace Pug.Composition.Tests
             InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
-            Token[] composed = composer.Compose(root).ToArray();
-            IndentationToken[] rebased = [.. composed.OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
+            IndentationToken[] rebased = [.. composer.Compose(root).OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
 
             Assert.Multiple
             (
@@ -234,7 +233,7 @@ namespace Pug.Composition.Tests
             InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
-            Assert.That(composer.Compose(Tokenize("main\n  block content")).ToArray().OfType<IncludeToken>().Single(), Is.SameAs(include));
+            Assert.That(composer.Compose(Tokenize("main\n  block content")).OfType<IncludeToken>().Single(), Is.SameAs(include));
         }
 
         [Test]
@@ -245,7 +244,7 @@ namespace Pug.Composition.Tests
             composer.AddLayer(Tokenize("append content\n  p Child", "Child.pug"));
             composer.AddLayer(Tokenize("append content\n  p Parent", "Parent.pug"));
 
-            Assert.That(composer.Compose(root).ToArray().OfType<EosToken>().Single(), Is.SameAs(root[root.Length - 1]));
+            Assert.That(composer.Compose(root).OfType<EosToken>().Single(), Is.SameAs(root[root.Length - 1]));
         }
 
         [Test]
@@ -257,7 +256,7 @@ namespace Pug.Composition.Tests
 
             Assert.That
             (
-                composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
+                composer.Compose(root).OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
@@ -272,7 +271,7 @@ namespace Pug.Composition.Tests
 
             Assert.That
             (
-                composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
+                composer.Compose(root).OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
@@ -284,7 +283,7 @@ namespace Pug.Composition.Tests
         {
             InheritanceComposer composer = new();
 
-            Assert.That(composer.Compose(Tokenize(root)).ToArray().OfType<NewlineToken>(), Is.Empty);
+            Assert.That(composer.Compose(Tokenize(root)).OfType<NewlineToken>(), Is.Empty);
         }
 
         [TestCase("missing")]

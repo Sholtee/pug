@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -26,10 +25,9 @@ namespace Pug.Composition
         {
             List<Token> tokens = [.. Lexer.Tokenize(source, cancellationToken: cancellation)];
 
-            KeyedList<string, NameSyntax> usings = new(static ns => ns.ToFullString(), StringComparer.Ordinal);
+            List<NameSyntax> usings = [];
 
             int index = 0;
-            bool hasHeader = false;
 
             while (true)
             {
@@ -37,15 +35,11 @@ namespace Pug.Composition
                     index++;
                 else if (tokens[index] is UsingToken @using)
                 {
-                    NameSyntax usingName = @using
-                        .Value
-                        .WithoutTrivia()
-                        .NormalizeWhitespace();
+                    usings.Add
+                    (
+                        @using.Value.WithoutTrivia().NormalizeWhitespace()
+                    );
 
-                    if (!usings.Contains(usingName))
-                        usings.Add(usingName);
-
-                    hasHeader = true;
                     index++;
                 }
                 else
@@ -56,14 +50,12 @@ namespace Pug.Composition
 
             if (extends is not null)
             {
-                hasHeader = true;
-
                 do
                     index++;
                 while (tokens[index] is NewlineToken or SilentCommentToken);
             }
 
-            if (hasHeader)
+            if (usings.Count > 0 || extends is not null)
                 tokens.RemoveRange(0, index);
 
             return new TokenizedTemplate(tokens, usings, extends);

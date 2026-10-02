@@ -21,10 +21,6 @@ namespace Pug.Composition
             ? StringComparer.OrdinalIgnoreCase
             : StringComparer.Ordinal;
 
-        public TemplateSourceIdentity(SourceDocument? document) : this(document?.FilePath)
-        {
-        }
-
         public string? FilePath { get; } = filePath is { Length: > 0 }
             ? Path.GetFullPath(filePath)
             : null;

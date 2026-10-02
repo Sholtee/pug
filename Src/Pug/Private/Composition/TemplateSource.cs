@@ -8,10 +8,10 @@ namespace Pug.Composition
     /// <summary>
     /// Associates a resolved template identity with its diagnostic document.
     /// </summary>
-    internal sealed record TemplateSource(TemplateSourceIdentity Identity, SourceDocument? Document)
+    internal sealed class TemplateSource(SourceDocument? document)
     {
-        public TemplateSource(SourceDocument? document) : this(new TemplateSourceIdentity(document), document)
-        {
-        }
+        public TemplateSourceIdentity Identity { get; } = new(document?.FilePath);
+
+        public SourceDocument? Document { get; } = document;
     }
 }

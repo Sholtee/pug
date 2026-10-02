@@ -23,14 +23,7 @@ namespace Pug.Composition
     internal sealed class TemplateComposer(TemplateTokenizationCache tokenizationCache, Func<SourceDocument, TextReader> sourceFactory, Action<SourceDocument>? sourceObserved, CancellationToken cancellationToken)
     {
         #region Private
-        private readonly record struct FragmentCacheKey(TemplateSourceIdentity Identity, string? Name)
-        {
-            public FragmentCacheKey(TemplateSource source) : this(source.Identity, source.Document?.Name)
-            {
-            }
-        }
-
-        private readonly Dictionary<FragmentCacheKey, ComposedTemplate> _fragments = [];
+        private readonly Dictionary<TemplateCacheKey, ComposedTemplate> _fragments = [];
 
         private readonly CompositionTraversal _traversal = new(sourceObserved);
 
@@ -89,9 +82,11 @@ namespace Pug.Composition
                 composer.AddLayer(template.Body);
 
                 TemplateSource parent = ResolveSource(extends.Value, extends);
+                
                 _traversal.PushReference(parent, extends);
 
-                template = TokenizeSource(parent, null, extends, isCacheable: true);
+                template = TokenizeSource(parent, null, extends);
+
                 AppendUsings(template.Usings, usings);
             }
 
@@ -148,23 +143,16 @@ namespace Pug.Composition
             (
                 ResolveSource(include.Value, include),
                 null,
-                include,
-                isCacheable: true
+                include
             );
 
             AppendUsings(fragment.Usings, usings);
 
-            for (int tokenIndex = 0, tokenCount = fragment.Tokens.Count; tokenIndex < tokenCount; tokenIndex++)
+            for (int tokenIndex = 0, tokenCount = fragment.Tokens.Count - 1; tokenIndex < tokenCount; tokenIndex++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                Token includedToken = fragment.Tokens[tokenIndex];
-
-                if (includedToken is not EosToken)
-                    output.Add
-                    (
-                        includedToken.Rebase(indentationWidth)
-                    );
+                output.Add(fragment.Tokens[tokenIndex].Rebase(indentationWidth));
             }
         }
 
@@ -207,17 +195,17 @@ namespace Pug.Composition
         /// <summary>
         /// Composes one independent zero-offset fragment and publishes it only after success.
         /// </summary>
-        private ComposedTemplate ComposeFragment(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference, bool isCacheable)
+        private ComposedTemplate ComposeFragment(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
         {
-            FragmentCacheKey cacheKey = new(source);
+            TemplateCacheKey cacheKey = new(source);
 
-            if (isCacheable && _fragments.TryGetValue(cacheKey, out ComposedTemplate? cached))
+            if (reference is not null && _fragments.TryGetValue(cacheKey, out ComposedTemplate? cached))
                 return cached;
 
             int referenceCheckpoint = _traversal.BeginFragment(source, reference);
             try
             {
-                TokenizedTemplate template = TokenizeSource(source, entryReader, reference, isCacheable);
+                TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
 
                 KeyedList<string, NameSyntax> usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
 
@@ -236,7 +224,7 @@ namespace Pug.Composition
 
                 ComposedTemplate result = new(tokens, usings);
 
-                if (isCacheable)
+                if (reference is not null)
                     _fragments.Add(cacheKey, result);
 
                 return result;
@@ -296,9 +284,9 @@ namespace Pug.Composition
         /// <summary>
         /// Tokenizes a source at zero indentation and extracts its preamble.
         /// </summary>
-        private TokenizedTemplate TokenizeSource(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference, bool isCacheable)
+        private TokenizedTemplate TokenizeSource(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
         {
-            if (isCacheable && tokenizationCache.FindSource(source) is { } cached)
+            if (reference is not null && tokenizationCache.FindSource(source) is { } cached)
                 return cached;
 
             using SourceReader reader = entryReader is null
@@ -307,7 +295,7 @@ namespace Pug.Composition
 
             TokenizedTemplate result = TokenizedTemplate.Create(reader, cancellationToken);
 
-            if (isCacheable)
+            if (reference is not null)
                 tokenizationCache.StoreSource(source, result);
 
             return result;
@@ -324,14 +312,13 @@ namespace Pug.Composition
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(new(), sourceFactory, null, cancellationToken);
+            TemplateComposer composer = new(new TemplateTokenizationCache(), sourceFactory, null, cancellationToken);
 
             return composer.ComposeFragment
             (
                 ResolveSource(filePath),
                 null,
-                null,
-                isCacheable: false
+                null
             );
         }
 
@@ -353,8 +340,7 @@ namespace Pug.Composition
             (
                 new TemplateSource(document),
                 null,
-                null,
-                isCacheable: false
+                null
             );
         }
 
@@ -388,8 +374,7 @@ namespace Pug.Composition
             (
                 new TemplateSource(document),
                 sourceReader,
-                null,
-                isCacheable: false
+                null
             );
         }
     }
