@@ -16,7 +16,8 @@ namespace Pug.Composition
     /// <summary>
     /// Applies the block operations from an inheritance chain to its root template.
     /// </summary>
-    internal sealed class InheritanceComposer(int indentationWidth)
+    /// <remarks>Root and layer tokens are tokenized at zero indentation; include insertion rebases the composed result.</remarks>
+    internal sealed class InheritanceComposer
     {
         #region Private
         private readonly List<IReadOnlyList<BlockOperation>> _layers = [];
@@ -27,6 +28,7 @@ namespace Pug.Composition
         private sealed class TokenBuffer
         {
             private readonly List<Token> _tokens = [];
+
             private OutdentToken? _boundary;
 
             /// <summary>
@@ -65,10 +67,7 @@ namespace Pug.Composition
                 }
             }
 
-            /// <summary>
-            /// Returns the complete effective token stream.
-            /// </summary>
-            public Token[] ToArray() => _tokens.ToArray();
+            public IReadOnlyList<Token> Tokens => _tokens;
         }
 
         /// <summary>
@@ -82,12 +81,24 @@ namespace Pug.Composition
         /// Represents one contiguous token sequence that inheritance composition does not interpret.
         /// </summary>
         /// <param name="tokens">The ordinary source tokens stored in this part.</param>
-        private sealed class ContentPart(ReadOnlyMemory<Token> tokens) : LayoutPart
+        /// <param name="start">The index of the first source token in this part.</param>
+        /// <param name="count">The number of source tokens in this part.</param>
+        private sealed class ContentPart(IReadOnlyList<Token> tokens, int start, int count) : LayoutPart
         {
+            /// <summary>
+            /// Gets the number of source tokens in this part.
+            /// </summary>
+            public int Count { get; } = count;
+
+            /// <summary>
+            /// Gets the index of the first source token in this part.
+            /// </summary>
+            public int Start { get; } = start;
+
             /// <summary>
             /// Gets the source tokens in this part.
             /// </summary>
-            public ReadOnlyMemory<Token> Tokens { get; } = tokens;
+            public IReadOnlyList<Token> Tokens { get; } = tokens;
         }
 
         /// <summary>
@@ -166,12 +177,13 @@ namespace Pug.Composition
             /// <summary>
             /// Reads the body following a block declaration.
             /// </summary>
+            /// <param name="tokens">The template body tokens.</param>
             /// <param name="currentIndentationWidth">The indentation at which the block declaration was read.</param>
-            /// <param name="tokens">The remaining tokens, advanced past the body and closing outdent when present.</param>
+            /// <param name="position">The token position, advanced past the body and closing outdent when present.</param>
             /// <returns>The parsed recursive body and its consumed closing boundary.</returns>
-            private static BlockBody ReadBlockBody(int currentIndentationWidth, ref ReadOnlyMemory<Token> tokens)
+            private static BlockBody ReadBlockBody(IReadOnlyList<Token> tokens, int currentIndentationWidth, ref int position)
             {
-                if (tokens.Span[0] is not IndentToken indent)
+                if (tokens[position] is not IndentToken indent)
                 {
                     // No indented body:
                     //
@@ -182,12 +194,12 @@ namespace Pug.Composition
                     return new BlockBody(new Layout(currentIndentationWidth), null);
                 }
 
-                tokens = tokens[1..];
+                position++;
 
-                Layout layout = new(ref tokens, indent.Width);
-                OutdentToken boundary = (OutdentToken) tokens.Span[0];
+                Layout layout = new(tokens, indent.Width, ref position);
+                OutdentToken boundary = (OutdentToken) tokens[position];
 
-                tokens = tokens[1..];
+                position++;
 
                 // An indented body followed by a sibling:
                 //
@@ -213,9 +225,10 @@ namespace Pug.Composition
             /// <summary>
             /// Parses a layout while advancing the supplied token memory.
             /// </summary>
-            /// <param name="tokens">The remaining tokens, advanced to the first token outside this layout.</param>
+            /// <param name="tokens">The template body tokens.</param>
             /// <param name="indentationWidth">The source indentation against which the layout is based.</param>
-            private Layout(ref ReadOnlyMemory<Token> tokens, int indentationWidth)
+            /// <param name="position">The token position, advanced to the first token outside this layout.</param>
+            private Layout(IReadOnlyList<Token> tokens, int indentationWidth, ref int position)
             {
                 // For this Pug:
                 //
@@ -235,22 +248,22 @@ namespace Pug.Composition
                 // outer constructor to process the sibling.
                 List<LayoutPart> parts = [];
 
-                ReadOnlyMemory<Token> contentStart = tokens;
-
                 int
+                    contentStart = position,
                     contentCount = 0,
-                    currentIndentationWidth = indentationWidth;
+                    currentIndentationWidth = indentationWidth,
+                    tokenCount = tokens.Count;
 
                 IndentationWidth = indentationWidth;
 
-                while (!tokens.IsEmpty)
+                while (position < tokenCount)
                 {
-                    Token token = tokens.Span[0];
+                    Token token = tokens[position];
 
                     if (token is OutdentToken outdent && outdent.Width < IndentationWidth)
                         break;
 
-                    tokens = tokens[1..];
+                    position++;
 
                     if (token is ExtendsToken extends)
                         throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
@@ -259,11 +272,11 @@ namespace Pug.Composition
                     {
                         FlushContent();
 
-                        BlockBody body = ReadBlockBody(currentIndentationWidth, ref tokens);
+                        BlockBody body = ReadBlockBody(tokens, currentIndentationWidth, ref position);
 
                         parts.Add(new BlockPart(block, currentIndentationWidth, body));
 
-                        contentStart = tokens;
+                        contentStart = position;
                         continue;
                     }
 
@@ -282,7 +295,7 @@ namespace Pug.Composition
                     if (contentCount is 0)
                         return;
 
-                    parts.Add(new ContentPart(contentStart[..contentCount]));
+                    parts.Add(new ContentPart(tokens, contentStart, contentCount));
                     contentCount = 0;
                 }
             }
@@ -294,7 +307,11 @@ namespace Pug.Composition
             /// <param name="tokens">The template body tokens to consume.</param>
             /// <param name="indentationWidth">The absolute indentation applied while tokenizing the source.</param>
             /// <returns>The parsed body layout.</returns>
-            public static Layout Parse(ReadOnlyMemory<Token> tokens, int indentationWidth) => new(ref tokens, indentationWidth);
+            public static Layout Parse(IReadOnlyList<Token> tokens, int indentationWidth)
+            {
+                int position = 0;
+                return new Layout(tokens, indentationWidth, ref position);
+            }
 
             /// <summary>
             /// Gets the source indentation against which this layout is based.
@@ -407,7 +424,10 @@ namespace Pug.Composition
                             block.Declaration.SourceSpan.Document
                         );
 
-                    operations.Add(new BlockOperation(block.Declaration, block.Bodies[0]));
+                    operations.Add
+                    (
+                        new BlockOperation(block.Declaration, block.Bodies[0])
+                    );
                 }
 
                 return operations;
@@ -426,16 +446,13 @@ namespace Pug.Composition
                     switch (Parts[partIndex])
                     {
                         case ContentPart content:
-                            // Includes remain for TemplateComposer to expand after inheritance.
-                            foreach (Token sourceToken in content.Tokens.Span)
-                            {
-                                Token token = sourceToken;
+                            int contentEnd = content.Start + content.Count;
 
-                                if (indentationDelta is not 0 && token is IndentationToken indentation)
-                                    token = indentation with { Width = indentation.Width + indentationDelta };
-
-                                output.Append(token);
-                            }
+                            for (int tokenIndex = content.Start; tokenIndex < contentEnd; tokenIndex++)
+                                output.Append
+                                (
+                                    content.Tokens[tokenIndex].Rebase(indentationDelta)
+                                );
 
                             break;
 
@@ -443,7 +460,11 @@ namespace Pug.Composition
                             int blockIndentationWidth = block.IndentationWidth + indentationDelta;
 
                             for (int bodyIndex = 0; bodyIndex < block.Bodies.Count; bodyIndex++)
-                                output.Append(block.Bodies[bodyIndex], blockIndentationWidth);
+                                output.Append
+                                (
+                                    block.Bodies[bodyIndex],
+                                    blockIndentationWidth
+                                );
 
                             break;
 
@@ -465,22 +486,25 @@ namespace Pug.Composition
         /// <summary>
         /// Adds the block operations declared by one extending template.
         /// </summary>
-        /// <param name="tokens">The extending template's body tokens.</param>
-        public void AddLayer(ReadOnlyMemory<Token> tokens) => _layers.Add(Layout.Parse(tokens, indentationWidth).ReadLayer());
+        /// <param name="tokens">The extending template's body tokens, tokenized at zero indentation.</param>
+        public void AddLayer(IReadOnlyList<Token> tokens) => _layers.Add
+        (
+            Layout.Parse(tokens, 0).ReadLayer()
+        );
 
         /// <summary>
         /// Applies the collected layers to a root template and returns its effective token stream.
         /// </summary>
-        /// <param name="tokens">The root template's body tokens.</param>
+        /// <param name="tokens">The root template's body tokens, tokenized at zero indentation.</param>
         /// <returns>The effective root layout.</returns>
-        public ReadOnlyMemory<Token> Compose(ReadOnlyMemory<Token> tokens)
+        public IReadOnlyList<Token> Compose(IReadOnlyList<Token> tokens)
         {
-            Layout root = Layout.Parse(tokens, indentationWidth);
+            Layout root = Layout.Parse(tokens, 0);
             root.ApplyLayers(_layers);
 
             TokenBuffer output = new();
-            root.Emit(output, indentationWidth);
-            return output.ToArray();
+            root.Emit(output, 0);
+            return output.Tokens;
         }
     }
 }
