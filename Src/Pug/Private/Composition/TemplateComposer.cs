@@ -45,9 +45,20 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Creates a source exception for a failed entry, include, or inheritance resolution.
+        /// Creates a source exception for a failed entry-template resolution.
         /// </summary>
-        private static SourceException CreateSourceResolutionException(Exception exception, string filePath, SourceDocument? errorDocument, ValueToken<string>? reference) => new
+        private static SourceException CreateEntrySourceResolutionException(Exception exception, string filePath, SourceDocument? document) => new
+        (
+            string.Format(Resources.Culture, Resources.TemplateComposer_SourceResolutionFailed, Path.GetFileName(filePath)),
+            new SourceLocation(1, 1),
+            document,
+            exception
+        );
+
+        /// <summary>
+        /// Creates a source exception for a failed include or inheritance resolution.
+        /// </summary>
+        private static SourceException CreateReferencedSourceResolutionException(Exception exception, ValueToken<string> reference) => new
         (
             string.Format
             (
@@ -55,13 +66,14 @@ namespace Pug.Composition
                 reference switch
                 {
                     ExtendsToken => Resources.TemplateTokenReader_ExtendsSourceResolutionFailed,
-                    null => Resources.TemplateComposer_SourceResolutionFailed,
-                    _ => Resources.TemplateTokenReader_IncludeSourceResolutionFailed
+                    IncludeToken => Resources.TemplateTokenReader_IncludeSourceResolutionFailed,
+                    IncludePathToken => Resources.TemplateTokenReader_IncludeSourceResolutionFailed,
+                    _ => throw new ArgumentOutOfRangeException(nameof(reference))
                 },
-                reference?.Value ?? Path.GetFileName(filePath)
+                reference.Value
             ),
-            reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
-            errorDocument,
+            reference.SourceSpan.Start,
+            reference.SourceSpan.Document,
             exception
         );
 
@@ -240,8 +252,6 @@ namespace Pug.Composition
         /// </summary>
         private static TemplateSource ResolveSource(string filePath, ValueToken<string>? reference = null)
         {
-            SourceDocument? errorDocument = reference?.SourceSpan.Document;
-
             try
             {
                 if (!Path.IsPathRooted(filePath) && reference is not null)
@@ -256,11 +266,13 @@ namespace Pug.Composition
 
                 SourceDocument document = new(Path.GetFileName(filePath), Path.GetFullPath(filePath));
 
-                return new(document);
+                return new TemplateSource(document);
             }
             catch (Exception exception) when (exception is not (SourceException or OperationCanceledException))
             {
-                throw CreateSourceResolutionException(exception, filePath, errorDocument, reference);
+                throw reference is null
+                    ? CreateEntrySourceResolutionException(exception, filePath, null)
+                    : CreateReferencedSourceResolutionException(exception, reference);
             }
         }
 
@@ -275,13 +287,9 @@ namespace Pug.Composition
             }
             catch (Exception exception) when (exception is not (SourceException or OperationCanceledException))
             {
-                throw CreateSourceResolutionException
-                (
-                    exception,
-                    source.Identity.FilePath!,
-                    reference?.SourceSpan.Document ?? source.Document,
-                    reference
-                );
+                throw reference is null
+                    ? CreateEntrySourceResolutionException(exception, source.Identity.FilePath!, source.Document)
+                    : CreateReferencedSourceResolutionException(exception, reference);
             }
         }
 
