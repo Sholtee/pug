@@ -156,7 +156,7 @@ namespace Pug.Composition
         /// <remarks>
         /// <para>
         /// A layout is a recursive container, while a <see cref="LayoutPart" /> is one ordered item in that
-        /// container. Template headers are extracted by <see cref="TemplateComposer" /> before parsing the body.
+        /// container. Template headers are extracted by <see cref="TokenizedTemplate" /> before parsing the body.
         /// </para>
         /// <code>
         /// Layout                                   one template body or nested block body
