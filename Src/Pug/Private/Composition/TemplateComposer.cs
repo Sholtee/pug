@@ -24,7 +24,41 @@ namespace Pug.Composition
     internal sealed class TemplateComposer(TemplateTokenizationCache tokenizationCache, Func<SourceDocument, TextReader> sourceFactory, Action<SourceDocument>? sourceObserved, CancellationToken cancellationToken)
     {
         #region Private
-        private readonly Dictionary<TemplateCacheKey, ComposedTemplate> _fragments = [];
+        /// <summary>
+        /// Stores a completed fragment and the active reference context in which its traversal succeeded.
+        /// </summary>
+        /// <param name="Template">The completed fragment.</param>
+        /// <param name="ReferenceContext">The active references immediately before the fragment was entered.</param>
+        /// <example>
+        /// If D extends B, B extends A, and B's replaceable block includes D, composing D can succeed because
+        /// D replaces that include before expansion. The cached D fragment must not be reused later while B is
+        /// active because traversing D's inheritance would then close the cycle B -&gt; A -&gt; D -&gt; B.
+        /// </example>
+        private sealed record CachedFragment(ComposedTemplate Template, IReadOnlyList<TemplateSourceIdentity> ReferenceContext)
+        {
+            /// <summary>
+            /// Determines whether this fragment was completed with the current active reference context.
+            /// </summary>
+            public bool CanReuse(IReadOnlyList<TemplateSource> references)
+            {
+                if (ReferenceContext.Count != references.Count)
+                    return false;
+
+                for (int index = 0; index < references.Count; index++)
+                {
+                    TemplateSourceIdentity
+                        cachedIdentity = ReferenceContext[index],
+                        activeIdentity = references[index].Identity;
+
+                    if (cachedIdentity.FilePath is null ? activeIdentity.FilePath is not null : !cachedIdentity.Equals(activeIdentity))
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
+        private readonly Dictionary<TemplateCacheKey, CachedFragment> _fragments = [];
 
         private readonly KeyedList<TemplateSourceIdentity, TemplateSource> _references = new(static source => source.Identity);
 
@@ -247,14 +281,13 @@ namespace Pug.Composition
         private ComposedTemplate ComposeFragment(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
         {
             TemplateCacheKey cacheKey = new(source);
-
-            if (reference is not null && _fragments.TryGetValue(cacheKey, out ComposedTemplate? cached))
-                return cached;
-
             int referenceCheckpoint = _references.Count;
 
+            if (reference is not null && _fragments.TryGetValue(cacheKey, out CachedFragment? cached) && cached.CanReuse(_references))
+                return cached.Template;
+
             AddReference(source, reference);
-            
+
             try
             {
                 TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
@@ -277,7 +310,14 @@ namespace Pug.Composition
                 ComposedTemplate result = new(tokens, usings);
 
                 if (reference is not null)
-                    _fragments.Add(cacheKey, result);
+                {
+                    TemplateSourceIdentity[] referenceContext = new TemplateSourceIdentity[referenceCheckpoint];
+
+                    for (int index = 0; index < referenceCheckpoint; index++)
+                        referenceContext[index] = _references[index].Identity;
+
+                    _fragments[cacheKey] = new CachedFragment(result, referenceContext);
+                }
 
                 return result;
             }

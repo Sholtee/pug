@@ -64,6 +64,13 @@ namespace Pug.Composition.Tests
 
         private static string FixtureFile(string category, string fixture, string fileName) => Path.Combine(FixtureDirectory(category, fixture), fileName);
 
+        private static Dictionary<string, string> CreateContextDependentCycleSources(string directory) => new()
+        {
+            [Path.Combine(directory, "A.pug")] = "block content\n  p default\n",
+            [Path.Combine(directory, "B.pug")] = "extends A.pug\nblock content\n  include D.pug\n",
+            [Path.Combine(directory, "D.pug")] = "extends B.pug\nblock content\n  p safe\n"
+        };
+
         private static string Process(string category, string fixture, out string[] usings)
         {
             ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory);
@@ -488,6 +495,65 @@ namespace Pug.Composition.Tests
                     Assert.That(entryReaders, Has.Count.EqualTo(1));
                     Assert.That(entryReaders[0].IsDisposed, Is.True);
                     Assert.That(childReaders.Single().IsDisposed, Is.True);
+                }
+            );
+        }
+
+        [TestCase("include D.pug\ninclude B.pug\n")]
+        [TestCase("include B.pug\ninclude D.pug\n")]
+        public static void Compose_ShouldRejectContextDependentCircularReferenceRegardlessOfIncludeOrder(string entrySource)
+        {
+            string
+                directory = Path.GetFullPath("ContextDependentCycle"),
+                entryFilePath = Path.Combine(directory, "Entry.pug"),
+                dFilePath = Path.Combine(directory, "D.pug");
+            Dictionary<string, string> sources = CreateContextDependentCycleSources(directory);
+            using StringReader entryReader = new(entrySource);
+
+            SourceException exception = Assert.Throws<SourceException>
+            (
+                () => TemplateComposer.Compose
+                (
+                    entryReader,
+                    document => new StringReader(sources[document.FilePath!]),
+                    new SourceDocument("Entry.pug", entryFilePath)
+                )
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: B.pug -> A.pug -> D.pug -> B.pug"));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(dFilePath));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldAllowCircularIncludeRemovedByInheritanceOverride()
+        {
+            string directory = Path.GetFullPath("ContextDependentCycle");
+            Dictionary<string, string> sources = CreateContextDependentCycleSources(directory);
+            List<string> openedSources = [];
+
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                Path.Combine(directory, "D.pug"),
+                document =>
+                {
+                    openedSources.Add(document.Name);
+                    return new StringReader(sources[document.FilePath!]);
+                }
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["p"]));
+                    Assert.That(openedSources, Is.EqualTo((string[]) ["D.pug", "B.pug", "A.pug"]));
                 }
             );
         }
