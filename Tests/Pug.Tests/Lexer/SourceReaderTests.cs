@@ -214,6 +214,43 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void Skip_ShouldStopAtFirstNonmatchingCharacterAcrossShortReads(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefix \t  value", chunkLength), minReadBufferLength: 8);
+
+            Assert.That(input.Skip(6, " \t"), Is.EqualTo(4));
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void Skip_ShouldReturnMatchingLengthAtEndOfSource(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefix \t  ", chunkLength), minReadBufferLength: 8);
+
+            Assert.That(input.Skip(6, " \t"), Is.EqualTo(4));
+        }
+
+        [Test]
+        public static void Skip_ShouldReturnZeroForEmptyCharacterSet()
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            Assert.That(input.Skip(0, []), Is.Zero);
+        }
+
+        [TestCase(5)]
+        [TestCase(8)]
+        public static void Skip_ShouldReturnZeroWhenOffsetIsAtOrPastEndOfSource(int offset)
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            Assert.That(input.Skip(offset, " \t"), Is.Zero);
+        }
+
         [Test]
         public static void Lookahead_ShouldUseLogicalOffsetsAfterConsume()
         {
@@ -356,6 +393,25 @@ namespace Pug.Lexer.Tests
             AssertRead(input.Read(0, 6), "abcdef");
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.SingleReadCount, Is.Zero);
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void ReadUntil_ShouldReadRemainingTextAcrossShortReadsWhenCharacterSetIsEmpty(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefixvalue", chunkLength), minReadBufferLength: 8);
+
+            AssertRead(input.ReadUntil(6, []), "value");
+        }
+
+        [TestCase(5)]
+        [TestCase(8)]
+        public static void ReadUntil_ShouldReturnEmptyWhenOffsetIsAtOrPastEndOfSource(int offset)
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            AssertRead(input.ReadUntil(offset, ";"), string.Empty);
         }
 
 
