@@ -1,11 +1,9 @@
 /********************************************************************************
-* IncludeComposer.cs                                                            *
+* TemplateComposer.Includes.cs                                                  *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
-using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -16,26 +14,25 @@ namespace Pug.Composition
     using Lexer;
     using Properties;
 
-    /// <summary>
-    /// Expands surviving include directives and rebases composed fragments at their insertion points.
-    /// </summary>
-    /// <param name="composeTemplate">Composes an included template at zero indentation, including its terminal token.</param>
-    /// <param name="openLiteralSource">Opens a literal source whose reader this composer will dispose.</param>
-    /// <param name="cancellationToken">Cancels token traversal and fragment insertion.</param>
-    internal sealed class IncludeComposer(Func<IncludeToken, ComposedTemplate> composeTemplate, Func<IncludePathToken, SourceReader> openLiteralSource, CancellationToken cancellationToken)
+    internal sealed partial class TemplateComposer
     {
-        #region Private
         /// <summary>
         /// Supplies filtered includes as literal pipeless text without interpreting their content as PUG.
         /// </summary>
         private void AppendLiteralInclude(IncludePathToken include, List<Token> output)
         {
-            using SourceReader reader = openLiteralSource(include);
+            TemplateSource source = ResolveSource(include.Value, include);
 
-            string content = reader.ReadUntil(0, []).ToString();
+            // Literal includes cannot recurse because their content is never lexed as PUG. Observe them
+            // before opening for failure fingerprints, but do not enter them in the active reference chain.
+            sourceObserved?.Invoke(source.Document!);
 
-            // The mode boundary belongs to the include directive; the literal content belongs to the
-            // included document. Preserve both locations so downstream diagnostics retain their origin.
+            using SourceReader reader = OpenSource(source, include);
+
+            SourceLocation start = reader.Location;
+            string content = reader.ReadToEnd();
+
+            // Begin the filter's pipeless text body.
             output.Add
             (
                 new StartPipelessTextToken
@@ -44,18 +41,12 @@ namespace Pug.Composition
                 }
             );
 
+            // Pass the included content as a string literal without lexing it as PUG.
             output.Add
             (
                 new TextInterpolationToken
                 {
-                    // ReadUntil buffers without consuming. Capture the start before Consume advances
-                    // through the content, including its line breaks, to obtain the complete source span.
-                    SourceSpan = new SourceSpan
-                    (
-                        reader.Document,
-                        reader.Location,
-                        reader.Consume(content.Length)
-                    ),
+                    SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
                     Expression = new CSharpSyntax<ExpressionSyntax>
                     (
                         SyntaxFactory.LiteralExpression
@@ -75,11 +66,14 @@ namespace Pug.Composition
         /// </summary>
         private void AppendTemplateInclude(IncludeToken include, int indentationWidth, List<Token> output, KeyedList<string, NameSyntax> usings)
         {
-            ComposedTemplate fragment = composeTemplate(include);
+            ComposedTemplate fragment = ComposeFragment
+            (
+                ResolveSource(include.Value, include),
+                null,
+                include
+            );
 
-            foreach (NameSyntax @using in fragment.Usings)
-                if (!usings.Contains(@using.ToFullString()))
-                    usings.Add(@using);
+            AppendUsings(fragment.Usings, usings);
 
             // Skip the included template's end-of-source token so parsing continues after the include.
             for (int tokenIndex = 0; tokenIndex < fragment.Tokens.Count - 1; tokenIndex++)
@@ -93,7 +87,6 @@ namespace Pug.Composition
                 );
             }
         }
-        #endregion
 
         /// <summary>
         /// Expands includes in an effective template body, retaining the enclosing stream's terminal token.
@@ -101,15 +94,13 @@ namespace Pug.Composition
         /// <param name="tokens">The zero-offset body after inheritance has been applied, if any.</param>
         /// <param name="usings">Normalized imports accumulated so far; newly discovered imports are appended once.</param>
         /// <remarks>
-        /// Indentation follows the input stream rather than inserted output. For example, if an include
-        /// beneath a tag ends with deeply nested content, a following sibling include still mounts beneath
-        /// that tag. Neither the inserted fragment nor a recursive Compose call changes this call's cursor.
+        /// Indentation follows the input stream rather than inserted output.
         /// </remarks>
-        public IReadOnlyList<Token> Compose(IReadOnlyList<Token> tokens, KeyedList<string, NameSyntax> usings)
+        private IReadOnlyList<Token> ComposeIncludes(IReadOnlyList<Token> tokens, KeyedList<string, NameSyntax> usings)
         {
             List<Token> output = [];
 
-            for (int tokenIndex = 0, currentIndentationWidth = 0, tokenCount = tokens.Count; tokenIndex < tokenCount; tokenIndex++)
+            for (int tokenIndex = 0, currentIndentationWidth = 0; tokenIndex < tokens.Count; tokenIndex++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 

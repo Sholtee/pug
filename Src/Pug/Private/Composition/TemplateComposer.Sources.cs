@@ -1,11 +1,10 @@
 /********************************************************************************
-* TemplateSourceLoader.cs                                                       *
+* TemplateComposer.Sources.cs                                                   *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Threading;
 
 namespace Pug.Composition
 {
@@ -13,11 +12,7 @@ namespace Pug.Composition
     using Lexer;
     using Properties;
 
-    /// <summary>
-    /// Resolves template sources, opens their readers, and caches successful zero-offset tokenization.
-    /// </summary>
-    /// <remarks>
-    internal sealed class TemplateSourceLoader(TemplateTokenizationCache tokenizationCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
+    internal sealed partial class TemplateComposer
     {
         /// <summary>
         /// Reports entry-source failures at the start of the document because there is no referring directive.
@@ -54,7 +49,7 @@ namespace Pug.Composition
         /// <summary>
         /// Resolves a source identity without opening a reader, so cache lookups can precede source I/O.
         /// </summary>
-        public static TemplateSource Resolve(string filePath, ValueToken<string>? reference = null)
+        private static TemplateSource ResolveSource(string filePath, ValueToken<string>? reference = null)
         {
             try
             {
@@ -86,7 +81,7 @@ namespace Pug.Composition
         /// <remarks>
         /// Disposing the returned reader also closes the factory's reader.
         /// </remarks>
-        public SourceReader Open(TemplateSource source, ValueToken<string>? reference)
+        private SourceReader OpenSource(TemplateSource source, ValueToken<string>? reference)
         {
             try
             {
@@ -106,13 +101,13 @@ namespace Pug.Composition
         /// <param name="source">The resolved source identity and diagnostic document.</param>
         /// <param name="entryReader">An optional caller-owned entry reader, which is left open even on failure.</param>
         /// <param name="reference">The referring directive, or <see langword="null" /> for an entry template.</param>
-        public TokenizedTemplate Tokenize(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
+        private TokenizedTemplate TokenizeSource(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
         {
             if (reference is not null && tokenizationCache.FindSource(source) is { } cached)
                 return cached;
 
             using SourceReader reader = entryReader is null
-                ? Open(source, reference)
+                ? OpenSource(source, reference)
                 : new SourceReader(entryReader, source.Document, leaveOpen: true);
 
             TokenizedTemplate result = TokenizedTemplate.Create(reader, cancellationToken);
