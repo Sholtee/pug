@@ -16,6 +16,10 @@ namespace Pug.Composition
     /// <summary>
     /// Retains a template's zero-offset body and extracted headers before composition.
     /// </summary>
+    /// <remarks>
+    /// <see cref="Usings"/> may contain duplicates. During composition, <c>TemplateComposer.AppendUsings</c>
+    /// removes duplicates.
+    /// </remarks>
     internal sealed record TokenizedTemplate(IReadOnlyList<Token> Body, IReadOnlyList<NameSyntax> Usings, ExtendsToken? Extends)
     {
         /// <summary>
