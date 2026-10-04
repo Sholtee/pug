@@ -59,6 +59,35 @@ namespace Pug.Lexer
             }
         }
 
+        private SourceLocation GetLocation(int offset, ReadOnlySpan<char> traversed)
+        {
+            if (offset is 0)
+                return Location;
+
+            int
+                lineBreaks = 0,
+                lastLineBreak = -1;
+
+            for (; ; )
+            {
+                int nextLineBreak = traversed.IndexOf('\n');
+                if (nextLineBreak is -1)
+                    break;
+
+                lineBreaks++;
+                lastLineBreak += nextLineBreak + 1;
+                traversed = traversed[(nextLineBreak + 1)..];
+            }
+
+            return new SourceLocation
+            (
+                Location.Line + lineBreaks,
+                lineBreaks is 0
+                    ? Location.Column + offset
+                    : offset - lastLineBreak
+            );
+        }
+
         private void EnsureBuffered(int count)
         {
             // TextReader may return a positive short read, so keep filling until the requested
@@ -132,34 +161,7 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current source location.</param>
         /// <returns>The source location at <paramref name="offset"/>.</returns>
-        public SourceLocation GetLocation(int offset)
-        {
-            if (offset is 0)
-                return Location;
-
-            int
-                lineBreaks = 0,
-                lastLineBreak = -1;
-
-            for (ReadOnlySpan<char> traversed = Read(0, offset); ;)
-            {
-                int nextLineBreak = traversed.IndexOf('\n');
-                if (nextLineBreak is -1)
-                    break;
-
-                lineBreaks++;
-                lastLineBreak += nextLineBreak + 1;
-                traversed = traversed[(nextLineBreak + 1)..];
-            }
-
-            return new SourceLocation
-            (
-                Location.Line + lineBreaks,
-                lineBreaks is 0
-                    ? Location.Column + offset
-                    : offset - lastLineBreak
-            );
-        }
+        public SourceLocation GetLocation(int offset) => GetLocation(offset, Read(0, offset));
 
         /// <summary>
         /// Discards already-tokenized characters and advances the current source location.
@@ -304,6 +306,32 @@ namespace Pug.Lexer
                 if (delimiterIndex >= 0)
                     return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);
             }
+        }
+
+        /// <summary>
+        /// Reads and consumes all remaining text, including any retained lookahead.
+        /// </summary>
+        /// <returns>The remaining text, or an empty string when all input has already been consumed.</returns>
+        /// <remarks>
+        /// Advances <see cref="Location"/> to the end of the source, clears <see cref="RetainedLength"/>,
+        /// and sets <see cref="EndOfSource"/>. Like <see cref="Consume"/>, this invalidates borrowed spans.
+        /// </remarks>
+        public string ReadToEnd()
+        {
+            if (EndOfSource && RetainedLength is 0)
+                return string.Empty;
+
+            string content = EndOfSource ? string.Empty : source.ReadToEnd();
+
+            if (RetainedLength > 0)
+                content = string.Concat(new string(_buffer, _bufferStart, RetainedLength), content);
+
+            Location = GetLocation(content.Length, content.AsSpan());
+            RetainedLength = 0;
+            _bufferStart = 0;
+            EndOfSource = true;
+
+            return content;
         }
 
         /// <summary>
