@@ -228,7 +228,12 @@ namespace Pug.SourceGeneration
         /// <summary>
         /// Creates an incremental provider that composes, lowers, and indexes all distinct template generation inputs.
         /// </summary>
-        public static IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> CreateProvider(IncrementalGeneratorInitializationContext context, IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations, IncrementalValueProvider<GeneratorOptions> options)
+        public static IncrementalValueProvider<ImmutableDictionary<string, TemplateGeneration>> CreateProvider
+        (
+            IncrementalGeneratorInitializationContext context,
+            IncrementalValueProvider<ImmutableArray<TemplateDeclaration>> declarations,
+            IncrementalValueProvider<GeneratorOptions> options
+        )
         {
             // Build one file index per file/options update, shared by all templates in this run.
             // Collect means that changing any additional file invalidates this snapshot.
