@@ -54,6 +54,25 @@ namespace Pug.Composition.Tests
         #endregion
 
         [Test]
+        public static void Compose_RepeatedIncludeShouldReadPartialOnlyOnce()
+        {
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Shared.pug")))
+                .Returns(() => new StringReader("span Shared"));
+
+            ComposedTemplate template = Compose
+            (
+                "include Shared.pug\ninclude Shared.pug",
+                new TemplateTokenizationCache(),
+                sourceFactory.Object
+            );
+
+            Assert.That(WriteTokens(template), Is.EqualTo("span Shared\nspan Shared"));
+            sourceFactory.Verify(factory => factory(Document("Shared.pug")), Times.Once);
+        }
+
+        [Test]
         public static void Compose_SharedCacheShouldReadEntryAfreshWhileReusingItsDependency()
         {
             TemplateTokenizationCache cache = new();
@@ -106,7 +125,7 @@ namespace Pug.Composition.Tests
                 ["Layout.pug"] = "article\n  block content\n    p Default",
                 ["Leaf.pug"] = "span Shared"
             };
-     
+
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             foreach (KeyValuePair<string, string> source in sources)
                 sourceFactory
