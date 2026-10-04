@@ -31,7 +31,7 @@ namespace Pug.Perf
         }
         #endregion
 
-        [Params(1, 8)]
+        [Params(1, 8, 32)]
         public int Depth { get; set; }
 
         [GlobalSetup]

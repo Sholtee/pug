@@ -97,6 +97,8 @@ namespace Pug.Composition.Tests
         [TestCase("block content\np After", "\np After\n")]
         [TestCase("p Before\nblock content", "p Before\n")]
         [TestCase("block first\nblock second", "\n")]
+        [TestCase("block outer\n  block inner\np After", "p After\n")]
+        [TestCase("p Before\nblock outer\n  block inner\np After", "p Before\np After\n")]
         public static void Compose_ShouldRemoveEmptyBlocksWithoutConsumingSiblings(string root, string expected) =>
             Assert.That(Compose(root), Is.EqualTo(expected));
 
