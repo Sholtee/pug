@@ -9,8 +9,6 @@ using System.Reflection;
 
 namespace Pug.Compilation
 {
-    using Properties;
-
     /// <summary>
     /// Resolves dependencies and loads compiled assemblies using APIs available in .NET Standard 2.0.
     /// </summary>
@@ -25,26 +23,6 @@ namespace Pug.Compilation
             assembly => string.Equals(assembly.GetName().FullName, assemblyName.FullName, StringComparison.OrdinalIgnoreCase)
         )
         ?? Assembly.Load(assemblyName.FullName);
-
-        /// <inheritdoc/>
-        public Assembly? Find(Assembly contextAssembly, string typeName)
-        {
-            Type? result = null;
-
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                Type? type = assembly.GetType(typeName, throwOnError: false);
-                if (type is null)
-                    continue;
-
-                if (result is not null && result != type)
-                    throw new AmbiguousMatchException(Resources.AssemblyLoader_AmbiguousTypeName);
-
-                result = type;
-            }
-
-            return result?.Assembly;
-        }
 
         /// <inheritdoc/>
         public Assembly Load(Assembly contextAssembly, Stream assemblyImage)

@@ -10,7 +10,7 @@ using System.Reflection;
 namespace Pug.Compilation
 {
     /// <summary>
-    /// Resolves dependencies and finds and loads assemblies produced by runtime template compilation.
+    /// Resolves dependencies and loads assemblies produced by runtime template compilation.
     /// </summary>
     /// <remarks>
     /// Implementations must be safe for concurrent calls. A loader for an isolated runtime should use the
@@ -36,16 +36,6 @@ namespace Pug.Compilation
         /// </code>
         /// </example>
         Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName);
-
-        /// <summary>
-        /// Finds an assembly containing a generated type in the loading scope associated with an assembly.
-        /// </summary>
-        /// <param name="contextAssembly">The model assembly that identifies the loading scope.</param>
-        /// <param name="typeName">The full name of the generated type.</param>
-        /// <returns>The assembly defining the unique matching type, or <see langword="null"/> when no match is loaded.</returns>
-        /// <remarks>Type forwarders to the same type do not constitute multiple matches.</remarks>
-        /// <exception cref="AmbiguousMatchException">Multiple distinct loaded types in the loading scope have the requested full name.</exception>
-        Assembly? Find(Assembly contextAssembly, string typeName);
 
         /// <summary>
         /// Loads a compiled assembly image into the loading scope associated with an assembly.

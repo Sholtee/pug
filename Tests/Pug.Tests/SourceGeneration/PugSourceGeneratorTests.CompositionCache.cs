@@ -45,7 +45,7 @@ namespace Pug.SourceGeneration.Tests
         }
         #endregion
 
-        [TestCase("include Shared.pug\ninclude Shared.pug", TestName = "PugSourceGenerator_RepeatedIncludeShouldReadPartialOnlyOnce"))]
+        [TestCase("include Shared.pug\ninclude Shared.pug", TestName = "PugSourceGenerator_RepeatedIncludeShouldReadPartialOnlyOnce")]
         [TestCase("include First.pug\ninclude Second.pug", TestName = "PugSourceGenerator_TransitiveIncludesShouldReadPartialOnlyOnce")]
         public static void PugSourceGenerator_PartialCachingTest(string entrySource)
         {

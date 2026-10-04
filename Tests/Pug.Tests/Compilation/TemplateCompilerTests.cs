@@ -9,6 +9,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 using NUnit.Framework;
 
@@ -32,12 +33,8 @@ namespace Pug.Compilation.Tests
             }
 
             /// <inheritdoc/>
-            public Assembly? Find(Assembly contextAssembly, string typeName) => _inner.Find(contextAssembly, typeName);
-
-            /// <inheritdoc/>
             public Assembly Load(Assembly contextAssembly, Stream assemblyImage)
             {
-                LoadCount++;
                 ContextAssembly = contextAssembly;
                 ImagePosition = assemblyImage.Position;
 
@@ -47,8 +44,6 @@ namespace Pug.Compilation.Tests
             public Assembly? ContextAssembly { get; private set; }
 
             public long? ImagePosition { get; private set; }
-
-            public int LoadCount { get; private set; }
 
             public ConcurrentQueue<(Assembly Context, AssemblyName Name)> Resolutions { get; } = new();
         }
@@ -138,19 +133,19 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileText_ReuseNamedRenderersShouldCompileAnonymousTemplatesIndependently()
+        public static async Task CompileText_RepeatedCompilationShouldUseCurrentSource([Values] bool named, [Values] bool reuseCompiler)
         {
-            TrackingAssemblyLoader loader = new();
-            CompilationOptions options = TestCompilationOptions.Default with
-            {
-                ReuseNamedRenderers = true,
-                AssemblyLoader = loader
-            };
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+            SourceDocument? document = named ? new("Template.pug") : null;
 
-            _ = new TemplateCompiler(options).CompileText("p First");
-            _ = new TemplateCompiler(options).CompileText("p Second");
+            _ = compiler.CompileText("p First", document);
 
-            Assert.That(loader.LoadCount, Is.EqualTo(2));
+            RenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document);
+
+            using MemoryStream output = new();
+            await render(output, new RenderingOptions()).ConfigureAwait(false);
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Second</p>"));
         }
 
         [Test]
@@ -240,53 +235,19 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileFile_ReuseNamedRenderersShouldReuseFirstRendererAcrossCompilerInstances()
+        public static void CompileFile_RepeatedCompilationShouldLoadDistinctAssemblies([Values] bool reuseCompiler)
         {
             WithTemporaryFile
             (
-                "p First",
+                "p File",
                 path =>
                 {
-                    TrackingAssemblyLoader loader = new();
-                    CompilationOptions options = TestCompilationOptions.Default with
-                    {
-                        ReuseNamedRenderers = true,
-                        AssemblyLoader = loader
-                    };
+                    TemplateCompiler compiler = new(TestCompilationOptions.Default);
+                    RenderDelegate<TemplateData>
+                        first = compiler.CompileFile<TemplateData>(path),
+                        second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path);
 
-                    _ = new TemplateCompiler(options).CompileFile(path);
-
-                    File.WriteAllText(path, "p Second");
-
-                    _ = new TemplateCompiler(options).CompileFile(path);
-
-                    Assert.That(loader.LoadCount, Is.EqualTo(1));
-                }
-            );
-        }
-
-        [Test]
-        public static void CompileFile_DisabledReuseNamedRenderersShouldCompileFreshAssembly()
-        {
-            WithTemporaryFile
-            (
-                "p First",
-                path =>
-                {
-                    TrackingAssemblyLoader loader = new();
-                    CompilationOptions options = TestCompilationOptions.Default with
-                    {
-                        ReuseNamedRenderers = false,
-                        AssemblyLoader = loader
-                    };
-
-                    _ = new TemplateCompiler(options).CompileFile(path);
-
-                    File.WriteAllText(path, "p Second");
-
-                    _ = new TemplateCompiler(options).CompileFile(path);
-
-                    Assert.That(loader.LoadCount, Is.EqualTo(2));
+                    Assert.That(second.Method.DeclaringType!.Assembly, Is.Not.SameAs(first.Method.DeclaringType!.Assembly));
                 }
             );
         }

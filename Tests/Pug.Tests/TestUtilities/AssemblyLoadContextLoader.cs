@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 #if NETCOREAPP
-using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
@@ -22,26 +21,6 @@ namespace Pug.TestUtilities
 
         /// <inheritdoc/>
         public Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName) => GetContext(contextAssembly).LoadFromAssemblyName(assemblyName);
-
-        /// <inheritdoc/>
-        public Assembly? Find(Assembly contextAssembly, string typeName)
-        {
-            Type? result = null;
-
-            foreach (Assembly assembly in GetContext(contextAssembly).Assemblies)
-            {
-                Type? type = assembly.GetType(typeName, throwOnError: false);
-                if (type is null)
-                    continue;
-
-                if (result is not null && result != type)
-                    throw new AmbiguousMatchException();
-
-                result = type;
-            }
-
-            return result?.Assembly;
-        }
 
         /// <inheritdoc/>
         public Assembly Load(Assembly contextAssembly, Stream assemblyImage)

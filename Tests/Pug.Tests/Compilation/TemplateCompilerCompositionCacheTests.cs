@@ -25,7 +25,6 @@ namespace Pug.Compilation.Tests
 
             return TestCompilationOptions.Default with
             {
-                ReuseNamedRenderers = false,
                 SourceFactory = document =>
                 {
                     string name = Path.GetFileName(document.FilePath!);

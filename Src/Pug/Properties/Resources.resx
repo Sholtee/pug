@@ -210,9 +210,6 @@
   <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>
-  <data name="AssemblyLoader_AmbiguousTypeName" xml:space="preserve">
-    <value>Multiple loaded types have the requested name.</value>
-  </data>
   <data name="Compiler_CompilationFailed" xml:space="preserve">
     <value>Compilation failed.</value>
   </data>

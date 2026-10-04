@@ -70,15 +70,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Multiple loaded types have the requested name..
-        /// </summary>
-        internal static string AssemblyLoader_AmbiguousTypeName {
-            get {
-                return ResourceManager.GetString("AssemblyLoader_AmbiguousTypeName", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Dynamic assemblies cannot be used as compilation references..
         /// </summary>
         internal static string AssemblyReferenceList_DynamicAssembly {
