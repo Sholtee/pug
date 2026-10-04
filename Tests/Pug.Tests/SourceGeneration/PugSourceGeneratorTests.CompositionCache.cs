@@ -45,8 +45,9 @@ namespace Pug.SourceGeneration.Tests
         }
         #endregion
 
-        [Test]
-        public static void PugSourceGenerator_RepeatedIncludeShouldReadPartialOnlyOnce()
+        [TestCase("include Shared.pug\ninclude Shared.pug", TestName = "PugSourceGenerator_RepeatedIncludeShouldReadPartialOnlyOnce"))]
+        [TestCase("include First.pug\ninclude Second.pug", TestName = "PugSourceGenerator_TransitiveIncludesShouldReadPartialOnlyOnce")]
+        public static void PugSourceGenerator_PartialCachingTest(string entrySource)
         {
             CountingSourceText text = new(SourceText.From("span Shared", Encoding.UTF8));
             Mock<AdditionalText> partial = new(MockBehavior.Strict);
@@ -58,7 +59,9 @@ namespace Pug.SourceGeneration.Tests
                 CreateTrackedDriver
                 (
                     [
-                        new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug\ninclude Shared.pug"),
+                        new MemoryAdditionalText(VirtualPath("Entry.pug"), entrySource),
+                        new MemoryAdditionalText(VirtualPath("First.pug"), "include Shared.pug"),
+                        new MemoryAdditionalText(VirtualPath("Second.pug"), "include Shared.pug"),
                         partial.Object
                     ]
                 ),
