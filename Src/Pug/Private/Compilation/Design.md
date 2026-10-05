@@ -12,33 +12,28 @@ build-time path, where the consuming compiler owns emission and references.
 ## Key classes
 
 Each compilation owns its dependency collector and lowering request. Reference
-entries are shared within a compiler; optional named-assembly reuse spans compilers.
+entries and tokenized referenced templates are shared within a compiler.
 
 | Class | Purpose |
 | --- | --- |
 | [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates the pipeline and binds render delegates. |
-| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, code generation, loading, and reuse. |
+| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, code generation, and loading. |
 | [Compiler](Compiler.cs) | Emits a release DLL and maps Roslyn errors to PUG diagnostics. |
 | [DependencyCollector](DependencyCollector.cs) | Registers types and selects references through dependency traversal. |
 | [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Discovers and caches reference entries and resolves assemblies. |
 | [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Holds an assembly identity, path, and lazy metadata reference. |
-| [CompiledAssemblyCache](CompiledAssemblyCache.cs) | Coordinates named-assembly resolution across compilers. |
-| [DefaultAssemblyLoader](DefaultAssemblyLoader.cs) | Resolves dependencies, finds generated types, and loads emitted images. |
+| [DefaultAssemblyLoader](DefaultAssemblyLoader.cs) | Resolves dependencies and loads emitted images. |
 
 ## Workflow
 
 ```mermaid
 flowchart TD
     input["Source + model type + compilation options"] --> setup["Collect references and create LoweringRequest"]
-    setup --> reuse{"Named-renderer reuse enabled?"}
-    reuse -->|Yes, with a template name| cache{"Cached or found assembly?"}
-    reuse -->|No, or anonymous| compose["Compose sources and parse the Document"]
-    cache -->|No| compose
+    setup --> compose["Compose sources and parse the Document"]
     compose --> lower["Lower to CompilationUnitSyntax; collect required types"]
     lower --> emit["Compiler.Emit: syntax + metadata references to DLL image"]
     emit --> load["AssemblyLoader.Load"]
-    cache -->|Yes| bind["Bind the static render method"]
-    load --> bind
+    load --> bind["Bind the static render method"]
     bind --> output["RenderDelegate / RenderDelegate<TModel>"]
 ```
 
@@ -63,24 +58,29 @@ entries, so previously cached additions do not become implicit inputs.
 
 Provider caches last for the compiler's lifetime.
 
-## Assembly loading and reuse
+## Template tokenization cache
+
+Each compiler owns a
+[TemplateTokenizationCache](../Composition/TemplateTokenizationCache.cs). It
+retains zero-offset tokenization for included and extended Pug sources. Entry
+text is read afresh, and every compilation independently composes its cached
+tokens. Sources must remain stable for the compiler's lifetime, including content
+returned by a custom source factory. Create a new compiler after source changes.
+See [Composition/Design.md](../Composition/Design.md#tokenization-and-fragment-caching)
+for cache publication, inheritance ordering, and cycle checks.
+
+## Assembly loading
 
 [IAssemblyLoader](../../Public/Compilation/IAssemblyLoader.cs)
-resolves dependencies using the referencing assembly as context, and discovers
-and loads generated assemblies using the model assembly as context. The default
+resolves dependencies using the referencing assembly as context, and loads
+generated assemblies using the model assembly as context. The default
 loader searches the current application domain and uses `Assembly.Load`; custom
 loaders must support concurrent calls. The compiler disposes the image stream
 after loading.
 
-Named-renderer reuse is disabled by default. When enabled, normalized template
-name and model type determine identity. The cache uses weak model-assembly keys
-so it does not keep otherwise collectible model assemblies alive. It coordinates
-resolution per generated assembly name, checking the loader before compiling.
-Different identities proceed independently; failures allow retry.
-
-The first successful renderer wins: source and options do not invalidate it.
-Anonymous templates and calls without reuse receive fresh assembly names. Weak
-cache keys alone do not guarantee unloading.
+Every compilation receives a fresh assembly name and loads a new image.
+Callers retain render delegates for reuse; the compiler does not cache renderers
+or provide an unloading mechanism.
 
 ## Emission and diagnostics
 

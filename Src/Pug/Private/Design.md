@@ -33,9 +33,9 @@ flowchart TD
     helpers --> output["UTF-8 markup in the output stream"]
 ```
 
-The diagram shows generation of a new implementation. Runtime compilation can
-optionally reuse a named renderer, and the incremental source generator can reuse
-unchanged results. Neither path needs to read or parse templates while rendering.
+Runtime compilation creates a new assembly for each call; callers retain render
+delegates for reuse. The incremental source generator can reuse unchanged results.
+Neither path needs to read or parse templates while rendering.
 
 ## Module boundaries
 
@@ -54,7 +54,7 @@ unchanged results. Neither path needs to read or parse templates while rendering
 
 - **Runtime compilation.** `TemplateCompiler` accepts text, a stream, or a file.
   `CompilationOptions` supplies source access, additional assembly references,
-  code-generation settings, the assembly loader, and optional named-renderer reuse.
+  code-generation settings, and the assembly loader.
   Roslyn compiles the generated syntax into an in-memory assembly; the compiler
   binds its static render method to a delegate.
 - **Build-time generation.** Assembly-level `PugTemplateAttribute` declarations
@@ -78,8 +78,8 @@ literal content captured from included files.
 Shared lexer modes and lowering rules are reusable. Each composition, parse, and
 lowering operation owns its mutable working state; intermediate results retain
 source identity and embedded C# spans. Runtime metadata collection belongs to the
-individual compilation. Assembly reuse and incremental build caching are owned
-by their respective orchestration layers.
+individual compilation. Runtime compilers own metadata and template tokenization
+caches; the incremental source generator owns build caching.
 
 Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
 preserves embedded C# locations with `#line` directives, so later C# errors can
