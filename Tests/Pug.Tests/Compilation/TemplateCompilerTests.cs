@@ -243,6 +243,7 @@ namespace Pug.Compilation.Tests
                 path =>
                 {
                     TemplateCompiler compiler = new(TestCompilationOptions.Default);
+
                     RenderDelegate<TemplateData>
                         first = compiler.CompileFile<TemplateData>(path),
                         second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path);

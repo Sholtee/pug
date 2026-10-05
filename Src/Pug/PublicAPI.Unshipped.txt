@@ -38,10 +38,7 @@ Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutabl
 Pug.Compilation.CompilationOptions.References.init -> void
 Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>!
 Pug.Compilation.CompilationOptions.SourceFactory.init -> void
-Pug.Compilation.CompilationOptions.ReuseNamedRenderers.get -> bool
-Pug.Compilation.CompilationOptions.ReuseNamedRenderers.init -> void
 Pug.Compilation.IAssemblyLoader
-Pug.Compilation.IAssemblyLoader.Find(System.Reflection.Assembly! contextAssembly, string! typeName) -> System.Reflection.Assembly?
 Pug.Compilation.IAssemblyLoader.Load(System.Reflection.Assembly! contextAssembly, System.IO.Stream! assemblyImage) -> System.Reflection.Assembly!
 Pug.Compilation.IAssemblyLoader.Resolve(System.Reflection.Assembly! contextAssembly, System.Reflection.AssemblyName! assemblyName) -> System.Reflection.Assembly!
 Pug.Compilation.TemplateCompiler
