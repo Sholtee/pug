@@ -37,8 +37,7 @@ else
   p No products
 ```
 
-Untyped bindings and `var` are rejected because generated surrounding C# may
-need the declared type outside the immediate iteration statement.
+Always specify the binding type; untyped bindings and `var` are not supported.
 
 ## While
 

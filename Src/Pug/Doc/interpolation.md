@@ -52,12 +52,12 @@ Colon expansion provides inline tag nesting:
 div #[span(data-kind=Kind): strong Hello #{Name}]
 ```
 
-Tag interpolation does not accept layout tokens, so indentation-based nesting
-is not available. C# expressions within attributes, dynamic tag names, and
-value interpolation may use explicit continuation markers. Rendered
-expressions, statement constructs, piped text, mixin calls, pipeless content,
-and nested `#[...]` interpolation are not recognized in this mode. A word that
-is also a PUG keyword is treated as a tag name because this grammar is tag-only.
+Use `:` for nesting inside tag interpolation; indentation-based nesting is not
+supported. C# expressions within attributes, dynamic tag names, and value
+interpolation may use explicit continuation markers. Rendered expressions,
+statements, piped text, mixin calls, pipeless content,
+and nested `#[...]` interpolation are not supported. PUG keywords are treated
+as tag names here.
 
 ## Escaping model
 

@@ -25,8 +25,7 @@ await greeting(output, new RenderingOptions());
 ```
 
 Every `TemplateCompiler` compilation method accepts an optional cancellation
-token. Cancellation stops composition, parsing, lowering, or Roslyn compilation
-and throws `OperationCanceledException`:
+token. Cancelling compilation throws `OperationCanceledException`:
 
 ```csharp
 using System.Threading;
@@ -62,9 +61,8 @@ code are collected automatically. Additional assemblies must be non-dynamic
 and have physical assembly files. Their direct dependencies must also be
 loadable.
 
-Reusing a `TemplateCompiler` reuses framework and application assembly metadata 
-while each compilation independently selects its references and collects
-dependencies.
+Each `TemplateCompiler` caches assembly information to reduce setup work across
+compilations.
 
 ### Template source loading
 
@@ -72,11 +70,18 @@ dependencies.
 files, includes, and inherited templates. Supplied source documents retain
 absolute paths so relative references resolve consistently.
 
+Each compiler caches included Pug fragments and inherited layouts for reuse
+across compilations. Entry templates and filtered include content are read
+afresh for each compilation.
+
+Referenced sources, including custom factory results, must remain unchanged for
+the compiler's lifetime. Create a new `TemplateCompiler` after changing them.
+
 ### Generated identifiers
 
 `CompilationOptions.CodeGeneration.InternalVariableNamePrefix` changes the
-prefix reserved for parameters and locals in runtime-generated C#.
-`TemplateCompiler` snapshots the value when it is constructed:
+prefix reserved for PUG's generated names. Set it before constructing the
+`TemplateCompiler`:
 
 ```csharp
 CompilationOptions options = new()
@@ -93,41 +98,16 @@ See [reserved generated names](data-and-csharp.md#reserved-generated-names)
 for the equivalent source-generation setting and the identifiers that template
 authors must avoid.
 
-### Reuse named templates
-
-Set `CompilationOptions.ReuseNamedRenderers` to reuse a named runtime template
-that has already been loaded in the scope selected by the compiled assembly
-loader:
-
-```csharp
-CompilationOptions options = new()
-{
-    ReuseNamedRenderers = true
-};
-TemplateCompiler compiler = new(options);
-```
-
-The normalized non-empty `SourceDocument.Name` and model type identify the
-generated assembly. Concurrent compiler instances targeting the same identity
-share one compilation. The first successfully loaded renderer remains associated
-with that identity for the lifetime of the model assembly, so later source,
-reference, source-factory, and code-generation option changes are not observed.
-
-`CompileFile` uses its supplied path as the logical document name. `Compile` and
-`CompileText` participate only when supplied a `SourceDocument` with a non-empty
-name. Anonymous stream and text templates are always compiled independently.
-
 ### Isolated assembly loading
 
-By default, PUG searches the current application domain and loads generated
-assemblies using the APIs available in .NET Standard 2.0. This portable behavior
-does not select a dedicated `System.Runtime.Loader.AssemblyLoadContext`.
+PUG's default assembly loader does not use a dedicated
+`System.Runtime.Loader.AssemblyLoadContext`.
 
-When a model type belongs to a dedicated context, supply an
-`IAssemblyLoader` that finds and loads generated assemblies in the
-context associated with the supplied model assembly, and resolves dependencies
-in the context of the assembly declaring each reference. This is required by some
-test runners and plug-in hosts to preserve runtime type identity:
+Some test runners and plug-in hosts load model types in an isolated context.
+In these environments, supply an `IAssemblyLoader` that loads compiled templates
+in the model assembly's context and resolves dependencies in the referencing
+assembly's context. This keeps the template and application model types
+compatible:
 
 ```csharp
 CompilationOptions options = CompilationOptions.Default with
@@ -141,26 +121,21 @@ The repository test project contains a complete, tested
 [AssemblyLoadContext implementation](https://github.com/Sholtee/pug/blob/master/Tests/Pug.Tests/TestUtilities/AssemblyLoadContextLoader.cs)
 that can be copied into a .NET Core or modern .NET application.
 
-The loader implements three operations: `Find` locates a generated type, `Load`
-loads an emitted assembly image, and `Resolve` resolves a dependency by assembly
-identity. `Find` and `Load` receive the model assembly; `Resolve` receives the
-referencing assembly, including at each step of transitive dependency traversal.
-All operations must support concurrent calls.
+Implement `Load` to load a compiled template assembly and `Resolve` to find a
+dependency by assembly identity. `Load` receives the model assembly; `Resolve`
+receives the assembly that needs the dependency. Both methods must support
+concurrent calls.
 
 ## Compilation lifecycle
 
-Compilation is synchronous and captures a snapshot of the complete template.
-The resulting delegate can be reused and invoked concurrently when its output
-streams, model objects, and filters are safe for concurrent use. The compiler
-does not reload or unload compiled templates. It does not reuse runtime
-compilations unless `CompilationOptions.ReuseNamedRenderers` is enabled for a
-named template.
+Compilation is synchronous. The returned delegate keeps the template content
+from that compilation; later source changes do not affect it. Reuse the delegate
+for subsequent renders. You can invoke it concurrently when its output streams,
+model objects, and filters are safe for concurrent use.
 
-The assembly loader controls dependency resolution and where generated renderers
-are loaded.
-Use a context-aware implementation when the model comes from an isolated
-plug-in or test context so strongly typed delegates retain compatible runtime
-type identities.
+Every compilation loads a new assembly, even for the same template name. PUG
+does not cache compiled renderers, reload templates automatically, or unload
+compiled assemblies.
 
 Runtime compilation requires dynamic code generation and is not compatible
 with Native AOT. Use [source-generated templates](source-generation.md) when

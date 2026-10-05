@@ -31,6 +31,12 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 Keep `Design.md` files concise: describe responsibilities, workflow, key decisions, and important constraints. Link to source or related documentation instead of repeating implementation details or method-by-method walkthroughs.
 
+## Public Documentation
+
+Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user's perspective: what a feature does, when to use it, how to configure it, and which observable behaviors or limitations matter. Prefer practical examples and plain language.
+
+Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage; keep those details in internal `Design.md` files instead.
+
 ## Internal Code Conventions
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.

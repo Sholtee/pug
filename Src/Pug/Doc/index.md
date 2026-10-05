@@ -37,13 +37,9 @@ string html = Encoding.UTF8.GetString(output.ToArray());
 ```
 
 Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
-`TemplateCompiler` also reuses assembly metadata across compilations. See
-[runtime compilation](compilation.md) for file compilation, assembly
-references, custom source loading, optional named-template reuse, custom
-assembly loading and dependency resolution through `IAssemblyLoader` for isolated
-hosts, cooperative cancellation, and lifecycle details.
-`IAssemblyLoader.Find` reports ambiguous loaded type names with
-`AmbiguousMatchException`.
+`TemplateCompiler` also reuses cached include fragments and inherited layouts
+across compilations. Create a new compiler after changing those sources. See
+[runtime compilation](compilation.md) for configuration and caching details.
 
 ### Render model data
 
@@ -89,7 +85,7 @@ options.
 | [Source-generated templates](source-generation.md) | Generate cached template catalogs during the build |
 | [Template data and C#](data-and-csharp.md) | Models, expressions, scope, and reserved generated names |
 | [Rendering options](rendering.md) | Configure compact or pretty-printed output |
-| [Diagnostics](diagnostics.md) | Handle source-located and generated-code failures |
+| [Diagnostics](diagnostics.md) | Find template errors and handle compilation failures |
 
 ## Migration and API
 

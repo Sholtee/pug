@@ -1,7 +1,7 @@
 # Case
 
-`case` compiles to a C# `switch`. Each `when` value is therefore a C# constant
-pattern compatible with the case expression:
+`case` selects a branch by matching a value. Each `when` uses a C# constant
+pattern compatible with that value:
 
 ```pug
 case Status
@@ -24,9 +24,9 @@ case Count
     p Many
 ```
 
-Only one `default` section is allowed. It may appear anywhere in the template;
-the generated C# places it after the other switch sections. Case branches may
-use block expansion for a single statement:
+Only one `default` section is allowed. It can appear anywhere among the branches
+and runs when no `when` matches. Case branches may use block expansion for a
+single statement:
 
 ```pug
 case Status

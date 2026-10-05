@@ -15,8 +15,8 @@ using System.Collections.Generic
 doctype html
 ```
 
-Imports are collected across the composed template, including included and
-inherited sources. Duplicate normalized imports are emitted once.
+Imports from included templates and inherited layouts are available throughout
+the template. Repeated imports are allowed.
 
 ## Rendered code
 
@@ -69,7 +69,3 @@ while x < 3
   li= x
   - x++
 ```
-
-Keeping C# statements separate from template-owned blocks avoids special
-lowering for arbitrary C# constructs such as `for`, `using`, `lock`, and
-`try`/`catch`, including their scoping and clause-association rules.

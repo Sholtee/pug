@@ -22,9 +22,8 @@ p(title=UnsafeText data-template!=TrustedAttribute) Attributes
 
 ## Commas
 
-Commas terminate attribute expressions explicitly. They are optional when the
-C# parser can determine where one value ends and the next attribute begins, so
-these simple forms are equivalent:
+Commas separate attribute values. They are optional when the end of each
+expression is unambiguous, so these simple forms are equivalent:
 
 ```pug
 a(href="/docs" title=Title) Documentation
@@ -138,11 +137,9 @@ div(attr=value {!...dynamicAttributes})
 div(attr=value {...dynamicAttributes})
 ```
 
-Only the exact `{...` and `{!...` sequences at an attribute-item boundary
-introduce a spread. Wrapping a spread-shaped name in another pair of braces,
-such as `{{...attributes}}`, emits `{...attributes}` as an ordinary valueless
-attribute. The final two braces in the first closing run terminate this raw
-escape; embedded `}}` is not supported.
+To write a literal attribute name that looks like a spread, wrap it in another
+pair of braces: `{{...attributes}}` writes a valueless attribute named
+`{...attributes}`. The escaped name cannot contain `}}`.
 
-The PugJS `&attributes(expression)` form produces a targeted migration
-diagnostic describing its escaped and unescaped replacements.
+If you use the PugJS `&attributes(expression)` syntax, the error message shows
+the escaped and unescaped PUG alternatives.
