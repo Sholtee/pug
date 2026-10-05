@@ -1,8 +1,9 @@
 # Compiler Design
 
-Runtime compilation turns PUG sources into `RenderDelegate` or
-`RenderDelegate<TModel>` instances by composing, parsing, lowering, emitting, and
-loading a generated render method.
+Runtime compilation turns PUG sources into reusable `RenderDelegate` or
+`RenderDelegate<TModel>` instances. It connects the shared template pipeline to
+C# compilation and assembly loading, so callers can render without managing
+those stages themselves.
 
 See [Composition/Design.md](../Composition/Design.md) for source resolution,
 [ASTLowerer/Design.md](../ASTLowerer/Design.md) for generated syntax and source
@@ -16,76 +17,80 @@ entries and tokenized referenced templates are shared within a compiler.
 
 | Class | Purpose |
 | --- | --- |
-| [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates the pipeline and binds render delegates. |
+| [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates compilation and supplies ready-to-use render delegates. |
 | [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, code generation, and loading. |
-| [Compiler](Compiler.cs) | Emits a release DLL and maps Roslyn errors to PUG diagnostics. |
-| [DependencyCollector](DependencyCollector.cs) | Registers types and selects references through dependency traversal. |
-| [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Discovers and caches reference entries and resolves assemblies. |
-| [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Holds an assembly identity, path, and lazy metadata reference. |
-| [DefaultAssemblyLoader](DefaultAssemblyLoader.cs) | Resolves dependencies and loads emitted images. |
+| [Compiler](Compiler.cs) | Compiles C# into an assembly image and translates Roslyn failures into PUG diagnostics. |
+| [DependencyCollector](DependencyCollector.cs) | Identifies the assembly references required by one compilation. |
+| [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Supplies reusable assembly metadata and dependency resolution. |
+| [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Associates an assembly's identity and location with its compilation metadata. |
+| [DefaultAssemblyLoader](DefaultAssemblyLoader.cs) | Provides dependency resolution and assembly loading in the current application. |
 
 ## Workflow
 
 ```mermaid
 flowchart TD
-    input["Source + model type + compilation options"] --> setup["Collect references and create LoweringRequest"]
-    setup --> compose["Compose sources and parse the Document"]
-    compose --> lower["Lower to CompilationUnitSyntax; collect required types"]
-    lower --> emit["Compiler.Emit: syntax + metadata references to DLL image"]
-    emit --> load["AssemblyLoader.Load"]
-    load --> bind["Bind the static render method"]
-    bind --> output["RenderDelegate / RenderDelegate<TModel>"]
+    input["Source + model type + compilation options"] --> template["Shared pipeline: compose, parse, and lower"]
+    template --> syntax["C# render implementation"]
+    template --> dependencies["DependencyCollector: required references"]
+    provider["AssemblyReferenceProvider: assembly metadata"] --> dependencies
+    syntax --> compiler["Compiler: C# compilation"]
+    dependencies --> compiler
+    compiler --> loader["Assembly loader: load the compiled renderer"]
+    loader --> output["RenderDelegate / RenderDelegate<TModel>"]
 ```
 
-Model-free overloads wrap the typed pipeline with an internal object placeholder.
-Cancellation flows through composition, parsing, lowering, and emission.
+Model-free and typed templates share the same pipeline. Cancellation flows
+through composition, parsing, lowering, and emission.
 
 ## Metadata references
 
-The provider prefers installed framework reference assemblies, falling back to
-runtime DLLs. Each collector starts with those references and adds explicit
-references, the model, and types required by generated code.
+`DependencyCollector` identifies each compilation's needs from the model,
+explicit references, and types used by the render implementation.
+`AssemblyReferenceProvider` supplies metadata, preferring installed framework
+reference assemblies and falling back to runtime DLLs. Dependency resolution
+belongs to the configured assembly loader.
 
-Additional entries are cached by assembly location, sharing metadata across
-assembly instances for the same path while keeping different paths separate.
-Path comparison ignores case on Windows and is ordinal elsewhere; resolved
-reflection assemblies are cached separately by referencing assembly and full
-dependency identity, with weak referencing-assembly keys. Resolution delegates
-to the configured loader and failures are not cached. Metadata
-is created synchronously on first use, reused thereafter, and retried on failure.
-Each compilation traverses its own dependencies and resolves only selected
-entries, so previously cached additions do not become implicit inputs.
+Metadata and successful dependency resolutions may be reused for the compiler's
+lifetime under these constraints:
 
-Provider caches last for the compiler's lifetime.
+- Metadata may be shared for the same assembly location; different locations
+  remain distinct. Path identity follows platform case rules.
+- Dependency resolution preserves the referencing assembly's context and the
+  requested assembly identity.
+- Failed resolution or metadata creation remains retryable.
+- Each compilation selects its own dependencies. References cached for a previous
+  compilation never become implicit inputs to a later one.
 
 ## Template tokenization cache
 
 Each compiler owns a
 [TemplateTokenizationCache](../Composition/TemplateTokenizationCache.cs). It
-retains zero-offset tokenization for included and extended Pug sources. Entry
-text is read afresh, and every compilation independently composes its cached
-tokens. Sources must remain stable for the compiler's lifetime, including content
-returned by a custom source factory. Create a new compiler after source changes.
+shares tokenization of included templates and layouts across compilations. Entry
+text is read afresh, and every compilation remains independent for composition
+and dependency reporting. Referenced sources must remain stable for the compiler's
+lifetime, including content returned by a custom source factory. Create a new
+compiler after source changes.
 See [Composition/Design.md](../Composition/Design.md#tokenization-and-fragment-caching)
-for cache publication, inheritance ordering, and cycle checks.
+for cache ownership and the behavior that reuse must preserve.
 
 ## Assembly loading
 
 [IAssemblyLoader](../../Public/Compilation/IAssemblyLoader.cs)
 resolves dependencies using the referencing assembly as context, and loads
-generated assemblies using the model assembly as context. The default
-loader searches the current application domain and uses `Assembly.Load`; custom
-loaders must support concurrent calls. The compiler disposes the image stream
-after loading.
+generated assemblies using the model assembly as context. The default loader
+uses the current application's assembly environment; custom loaders provide an
+alternative resolution and loading policy and must support concurrent calls.
+The compiler owns the image stream, which is available to the loader only for
+the duration of loading.
 
-Every compilation receives a fresh assembly name and loads a new image.
+Every successful compilation produces a new assembly.
 Callers retain render delegates for reuse; the compiler does not cache renderers
 or provide an unloading mechanism.
 
 ## Emission and diagnostics
 
-`Compiler.Emit` uses `LanguageVersion.Latest` and a generated `.g.cs` path, emits a
-release DLL, and rewinds seekable output for loading.
+The compiler uses the latest C# language version supported by its Roslyn dependency
+and produces a release assembly image for the loader.
 
 Emission failures retain all Roslyn diagnostics in `CompilationException`. Mapped
 errors produce a wrapping `SourceException` with diagnostic IDs and one-based PUG
