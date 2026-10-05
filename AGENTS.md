@@ -29,13 +29,25 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 ## Design Documentation
 
-Keep `Design.md` files concise: describe responsibilities, workflow, key decisions, and important constraints. Link to source or related documentation instead of repeating implementation details or method-by-method walkthroughs.
+Keep `Design.md` files concise and independent of implementation details. They must accurately describe the existing design and be understandable without reading the source code.
+
+Describe the aspects that matter for the component:
+
+- Purpose: why it exists and which problem it solves.
+- Responsibilities and behavior: what it owns, guarantees, and expects from its collaborators.
+- Relationships: how classes and components cooperate, where responsibilities are divided, and which dependencies connect them.
+- Design decisions: why important boundaries or dependencies exist and which tradeoffs they reflect. Include rationale only when it is known; do not invent explanations from the current code.
+- Constraints: rules future changes must preserve, such as ownership, lifetime, concurrency guarantees, dependency direction, and invalidation behavior.
+
+Use diagrams, short class-description tables, and high-level workflows to explain these relationships and contracts. Include classes that help explain the design; do not turn documents into exhaustive class or member inventories. Method references may identify an important interaction or contract with a short description of its purpose or behavior.
+
+Do not narrate method bodies, branches, loops, local variables, helper-call sequences, or step-by-step algorithms. Keep implementation mechanics, internal representations, and generated-code details in source documentation. When a technical choice imposes an architectural constraint, document the constraint and its rationale at the design level. Link to source or related documentation for further detail.
 
 ## Public Documentation
 
 Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user's perspective: what a feature does, when to use it, how to configure it, and which observable behaviors or limitations matter. Prefer practical examples and plain language.
 
-Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage; keep those details in internal `Design.md` files instead.
+Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage. Document relevant architectural responsibilities, relationships, constraints, and design rationale in internal `Design.md` files under the Design Documentation contract above; keep implementation mechanics in source documentation.
 
 ## Internal Code Conventions
 
