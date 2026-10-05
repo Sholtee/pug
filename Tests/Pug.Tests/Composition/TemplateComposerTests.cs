@@ -759,6 +759,73 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public static void Compose_ShouldRejectIncludedBlocksWithoutTheirOwnInheritance(bool multipleBlocks, bool entryUsesInheritance)
+        {
+            string partial = "section\n  block content\n    p Default";
+            if (multipleBlocks)
+                partial += "\n  block footer\n    p Footer";
+
+            Dictionary<string, string> sources = new(StringComparer.Ordinal)
+            {
+                ["Entry.pug"] = entryUsesInheritance
+                    ? "extends Layout.pug\nblock content\n  include Partial.pug"
+                    : "main\n  include Partial.pug",
+                ["Layout.pug"] = "main\n  block content",
+                ["Partial.pug"] = partial
+            };
+
+            SourceException exception = Assert.Throws<SourceException>
+            (
+                () => TemplateComposer.Compose
+                (
+                    Path.GetFullPath("Entry.pug"),
+                    document => new StringReader(sources[document.Name])
+                )
+            )!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath("Partial.pug")));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldResolveMultipleBlocksInIncludedInheritanceChain()
+        {
+            using StringReader source = new("main\n  include Child.pug\n  p After");
+            Dictionary<string, string> sources = new(StringComparer.Ordinal)
+            {
+                ["Child.pug"] = "extends Layout.pug\nblock heading\n  h1 Child heading\nblock content\n  p Child content",
+                ["Layout.pug"] = "article\n  block heading\n    h1 Default heading\n  block content\n    p Default content\n  block footer\n    footer Default footer"
+            };
+
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                source,
+                document => new StringReader(sources[document.Name]),
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug"))
+            );
+
+            using StringWriter output = new() { NewLine = "\n" };
+            new TokenWriter(output).Write(template.Tokens);
+
+            Assert.That
+            (
+                output.ToString().TrimEnd('\n'),
+                Is.EqualTo("main\n  article\n    h1 Child heading\n    p Child content\n    footer Default footer\n  p After")
+            );
+        }
+
         [TestCase("Extends", "PassThrough")]
         [TestCase("Extends", "LayerOperations")]
         [TestCase("Extends", "IndentedReplacement")]
