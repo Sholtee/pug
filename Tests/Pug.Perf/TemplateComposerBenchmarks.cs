@@ -17,7 +17,7 @@ namespace Pug.Perf
 
     [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateComposerBenchmarks
+    public class TemplateComposerMixedTemplateBenchmarks
     {
         #region Private
         private sealed class InMemorySourceFactory(params IEnumerable<string> resources)
@@ -28,7 +28,7 @@ namespace Pug.Perf
 
             private static string LoadSource(string fileName)
             {
-                using Stream resource = typeof(TemplateComposerBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{fileName}")!;
+                using Stream resource = typeof(TemplateComposerMixedTemplateBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{fileName}")!;
                 using StreamReader reader = new(resource);
 
                 return reader.ReadToEnd();
@@ -49,13 +49,13 @@ namespace Pug.Perf
         );
 
         [Benchmark]
-        public int ReadMixedTemplate() => TemplateComposer.Compose("Mixed.Entry.pug", _sourceFactory.Open).Template.Tokens.Count;
+        public int ComposeMixedTemplate() => TemplateComposer.Compose("Mixed.Entry.pug", _sourceFactory.Open).Template.Tokens.Count;
     }
 
     [MemoryDiagnoser]
     [ShortRunJob]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateTokenizationCacheBenchmarks
+    public class TemplateComposerSharedDependencyCacheBenchmarks
     {
         #region Private
         private SourceDocument[] _documents = null!;
@@ -101,7 +101,7 @@ namespace Pug.Perf
         }
 
         [Benchmark(Baseline = true)]
-        public int IsolatedTokenization()
+        public int PerTemplateCache()
         {
             int tokenCount = 0;
 
@@ -112,7 +112,7 @@ namespace Pug.Perf
         }
 
         [Benchmark]
-        public int SharedTokenization()
+        public int SharedCache()
         {
             TemplateCompositionCache cache = new();
             int tokenCount = 0;
@@ -122,5 +122,52 @@ namespace Pug.Perf
 
             return tokenCount;
         }
+    }
+
+    [MemoryDiagnoser]
+    [WarmupCount(3)]
+    [IterationCount(3)]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class TemplateComposerLiteralFragmentCacheBenchmarks
+    {
+        #region Private
+        private readonly SourceDocument _entry = new("Entry.pug")
+        {
+            FilePath = Path.GetFullPath("Entry.pug")
+        };
+
+        private readonly string _payload = new('x', 4096);
+        private TemplateCompositionCache _cache = null!;
+        private Func<SourceDocument, TextReader> _sourceFactory = null!;
+
+        private int Compose(TemplateCompositionCache cache)
+        {
+            using StringReader reader = new("include Child.pug\ninclude Child.pug");
+            return TemplateComposer.Compose(reader, cache, _sourceFactory, _entry, default).Template.Tokens.Count;
+        }
+        #endregion
+
+        [Params(false, true)]
+        public bool Transitive { get; set; }
+
+        [GlobalSetup]
+        public void Setup()
+        {
+            _cache = new TemplateCompositionCache();
+            _sourceFactory = document => new StringReader(Path.GetFileName(document.FilePath!) switch
+            {
+                "Child.pug" => Transitive ? "include Leaf.pug" : "include:raw payload.txt",
+                "Leaf.pug" => "include:raw payload.txt",
+                "payload.txt" => _payload,
+                _ => throw new InvalidOperationException()
+            });
+            _ = Compose(_cache);
+        }
+
+        [Benchmark(Baseline = true)]
+        public int ColdCache() => Compose(new TemplateCompositionCache());
+
+        [Benchmark]
+        public int WarmCache() => Compose(_cache);
     }
 }
