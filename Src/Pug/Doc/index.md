@@ -38,7 +38,9 @@ string html = Encoding.UTF8.GetString(output.ToArray());
 
 Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 `TemplateCompiler` also reuses cached include fragments and inherited layouts
-across compilations. Create a new compiler after changing those sources. See
+across compilations. All referenced sources, including filtered literal includes,
+must remain unchanged for the compiler's lifetime; create a new compiler after
+changing them. See
 [runtime compilation](compilation.md) for configuration and caching details.
 
 ### Render model data
