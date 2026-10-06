@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateSourceIdentityTests.cs                                                *
+* SourcePathIdentityTests.cs                                                    *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     [TestFixture]
-    internal sealed class TemplateSourceIdentityTests
+    internal sealed class SourcePathIdentityTests
     {
         [Test]
         public static void Constructor_ShouldNormalizeRelativePathsAndParentSegments()
