@@ -1,7 +1,7 @@
 # Mixins
 
-Mixins define reusable blocks of PUG. A declaration becomes a generated C#
-method, so each nonempty parameter requires an explicit C# type and name:
+Mixins define reusable blocks of PUG. Give each parameter an explicit C# type
+and name:
 
 ```pug
 mixin card(Product product, int index)

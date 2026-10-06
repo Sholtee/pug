@@ -39,9 +39,9 @@ ul
   li: a(href="/") Home
 ```
 
-Block expansion is available to tags and structural statements such as
-conditionals, iteration, case branches, and mixin calls. Composition directives
-and indentation-based layout are not available inside the expanded statement.
+Block expansion is available to tags, conditionals, loops, case branches, and
+mixin calls. The expanded statement cannot use template directives such as
+`include` and `extends`, or have an indented body.
 
 ## Dynamic tag names
 

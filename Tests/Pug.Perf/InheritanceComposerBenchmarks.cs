@@ -3,7 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
@@ -21,16 +21,17 @@ namespace Pug.Perf
     public class InheritanceComposerBenchmarks
     {
         #region Private
-        private ReadOnlyMemory<Token> _root, _layer;
+        private List<Token> _root = null!, _layer = null!;
 
-        private static ReadOnlyMemory<Token> Tokenize(string source)
+        private static List<Token> Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            return (Token[]) [.. Lexer.Tokenize(reader)];
+            List<Token> tokens = [.. Lexer.Tokenize(reader)];
+            return tokens;
         }
         #endregion
 
-        [Params(1, 8)]
+        [Params(1, 8, 32)]
         public int Depth { get; set; }
 
         [GlobalSetup]
@@ -52,9 +53,9 @@ namespace Pug.Perf
         [Benchmark]
         public int ComposeNestedBlocks()
         {
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(_layer);
-            return composer.Compose(_root).Length;
+            return composer.Compose(_root).Count;
         }
     }
 }

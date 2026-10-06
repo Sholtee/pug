@@ -43,7 +43,7 @@ namespace Pug.SourceGeneration.Tests
 
         private static TemplateDeclaration CreateDeclaration(string path, string member = "Page") => new
         (
-            CSharpCompilation.Create("Models", references: DependencyCollector.CreateDefault().References).GetSpecialType(SpecialType.System_Object),
+            CSharpCompilation.Create("Models", references: new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences).GetSpecialType(SpecialType.System_Object),
             path,
             member,
             Location.None,
@@ -55,16 +55,18 @@ namespace Pug.SourceGeneration.Tests
         private static TemplateGeneration CreateGeneration(ImmutableArray<AdditionalText> inputs, string prefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix, string templatePath = "Views/Page.pug", string memberName = "Page")
         {
             string projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests");
+            AdditionalTemplateFiles templateFiles = new(inputs, projectDirectory, CancellationToken.None);
 
             return TemplateGeneration.Create
             (
                 CreateDeclaration(templatePath, memberName),
-                new AdditionalTemplateFiles(inputs, projectDirectory, CancellationToken.None),
+                templateFiles,
                 new GeneratorOptions
                 {
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
                 },
+                new(),
                 CancellationToken.None
             );
         }

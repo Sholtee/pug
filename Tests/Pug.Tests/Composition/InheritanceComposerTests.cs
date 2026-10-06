@@ -19,17 +19,17 @@ namespace Pug.Composition.Tests
     internal sealed class InheritanceComposerTests
     {
         #region Private
-        private static Token[] Tokenize(string text, string documentName = "Root.pug", int indentationWidth = 0)
+        private static Token[] Tokenize(string text, string documentName = "Root.pug")
         {
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return [.. Lexer.Tokenize(source, indentationWidth)];
+            return [.. Lexer.Tokenize(source)];
         }
 
         private static string Compose(string root, params string[] layers)
         {
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             // Layers are supplied in resolution order: the requested template first.
             foreach (string layer in layers)
@@ -37,7 +37,7 @@ namespace Pug.Composition.Tests
 
             using StringWriter output = new() { NewLine = "\n" };
 
-            new TokenWriter(output).Write(composer.Compose(Tokenize(root)).ToArray());
+            new TokenWriter(output).Write(composer.Compose(Tokenize(root)));
             return output.ToString();
         }
 
@@ -61,27 +61,27 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldPreserveOrdinaryTokensWithoutBlocks()
         {
             Token[] tokens = Tokenize("main\n  include Partial.pug\nfooter");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
-            Assert.That(composer.Compose(tokens).ToArray(), Is.EqualTo(tokens));
+            Assert.That(composer.Compose(tokens), Is.EqualTo(tokens));
         }
 
         [Test]
-        public static void Compose_ShouldAcceptEmptyTokenMemory()
+        public static void Compose_ShouldAcceptEmptyTokenList()
         {
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
-            Assert.That(composer.Compose(ReadOnlyMemory<Token>.Empty).IsEmpty, Is.True);
+            Assert.That(composer.Compose(Array.Empty<Token>()), Is.Empty);
         }
 
         [Test]
-        public static void AddLayer_ShouldAcceptEmptyTokenMemory()
+        public static void AddLayer_ShouldAcceptEmptyTokenList()
         {
             Token[] root = Tokenize("p Root");
-            InheritanceComposer composer = new(0);
-            composer.AddLayer(ReadOnlyMemory<Token>.Empty);
+            InheritanceComposer composer = new();
+            composer.AddLayer(Array.Empty<Token>());
 
-            Assert.That(composer.Compose(root).ToArray(), Is.EqualTo(root));
+            Assert.That(composer.Compose(root), Is.EqualTo(root));
         }
 
         [Test]
@@ -97,6 +97,8 @@ namespace Pug.Composition.Tests
         [TestCase("block content\np After", "\np After\n")]
         [TestCase("p Before\nblock content", "p Before\n")]
         [TestCase("block first\nblock second", "\n")]
+        [TestCase("block outer\n  block inner\np After", "p After\n")]
+        [TestCase("p Before\nblock outer\n  block inner\np After", "p Before\np After\n")]
         public static void Compose_ShouldRemoveEmptyBlocksWithoutConsumingSiblings(string root, string expected) =>
             Assert.That(Compose(root), Is.EqualTo(expected));
 
@@ -201,27 +203,25 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase(0)]
-        [TestCase(4)]
-        public static void Compose_ShouldRebaseNestedIndentationWithoutChangingSourceTokens(int indentationWidth)
+        [Test]
+        public static void Compose_ShouldRebaseNestedIndentationWithoutChangingSourceTokens()
         {
             Token[]
-                root = Tokenize("main\n  section\n    block content\nfooter", indentationWidth: indentationWidth),
-                layer = Tokenize("block content\n  article\n    p Child\n  aside", "Child.pug", indentationWidth);
+                root = Tokenize("main\n  section\n    block content\nfooter"),
+                layer = Tokenize("block content\n  article\n    p Child\n  aside", "Child.pug");
             IndentationToken[] originalIndentations = [.. layer.OfType<IndentationToken>()];
-            InheritanceComposer composer = new(indentationWidth);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
-            Token[] composed = composer.Compose(root).ToArray();
-            IndentationToken[] rebased = [.. composed.OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
+            IndentationToken[] rebased = [.. composer.Compose(root).OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(rebased.Select(static token => token.Width), Is.EqualTo(new[] { indentationWidth + 6, indentationWidth + 4 }));
-                    Assert.That(rebased[0], Is.EqualTo(originalIndentations[1] with { Width = indentationWidth + 6 }));
-                    Assert.That(rebased[1], Is.EqualTo(originalIndentations[2] with { Width = indentationWidth + 4 }));
+                    Assert.That(rebased.Select(static token => token.Width), Is.EqualTo((int[]) [6, 4]));
+                    Assert.That(rebased[0], Is.EqualTo(originalIndentations[1] with { Width = 6 }));
+                    Assert.That(rebased[1], Is.EqualTo(originalIndentations[2] with { Width = 4 }));
                     Assert.That(originalIndentations.Select(static token => token.Width), Is.EqualTo(originalIndentations.Select(static token => token.Width)));
                 }
             );
@@ -232,21 +232,21 @@ namespace Pug.Composition.Tests
         {
             Token[] layer = Tokenize("block content\n  include Partial.pug", "Child.pug");
             IncludeToken include = layer.OfType<IncludeToken>().Single();
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
-            Assert.That(composer.Compose(Tokenize("main\n  block content")).ToArray().OfType<IncludeToken>().Single(), Is.SameAs(include));
+            Assert.That(composer.Compose(Tokenize("main\n  block content")).OfType<IncludeToken>().Single(), Is.SameAs(include));
         }
 
         [Test]
         public static void Compose_ShouldRetainOnlyRootEndOfSourceToken()
         {
             Token[] root = Tokenize("block content\n  p Root");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(Tokenize("append content\n  p Child", "Child.pug"));
             composer.AddLayer(Tokenize("append content\n  p Parent", "Parent.pug"));
 
-            Assert.That(composer.Compose(root).ToArray().OfType<EosToken>().Single(), Is.SameAs(root[root.Length - 1]));
+            Assert.That(composer.Compose(root).OfType<EosToken>().Single(), Is.SameAs(root[root.Length - 1]));
         }
 
         [Test]
@@ -254,11 +254,11 @@ namespace Pug.Composition.Tests
         {
             Token[] root = Tokenize("block content\n  p Body\np After");
             OutdentToken boundary = root.OfType<OutdentToken>().Single();
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             Assert.That
             (
-                composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
+                composer.Compose(root).OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
@@ -268,12 +268,12 @@ namespace Pug.Composition.Tests
         {
             Token[] root = Tokenize("block outer\n  block inner\n    p Root\np After");
             OutdentToken boundary = root.OfType<OutdentToken>().Single(static token => token.Width == 0);
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(Tokenize("block inner\n  p Child\nappend outer", "Child.pug"));
 
             Assert.That
             (
-                composer.Compose(root).ToArray().OfType<NewlineToken>().Single(),
+                composer.Compose(root).OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
@@ -283,9 +283,9 @@ namespace Pug.Composition.Tests
         [TestCase("block content\n  article\n    p Body\nfooter")]
         public static void Compose_ShouldNotInsertNewlineAtExistingLayoutOrEndOfSourceBoundary(string root)
         {
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
-            Assert.That(composer.Compose(Tokenize(root)).ToArray().OfType<NewlineToken>(), Is.Empty);
+            Assert.That(composer.Compose(Tokenize(root)).OfType<NewlineToken>(), Is.Empty);
         }
 
         [TestCase("missing")]
@@ -293,7 +293,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldReportUnknownBlockAtLayerDeclaration(string name)
         {
             Token[] layer = Tokenize($"block {name}\n  p Child", "Child.pug");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
             AssertSourceError
@@ -319,7 +319,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldReportDuplicateRootBlockAtSecondDeclaration(string source)
         {
             Token[] root = Tokenize(source);
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             AssertSourceError
             (
@@ -335,7 +335,7 @@ namespace Pug.Composition.Tests
         public static void AddLayer_ShouldReportDuplicateOperationAtSecondDeclaration(string operation)
         {
             Token[] layer = Tokenize($"block content\n  p First\n{operation} content\n  p Second", "Child.pug");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             AssertSourceError
             (
@@ -349,7 +349,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRejectNestedBlockRemovedByEarlierOperation()
         {
             Token[] layer = Tokenize("block outer\n  p Replacement\nblock inner\n  p Child", "Child.pug");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
             AssertSourceError
@@ -364,7 +364,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRejectOperationBeforeItsTargetIsIntroduced()
         {
             Token[] layer = Tokenize("block added\n  p Child\nblock content\n  block added", "Child.pug");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
             AssertSourceError
@@ -383,7 +383,7 @@ namespace Pug.Composition.Tests
                 root = Tokenize("block content\n  block nested\n    p Root"),
                 layer = Tokenize($"{operation} content\n  block nested\n    p Child", "Child.pug");
             BlockToken duplicate = (operation == "append" ? layer : root).OfType<BlockToken>().Last();
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
             AssertSourceError
@@ -402,7 +402,7 @@ namespace Pug.Composition.Tests
                 ? "block content\n  block duplicate\n    block duplicate"
                 : "block content\n  block duplicate\n  block duplicate";
             Token[] layer = Tokenize(source, "Child.pug");
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
             composer.AddLayer(layer);
 
             AssertSourceError
@@ -419,7 +419,7 @@ namespace Pug.Composition.Tests
         {
             Token[] tokens = Tokenize(source);
             ExtendsToken declaration = tokens.OfType<ExtendsToken>().Single();
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             AssertSourceError(() => composer.Compose(tokens), declaration, Resources.TemplateTokenReader_InvalidExtends);
         }
@@ -430,7 +430,7 @@ namespace Pug.Composition.Tests
         {
             Token[] tokens = Tokenize(source, "Child.pug");
             ExtendsToken declaration = tokens.OfType<ExtendsToken>().Single();
-            InheritanceComposer composer = new(0);
+            InheritanceComposer composer = new();
 
             AssertSourceError(() => composer.AddLayer(tokens), declaration, Resources.TemplateTokenReader_InvalidExtends);
         }

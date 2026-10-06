@@ -23,9 +23,12 @@ A block may be empty or provide default content.
 
 ## Extend the layout
 
-Place `extends` in the template preamble and provide top-level block operations:
+Place any `using` directives at the top of the template, before `extends`.
+Follow `extends` with top-level block operations:
 
 ```pug
+using System.Linq
+
 extends Layout.pug
 
 block head
@@ -54,6 +57,6 @@ append content
 The longer `block prepend content` and `block append content` forms are also
 accepted.
 
-Block names use ordinal matching. Duplicate active block names, duplicate
-operations within one inheritance layer, unknown target blocks, and circular
-source references produce source diagnostics.
+Block names are case-sensitive. PUG reports errors for duplicate active blocks,
+repeated changes to a block at the same inheritance level, unknown block names,
+and circular template references.

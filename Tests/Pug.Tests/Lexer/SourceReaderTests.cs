@@ -214,6 +214,43 @@ namespace Pug.Lexer.Tests
             Assert.That(input.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void Skip_ShouldStopAtFirstNonmatchingCharacterAcrossShortReads(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefix \t  value", chunkLength), minReadBufferLength: 8);
+
+            Assert.That(input.Skip(6, " \t"), Is.EqualTo(4));
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void Skip_ShouldReturnMatchingLengthAtEndOfSource(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefix \t  ", chunkLength), minReadBufferLength: 8);
+
+            Assert.That(input.Skip(6, " \t"), Is.EqualTo(4));
+        }
+
+        [Test]
+        public static void Skip_ShouldReturnZeroForEmptyCharacterSet()
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            Assert.That(input.Skip(0, []), Is.Zero);
+        }
+
+        [TestCase(5)]
+        [TestCase(8)]
+        public static void Skip_ShouldReturnZeroWhenOffsetIsAtOrPastEndOfSource(int offset)
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            Assert.That(input.Skip(offset, " \t"), Is.Zero);
+        }
+
         [Test]
         public static void Lookahead_ShouldUseLogicalOffsetsAfterConsume()
         {
@@ -356,6 +393,151 @@ namespace Pug.Lexer.Tests
             AssertRead(input.Read(0, 6), "abcdef");
             Assert.That(source.Position, Is.EqualTo(6));
             Assert.That(source.SingleReadCount, Is.Zero);
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void ReadUntil_ShouldReadRemainingTextAcrossShortReadsWhenCharacterSetIsEmpty(int chunkLength)
+        {
+            using SourceReader input = new(new ChunkedTextReader("prefixvalue", chunkLength), minReadBufferLength: 8);
+
+            AssertRead(input.ReadUntil(6, []), "value");
+        }
+
+        [TestCase(5)]
+        [TestCase(8)]
+        public static void ReadUntil_ShouldReturnEmptyWhenOffsetIsAtOrPastEndOfSource(int offset)
+        {
+            using SourceReader input = new(new StringReader("value"));
+
+            AssertRead(input.ReadUntil(offset, ";"), string.Empty);
+        }
+
+
+        [TestCase("")]
+        [TestCase("abcdef")]
+        [TestCase("a\r\nb\nc")]
+        public static void ReadToEnd_ShouldReturnAllRemainingInput(string text)
+        {
+            using SourceReader input = new(new StringReader(text));
+
+            Assert.That(input.ReadToEnd(), Is.EqualTo(text));
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldCombineRetainedSuffixWithUnreadInput()
+        {
+            using SourceReader input = new(new StringReader("ab\r\ncd\nef"), minReadBufferLength: 4);
+
+            _ = input.Peek(0);
+            input.Consume(3);
+
+            Assert.That(input.ReadToEnd(), Is.EqualTo("\ncd\nef"));
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldReturnRetainedSuffixAfterUnderlyingSourceEnds()
+        {
+            ForwardOnlyTextReader source = new("abcdef");
+            using SourceReader input = new(source, minReadBufferLength: 4);
+
+            _ = input.Read(0, 7);
+            input.Consume(2);
+            int readCount = source.BlockReadCount;
+
+            string content = input.ReadToEnd();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(content, Is.EqualTo("cdef"));
+                    Assert.That(source.BlockReadCount, Is.EqualTo(readCount));
+                }
+            );
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldContinueAcrossShortReads()
+        {
+            using SourceReader input = new(new ChunkedTextReader("ab\r\ncd\nef", chunkLength: 1), minReadBufferLength: 2);
+
+            _ = input.Peek(0);
+
+            Assert.That(input.ReadToEnd(), Is.EqualTo("ab\r\ncd\nef"));
+        }
+
+        [TestCase("", 1, 3)]
+        [TestCase("cd", 1, 5)]
+        [TestCase("\ncd", 2, 3)]
+        [TestCase("\r\ncd", 2, 3)]
+        [TestCase("\rcd", 1, 6)]
+        [TestCase("\ncd\n", 3, 1)]
+        public static void ReadToEnd_ShouldAdvanceLocationFromCurrentPosition(string remaining, int line, int column)
+        {
+            using SourceReader input = new(new StringReader("ab" + remaining), minReadBufferLength: 2);
+
+            input.Consume(2);
+            _ = input.ReadToEnd();
+
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(line, column)));
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldTrackLineBreakSplitAcrossRetainedAndUnreadText()
+        {
+            using SourceReader input = new(new StringReader("ab\r\ncd"), minReadBufferLength: 3);
+
+            _ = input.Peek(0);
+            input.Consume(2);
+            _ = input.ReadToEnd();
+
+            Assert.That(input.Location, Is.EqualTo(new SourceLocation(2, 3)));
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldLeaveReaderFullyConsumed()
+        {
+            using SourceReader input = new(new StringReader("abc\ndef"), minReadBufferLength: 2);
+
+            _ = input.Peek(0);
+            _ = input.ReadToEnd();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(input.EndOfSource, Is.True);
+                    Assert.That(input.RetainedLength, Is.Zero);
+                    Assert.That(input.Peek(0), Is.EqualTo(-1));
+                    Assert.That(input.Read(0, 1).IsEmpty, Is.True);
+                    Assert.That(input.ReadUntil(0, []).IsEmpty, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void ReadToEnd_ShouldReturnEmptyWithoutAdvancingOrReadingAgain()
+        {
+            ForwardOnlyTextReader source = new("abc\ndef");
+            using SourceReader input = new(source);
+
+            _ = input.ReadToEnd();
+            int readCount = source.BlockReadCount;
+            SourceLocation location = input.Location;
+
+            string content = input.ReadToEnd();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(content, Is.Empty);
+                    Assert.That(input.Location, Is.EqualTo(location));
+                    Assert.That(source.BlockReadCount, Is.EqualTo(readCount));
+                }
+            );
         }
 
         [TestCase("\n")]

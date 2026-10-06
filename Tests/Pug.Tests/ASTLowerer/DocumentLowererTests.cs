@@ -35,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
             CompilationUnitSyntax result = DocumentLowerer.Default.Lower
@@ -90,7 +90,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
             CompilationUnitSyntax result = DocumentLowerer.Default.Lower
@@ -121,7 +121,7 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_RuntimeDataPropertiesShouldCreateLocals()
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
             Document document = new
             (

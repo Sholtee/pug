@@ -33,7 +33,7 @@ namespace Pug.Compilation.Tests
                 (
                     Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
                     CompilationOptions.Default.SourceFactory
-                );
+                ).Template;
                 return Parser.Parse(reader);
             }
             catch (SourceException exception)
@@ -59,7 +59,7 @@ namespace Pug.Compilation.Tests
 
         private static void AssertSourceTemplateCompiles(string name, LanguageVersion languageVersion)
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             dependencyCollector.AddType(typeof(RenderingOptions<>));
 
             CSharpCompilation compilation = CSharpCompilation.Create
@@ -72,7 +72,7 @@ namespace Pug.Compilation.Tests
                         new CSharpParseOptions(languageVersion)
                     )
                 ],
-                dependencyCollector.References,
+                dependencyCollector.MetadataReferences,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 
@@ -124,7 +124,7 @@ namespace Pug.Compilation.Tests
         [TestCase("InternalNames")]
         public void RuntimeTemplate_ShouldCompileWithCollectedReferences(string name)
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
             CompilationUnitSyntax unit = LowerRuntimeTemplate(name, dependencyCollector, requiresSerializableOutput: false);
 
             AssertCompiles
@@ -133,7 +133,7 @@ namespace Pug.Compilation.Tests
                 (
                     $"Pug.Generated.{name}",
                     [CSharpSyntaxTree.Create(unit, new CSharpParseOptions(LanguageVersion.Latest))],
-                    dependencyCollector.References,
+                    dependencyCollector.MetadataReferences,
                     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                 )
             );

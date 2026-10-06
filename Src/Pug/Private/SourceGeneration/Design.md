@@ -11,59 +11,75 @@ See [Composition/Design.md](../Composition/Design.md) for template composition,
 
 ## Key classes
 
-The pipeline passes read-only snapshots between stages. Declarations, options,
-and generation results are records, and the template-file index exposes read-only
-access. Updates produce new snapshots, keeping cached inputs and results stable.
+The generator works with stable snapshots of declarations, configuration, and
+registered sources. Cached inputs and results must remain unchanged when a new
+snapshot arrives from the build host.
 
 | Class | Purpose |
 | --- | --- |
 | [PugSourceGenerator](PugSourceGenerator.cs) | Connects incremental inputs, coordinates generation, and publishes sources and diagnostics. |
-| [TemplateDeclaration](TemplateDeclaration.cs) | Reads and validates attributes; identifies the template path, data type, and export name. |
-| [GeneratorOptions](GeneratorOptions.cs) | Reads the project directory and internal variable prefix from MSBuild configuration. |
-| [AdditionalTemplateFiles](AdditionalTemplateFiles.cs) | Indexes registered template files, resolves dependencies, and maps diagnostics to source locations. |
-| [TemplateGeneration](TemplateGeneration.cs) | Carries composition and lowering results, diagnostics, and the dependency fingerprints used for incremental reuse. |
-| [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Emits a catalog member for each export and shared catalog metadata. |
+| [TemplateDeclaration](TemplateDeclaration.cs) | Defines a validated template path, model type, and export name from an attribute declaration. |
+| [GeneratorOptions](GeneratorOptions.cs) | Supplies project location and naming configuration from MSBuild. |
+| [AdditionalTemplateFiles](AdditionalTemplateFiles.cs) | Provides source resolution and diagnostic locations within the registered file snapshot. |
+| [TemplateGeneration](TemplateGeneration.cs) | Associates a template's generation result and diagnostics with its tracked dependencies. |
+| [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Publishes named template exports and their catalog metadata. |
 | [GeneratorDiagnostics](GeneratorDiagnostics.cs) | Defines the generator's diagnostic IDs and messages. |
 
-The shared pipeline uses `LoweringRequest.CreateForSourceGeneration` to describe the target data type,
-`TemplateComposer` to resolve includes and inheritance, `Parser` to build the AST,
-and `DocumentLowerer` to produce the C# implementation.
+The generator supplies the model description and source access to the shared
+pipeline. `TemplateComposer` owns includes and inheritance, `Parser` owns template
+structure, and `DocumentLowerer` owns translation to C#. `TemplateCatalogEmitter`
+adds the public catalog. The consumer's C# compiler owns assembly references and
+compilation of the published sources.
 
 ## Workflow
 
 ```mermaid
 flowchart TD
-    attributes["Assembly template attributes"] --> declarations["Read and validate declarations"]
-    files["AdditionalFiles"] --> sources["Index template files"]
-    config["MSBuild properties"] --> options["Read generator options"]
-    options --> sources
-    declarations --> compose["Resolve paths and compose each unique template / data type"]
-    sources --> compose
-    options --> compose
-    compose --> lower["Parse and lower, or reuse the cached result"]
-    lower --> output["Publish sources and diagnostics"]
-    declarations --> output
-    output --> implementations["Pug.Generated implementation holders"]
-    output --> catalog["Pug.Templates exports"]
-    lower --> hasImplementation["Any successfully lowered implementation?"]
-    hasImplementation --> metadata["Publish shared catalog metadata when true"]
+    attributes["Assembly template attributes"] --> declarations["TemplateDeclaration: requested exports"]
+    files["AdditionalFiles"] --> sources["AdditionalTemplateFiles: registered source snapshot"]
+    config["MSBuild properties"] --> options["GeneratorOptions"]
+    declarations --> generator["PugSourceGenerator: coordinate generation and reuse"]
+    sources --> generator
+    options --> generator
+    generator --> pipeline["Shared composition, parsing, and lowering"]
+    pipeline --> result["TemplateGeneration: result, diagnostics, and dependencies"]
+    result --> implementations["C# template implementations"]
+    result --> catalog["TemplateCatalogEmitter: Pug.Templates exports"]
+    declarations --> catalog
+    result --> diagnostics["Roslyn diagnostics"]
 ```
 
 ## Change tracking and caching
 
-The IDE or build host supplies updated C# declarations and data types,
-`AdditionalFiles`, and analyzer configuration through Roslyn's incremental
-providers. Roslyn's generator driver retains intermediate results between updates
-and reruns affected stages. An additional-file change rebuilds the shared file
-index and reruns composition. Before parsing and lowering, Roslyn compares the
-resulting `TemplateGeneration` records by entry path, data-type shape, variable
-prefix, and dependency fingerprints. Equal records reuse the previous lowering
-result, including failures, so an unrelated file edit can leave parsing and
-lowering cached. Dependencies remain tracked on failure; correcting an invalid
-file or registering a missing one invalidates the affected result.
+The IDE or build host supplies updated declarations, model types, registered
+files, and analyzer configuration. Reuse has two distinct scopes:
 
-Shared catalog metadata has a separate output driven only by whether any template
-was successfully lowered.
+| Reused result | Lifetime and validity |
+| --- | --- |
+| Parsing and lowering | May survive generation updates while the entry path, model shape, variable prefix, and dependency fingerprints remain unchanged. |
+| Referenced-template tokenization and completed fragments | Shared across templates and model types within one generation iteration's stable file snapshot. A new iteration receives a fresh cache. |
+
+An unrelated file edit may leave parsing and lowering results reusable. Failed
+results also retain their dependencies: correcting invalid content or registering
+a missing source must invalidate the affected result. Cached failure must never
+hide a relevant input change.
+
+Each generation iteration owns a fresh
+[TemplateCompositionCache](../Composition/TemplateCompositionCache.cs), shared by
+all entries and model types in that iteration. Composition owns reuse of
+tokenized referenced sources and completed include fragments, including direct
+and transitive literal include content from the same snapshot.
+
+Every entry is composed independently, with its own inheritance overrides and
+cycle diagnostics. Cache hits contribute their full transitive dependencies to
+that entry, including dependencies of nested includes and layouts. Template and
+filtered-literal dependencies participate in change tracking, so edits invalidate
+every affected generation result even when composition reused a fragment.
+Reuse preserves diagnostic document identity and source locations. Composition
+caches publish only successful results; the incremental parsing and lowering
+cache may also retain failures under the dependency rules above.
+See the [composition caching contract](../Composition/Design.md#tokenization-and-fragment-caching)
+for ownership and source-stability requirements.
 
 ## Design rules
 
@@ -71,15 +87,16 @@ was successfully lowered.
   `AdditionalFiles`. Attribute paths are relative to the declaring C# file and
   must resolve inside the project directory.
 - **Shared implementations.** Exports with the same resolved path and model shape
-  share a generation key, composition, and lowering. Each alias keeps its own catalog
+  share an implementation. Each alias keeps its own catalog
   member and diagnostic location; export names must be unique.
 - **Configuration.** `Pug.props` exposes `MSBuildProjectDirectory` and
   `PugInternalVariableNamePrefix` to the generator. The project directory is
   required; an omitted or empty prefix uses the runtime default. Invalid
   configuration stops generation when template declarations are present.
-- **Output boundary.** The lowerer produces implementation holders; the catalog
-  emitter adds cached delegates and shared metadata. Output names are deterministic,
-  Roslyn owns compilation references, and cancellation flows through the pipeline.
+- **Output boundary.** The lowerer supplies template implementations; the catalog
+  emitter exposes reusable render delegates. Shared catalog metadata is published
+  when at least one template is successfully lowered. Output names are
+  deterministic, and cancellation flows through the pipeline.
 
 ## Diagnostics
 

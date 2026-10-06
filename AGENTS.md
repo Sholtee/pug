@@ -27,6 +27,28 @@ Use shell reads such as `Get-Content` only for narrow patch context, exact diffs
 
 Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files.
 
+## Design Documentation
+
+Keep `Design.md` files concise and independent of implementation details. They must accurately describe the existing design and be understandable without reading the source code.
+
+Describe the aspects that matter for the component:
+
+- Purpose: why it exists and which problem it solves.
+- Responsibilities and behavior: what it owns, guarantees, and expects from its collaborators.
+- Relationships: how classes and components cooperate, where responsibilities are divided, and which dependencies connect them.
+- Design decisions: why important boundaries or dependencies exist and which tradeoffs they reflect. Include rationale only when it is known; do not invent explanations from the current code.
+- Constraints: rules future changes must preserve, such as ownership, lifetime, concurrency guarantees, dependency direction, and invalidation behavior.
+
+Use diagrams, short class-description tables, and high-level workflows to explain these relationships and contracts. Include classes that help explain the design; do not turn documents into exhaustive class or member inventories. Method references may identify an important interaction or contract with a short description of its purpose or behavior.
+
+Do not narrate method bodies, branches, loops, local variables, helper-call sequences, or step-by-step algorithms. Keep implementation mechanics, internal representations, and generated-code details in source documentation. When a technical choice imposes an architectural constraint, document the constraint and its rationale at the design level. Link to source or related documentation for further detail.
+
+## Public Documentation
+
+Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user's perspective: what a feature does, when to use it, how to configure it, and which observable behaviors or limitations matter. Prefer practical examples and plain language.
+
+Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage. Document relevant architectural responsibilities, relationships, constraints, and design rationale in internal `Design.md` files under the Design Documentation contract above; keep implementation mechanics in source documentation.
+
 ## Internal Code Conventions
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
@@ -125,7 +147,7 @@ Place new performance tests in `Tests/Pug.Perf`. Follow the existing benchmark s
 
 Run performance tests with `Scripts/Run-PerfTests.ps1`. Pass a BenchmarkDotNet filter as the first positional argument when a focused run is enough, for example `.\Scripts\Run-PerfTests.ps1 "*Parser*"`.
 
-The performance script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release, clears generated `Artifacts` and `BIN` output, runs the generated `Pug.Perf.exe`, and writes BenchmarkDotNet output under `Artifacts/BenchmarkDotNet`.
+The performance script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release and runs the generated `Pug.Perf.dll` with `dotnet`. It accepts an optional `-RunId` (a GUID by default), isolates builds and package caches under `.dotnet/perf-tests/<run-id>`, and writes BenchmarkDotNet output under `Artifacts/BenchmarkDotNet/<run-id>`. Existing run directories are rejected; other sessions and shared build outputs are preserved.
 
 For performance-sensitive code changes, add or update focused benchmarks and run the narrowest useful filter. Report the filter used, the benchmark summary location, and the important timing/allocation results.
 

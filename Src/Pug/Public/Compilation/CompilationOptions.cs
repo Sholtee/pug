@@ -29,14 +29,14 @@ namespace Pug.Compilation
     public sealed record CompilationOptions
     {
         /// <summary>
-        /// Gets the strategy used to find and load assemblies produced by runtime template compilation.
+        /// Gets the strategy used to resolve dependencies and load generated assemblies.
         /// </summary>
         /// <remarks>
         /// The default searches the current application domain and loads assemblies using APIs available
         /// in .NET Standard 2.0. Supply a custom implementation when model types are loaded into an isolated
         /// runtime assembly-loading scope. The loader must support concurrent calls.
         /// </remarks>
-        public ICompiledAssemblyLoader AssemblyLoader { get; init; } = DefaultCompiledAssemblyLoader.Instance;
+        public IAssemblyLoader AssemblyLoader { get; init; } = DefaultAssemblyLoader.Instance;
 
         /// <summary>
         /// Gets the settings that control generated C# identifiers and scaffolding.
@@ -65,27 +65,18 @@ namespace Pug.Compilation
         /// and passed literally to the named filter during rendering, regardless of the file extension.
         /// This factory is not called for entry sources passed to <c>Compile</c> or <c>CompileText</c>.
         /// A custom factory must support concurrent calls if the compiler is used concurrently.
+        /// Referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime.
+        /// The factory must return stable content for each resolved path; create a new compiler when that content changes.
+        /// Included fragments and layouts are cached, and cache hits do not invoke the factory.
         /// </remarks>
         public Func<SourceDocument, TextReader> SourceFactory { get; init; } = static document => File.OpenText(document.FilePath);
-
-        /// <summary>
-        /// Gets a value indicating whether renderers for named templates are reused across compiler instances.
-        /// </summary>
-        /// <remarks>
-        /// The default is <see langword="false"/>. When enabled, the normalized non-empty
-        /// <see cref="SourceDocument.Name"/> and model type identify a generated assembly that is shared
-        /// by concurrent compilers targeting the same model assembly. The first successfully loaded
-        /// renderer is reused for that identity for the lifetime of the model assembly; later source and compilation
-        /// option changes are not observed. Anonymous templates are always compiled independently.
-        /// </remarks>
-        public bool ReuseNamedRenderers { get; init; }
 
         /// <summary>
         /// Gets the default runtime compilation settings.
         /// </summary>
         /// <remarks>
         /// The default settings use <see cref="CodeGenerationOptions.Default"/>, the default compiled assembly loader,
-        /// add no assembly references, open template sources from the filesystem, and do not resolve named templates.
+        /// add no assembly references, and open template sources from the filesystem.
         /// </remarks>
         public static CompilationOptions Default { get; } = new();
     }

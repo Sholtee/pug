@@ -7,26 +7,41 @@
 param(
   [Parameter(Position = 0, Mandatory = $true)]
   [ValidateSet("Pug")]
-  [string] $project
+  [string] $project,
+
+  [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
+  [string] $RunId = [Guid]::NewGuid().ToString("N")
 )
 
 $ErrorActionPreference = "Stop"
 
-$ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = "true"
 
-$ROOT = Join-Path $PSScriptRoot ".." | Resolve-Path
-$SRC = Join-Path $ROOT "Src"
-$ARTIFACTS = Join-Path $ROOT "Artifacts"
-$PACKAGES = Join-Path $ARTIFACTS "NuGet"
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$runDirectory = Join-Path $root ".dotnet/nuget-packages/$RunId"
+$packagesDirectory = Join-Path $root "Artifacts/NuGet/$RunId"
 
-Remove-Item $PACKAGES -Recurse -Force -ErrorAction SilentlyContinue
-
-$csproj = @(Get-ChildItem -Path $SRC -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
+$csproj = @(Get-ChildItem -Path (Join-Path $root "Src") -Recurse -File -Filter *.csproj | Where-Object { $_.BaseName -eq $project })
 if ($csproj.Length -ne 1) { throw "Expected exactly one project named '$project' but found $($csproj.Length)" }
 
-Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
+New-Item -ItemType Directory -Path $runDirectory, $packagesDirectory | Out-Null
 
-dotnet pack $csproj[0].FullName --configuration Release --output $PACKAGES --include-symbols -p:SymbolPackageFormat=snupkg
-if (-not $?) { throw "Package creation failed" }
+Push-Location $root
+try {
+  Write-Host "Package run ID: $RunId"
+  Write-Host "Package workspace: $runDirectory"
+  Write-Host "NuGet packages: $packagesDirectory"
 
-Write-Host "-------------------------------Done-------------------------------`n"
+  Write-Host "`n---------Create NuGet package for $($csproj[0].Name)---------"
+
+  dotnet pack $csproj[0].FullName --configuration Release --output $packagesDirectory --include-symbols -p:SymbolPackageFormat=snupkg --disable-build-servers `
+    "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')" `
+    "-p:BinBase=$runDirectory/BIN/" `
+    "-p:ObjBase=$runDirectory/OBJ/$project/" `
+    "-p:UseSharedCompilation=false"
+  if ($LASTEXITCODE -ne 0) { throw "Package creation failed" }
+
+  Write-Host "-------------------------------Done-------------------------------`n"
+} finally {
+  Pop-Location
+}

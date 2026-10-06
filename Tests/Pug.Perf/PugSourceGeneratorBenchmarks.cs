@@ -90,14 +90,14 @@ namespace Pug.Perf
             _equivalentFile = new BenchmarkAdditionalText(filePath, source);
             _changedFile = new BenchmarkAdditionalText(filePath, source + Environment.NewLine);
 
-            DependencyCollector dependencies = DependencyCollector.CreateDefault();
+            DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
 
             _compilation = CSharpCompilation.Create
             (
                 "Pug.Perf.Generated",
                 [CSharpSyntaxTree.ParseText($"[assembly: Pug.PugTemplate(\"{Input}\", \"Page\")]", path: Path.Combine(projectDirectory, "GeneratorBenchmarks.cs"))],
-                dependencies.References,
+                dependencies.MetadataReferences,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 

@@ -36,8 +36,8 @@ namespace Pug.Perf
             using StreamReader reader = new(resource);
             using StringReader source = new(reader.ReadToEnd());
 
-            _document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory));
-            _request = LoweringRequest.CreateForRuntime(typeof(object), Input, DependencyCollector.CreateDefault(), requiresSerializableOutput: RequireSerializableOutput);
+            _document = Parser.Parse(TemplateComposer.Compose(source, CompilationOptions.Default.SourceFactory).Template);
+            _request = LoweringRequest.CreateForRuntime(typeof(object), Input, new DependencyCollector(new AssemblyReferenceProvider()), requiresSerializableOutput: RequireSerializableOutput);
         }
 
         [Benchmark]

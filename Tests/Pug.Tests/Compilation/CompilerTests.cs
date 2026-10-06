@@ -31,7 +31,7 @@ namespace Pug.Compilation.Tests
                     .ParseText(source, cancellationToken: CancellationToken.None)
                     .GetCompilationUnitRoot(CancellationToken.None),
                 $"Pug.Generated.{Guid.NewGuid():N}",
-                AssemblyReferenceList.CreateFrameworkProvided(),
+                new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
                 output,
                 cancellationToken
             );

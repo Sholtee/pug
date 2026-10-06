@@ -23,6 +23,8 @@ jobs:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
         os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -36,9 +38,31 @@ jobs:
              3.1.x
              10.0.x
 
-      - name: Run tests
+      - name: Run unit tests
         shell: pwsh
-        run: |
-          dotnet build-server shutdown
-          dotnet test Pug.slnx
-          if (!$?) { throw "Test session failed" }
+        run: ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
+
+  run-integration-tests:
+    strategy:
+      matrix:
+        # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # .NET Framework is part of the Windows images.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+             3.1.x
+             10.0.x
+
+      - name: Run integration tests
+        shell: pwsh
+        run: ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID

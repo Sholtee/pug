@@ -6,6 +6,18 @@
 pug/
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
+|-- .dotnet/                               Ignored local build and test workspaces
+|   |-- tests/                             Unit test workspaces by run ID
+|   |-- integration-tests/                 Package integration workspaces by run ID
+|   |-- perf-tests/                        Performance workspaces by run ID
+|   |-- nuget-packages/                    Package creation workspaces by run ID
+|   `-- docs/                              Documentation workspaces by run ID
+|-- Artifacts/                             Generated output
+|   |-- Tests/                             Unit results and coverage reports by run ID
+|   |-- IntegrationTests/                  Package integration results by run ID
+|   |-- BenchmarkDotNet/                   Performance logs and reports by run ID
+|   |-- NuGet/                             NuGet and symbol packages by run ID
+|   `-- docs/                              Documentation sites by run ID
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project
@@ -26,7 +38,7 @@ pug/
 |           |-- Compilation/               Runtime compilation API
 |           `-- Exceptions/                Public exception types
 `-- Tests/                                 Unit, integration, and performance test projects
-    |-- Pug.IntegrationTests/              Consumer tests against the locally built NuGet package
+    |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
     |-- Pug.Perf/                          BenchmarkDotNet performance harness
     |   `-- PugFiles/                      Representative benchmark inputs
@@ -63,9 +75,35 @@ pug/
 
 - `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
-- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using the local NuGet package.
+- `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
+
+## Tests
+
+Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; artifact publishing waits for both to pass.
+
+Unit test builds and package caches are isolated under `.dotnet/tests/<run-id>`, with separate intermediate directories for each project. Unit JUnit results are retained per project and framework under `Artifacts/Tests/<run-id>`, alongside coverage and `CoverageReport`. The report uses only the current run's unit coverage.
+
+The integration project is outside `Pug.slnx`; Visual Studio and `dotnet test Pug.slnx` do not run it. The console runner packs, restores, builds, and tests in sequence using a fresh package feed, cache, and build directories for each invocation. See [the integration-test README](Tests/Pug.IntegrationTests/README.md) for output locations and cleanup.
+
+## Performance tests
+
+Run `./Scripts/Run-PerfTests.ps1 "*Parser*"` for a focused benchmark run, or omit the filter to run all benchmarks. Add `-inProcess` to enable BenchmarkDotNet's in-process job.
+
+The runner accepts `-RunId`, for example `./Scripts/Run-PerfTests.ps1 "*Parser*" -RunId local-perf`; otherwise it generates a GUID.
+
+Remove a finished run's workspace and results directories manually when no longer needed.
+
+## NuGet packages
+
+Run `./Scripts/Create-NuGetPackages.ps1 Pug` to create Release NuGet and symbol packages. Add `-RunId local-package` to choose a run ID, or omit it to generate a GUID. CI can supply a stable run ID to locate the output.
+
+Each invocation isolates builds and restored packages under `.dotnet/nuget-packages/<run-id>` and writes `.nupkg` and `.snupkg` files under `Artifacts/NuGet/<run-id>`. Existing run directories are rejected; previous packages and shared build outputs are preserved. Remove a finished run's workspace and package directory manually when no longer needed.
 
 ## Documentation
 
 Build the documentation with `./Scripts/Build-Docs.ps1`. To build it and open the Pug documentation in a local preview, run `./Scripts/Build-Docs.ps1 -Serve Pug`; press Ctrl+C to stop the preview server.
+
+Add `-RunId local-docs` to choose a run ID, or omit it to generate a GUID. Builds, restored packages, published assemblies, and DocFX API metadata are isolated under `.dotnet/docs/<run-id>`. Generated sites are retained under `Artifacts/docs/<run-id>/<site>`; `-Serve Pug` previews the current run's Pug site.
+
+Existing run directories are rejected; earlier documentation and shared build outputs are preserved. CI supplies a run ID and uploads only that run's sites, preserving their published URLs. Remove a finished run's workspace and site directory manually when no longer needed.

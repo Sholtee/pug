@@ -22,10 +22,13 @@ namespace Pug.Compilation
     /// Compiles Pug templates into reusable render delegates.
     /// </summary>
     /// <remarks>
-    /// Keep the returned delegate for subsequent renders. Each compilation has independent state.
-    /// Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
-    /// <see cref="CompilationOptions.ReuseNamedRenderers"/> can reuse the first renderer loaded for a named
-    /// template and model assembly through <see cref="CompilationOptions.AssemblyLoader"/>.
+    /// Keep the returned delegate for subsequent renders. Each compilation selects its references independently.
+    /// Reusing a compiler also reuses framework and application assembly metadata. Assembly files must remain unchanged for the
+    /// lifetime of the compiler; use a new compiler with matching loaded assemblies after replacing those files.
+    /// Included and extended templates reuse cached sources and completed include fragments.
+    /// All referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime;
+    /// create a new compiler after changing those sources.
+    /// Each compilation loads a new assembly.
     /// Use source-generated templates when dynamic code generation is unavailable.
     /// </remarks>
     /// <example>
@@ -47,6 +50,10 @@ namespace Pug.Compilation
         #region Private
         private static readonly object s_noData = new();
 
+        private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
+
+        private readonly TemplateCompositionCache _compositionCache = new();
+
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
             output,
@@ -62,7 +69,7 @@ namespace Pug.Compilation
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(_assemblyReferenceProvider);
 
             foreach (Assembly reference in options.References)
                 dependencyCollector.AddAssembly(reference);
@@ -75,57 +82,50 @@ namespace Pug.Compilation
                 codeGenerationOptions: options.CodeGeneration
             );
 
-            bool reuseNamedRenderer = options.ReuseNamedRenderers && request.TemplatePath is not null;
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                source,
+                _compositionCache,
+                options.SourceFactory,
+                document,
+                cancellationToken
+            ).Template;
 
-            string
-                typeName = $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
-                assemblyName = reuseNamedRenderer ? typeName : $"Pug.Generated.{Guid.NewGuid():N}";
+            CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
+            (
+                Parser.Parse(template, cancellationToken),
+                request,
+                dependencyCollector,
+                cancellationToken
+            );
 
-            Assembly
-                contextAssembly = typeof(TModel).Assembly,
-                assembly = reuseNamedRenderer
-                    ? CompiledAssemblyCache.GetOrAdd
-                    (
-                        new CompiledAssemblyRequest
-                        (
-                            contextAssembly,
-                            options.AssemblyLoader,
-                            assemblyName,
-                            typeName,
-                            CompileAssembly
-                        )
-                    )
-                    : CompileAssembly();
+            using MemoryStream image = new();
+
+            Compiler.Emit
+            (
+                unit,
+                $"Pug.Generated.{Guid.NewGuid():N}",
+                dependencyCollector.MetadataReferences,
+                image,
+                cancellationToken
+            );
+
+            image.Seek(0, SeekOrigin.Begin);
+
+            Assembly assembly = options.AssemblyLoader.Load(typeof(TModel).Assembly, image);
 
             return (RenderDelegate<TModel>) Delegate.CreateDelegate
             (
                 typeof(RenderDelegate<TModel>),
-                assembly.GetType(typeName, throwOnError: true),
+                assembly.GetType
+                (
+                    $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
+                    throwOnError: true
+                ),
                 DocumentLowerer.RenderMethodName.Text,
                 ignoreCase: false,
                 throwOnBindFailure: true
             );
-
-            Assembly CompileAssembly()
-            {
-                ComposedTemplate template = TemplateComposer.Compose(source, options.SourceFactory, document, cancellationToken);
-
-                CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
-                (
-                    Parser.Parse(template, cancellationToken),
-                    request,
-                    dependencyCollector,
-                    cancellationToken
-                );
-
-                using MemoryStream image = new();
-
-                Compiler.Emit(unit, assemblyName, dependencyCollector.References, image, cancellationToken);
-
-                image.Seek(0, SeekOrigin.Begin);
-
-                return options.AssemblyLoader.Load(contextAssembly, image);
-            }
         }
         #endregion
 

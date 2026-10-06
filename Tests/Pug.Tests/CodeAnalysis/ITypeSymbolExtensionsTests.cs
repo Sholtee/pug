@@ -52,7 +52,7 @@ namespace Pug.CodeAnalysis.Tests
         (
             "TypeSymbolTests",
             [CSharpSyntaxTree.ParseText(c_models + source)],
-            DependencyCollector.CreateDefault().References,
+            new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)
         );
 

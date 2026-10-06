@@ -13,12 +13,12 @@ reference.
 | [Interpolation](interpolation.md) | Escaped and trusted values, rendered expressions, and inline tags |
 | [Conditionals](conditionals.md) | `if`, `else if`, `else`, and `unless` |
 | [Iteration](iteration.md) | Typed `each` bindings, indexes, dictionary keys, empty collections, and `while` |
-| [Case](case.md) | C# switch expressions, `when`, `default`, and grouped labels |
+| [Case](case.md) | Match values with `when`, `default`, and grouped branches |
 | [Code](code.md) | Namespace imports and buffered or unbuffered C# |
 | [Comments](comments.md) | Rendered and silent comments |
 | [Doctypes](doctype.md) | Declarations, shortcuts, and document-sensitive rendering |
 | [Filters](filters.md) | Runtime filters and filtered includes |
-| [Includes](includes.md) | Compile-time template composition and source resolution |
+| [Includes](includes.md) | Reuse template fragments and load external files |
 | [Template inheritance](inheritance.md) | Layouts and replace, prepend, or append blocks |
 | [Mixins](mixins.md) | Typed reusable blocks, calls, and caller content |
 

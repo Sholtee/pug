@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Pug.Lexer
@@ -17,46 +17,39 @@ namespace Pug.Lexer
     /// <param name="document">The optional source document represented by <paramref name="source" />.</param>
     /// <param name="minReadBufferLength">The minimum number of characters requested from <paramref name="source" /> when buffering lookahead.</param>
     /// <param name="leaveOpen"><see langword="true" /> to leave <paramref name="source" /> open when this instance is disposed; otherwise, <see langword="false" />.</param>
-    internal sealed class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096, bool leaveOpen = false) : IDisposable
+    internal sealed partial class SourceReader(TextReader source, SourceDocument? document = null, int minReadBufferLength = 4096, bool leaveOpen = false) : IDisposable
     {
         #region Private
-        private delegate int IndexOfAnyExceptDelegate(ReadOnlySpan<char> span, ReadOnlySpan<char> values);
-
-        private static readonly IndexOfAnyExceptDelegate s_indexOfAnyExcept = FindIndexOfAnyExceptMethod();
-
         private char[] _buffer = [];
 
         // _buffer[_bufferStart..(_bufferStart + RetainedLength)].
         // Keeping a movable head avoids shifting the retained suffix after every Consume call.
         private int _bufferStart;
 
-        private static IndexOfAnyExceptDelegate FindIndexOfAnyExceptMethod()
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private SourceLocation GetLocation(int offset, ReadOnlySpan<char> traversed)
         {
-            foreach (MethodInfo candidate in typeof(MemoryExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            if (offset is 0)
+                return Location;
+
+            int
+                lineBreaks = 0,
+                lastLineBreak = -1;
+
+            for (int nextLineBreak; (nextLineBreak = traversed.IndexOf('\n')) is not -1;)
             {
-                if (candidate.Name is not "IndexOfAnyExcept" || candidate.GetGenericArguments() is not { Length: 1 } gas)
-                    continue;
-
-                Type spanType = typeof(ReadOnlySpan<>).MakeGenericType(gas);
-
-                if (candidate.GetParameters() is not { Length: 2 } paramz || paramz[0].ParameterType != spanType || paramz[1].ParameterType != spanType)
-                    continue;
-
-                return (IndexOfAnyExceptDelegate) candidate
-                    .MakeGenericMethod(typeof(char))
-                    .CreateDelegate(typeof(IndexOfAnyExceptDelegate));
+                lineBreaks++;
+                lastLineBreak += nextLineBreak + 1;
+                traversed = traversed[(nextLineBreak + 1)..];
             }
 
-            return IndexOfAnyExceptSlow;
-
-            static int IndexOfAnyExceptSlow(ReadOnlySpan<char> span, ReadOnlySpan<char> values)
-            {
-                for (int index = 0; index < span.Length; index++)
-                    if (values.IndexOf(span[index]) < 0)
-                        return index;
-
-                return -1;
-            }
+            return new SourceLocation
+            (
+                Location.Line + lineBreaks,
+                lineBreaks is 0
+                    ? Location.Column + offset
+                    : offset - lastLineBreak
+            );
         }
 
         private void EnsureBuffered(int count)
@@ -110,6 +103,43 @@ namespace Pug.Lexer
                 RetainedLength += charsRead;
             }
         }
+
+        // Allow each caller's constant search mode to eliminate the unused search branch.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private int Scan(int offset, ReadOnlySpan<char> chars, bool skipMatches)
+        {
+            for (int availableLength = RetainedLength - offset, scannedLength = 0; ;)
+            {
+                // Refill only after the retained suffix has been searched completely.
+                if (availableLength <= scannedLength)
+                {
+                    EnsureBuffered(offset + scannedLength + 1);
+
+                    availableLength = RetainedLength - offset;
+
+                    if (availableLength <= scannedLength)
+                        return scannedLength;
+                }
+
+                int index = -1;
+
+                if (skipMatches || !chars.IsEmpty)
+                {
+                    ReadOnlySpan<char> available = _buffer.AsSpan
+                    (
+                        _bufferStart + offset + scannedLength,
+                        availableLength - scannedLength
+                    );
+
+                    index = skipMatches ? s_indexOfAnyExcept(available, chars) : available.IndexOfAny(chars);
+                }
+
+                if (index >= 0)
+                    return scannedLength + index;
+
+                scannedLength = availableLength;
+            }
+        }
         #endregion
 
         /// <summary>
@@ -132,34 +162,7 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current source location.</param>
         /// <returns>The source location at <paramref name="offset"/>.</returns>
-        public SourceLocation GetLocation(int offset)
-        {
-            if (offset is 0)
-                return Location;
-
-            int
-                lineBreaks = 0,
-                lastLineBreak = -1;
-
-            for (ReadOnlySpan<char> traversed = Read(0, offset); ;)
-            {
-                int nextLineBreak = traversed.IndexOf('\n');
-                if (nextLineBreak is -1)
-                    break;
-
-                lineBreaks++;
-                lastLineBreak += nextLineBreak + 1;
-                traversed = traversed[(nextLineBreak + 1)..];
-            }
-
-            return new SourceLocation
-            (
-                Location.Line + lineBreaks,
-                lineBreaks is 0
-                    ? Location.Column + offset
-                    : offset - lastLineBreak
-            );
-        }
+        public SourceLocation GetLocation(int offset) => GetLocation(offset, Read(0, offset));
 
         /// <summary>
         /// Discards already-tokenized characters and advances the current source location.
@@ -252,27 +255,7 @@ namespace Pug.Lexer
         /// <param name="offset">The zero-based offset from the current committed position.</param>
         /// <param name="chars">The characters to skip.</param>
         /// <returns>The number of matching characters found from <paramref name="offset" />.</returns>
-        public int Skip(int offset, ReadOnlySpan<char> chars)
-        {
-            for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
-            {
-                // Refill only after every currently retained character has already matched.
-                if (availableChars <= count)
-                {
-                    EnsureBuffered(offset + count + 1);
-                    availableChars = RetainedLength - offset;
-
-                    if (availableChars <= count)
-                        return count;
-                }
-
-                ReadOnlySpan<char> available = _buffer.AsSpan(_bufferStart + offset + count, availableChars - count);
-
-                int index = s_indexOfAnyExcept(available, chars);
-                if (index >= 0)
-                    return count + index;
-            }
-        }
+        public int Skip(int offset, ReadOnlySpan<char> chars) => Scan(offset, chars, skipMatches: true);
 
         /// <summary>
         /// Returns lookahead text until one of the supplied delimiter characters is reached.
@@ -282,28 +265,34 @@ namespace Pug.Lexer
         /// <returns>The available text before the first delimiter or the end of the source. An empty delimiter span reads to the end.</returns>
         public ReadOnlySpan<char> ReadUntil(int offset, ReadOnlySpan<char> chars)
         {
-            for (int availableChars = RetainedLength - offset, count = 0; ; count = availableChars)
-            {
-                // Refill only after the existing retained suffix has been searched completely.
-                if (availableChars <= count)
-                {
-                    EnsureBuffered(offset + count + 1);
-                    availableChars = RetainedLength - offset;
+            int length = Scan(offset, chars, skipMatches: false);
+            return offset >= RetainedLength ? default : _buffer.AsSpan(_bufferStart + offset, length);
+        }
 
-                    // EnsureBuffered reached EOF. Return only the scanned logical window.
-                    if (availableChars <= count)
-                        return availableChars <= 0 ? default : _buffer.AsSpan(_bufferStart + offset, count);
-                }
+        /// <summary>
+        /// Reads and consumes all remaining text, including any retained lookahead.
+        /// </summary>
+        /// <returns>The remaining text, or an empty string when all input has already been consumed.</returns>
+        /// <remarks>
+        /// Advances <see cref="Location"/> to the end of the source, clears <see cref="RetainedLength"/>,
+        /// and sets <see cref="EndOfSource"/>. Like <see cref="Consume"/>, this invalidates borrowed spans.
+        /// </remarks>
+        public string ReadToEnd()
+        {
+            if (EndOfSource && RetainedLength is 0)
+                return string.Empty;
 
-                int delimiterIndex = chars.IsEmpty
-                    ? -1
-                    : _buffer
-                        .AsSpan(_bufferStart + offset + count, availableChars - count)
-                        .IndexOfAny(chars);
+            string content = EndOfSource ? string.Empty : source.ReadToEnd();
 
-                if (delimiterIndex >= 0)
-                    return _buffer.AsSpan(_bufferStart + offset, count + delimiterIndex);
-            }
+            if (RetainedLength > 0)
+                content = string.Concat(new string(_buffer, _bufferStart, RetainedLength), content);
+
+            Location = GetLocation(content.Length, content.AsSpan());
+            RetainedLength = 0;
+            _bufferStart = 0;
+            EndOfSource = true;
+
+            return content;
         }
 
         /// <summary>

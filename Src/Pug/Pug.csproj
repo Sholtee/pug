@@ -3,12 +3,12 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <Description>A Pug-inspired HTML template engine for .NET with C# expressions, runtime compilation, and compile-time source generation.</Description>
-    <Version>0.1.0-alpha.1</Version>
+    <Version>$(PugVersion)</Version>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeSourceGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.*" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.*" />
     <PackageReference Include="PolySharp" Version="1.16.*">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -4,14 +4,14 @@
       "src": "%PUBLISH_DIR%",
       "files": ["Pug.dll"]
     }],
-    "dest": "../../../BIN/DOC/api",
+    "dest": "api",
     "filter": "docfxFilters.yml"
   }],
   "build": {
     "content": [
       {
         "files": ["**/*.yml"],
-        "src": "../../../BIN/DOC"
+        "src": "%DOCFX_METADATA_DIR%"
       },
       {
         "files": ["*.md", "toc.yml"]
@@ -23,7 +23,7 @@
         "src": "../../.."
       }
     ],
-    "dest": "../../../Artifacts/docs/Pug",
+    "dest": "Pug",
     "template": [
       "default",
       "modern",

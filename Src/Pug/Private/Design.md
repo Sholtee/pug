@@ -15,37 +15,37 @@ flowchart TD
     subgraph shared["Shared template pipeline"]
         compose["Composition + lexer: resolve sources and compose typed tokens"]
         parse["Parser: build the Document AST"]
-        lower["AST lowerer: generate C# render implementation"]
+        lower["AST lowerer: translate template behavior into C#"]
         compose --> parse --> lower
     end
 
     runtime --> compose
     generator --> compose
     settings["Model shape + code-generation options"] --> lower
-    lower -->|Runtime| emit["Roslyn emit + assembly loader"]
-    lower -->|Build time| publish["Generated C# + Pug.Templates catalog"]
+    lower -->|Runtime| emit["Compile and load a renderer"]
+    lower -->|Build time| publish["C# sources + Pug.Templates catalog"]
     publish --> build["Consumer C# compilation"]
     emit --> renderer["RenderDelegate / RenderDelegate{TModel}"]
     build --> renderer
-    options["Render options: model, filters, formatting"] --> render["Invoke generated render method"]
+    options["Render options: model, filters, formatting"] --> render["Render the template"]
     renderer --> render
     render --> helpers["Runtime helpers: HtmlWriter, attributes, filters, iteration"]
     helpers --> output["UTF-8 markup in the output stream"]
 ```
 
-The diagram shows generation of a new implementation. Runtime compilation can
-optionally reuse a named renderer, and the incremental source generator can reuse
-unchanged results. Neither path needs to read or parse templates while rendering.
+Runtime compilation creates a new assembly for each call; callers retain render
+delegates for reuse. The incremental source generator can reuse unchanged results.
+Neither path needs to read or parse templates while rendering.
 
 ## Module boundaries
 
 | Module | Responsibility |
 | --- | --- |
 | [Lexer](Lexer/Design.md) | Recognizes indentation, markup, and embedded C#; emits typed tokens with source spans. |
-| [Composition](Composition/Design.md) | Opens sources through the caller's factory, resolves includes and inheritance, and eagerly collects tokens and namespace imports. |
+| [Composition](Composition/Design.md) | Resolves includes and inheritance through the caller's source factory, reuses eligible source and fragment results, and reports complete tokens, namespace imports, and dependencies. |
 | [Parser](Parser/Design.md) | Converts the composed stream into typed nodes and blocks without source I/O. |
-| [AST lowerer](ASTLowerer/Design.md) | Converts the AST and model shape into Roslyn syntax, including render scaffolding and source mappings. |
-| [Code analysis](CodeAnalysis/) | The `Pug.CodeAnalysis` namespace supplies shared Roslyn syntax construction, symbol inspection, and diagnostic transformations to lowering and source generation; it is supporting infrastructure rather than a pipeline stage. |
+| [AST lowerer](ASTLowerer/Design.md) | Translates template behavior and the model shape into C#, preserving source mappings. |
+| [Code analysis](CodeAnalysis/) | Supplies lowering and source generation with shared Roslyn syntax, symbol, and diagnostic services. |
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
 | [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
@@ -54,17 +54,16 @@ unchanged results. Neither path needs to read or parse templates while rendering
 
 - **Runtime compilation.** `TemplateCompiler` accepts text, a stream, or a file.
   `CompilationOptions` supplies source access, additional assembly references,
-  code-generation settings, the assembly loader, and optional named-renderer reuse.
-  Roslyn compiles the generated syntax into an in-memory assembly; the compiler
-  binds its static render method to a delegate.
+  code-generation settings, and the assembly loader.
+  The compiler returns a render delegate ready to use with that model type.
 - **Build-time generation.** Assembly-level `PugTemplateAttribute` declarations
   identify templates and model types. Sources, including layouts and includes,
-  come from registered `AdditionalFiles`. The generator emits implementation
-  holders and a `Pug.Templates` catalog into the consumer's compilation, which owns
-  assembly references and C# compilation.
+  come from registered `AdditionalFiles`. The generator contributes C# sources
+  and a `Pug.Templates` catalog to the consumer's compilation, which owns assembly
+  references and C# compilation.
 - **Rendering.** The caller invokes a delegate with an output stream and `RenderingOptions`
-  or `RenderingOptions<TModel>`. Generated code reads model properties, executes template
-  C#, and uses runtime helpers to write markup. Filters and pretty-printing are
+  or `RenderingOptions<TModel>`. Rendering evaluates template C# against model
+  data and uses runtime helpers to write markup. Filters and pretty-printing are
   selected per render. The delegate returns a `ValueTask` and leaves the output
   stream open.
 
@@ -75,14 +74,19 @@ literal content captured from included files.
 
 ## State and diagnostics
 
-Shared lexer modes and lowering rules are reusable. Each composition, parse, and
-lowering operation owns its mutable working state; intermediate results retain
-source identity and embedded C# spans. Runtime metadata collection belongs to the
-individual compilation. Assembly reuse and incremental build caching are owned
-by their respective orchestration layers.
+Each pipeline operation owns its working state. Shared grammar and lowering
+rules support independent operations, while intermediate results preserve source
+identity. Runtime compilers own metadata and template composition caches. Source
+generation shares a composition cache within each input snapshot and can reuse
+unchanged parsing and lowering results across updates. Composition caches retain
+referenced-template tokenization and completed include fragments, including their
+literal content, within a stable source snapshot. Reuse must preserve each
+entry's dependencies, source locations, and cycle diagnostics. See the
+[composition caching contract](Composition/Design.md#tokenization-and-fragment-caching)
+for source-stability and lifetime constraints.
 
 Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
-preserves embedded C# locations with `#line` directives, so later C# errors can
+preserves embedded C# locations, so later C# errors can
 point back to the original template, include, or layout. Runtime compilation
 exposes failures as exceptions; source generation reports diagnostics to Roslyn.
 See the module docs for the detailed ownership, caching, and diagnostic contracts.

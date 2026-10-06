@@ -1,18 +1,28 @@
 # Pug integration tests
 
-This project verifies the consumer experience against a freshly created NuGet package. It intentionally uses a `PackageReference` to `Pug`; `Pug.Tests` uses a `ProjectReference` for unit testing the current source tree.
+These tests verify the consumer experience against a freshly built NuGet package, including its source generator, dependencies, and `buildTransitive` properties. They intentionally use a `PackageReference`; `Pug.Tests` uses a `ProjectReference` for unit testing the current source tree.
 
-Before restore, the project packs `Src/Pug` in Release mode into `Artifacts/NuGet` and clears `Pug` from its dedicated `.nuget/integration-packages` cache. `NuGet.Config` maps the `Pug` package to that local feed.
+## Running
 
-## Assembly isolation
+From the repository root, run:
 
-The package assembly and the assembly built for unit tests do not overwrite one another. Repository-wide output paths include both the project name and target framework:
-
-```text
-BIN/Debug/Pug.Tests/<target-framework>/Pug.dll
-BIN/Debug/Pug.IntegrationTests/<target-framework>/Pug.dll
+```powershell
+./Scripts/Run-IntegrationTests.ps1
 ```
 
-`Scripts/Run-Tests.ps1` also runs the test projects sequentially in separate test hosts. Avoid running multiple integration-test restores concurrently because they recreate the same local feed and package-cache entry.
+Integration tests run without coverage. `Scripts/Run-Tests.ps1` runs unit tests and collects their coverage independently. Both CI workflows have separate integration-test jobs; the PR workflow runs them on Windows and Linux, and master artifact publishing waits for both test jobs to pass.
 
-Do not replace the package reference with a project reference; doing so would stop these tests from validating the packaged consumer experience.
+The integration project is intentionally outside `Pug.slnx`. Visual Studio and `dotnet test Pug.slnx` run the ordinary solution without preparing a local package. Direct integration-project restore, build, or test commands fail with an instruction to use the runner.
+
+## Execution
+
+Each invocation creates a fresh workspace under `.dotnet/integration-tests/<run-id>` and executes four steps in order:
+
+1. Pack `Src/Pug` in Release mode into the run's local feed.
+2. Restore the integration project using `Version="*-*"`, mapped exclusively to that feed. The feed contains only the freshly packed Pug version; the wildcard accepts both stable and prerelease versions.
+3. Build all applicable test frameworks in Debug with `--no-restore`.
+4. Run the built tests with `--no-build --no-restore`.
+
+Windows runs `net48`, `netcoreapp3.1`, and `net10.0`; other platforms run the two .NET Core/.NET frameworks. The runner stops on the first failed step.
+
+JUnit results are retained per framework in `Artifacts/IntegrationTests/<run-id>`.

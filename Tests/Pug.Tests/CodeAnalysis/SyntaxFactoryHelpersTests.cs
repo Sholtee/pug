@@ -58,7 +58,7 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [SetUp]
-        public void Setup() => _dependencyCollector = DependencyCollector.CreateDefault();
+        public void Setup() => _dependencyCollector = new DependencyCollector(new AssemblyReferenceProvider());
 
         [TestCaseSource(nameof(CreateTypeTestCases))]
         public void CreateType_ShouldCreateEquivalentSyntax(Type type, string expected) =>
@@ -83,7 +83,7 @@ namespace Pug.CodeAnalysis.Tests
         {
             SyntaxFactoryHelpers.CreateType(_dependencyCollector, typeof(Nested));
 
-            Assert.That(_dependencyCollector.References.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
+            Assert.That(_dependencyCollector.MetadataReferences.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
         }
 
         [Test]
@@ -182,7 +182,7 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public void CreateAttribute_DependencyCollectorShouldRegisterAttributeType()
         {
-            DependencyCollector dependencyCollector = DependencyCollector.CreateDefault();
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
 
             _ = SyntaxFactoryHelpers.CreateAttribute(dependencyCollector, typeof(ObsoleteAttribute));
 

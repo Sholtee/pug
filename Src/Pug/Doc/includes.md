@@ -1,6 +1,6 @@
 # Includes
 
-`include` composes another PUG source into the current template during
+`include` inserts another PUG template into the current template during
 compilation:
 
 ```pug

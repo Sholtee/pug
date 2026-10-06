@@ -76,8 +76,10 @@ namespace Pug.Lexer
                 if (name.IsEmpty)
                     return null;
 
-                int tokenEnd = nameStart + name.Length;
-                int trailingWhitespaces = source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
+                int
+                    tokenEnd = nameStart + name.Length,
+                    trailingWhitespaces = source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
+
                 if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                     tokenEnd += trailingWhitespaces;
 

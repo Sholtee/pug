@@ -15,6 +15,8 @@ on:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   POWERSHELL_TELEMETRY_OPTOUT: true
+  TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+  DOCS_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   test:
@@ -31,9 +33,9 @@ jobs:
              3.1.x
              10.0.x
 
-      - name: Run tests
+      - name: Run unit tests
         shell: pwsh
-        run: ./Scripts/Run-Tests.ps1
+        run: ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
 
       - name: Create badges directory
         shell: pwsh
@@ -43,10 +45,13 @@ jobs:
         id: tests
         shell: pwsh
         run: |
-          $results = ([xml](Get-Content ./Artifacts/Pug.Tests.Results.xml)).testsuites.ChildNodes[0]
-          "passed=$($results.tests)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          "skipped=$($results.skipped)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          if ($results.skipped -gt 0) { "color=yellow"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
+          $results = Get-ChildItem "./Artifacts/Tests/$env:TEST_RUN_ID" -Filter '*.Results.xml' -File | ForEach-Object {
+            ([xml](Get-Content -Raw -LiteralPath $_.FullName)).testsuites.testsuite
+          }
+          $skipped = ($results | ForEach-Object { [int]$_.skipped } | Measure-Object -Sum).Sum
+          "passed=$(($results | ForEach-Object { [int]$_.tests - [int]$_.failures - [int]$_.errors - [int]$_.skipped } | Measure-Object -Sum).Sum)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "skipped=$skipped" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ($skipped -gt 0) { "color=yellow"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
           else { "color=green" | Out-File -FilePath $env:GITHUB_OUTPUT -Append }
 
       - name: Create tests badge
@@ -61,8 +66,7 @@ jobs:
         id: coverage
         shell: pwsh
         run: |
-          $matches = [regex]::Match((Get-Content -Raw ./Artifacts/CoverageReport/index.html), '<div\s+class="[^"]*\bcardpercentagebar\b[^"]*">\s*([^<]+)\s*</div>')
-          $coveragePercent = [int]($matches.Groups[1].Value -replace '%','')
+          $coveragePercent = [int]([regex]::Match((Get-Content -Raw "./Artifacts/Tests/$env:TEST_RUN_ID/CoverageReport/index.html"), '<div\s+class="[^"]*\bcardpercentagebar\b[^"]*">\s*([^<]+)\s*</div>').Groups[1].Value -replace '%','')
           "value=$coveragePercent" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           if ($coveragePercent -lt 60) { "color=red"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
           elseif ($coveragePercent -lt 80) { "color=yellow"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
@@ -82,6 +86,24 @@ jobs:
           name: test-results
           path: ./Artifacts
 
+  integration-tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+             3.1.x
+             10.0.x
+
+      - name: Run integration tests
+        shell: pwsh
+        run: ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+
   create-api-docs:
     runs-on: windows-latest
     steps:
@@ -95,17 +117,18 @@ jobs:
 
       - name: Generate API docs
         shell: pwsh
-        run: ./Scripts/Build-Docs.ps1
+        run: ./Scripts/Build-Docs.ps1 -RunId $env:DOCS_RUN_ID
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
           name: docs
-          path: ./Artifacts/docs
+          path: ./Artifacts/docs/${{ env.DOCS_RUN_ID }}
 
   upload-artifacts:
     needs:
       - test
+      - integration-tests
       - create-api-docs
     runs-on: windows-latest
     permissions:
@@ -135,7 +158,7 @@ jobs:
             }
 
             Remove-Item -Path (Join-Path $GH_PAGES "CoverageReport") -Recurse -Force -ErrorAction SilentlyContinue
-            Move-Item (Join-Path $ROOT "Artifacts/test-results/CoverageReport") $GH_PAGES
+            Move-Item (Join-Path $ROOT "Artifacts/test-results/Tests/$env:TEST_RUN_ID/CoverageReport") $GH_PAGES
 
             Remove-Item -Path (Join-Path $GH_PAGES "docs") -Recurse -Force -ErrorAction SilentlyContinue
             Move-Item (Join-Path $ROOT "Artifacts/docs") $GH_PAGES

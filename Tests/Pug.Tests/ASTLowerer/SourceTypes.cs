@@ -38,7 +38,7 @@ namespace Pug.ASTLowerer.Tests
                     """
                 )
             ],
-            AssemblyReferenceList.CreateFrameworkProvided()
+            new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences
         );
 
         private static INamedTypeSymbol Get(string name) => s_compilation.GetTypeByMetadataName($"Pug.Tests.{name}")!;

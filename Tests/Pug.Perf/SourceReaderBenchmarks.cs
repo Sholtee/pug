@@ -97,4 +97,37 @@ namespace Pug.Perf
             return reader.Location.Column;
         }
     }
+
+    [MemoryDiagnoser]
+    [ShortRunJob]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class SourceReaderReadToEndBenchmarks
+    {
+        private string _source = null!;
+
+        [Params(4_096, 65_536)]
+        public int SourceLength { get; set; }
+
+        [GlobalSetup]
+        public void Setup() => _source = new string('a', SourceLength - 2) + "\r\n";
+
+        [Benchmark(Baseline = true)]
+        public string ReadUntilAndConsume()
+        {
+            using SourceReader reader = new(new StringReader(_source));
+
+            string content = reader.ReadUntil(0, []).ToString();
+            reader.Consume(content.Length);
+
+            return content;
+        }
+
+        [Benchmark]
+        public string ReadToEnd()
+        {
+            using SourceReader reader = new(new StringReader(_source));
+
+            return reader.ReadToEnd();
+        }
+    }
 }

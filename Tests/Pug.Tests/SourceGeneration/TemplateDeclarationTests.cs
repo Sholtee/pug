@@ -26,14 +26,14 @@ namespace Pug.SourceGeneration.Tests
         #region Private
         private static List<TemplateDeclaration> ReadDeclarations(string source)
         {
-            DependencyCollector dependencies = DependencyCollector.CreateDefault();
+            DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
 
             CSharpCompilation compilation = CSharpCompilation.Create
             (
                 "TemplateDeclarationTests",
                 [CSharpSyntaxTree.ParseText(source, path: "Pages/Home.cs")],
-                dependencies.References,
+                dependencies.MetadataReferences,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
             );
 

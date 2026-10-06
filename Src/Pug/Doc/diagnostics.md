@@ -2,21 +2,19 @@
 
 Public exception types are in `Pug.Exceptions`.
 
-Source-located failures raise `SourceException`. Its `Diagnostics` collection
-contains `SourceDiagnostic` values with a message, severity, one-based
-`SourceLocation`, optional `SourceDocument`, and optional diagnostic code. This
-includes malformed source detected during lexing, invalid token sequences
-detected during parsing, failures encountered while composing included template
-sources, and C# compiler errors mapped to Pug expressions or statements.
+Template errors raise `SourceException` when PUG can identify their source
+location. This includes invalid template syntax, include failures, and C# errors
+in template expressions or statements. Use its `Diagnostics` collection to
+find each error's message, severity, and location. Each `SourceDiagnostic` has a
+one-based `SourceLocation` and may include a `SourceDocument` and diagnostic code.
 
-Source-resolution failures retain their underlying exception as
-`InnerException`. Mapped compiler failures retain a `CompilationException` as
-their inner exception so advanced consumers can inspect the original Roslyn
-diagnostics.
+When a source cannot be loaded, inspect `InnerException` for the underlying
+cause. For C# errors, the inner `CompilationException` provides the original
+Roslyn diagnostics.
 
-A C# compilation failure outside mapped template source raises
-`CompilationException` directly. Its `Errors` property exposes the individual
-Roslyn error diagnostics.
+A C# error that cannot be traced to a template location raises
+`CompilationException` directly. Inspect its `Errors` property for the Roslyn
+error diagnostics.
 
-Compiler-produced source documents retain the logical mapped name; their
-physical `FilePath` is not available.
+Source documents from C# compiler diagnostics include the template's logical
+name, but their physical `FilePath` is not available.
