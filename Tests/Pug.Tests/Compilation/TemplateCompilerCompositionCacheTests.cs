@@ -102,13 +102,14 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileFile_CachedIncludeShouldReadFilteredLiteralAgain()
+        public static async Task CompileFile_CachedIncludeShouldReuseFilteredLiteral()
         {
             Dictionary<string, string> sources = new()
             {
                 ["Entry.pug"] = "include Shared.pug\n",
+                ["Other.pug"] = "include Shared.pug\n",
                 ["Shared.pug"] = "include:identity Message.txt\n",
-                ["Message.txt"] = "Original literal"
+                ["Message.txt"] = "Shared literal"
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));
             RenderingOptions renderingOptions = new RenderingOptions().WithFilter
@@ -117,9 +118,44 @@ namespace Pug.Compilation.Tests
                 static (content, _) => new ValueTask<string>(content)
             );
 
-            RenderDelegate first = compiler.CompileFile("Entry.pug");
+            RenderDelegate
+                first = compiler.CompileFile("Entry.pug"),
+                second = compiler.CompileFile("Other.pug");
+            string
+                firstHtml = await Render(first, renderingOptions).ConfigureAwait(false),
+                secondHtml = await Render(second, renderingOptions).ConfigureAwait(false);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(firstHtml, Is.EqualTo("Shared literal"));
+                    Assert.That(secondHtml, Is.EqualTo("Shared literal"));
+                    Assert.That(openCounts["Shared.pug"], Is.EqualTo(1));
+                    Assert.That(openCounts["Message.txt"], Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
+        public static async Task CompileFile_NewCompilerShouldReadChangedFilteredLiteral()
+        {
+            Dictionary<string, string> sources = new()
+            {
+                ["Entry.pug"] = "include Shared.pug\n",
+                ["Shared.pug"] = "include:identity Message.txt\n",
+                ["Message.txt"] = "Original literal"
+            };
+            CompilationOptions options = CreateOptions(sources, out Dictionary<string, int> openCounts);
+            RenderingOptions renderingOptions = new RenderingOptions().WithFilter
+            (
+                "identity",
+                static (content, _) => new ValueTask<string>(content)
+            );
+
+            RenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
             sources["Message.txt"] = "Changed literal";
-            RenderDelegate second = compiler.CompileFile("Entry.pug");
+            RenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
             string
                 firstHtml = await Render(first, renderingOptions).ConfigureAwait(false),
                 secondHtml = await Render(second, renderingOptions).ConfigureAwait(false);
@@ -130,7 +166,6 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("Original literal"));
                     Assert.That(secondHtml, Is.EqualTo("Changed literal"));
-                    Assert.That(openCounts["Shared.pug"], Is.EqualTo(1));
                     Assert.That(openCounts["Message.txt"], Is.EqualTo(2));
                 }
             );

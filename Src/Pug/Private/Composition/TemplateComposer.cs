@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -21,16 +20,11 @@ namespace Pug.Composition
     /// </summary>
     /// <remarks>
     /// Referenced tokens and completed fragments share the source snapshot's lifetime.
-    /// Fragments containing literal includes are retained only within this composition.
+    /// All referenced sources, including literal includes, must remain stable for that lifetime.
     /// </remarks>
     internal sealed partial class TemplateComposer(TemplateCompositionCache compositionCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
     {
         #region Private
-        // Fragments with direct or transitive literal includes are cached only for this composition.
-        // Repeated references reuse their content, but the next composition must reopen literal sources.
-        // Keeping these fragments out of the shared cache prevents stale literal content from being reused.
-        private Dictionary<TemplateCacheKey, CompositionResult>? _fragments;
-
         /// <summary>
         /// Appends unique namespace imports while preserving their source order.
         /// </summary>
@@ -72,18 +66,13 @@ namespace Pug.Composition
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            TemplateCacheKey cacheKey = new(source);
-
-            CompositionResult? cached = _fragments is not null && _fragments.TryGetValue(cacheKey, out CompositionResult local)
-                ? local
-                : compositionCache.FindFragment(source);
-
-            if (cached is { } fragment && CanReuseFragment(fragment))
+            if (compositionCache.FindFragment(source) is { } fragment && CanReuseFragment(fragment))
             {
                 dependencies.UnionWith(fragment.Dependencies);
                 return fragment;
             }
 
+            // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
             HashSet<TemplateReference> fragmentDependencies = [];
 
             try
@@ -95,11 +84,7 @@ namespace Pug.Composition
                     fragmentDependencies
                 );
 
-                // Literal content must be opened again in the next top-level composition.
-                if (result.Dependencies.Any(static dependency => dependency.IsLiteral))
-                    (_fragments ??= [])[cacheKey] = result;
-                else
-                    compositionCache.StoreFragment(source, result);
+                compositionCache.StoreFragment(source, result);
 
                 return result;
             }

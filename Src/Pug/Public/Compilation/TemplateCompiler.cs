@@ -25,8 +25,9 @@ namespace Pug.Compilation
     /// Keep the returned delegate for subsequent renders. Each compilation selects its references independently.
     /// Reusing a compiler also reuses framework and application assembly metadata. Assembly files must remain unchanged for the
     /// lifetime of the compiler; use a new compiler with matching loaded assemblies after replacing those files.
-    /// Included and extended templates reuse tokenized sources.
-    /// Their sources must remain unchanged for the compiler's lifetime; create a new compiler after changing those sources.
+    /// Included and extended templates reuse cached sources and completed include fragments.
+    /// All referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime;
+    /// create a new compiler after changing those sources.
     /// Each compilation loads a new assembly.
     /// Use source-generated templates when dynamic code generation is unavailable.
     /// </remarks>

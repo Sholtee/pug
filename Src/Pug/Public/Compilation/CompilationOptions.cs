@@ -65,8 +65,9 @@ namespace Pug.Compilation
         /// and passed literally to the named filter during rendering, regardless of the file extension.
         /// This factory is not called for entry sources passed to <c>Compile</c> or <c>CompileText</c>.
         /// A custom factory must support concurrent calls if the compiler is used concurrently.
-        /// Referenced Pug sources are cached for the compiler's lifetime. The factory must return stable source content
-        /// for each resolved path; create a new compiler when that content changes. Cache hits do not invoke the factory.
+        /// Referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime.
+        /// The factory must return stable content for each resolved path; create a new compiler when that content changes.
+        /// Included fragments and layouts are cached, and cache hits do not invoke the factory.
         /// </remarks>
         public Func<SourceDocument, TextReader> SourceFactory { get; init; } = static document => File.OpenText(document.FilePath);
 

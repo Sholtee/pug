@@ -32,17 +32,9 @@ namespace Pug.Composition
                 StringBuilder referenceChain = new();
 
                 for (int index = _references.IndexOfKey(source.Identity); index < _references.Count; index++)
-                {
-                    if (referenceChain.Length > 0)
-                        referenceChain.Append(c_arrow);
+                    AppendChain(_references[index]);
 
-                    TemplateReference referencedSource = _references[index];
-                    referenceChain.Append(referencedSource.Document?.Name ?? referencedSource.Identity.FilePath);
-                }
-
-                referenceChain
-                    .Append(c_arrow)
-                    .Append(source.Document?.Name ?? source.Identity.FilePath);
+                AppendChain(source);
 
                 throw new SourceException
                 (
@@ -55,6 +47,14 @@ namespace Pug.Composition
                     reference!.SourceSpan.Start,
                     reference.SourceSpan.Document
                 );
+
+                void AppendChain(TemplateReference template)
+                {
+                    if (referenceChain.Length > 0)
+                        referenceChain.Append(c_arrow);
+
+                    referenceChain.Append(template.Document?.Name ?? template.Identity.FilePath);
+                }
             }
 
             _references.Add(source);

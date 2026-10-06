@@ -160,6 +160,44 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void PugSourceGenerator_SharedLiteralEditShouldInvalidateEveryDependentEntry()
+        {
+            AdditionalText original = CreateCountingFile("Message.txt", "LiteralBefore", out CountingSourceText originalText);
+            ImmutableArray<AdditionalText> files =
+            [
+                new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
+                new MemoryAdditionalText(VirtualPath("Other.pug"), "include Shared.pug"),
+                new MemoryAdditionalText(VirtualPath("Shared.pug"), "include:identity Message.txt"),
+                original
+            ];
+            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
+            GeneratorDriver driver = Run(CreateTrackedDriver(files), compilation);
+            AdditionalText replacement = CreateCountingFile("Message.txt", "LiteralAfter", out CountingSourceText replacementText);
+
+            driver = Run(driver.ReplaceAdditionalText(original, replacement), compilation);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    foreach (string entry in s_fragmentCacheEntries)
+                    {
+                        TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.Modified);
+                        Assert.That
+                        (
+                            GeneratedSources(driver)[ImplementationName(generation)],
+                            Does.Contain("LiteralAfter").And.Not.Contain("LiteralBefore"),
+                            entry
+                        );
+                    }
+
+                    Assert.That(originalText.CharactersRead, Is.EqualTo(originalText.Length), "Original literal read once across entries");
+                    Assert.That(replacementText.CharactersRead, Is.EqualTo(replacementText.Length), "Changed literal read once across entries");
+                }
+            );
+        }
+
+        [Test]
         public static void PugSourceGenerator_InheritedLayoutEditShouldUseFreshCompositionCache()
         {
             ImmutableArray<AdditionalText> files = CreateInheritedFragmentInputs(out CountingSourceText fragmentText, out CountingSourceText layoutText);
