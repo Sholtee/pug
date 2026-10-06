@@ -149,10 +149,13 @@ await greeting(output, new RenderingOptions());</code></pre>
 
 
   <h2 id="Pug_Compilation_TemplateCompiler_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation has independent state.
-Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
-<a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers">ReuseNamedRenderers</a> can reuse the first renderer loaded for a named
-template and model assembly through <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a>.
+  <div class="markdown level0 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation selects its references independently.
+Reusing a compiler also reuses framework and application assembly metadata. Assembly files must remain unchanged for the
+lifetime of the compiler; use a new compiler with matching loaded assemblies after replacing those files.
+Included and extended templates reuse cached sources and completed include fragments.
+All referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime;
+create a new compiler after changing those sources.
+Each compilation loads a new assembly.
 Use source-generated templates when dynamic code generation is unavailable.</p>
 </div>
 
@@ -199,10 +202,13 @@ await greeting(output, new RenderingOptions());</code></pre>
 
 
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation has independent state.
-Runtime compilation normally loads a new assembly and does not provide an unloading mechanism.
-<a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_ReuseNamedRenderers">ReuseNamedRenderers</a> can reuse the first renderer loaded for a named
-template and model assembly through <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_AssemblyLoader">AssemblyLoader</a>.
+  <div class="markdown level1 remarks"><p>Keep the returned delegate for subsequent renders. Each compilation selects its references independently.
+Reusing a compiler also reuses framework and application assembly metadata. Assembly files must remain unchanged for the
+lifetime of the compiler; use a new compiler with matching loaded assemblies after replacing those files.
+Included and extended templates reuse cached sources and completed include fragments.
+All referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime;
+create a new compiler after changing those sources.
+Each compilation loads a new assembly.
 Use source-generated templates when dynamic code generation is unavailable.</p>
 </div>
 

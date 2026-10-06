@@ -84,9 +84,8 @@ by default; use <code>!=</code> only for trusted content:</p>
 <pre><code class="lang-pug">p(title=UnsafeText data-template!=TrustedAttribute) Attributes
 </code></pre>
 <h2 id="commas">Commas</h2>
-<p>Commas terminate attribute expressions explicitly. They are optional when the
-C# parser can determine where one value ends and the next attribute begins, so
-these simple forms are equivalent:</p>
+<p>Commas separate attribute values. They are optional when the end of each
+expression is unambiguous, so these simple forms are equivalent:</p>
 <pre><code class="lang-pug">a(href=&quot;/docs&quot; title=Title) Documentation
 a(href=&quot;/docs&quot;, title=Title) Documentation
 </code></pre>
@@ -161,13 +160,11 @@ div(attr=value {!...dynamicAttributes})
 //- PUG, escaping the expanded values
 div(attr=value {...dynamicAttributes})
 </code></pre>
-<p>Only the exact <code>{...</code> and <code>{!...</code> sequences at an attribute-item boundary
-introduce a spread. Wrapping a spread-shaped name in another pair of braces,
-such as <code>{{...attributes}}</code>, emits <code>{...attributes}</code> as an ordinary valueless
-attribute. The final two braces in the first closing run terminate this raw
-escape; embedded <code>}}</code> is not supported.</p>
-<p>The PugJS <code>&amp;attributes(expression)</code> form produces a targeted migration
-diagnostic describing its escaped and unescaped replacements.</p>
+<p>To write a literal attribute name that looks like a spread, wrap it in another
+pair of braces: <code>{{...attributes}}</code> writes a valueless attribute named
+<code>{...attributes}</code>. The escaped name cannot contain <code>}}</code>.</p>
+<p>If you use the PugJS <code>&amp;attributes(expression)</code> syntax, the error message shows
+the escaped and unescaped PUG alternatives.</p>
 
 </article>
 

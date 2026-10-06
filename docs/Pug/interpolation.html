@@ -98,12 +98,12 @@ attribute spreads, self-closing tags, inline text, and value interpolation.
 Colon expansion provides inline tag nesting:</p>
 <pre><code class="lang-pug">div #[span(data-kind=Kind): strong Hello #{Name}]
 </code></pre>
-<p>Tag interpolation does not accept layout tokens, so indentation-based nesting
-is not available. C# expressions within attributes, dynamic tag names, and
-value interpolation may use explicit continuation markers. Rendered
-expressions, statement constructs, piped text, mixin calls, pipeless content,
-and nested <code>#[...]</code> interpolation are not recognized in this mode. A word that
-is also a PUG keyword is treated as a tag name because this grammar is tag-only.</p>
+<p>Use <code>:</code> for nesting inside tag interpolation; indentation-based nesting is not
+supported. C# expressions within attributes, dynamic tag names, and value
+interpolation may use explicit continuation markers. Rendered expressions,
+statements, piped text, mixin calls, pipeless content,
+and nested <code>#[...]</code> interpolation are not supported. PUG keywords are treated
+as tag names here.</p>
 <h2 id="escaping-model">Escaping model</h2>
 <p>Template-authored literal text is trusted. Evaluated <code>=</code>, <code>#{...}</code>, and normal
 attribute values are escaped; <code>!=</code>, <code>!{...}</code>, and <code>attribute!=value</code> are not.

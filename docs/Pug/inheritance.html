@@ -85,8 +85,11 @@ html
 </code></pre>
 <p>A block may be empty or provide default content.</p>
 <h2 id="extend-the-layout">Extend the layout</h2>
-<p>Place <code>extends</code> in the template preamble and provide top-level block operations:</p>
-<pre><code class="lang-pug">extends Layout.pug
+<p>Place any <code>using</code> directives at the top of the template, before <code>extends</code>.
+Follow <code>extends</code> with top-level block operations:</p>
+<pre><code class="lang-pug">using System.Linq
+
+extends Layout.pug
 
 block head
   meta(name=&quot;description&quot; content=&quot;Page&quot;)
@@ -107,9 +110,9 @@ append content
 </code></pre>
 <p>The longer <code>block prepend content</code> and <code>block append content</code> forms are also
 accepted.</p>
-<p>Block names use ordinal matching. Duplicate active block names, duplicate
-operations within one inheritance layer, unknown target blocks, and circular
-source references produce source diagnostics.</p>
+<p>Block names are case-sensitive. PUG reports errors for duplicate active blocks,
+repeated changes to a block at the same inheritance level, unknown block names,
+and circular template references.</p>
 
 </article>
 

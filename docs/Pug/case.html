@@ -69,8 +69,8 @@
         <article data-uid="">
 <h1 id="case">Case</h1>
 
-<p><code>case</code> compiles to a C# <code>switch</code>. Each <code>when</code> value is therefore a C# constant
-pattern compatible with the case expression:</p>
+<p><code>case</code> selects a branch by matching a value. Each <code>when</code> uses a C# constant
+pattern compatible with that value:</p>
 <pre><code class="lang-pug">case Status
   when OrderStatus.Ready
     p Ready
@@ -87,9 +87,9 @@ pattern compatible with the case expression:</p>
   default
     p Many
 </code></pre>
-<p>Only one <code>default</code> section is allowed. It may appear anywhere in the template;
-the generated C# places it after the other switch sections. Case branches may
-use block expansion for a single statement:</p>
+<p>Only one <code>default</code> section is allowed. It can appear anywhere among the branches
+and runs when no <code>when</code> matches. Case branches may use block expansion for a
+single statement:</p>
 <pre><code class="lang-pug">case Status
   when OrderStatus.Ready: p Ready
   default: p Unknown

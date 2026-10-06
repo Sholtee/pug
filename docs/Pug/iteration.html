@@ -92,8 +92,7 @@ receives the value:</p>
 else
   p No products
 </code></pre>
-<p>Untyped bindings and <code>var</code> are rejected because generated surrounding C# may
-need the declared type outside the immediate iteration statement.</p>
+<p>Always specify the binding type; untyped bindings and <code>var</code> are not supported.</p>
 <h2 id="while">While</h2>
 <p><code>while</code> accepts a C# Boolean expression and requires a PUG body:</p>
 <pre><code class="lang-pug">while enumerator.MoveNext()

@@ -96,11 +96,12 @@ await greeting(output, new RenderingOptions());
 
 string html = Encoding.UTF8.GetString(output.ToArray());
 </code></pre>
-<p>Keep the compiled delegate and reuse it for subsequent renders. See
-<a href="compilation.html">runtime compilation</a> for file compilation, assembly
-references, custom source loading, optional named-template reuse, custom
-assembly loading for isolated hosts, cooperative cancellation, and lifecycle
-details.</p>
+<p>Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
+<code>TemplateCompiler</code> also reuses cached include fragments and inherited layouts
+across compilations. All referenced sources, including filtered literal includes,
+must remain unchanged for the compiler's lifetime; create a new compiler after
+changing them. See
+<a href="compilation.html">runtime compilation</a> for configuration and caching details.</p>
 <h3 id="render-model-data">Render model data</h3>
 <p>Compile the template with its public model type. Public readable model
 properties are available directly in template expressions:</p>
@@ -185,7 +186,7 @@ options.</p>
 </tr>
 <tr>
 <td><a href="diagnostics.html">Diagnostics</a></td>
-<td>Handle source-located and generated-code failures</td>
+<td>Find template errors and handle compilation failures</td>
 </tr>
 </tbody>
 </table>

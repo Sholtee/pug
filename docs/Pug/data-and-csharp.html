@@ -77,11 +77,10 @@ code, attributes, and control flow.</p>
 Source-generated templates declare the same contract at assembly scope:</p>
 <pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
-<p>At render entry, each public readable instance property is copied from
-<code>RenderingOptions&lt;TModel&gt;.Model</code> into a local variable with the same name. Template
-expressions can therefore use those properties directly, similar to
-JavaScript's <code>with</code> keyword but with C# type checking. Template data should be a
-simple POCO with cheap, side-effect-free property getters.</p>
+<p>Template expressions can use public readable instance properties of
+<code>RenderingOptions&lt;TModel&gt;.Model</code> directly by name, with C# type checking. PUG
+reads these properties once at the start of each render, so use inexpensive
+getters without side effects.</p>
 <h2 id="c-expressions">C# expressions</h2>
 <p>PugJS evaluates JavaScript expressions. PUG evaluates C# expressions instead,
 so JavaScript-specific syntax, truthiness rules, object literals, and runtime
@@ -105,9 +104,8 @@ makes the member-access line part of the condition instead:</p>
 does not affect PUG block indentation. The backtick must be the final character
 before the line break; intervening spaces disable continuation.</p>
 <h2 id="reserved-generated-names">Reserved generated names</h2>
-<p>Generated renderer parameters and local variables use a configurable reserved
-prefix. With the default <code>__pug_</code>, these names include <code>__pug_output</code>,
-<code>__pug_options</code>, <code>__pug_htmlWriter</code>, and <code>__pug_entry_0</code>.</p>
+<p>PUG reserves names beginning with <code>__pug_</code> for its own use. Choose a different
+prefix if your model properties or template variables already use those names.</p>
 <p>Runtime compilation configures the prefix through
 <code>CompilationOptions.CodeGeneration.InternalVariableNamePrefix</code>:</p>
 <pre><code class="lang-csharp">CompilationOptions options = new()
@@ -124,16 +122,14 @@ prefix. With the default <code>__pug_</code>, these names include <code>__pug_ou
   &lt;PugInternalVariableNamePrefix&gt;_custom_&lt;/PugInternalVariableNamePrefix&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p><code>TemplateCompiler</code> snapshots the runtime setting when it is constructed.
+<p>Set the runtime prefix before constructing <code>TemplateCompiler</code>.
 Template-authored C# and data properties must not declare names beginning with
 the selected prefix. User-defined names are otherwise preserved, so a template
 can use ordinary names such as <code>output</code>, <code>options</code>, and <code>htmlWriter</code>:</p>
 <pre><code class="lang-pug">- string output = &quot;Hello&quot;
 p= output
 </code></pre>
-<p>The mixin callback parameter retains its required name, <code>block</code>. The prefix is
-a naming convention; the generator does not scan user code for collisions with
-reserved names.</p>
+<p>The special mixin name <code>block</code> stays the same regardless of the prefix.</p>
 <p>For feature-specific C# syntax, see <a href="code.html">code</a>,
 <a href="iteration.html">iteration</a>, and <a href="mixins.html">mixins</a>.</p>
 

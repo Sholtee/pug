@@ -92,9 +92,9 @@ tag:</p>
 <pre><code class="lang-pug">ul
   li: a(href=&quot;/&quot;) Home
 </code></pre>
-<p>Block expansion is available to tags and structural statements such as
-conditionals, iteration, case branches, and mixin calls. Composition directives
-and indentation-based layout are not available inside the expanded statement.</p>
+<p>Block expansion is available to tags, conditionals, loops, case branches, and
+mixin calls. The expanded statement cannot use template directives such as
+<code>include</code> and <code>extends</code>, or have an indented body.</p>
 <h2 id="dynamic-tag-names">Dynamic tag names</h2>
 <p>Use a C# expression inside <code>#{...}</code> where a tag name would normally appear:</p>
 <pre><code class="lang-pug">#{componentTag}(data-id=Item.Id) Content

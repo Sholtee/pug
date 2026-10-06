@@ -79,8 +79,8 @@ using System.Collections.Generic
 
 doctype html
 </code></pre>
-<p>Imports are collected across the composed template, including included and
-inherited sources. Duplicate normalized imports are emitted once.</p>
+<p>Imports from included templates and inherited layouts are available throughout
+the template. Repeated imports are allowed.</p>
 <h2 id="rendered-code">Rendered code</h2>
 <p>Use <code>=</code> and <code>#{...}</code> for escaped expression output or <code>!=</code> and <code>!{...}</code> for
 trusted output. See <a href="interpolation.html">interpolation</a>.</p>
@@ -115,9 +115,6 @@ while x &lt; 3
   li= x
   - x++
 </code></pre>
-<p>Keeping C# statements separate from template-owned blocks avoids special
-lowering for arbitrary C# constructs such as <code>for</code>, <code>using</code>, <code>lock</code>, and
-<code>try</code>/<code>catch</code>, including their scoping and clause-association rules.</p>
 
 </article>
 

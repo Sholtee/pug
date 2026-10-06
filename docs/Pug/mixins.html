@@ -69,8 +69,8 @@
         <article data-uid="">
 <h1 id="mixins">Mixins</h1>
 
-<p>Mixins define reusable blocks of PUG. A declaration becomes a generated C#
-method, so each nonempty parameter requires an explicit C# type and name:</p>
+<p>Mixins define reusable blocks of PUG. Give each parameter an explicit C# type
+and name:</p>
 <pre><code class="lang-pug">mixin card(Product product, int index)
   article.card(data-index=index)
     h2= product.Name
