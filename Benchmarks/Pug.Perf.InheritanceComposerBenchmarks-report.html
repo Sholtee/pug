@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.InheritanceComposerBenchmarks-20260911-181113</title>
+<title>Pug.Perf.InheritanceComposerBenchmarks-20261006-185707</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,11 +13,11 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
 .NET SDK 10.0.401
-  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
-  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
 </code></pre>
 <pre><code>Job=ShortRun  IterationCount=3  LaunchCount=1  
 WarmupCount=3  
@@ -26,8 +26,9 @@ WarmupCount=3
 <table>
 <thead><tr><th>Method       </th><th>Depth</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ComposeNestedBlocks</td><td>1</td><td>1.499 &mu;s</td><td>0.3520 &mu;s</td><td>0.0193 &mu;s</td><td>0.1926</td><td>-</td><td>3.17 KB</td>
-</tr><tr><td>ComposeNestedBlocks</td><td>8</td><td>3.573 &mu;s</td><td>0.9248 &mu;s</td><td>0.0507 &mu;s</td><td>0.4044</td><td>0.0038</td><td>6.64 KB</td>
+</thead><tbody><tr><td>ComposeNestedBlocks</td><td>1</td><td>1.600 &mu;s</td><td>0.1590 &mu;s</td><td>0.0087 &mu;s</td><td>0.1793</td><td>-</td><td>2.94 KB</td>
+</tr><tr><td>ComposeNestedBlocks</td><td>8</td><td>3.802 &mu;s</td><td>0.5502 &mu;s</td><td>0.0302 &mu;s</td><td>0.3662</td><td>0.0038</td><td>6.02 KB</td>
+</tr><tr><td>ComposeNestedBlocks</td><td>32</td><td>11.519 &mu;s</td><td>1.8856 &mu;s</td><td>0.1034 &mu;s</td><td>0.9918</td><td>0.0305</td><td>16.32 KB</td>
 </tr></tbody></table>
 </body>
 </html>

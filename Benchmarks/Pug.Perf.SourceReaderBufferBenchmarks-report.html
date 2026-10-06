@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>Pug.Perf.SourceReaderBufferBenchmarks-20260911-181543</title>
+<title>Pug.Perf.SourceReaderBufferBenchmarks-20261006-190843</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -13,11 +13,11 @@
 </head>
 <body>
 <pre><code>
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33296/24H2/2024Update/HudsonValley) (Hyper-V)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
 AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
 .NET SDK 10.0.401
-  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
-  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v3
+  [Host]   : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+  ShortRun : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
 </code></pre>
 <pre><code>Job=ShortRun  IterationCount=3  LaunchCount=1  
 WarmupCount=3  
@@ -26,10 +26,10 @@ WarmupCount=3
 <table>
 <thead><tr><th>Method             </th><th>SourceLength</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>ConsumeWithFixedLookahead</td><td>4095</td><td>56.68 &mu;s</td><td>3.423 &mu;s</td><td>0.188 &mu;s</td><td>0.4883</td><td>-</td><td>-</td><td>8.12 KB</td>
-</tr><tr><td>ConsumeAfterEndOfSource</td><td>4095</td><td>31.63 &mu;s</td><td>1.762 &mu;s</td><td>0.097 &mu;s</td><td>0.4883</td><td>-</td><td>-</td><td>8.12 KB</td>
-</tr><tr><td>ConsumeWithFixedLookahead</td><td>65535</td><td>677.74 &mu;s</td><td>114.865 &mu;s</td><td>6.296 &mu;s</td><td>0.9766</td><td>-</td><td>-</td><td>24.14 KB</td>
-</tr><tr><td>ConsumeAfterEndOfSource</td><td>65535</td><td>638.86 &mu;s</td><td>82.330 &mu;s</td><td>4.513 &mu;s</td><td>41.0156</td><td>41.0156</td><td>41.0156</td><td>248.22 KB</td>
+</thead><tbody><tr><td>ConsumeWithFixedLookahead</td><td>4095</td><td>43.95 &mu;s</td><td>1.017 &mu;s</td><td>0.056 &mu;s</td><td>0.4883</td><td>-</td><td>-</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeAfterEndOfSource</td><td>4095</td><td>23.91 &mu;s</td><td>3.955 &mu;s</td><td>0.217 &mu;s</td><td>0.4883</td><td>-</td><td>-</td><td>8.12 KB</td>
+</tr><tr><td>ConsumeWithFixedLookahead</td><td>65535</td><td>316.75 &mu;s</td><td>663.842 &mu;s</td><td>36.387 &mu;s</td><td>0.9766</td><td>-</td><td>-</td><td>24.14 KB</td>
+</tr><tr><td>ConsumeAfterEndOfSource</td><td>65535</td><td>273.50 &mu;s</td><td>20.858 &mu;s</td><td>1.143 &mu;s</td><td>41.5039</td><td>41.5039</td><td>41.5039</td><td>248.22 KB</td>
 </tr></tbody></table>
 </body>
 </html>

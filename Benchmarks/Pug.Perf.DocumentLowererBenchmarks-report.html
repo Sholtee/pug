@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Pug.Perf.DocumentLowererBenchmarks-20261006-185131</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26100.33438/24H2/2024Update/HudsonValley) (Hyper-V)
+AMD EPYC 9V74 2.60GHz, 1 CPU, 2 logical cores and 1 physical core
+.NET SDK 10.0.401
+  [Host]     : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+  DefaultJob : .NET 10.0.12 (10.0.12, 10.0.1226.42308), X64 RyuJIT x86-64-v4
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Input</th><th>RequireSerializableOutput</th><th>Mean    </th><th>Error </th><th>StdDev</th><th>Median  </th><th>Gen0</th><th>Gen1</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Lower</td><td>Large.pug</td><td>False</td><td>114,793.9 &mu;s</td><td>2,211.05 &mu;s</td><td>5,506.29 &mu;s</td><td>112,165.7 &mu;s</td><td>3000.0000</td><td>1000.0000</td><td>52977.36 KB</td>
+</tr><tr><td>Lower</td><td>Large.pug</td><td>True</td><td>1,319,907.2 &mu;s</td><td>19,756.32 &mu;s</td><td>18,480.07 &mu;s</td><td>1,317,345.4 &mu;s</td><td>9000.0000</td><td>4000.0000</td><td>148972.15 KB</td>
+</tr><tr><td>Lower</td><td>Medium.pug</td><td>False</td><td>7,031.5 &mu;s</td><td>55.94 &mu;s</td><td>46.71 &mu;s</td><td>7,016.2 &mu;s</td><td>406.2500</td><td>218.7500</td><td>6654.65 KB</td>
+</tr><tr><td>Lower</td><td>Medium.pug</td><td>True</td><td>59,909.0 &mu;s</td><td>1,174.74 &mu;s</td><td>2,837.13 &mu;s</td><td>59,441.4 &mu;s</td><td>1000.0000</td><td>600.0000</td><td>18882.16 KB</td>
+</tr><tr><td>Lower</td><td>Small.pug</td><td>False</td><td>418.6 &mu;s</td><td>6.84 &mu;s</td><td>6.06 &mu;s</td><td>420.7 &mu;s</td><td>28.3203</td><td>3.9063</td><td>466.89 KB</td>
+</tr><tr><td>Lower</td><td>Small.pug</td><td>True</td><td>3,222.6 &mu;s</td><td>47.57 &mu;s</td><td>74.06 &mu;s</td><td>3,217.5 &mu;s</td><td>78.1250</td><td>15.6250</td><td>1343.08 KB</td>
+</tr></tbody></table>
+</body>
+</html>
