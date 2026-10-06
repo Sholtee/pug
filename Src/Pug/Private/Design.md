@@ -42,7 +42,7 @@ Neither path needs to read or parse templates while rendering.
 | Module | Responsibility |
 | --- | --- |
 | [Lexer](Lexer/Design.md) | Recognizes indentation, markup, and embedded C#; emits typed tokens with source spans. |
-| [Composition](Composition/Design.md) | Opens sources through the caller's factory, resolves includes and inheritance, and eagerly collects tokens and namespace imports. |
+| [Composition](Composition/Design.md) | Resolves includes and inheritance through the caller's source factory, reuses eligible source and fragment results, and reports complete tokens, namespace imports, and dependencies. |
 | [Parser](Parser/Design.md) | Converts the composed stream into typed nodes and blocks without source I/O. |
 | [AST lowerer](ASTLowerer/Design.md) | Translates template behavior and the model shape into C#, preserving source mappings. |
 | [Code analysis](CodeAnalysis/) | Supplies lowering and source generation with shared Roslyn syntax, symbol, and diagnostic services. |
@@ -76,9 +76,14 @@ literal content captured from included files.
 
 Each pipeline operation owns its working state. Shared grammar and lowering
 rules support independent operations, while intermediate results preserve source
-identity. Runtime compilers own metadata and template tokenization caches;
-the incremental source generator owns build caching. Reuse must preserve each
-compilation's dependencies and diagnostics.
+identity. Runtime compilers own metadata and template composition caches. Source
+generation shares a composition cache within each input snapshot and can reuse
+unchanged parsing and lowering results across updates. Composition caches retain
+referenced-template tokenization and completed include fragments, including their
+literal content, within a stable source snapshot. Reuse must preserve each
+entry's dependencies, source locations, and cycle diagnostics. See the
+[composition caching contract](Composition/Design.md#tokenization-and-fragment-caching)
+for source-stability and lifetime constraints.
 
 Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
 preserves embedded C# locations, so later C# errors can

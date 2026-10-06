@@ -57,19 +57,27 @@ files, and analyzer configuration. Reuse has two distinct scopes:
 | Reused result | Lifetime and validity |
 | --- | --- |
 | Parsing and lowering | May survive generation updates while the entry path, model shape, variable prefix, and dependency fingerprints remain unchanged. |
-| Referenced-template tokenization | Shared across templates and model types within one generation iteration's stable file snapshot. A new iteration receives a fresh cache. |
+| Referenced-template tokenization and completed fragments | Shared across templates and model types within one generation iteration's stable file snapshot. A new iteration receives a fresh cache. |
 
 An unrelated file edit may leave parsing and lowering results reusable. Failed
 results also retain their dependencies: correcting invalid content or registering
 a missing source must invalidate the affected result. Cached failure must never
 hide a relevant input change.
 
-Composition owns tokenization reuse through
-[TemplateTokenizationCache](../Composition/TemplateTokenizationCache.cs).
-Entry templates remain independent for composition and dependency reporting,
-while includes and layouts may share tokenization. Each entry reports its own
-template and filtered-literal dependencies. Reuse preserves diagnostic document
-identity so locations remain correct for both entries and referenced sources.
+Each generation iteration owns a fresh
+[TemplateCompositionCache](../Composition/TemplateCompositionCache.cs), shared by
+all entries and model types in that iteration. Composition owns reuse of
+tokenized referenced sources and completed include fragments, including direct
+and transitive literal include content from the same snapshot.
+
+Every entry is composed independently, with its own inheritance overrides and
+cycle diagnostics. Cache hits contribute their full transitive dependencies to
+that entry, including dependencies of nested includes and layouts. Template and
+filtered-literal dependencies participate in change tracking, so edits invalidate
+every affected generation result even when composition reused a fragment.
+Reuse preserves diagnostic document identity and source locations. Composition
+caches publish only successful results; the incremental parsing and lowering
+cache may also retain failures under the dependency rules above.
 See the [composition caching contract](../Composition/Design.md#tokenization-and-fragment-caching)
 for ownership and source-stability requirements.
 

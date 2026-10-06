@@ -12,19 +12,23 @@ See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 [SourceGeneration/Design.md](../SourceGeneration/Design.md) for
 compile-time inputs and incremental caching.
 
-## Key classes
+## Key components
 
-| Class | Purpose |
+| Component | Purpose |
 | --- | --- |
 | [TemplateComposer](TemplateComposer.cs) | Coordinates source resolution, tokenization, inheritance, and includes; collects imports and reports dependencies and composition errors. |
-| [TemplateSource](TemplateSource.cs) | Carries source identity and diagnostic context between composition and caching. |
+| [TemplateReference](TemplateReference.cs) | Identifies a source, its diagnostic context, and whether it is used as PUG or literal content. |
+| [TokenizedTemplate](TokenizedTemplate.cs) | Retains the source body and extracted headers for composition and reuse. |
 | [InheritanceComposer](InheritanceComposer.cs) | Combines a root layout with its descendants' named block operations. |
 | [ComposedTemplate](ComposedTemplate.cs) | Supplies downstream consumers with complete tokens and distinct namespace imports through read-only collections, independent of open readers. |
-| [TemplateTokenizationCache](TemplateTokenizationCache.cs) | Shares tokenization of referenced templates across compositions within a stable source snapshot. |
+| [CompositionResult](CompositionResult.cs) | Reports a composed template or source error together with the dependencies encountered, including on failure. |
+| [TemplateCompositionCache](TemplateCompositionCache.cs) | Shares tokenization and completed fragments across compositions within a stable source snapshot. |
 
 `TemplateComposer` delegates layout composition to `InheritanceComposer` and uses
-`TemplateTokenizationCache` to reuse source tokenization. Each composition has its
-own working state and produces a self-contained `ComposedTemplate`.
+`TemplateCompositionCache` to reuse source tokenization and completed fragments.
+Each composition owns its active reference chain and dependency reporting.
+Published source and fragment results must remain unchanged so independent
+compositions can safely share them.
 
 The caller controls source access through a factory that opens a reader for a
 [SourceDocument](../../Public/SourceDocument.cs). This boundary lets runtime
@@ -37,11 +41,13 @@ different source providers. The cache has no responsibility for opening sources.
 flowchart TD
     entry["Entry path or caller-owned reader"] --> read["Read and tokenize the template"]
     factory["Caller-supplied source factory"] --> read
+    cache["TemplateCompositionCache: stable source snapshot"] -.->|Tokenized referenced sources| read
     read --> inheritance["Resolve inheritance and collect namespace imports"]
     inheritance --> includes["Expand surviving includes at their insertion points"]
     includes -->|Included PUG template| read
-    includes --> result["ComposedTemplate: tokens and imports"]
-    result --> parser["Parser: build the Document AST"]
+    cache -.->|Completed include fragments| includes
+    includes --> result["CompositionResult: template and dependencies"]
+    result -->|Tokens and imports| parser["Parser: build the Document AST"]
 ```
 
 Templates without `extends` pass directly to include expansion. Inheritance runs
@@ -103,27 +109,49 @@ before a result reaches the parser.
 
 ## Tokenization and fragment caching
 
-Caching reduces repeated source reading, tokenization, and composition within
-explicit lifetime boundaries:
+`TemplateCompositionCache` reduces repeated source reading, tokenization, and
+composition. A fragment is a completed included template with its inheritance and
+nested includes resolved, together with its namespace imports and transitive
+dependencies. It is independent of the include location and model type.
+
+Tokenized layouts remain reusable inputs to inheritance; each template's block
+overrides are composed independently. Reusing a fragment must preserve the
+indentation of each insertion without changing the cached content.
 
 | Reused result | Scope and responsibility |
 | --- | --- |
-| Referenced-template tokenization | Shared for a runtime compiler's lifetime or one source-generation iteration. The owner must provide a stable source snapshot. |
-| Completed composition fragments | Reused within one entry's composition only. Each entry remains independent for dependency reporting and cycle detection. |
+| Referenced-template tokenization, including layouts | Shared for a runtime compiler's lifetime or one source-generation iteration. The owner must provide a stable source snapshot. |
+| Completed include fragments, including direct or transitive literal dependencies | Shared across entries within the same source snapshot. |
 
-Referenced sources must remain unchanged for the runtime compiler's lifetime;
-create a new compiler after changing them. Source generation uses a fresh cache
-for each iteration over its `AdditionalFiles` snapshot. There is no automatic
-invalidation or source-version lookup within either scope.
+All referenced sources, including filtered literal includes, must remain unchanged
+for the runtime compiler's lifetime; create a new compiler after changing them.
+Source generation uses a fresh cache for each iteration over its `AdditionalFiles`
+snapshot. There is no automatic invalidation or source-version lookup within either
+scope.
 
-Entry templates are always read and composed afresh. Filtered includes are
-literal content and do not participate in tokenization caching. Only successful
-results are reusable. Independent compositions may share the tokenization cache
-concurrently, without a guarantee that simultaneous requests avoid duplicate work.
+Entry templates are always read and composed afresh, even when their path was
+previously included. Filtered includes supply literal content without PUG
+tokenization, and completed fragments retain that content for reuse. Literal
+sources follow the same stability contract as referenced PUG sources.
 
-Reuse must preserve source attribution and cycle detection. Distinct diagnostic
-document identities remain separate even when they refer to the same physical
-path. Each entry must report its own transitive dependencies, including template
-references, filtered literal sources, and failed resolutions. This contract lets
-source generation track inputs for
+The reuse contract applies to both cache lifetimes:
+
+- **Publication and concurrency.** Only successful tokenization and completed
+  fragments are reusable. Failure or cancellation must not publish an incomplete
+  fragment; already completed children remain reusable. Independent compositions
+  may share the cache concurrently, but simultaneous misses can duplicate work.
+  Cache hits must still honor cancellation.
+- **Cycle detection.** A fragment's template dependencies must not intersect the
+  active reference chain. A conflict requires composition in the current context
+  so the diagnostic identifies the directive that closes the loop. Literal
+  dependencies cannot introduce a template cycle.
+- **Source attribution.** Cache identity distinguishes diagnostic document names
+  even for the same normalized physical path. Tokens and embedded C# retain their
+  original locations at every insertion.
+- **Imports and dependencies.** Reuse preserves namespace imports in
+  first-discovery order and reports the fragment's transitive dependencies for
+  every entry. Dependency tracking distinguishes PUG and literal uses of the same
+  file and retains encountered dependencies, including missing sources, on failure.
+
+These guarantees let source generation track inputs for
 [incremental reuse](../SourceGeneration/Design.md#change-tracking-and-caching).

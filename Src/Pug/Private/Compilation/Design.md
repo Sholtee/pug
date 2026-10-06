@@ -13,7 +13,8 @@ build-time path, where the consuming compiler owns emission and references.
 ## Key classes
 
 Each compilation owns its dependency collector and lowering request. Reference
-entries and tokenized referenced templates are shared within a compiler.
+entries, tokenized referenced templates, and eligible completed include fragments
+are shared within a compiler.
 
 | Class | Purpose |
 | --- | --- |
@@ -36,7 +37,7 @@ flowchart TD
     syntax --> compiler["Compiler: C# compilation"]
     dependencies --> compiler
     compiler --> loader["Assembly loader: load the compiled renderer"]
-    loader --> output["RenderDelegate / RenderDelegate<TModel>"]
+    loader --> output["RenderDelegate / RenderDelegate#60;TModel#62;"]
 ```
 
 Model-free and typed templates share the same pipeline. Cancellation flows
@@ -61,15 +62,19 @@ lifetime under these constraints:
 - Each compilation selects its own dependencies. References cached for a previous
   compilation never become implicit inputs to a later one.
 
-## Template tokenization cache
+## Template composition cache
 
 Each compiler owns a
-[TemplateTokenizationCache](../Composition/TemplateTokenizationCache.cs). It
-shares tokenization of included templates and layouts across compilations. Entry
-text is read afresh, and every compilation remains independent for composition
-and dependency reporting. Referenced sources must remain stable for the compiler's
-lifetime, including content returned by a custom source factory. Create a new
-compiler after source changes.
+[TemplateCompositionCache](../Composition/TemplateCompositionCache.cs). It
+shares referenced-template tokenization and completed include fragments across
+compilations and model types. Entry text is read and composed afresh, with its own
+dependency reporting, cycle detection, and inheritance overrides. Completed
+fragments retain direct and transitive literal include content for reuse.
+
+All referenced sources, including filtered literal includes and content returned
+by a custom source factory, must remain stable for the compiler's lifetime. The
+cache does not check for source changes; create a new compiler after changing any
+referenced source.
 See [Composition/Design.md](../Composition/Design.md#tokenization-and-fragment-caching)
 for cache ownership and the behavior that reuse must preserve.
 
