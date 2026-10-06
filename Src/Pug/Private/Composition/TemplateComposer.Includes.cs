@@ -75,7 +75,6 @@ namespace Pug.Composition
             CompositionResult fragment = ComposeFragment
             (
                 ResolveSource(include.Value, include),
-                null,
                 include,
                 dependencies
             );

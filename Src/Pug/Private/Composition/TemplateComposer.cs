@@ -68,72 +68,83 @@ namespace Pug.Composition
         /// <summary>
         /// Composes one independent zero-offset fragment and publishes it only after success.
         /// </summary>
-        private CompositionResult ComposeFragment(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
+        private CompositionResult ComposeFragment(TemplateReference source, IncludeToken reference, ISet<TemplateReference> dependencies)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             TemplateCacheKey cacheKey = new(source);
 
-            if (reference is not null)
-            {
-                CompositionResult? cached = _fragments is not null && _fragments.TryGetValue(cacheKey, out CompositionResult local)
-                    ? local
-                    : compositionCache.FindFragment(source);
+            CompositionResult? cached = _fragments is not null && _fragments.TryGetValue(cacheKey, out CompositionResult local)
+                ? local
+                : compositionCache.FindFragment(source);
 
-                if (cached is { } fragment && CanReuseFragment(fragment))
-                {
-                    dependencies.UnionWith(fragment.Dependencies);
-                    return fragment;
-                }
+            if (cached is { } fragment && CanReuseFragment(fragment))
+            {
+                dependencies.UnionWith(fragment.Dependencies);
+                return fragment;
             }
 
-            int referenceCheckpoint = _references.Count;
-
-            ISet<TemplateReference> fragmentDependencies = reference is null ? dependencies : new HashSet<TemplateReference>();
+            HashSet<TemplateReference> fragmentDependencies = [];
 
             try
             {
-                AddReference(source, reference, fragmentDependencies);
-
-                TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
-
-                HashSet<NameSyntax> usings = HashSet<NameSyntax>.Create(static @using => @using.ToFullString(), StringComparer.Ordinal);
-
-                AppendUsings(template.Usings, usings);
-
-                // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
-                IReadOnlyList<Token> tokens = ComposeIncludes
+                CompositionResult result = new
                 (
-                    template.Extends is null
-                        ? template.Body
-                        : ComposeInheritance(template, usings, fragmentDependencies),
-                    usings,
+                    ComposeSource(source, null, reference, fragmentDependencies),
+                    null,
                     fragmentDependencies
                 );
 
-                CompositionResult result = new
-                (
-                    new ComposedTemplate(tokens, usings),
-                    null,
-                    fragmentDependencies as IReadOnlyCollection<TemplateReference> ?? [..fragmentDependencies]
-                );
-
-                if (reference is not null)
-                {
-                    // Literal content must be opened again in the next top-level composition.
-                    if (result.Dependencies.Any(static dependency => dependency.IsLiteral))
-                        (_fragments ??= [])[cacheKey] = result;
-                    else
-                        compositionCache.StoreFragment(source, result);
-                }
+                // Literal content must be opened again in the next top-level composition.
+                if (result.Dependencies.Any(static dependency => dependency.IsLiteral))
+                    (_fragments ??= [])[cacheKey] = result;
+                else
+                    compositionCache.StoreFragment(source, result);
 
                 return result;
             }
             finally
             {
-                if (!ReferenceEquals(dependencies, fragmentDependencies))
-                    // Failed traversals must retain encountered dependencies, including missing sources.
-                    dependencies.UnionWith(fragmentDependencies);
+                // Failed traversals must retain encountered dependencies, including missing sources.
+                dependencies.UnionWith(fragmentDependencies);
+            }
+        }
+
+        /// <summary>
+        /// Composes a source at zero indentation, retaining its active references through include expansion.
+        /// </summary>
+        private ComposedTemplate ComposeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            HashSet<NameSyntax> usings = HashSet<NameSyntax>.Create
+            (
+                static @using => @using.ToFullString(),
+                StringComparer.Ordinal
+            );
+
+            int referenceCheckpoint = _references.Count;
+
+            try
+            {
+                AddReference(source, reference, dependencies);
+
+                TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
+
+                AppendUsings(template.Usings, usings);
+
+                // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
+                IReadOnlyList<Token> tokens = template.Body;
+
+                if (template.Extends is not null)
+                    tokens = ComposeInheritance(template, usings, dependencies);
+
+                tokens = ComposeIncludes(tokens, usings, dependencies);
+
+                return new ComposedTemplate(tokens, usings);
+            }
+            finally
+            {
                 RestoreReferences(referenceCheckpoint);
             }
         }
@@ -144,7 +155,7 @@ namespace Pug.Composition
 
             try
             {
-                return ComposeFragment(source, entryReader, null, dependencies);
+                return new CompositionResult(ComposeSource(source, entryReader, null, dependencies), null, dependencies);
             }
             catch (SourceException exception)
             {

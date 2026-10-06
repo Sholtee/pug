@@ -139,32 +139,46 @@ namespace Pug.Composition.Tests
                 sourceFactory.Verify(factory => factory(Document(name)), Times.Exactly(name == "Entry.pug" ? 2 : 1));
         }
 
-        [Test]
-        public static void Compose_SharedCacheShouldReopenLiteralIncludesOncePerComposition()
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Compose_SharedCacheShouldRefreshDirectAndTransitiveLiteralContent(bool transitive)
         {
             TemplateCompositionCache cache = new();
-            string[] expectedLiterals = ["literal <content>", "literal <content>"];
+            string payload = "Before";
 
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Child.pug")))
+                .Returns(() => new StringReader(transitive ? "include Leaf.pug" : "include:raw payload.txt"));
+            sourceFactory
+                .Setup(factory => factory(Document("Leaf.pug")))
                 .Returns(() => new StringReader("include:raw payload.txt"));
             sourceFactory
                 .Setup(factory => factory(Document("payload.txt")))
-                .Returns(() => new StringReader("literal <content>"));
+                .Returns(() => new StringReader(payload));
 
-            for (int iteration = 0; iteration < 2; iteration++)
+            foreach (string content in new[] { "Before", "After" })
             {
+                payload = content;
                 ComposedTemplate template = Compose("include Child.pug\ninclude Child.pug", cache, sourceFactory.Object);
 
-                Assert.That
+                Assert.Multiple
                 (
-                    template.Tokens.OfType<TextInterpolationToken>().Select(static token => ((LiteralExpressionSyntax) token.Expression.Syntax).Token.ValueText),
-                    Is.EqualTo(expectedLiterals)
+                    () =>
+                    {
+                        Assert.That
+                        (
+                            template.Tokens.OfType<TextInterpolationToken>().Select(static token => ((LiteralExpressionSyntax) token.Expression.Syntax).Token.ValueText),
+                            Is.EqualTo(new[] { content, content })
+                        );
+                        Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Null);
+                        Assert.That(cache.FindFragment(new TemplateReference(Document("Leaf.pug"))), Is.Null);
+                    }
                 );
             }
 
             sourceFactory.Verify(factory => factory(Document("Child.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document("Leaf.pug")), Times.Exactly(transitive ? 1 : 0));
             sourceFactory.Verify(factory => factory(Document("payload.txt")), Times.Exactly(2));
         }
 
@@ -302,6 +316,249 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
+        }
+
+        [Test]
+        public static void Compose_CachedFragmentShouldBypassTokenizationAndPropagateTransitiveDependencies()
+        {
+            TemplateCompositionCache cache = new();
+            TemplateReference
+                child = new(Document("Child.pug")),
+                leaf = new(Document("Leaf.pug"));
+            ComposedTemplate cachedTemplate = Compose("div\n  span Cached", new TemplateCompositionCache(), _ => throw new AssertionException("Unexpected source read"), "Leaf.pug");
+            cache.StoreFragment(child, new CompositionResult(cachedTemplate, null, [child, leaf]));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            using StringReader reader = new("main\n  include Child.pug\ninclude Child.pug");
+
+            CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(WriteTokens(result.Template), Is.EqualTo("main\n  div\n    span Cached\ndiv\n  span Cached"));
+                    Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(Document("Entry.pug")), child, leaf }));
+                    Assert.That(cache.FindSource(child), Is.Null);
+                    Assert.That(WriteTokens(cachedTemplate), Is.EqualTo("div\n  span Cached"));
+                    Assert.That(result.Template.Tokens.OfType<EosToken>().Single().SourceSpan.Document, Is.EqualTo(Document("Entry.pug")));
+                }
+            );
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_SuccessfulIncludeShouldPublishCompleteZeroOffsetFragment()
+        {
+            TemplateCompositionCache cache = new();
+            Dictionary<string, string> sources = new()
+            {
+                ["Child.pug"] = "extends Layout.pug\nblock content\n  include Leaf.pug",
+                ["Layout.pug"] = "article\n  block content\n    p Default",
+                ["Leaf.pug"] = "span Shared"
+            };
+
+            Compose("main\n  include Child.pug", cache, document => new StringReader(sources[document.Name!]));
+
+            TemplateReference child = new(Document("Child.pug"));
+            CompositionResult cached = cache.FindFragment(child)!.Value;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(WriteTokens(cached.Template), Is.EqualTo("article\n  span Shared"));
+                    Assert.That(cached.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo((string[]) ["Child.pug", "Layout.pug", "Leaf.pug"]));
+                    Assert.That(cache.FindFragment(new TemplateReference(Document("Entry.pug"))), Is.Null);
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_EntryShouldIgnorePreviouslyCachedFragmentForItsPath()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Child.pug")))
+                .Returns(() => new StringReader("p Cached"));
+            Compose("include Child.pug", cache, sourceFactory.Object);
+            Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Not.Null);
+
+            ComposedTemplate template = Compose("article Fresh", cache, sourceFactory.Object, "Child.pug");
+
+            Assert.That(WriteTokens(template), Is.EqualTo("article Fresh"));
+            sourceFactory.Verify(factory => factory(Document("Child.pug")), Times.Once);
+        }
+
+        [Test]
+        public static void Compose_CachedFragmentsShouldMergeImportsInFirstDiscoveryOrder()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Child.pug")))
+                .Returns(() => new StringReader("using System.Text\nusing System.IO\ninclude Leaf.pug"));
+            sourceFactory
+                .Setup(factory => factory(Document("Leaf.pug")))
+                .Returns(() => new StringReader("using System.Text\nusing System.Collections.Generic\nspan Shared"));
+            Compose("include Child.pug", cache, sourceFactory.Object);
+            Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Not.Null);
+
+            ComposedTemplate template = Compose("using System.IO\ninclude Child.pug\ninclude Leaf.pug", cache, sourceFactory.Object);
+
+            Assert.That
+            (
+                template.Usings.Select(static name => name.ToFullString()),
+                Is.EqualTo((string[]) ["System.IO", "System.Text", "System.Collections.Generic"])
+            );
+            sourceFactory.Verify(factory => factory(Document("Child.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document("Leaf.pug")), Times.Once);
+        }
+
+        [TestCase("include Missing.pug", false)]
+        [TestCase("extends Missing.pug", false)]
+        [TestCase("include:raw Missing.pug", true)]
+        public static void Compose_FailedFragmentShouldRetainMissingDependencyWithoutPublishingFragment(string childSource, bool isLiteral)
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Child.pug")))
+                .Returns(() => new StringReader(childSource));
+            sourceFactory
+                .Setup(factory => factory(Document("Missing.pug")))
+                .Throws<IOException>();
+            using StringReader reader = new("include Child.pug");
+
+            CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That
+                    (
+                        result.Dependencies,
+                        Is.EquivalentTo
+                        (
+                            new[]
+                            {
+                                new TemplateReference(Document("Entry.pug")),
+                                new TemplateReference(Document("Child.pug")),
+                                new TemplateReference(Document("Missing.pug"), isLiteral)
+                            }
+                        )
+                    );
+                    Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Null);
+                    Assert.That(cache.FindFragment(new TemplateReference(Document("Missing.pug"), isLiteral)), Is.Null);
+                    Assert.That(result.Exception!.Diagnostics[0].Document, Is.EqualTo(Document("Child.pug")));
+                    Assert.That(result.Exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, isLiteral ? 13 : 1)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_FailedParentShouldRetainCompletedChildAndRetryMissingDependency()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Parent.pug")))
+                .Returns(() => new StringReader("include Good.pug\ninclude Missing.pug"));
+            sourceFactory
+                .Setup(factory => factory(Document("Good.pug")))
+                .Returns(() => new StringReader("p Good"));
+            sourceFactory
+                .SetupSequence(factory => factory(Document("Missing.pug")))
+                .Throws<IOException>()
+                .Returns(() => new StringReader("span Recovered"));
+
+            Assert.Throws<SourceException>(() => Compose("include Parent.pug", cache, sourceFactory.Object));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(cache.FindFragment(new TemplateReference(Document("Parent.pug"))), Is.Null);
+                    Assert.That(cache.FindFragment(new TemplateReference(Document("Good.pug"))), Is.Not.Null);
+                }
+            );
+
+            ComposedTemplate recovered = Compose("include Parent.pug", cache, sourceFactory.Object);
+
+            Assert.That(WriteTokens(recovered), Is.EqualTo("p Good\nspan Recovered"));
+            sourceFactory.Verify(factory => factory(Document("Parent.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document("Good.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document("Missing.pug")), Times.Exactly(2));
+        }
+
+        [Test]
+        public static void Compose_CancellationDuringFragmentShouldNotPublishIncompleteResult()
+        {
+            TemplateCompositionCache cache = new();
+            using CancellationTokenSource cancellation = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Parent.pug")))
+                .Returns(() => new StringReader("include Leaf.pug"));
+            sourceFactory
+                .SetupSequence(factory => factory(Document("Leaf.pug")))
+                .Returns
+                (
+                    () =>
+                    {
+                        cancellation.Cancel();
+                        return new StringReader("p Interrupted");
+                    }
+                )
+                .Returns(() => new StringReader("p Recovered"));
+            using StringReader reader = new("include Parent.pug");
+
+            Assert.Throws<OperationCanceledException>
+            (
+                () => TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), cancellation.Token)
+            );
+            Assert.That(cache.FindFragment(new TemplateReference(Document("Parent.pug"))), Is.Null);
+            Assert.That(cache.FindFragment(new TemplateReference(Document("Leaf.pug"))), Is.Null);
+        }
+
+        [Test]
+        public static void Compose_LiteralDependencyMatchingActiveEntryShouldNotPreventLocalFragmentReuse()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Child.pug")))
+                .Returns(() => new StringReader("include:raw Entry.pug"));
+            sourceFactory
+                .Setup(factory => factory(Document("Entry.pug")))
+                .Returns(() => new StringReader("Literal entry content"));
+            using StringReader reader = new("include Child.pug\ninclude Child.pug");
+
+            CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.True);
+                    Assert.That(result.Template.Tokens.OfType<TextInterpolationToken>().Count(), Is.EqualTo(2));
+                    Assert.That
+                    (
+                        result.Dependencies,
+                        Is.EquivalentTo
+                        (
+                            new[]
+                            {
+                                new TemplateReference(Document("Entry.pug")),
+                                new TemplateReference(Document("Entry.pug"), isLiteral: true),
+                                new TemplateReference(Document("Child.pug"))
+                            }
+                        )
+                    );
+                }
+            );
+            sourceFactory.Verify(factory => factory(Document("Entry.pug")), Times.Once);
         }
     }
 }
