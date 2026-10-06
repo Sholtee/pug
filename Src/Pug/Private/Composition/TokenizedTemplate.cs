@@ -20,8 +20,14 @@ namespace Pug.Composition
     /// <see cref="Usings"/> may contain duplicates. During composition, <c>TemplateComposer.AppendUsings</c>
     /// removes duplicates.
     /// </remarks>
-    internal sealed record TokenizedTemplate(IReadOnlyList<Token> Body, IReadOnlyList<NameSyntax> Usings, ExtendsToken? Extends)
+    internal readonly struct TokenizedTemplate(IReadOnlyList<Token> body, IReadOnlyList<NameSyntax> usings, ExtendsToken? extends)
     {
+        public IReadOnlyList<Token> Body { get; } = body;
+
+        public IReadOnlyList<NameSyntax> Usings { get; } = usings;
+
+        public ExtendsToken? Extends { get; } = extends;
+
         /// <summary>
         /// Extracts the normalized preamble and effective body from a tokenized source.
         /// </summary>

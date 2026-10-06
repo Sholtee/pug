@@ -87,7 +87,7 @@ namespace Pug.SourceGeneration
         /// <param name="declaration">A valid declaration whose template path has been resolved.</param>
         /// <param name="templateFiles">The additional files available for composition and diagnostic mapping.</param>
         /// <param name="options">The valid generator configuration.</param>
-        /// <param name="tokenizationCache">The tokenization cache shared by this generation iteration.</param>
+        /// <param name="compositionCache">The source and fragment cache shared by this generation iteration.</param>
         /// <param name="cancellationToken">The token used to cancel composition.</param>
         /// <returns>The composed template or diagnostics, together with its input fingerprints.</returns>
 #if DEBUG
@@ -95,7 +95,14 @@ namespace Pug.SourceGeneration
 #else
         private
 #endif
-        static TemplateGeneration Create(TemplateDeclaration declaration, AdditionalTemplateFiles templateFiles, GeneratorOptions options, TemplateTokenizationCache tokenizationCache, CancellationToken cancellationToken)
+        static TemplateGeneration Create
+        (
+            TemplateDeclaration declaration,
+            AdditionalTemplateFiles templateFiles,
+            GeneratorOptions options,
+            TemplateCompositionCache compositionCache,
+            CancellationToken cancellationToken
+        )
         {
             Debug.Assert(options.IsValid, "Options must be valid");
             Debug.Assert(declaration.IsValid, "Template declaration must be valid");
@@ -116,28 +123,25 @@ namespace Pug.SourceGeneration
             if (!templateFiles.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is null)
                 generation = generation.ReportError(GeneratorDiagnostics.MissingInput, templatePath);
             else
-                try
-                {
-                    generation = generation with
-                    {
-                        Template = TemplateComposer.Compose
-                        (
-                            new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
-                            tokenizationCache,
-                            templateFiles.Open,
-                            // The composer reports each traversed source before opening it, including missing references.
-                            document => referencedPaths.Add
-                            (
-                                templateFiles.NormalizePath(document.FilePath!)
-                            ),
-                            cancellationToken
-                        )
-                    };
-                }
-                catch (SourceException exception)
-                {
-                    generation = generation.Report(exception.Diagnostics);
-                }
+            {
+                CompositionResult composition = TemplateComposer.Compose
+                (
+                    new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
+                    compositionCache,
+                    templateFiles.Open,
+                    cancellationToken
+                );
+
+                foreach (TemplateReference dependency in composition.Dependencies)
+                    referencedPaths.Add
+                    (
+                        templateFiles.NormalizePath(dependency.Identity.FilePath!)
+                    );
+
+                generation = composition.IsValid
+                    ? generation with { Template = composition.Template }
+                    : generation.Report(composition.Exception.Diagnostics);
+            }
 
             return generation with
             {
@@ -164,7 +168,7 @@ namespace Pug.SourceGeneration
             {
                 CompilationUnitSyntax implementation = DocumentLowerer.Default.Lower
                 (
-                    Parser.Parse(Template, cancellationToken),
+                    Parser.Parse(Template.Value, cancellationToken),
                     Request,
                     dependencyCollector: null,
                     cancellationToken
@@ -244,7 +248,7 @@ namespace Pug.SourceGeneration
                     : null
             );
 
-            // Share tokenization across templates in the current source snapshot while composing
+            // Share tokenization and fragments across templates in the current source snapshot while composing
             // each entry independently. SelectMany exposes each result as a separate incremental value.
             IncrementalValuesProvider<TemplateGeneration> templates = declarations.Combine(sources).Combine(options).SelectMany
             (
@@ -273,7 +277,7 @@ namespace Pug.SourceGeneration
                     yield break;
 
                 HashSet<string> inputs = new(StringComparer.Ordinal);
-                TemplateTokenizationCache tokenizationCache = new();
+                TemplateCompositionCache compositionCache = new();
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {
@@ -283,7 +287,7 @@ namespace Pug.SourceGeneration
                         continue;
 
                     if (inputs.Add(declaration.GenerationKey))
-                        yield return Create(declaration, sources, options, tokenizationCache, cancellationToken);
+                        yield return Create(declaration, sources, options, compositionCache, cancellationToken);
                 }
             }
         }

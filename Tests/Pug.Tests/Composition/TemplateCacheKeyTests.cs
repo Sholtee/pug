@@ -16,8 +16,8 @@ namespace Pug.Composition.Tests
         public static void Equals_EquivalentPathsAndDiagnosticNamesShouldHaveEqualHashCodes()
         {
             TemplateCacheKey
-                relative = new(new TemplateSource(new SourceDocument("Logical.pug", Path.Combine("Templates", ".", "Page.pug")))),
-                absolute = new(new TemplateSource(new SourceDocument("Logical.pug", Path.GetFullPath(Path.Combine("Templates", "Page.pug")))));
+                relative = new(new TemplateReference(new SourceDocument("Logical.pug", Path.Combine("Templates", ".", "Page.pug")))),
+                absolute = new(new TemplateReference(new SourceDocument("Logical.pug", Path.GetFullPath(Path.Combine("Templates", "Page.pug")))));
 
             Assert.Multiple
             (
@@ -34,8 +34,8 @@ namespace Pug.Composition.Tests
         public static void Equals_DifferentPathOrCaseSensitiveDiagnosticNameShouldNotMatch(string path, string name)
         {
             TemplateCacheKey
-                original = new(new TemplateSource(new SourceDocument("Logical.pug", "Page.pug"))),
-                other = new(new TemplateSource(new SourceDocument(name, path)));
+                original = new(new TemplateReference(new SourceDocument("Logical.pug", "Page.pug"))),
+                other = new(new TemplateReference(new SourceDocument(name, path)));
 
             Assert.That(original, Is.Not.EqualTo(other));
         }

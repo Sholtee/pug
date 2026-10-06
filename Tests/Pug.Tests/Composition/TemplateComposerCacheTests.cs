@@ -32,7 +32,7 @@ namespace Pug.Composition.Tests
             )
         );
 
-        private static ComposedTemplate Compose(string source, TemplateTokenizationCache cache, Func<SourceDocument, TextReader> sourceFactory, string name = "Entry.pug")
+        private static ComposedTemplate Compose(string source, TemplateCompositionCache cache, Func<SourceDocument, TextReader> sourceFactory, string name = "Entry.pug")
         {
             using StringReader reader = new(source);
             return TemplateComposer.Compose
@@ -42,7 +42,7 @@ namespace Pug.Composition.Tests
                 sourceFactory,
                 Document(name),
                 default
-            );
+            ).Template;
         }
 
         private static string WriteTokens(ComposedTemplate template)
@@ -64,7 +64,7 @@ namespace Pug.Composition.Tests
             ComposedTemplate template = Compose
             (
                 "include Shared.pug\ninclude Shared.pug",
-                new TemplateTokenizationCache(),
+                new TemplateCompositionCache(),
                 sourceFactory.Object
             );
 
@@ -75,7 +75,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_SharedCacheShouldReadEntryAfreshWhileReusingItsDependency()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .SetupSequence(factory => factory(Document("Entry.pug")))
@@ -85,22 +85,9 @@ namespace Pug.Composition.Tests
                 .Setup(factory => factory(Document("Shared.pug")))
                 .Returns(() => new StringReader("span Shared"));
 
-            ComposedTemplate first = TemplateComposer.Compose
-            (
-                Document("Entry.pug"),
-                cache,
-                sourceFactory.Object,
-                _ => { },
-                default
-            );
-            ComposedTemplate second = TemplateComposer.Compose
-            (
-                Document("Entry.pug"),
-                cache,
-                sourceFactory.Object,
-                _ => { },
-                default
-            );
+            ComposedTemplate
+                first = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default).Template,
+                second = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default).Template;
 
             Assert.Multiple
             (
@@ -117,7 +104,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_SharedCacheShouldObserveTransitiveDependenciesInEveryComposition()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             Dictionary<string, string> sources = new()
             {
                 ["Entry.pug"] = "include Child.pug\ninclude Child.pug",
@@ -136,25 +123,16 @@ namespace Pug.Composition.Tests
 
             for (int iteration = 0; iteration < 2; iteration++)
             {
-                Mock<Action<SourceDocument>> sourceObserved = new(MockBehavior.Strict);
-                MockSequence sequence = new();
+                CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default);
 
-                foreach (string name in expectedObservations)
-                    sourceObserved.InSequence(sequence).Setup(observer => observer(Document(name)));
-
-                ComposedTemplate template = TemplateComposer.Compose
+                Assert.Multiple
                 (
-                    Document("Entry.pug"),
-                    cache,
-                    sourceFactory.Object,
-                    sourceObserved.Object,
-                    default
+                    () =>
+                    {
+                        Assert.That(WriteTokens(result.Template), Is.EqualTo("article\n  span Shared\narticle\n  span Shared"));
+                        Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(expectedObservations));
+                    }
                 );
-
-                Assert.That(WriteTokens(template), Is.EqualTo("article\n  span Shared\narticle\n  span Shared"));
-
-                foreach (string name in expectedObservations)
-                    sourceObserved.Verify(observer => observer(Document(name)), Times.Once);
             }
 
             foreach (string name in expectedObservations)
@@ -164,7 +142,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_SharedCacheShouldReopenLiteralIncludesOncePerComposition()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             string[] expectedLiterals = ["literal <content>", "literal <content>"];
 
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
@@ -194,7 +172,7 @@ namespace Pug.Composition.Tests
         [TestCase(true)]
         public static void Compose_SharedCacheShouldRetryFailedDependencyWithoutPublishingPartialTokens(bool lexingFailure)
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .SetupSequence(factory => factory(Document("Shared.pug")))
@@ -211,7 +189,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_SharedCachedLayoutShouldKeepEntryOverridesIndependent()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Layout.pug")))
@@ -237,7 +215,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_SharedCachedIncludeShouldPreserveSourceLocationsAndIndependentIndentation()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Shared.pug")))
@@ -262,41 +240,28 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_SharedCacheShouldHonorCancellationWhileTraversingCachedDependency()
+        public static void Compose_SharedCacheShouldHonorCancellationWithCachedDependency()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             using CancellationTokenSource cancellation = new();
 
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Entry.pug")))
+                .Callback(cancellation.Cancel)
                 .Returns(() => new StringReader("include Shared.pug"));
             sourceFactory
                 .Setup(factory => factory(Document("Shared.pug")))
                 .Returns(() => new StringReader("span Shared"));
 
-            Mock<Action<SourceDocument>> sourceObserved = new(MockBehavior.Strict);
-            sourceObserved
-                .Setup(observer => observer(Document("Entry.pug")));
-            sourceObserved
-                .Setup(observer => observer(Document("Shared.pug")))
-                .Callback(cancellation.Cancel);
-
             Compose("include Shared.pug", cache, sourceFactory.Object);
 
             Assert.Throws<OperationCanceledException>
             (
-                () => TemplateComposer.Compose
-                (
-                    Document("Entry.pug"),
-                    cache,
-                    sourceFactory.Object,
-                    sourceObserved.Object,
-                    cancellation.Token
-                )
+                () => _ = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, cancellation.Token).Template
             );
 
-            sourceObserved.Verify(observer => observer(Document("Shared.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document("Entry.pug")), Times.Once);
             sourceFactory.Verify(factory => factory(Document("Shared.pug")), Times.Once);
         }
 
@@ -323,7 +288,7 @@ namespace Pug.Composition.Tests
                 () => Compose
                 (
                     "include X.pug\ninclude B.pug",
-                    new TemplateTokenizationCache(),
+                    new TemplateCompositionCache(),
                     sourceFactory.Object
                 )
             )!;

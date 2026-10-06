@@ -49,7 +49,7 @@ namespace Pug.Perf
         );
 
         [Benchmark]
-        public int ReadMixedTemplate() => TemplateComposer.Compose("Mixed.Entry.pug", _sourceFactory.Open).Tokens.Count;
+        public int ReadMixedTemplate() => TemplateComposer.Compose("Mixed.Entry.pug", _sourceFactory.Open).Template.Tokens.Count;
     }
 
     [MemoryDiagnoser]
@@ -62,14 +62,7 @@ namespace Pug.Perf
 
         private Dictionary<string, string> _sources = null!;
 
-        private int Compose(SourceDocument document, TemplateTokenizationCache cache) => TemplateComposer.Compose
-        (
-            document,
-            cache,
-            Open,
-            static _ => { },
-            default
-        ).Tokens.Count;
+        private int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, cache, Open, default).Template.Tokens.Count;
 
         private StringReader Open(SourceDocument document) => new(_sources[document.FilePath!]);
         #endregion
@@ -113,7 +106,7 @@ namespace Pug.Perf
             int tokenCount = 0;
 
             foreach (SourceDocument document in _documents)
-                tokenCount += Compose(document, new TemplateTokenizationCache());
+                tokenCount += Compose(document, new TemplateCompositionCache());
 
             return tokenCount;
         }
@@ -121,7 +114,7 @@ namespace Pug.Perf
         [Benchmark]
         public int SharedTokenization()
         {
-            TemplateTokenizationCache cache = new();
+            TemplateCompositionCache cache = new();
             int tokenCount = 0;
 
             foreach (SourceDocument document in _documents)

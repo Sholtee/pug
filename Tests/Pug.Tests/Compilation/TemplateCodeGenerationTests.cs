@@ -33,7 +33,7 @@ namespace Pug.Compilation.Tests
                 (
                     Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
                     CompilationOptions.Default.SourceFactory
-                );
+                ).Template;
                 return Parser.Parse(reader);
             }
             catch (SourceException exception)

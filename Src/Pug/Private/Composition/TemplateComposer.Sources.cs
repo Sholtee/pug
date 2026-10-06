@@ -49,7 +49,7 @@ namespace Pug.Composition
         /// <summary>
         /// Resolves a source identity without opening a reader, so cache lookups can precede source I/O.
         /// </summary>
-        private static TemplateSource ResolveSource(string filePath, ValueToken<string>? reference = null)
+        private static TemplateReference ResolveSource(string filePath, ValueToken<string>? reference = null)
         {
             try
             {
@@ -65,7 +65,7 @@ namespace Pug.Composition
 
                 SourceDocument document = new(Path.GetFileName(filePath), Path.GetFullPath(filePath));
 
-                return new TemplateSource(document);
+                return new TemplateReference(document, reference is IncludePathToken);
             }
             catch (Exception exception) when (exception is not (SourceException or OperationCanceledException))
             {
@@ -81,7 +81,7 @@ namespace Pug.Composition
         /// <remarks>
         /// Disposing the returned reader also closes the factory's reader.
         /// </remarks>
-        private SourceReader OpenSource(TemplateSource source, ValueToken<string>? reference)
+        private SourceReader OpenSource(TemplateReference source, ValueToken<string>? reference)
         {
             try
             {
@@ -101,9 +101,9 @@ namespace Pug.Composition
         /// <param name="source">The resolved source identity and diagnostic document.</param>
         /// <param name="entryReader">An optional caller-owned entry reader, which is left open even on failure.</param>
         /// <param name="reference">The referring directive, or <see langword="null" /> for an entry template.</param>
-        private TokenizedTemplate TokenizeSource(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
+        private TokenizedTemplate TokenizeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference)
         {
-            if (reference is not null && tokenizationCache.FindSource(source) is { } cached)
+            if (reference is not null && compositionCache.FindSource(source) is { } cached)
                 return cached;
 
             using SourceReader reader = entryReader is null
@@ -113,7 +113,7 @@ namespace Pug.Composition
             TokenizedTemplate result = TokenizedTemplate.Create(reader, cancellationToken);
 
             if (reference is not null)
-                tokenizationCache.StoreSource(source, result);
+                compositionCache.StoreSource(source, result);
 
             return result;
         }

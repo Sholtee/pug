@@ -6,67 +6,56 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
 {
+    using Exceptions;
     using Lexer;
 
     /// <summary>
     /// Coordinates source loading, inheritance, and includes into a complete token sequence and namespace list.
     /// </summary>
     /// <remarks>
-    /// Caches retain different stages of processing with different lifetimes:
-    /// <code>
-    /// | Cache             | Stores                                    | Lifetime                                       | Avoids                              |
-    /// |-------------------|-------------------------------------------|------------------------------------------------|-------------------------------------|
-    /// | tokenizationCache | Source tokens before inheritance/includes | Compiler lifetime or one generation iteration  | Reopening and lexing shared sources |
-    /// | _fragments        | Fully composed tokens and imports         | One top-level composition                      | Recomposing repeated includes       |
-    /// </code>
+    /// Referenced tokens and completed fragments share the source snapshot's lifetime.
+    /// Fragments containing literal includes are retained only within this composition.
     /// </remarks>
-    internal sealed partial class TemplateComposer(TemplateTokenizationCache tokenizationCache, Func<SourceDocument, TextReader> sourceFactory, Action<SourceDocument>? sourceObserved, CancellationToken cancellationToken)
+    internal sealed partial class TemplateComposer(TemplateCompositionCache compositionCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
     {
         #region Private
-        /// <summary>
-        /// Stores a completed fragment and the active reference context in which its traversal succeeded.
-        /// </summary>
-        /// <param name="Template">The completed fragment.</param>
-        /// <param name="ReferenceContext">The active references immediately before the fragment was entered.</param>
-        /// <example>
-        /// If D extends B, B extends A, and B's replaceable block includes D, composing D can succeed because
-        /// D replaces that include before expansion. The cached D fragment must not be reused later while B is
-        /// active because traversing D's inheritance would then close the cycle B -&gt; A -&gt; D -&gt; B.
-        /// </example>
-        private sealed record CachedFragment(ComposedTemplate Template, IReadOnlyList<TemplateSourceIdentity> ReferenceContext);
-
-        private readonly Dictionary<TemplateCacheKey, CachedFragment> _fragments = [];
+        // Fragments with direct or transitive literal includes are cached only for this composition.
+        // Repeated references reuse their content, but the next composition must reopen literal sources.
+        // Keeping these fragments out of the shared cache prevents stale literal content from being reused.
+        private Dictionary<TemplateCacheKey, CompositionResult>? _fragments;
 
         /// <summary>
         /// Appends unique namespace imports while preserving their source order.
         /// </summary>
-        private static void AppendUsings(IEnumerable<NameSyntax> source, KeyedList<string, NameSyntax> output)
+        private static void AppendUsings(IEnumerable<NameSyntax> source, ISet<NameSyntax> output)
         {
             foreach (NameSyntax @using in source)
-                if (!output.Contains(@using.ToFullString()))
-                    output.Add(@using);
+                output.Add(@using);
         }
 
         /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
-        private IReadOnlyList<Token> ComposeInheritance(TokenizedTemplate template, KeyedList<string, NameSyntax> usings)
+        private IReadOnlyList<Token> ComposeInheritance(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
         {
             InheritanceComposer composer = new();
 
             while (template.Extends is { } extends)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 composer.AddLayer(template.Body);
 
-                TemplateSource parent = ResolveSource(extends.Value, extends);
+                TemplateReference parent = ResolveSource(extends.Value, extends);
 
-                AddReference(parent, extends);
+                AddReference(parent, extends, dependencies);
 
                 template = TokenizeSource(parent, null, extends);
 
@@ -79,45 +68,87 @@ namespace Pug.Composition
         /// <summary>
         /// Composes one independent zero-offset fragment and publishes it only after success.
         /// </summary>
-        private ComposedTemplate ComposeFragment(TemplateSource source, TextReader? entryReader, KeywordValueToken? reference)
+        private CompositionResult ComposeFragment(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             TemplateCacheKey cacheKey = new(source);
+
+            if (reference is not null)
+            {
+                CompositionResult? cached = _fragments is not null && _fragments.TryGetValue(cacheKey, out CompositionResult local)
+                    ? local
+                    : compositionCache.FindFragment(source);
+
+                if (cached is { } fragment && CanReuseFragment(fragment))
+                {
+                    dependencies.UnionWith(fragment.Dependencies);
+                    return fragment;
+                }
+            }
 
             int referenceCheckpoint = _references.Count;
 
-            if (reference is not null && _fragments.TryGetValue(cacheKey, out CachedFragment? cached) && MatchesReferenceContext(cached.ReferenceContext))
-                return cached.Template;
-
-            AddReference(source, reference);
+            ISet<TemplateReference> fragmentDependencies = reference is null ? dependencies : new HashSet<TemplateReference>();
 
             try
             {
+                AddReference(source, reference, fragmentDependencies);
+
                 TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
 
-                KeyedList<string, NameSyntax> usings = new(static @using => @using.ToFullString(), StringComparer.Ordinal);
+                HashSet<NameSyntax> usings = HashSet<NameSyntax>.Create(static @using => @using.ToFullString(), StringComparer.Ordinal);
 
                 AppendUsings(template.Usings, usings);
 
-                // Inheritance decides which block bodies survive before their includes can open sources.
-                // Parent references remain active during expansion, preserving mixed include/extends cycles.
+                // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
                 IReadOnlyList<Token> tokens = ComposeIncludes
                 (
                     template.Extends is null
                         ? template.Body
-                        : ComposeInheritance(template, usings),
-                    usings
+                        : ComposeInheritance(template, usings, fragmentDependencies),
+                    usings,
+                    fragmentDependencies
                 );
 
-                ComposedTemplate result = new(tokens, usings);
+                CompositionResult result = new
+                (
+                    new ComposedTemplate(tokens, usings),
+                    null,
+                    fragmentDependencies as IReadOnlyCollection<TemplateReference> ?? [..fragmentDependencies]
+                );
 
                 if (reference is not null)
-                    _fragments[cacheKey] = new CachedFragment(result, CaptureReferenceContext(referenceCheckpoint));
+                {
+                    // Literal content must be opened again in the next top-level composition.
+                    if (result.Dependencies.Any(static dependency => dependency.IsLiteral))
+                        (_fragments ??= [])[cacheKey] = result;
+                    else
+                        compositionCache.StoreFragment(source, result);
+                }
 
                 return result;
             }
             finally
             {
+                if (!ReferenceEquals(dependencies, fragmentDependencies))
+                    // Failed traversals must retain encountered dependencies, including missing sources.
+                    dependencies.UnionWith(fragmentDependencies);
                 RestoreReferences(referenceCheckpoint);
+            }
+        }
+
+        private CompositionResult Compose(TemplateReference source, TextReader? entryReader)
+        {
+            HashSet<TemplateReference> dependencies = [];
+
+            try
+            {
+                return ComposeFragment(source, entryReader, null, dependencies);
+            }
+            catch (SourceException exception)
+            {
+                return new CompositionResult(null, exception, [.. dependencies]);
             }
         }
         #endregion
@@ -125,66 +156,44 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a physical entry template and closes all sources opened by the factory before returning.
         /// </summary>
-        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken = default)
+        public static CompositionResult Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(new TemplateTokenizationCache(), sourceFactory, null, cancellationToken);
+            TemplateComposer composer = new(new TemplateCompositionCache(), sourceFactory, cancellationToken);
 
-            return composer.ComposeFragment
-            (
-                ResolveSource(filePath),
-                null,
-                null
-            );
+            return composer.Compose(ResolveSource(filePath), null);
         }
 
         /// <summary>
-        /// Composes a registered source while caching its referenced sources for the supplied snapshot.
+        /// Composes a registered source, retaining dependencies on both success and failure.
         /// </summary>
-        public static ComposedTemplate Compose
-        (
-            SourceDocument document,
-            TemplateTokenizationCache tokenizationCache,
-            Func<SourceDocument, TextReader> sourceFactory,
-            Action<SourceDocument> sourceObserved,
-            CancellationToken cancellationToken
-        )
+        public static CompositionResult Compose(SourceDocument document, TemplateCompositionCache compositionCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
         {
-            TemplateComposer composer = new(tokenizationCache, sourceFactory, sourceObserved, cancellationToken);
+            TemplateComposer composer = new(compositionCache, sourceFactory, cancellationToken);
 
-            return composer.ComposeFragment
-            (
-                new TemplateSource(document),
-                null,
-                null
-            );
+            return composer.Compose(new TemplateReference(document), null);
         }
 
         /// <summary>
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
-        public static ComposedTemplate Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null, CancellationToken cancellationToken = default) =>
-            Compose(sourceReader, new TemplateTokenizationCache(), sourceFactory, document, cancellationToken);
+        public static CompositionResult Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null, CancellationToken cancellationToken = default) =>
+            Compose(sourceReader, new TemplateCompositionCache(), sourceFactory, document, cancellationToken);
 
         /// <summary>
-        /// Composes caller-owned template text while caching its referenced sources.
+        /// Composes caller-owned template text while caching its referenced sources and completed fragments.
         /// </summary>
-        public static ComposedTemplate Compose
+        public static CompositionResult Compose
         (
             TextReader sourceReader,
-            TemplateTokenizationCache tokenizationCache,
+            TemplateCompositionCache compositionCache,
             Func<SourceDocument, TextReader> sourceFactory,
             SourceDocument? document,
             CancellationToken cancellationToken
         )
         {
-            TemplateComposer composer = new(tokenizationCache, sourceFactory, null, cancellationToken);
+            TemplateComposer composer = new(compositionCache, sourceFactory, cancellationToken);
 
-            return composer.ComposeFragment
-            (
-                new TemplateSource(document),
-                sourceReader,
-                null
-            );
+            return composer.Compose(new TemplateReference(document), sourceReader);
         }
     }
 }

@@ -12,9 +12,14 @@ namespace Pug.Composition
     using Lexer;
 
     /// <summary>
-    /// Contains the complete composition result, independent of the source readers.
+    /// Contains fully composed tokens and namespace imports, independent of the source readers.
     /// </summary>
-    /// <param name="Tokens">The effective tokens, ending with exactly one end-of-source token from the entry template.</param>
-    /// <param name="Usings">The distinct normalized namespaces in first-discovery order.</param>
-    internal sealed record ComposedTemplate(IReadOnlyList<Token> Tokens, IReadOnlyList<NameSyntax> Usings);
+    /// <param name="tokens">The effective tokens, ending with exactly one end-of-source token from the entry template.</param>
+    /// <param name="usings">The distinct normalized namespaces in first-discovery order.</param>
+    internal readonly struct ComposedTemplate(IReadOnlyList<Token> tokens, IReadOnlyCollection<NameSyntax> usings)
+    {
+        public IReadOnlyList<Token> Tokens { get; } = tokens;
+
+        public IReadOnlyCollection<NameSyntax> Usings { get; } = usings;
+    }
 }

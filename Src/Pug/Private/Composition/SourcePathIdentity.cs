@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateSourceIdentity.cs                                                     *
+* SourcePathIdentity.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,7 +15,7 @@ namespace Pug.Composition
     /// Path comparison is case-insensitive on Windows and case-sensitive elsewhere.
     /// File-system aliases such as symbolic links, junctions, and hard links are not resolved.
     /// </remarks>
-    internal readonly struct TemplateSourceIdentity(string? filePath) : IEquatable<TemplateSourceIdentity>
+    internal readonly struct SourcePathIdentity(string? filePath) : IEquatable<SourcePathIdentity>
     {
         private static readonly StringComparer s_filePathComparer = Path.DirectorySeparatorChar is '\\'
             ? StringComparer.OrdinalIgnoreCase
@@ -25,9 +25,9 @@ namespace Pug.Composition
             ? Path.GetFullPath(filePath)
             : null;
 
-        public bool Equals(TemplateSourceIdentity other) => FilePath is not null && s_filePathComparer.Equals(FilePath, other.FilePath);
+        public bool Equals(SourcePathIdentity other) => FilePath is not null && s_filePathComparer.Equals(FilePath, other.FilePath);
 
-        public override bool Equals(object? obj) => obj is TemplateSourceIdentity other && Equals(other);
+        public override bool Equals(object? obj) => obj is SourcePathIdentity other && Equals(other);
 
         public override int GetHashCode() => FilePath is { } path
             ? s_filePathComparer.GetHashCode(path)

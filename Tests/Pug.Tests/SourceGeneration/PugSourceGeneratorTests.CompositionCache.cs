@@ -73,7 +73,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(generation.Template!.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
+                    Assert.That(generation.Template!.Value.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
                     Assert.That(text.CharactersRead, Is.EqualTo(text.Length));
                 }
             );

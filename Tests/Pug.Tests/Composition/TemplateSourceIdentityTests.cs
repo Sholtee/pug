@@ -15,7 +15,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Constructor_ShouldNormalizeRelativePathsAndParentSegments()
         {
-            TemplateSourceIdentity identity = new(Path.Combine("Templates", "Parts", "..", "Page.pug"));
+            SourcePathIdentity identity = new(Path.Combine("Templates", "Parts", "..", "Page.pug"));
 
             Assert.That(identity.FilePath, Is.EqualTo(Path.GetFullPath(Path.Combine("Templates", "Page.pug"))));
         }
@@ -23,7 +23,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Equals_EquivalentPathsShouldHaveEqualHashCodes()
         {
-            TemplateSourceIdentity
+            SourcePathIdentity
                 relative = new(Path.Combine("Templates", ".", "Page.pug")),
                 absolute = new(Path.GetFullPath(Path.Combine("Templates", "Page.pug")));
 
@@ -41,7 +41,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Equals_ShouldUsePlatformPathCaseRules()
         {
-            TemplateSourceIdentity
+            SourcePathIdentity
                 lower = new("page.pug"),
                 upper = new("PAGE.PUG");
             bool caseInsensitive = Path.DirectorySeparatorChar == '\\';
@@ -54,16 +54,16 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Equals_DifferentPathsShouldNotMatch()
         {
-            TemplateSourceIdentity identity = new("Page.pug");
+            SourcePathIdentity identity = new("Page.pug");
 
-            Assert.That(identity.Equals(new TemplateSourceIdentity("Other.pug")), Is.False);
+            Assert.That(identity.Equals(new SourcePathIdentity("Other.pug")), Is.False);
         }
 
         [TestCase(null)]
         [TestCase("")]
         public static void Constructor_WithoutPathShouldHaveNoFileIdentity(string? path)
         {
-            TemplateSourceIdentity identity = new(path);
+            SourcePathIdentity identity = new(path);
 
             Assert.Multiple
             (
@@ -71,9 +71,9 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(identity.FilePath, Is.Null);
                     Assert.That(identity.GetHashCode(), Is.Zero);
-                    Assert.That(identity.Equals(new TemplateSourceIdentity(path)), Is.False);
-                    Assert.That(identity.Equals(new TemplateSourceIdentity("Page.pug")), Is.False);
-                    Assert.That(new TemplateSourceIdentity("Page.pug").Equals(identity), Is.False);
+                    Assert.That(identity.Equals(new SourcePathIdentity(path)), Is.False);
+                    Assert.That(identity.Equals(new SourcePathIdentity("Page.pug")), Is.False);
+                    Assert.That(new SourcePathIdentity("Page.pug").Equals(identity), Is.False);
                 }
             );
         }
@@ -82,7 +82,7 @@ namespace Pug.Composition.Tests
         [TestCase("Page.pug")]
         public static void Equals_UnrelatedObjectsShouldNotMatch(object? other)
         {
-            TemplateSourceIdentity identity = new("Page.pug");
+            SourcePathIdentity identity = new("Page.pug");
 
             Assert.That(identity.Equals(other), Is.False);
         }

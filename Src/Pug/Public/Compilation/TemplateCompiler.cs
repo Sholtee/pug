@@ -51,7 +51,7 @@ namespace Pug.Compilation
 
         private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
 
-        private readonly TemplateTokenizationCache _tokenizationCache = new();
+        private readonly TemplateCompositionCache _compositionCache = new();
 
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
@@ -84,11 +84,11 @@ namespace Pug.Compilation
             ComposedTemplate template = TemplateComposer.Compose
             (
                 source,
-                _tokenizationCache,
+                _compositionCache,
                 options.SourceFactory,
                 document,
                 cancellationToken
-            );
+            ).Template;
 
             CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
             (

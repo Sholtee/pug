@@ -8,9 +8,9 @@ namespace Pug.Composition
     /// <summary>
     /// Identifies a cached source by its normalized path identity and diagnostic name.
     /// </summary>
-    internal readonly record struct TemplateCacheKey(TemplateSourceIdentity Identity, string? Name)
+    internal readonly record struct TemplateCacheKey(SourcePathIdentity Identity, string? Name)
     {
-        public TemplateCacheKey(TemplateSource source) : this(source.Identity, source.Document?.Name)
+        public TemplateCacheKey(TemplateReference source) : this(source.Identity, source.Document?.Name)
         {
         }
     }

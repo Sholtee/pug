@@ -17,7 +17,7 @@ namespace Pug.Composition.Tests
         {
             SourceDocument document = new("LogicalPage.pug", Path.Combine("Templates", "Parts", "..", "Page.pug"));
 
-            TemplateSource source = new(document);
+            TemplateReference source = new(document);
 
             Assert.Multiple
             (
@@ -35,7 +35,7 @@ namespace Pug.Composition.Tests
         {
             SourceDocument document = new("Page.pug");
 
-            TemplateSource source = new(document);
+            TemplateReference source = new(document);
 
             Assert.Multiple
             (
@@ -50,7 +50,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Constructor_WithoutDocumentShouldHaveNoFileIdentity()
         {
-            TemplateSource source = new(null);
+            TemplateReference source = new(null);
 
             Assert.Multiple
             (

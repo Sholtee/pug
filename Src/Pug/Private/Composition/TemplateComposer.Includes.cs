@@ -19,13 +19,12 @@ namespace Pug.Composition
         /// <summary>
         /// Supplies filtered includes as literal pipeless text without interpreting their content as PUG.
         /// </summary>
-        private void AppendLiteralInclude(IncludePathToken include, List<Token> output)
+        private void AppendLiteralInclude(IncludePathToken include, IList<Token> output, ISet<TemplateReference> dependencies)
         {
-            TemplateSource source = ResolveSource(include.Value, include);
+            TemplateReference source = ResolveSource(include.Value, include);
 
-            // Literal includes cannot recurse because their content is never lexed as PUG. Observe them
-            // before opening for failure fingerprints, but do not enter them in the active reference chain.
-            sourceObserved?.Invoke(source.Document!);
+            // Record literal dependencies before opening, without adding them to the active reference chain.
+            dependencies.Add(source);
 
             using SourceReader reader = OpenSource(source, include);
 
@@ -64,26 +63,34 @@ namespace Pug.Composition
         /// <summary>
         /// Appends one completed include while preserving its source locations and namespace discovery order.
         /// </summary>
-        private void AppendTemplateInclude(IncludeToken include, int indentationWidth, List<Token> output, KeyedList<string, NameSyntax> usings)
+        private void AppendTemplateInclude
+        (
+            IncludeToken include,
+            int indentationWidth,
+            IList<Token> output,
+            ISet<NameSyntax> usings,
+            ISet<TemplateReference> dependencies
+        )
         {
-            ComposedTemplate fragment = ComposeFragment
+            CompositionResult fragment = ComposeFragment
             (
                 ResolveSource(include.Value, include),
                 null,
-                include
+                include,
+                dependencies
             );
 
-            AppendUsings(fragment.Usings, usings);
+            AppendUsings(fragment.Template.Usings, usings);
 
             // Skip the included template's end-of-source token so parsing continues after the include.
-            for (int tokenIndex = 0; tokenIndex < fragment.Tokens.Count - 1; tokenIndex++)
+            for (int tokenIndex = 0; tokenIndex < fragment.Template.Tokens.Count - 1; tokenIndex++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 // Adjust indentation for this include location without modifying the cached tokens.
                 output.Add
                 (
-                    fragment.Tokens[tokenIndex].Rebase(indentationWidth)
+                    fragment.Template.Tokens[tokenIndex].Rebase(indentationWidth)
                 );
             }
         }
@@ -93,12 +100,13 @@ namespace Pug.Composition
         /// </summary>
         /// <param name="tokens">The zero-offset body after inheritance has been applied, if any.</param>
         /// <param name="usings">Normalized imports accumulated so far; newly discovered imports are appended once.</param>
+        /// <param name="dependencies">Sources encountered by this fragment, including cached transitive dependencies.</param>
         /// <remarks>
         /// Indentation follows the input stream rather than inserted output.
         /// </remarks>
-        private IReadOnlyList<Token> ComposeIncludes(IReadOnlyList<Token> tokens, KeyedList<string, NameSyntax> usings)
+        private IReadOnlyList<Token> ComposeIncludes(IReadOnlyList<Token> tokens, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
         {
-            List<Token> output = [];
+            List<Token> output = new(tokens.Count);
 
             for (int tokenIndex = 0, currentIndentationWidth = 0; tokenIndex < tokens.Count; tokenIndex++)
             {
@@ -117,11 +125,11 @@ namespace Pug.Composition
                         throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     case IncludePathToken includePath:
-                        AppendLiteralInclude(includePath, output);
+                        AppendLiteralInclude(includePath, output, dependencies);
                         continue;
 
                     case IncludeToken include:
-                        AppendTemplateInclude(include, currentIndentationWidth, output, usings);
+                        AppendTemplateInclude(include, currentIndentationWidth, output, usings, dependencies);
                         continue;
 
                     case IndentationToken indentation:

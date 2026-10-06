@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Pug.Composition
@@ -14,16 +15,15 @@ namespace Pug.Composition
 
     internal sealed partial class TemplateComposer
     {
-        private readonly KeyedList<TemplateSourceIdentity, TemplateSource> _references = new(static source => source.Identity);
+        private readonly KeyedList<SourcePathIdentity, TemplateReference> _references = new(static source => source.Identity);
 
         /// <summary>
-        /// Observes a source and adds it to the active reference chain after checking for cycles.
+        /// Records a dependency and adds it to the active reference chain after checking for cycles.
         /// </summary>
-        private void AddReference(TemplateSource source, KeywordValueToken? reference)
+        private void AddReference(TemplateReference source, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
         {
-            // Observe before validation/opening so failures retain dependency fingerprints. Observation
-            // belongs to traversal rather than loading, since cached tokenization also represents a dependency.
-            sourceObserved?.Invoke(source.Document!);
+            if (source.Identity.FilePath is not null)
+                dependencies.Add(source);
 
             if (_references.Contains(source.Identity))
             {
@@ -36,7 +36,7 @@ namespace Pug.Composition
                     if (referenceChain.Length > 0)
                         referenceChain.Append(c_arrow);
 
-                    TemplateSource referencedSource = _references[index];
+                    TemplateReference referencedSource = _references[index];
                     referenceChain.Append(referencedSource.Document?.Name ?? referencedSource.Identity.FilePath);
                 }
 
@@ -61,48 +61,25 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Captures the caller's active references for later fragment-cache reuse checks.
+        /// Prevents cached fragments from bypassing circular dependency detection.
         /// </summary>
-        private IReadOnlyList<TemplateSourceIdentity> CaptureReferenceContext(int checkpoint)
-        {
-            TemplateSourceIdentity[] referenceContext = new TemplateSourceIdentity[checkpoint];
-
-            for (int index = 0; index < checkpoint; index++)
-                referenceContext[index] = _references[index].Identity;
-
-            return referenceContext;
-        }
-
-        /// <summary>
-        /// Determines whether the current active chain matches the context in which a fragment succeeded.
-        /// </summary>
-        private bool MatchesReferenceContext(IReadOnlyList<TemplateSourceIdentity> referenceContext)
-        {
-            if (referenceContext.Count != _references.Count)
-                return false;
-
-            for (int index = 0; index < _references.Count; index++)
-            {
-                TemplateSourceIdentity
-                    cachedIdentity = referenceContext[index],
-                    activeIdentity = _references[index].Identity;
-
-                // A reader-only entry has no path and never compares equal as a cycle identity. For
-                // cache-context comparison, two pathless slots represent the same entry in this session.
-                if (cachedIdentity.FilePath is null ? activeIdentity.FilePath is not null : !cachedIdentity.Equals(activeIdentity))
-                    return false;
-            }
-
-            return true;
-        }
+        /// <remarks>
+        /// Rejects reuse when a non-literal dependency is already in the active reference chain.
+        /// Composition then traverses the fragment again so <see cref="AddReference"/> can report
+        /// the cycle at the offending directive.
+        /// </remarks>
+        private bool CanReuseFragment(CompositionResult fragment) => !fragment.Dependencies.Any
+        (
+            // Literal sources are dependencies for invalidation, but cannot introduce a cycle.
+            dep => !dep.IsLiteral && _references.Contains(dep.Identity)
+        );
 
         /// <summary>
         /// Restores the caller's active reference chain after a fragment returns or throws.
         /// </summary>
         private void RestoreReferences(int checkpoint)
         {
-            // A fragment can add several inheritance ancestors before expanding its includes. Remove
-            // every reference added by that branch, leaving the caller's context for the next sibling.
+            // A fragment can add several inheritance ancestors before expanding its includes.
             while (_references.Count > checkpoint)
                 _references.RemoveAt(_references.Count - 1);
         }
