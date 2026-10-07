@@ -18,7 +18,7 @@ namespace Pug.Compilation.Tests
     using TestUtilities;
 
     [TestFixture]
-    internal static class TemplateCompilerTests
+    internal static partial class TemplateCompilerTests
     {
         #region Private
         private sealed class TrackingAssemblyLoader : IAssemblyLoader

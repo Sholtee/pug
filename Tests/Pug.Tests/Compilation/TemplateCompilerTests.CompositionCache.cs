@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateCompilerCompositionCacheTests.cs                                      *
+* TemplateCompilerTests.CompositionCache.cs                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,8 +15,7 @@ namespace Pug.Compilation.Tests
 {
     using TestUtilities;
 
-    [TestFixture]
-    internal static class TemplateCompilerCompositionCacheTests
+    internal static partial class TemplateCompilerTests
     {
         #region Private
         private static CompilationOptions CreateOptions(Dictionary<string, string> sources, out Dictionary<string, int> openCounts)

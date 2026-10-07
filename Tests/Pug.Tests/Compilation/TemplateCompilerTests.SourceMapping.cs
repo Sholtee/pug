@@ -1,5 +1,5 @@
 /********************************************************************************
-* SourceMappingTests.cs                                                         *
+* TemplateCompilerTests.SourceMapping.cs                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,8 +15,7 @@ namespace Pug.Compilation.Tests
 {
     using Exceptions;
 
-    [TestFixture]
-    internal static class SourceMappingTests
+    internal static partial class TemplateCompilerTests
     {
         #region Private
         private sealed record ExpectedDiagnostic(string? Code, string Document, int Line, int Column);
