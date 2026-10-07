@@ -57,7 +57,9 @@ Remove unused `using` directives. `IDE0005` is enforced as a build error.
 
 Keep exception messages concise. Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
 
-Place all `out` parameters after every non-`out` parameter in method declarations.
+Place `CancellationToken` parameters last in method, constructor, and delegate declarations. No other parameter, including optional parameters, may follow a cancellation token.
+
+Place all `out` parameters after other input parameters, except that a `CancellationToken` parameter must still be last.
 
 Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
 
