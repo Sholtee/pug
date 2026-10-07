@@ -25,11 +25,11 @@ namespace Pug
         /// </summary>
         /// <remarks>The default registry is empty.</remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-        public ImmutableDictionary<string, FilterDelegate> Filters
+        public ImmutableDictionary<string, AsyncFilterDelegate> Filters
         {
             get;
             init => field = value ?? throw new ArgumentNullException(nameof(value));
-        } = ImmutableDictionary.Create<string, FilterDelegate>(StringComparer.OrdinalIgnoreCase);
+        } = ImmutableDictionary.Create<string, AsyncFilterDelegate>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Gets or initializes a value indicating whether rendered markup is indented.
@@ -80,7 +80,7 @@ namespace Pug
             /// <returns>A copy of the rendering options containing the registered filter.</returns>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">A filter with the same name and a different implementation is already registered.</exception>
-            public TOptions WithFilter(string filterName, FilterDelegate filterDelegate)
+            public TOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
             {
                 return options with
                 {

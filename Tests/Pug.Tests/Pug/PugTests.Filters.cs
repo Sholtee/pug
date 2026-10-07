@@ -14,7 +14,7 @@ namespace Pug.Tests
 {
     internal sealed partial class PugTests
     {
-        private static readonly KeyValuePair<string, FilterDelegate>[] s_filters =
+        private static readonly KeyValuePair<string, AsyncFilterDelegate>[] s_filters =
         [
             new("uppercase", Uppercase),
             new("lowercase", Lowercase),

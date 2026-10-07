@@ -24,9 +24,9 @@ namespace Pug.Runtime
     {
         private static readonly IReadOnlyDictionary<string, object?> s_noArguments = new Dictionary<string, object?>(0);
 
-        private static async ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, string content, IReadOnlyDictionary<string, object?> arguments)
+        private static async ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name, string content, IReadOnlyDictionary<string, object?> arguments)
         {
-            if (!filters.TryGetValue(name, out FilterDelegate? filter))
+            if (!filters.TryGetValue(name, out AsyncFilterDelegate? filter))
                 throw new KeyNotFoundException(string.Format(Resources.Culture, Resources.FilterHelpers_FilterNotFound, name));
 
             htmlWriter.WriteRaw(await filter(content, arguments).ConfigureAwait(false));
@@ -42,7 +42,7 @@ namespace Pug.Runtime
         /// <param name="arguments">The evaluated named arguments in source order.</param>
         /// <returns>A task representing the asynchronous filter invocation and write.</returns>
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
-        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name, object?[] content, KeyValuePair<string, object?>[] arguments)
+        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name, object?[] content, KeyValuePair<string, object?>[] arguments)
         {
             StringBuilder contentBuilder = new();
 
@@ -65,7 +65,7 @@ namespace Pug.Runtime
         /// <param name="name">The registered filter name.</param>
         /// <returns>A task representing the asynchronous filter invocation and write.</returns>
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
-        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, FilterDelegate> filters, string name) =>
+        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name) =>
             WriteAsync(htmlWriter, filters, name, string.Empty, s_noArguments);
     }
 }

@@ -32,7 +32,7 @@ namespace Pug.Compilation.Tests
             SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             using MemoryStream input = new(Encoding.UTF8.GetBytes(source));
 
-            RenderDelegate render = entryPoint switch
+            AsyncRenderDelegate render = entryPoint switch
             {
                 EntryPoint.Stream => compiler.Compile(input, document),
                 EntryPoint.File => compiler.CompileFile(document.FilePath!),

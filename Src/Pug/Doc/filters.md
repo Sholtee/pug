@@ -19,7 +19,8 @@ PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean `true`.
 
-Filters run asynchronously and return trusted markup, which is written without
+Register an `AsyncFilterDelegate` that returns `ValueTask<string>`. Filters run
+asynchronously and return trusted markup, which is written without
 HTML escaping. Filters are responsible for handling untrusted input safely.
 Invoking an unregistered filter throws `KeyNotFoundException`.
 

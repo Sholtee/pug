@@ -74,7 +74,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(options);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
 
-            RenderDelegate render = compiler.Compile(source);
+            AsyncRenderDelegate render = compiler.Compile(source);
 
             Assert.Multiple
             (
@@ -91,7 +91,7 @@ namespace Pug.Compilation.Tests
         {
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p= ElementName"));
 
-            RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source);
+            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source);
 
             Assert.Multiple
             (
@@ -106,7 +106,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_ShouldCompile()
         {
-            RenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text");
+            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text");
 
             Assert.That(render, Is.Not.Null);
         }
@@ -127,7 +127,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_GenericShouldCompile()
         {
-            RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
+            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
 
             Assert.That(render, Is.Not.Null);
         }
@@ -140,7 +140,7 @@ namespace Pug.Compilation.Tests
 
             _ = compiler.CompileText("p First", document);
 
-            RenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document);
+            AsyncRenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document);
 
             string actual = await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
@@ -211,7 +211,7 @@ namespace Pug.Compilation.Tests
                 "p File",
                 path =>
                 {
-                    RenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path);
+                    AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path);
 
                     Assert.That(render, Is.Not.Null);
                 }
@@ -226,7 +226,7 @@ namespace Pug.Compilation.Tests
                 "p= ElementName",
                 path =>
                 {
-                    RenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path);
+                    AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path);
 
                     Assert.That(render, Is.Not.Null);
                 }
@@ -243,7 +243,7 @@ namespace Pug.Compilation.Tests
                 {
                     TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
-                    RenderDelegate<TemplateData>
+                    AsyncRenderDelegate<TemplateData>
                         first = compiler.CompileFile<TemplateData>(path),
                         second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path);
 

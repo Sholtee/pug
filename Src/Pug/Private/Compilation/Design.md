@@ -1,7 +1,7 @@
 # Compiler Design
 
-Runtime compilation turns PUG sources into reusable `RenderDelegate` or
-`RenderDelegate<TModel>` instances. It connects the shared template pipeline to
+Runtime compilation turns PUG sources into reusable `AsyncRenderDelegate` or
+`AsyncRenderDelegate<TModel>` instances. It connects the shared template pipeline to
 C# compilation and assembly loading, so callers can render without managing
 those stages themselves.
 
@@ -39,7 +39,7 @@ flowchart TD
     parseOptions --> compiler
     dependencies --> compiler
     compiler --> loader["Assembly loader: load the compiled renderer"]
-    loader --> output["RenderDelegate / RenderDelegate#60;TModel#62;"]
+    loader --> output["AsyncRenderDelegate / AsyncRenderDelegate#60;TModel#62;"]
 ```
 
 Model-free and typed templates share the same pipeline. Cancellation flows

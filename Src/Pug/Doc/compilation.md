@@ -10,7 +10,7 @@ using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
+AsyncRenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
 await page(output, new RenderingOptions<PageData> { Model = data });
 ```
@@ -20,7 +20,7 @@ argument. Its renderer accepts non-generic `RenderingOptions` containing the fil
 registry:
 
 ```csharp
-RenderDelegate greeting = compiler.CompileText("h1 Hello");
+AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new RenderingOptions());
 ```
 
@@ -30,7 +30,7 @@ token. Cancelling compilation throws `OperationCanceledException`:
 ```csharp
 using System.Threading;
 
-RenderDelegate<PageData> page = compiler.CompileFile<PageData>
+AsyncRenderDelegate<PageData> page = compiler.CompileFile<PageData>
 (
     "Views/Page.pug",
     cancellationToken

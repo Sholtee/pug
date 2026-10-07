@@ -85,7 +85,7 @@ namespace Pug.SourceGeneration
                 (
                     PropertyDeclaration
                     (
-                        CreateType(dependencyCollector: null, typeof(RenderDelegate<>), dataType),
+                        CreateType(dependencyCollector: null, typeof(AsyncRenderDelegate<>), dataType),
                         Identifier(memberName)
                     )
                     .WithModifiers

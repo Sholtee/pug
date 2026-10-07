@@ -18,14 +18,14 @@ Studio Package Manager Console, and project-file instructions.
 ### Compile and render a template
 
 `TemplateCompiler` can compile template text, files, and UTF-8 streams into
-reusable render delegates:
+reusable asynchronous render delegates:
 
 ```csharp
 using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate greeting = compiler.CompileText("h1 Hello");
+AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
 
 string html = await greeting.RenderStringAsync(new RenderingOptions());
 // html is "<h1>Hello</h1>".
@@ -51,7 +51,7 @@ properties are available directly in template expressions:
 public sealed record PageData(string Title);
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
+AsyncRenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
 
 string html = await page.RenderStringAsync(new RenderingOptions<PageData> { Model = new PageData("Welcome") });
 // html is "<h1>Welcome</h1>".

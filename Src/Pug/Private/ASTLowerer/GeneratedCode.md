@@ -70,7 +70,7 @@ using System.Linq;
 Runtime compilation specifies the data type in its generic contract:
 
 ```csharp
-global::Pug.RenderDelegate<TModel> Compile<TModel>(global::System.IO.Stream source);
+global::Pug.AsyncRenderDelegate<TModel> Compile<TModel>(global::System.IO.Stream source);
 ```
 
 Model-free compilation uses the same contract with an internal `System.Object`

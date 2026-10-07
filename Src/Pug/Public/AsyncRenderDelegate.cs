@@ -1,5 +1,5 @@
 /********************************************************************************
-* RenderDelegate.cs                                                             *
+* AsyncRenderDelegate.cs                                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -11,27 +11,27 @@ using System.Threading.Tasks;
 namespace Pug
 {
     /// <summary>
-    /// Represents a compiled template renderer that does not require model data.
+    /// Represents an asynchronous compiled template renderer that does not require model data.
     /// </summary>
     /// <param name="output">The stream receiving UTF-8 markup. The renderer leaves it open.</param>
     /// <param name="options">The render settings, including registered filters.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
     /// <example>
     /// <code>
-    /// RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
+    /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
     /// await render(output, new RenderingOptions());
     /// </code>
     /// </example>
-    public delegate ValueTask RenderDelegate(Stream output, RenderingOptions options);
+    public delegate ValueTask AsyncRenderDelegate(Stream output, RenderingOptions options);
 
     /// <summary>
-    /// Represents a compiled template renderer.
+    /// Represents an asynchronous compiled template renderer.
     /// </summary>
     /// <typeparam name="TModel">The template model type.</typeparam>
     /// <param name="output">The <see cref="Stream"/> into which the renderer writes the output.</param>
     /// <param name="options">The strongly typed render options.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
-    public delegate ValueTask RenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
+    public delegate ValueTask AsyncRenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
 
     /// <summary>
     /// Provides methods for rendering compiled templates to strings.
@@ -40,7 +40,7 @@ namespace Pug
     /// These methods buffer the complete UTF-8 output before returning it as a string.
     /// Invoke the render delegate with an output stream when the markup does not need to be kept in memory.
     /// </remarks>
-    public static class RenderDelegateExtensions
+    public static class AsyncRenderDelegateExtensions
     {
         #region Private
         private static async ValueTask<string> RenderStringAsyncCore<TOptions>(Func<Stream, TOptions, ValueTask> del, TOptions options) where TOptions : RenderingOptions
@@ -68,12 +68,12 @@ namespace Pug
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code>
-        /// RenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title");
+        /// AsyncRenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title");
         /// string html = await render.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData("Welcome") });
         /// // PageData is a public model type with a readable Title property.
         /// </code>
         /// </example>
-        public static ValueTask<string> RenderStringAsync<TModel>(this RenderDelegate<TModel> self, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore
+        public static ValueTask<string> RenderStringAsync<TModel>(this AsyncRenderDelegate<TModel> self, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore
         (
             (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
             options ?? throw new ArgumentNullException(nameof(options))
@@ -88,12 +88,12 @@ namespace Pug
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code>
-        /// RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
+        /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
         /// string html = await render.RenderStringAsync(new RenderingOptions());
         /// // html is "&lt;h1&gt;Hello&lt;/h1&gt;".
         /// </code>
         /// </example>
-        public static ValueTask<string> RenderStringAsync(this RenderDelegate self, RenderingOptions options) => RenderStringAsyncCore
+        public static ValueTask<string> RenderStringAsync(this AsyncRenderDelegate self, RenderingOptions options) => RenderStringAsyncCore
         (
             (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
             options ?? throw new ArgumentNullException(nameof(options))

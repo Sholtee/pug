@@ -1,5 +1,5 @@
 /********************************************************************************
-* RenderDelegateExtensionsTests.cs                                              *
+* AsyncRenderDelegateExtensionsTests.cs                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -16,14 +16,14 @@ namespace Pug.Tests
 {
     [TestFixture(false)]
     [TestFixture(true)]
-    internal sealed class RenderDelegateExtensionsTests(bool typed)
+    internal sealed class AsyncRenderDelegateExtensionsTests(bool typed)
     {
-        private ValueTask<string> Render(RenderDelegate renderer, RenderingOptions<string> options)
+        private ValueTask<string> Render(AsyncRenderDelegate renderer, RenderingOptions<string> options)
         {
             if (!typed)
                 return renderer.RenderStringAsync(options);
 
-            RenderDelegate<string> typedRenderer = (output, receivedOptions) => renderer(output, receivedOptions);
+            AsyncRenderDelegate<string> typedRenderer = (output, receivedOptions) => renderer(output, receivedOptions);
             return typedRenderer.RenderStringAsync(options);
         }
 
@@ -45,7 +45,7 @@ namespace Pug.Tests
         public async Task RenderStringAsync_ShouldPassOptionsUnchanged()
         {
             RenderingOptions<string> options = new() { Model = "page data", PrettyPrint = true };
-            Mock<RenderDelegate> renderer = new();
+            Mock<AsyncRenderDelegate> renderer = new();
             renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>())).Returns(default(ValueTask));
 
             await Render(renderer.Object, options).ConfigureAwait(false);
@@ -61,7 +61,7 @@ namespace Pug.Tests
         public void RenderStringAsync_ShouldPropagateRendererException([Values] bool faultedTask)
         {
             InvalidOperationException expected = new();
-            Mock<RenderDelegate> renderer = new(MockBehavior.Strict);
+            Mock<AsyncRenderDelegate> renderer = new(MockBehavior.Strict);
             var invocation = renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()));
 
             if (faultedTask)
@@ -80,7 +80,7 @@ namespace Pug.Tests
         [Test]
         public async Task RenderStringAsync_ShouldDisposeOutputAfterRendering([Values] bool fails)
         {
-            Mock<RenderDelegate> renderer = new();
+            Mock<AsyncRenderDelegate> renderer = new();
             renderer
                 .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()))
                 .Returns(fails ? new ValueTask(Task.FromException(new InvalidOperationException())) : default);
@@ -102,9 +102,9 @@ namespace Pug.Tests
                 async () =>
                 {
                     if (typed)
-                        await ((RenderDelegate<string>) null!).RenderStringAsync(new RenderingOptions<string> { Model = "unused" }).ConfigureAwait(false);
+                        await ((AsyncRenderDelegate<string>) null!).RenderStringAsync(new RenderingOptions<string> { Model = "unused" }).ConfigureAwait(false);
                     else
-                        await ((RenderDelegate) null!).RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+                        await ((AsyncRenderDelegate) null!).RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
                 }
             );
 
@@ -114,7 +114,7 @@ namespace Pug.Tests
         [Test]
         public void RenderStringAsync_ShouldRejectNullOptionsBeforeInvokingRenderer()
         {
-            Mock<RenderDelegate> renderer = new();
+            Mock<AsyncRenderDelegate> renderer = new();
 
             ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>(() => Render(renderer.Object, null!).AsTask());
 

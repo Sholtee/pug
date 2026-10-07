@@ -35,10 +35,10 @@ namespace Pug.Compilation
     /// <example>
     /// <code>
     /// TemplateCompiler compiler = new(CompilationOptions.Default);
-    /// RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
+    /// AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
     /// await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
     ///
-    /// RenderDelegate greeting = compiler.CompileText("h1 Hello");
+    /// AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
     /// await greeting(output, new RenderingOptions());
     /// </code>
     /// </example>
@@ -57,7 +57,7 @@ namespace Pug.Compilation
 
         private readonly CSharpParseOptions _parseOptions = new(options.ParsedLanguageVersion);
 
-        private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
+        private static AsyncRenderDelegate WithoutData(AsyncRenderDelegate<object> render) => (output, options) => render
         (
             output,
             new RenderingOptions<object>
@@ -68,7 +68,7 @@ namespace Pug.Compilation
             }
         );
 
-        private RenderDelegate<TModel> Compile<TModel>(TextReader source, SourceDocument? document, CancellationToken cancellationToken) where TModel : notnull
+        private AsyncRenderDelegate<TModel> Compile<TModel>(TextReader source, SourceDocument? document, CancellationToken cancellationToken) where TModel : notnull
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -119,9 +119,9 @@ namespace Pug.Compilation
 
             Assembly assembly = options.AssemblyLoader.Load(typeof(TModel).Assembly, image);
 
-            return (RenderDelegate<TModel>) Delegate.CreateDelegate
+            return (AsyncRenderDelegate<TModel>) Delegate.CreateDelegate
             (
-                typeof(RenderDelegate<TModel>),
+                typeof(AsyncRenderDelegate<TModel>),
                 assembly.GetType
                 (
                     $"{DocumentLowerer.Namespace.Name}.{request.GeneratedTypeName}",
@@ -148,7 +148,7 @@ namespace Pug.Compilation
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate Compile(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) => WithoutData(Compile<object>(source, document, cancellationToken));
+        public AsyncRenderDelegate Compile(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) => WithoutData(Compile<object>(source, document, cancellationToken));
 
         /// <summary>
         /// Compiles a source stream into a strongly typed renderer.
@@ -165,7 +165,7 @@ namespace Pug.Compilation
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TModel> Compile<TModel>(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
+        public AsyncRenderDelegate<TModel> Compile<TModel>(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
         {
             using StreamReader reader = new
             (
@@ -191,7 +191,7 @@ namespace Pug.Compilation
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate CompileText(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) => WithoutData(CompileText<object>(source, document, cancellationToken));
+        public AsyncRenderDelegate CompileText(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) => WithoutData(CompileText<object>(source, document, cancellationToken));
 
         /// <summary>
         /// Compiles template text into a strongly typed renderer.
@@ -207,7 +207,7 @@ namespace Pug.Compilation
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TModel> CompileText<TModel>(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
+        public AsyncRenderDelegate<TModel> CompileText<TModel>(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull
         {
             using StringReader reader = new(source);
             return Compile<TModel>(reader, document, cancellationToken);
@@ -228,7 +228,7 @@ namespace Pug.Compilation
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate CompileFile(string path, CancellationToken cancellationToken = default) => WithoutData(CompileFile<object>(path, cancellationToken));
+        public AsyncRenderDelegate CompileFile(string path, CancellationToken cancellationToken = default) => WithoutData(CompileFile<object>(path, cancellationToken));
 
         /// <summary>
         /// Compiles a template file into a strongly typed renderer.
@@ -246,7 +246,7 @@ namespace Pug.Compilation
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-        public RenderDelegate<TModel> CompileFile<TModel>(string path, CancellationToken cancellationToken = default) where TModel : notnull
+        public AsyncRenderDelegate<TModel> CompileFile<TModel>(string path, CancellationToken cancellationToken = default) where TModel : notnull
         {
             SourceDocument document = new(path, Path.GetFullPath(path));
             using TextReader reader = options.SourceFactory(document);

@@ -6,7 +6,7 @@ code, attributes, and control flow.
 ## Data scope
 
 Runtime compilation declares its data contract through
-`Compile<TModel>(Stream)`, which returns `RenderDelegate<TModel>`.
+`Compile<TModel>(Stream)`, which returns `AsyncRenderDelegate<TModel>`.
 Source-generated templates declare the same contract at assembly scope:
 
 ```csharp
