@@ -85,6 +85,9 @@ and Native AOT.
 
 Source generation requires C# 8.0 or later. If your templates use newer C#
 features, configure your project to use the corresponding language version.
+Embedded C# in templates, includes, and layouts uses your project's C# parse
+options, including `LangVersion` and preprocessor symbols from `DefineConstants`.
+Changing these settings regenerates the templates.
 
 See [reserved generated names](data-and-csharp.md#reserved-generated-names)
 to configure the source generator's internal-name prefix.

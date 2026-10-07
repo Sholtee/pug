@@ -11,9 +11,13 @@ See [Composition/Design.md](../Composition/Design.md) for template composition,
 
 ## Key classes
 
-The generator works with stable snapshots of declarations, configuration, and
-registered sources. Cached inputs and results must remain unchanged when a new
-snapshot arrives from the build host.
+The generator works with stable snapshots of declarations, configuration, C#
+parse options, and registered sources. Cached inputs and results must remain
+unchanged when a new snapshot arrives from the build host.
+
+Every generation retains its source snapshot, C# parse options, lowering request,
+and generation identity, including on failure. A composed template and lowered
+implementation become available only after their respective stages succeed.
 
 | Class | Purpose |
 | --- | --- |
@@ -25,8 +29,9 @@ snapshot arrives from the build host.
 | [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Publishes named template exports and their catalog metadata. |
 | [GeneratorDiagnostics](GeneratorDiagnostics.cs) | Defines the generator's diagnostic IDs and messages. |
 
-The generator supplies the model description and source access to the shared
-pipeline. `TemplateComposer` owns includes and inheritance, `Parser` owns template
+The generator supplies the model description, source access, and the consumer's
+`CSharpParseOptions` from `ParseOptionsProvider` to the shared pipeline.
+`TemplateComposer` owns includes and inheritance, `Parser` owns template
 structure, and `DocumentLowerer` owns translation to C#. `TemplateCatalogEmitter`
 adds the public catalog. The consumer's C# compiler owns assembly references and
 compilation of the published sources.
@@ -41,6 +46,7 @@ flowchart TD
     declarations --> generator["PugSourceGenerator: coordinate generation and reuse"]
     sources --> generator
     options --> generator
+    parseOptions["Consumer C# parse options"] --> generator
     generator --> pipeline["Shared composition, parsing, and lowering"]
     pipeline --> result["TemplateGeneration: result, diagnostics, and dependencies"]
     result --> implementations["C# template implementations"]
@@ -52,17 +58,22 @@ flowchart TD
 ## Change tracking and caching
 
 The IDE or build host supplies updated declarations, model types, registered
-files, and analyzer configuration. Reuse has two distinct scopes:
+files, analyzer configuration, and C# parse options. Reuse has two distinct scopes:
 
 | Reused result | Lifetime and validity |
 | --- | --- |
-| Parsing and lowering | May survive generation updates while the entry path, model shape, variable prefix, and dependency fingerprints remain unchanged. |
+| Parsing and lowering | May survive generation updates while the entry path, model shape, variable prefix, C# parse options, and dependency fingerprints remain unchanged. |
 | Referenced-template tokenization and completed fragments | Shared across templates and model types within one generation iteration's stable file snapshot. A new iteration receives a fresh cache. |
 
 An unrelated file edit may leave parsing and lowering results reusable. Failed
 results also retain their dependencies: correcting invalid content or registering
 a missing source must invalidate the affected result. Cached failure must never
 hide a relevant input change.
+
+Embedded C# in entries, includes, and layouts uses the same consumer parse
+options. Changes to those options, including language version and preprocessor
+symbols, invalidate successful and failed generation results. Equivalent parse
+options preserve reuse.
 
 Each generation iteration owns a fresh
 [TemplateCompositionCache](../Composition/TemplateCompositionCache.cs), shared by

@@ -59,17 +59,17 @@ namespace Pug.Lexer
                 parameters.Any
                 (
                     static parameter => parameter is
-                    // ([Attribute] int item)
-                    { AttributeLists.Count: > 0 } or
+                        // ([Attribute] int item)
+                        { AttributeLists.Count: > 0 } or
 
-                    // (ref int item)
-                    { Modifiers.Count: > 0 } or
+                        // (ref int item)
+                        { Modifiers.Count: > 0 } or
 
-                    // (var item)
-                    { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
+                        // (var item)
+                        { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
 
-                    // (int item = 0)
-                    { Default: not null }
+                        // (int item = 0)
+                        { Default: not null }
                 )
             )
                 throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + declarations.OpenParenToken.SpanStart), source.Document);
