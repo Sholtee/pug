@@ -49,6 +49,10 @@ Write public documentation, especially `Src/Pug/Doc/*.md`, from the library user
 
 Include technical details only when they help users write templates, integrate the library, make a usage decision, or troubleshoot a problem. Omit internal representations, compiler phases, generated-code structure, and implementation rationale when they do not affect usage. Document relevant architectural responsibilities, relationships, constraints, and design rationale in internal `Design.md` files under the Design Documentation contract above; keep implementation mechanics in source documentation.
 
+## File Headers
+
+When adding a new file, include the repository-standard file header for that file type from the start. Use an existing file of the same type as the template, preserving its copyright and license text and adapting any file-specific metadata. Do not omit headers from new source files, tests, benchmarks, or scripts, or defer adding them until later.
+
 ## Internal Code Conventions
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
@@ -165,6 +169,7 @@ Do not claim to know exactly what would be discarded. For discarded context, des
 
 Before considering a change complete, verify the items that apply:
 
+- Every new file has the repository-standard header for its file type.
 - Documentation is still accurate after every code or project-structure modification.
 - The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
 - Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
