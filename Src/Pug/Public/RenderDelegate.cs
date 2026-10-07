@@ -34,10 +34,15 @@ namespace Pug
     public delegate ValueTask RenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
 
     /// <summary>
-    /// 
+    /// Provides methods for rendering compiled templates to strings.
     /// </summary>
+    /// <remarks>
+    /// These methods buffer the complete UTF-8 output before returning it as a string.
+    /// Invoke the render delegate with an output stream when the markup does not need to be kept in memory.
+    /// </remarks>
     public static class RenderDelegateExtensions
     {
+        #region Private
         private static async ValueTask<string> RenderStringAsyncCore<TOptions>(Func<Stream, TOptions, ValueTask> del, TOptions options) where TOptions : RenderingOptions
         {
             using MemoryStream output = new();
@@ -51,23 +56,47 @@ namespace Pug
                 checked((int) output.Length)
             );
         }
+        #endregion
 
         /// <summary>
-        /// 
+        /// Renders a compiled template with model data to a string asynchronously.
         /// </summary>
-        /// <typeparam name="TModel"></typeparam>
-        /// <param name="renderDelegate"></param>
-        /// <param name="options"></param>
-        /// <returns></returns>
-        public static ValueTask<string> RenderStringAsync<TModel>(this RenderDelegate<TModel> renderDelegate, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore(renderDelegate.Invoke, options);
-
+        /// <typeparam name="TModel">The template model type.</typeparam>
+        /// <param name="self">The compiled template renderer.</param>
+        /// <param name="options">The model and render settings, including registered filters.</param>
+        /// <returns>An operation whose result is the complete rendered markup.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code>
+        /// RenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title");
+        /// string html = await render.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData("Welcome") });
+        /// // PageData is a public model type with a readable Title property.
+        /// </code>
+        /// </example>
+        public static ValueTask<string> RenderStringAsync<TModel>(this RenderDelegate<TModel> self, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore
+        (
+            (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
+            options ?? throw new ArgumentNullException(nameof(options))
+        );
 
         /// <summary>
-        /// 
+        /// Renders a compiled template that does not require model data to a string asynchronously.
         /// </summary>
-        /// <param name="renderDelegate"></param>
-        /// <param name="options"></param>
-        /// <returns></returns>
-        public static ValueTask<string> RenderStringAsync(this RenderDelegate renderDelegate, RenderingOptions options) => RenderStringAsyncCore(renderDelegate.Invoke, options);
+        /// <param name="self">The compiled template renderer.</param>
+        /// <param name="options">The render settings, including registered filters.</param>
+        /// <returns>An operation whose result is the complete rendered markup.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code>
+        /// RenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
+        /// string html = await render.RenderStringAsync(new RenderingOptions());
+        /// // html is "&lt;h1&gt;Hello&lt;/h1&gt;".
+        /// </code>
+        /// </example>
+        public static ValueTask<string> RenderStringAsync(this RenderDelegate self, RenderingOptions options) => RenderStringAsyncCore
+        (
+            (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
+            options ?? throw new ArgumentNullException(nameof(options))
+        );
     }
 }

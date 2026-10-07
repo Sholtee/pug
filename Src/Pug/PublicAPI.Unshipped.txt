@@ -124,8 +124,8 @@ Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
 static Pug.Compilation.CompilationOptions.operator !=(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.operator ==(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
 static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
-static Pug.RenderDelegateExtensions.RenderStringAsync(this Pug.RenderDelegate! renderDelegate, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask<string!>
-static Pug.RenderDelegateExtensions.RenderStringAsync<TModel>(this Pug.RenderDelegate<TModel>! renderDelegate, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask<string!>
+static Pug.RenderDelegateExtensions.RenderStringAsync(this Pug.RenderDelegate! self, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask<string!>
+static Pug.RenderDelegateExtensions.RenderStringAsync<TModel>(this Pug.RenderDelegate<TModel>! self, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask<string!>
 static Pug.RenderingOptions.operator !=(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
 static Pug.RenderingOptions.operator ==(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
 static Pug.RenderingOptions<TModel>.operator !=(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool

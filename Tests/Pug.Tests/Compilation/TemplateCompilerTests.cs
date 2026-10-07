@@ -142,10 +142,9 @@ namespace Pug.Compilation.Tests
 
             RenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document);
 
-            using MemoryStream output = new();
-            await render(output, new RenderingOptions()).ConfigureAwait(false);
+            string actual = await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
-            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Second</p>"));
+            Assert.That(actual, Is.EqualTo("<p>Second</p>"));
         }
 
         [Test]
