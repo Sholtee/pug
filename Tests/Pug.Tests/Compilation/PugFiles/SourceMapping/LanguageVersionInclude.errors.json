@@ -1,0 +1,11 @@
+{
+  "LanguageVersion": "8.0",
+  "Diagnostics": [
+    {
+      "Code": "CS8400",
+      "Document": "LanguageVersionTargetTypedNew.pug",
+      "Line": 2,
+      "Column": 17
+    }
+  ]
+}

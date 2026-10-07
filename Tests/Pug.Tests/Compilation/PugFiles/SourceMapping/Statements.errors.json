@@ -1,20 +1,22 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "Statements.pug",
-    "Line": 1,
-    "Column": 7
-  },
-  {
-    "Code": "CS0103",
-    "Document": "Statements.pug",
-    "Line": 3,
-    "Column": 7
-  },
-  {
-    "Code": "CS0103",
-    "Document": "Statements.pug",
-    "Line": 4,
-    "Column": 7
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "Statements.pug",
+      "Line": 1,
+      "Column": 7
+    },
+    {
+      "Code": "CS0103",
+      "Document": "Statements.pug",
+      "Line": 3,
+      "Column": 7
+    },
+    {
+      "Code": "CS0103",
+      "Document": "Statements.pug",
+      "Line": 4,
+      "Column": 7
+    }
+  ]
+}
