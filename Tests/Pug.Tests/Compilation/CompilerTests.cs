@@ -21,24 +21,27 @@ namespace Pug.Compilation.Tests
     [TestFixture]
     internal static class CompilerTests
     {
-        private static Assembly Compile(string source, CancellationToken cancellationToken = default)
+        #region Private
+        private static Assembly Compile(string source, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
         {
             using MemoryStream output = new();
-
+ 
             Compiler.Emit
             (
                 CSharpSyntaxTree
-                    .ParseText(source, cancellationToken: CancellationToken.None)
+                    // Parse with Latest so the selected version is checked independently during emission.
+                    .ParseText(source, new CSharpParseOptions(LanguageVersion.Latest), cancellationToken: CancellationToken.None)
                     .GetCompilationUnitRoot(CancellationToken.None),
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
-                null,
+                parseOptions,
                 output,
                 cancellationToken
             );
 
             return Assembly.Load(output.ToArray());
         }
+        #endregion
 
         [Test]
         public static void Emit_ShouldCompileAnAssembly()
@@ -55,7 +58,7 @@ namespace Pug.Compilation.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () => Compile("public sealed class GeneratedType { }", cancellationToken)
+                () => Compile("public sealed class GeneratedType { }", cancellationToken: cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
@@ -72,6 +75,32 @@ namespace Pug.Compilation.Tests
                 Assert.That(exception.Errors, Has.Some.Property(nameof(Diagnostic.Id)).EqualTo("CS1513"));
                 Assert.That(exception.Errors, Is.All.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
             });
+        }
+
+        private const string c_targetTypeNew = "public static class GeneratedType { public static string Create() => new('x', 3); }";
+
+        [Test]
+        public static void Emit_ShouldFailOnUnsupportedLanguageFeature()
+        {
+            CompilationException exception = Assert.Throws<CompilationException>
+            (
+                () => Compile(c_targetTypeNew, new CSharpParseOptions(LanguageVersion.CSharp8))
+            )!;
+
+            Assert.That(exception.Errors, Has.Some.Property(nameof(Diagnostic.Id)).EqualTo("CS8400"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Emit_ShouldAcceptSupportedLanguageFeature(bool explicitVersion)
+        {
+            Assembly assembly = Compile
+            (
+                c_targetTypeNew,
+                explicitVersion ? new CSharpParseOptions(LanguageVersion.CSharp9) : null
+            );
+
+            Assert.That(assembly.GetExportedTypes().Single().GetMethod("Create")!.Invoke(null, null), Is.EqualTo("xxx"));
         }
     }
 }
