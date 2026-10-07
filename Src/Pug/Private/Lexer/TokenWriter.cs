@@ -29,6 +29,7 @@ namespace Pug.Lexer
         private readonly TextWriter _writer = writer;
 
         private int _indentationWidth;
+
         private OutputState _state;
 
         private bool IsLineStart => _state is OutputState.Start or OutputState.PipelessStart;
@@ -68,9 +69,7 @@ namespace Pug.Lexer
                 return;
             }
 
-            int valueStart = 0;
-
-            while (valueStart < value.Length)
+            for (int valueStart = 0; valueStart < value.Length;)
             {
                 int
                     relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
@@ -83,8 +82,7 @@ namespace Pug.Lexer
                     if (IsLineStart)
                         WriteIndentation(_indentationWidth);
 
-                    string line = value.Substring(valueStart, valueEnd - valueStart);
-                    _writer.Write(line);
+                    _writer.Write(value[valueStart..valueEnd]);
                 }
 
                 if (valueEnd == value.Length)
