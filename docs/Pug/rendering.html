@@ -69,7 +69,26 @@
         <article data-uid="">
 <h1 id="rendering-options">Rendering options</h1>
 
-<p>PUG renderers emit UTF-8 markup and leave the supplied output stream open.</p>
+<p>PUG templates can render to a string or write markup directly to a stream.</p>
+<h2 id="render-to-a-string">Render to a string</h2>
+<p>Import <code>Pug</code> and call <code>RenderStringAsync</code> when you need the complete HTML as a
+string:</p>
+<pre><code class="lang-csharp">using Pug;
+
+string html = await greeting.RenderStringAsync(new RenderingOptions());
+</code></pre>
+<p>For a template with model data, pass strongly typed options:</p>
+<pre><code class="lang-csharp">string html = await greeting.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = data });
+</code></pre>
+<p>Both runtime-compiled and source-generated render delegates support this
+extension. It uses the same model, filters, and pretty-printing settings as
+rendering to a stream.</p>
+<p>String rendering buffers the complete output in memory.</p>
+<h2 id="render-to-a-stream">Render to a stream</h2>
+<p>Invoke the render delegate with a stream to write directly to a file or response.
+PUG writes UTF-8 markup and leaves the supplied stream open:</p>
+<pre><code class="lang-csharp">await greeting(output, new RenderingOptions());
+</code></pre>
 <h2 id="pretty-printing">Pretty printing</h2>
 <p>Renderers emit compact markup by default. Set <code>RenderingOptions.PrettyPrint</code> to indent
 nested markup:</p>

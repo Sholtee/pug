@@ -141,10 +141,10 @@ Class TemplateCompiler  <a class="header-action link-secondary" title="View sour
 
   <h2 id="Pug_Compilation_TemplateCompiler_examples">Examples</h2>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
+AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
 await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 
-RenderDelegate greeting = compiler.CompileText("h1 Hello");
+AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new RenderingOptions());</code></pre>
 
 
@@ -194,10 +194,10 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section" id="Pug_Compilation_TemplateCompiler__ctor_Pug_Compilation_CompilationOptions__examples">Examples</h4>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
+AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
 await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 
-RenderDelegate greeting = compiler.CompileText("h1 Hello");
+AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
 await greeting(output, new RenderingOptions());</code></pre>
 
 
@@ -231,7 +231,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate Compile(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate Compile(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -249,7 +249,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate.html">RenderDelegate</a></dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate.html">AsyncRenderDelegate</a></dt>
     <dd><p>A reusable renderer that accepts non-generic render options.</p>
 </dd>
   </dl>
@@ -300,7 +300,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate CompileFile(string path, CancellationToken cancellationToken = default)</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate CompileFile(string path, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -315,7 +315,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate.html">RenderDelegate</a></dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate.html">AsyncRenderDelegate</a></dt>
     <dd><p>A reusable renderer that accepts non-generic render options.</p>
 </dd>
   </dl>
@@ -372,7 +372,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; CompileFile&lt;TModel&gt;(string path, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate&lt;TModel&gt; CompileFile&lt;TModel&gt;(string path, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -387,7 +387,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate-1.html">AsyncRenderDelegate</a>&lt;TModel&gt;</dt>
     <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>
@@ -450,7 +450,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate CompileText(string source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate CompileText(string source, SourceDocument? document = null, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -468,7 +468,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate.html">RenderDelegate</a></dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate.html">AsyncRenderDelegate</a></dt>
     <dd><p>A reusable renderer that accepts non-generic render options.</p>
 </dd>
   </dl>
@@ -516,7 +516,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; CompileText&lt;TModel&gt;(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate&lt;TModel&gt; CompileText&lt;TModel&gt;(string source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -534,7 +534,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate-1.html">AsyncRenderDelegate</a>&lt;TModel&gt;</dt>
     <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>
@@ -588,7 +588,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderDelegate&lt;TModel&gt; Compile&lt;TModel&gt;(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate&lt;TModel&gt; Compile&lt;TModel&gt;(Stream source, SourceDocument? document = null, CancellationToken cancellationToken = default) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -606,7 +606,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.RenderDelegate-1.html">RenderDelegate</a>&lt;TModel&gt;</dt>
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate-1.html">AsyncRenderDelegate</a>&lt;TModel&gt;</dt>
     <dd><p>A reusable renderer accepting <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a>.</p>
 </dd>
   </dl>

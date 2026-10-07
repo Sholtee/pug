@@ -84,7 +84,8 @@ options = options.WithFilter(&quot;markdown&quot;, RenderMarkdownAsync);
 PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean <code>true</code>.</p>
-<p>Filters run asynchronously and return trusted markup, which is written without
+<p>Register an <code>AsyncFilterDelegate</code> that returns <code>ValueTask&lt;string&gt;</code>. Filters run
+asynchronously and return trusted markup, which is written without
 HTML escaping. Filters are responsible for handling untrusted input safely.
 Invoking an unregistered filter throws <code>KeyNotFoundException</code>.</p>
 <h2 id="filtered-includes">Filtered includes</h2>

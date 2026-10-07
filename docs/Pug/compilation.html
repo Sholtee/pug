@@ -77,21 +77,21 @@ so the model type is part of the compilation call:</p>
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
+AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
 
 await page(output, new RenderingOptions&lt;PageData&gt; { Model = data });
 </code></pre>
 <p>A template that does not use model data can be compiled without a type
 argument. Its renderer accepts non-generic <code>RenderingOptions</code> containing the filter
 registry:</p>
-<pre><code class="lang-csharp">RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+<pre><code class="lang-csharp">AsyncRenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 await greeting(output, new RenderingOptions());
 </code></pre>
 <p>Every <code>TemplateCompiler</code> compilation method accepts an optional cancellation
 token. Cancelling compilation throws <code>OperationCanceledException</code>:</p>
 <pre><code class="lang-csharp">using System.Threading;
 
-RenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;
+AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;
 (
     &quot;Views/Page.pug&quot;,
     cancellationToken

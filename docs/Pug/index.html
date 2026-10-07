@@ -81,21 +81,19 @@ NuGet. See the <a href="installation.html">installation guide</a> for .NET CLI, 
 Studio Package Manager Console, and project-file instructions.</p>
 <h3 id="compile-and-render-a-template">Compile and render a template</h3>
 <p><code>TemplateCompiler</code> can compile template text, files, and UTF-8 streams into
-reusable render delegates:</p>
-<pre><code class="lang-csharp">using System.IO;
-using System.Text;
-
-using Pug;
+reusable asynchronous render delegates:</p>
+<pre><code class="lang-csharp">using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+AsyncRenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 
-using MemoryStream output = new();
-await greeting(output, new RenderingOptions());
-
-string html = Encoding.UTF8.GetString(output.ToArray());
+string html = await greeting.RenderStringAsync(new RenderingOptions());
+// html is &quot;&lt;h1&gt;Hello&lt;/h1&gt;&quot;.
 </code></pre>
+<p><code>RenderStringAsync</code> returns the complete rendered markup as a string. To write
+directly to a stream, call <code>await greeting(output, options)</code> instead. See
+<a href="rendering.html">rendering options</a> for output choices and pretty printing.</p>
 <p>Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 <code>TemplateCompiler</code> also reuses cached include fragments and inherited layouts
 across compilations. All referenced sources, including filtered literal includes,
@@ -108,10 +106,10 @@ properties are available directly in template expressions:</p>
 <pre><code class="lang-csharp">public sealed record PageData(string Title);
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
+AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
 
-using MemoryStream output = new();
-await page(output, new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
+string html = await page.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
+// html is &quot;&lt;h1&gt;Welcome&lt;/h1&gt;&quot;.
 </code></pre>
 <p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
 for the data contract, expression continuations, typed bindings, and embedded
@@ -184,7 +182,7 @@ preprocessor symbols for embedded C#.</p>
 </tr>
 <tr>
 <td><a href="rendering.html">Rendering options</a></td>
-<td>Configure compact or pretty-printed output</td>
+<td>Render to strings or streams and configure pretty printing</td>
 </tr>
 <tr>
 <td><a href="diagnostics.html">Diagnostics</a></td>

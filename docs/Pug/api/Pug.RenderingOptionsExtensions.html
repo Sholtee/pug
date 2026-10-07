@@ -151,8 +151,8 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
 
   <a id="Pug_RenderingOptionsExtensions_WithFilter_" data-uid="Pug.RenderingOptionsExtensions.WithFilter*"></a>
 
-  <h3 id="Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_FilterDelegate_" data-uid="Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.FilterDelegate)">
-  WithFilter&lt;TOptions&gt;(TOptions, string, FilterDelegate)
+  <h3 id="Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_AsyncFilterDelegate_" data-uid="Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)">
+  WithFilter&lt;TOptions&gt;(TOptions, string, AsyncFilterDelegate)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -161,7 +161,7 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static TOptions WithFilter&lt;TOptions&gt;(this TOptions options, string filterName, FilterDelegate filterDelegate) where TOptions : notnull, RenderingOptions</code></pre>
+    <pre><code class="lang-csharp hljs">public static TOptions WithFilter&lt;TOptions&gt;(this TOptions options, string filterName, AsyncFilterDelegate filterDelegate) where TOptions : notnull, RenderingOptions</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -171,7 +171,7 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
     <dt><code>filterName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The case-insensitive name used to invoke the filter from a template.</p>
 </dd>
-    <dt><code>filterDelegate</code> <a class="xref" href="Pug.FilterDelegate.html">FilterDelegate</a></dt>
+    <dt><code>filterDelegate</code> <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a></dt>
     <dd><p>The filter implementation.</p>
 </dd>
   </dl>

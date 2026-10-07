@@ -7,6 +7,54 @@ references:
   commentId: N:Pug
   fullName: Pug
   nameWithType: Pug
+- uid: Pug.AsyncFilterDelegate
+  name: AsyncFilterDelegate
+  href: api/Pug.AsyncFilterDelegate.html
+  commentId: T:Pug.AsyncFilterDelegate
+  fullName: Pug.AsyncFilterDelegate
+  nameWithType: AsyncFilterDelegate
+- uid: Pug.AsyncRenderDelegate
+  name: AsyncRenderDelegate
+  href: api/Pug.AsyncRenderDelegate.html
+  commentId: T:Pug.AsyncRenderDelegate
+  fullName: Pug.AsyncRenderDelegate
+  nameWithType: AsyncRenderDelegate
+- uid: Pug.AsyncRenderDelegateExtensions
+  name: AsyncRenderDelegateExtensions
+  href: api/Pug.AsyncRenderDelegateExtensions.html
+  commentId: T:Pug.AsyncRenderDelegateExtensions
+  fullName: Pug.AsyncRenderDelegateExtensions
+  nameWithType: AsyncRenderDelegateExtensions
+- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate,Pug.RenderingOptions)
+  name: RenderStringAsync(AsyncRenderDelegate, RenderingOptions)
+  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync_Pug_AsyncRenderDelegate_Pug_RenderingOptions_
+  commentId: M:Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate,Pug.RenderingOptions)
+  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate, Pug.RenderingOptions)
+  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync(AsyncRenderDelegate, RenderingOptions)
+- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync*
+  name: RenderStringAsync
+  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync_
+  commentId: Overload:Pug.AsyncRenderDelegateExtensions.RenderStringAsync
+  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync
+  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync
+- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},Pug.RenderingOptions{``0})
+  name: RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, RenderingOptions<TModel>)
+  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync__1_Pug_AsyncRenderDelegate___0__Pug_RenderingOptions___0__
+  commentId: M:Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},Pug.RenderingOptions{``0})
+  name.vb: RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), RenderingOptions(Of TModel))
+  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(Pug.AsyncRenderDelegate<TModel>, Pug.RenderingOptions<TModel>)
+  fullName.vb: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(Pug.AsyncRenderDelegate(Of TModel), Pug.RenderingOptions(Of TModel))
+  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, RenderingOptions<TModel>)
+  nameWithType.vb: AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), RenderingOptions(Of TModel))
+- uid: Pug.AsyncRenderDelegate`1
+  name: AsyncRenderDelegate<TModel>
+  href: api/Pug.AsyncRenderDelegate-1.html
+  commentId: T:Pug.AsyncRenderDelegate`1
+  name.vb: AsyncRenderDelegate(Of TModel)
+  fullName: Pug.AsyncRenderDelegate<TModel>
+  fullName.vb: Pug.AsyncRenderDelegate(Of TModel)
+  nameWithType: AsyncRenderDelegate<TModel>
+  nameWithType.vb: AsyncRenderDelegate(Of TModel)
 - uid: Pug.CodeGenerationOptions
   name: CodeGenerationOptions
   href: api/Pug.CodeGenerationOptions.html
@@ -376,12 +424,6 @@ references:
   commentId: Overload:Pug.Exceptions.SourceException.FromDiagnostics
   fullName: Pug.Exceptions.SourceException.FromDiagnostics
   nameWithType: SourceException.FromDiagnostics
-- uid: Pug.FilterDelegate
-  name: FilterDelegate
-  href: api/Pug.FilterDelegate.html
-  commentId: T:Pug.FilterDelegate
-  fullName: Pug.FilterDelegate
-  nameWithType: FilterDelegate
 - uid: Pug.PugTemplateAttribute
   name: PugTemplateAttribute
   href: api/Pug.PugTemplateAttribute.html
@@ -451,21 +493,6 @@ references:
   commentId: Overload:Pug.PugTemplateAttribute.Path
   fullName: Pug.PugTemplateAttribute.Path
   nameWithType: PugTemplateAttribute.Path
-- uid: Pug.RenderDelegate
-  name: RenderDelegate
-  href: api/Pug.RenderDelegate.html
-  commentId: T:Pug.RenderDelegate
-  fullName: Pug.RenderDelegate
-  nameWithType: RenderDelegate
-- uid: Pug.RenderDelegate`1
-  name: RenderDelegate<TModel>
-  href: api/Pug.RenderDelegate-1.html
-  commentId: T:Pug.RenderDelegate`1
-  name.vb: RenderDelegate(Of TModel)
-  fullName: Pug.RenderDelegate<TModel>
-  fullName.vb: Pug.RenderDelegate(Of TModel)
-  nameWithType: RenderDelegate<TModel>
-  nameWithType.vb: RenderDelegate(Of TModel)
 - uid: Pug.RenderingOptions
   name: RenderingOptions
   href: api/Pug.RenderingOptions.html
@@ -526,15 +553,15 @@ references:
   commentId: Overload:Pug.RenderingOptionsExtensions.WithFilter
   fullName: Pug.RenderingOptionsExtensions.WithFilter
   nameWithType: RenderingOptionsExtensions.WithFilter
-- uid: Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.FilterDelegate)
-  name: WithFilter<TOptions>(TOptions, string, FilterDelegate)
-  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_FilterDelegate_
-  commentId: M:Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.FilterDelegate)
-  name.vb: WithFilter(Of TOptions)(TOptions, String, FilterDelegate)
-  fullName: Pug.RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, Pug.FilterDelegate)
-  fullName.vb: Pug.RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, Pug.FilterDelegate)
-  nameWithType: RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, FilterDelegate)
-  nameWithType.vb: RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, FilterDelegate)
+- uid: Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)
+  name: WithFilter<TOptions>(TOptions, string, AsyncFilterDelegate)
+  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_AsyncFilterDelegate_
+  commentId: M:Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)
+  name.vb: WithFilter(Of TOptions)(TOptions, String, AsyncFilterDelegate)
+  fullName: Pug.RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, Pug.AsyncFilterDelegate)
+  fullName.vb: Pug.RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, Pug.AsyncFilterDelegate)
+  nameWithType: RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, AsyncFilterDelegate)
+  nameWithType.vb: RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, AsyncFilterDelegate)
 - uid: Pug.RenderingOptions`1
   name: RenderingOptions<TModel>
   href: api/Pug.RenderingOptions-1.html
@@ -725,24 +752,24 @@ references:
   commentId: T:Pug.Runtime.FilterHelpers
   fullName: Pug.Runtime.FilterHelpers
   nameWithType: FilterHelpers
-- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
-  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string)
-  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_
-  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String)
-  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
-  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string)
-  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.FilterDelegate), String)
-  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string)
-  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String)
-- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
-  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
-  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_FilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____
-  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.FilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
-  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
-  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.FilterDelegate>, string, object?[], System.Collections.Generic.KeyValuePair<string, object?>[])
-  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.FilterDelegate), String, Object(), System.Collections.Generic.KeyValuePair(Of String, Object)())
-  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, FilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
-  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, FilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
+- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String)
+  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string)
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_
+  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String)
+  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String)
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.AsyncFilterDelegate>, string)
+  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.AsyncFilterDelegate), String)
+  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string)
+  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String)
+- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
+  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____
+  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
+  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.AsyncFilterDelegate>, string, object?[], System.Collections.Generic.KeyValuePair<string, object?>[])
+  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.AsyncFilterDelegate), String, Object(), System.Collections.Generic.KeyValuePair(Of String, Object)())
+  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
+  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
 - uid: Pug.Runtime.FilterHelpers.WriteAsync*
   name: WriteAsync
   href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_
