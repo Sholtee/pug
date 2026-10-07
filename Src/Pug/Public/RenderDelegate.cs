@@ -3,7 +3,9 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Pug
@@ -30,4 +32,42 @@ namespace Pug
     /// <param name="options">The strongly typed render options.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
     public delegate ValueTask RenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public static class RenderDelegateExtensions
+    {
+        private static async ValueTask<string> RenderStringAsyncCore<TOptions>(Func<Stream, TOptions, ValueTask> del, TOptions options) where TOptions : RenderingOptions
+        {
+            using MemoryStream output = new();
+
+            await del(output, options);
+
+            return Encoding.UTF8.GetString
+            (
+                output.GetBuffer(),
+                0,
+                checked((int) output.Length)
+            );
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <typeparam name="TModel"></typeparam>
+        /// <param name="renderDelegate"></param>
+        /// <param name="options"></param>
+        /// <returns></returns>
+        public static ValueTask<string> RenderStringAsync<TModel>(this RenderDelegate<TModel> renderDelegate, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore(renderDelegate.Invoke, options);
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="renderDelegate"></param>
+        /// <param name="options"></param>
+        /// <returns></returns>
+        public static ValueTask<string> RenderStringAsync(this RenderDelegate renderDelegate, RenderingOptions options) => RenderStringAsyncCore(renderDelegate.Invoke, options);
+    }
 }
