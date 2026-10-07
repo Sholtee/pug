@@ -1,14 +1,16 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "Filters.pug",
-    "Line": 1,
-    "Column": 14
-  },
-  {
-    "Code": "CS0103",
-    "Document": "Filters.pug",
-    "Line": 2,
-    "Column": 10
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "Filters.pug",
+      "Line": 1,
+      "Column": 14
+    },
+    {
+      "Code": "CS0103",
+      "Document": "Filters.pug",
+      "Line": 2,
+      "Column": 10
+    }
+  ]
+}

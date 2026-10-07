@@ -20,7 +20,7 @@ namespace Pug.Lexer
         #region Private
         private static bool TryReadKeywordExpression
         (
-            SourceReader source,
+            LexerState state,
             string keyword,
             int offset,
             bool allowBlockExpansion,
@@ -28,6 +28,8 @@ namespace Pug.Lexer
             out int tokenEnd
         )
         {
+            SourceReader source = state.Source;
+
             if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
             {
                 expression = null!;
@@ -39,7 +41,7 @@ namespace Pug.Lexer
 
             expression = ReadExpression
             (
-                source,
+                state,
                 keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),
                 consumeFullText: !allowBlockExpansion,
                 out tokenEnd
@@ -57,31 +59,19 @@ namespace Pug.Lexer
         }
         #endregion
 
-        protected static bool TryReadKeywordExpression
-        (
-            SourceReader source,
-            string keyword,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out int tokenEnd
-        ) =>
-            TryReadKeywordExpression(source, keyword, 0, false, out expression, out tokenEnd);
+        protected static bool TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+            TryReadKeywordExpression(state, keyword, 0, false, out expression, out tokenEnd);
+
+        protected static bool TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+            TryReadKeywordExpression(state, keyword, 0, true, out expression, out tokenEnd);
 
         protected static bool TryReadBlockKeywordExpression
         (
-            SourceReader source,
-            string keyword,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out int tokenEnd
-        ) =>
-            TryReadKeywordExpression(source, keyword, 0, true, out expression, out tokenEnd);
-
-        protected static bool TryReadBlockKeywordExpression
-        (
-            SourceReader source,
+            LexerState state,
             string keyword,
             int offset,
             out CSharpSyntax<ExpressionSyntax> expression,
             out int tokenEnd
-        ) => TryReadKeywordExpression(source, keyword, offset, true, out expression, out tokenEnd);
+        ) => TryReadKeywordExpression(state, keyword, offset, true, out expression, out tokenEnd);
     }
 }

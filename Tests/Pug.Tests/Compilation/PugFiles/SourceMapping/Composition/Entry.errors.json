@@ -1,20 +1,22 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "Entry.pug",
-    "Line": 3,
-    "Column": 6
-  },
-  {
-    "Code": "CS0103",
-    "Document": "Layout.pug",
-    "Line": 1,
-    "Column": 4
-  },
-  {
-    "Code": "CS0103",
-    "Document": "Partial.pug",
-    "Line": 1,
-    "Column": 4
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "Entry.pug",
+      "Line": 3,
+      "Column": 6
+    },
+    {
+      "Code": "CS0103",
+      "Document": "Layout.pug",
+      "Line": 1,
+      "Column": 4
+    },
+    {
+      "Code": "CS0103",
+      "Document": "Partial.pug",
+      "Line": 1,
+      "Column": 4
+    }
+  ]
+}

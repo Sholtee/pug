@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.SourceGeneration
@@ -25,11 +26,13 @@ namespace Pug.SourceGeneration
     /// <summary>
     /// Carries a template through composition and lowering, comparing only generation inputs.
     /// </summary>
-    internal sealed record TemplateGeneration : IHasDiagnostics
+    /// <param name="TemplateFiles">The registered sources used for composition and diagnostic mapping.</param>
+    /// <param name="ParseOptions">The consuming project's options used to parse embedded C#.</param>
+    /// <param name="Request">The lowering request containing the normalized logical template path.</param>
+    /// <param name="GenerationKey">The generation key used to match this implementation to its exports.</param>
+    internal sealed record TemplateGeneration(AdditionalTemplateFiles TemplateFiles, CSharpParseOptions ParseOptions, LoweringRequest Request, string GenerationKey) : IHasDiagnostics
     {
         #region Private
-        private readonly AdditionalTemplateFiles _templateFiles;
-
         private TemplateGeneration Report(params IEnumerable<Diagnostic> diagnostics) => this with
         {
             Diagnostics = [.. diagnostics]
@@ -42,7 +45,7 @@ namespace Pug.SourceGeneration
                 diagnostic => Diagnostic.Create
                 (
                     GeneratorDiagnostics.TemplateFailure,
-                    _templateFiles.GetLocation(diagnostic, Location.None),
+                    TemplateFiles.GetLocation(diagnostic, Location.None),
                     (DiagnosticSeverity) diagnostic.Severity,
                     null,
                     null,
@@ -56,11 +59,12 @@ namespace Pug.SourceGeneration
             Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)
         );
 
-        // Copy only the inputs so the lazy key is recomputed on first use of the new record.
+        // Preserve the generation state without copying the lazy equality key.
         // This constructor is used by the "with" operator.
         private TemplateGeneration(TemplateGeneration original)
         {
-            _templateFiles = original._templateFiles;
+            TemplateFiles = original.TemplateFiles;
+            ParseOptions = original.ParseOptions;
             Diagnostics = original.Diagnostics;
             Implementation = original.Implementation;
             Request = original.Request;
@@ -69,14 +73,14 @@ namespace Pug.SourceGeneration
             GenerationKey = original.GenerationKey;
         }
 
-        private TemplateGeneration(AdditionalTemplateFiles templateFiles) => _templateFiles = templateFiles;
-
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private IStructuralEquatable EqualityKey => field ??=
         (
             GenerationKey,
+            // CSharpParseOptions implements the IEquatable interface
+            ParseOptions,
             // Changing the internal variable prefix invalidates cached template generation.
-            Request?.CodeGeneration.InternalVariableNamePrefix,
+            Request.CodeGeneration.InternalVariableNamePrefix,
             // Structural comparison needs an array; adapt other lists once when this key is created.
             FileFingerprints as string[] ?? [.. FileFingerprints]
         );
@@ -87,6 +91,7 @@ namespace Pug.SourceGeneration
         /// <param name="declaration">A valid declaration whose template path has been resolved.</param>
         /// <param name="templateFiles">The additional files available for composition and diagnostic mapping.</param>
         /// <param name="options">The valid generator configuration.</param>
+        /// <param name="parseOptions">The consuming project's options for parsing embedded C#.</param>
         /// <param name="compositionCache">The source and fragment cache shared by this generation iteration.</param>
         /// <param name="cancellationToken">The token used to cancel composition.</param>
         /// <returns>The composed template or diagnostics, together with its input fingerprints.</returns>
@@ -100,6 +105,7 @@ namespace Pug.SourceGeneration
             TemplateDeclaration declaration,
             AdditionalTemplateFiles templateFiles,
             GeneratorOptions options,
+            CSharpParseOptions parseOptions,
             TemplateCompositionCache compositionCache,
             CancellationToken cancellationToken
         )
@@ -107,17 +113,19 @@ namespace Pug.SourceGeneration
             Debug.Assert(options.IsValid, "Options must be valid");
             Debug.Assert(declaration.IsValid, "Template declaration must be valid");
 
-            TemplateGeneration generation = new(templateFiles)
-            {
-                GenerationKey = declaration.GenerationKey,
-                Request = LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options)
-            };
+            TemplateGeneration generation = new
+            (
+                templateFiles,
+                parseOptions,
+                LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options),
+                declaration.GenerationKey
+            );
 
             string templatePath = declaration.TemplatePath!;
 
-            HashSet<string> referencedPaths = new(AdditionalTemplateFiles.PathComparer)
+            HashSet<string> referencedPaths = new(TemplatePath.Comparer)
             {
-                templateFiles.NormalizePath(templatePath)
+                TemplatePath.Normalize(options.ProjectDirectory!, templatePath)
             };
 
             if (!templateFiles.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is null)
@@ -127,15 +135,16 @@ namespace Pug.SourceGeneration
                 CompositionResult composition = TemplateComposer.Compose
                 (
                     new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
-                    compositionCache,
                     templateFiles.Open,
+                    compositionCache,
+                    parseOptions,
                     cancellationToken
                 );
 
                 foreach (TemplateReference dependency in composition.Dependencies)
                     referencedPaths.Add
                     (
-                        templateFiles.NormalizePath(dependency.Identity.FilePath!)
+                        TemplatePath.Normalize(options.ProjectDirectory!, dependency.Identity.FilePath!)
                     );
 
                 generation = composition.IsValid
@@ -187,46 +196,35 @@ namespace Pug.SourceGeneration
         /// Gets the composition or lowering diagnostics, if any. Diagnostics without a source
         /// location are attached to each export declaration during source output.
         /// </summary>
-        public IReadOnlyCollection<Diagnostic>? Diagnostics { get; private init; }
+        public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
 
         /// <summary>
         /// Gets the lowered template implementation, if available.
         /// </summary>
-        public CompilationUnitSyntax? Implementation { get; private init; }
-
-        /// <summary>
-        /// Gets the lowering request containing the normalized logical template path.
-        /// </summary>
-        public LoweringRequest? Request { get; private init; }
+        public CompilationUnitSyntax? Implementation { get; init; }
 
         /// <summary>
         /// Gets the composed template, if composition succeeded.
         /// </summary>
-        public ComposedTemplate? Template { get; private init; }
+        public ComposedTemplate? Template { get; init; }
 
         /// <summary>
         /// Ordered dependency fingerprints, including dependencies encountered before a failure.
         /// </summary>
-        public IReadOnlyList<string> FileFingerprints { get; private init; } = [];
-
-        /// <summary>
-        /// Gets the generation key used to match this implementation to its exports.
-        /// </summary>
-        public string? GenerationKey { get; private init; }
+        public IReadOnlyList<string> FileFingerprints { get; init; } = [];
 
         /// <summary>
         /// Indicates whether the template has composed successfully and has no composition or lowering error.
         /// </summary>
-        [MemberNotNullWhen(true, nameof(Request), nameof(Template))]
+        [MemberNotNullWhen(true, nameof(Template))]
         public bool IsValid =>
-            Request is not null &&
             Template is not null &&
             Diagnostics?.Any(static d => d.Severity is DiagnosticSeverity.Error) is not true;
 
         /// <summary>
         /// Indicates whether the template has lowered successfully without error.
         /// </summary>
-        [MemberNotNullWhen(true, nameof(Implementation), nameof(Request), nameof(Template))]
+        [MemberNotNullWhen(true, nameof(Implementation), nameof(Template))]
         public bool IsLowered => IsValid && Implementation is not null;
 
         /// <summary>
@@ -241,22 +239,37 @@ namespace Pug.SourceGeneration
         {
             // Build one file index per file/options update, shared by all templates in this run.
             // Collect means that changing any additional file invalidates this snapshot.
-            IncrementalValueProvider<AdditionalTemplateFiles?> sources = context.AdditionalTextsProvider.Collect().Combine(options).Select
-            (
-                static (input, cancellationToken) => input.Right.IsValid
-                    ? new AdditionalTemplateFiles(input.Left, input.Right.ProjectDirectory, cancellationToken)
-                    : null
-            );
+            IncrementalValueProvider<AdditionalTemplateFiles?> sources = context
+                .AdditionalTextsProvider
+                .Collect()
+                .Combine(options)
+                .Select
+                (
+                    static (input, cancellationToken) => input.Right.IsValid
+                        ? new AdditionalTemplateFiles(input.Left, input.Right.ProjectDirectory, cancellationToken)
+                        : null
+                );
 
             // Share tokenization and fragments across templates in the current source snapshot while composing
             // each entry independently. SelectMany exposes each result as a separate incremental value.
-            IncrementalValuesProvider<TemplateGeneration> templates = declarations.Combine(sources).Combine(options).SelectMany
-            (
-                static (input, cancellationToken) => CreateAll(input.Left.Left, input.Left.Right, input.Right, cancellationToken)
-            );
+            IncrementalValuesProvider<TemplateGeneration> templates = declarations
+                .Combine(sources)
+                .Combine(options)
+                .Combine(context.ParseOptionsProvider)
+                .SelectMany
+                (
+                    static (input, cancellationToken) => CreateAll
+                    (
+                        input.Left.Left.Left,
+                        input.Left.Left.Right,
+                        input.Left.Right,
+                        (CSharpParseOptions) input.Right,
+                        cancellationToken
+                    )
+                );
 
             // Roslyn compares the composed records through TemplateGeneration.Equals before this Select.
-            // Equal generation keys, variable prefixes, and dependency fingerprints reuse the
+            // Equal generation keys, parse options, variable prefixes, and dependency fingerprints reuse the
             // previous Lower result (including failures); new or changed inputs are parsed and lowered.
             IncrementalValuesProvider<TemplateGeneration> generations = templates
                 .Select(static (template, cancellationToken) => template.Lower(cancellationToken))
@@ -266,12 +279,19 @@ namespace Pug.SourceGeneration
             (
                 static (items, _) => items.ToImmutableDictionary
                 (
-                    static item => item.GenerationKey!,
+                    static item => item.GenerationKey,
                     StringComparer.Ordinal
                 )
             );
 
-            static IEnumerable<TemplateGeneration> CreateAll(ImmutableArray<TemplateDeclaration> declarations, AdditionalTemplateFiles? sources, GeneratorOptions options, CancellationToken cancellationToken)
+            static IEnumerable<TemplateGeneration> CreateAll
+            (
+                ImmutableArray<TemplateDeclaration> declarations,
+                AdditionalTemplateFiles? sources,
+                GeneratorOptions options,
+                CSharpParseOptions parseOptions,
+                CancellationToken cancellationToken
+            )
             {
                 if (!options.IsValid || sources is null)
                     yield break;
@@ -287,7 +307,7 @@ namespace Pug.SourceGeneration
                         continue;
 
                     if (inputs.Add(declaration.GenerationKey))
-                        yield return Create(declaration, sources, options, compositionCache, cancellationToken);
+                        yield return Create(declaration, sources, options, parseOptions, compositionCache, cancellationToken);
                 }
             }
         }

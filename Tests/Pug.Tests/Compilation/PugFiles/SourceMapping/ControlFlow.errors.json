@@ -1,26 +1,28 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "ControlFlow.pug",
-    "Line": 1,
-    "Column": 4
-  },
-  {
-    "Code": "CS0103",
-    "Document": "ControlFlow.pug",
-    "Line": 3,
-    "Column": 9
-  },
-  {
-    "Code": "CS0103",
-    "Document": "ControlFlow.pug",
-    "Line": 5,
-    "Column": 8
-  },
-  {
-    "Code": "CS0103",
-    "Document": "ControlFlow.pug",
-    "Line": 7,
-    "Column": 7
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "ControlFlow.pug",
+      "Line": 1,
+      "Column": 4
+    },
+    {
+      "Code": "CS0103",
+      "Document": "ControlFlow.pug",
+      "Line": 3,
+      "Column": 9
+    },
+    {
+      "Code": "CS0103",
+      "Document": "ControlFlow.pug",
+      "Line": 5,
+      "Column": 8
+    },
+    {
+      "Code": "CS0103",
+      "Document": "ControlFlow.pug",
+      "Line": 7,
+      "Column": 7
+    }
+  ]
+}

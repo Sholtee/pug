@@ -1,5 +1,5 @@
 /********************************************************************************
-* SourceMappingTests.cs                                                         *
+* TemplateCompilerTests.SourceMapping.cs                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,11 +15,12 @@ namespace Pug.Compilation.Tests
 {
     using Exceptions;
 
-    [TestFixture]
-    internal static class SourceMappingTests
+    internal static partial class TemplateCompilerTests
     {
         #region Private
-        private sealed record ExpectedDiagnostic(string Code, string Document, int Line, int Column);
+        private sealed record ExpectedDiagnostic(string? Code, string Document, int Line, int Column);
+
+        private sealed record ExpectedResult(ExpectedDiagnostic[] Diagnostics, string LanguageVersion = "latest", bool IsParserError = false);
 
         private static ExpectedDiagnostic[] Order(IEnumerable<ExpectedDiagnostic> diagnostics) =>
         [
@@ -35,10 +36,13 @@ namespace Pug.Compilation.Tests
         {
             get
             {
-                const string c_expectedSuffix = ".errors.json";
-
                 foreach (string expectedFile in Directory
-                    .GetFiles(Path.Combine(Environment.CurrentDirectory, "Compilation", "PugFiles", "SourceMapping"), $"*{c_expectedSuffix}", SearchOption.AllDirectories)
+                    .GetFiles
+                    (
+                        Path.Combine(Environment.CurrentDirectory, "Compilation", "PugFiles", "SourceMapping"),
+                        "*.errors.json",
+                        SearchOption.AllDirectories
+                    )
                     .OrderBy(static file => file, StringComparer.Ordinal))
                 {
                     string pugFile = Path.ChangeExtension(Path.ChangeExtension(expectedFile, null), ".pug");
@@ -54,36 +58,36 @@ namespace Pug.Compilation.Tests
         [TestCaseSource(nameof(Cases))]
         public static void CompileText_ShouldReportExpectedMappedDiagnostics(string pugFile, string expectedFile)
         {
+            ExpectedResult expected = JsonSerializer.Deserialize<ExpectedResult>(File.ReadAllText(expectedFile))!;
+            CompilationOptions options = TestUtilities.TestCompilationOptions.Default with { LanguageVersion = expected.LanguageVersion };
             SourceException exception = Assert.Throws<SourceException>
             (
-                () => new TemplateCompiler(CompilationOptions.Default).CompileText
+                () => new TemplateCompiler(options).CompileText
                 (
                     File.ReadAllText(pugFile),
                     new SourceDocument(Path.GetFileName(pugFile), pugFile)
                 )
             )!;
 
-            ExpectedDiagnostic[]
-                actual = Order
+            ExpectedDiagnostic[] actual = Order
+            (
+                exception.Diagnostics.Select
                 (
-                    exception.Diagnostics.Select
+                    static diagnostic => new ExpectedDiagnostic
                     (
-                        static diagnostic => new ExpectedDiagnostic
-                        (
-                            diagnostic.Code!,
-                            diagnostic.Document!.Name,
-                            diagnostic.Location.Line,
-                            diagnostic.Location.Column
-                        )
+                        diagnostic.Code,
+                        diagnostic.Document!.Name,
+                        diagnostic.Location.Line,
+                        diagnostic.Location.Column
                     )
-                ),
-                expected = Order(JsonSerializer.Deserialize<ExpectedDiagnostic[]>(File.ReadAllText(expectedFile))!);
+                )
+            );
 
             Assert.Multiple(() =>
             {
-                Assert.That(exception.InnerException, Is.TypeOf<CompilationException>());
+                Assert.That(exception.InnerException?.GetType(), Is.EqualTo(expected.IsParserError ? null : typeof(CompilationException)));
                 Assert.That(exception.Diagnostics, Is.All.Property(nameof(SourceDiagnostic.Severity)).EqualTo(SourceDiagnosticSeverity.Error));
-                Assert.That(actual, Is.EqualTo(expected));
+                Assert.That(actual, Is.EqualTo(Order(expected.Diagnostics)));
             });
         }
     }

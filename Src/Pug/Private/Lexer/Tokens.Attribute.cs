@@ -35,14 +35,9 @@ namespace Pug.Lexer
             return true;
         }
 
-        private static bool TryReadValue
-        (
-            SourceReader source,
-            ref int offset,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out bool mustEscape
-        )
+        private static bool TryReadValue(LexerState state, ref int offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape)
         {
+            SourceReader source = state.Source;
             int offsetAfterName = offset + source.Skip(offset, c_whitespaceCharacters);
 
             switch (source.Peek(offsetAfterName))
@@ -65,7 +60,7 @@ namespace Pug.Lexer
 
             expression = ReadExpression
             (
-                source,
+                state,
                 offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
                 consumeFullText: false,
                 out offset
@@ -99,7 +94,7 @@ namespace Pug.Lexer
             if (!TryReadName(source, ref offset, out string name))
                 return false;
 
-            _ = TryReadValue(source, ref offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape);
+            _ = TryReadValue(state, ref offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape);
 
             int trailingOffset = GetTrailingOffset(source, offset);
 

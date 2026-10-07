@@ -62,7 +62,7 @@ namespace Pug.Perf
 
         private Dictionary<string, string> _sources = null!;
 
-        private int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, cache, Open, default).Template.Tokens.Count;
+        private int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, Open, cache).Template.Tokens.Count;
 
         private StringReader Open(SourceDocument document) => new(_sources[document.FilePath!]);
         #endregion
@@ -143,7 +143,7 @@ namespace Pug.Perf
         private int Compose(TemplateCompositionCache cache)
         {
             using StringReader reader = new("include Child.pug\ninclude Child.pug");
-            return TemplateComposer.Compose(reader, cache, _sourceFactory, _entry, default).Template.Tokens.Count;
+            return TemplateComposer.Compose(_entry, reader, _sourceFactory, cache).Template.Tokens.Count;
         }
         #endregion
 

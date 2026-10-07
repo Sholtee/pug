@@ -42,7 +42,7 @@ namespace Pug.Lexer
 
             token = new RenderedExpressionToken
             {
-                Expression = ReadExpression(source, valueStart, consumeFullText: true, out int tokenEnd),
+                Expression = ReadExpression(state, valueStart, consumeFullText: true, out int tokenEnd),
                 SourceSpan = new
                 (
                     source.Document,

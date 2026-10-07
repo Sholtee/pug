@@ -71,6 +71,8 @@ C# statements.
 
 Both modes produce strongly typed render delegates and use the same rendering
 options.
+Source-generated templates use the consuming project's C# language version and
+preprocessor symbols for embedded C#.
 
 ## Learn the language
 

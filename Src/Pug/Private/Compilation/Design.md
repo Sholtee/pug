@@ -19,7 +19,7 @@ are shared within a compiler.
 | Class | Purpose |
 | --- | --- |
 | [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates compilation and supplies ready-to-use render delegates. |
-| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, code generation, and loading. |
+| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, C# language version, code generation, and loading. |
 | [Compiler](Compiler.cs) | Compiles C# into an assembly image and translates Roslyn failures into PUG diagnostics. |
 | [DependencyCollector](DependencyCollector.cs) | Identifies the assembly references required by one compilation. |
 | [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Supplies reusable assembly metadata and dependency resolution. |
@@ -31,10 +31,12 @@ are shared within a compiler.
 ```mermaid
 flowchart TD
     input["Source + model type + compilation options"] --> template["Shared pipeline: compose, parse, and lower"]
+    parseOptions["Compiler-owned C# parse options"] --> template
     template --> syntax["C# render implementation"]
     template --> dependencies["DependencyCollector: required references"]
     provider["AssemblyReferenceProvider: assembly metadata"] --> dependencies
     syntax --> compiler["Compiler: C# compilation"]
+    parseOptions --> compiler
     dependencies --> compiler
     compiler --> loader["Assembly loader: load the compiled renderer"]
     loader --> output["RenderDelegate / RenderDelegate#60;TModel#62;"]
@@ -42,6 +44,24 @@ flowchart TD
 
 Model-free and typed templates share the same pipeline. Cancellation flows
 through composition, parsing, lowering, and emission.
+
+## C# language version
+
+`CompilationOptions.LanguageVersion` selects the C# language version for runtime
+compilation. `CompilationOptions` validates the supplied version when it is
+assigned. The default is `latest`; recognized versions and their meaning are
+determined by the bundled Roslyn dependency.
+
+`TemplateCompiler` captures that selection as immutable C# parse options when it
+is constructed. It supplies the same options to template composition and
+`Compiler` emission, so embedded C# in entries, includes, and layouts and the
+generated renderer are governed by one language version.
+
+The selection remains fixed for the compiler's lifetime, including across model
+types and composition-cache reuse. Selecting another version requires a new
+compiler with its own cache. Source generation has separate ownership: its parse
+options come from the consuming project's compiler, as described in
+[SourceGeneration/Design.md](../SourceGeneration/Design.md).
 
 ## Metadata references
 
@@ -94,8 +114,8 @@ or provide an unloading mechanism.
 
 ## Emission and diagnostics
 
-The compiler uses the latest C# language version supported by its Roslyn dependency
-and produces a release assembly image for the loader.
+The compiler uses the selected C# language version and produces a release
+assembly image for the loader.
 
 Emission failures retain all Roslyn diagnostics in `CompilationException`. Mapped
 errors produce a wrapping `SourceException` with diagnostic IDs and one-based PUG

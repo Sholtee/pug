@@ -1,20 +1,22 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "IterationAndCase.pug",
-    "Line": 1,
-    "Column": 23
-  },
-  {
-    "Code": "CS0103",
-    "Document": "IterationAndCase.pug",
-    "Line": 3,
-    "Column": 6
-  },
-  {
-    "Code": "CS0103",
-    "Document": "IterationAndCase.pug",
-    "Line": 4,
-    "Column": 8
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "IterationAndCase.pug",
+      "Line": 1,
+      "Column": 23
+    },
+    {
+      "Code": "CS0103",
+      "Document": "IterationAndCase.pug",
+      "Line": 3,
+      "Column": 6
+    },
+    {
+      "Code": "CS0103",
+      "Document": "IterationAndCase.pug",
+      "Line": 4,
+      "Column": 8
+    }
+  ]
+}

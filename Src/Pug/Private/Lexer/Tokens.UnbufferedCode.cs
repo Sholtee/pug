@@ -25,17 +25,19 @@ namespace Pug.Lexer
         #region Private
         private const string c_nestedIndentation = "  ";
 
-        private static List<CSharpSyntax<StatementSyntax>> ParseStatements(SourceReader source, string value, int valueStart, int tokenEnd)
+        private static List<CSharpSyntax<StatementSyntax>> ParseStatements(LexerState state, string value, int valueStart, int tokenEnd)
         {
             const string
                 c_blockPrefix = "{\n",
                 c_blockSuffix = "\n}";
 
+            SourceReader source = state.Source;
+
             BlockSyntax body = (BlockSyntax) SyntaxFactory.ParseStatement
             (
                 string.Concat(c_blockPrefix, value, c_blockSuffix),
                 offset: 0,
-                options: CSharpParseOptions.Default,
+                options: state.ParseOptions,
                 consumeFullText: true
             );
 
@@ -77,9 +79,7 @@ namespace Pug.Lexer
 
         private static void WriteNested(ITextOutput output, string value)
         {
-            int valueStart = 0;
-
-            while (valueStart < value.Length)
+            for (int valueStart = 0; valueStart < value.Length;)
             {
                 int
                     relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
@@ -127,7 +127,7 @@ namespace Pug.Lexer
 
                 List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
                 (
-                    source,
+                    state,
                     // A PUG line terminates inline unbuffered code, so make that delimiter
                     // explicit only in Roslyn's input. Put it on its own line so a trailing
                     // C# line comment cannot consume it. The consumed source remains unchanged.
@@ -178,7 +178,7 @@ namespace Pug.Lexer
 
                 List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
                 (
-                    source,
+                    state,
                     // Preserve indentation and line endings so Roslyn's character offsets
                     // map directly back to the consumed source.
                     source.Read(valueStart, tokenEnd - valueStart).ToString(),

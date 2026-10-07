@@ -267,4 +267,7 @@
   <data name="Fingerprint_UnsupportedComponentType" xml:space="preserve">
     <value>Unsupported fingerprint component type.</value>
   </data>
+  <data name="CompilationOptions_InvalidLanguageVersion" xml:space="preserve">
+    <value>Unrecognized C# language version.</value>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="..\UnitTests.props" />
 
@@ -21,6 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Compilation\TemplateCompilerTests.*.cs">
+      <DependentUpon>TemplateCompilerTests.cs</DependentUpon>
+    </Compile>
     <Compile Update="Lexer\TokenTests.*.cs">
       <DependentUpon>TokenTests.cs</DependentUpon>
     </Compile>

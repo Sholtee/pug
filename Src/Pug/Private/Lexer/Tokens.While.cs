@@ -20,7 +20,7 @@ namespace Pug.Lexer
             token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadBlockKeywordExpression(source, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd))
+            if (!TryReadBlockKeywordExpression(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd))
                 return false;
 
             token = new WhileToken

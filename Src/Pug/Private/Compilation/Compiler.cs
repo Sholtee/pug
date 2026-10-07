@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.Emit;
 
 namespace Pug.Compilation
 {
+    using CodeAnalysis;
     using Exceptions;
     using Properties;
 
@@ -31,6 +32,7 @@ namespace Pug.Compilation
             CompilationUnitSyntax compilationUnit,
             string assemblyName,
             IEnumerable<MetadataReference> references,
+            CSharpParseOptions? parseOptions,
             Stream output,
             CancellationToken cancellationToken = default
         )
@@ -38,8 +40,8 @@ namespace Pug.Compilation
             SyntaxTree syntaxTree = CSharpSyntaxTree.Create
             (
                 compilationUnit,
-                new CSharpParseOptions(LanguageVersion.Latest),
-                path: assemblyName + ".g.cs"
+                parseOptions ?? CSharpParseOptions.Latest,
+                path: $"{assemblyName}.g.cs"
             );
 
             CSharpCompilation compilation = CSharpCompilation.Create

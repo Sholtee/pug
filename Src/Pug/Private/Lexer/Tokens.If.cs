@@ -22,7 +22,7 @@ namespace Pug.Lexer
         {
             SourceReader source = state.Source;
 
-            if (TryReadBlockKeywordExpression(source, keyword, out expression, out int tokenEnd))
+            if (TryReadBlockKeywordExpression(state, keyword, out expression, out int tokenEnd))
             {
                 tokenSource = new(source.Document, source.Location, source.Consume(tokenEnd));
                 return true;

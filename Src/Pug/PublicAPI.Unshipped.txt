@@ -34,6 +34,8 @@ Pug.Compilation.CompilationOptions.CodeGeneration.init -> void
 Pug.Compilation.CompilationOptions.CodeGeneration.get -> Pug.CodeGenerationOptions!
 Pug.Compilation.CompilationOptions.CompilationOptions() -> void
 Pug.Compilation.CompilationOptions.Equals(Pug.Compilation.CompilationOptions? other) -> bool
+Pug.Compilation.CompilationOptions.LanguageVersion.get -> string!
+Pug.Compilation.CompilationOptions.LanguageVersion.init -> void
 Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutable.ImmutableList<System.Reflection.Assembly!>!
 Pug.Compilation.CompilationOptions.References.init -> void
 Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>!

@@ -49,7 +49,7 @@ namespace Pug.Lexer
             {
                 arguments = ReadParenthesizedSyntax
                 (
-                    source,
+                    state,
                     argumentsStart,
                     SyntaxFactory.ParseArgumentList,
                     out int argumentsEnd

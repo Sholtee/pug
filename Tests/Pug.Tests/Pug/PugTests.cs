@@ -112,5 +112,18 @@ namespace Pug.Tests
 
             Assert.That(actual, Is.EqualTo(expected));
         }
+
+        [Test, Combinatorial]
+        public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
+        {
+            string source = html ? $"doctype html\n{name}" : name;
+            RenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source);
+            using MemoryStream output = new();
+
+            await template(output, new RenderingOptions { PrettyPrint = false }).ConfigureAwait(false);
+
+            string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo(expected));
+        }
     }
 }

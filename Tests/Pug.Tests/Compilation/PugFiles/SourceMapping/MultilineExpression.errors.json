@@ -1,8 +1,10 @@
-[
-  {
-    "Code": "CS0103",
-    "Document": "MultilineExpression.pug",
-    "Line": 2,
-    "Column": 8
-  }
-]
+{
+  "Diagnostics": [
+    {
+      "Code": "CS0103",
+      "Document": "MultilineExpression.pug",
+      "Line": 2,
+      "Column": 8
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "LanguageVersion": "1",
+  "IsParserError": true,
+  "Diagnostics": [
+    {
+      "Code": null,
+      "Document": "LanguageVersionGenericStatement.pug",
+      "Line": 2,
+      "Column": 34
+    }
+  ]
+}
