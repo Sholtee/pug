@@ -533,6 +533,25 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void ResolvePath_SourcePathNamingFileSystemRootShouldReturnDiagnostic()
+        {
+            string sourcePath = Path.GetPathRoot(s_projectDirectory)!;
+            TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, "Page.pug") with
+            {
+                Location = CSharpSyntaxTree.ParseText("class Page {}", path: sourcePath).GetRoot().GetLocation()
+            };
+
+            Diagnostic diagnostic = AssertDiagnostic
+            (
+                declaration.ResolvePath(s_projectDirectory),
+                "PUG001",
+                Resources.SourceGenerator_InvalidPath
+            );
+
+            Assert.That(diagnostic.Location.SourceTree!.FilePath, Is.EqualTo(sourcePath));
+        }
+
+        [Test]
         public static void ResolvePath_InvalidSourcePathShouldReturnDiagnostic()
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, "Page.pug") with

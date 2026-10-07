@@ -11,6 +11,7 @@ using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
@@ -195,18 +196,15 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldWrapFilteredIncludeSourceResolutionFailures()
         {
             string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
-            SourceDocument entryDocument = new("Entry.pug", entryFilePath);
+            SourceDocument
+                entryDocument = new("Entry.pug", entryFilePath),
+                includedDocument = new("article.md", Path.GetFullPath(Path.Combine("Templates", "article.md")));
             IOException innerException = new("Source not found.");
-            List<SourceDocument> resolvedDocuments = [];
             using StringReader entry = new("include:markdown(breaks=true) article.md");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
-            TextReader Open(SourceDocument document)
-            {
-                resolvedDocuments.Add(document);
-                throw innerException;
-            }
-
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entry, Open, entryDocument).Template)!;
+            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entry, sourceFactory.Object, entryDocument).Template)!;
 
             Assert.Multiple
             (
@@ -216,14 +214,10 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
                     Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
-                    Assert.That(resolvedDocuments.Single().Name, Is.EqualTo("article.md"));
-                    Assert.That
-                    (
-                        resolvedDocuments.Single().FilePath,
-                        Is.EqualTo(Path.GetFullPath(Path.Combine("Templates", "article.md")))
-                    );
                 }
             );
+            sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -380,16 +374,12 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldWrapEntrySourceResolutionFailures()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
+            SourceDocument entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath));
             IOException innerException = new("Source not found.");
-            List<SourceDocument> documents = [];
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Throws(innerException);
 
-            TextReader Open(SourceDocument document)
-            {
-                documents.Add(document);
-                throw innerException;
-            }
-
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, Open).Template)!;
+            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
 
             Assert.Multiple
             (
@@ -397,11 +387,54 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
-                    Assert.That(documents, Has.Count.EqualTo(1));
-                    Assert.That(documents[0].Name, Is.EqualTo("Entry.pug"));
-                    Assert.That(documents[0].FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                }
+            );
+            sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_EmptyEntryPathShouldWrapPathResolutionFailure()
+        {
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+
+            SourceException exception = Assert.Throws<SourceException>(() => TemplateComposer.Compose("", sourceFactory.Object))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"\"."));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.Null);
+                    Assert.That(exception.InnerException, Is.InstanceOf<ArgumentException>());
+                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
+                }
+            );
+        }
+
+        [TestCase("include Missing.pug", "Failed to resolve included template \"Missing.pug\".", 1)]
+        [TestCase("extends Missing.pug", "Failed to resolve extended template \"Missing.pug\".", 1)]
+        [TestCase("include:markdown Missing.md", "Failed to resolve included template \"Missing.md\".", 18)]
+        public static void Compose_RelativeReferenceWithoutSourcePathShouldReportDirective(string input, string message, int column)
+        {
+            SourceDocument document = new("Entry.pug");
+            using StringReader entry = new(input);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+
+            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entry, sourceFactory.Object, document).Template)!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(message));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
+                    Assert.That(exception.InnerException, Is.InstanceOf<InvalidOperationException>());
+                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
                 }
             );
         }
@@ -410,18 +443,15 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldWrapReferencedSourceResolutionFailures()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath)),
+                includedDocument = new("Missing.pug", Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")));
             IOException innerException = new("Source not found.");
-            List<SourceDocument> documents = [];
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
+            sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
-            TextReader Open(SourceDocument document)
-            {
-                documents.Add(document);
-                if (document.Name == "Missing.pug")
-                    throw innerException;
-                return File.OpenText(document.FilePath!);
-            }
-
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, Open).Template)!;
+            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
 
             Assert.Multiple
             (
@@ -429,34 +459,29 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
-                    Assert.That(documents, Has.Count.EqualTo(2));
-                    Assert.That(documents[1].Name, Is.EqualTo("Missing.pug"));
-                    Assert.That
-                    (
-                        documents[1].FilePath,
-                        Is.EqualTo(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")))
-                    );
                 }
             );
+            sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
         public static void Compose_ShouldNotWrapCancellationDuringReferencedSourceResolution()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath)),
+                includedDocument = new("Missing.pug", Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")));
             CancellationToken cancellationToken = new(canceled: true);
             OperationCanceledException cancellationException = new(cancellationToken);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
+            sourceFactory.Setup(factory => factory(includedDocument)).Throws(cancellationException);
 
-            TextReader Open(SourceDocument document)
-            {
-                if (document.Name == "Missing.pug")
-                    throw cancellationException;
-                return File.OpenText(document.FilePath!);
-            }
-
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, Open).Template)!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
 
             Assert.Multiple
             (
@@ -466,6 +491,9 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
                 }
             );
+            sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -474,16 +502,15 @@ namespace Pug.Composition.Tests
             string
                 entryFilePath = Path.GetFullPath(FixtureFile("Includes", "CircularReferences", "Entry.pug")),
                 childFilePath = Path.GetFullPath(FixtureFile("Includes", "CircularReferences", "Child.pug"));
-            List<TrackingTextReader> entryReaders = [], childReaders = [];
+            SourceDocument
+                entryDocument = new("Entry.pug", entryFilePath),
+                childDocument = new("Child.pug", childFilePath);
+            using TrackingTextReader entryReader = new(entryFilePath), childReader = new(childFilePath);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Returns(entryReader);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(childReader);
 
-            TextReader Open(SourceDocument document)
-            {
-                TrackingTextReader reader = new(document.FilePath!);
-                (document.FilePath == entryFilePath ? entryReaders : childReaders).Add(reader);
-                return reader;
-            }
-
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, Open).Template)!;
+            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
 
             Assert.Multiple
             (
@@ -491,12 +518,14 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(childFilePath));
-                    Assert.That(entryReaders, Has.Count.EqualTo(1));
-                    Assert.That(entryReaders[0].IsDisposed, Is.True);
-                    Assert.That(childReaders.Single().IsDisposed, Is.True);
+                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(childDocument));
+                    Assert.That(entryReader.IsDisposed, Is.True);
+                    Assert.That(childReader.IsDisposed, Is.True);
                 }
             );
+            sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [TestCase("include D.pug\ninclude B.pug\n")]
@@ -693,15 +722,20 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldDisposeAllOwnedSourcesOnFailure(string category, string fixture)
         {
             List<TrackingTextReader> readers = [];
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.IsAny<SourceDocument>()))
+                .Returns<SourceDocument>
+                (
+                    document =>
+                    {
+                        TrackingTextReader reader = new(document.FilePath!);
+                        readers.Add(reader);
+                        return reader;
+                    }
+                );
 
-            TextReader Open(SourceDocument document)
-            {
-                TrackingTextReader reader = new(document.FilePath!);
-                readers.Add(reader);
-                return reader;
-            }
-
-            Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), Open).Template);
+            Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), sourceFactory.Object).Template);
 
             Assert.Multiple
             (

@@ -164,6 +164,26 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_TokenAfterEndOfSourceShouldReportItsLocation()
+        {
+            SourceDocument document = new("Trailing.pug");
+            EosToken trailing = CreateOwner(document);
+            ComposedTemplate source = new([new EosToken { SourceSpan = new(null, new(1, 1), new(1, 1)) }, trailing], []);
+
+            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(EosToken))));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(trailing.SourceSpan.Start));
+                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
+                }
+            );
+        }
+
+        [Test]
         public static void Parse_CanceledTokenShouldStopParsing()
         {
             using StringReader source = new("p Text");
