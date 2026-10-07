@@ -31,7 +31,7 @@ namespace Pug.Lexer
             (
                 !TryReadBlockKeywordExpression
                 (
-                    source,
+                    state,
                     c_if,
                     c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters),
                     out CSharpSyntax<ExpressionSyntax> expression,

@@ -35,14 +35,7 @@ namespace Pug.Composition.Tests
         private static ComposedTemplate Compose(string source, TemplateCompositionCache cache, Func<SourceDocument, TextReader> sourceFactory, string name = "Entry.pug")
         {
             using StringReader reader = new(source);
-            return TemplateComposer.Compose
-            (
-                reader,
-                cache,
-                sourceFactory,
-                Document(name),
-                default
-            ).Template;
+            return TemplateComposer.Compose(Document(name), reader, sourceFactory, cache).Template;
         }
 
         private static string WriteTokens(ComposedTemplate template)
@@ -86,8 +79,8 @@ namespace Pug.Composition.Tests
                 .Returns(() => new StringReader("span Shared"));
 
             ComposedTemplate
-                first = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default).Template,
-                second = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default).Template;
+                first = TemplateComposer.Compose(Document("Entry.pug"), sourceFactory.Object, cache, null, default).Template,
+                second = TemplateComposer.Compose(Document("Entry.pug"), sourceFactory.Object, cache, null, default).Template;
 
             Assert.Multiple
             (
@@ -123,7 +116,7 @@ namespace Pug.Composition.Tests
 
             for (int iteration = 0; iteration < 2; iteration++)
             {
-                CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, default);
+                CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), sourceFactory.Object, cache, null, default);
 
                 Assert.Multiple
                 (
@@ -160,7 +153,7 @@ namespace Pug.Composition.Tests
             foreach (string entry in new[] { "Entry.pug", "Other.pug" })
             {
                 using StringReader reader = new("include Child.pug\ninclude Child.pug");
-                CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document(entry), default);
+                CompositionResult result = TemplateComposer.Compose(Document(entry), reader, sourceFactory.Object, cache, null, default);
                 HashSet<TemplateReference> expectedDependencies =
                 [
                     new TemplateReference(Document(entry)),
@@ -280,7 +273,7 @@ namespace Pug.Composition.Tests
 
             Assert.Throws<OperationCanceledException>
             (
-                () => _ = TemplateComposer.Compose(Document("Entry.pug"), cache, sourceFactory.Object, cancellation.Token).Template
+                () => _ = TemplateComposer.Compose(Document("Entry.pug"), sourceFactory.Object, cache, null, cancellation.Token).Template
             );
 
             sourceFactory.Verify(factory => factory(Document("Entry.pug")), Times.Once);
@@ -338,7 +331,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             using StringReader reader = new("main\n  include Child.pug\ninclude Child.pug");
 
-            CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+            CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, default);
 
             Assert.Multiple
             (
@@ -438,7 +431,7 @@ namespace Pug.Composition.Tests
                 .Throws<IOException>();
             using StringReader reader = new("include Child.pug");
 
-            CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+            CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, default);
 
             Assert.Multiple
             (
@@ -524,7 +517,7 @@ namespace Pug.Composition.Tests
 
             Assert.Throws<OperationCanceledException>
             (
-                () => TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), cancellation.Token)
+                () => TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, cancellation.Token)
             );
             Assert.That(cache.FindFragment(new TemplateReference(Document("Parent.pug"))), Is.Null);
             Assert.That(cache.FindFragment(new TemplateReference(Document("Leaf.pug"))), Is.Null);
@@ -545,7 +538,7 @@ namespace Pug.Composition.Tests
             for (int index = 0; index < 2; index++)
             {
                 using StringReader reader = new("include Child.pug\ninclude Child.pug");
-                CompositionResult result = TemplateComposer.Compose(reader, cache, sourceFactory.Object, Document("Entry.pug"), default);
+                CompositionResult result = TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, default);
 
                 Assert.Multiple
                 (

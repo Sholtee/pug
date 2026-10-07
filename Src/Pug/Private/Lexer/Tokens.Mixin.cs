@@ -55,7 +55,7 @@ namespace Pug.Lexer
             {
                 parameters = ReadParenthesizedSyntax
                 (
-                    source,
+                    state,
                     parametersStart,
                     SyntaxFactory.ParseParameterList,
                     out int parametersEnd

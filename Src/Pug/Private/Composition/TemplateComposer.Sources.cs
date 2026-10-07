@@ -110,7 +110,7 @@ namespace Pug.Composition
                 ? OpenSource(source, reference)
                 : new SourceReader(entryReader, source.Document, leaveOpen: true);
 
-            TokenizedTemplate result = TokenizedTemplate.Create(reader, cancellationToken);
+            TokenizedTemplate result = TokenizedTemplate.Create(reader, parseOptions, cancellationToken);
 
             if (reference is not null)
                 compositionCache.StoreSource(source, result);

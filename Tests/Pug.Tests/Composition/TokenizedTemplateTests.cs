@@ -21,7 +21,7 @@ namespace Pug.Composition.Tests
         private static TokenizedTemplate Create(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, CancellationToken.None);
+            return TokenizedTemplate.Create(source, null, CancellationToken.None);
         }
 
         [TestCase("")]
@@ -149,7 +149,7 @@ namespace Pug.Composition.Tests
             SourceDocument document = new("LogicalPage.pug", Path.GetFullPath("Page.pug"));
             using SourceReader source = new(new StringReader("using System.Text\nextends Layout.pug\np Body"), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, null, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -171,7 +171,7 @@ namespace Pug.Composition.Tests
             CancellationToken cancellation = new(canceled: true);
             using SourceReader source = new(new StringReader("using System.Text\np Body"));
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, cancellation))!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, null, cancellation))!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
@@ -181,7 +181,7 @@ namespace Pug.Composition.Tests
         {
             using SourceReader source = new(new StringReader("using System.Text\np valid\np(\n"));
 
-            Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, CancellationToken.None));
+            Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None));
         }
     }
 }

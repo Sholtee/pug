@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
@@ -22,7 +23,7 @@ namespace Pug.Composition
     /// Referenced tokens and completed fragments share the source snapshot's lifetime.
     /// All referenced sources, including literal includes, must remain stable for that lifetime.
     /// </remarks>
-    internal sealed partial class TemplateComposer(TemplateCompositionCache compositionCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
+    internal sealed partial class TemplateComposer(Func<SourceDocument, TextReader> sourceFactory, TemplateCompositionCache compositionCache, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
     {
         #region Private
         /// <summary>
@@ -152,9 +153,9 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a physical entry template and closes all sources opened by the factory before returning.
         /// </summary>
-        public static CompositionResult Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken = default)
+        public static CompositionResult Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(new TemplateCompositionCache(), sourceFactory, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, cancellationToken);
 
             return composer.Compose(ResolveSource(filePath), null);
         }
@@ -162,9 +163,16 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a registered source, retaining dependencies on both success and failure.
         /// </summary>
-        public static CompositionResult Compose(SourceDocument document, TemplateCompositionCache compositionCache, Func<SourceDocument, TextReader> sourceFactory, CancellationToken cancellationToken)
+        public static CompositionResult Compose
+        (
+            SourceDocument document,
+            Func<SourceDocument, TextReader> sourceFactory,
+            TemplateCompositionCache compositionCache,
+            CSharpParseOptions? parseOptions = null,
+            CancellationToken cancellationToken = default
+        )
         {
-            TemplateComposer composer = new(compositionCache, sourceFactory, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, cancellationToken);
 
             return composer.Compose(new TemplateReference(document), null);
         }
@@ -172,22 +180,30 @@ namespace Pug.Composition
         /// <summary>
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
-        public static CompositionResult Compose(TextReader sourceReader, Func<SourceDocument, TextReader> sourceFactory, SourceDocument? document = null, CancellationToken cancellationToken = default) =>
-            Compose(sourceReader, new TemplateCompositionCache(), sourceFactory, document, cancellationToken);
+        public static CompositionResult Compose
+        (
+            SourceDocument? document,
+            TextReader sourceReader,
+            Func<SourceDocument, TextReader> sourceFactory,
+            CSharpParseOptions? parseOptions = null,
+            CancellationToken cancellationToken = default
+        ) =>
+            Compose(document, sourceReader, sourceFactory, new TemplateCompositionCache(), parseOptions, cancellationToken);
 
         /// <summary>
         /// Composes caller-owned template text while caching its referenced sources and completed fragments.
         /// </summary>
         public static CompositionResult Compose
         (
-            TextReader sourceReader,
-            TemplateCompositionCache compositionCache,
-            Func<SourceDocument, TextReader> sourceFactory,
             SourceDocument? document,
-            CancellationToken cancellationToken
+            TextReader sourceReader,
+            Func<SourceDocument, TextReader> sourceFactory,
+            TemplateCompositionCache compositionCache,
+            CSharpParseOptions? parseOptions = null,
+            CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(compositionCache, sourceFactory, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, cancellationToken);
 
             return composer.Compose(new TemplateReference(document), sourceReader);
         }

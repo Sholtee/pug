@@ -32,6 +32,7 @@ namespace Pug.Compilation.Tests
                     .GetCompilationUnitRoot(CancellationToken.None),
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
+                null,
                 output,
                 cancellationToken
             );

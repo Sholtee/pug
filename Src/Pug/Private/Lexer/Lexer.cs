@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace Pug.Lexer
 {
     using Exceptions;
@@ -22,24 +24,26 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
+        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
         /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, int indentationOffset = 0, CancellationToken cancellationToken = default) =>
-            Tokenize(source, LexerMode.Preamble, indentationOffset, cancellationToken);
+        public static IEnumerable<Token> Tokenize(SourceReader source, int indentationOffset = 0, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default) =>
+            Tokenize(source, LexerMode.Preamble, indentationOffset, parseOptions, cancellationToken);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations.
         /// </summary>
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="mode">The initial lexer mode.</param>
+        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
         /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode, CancellationToken cancellationToken = default) =>
-            Tokenize(source, mode, indentationOffset: 0, cancellationToken: cancellationToken);
+        public static IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default) =>
+            Tokenize(source, mode, indentationOffset: 0, parseOptions: parseOptions, cancellationToken: cancellationToken);
 
         /// <summary>
         /// Extracts tokens from the supplied source using the specified registrations and indentation offset.
@@ -47,13 +51,21 @@ namespace Pug.Lexer
         /// <param name="source">The source text being tokenized.</param>
         /// <param name="mode">The initial lexer mode.</param>
         /// <param name="indentationOffset">The indentation width added to structural indentation tokens.</param>
+        /// <param name="parseOptions">The options used to parse embedded C#, or the latest supported language version when omitted.</param>
         /// <param name="cancellationToken">A token that can cancel tokenization.</param>
         /// <returns>A lazy sequence of extracted tokens.</returns>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled during enumeration.</exception>
         /// <exception cref="SourceException">Thrown during enumeration when the source cannot be tokenized.</exception>
-        public static IEnumerable<Token> Tokenize(SourceReader source, LexerMode mode, int indentationOffset, CancellationToken cancellationToken = default)
+        public static IEnumerable<Token> Tokenize
+        (
+            SourceReader source,
+            LexerMode mode,
+            int indentationOffset,
+            CSharpParseOptions? parseOptions = null,
+            CancellationToken cancellationToken = default
+        )
         {
-            LexerState state = new(source, indentationOffset);
+            LexerState state = new(source, indentationOffset, parseOptions);
             List<Token> tokens = [];
 
             while (true)

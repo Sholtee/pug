@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
@@ -31,9 +32,9 @@ namespace Pug.Composition
         /// <summary>
         /// Extracts the normalized preamble and effective body from a tokenized source.
         /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, CancellationToken cancellation)
+        public static TokenizedTemplate Create(SourceReader source, CSharpParseOptions? parseOptions, CancellationToken cancellation)
         {
-            List<Token> tokens = [.. Lexer.Tokenize(source, cancellationToken: cancellation)];
+            List<Token> tokens = [.. Lexer.Tokenize(source, 0, parseOptions, cancellation)];
 
             List<NameSyntax> usings = [];
 

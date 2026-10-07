@@ -88,6 +88,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unrecognized C# language version..
+        /// </summary>
+        internal static string CompilationOptions_InvalidLanguageVersion {
+            get {
+                return ResourceManager.GetString("CompilationOptions_InvalidLanguageVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Compilation failed..
         /// </summary>
         internal static string Compiler_CompilationFailed {

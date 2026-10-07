@@ -14,6 +14,10 @@ namespace Pug
     /// <summary>
     /// Requests source generation for a PUG template.
     /// </summary>
+    /// <remarks>
+    /// Embedded C# in the template and its dependencies uses the consuming project's
+    /// C# parse options, including its language version and preprocessor symbols.
+    /// </remarks>
     /// <example>
     /// <code>
     /// [assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]

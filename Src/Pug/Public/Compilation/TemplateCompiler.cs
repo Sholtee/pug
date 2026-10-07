@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Compilation
@@ -54,6 +55,8 @@ namespace Pug.Compilation
 
         private readonly TemplateCompositionCache _compositionCache = new();
 
+        private readonly CSharpParseOptions _parseOptions = new(options.ParsedLanguageVersion);
+
         private static RenderDelegate WithoutData(RenderDelegate<object> render) => (output, options) => render
         (
             output,
@@ -84,10 +87,11 @@ namespace Pug.Compilation
 
             ComposedTemplate template = TemplateComposer.Compose
             (
-                source,
-                _compositionCache,
-                options.SourceFactory,
                 document,
+                source,
+                options.SourceFactory,
+                _compositionCache,
+                _parseOptions,
                 cancellationToken
             ).Template;
 
@@ -106,6 +110,7 @@ namespace Pug.Compilation
                 unit,
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 dependencyCollector.MetadataReferences,
+                _parseOptions,
                 image,
                 cancellationToken
             );

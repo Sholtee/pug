@@ -3,17 +3,26 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace Pug.Lexer
 {
+    using CodeAnalysis;
+
     /// <summary>
-    /// Holds mutable state for one lexer run.
+    /// Holds state and C# parsing options for one lexer run.
     /// </summary>
-    internal sealed class LexerState(SourceReader source, int indentationOffset = 0)
+    internal sealed class LexerState(SourceReader source, int indentationOffset = 0, CSharpParseOptions? parseOptions = null)
     {
         /// <summary>
         /// Gets the source being tokenized.
         /// </summary>
         public SourceReader Source { get; } = source;
+
+        /// <summary>
+        /// Gets the options used to parse embedded C# during this lexer run.
+        /// </summary>
+        public CSharpParseOptions ParseOptions { get; } = parseOptions ?? CSharpParseOptions.Latest;
 
         /// <summary>
         /// Gets the indentation width added to structural indentation tokens.

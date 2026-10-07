@@ -26,8 +26,17 @@ namespace Pug.Lexer
             c_keyword = "each",
             c_in = "in";
 
-        private static void ReadDeclarations(SourceReader source, int start, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out int tokenEnd)
+        private static void ReadDeclarations
+        (
+            LexerState state,
+            int start,
+            out VariableDeclarationSyntax value,
+            out VariableDeclarationSyntax? key,
+            out int tokenEnd
+        )
         {
+            SourceReader source = state.Source;
+
             if (source.Peek(start) is not '(')
                 throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start), source.Document);
 
@@ -36,7 +45,7 @@ namespace Pug.Lexer
                 // Read to the line boundary so Roslyn can find the matching close parenthesis when parameter types contain nested parentheses.
                 source.ReadUntil(start, c_lineBreakCharacters).ToString(),
                 offset: 0,
-                options: CSharpParseOptions.Default,
+                options: state.ParseOptions,
                 consumeFullText: false
             );
 
@@ -98,7 +107,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            ReadDeclarations(source, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset);
+            ReadDeclarations(state, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset);
 
             SkipInlineWhitespaces();
 
@@ -110,7 +119,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(source, offset, consumeFullText: false, out offset);
+            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(state, offset, consumeFullText: false, out offset);
             offset += source.Skip(offset, c_inlineWhitespaceCharacters);
 
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')

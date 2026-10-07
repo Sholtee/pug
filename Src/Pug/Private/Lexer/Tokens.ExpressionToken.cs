@@ -58,16 +58,17 @@ namespace Pug.Lexer
             }
         }
 
-        private static ExpressionSyntax ParseExpression(SourceReader source, int start, bool consumeFullText)
+        private static ExpressionSyntax ParseExpression(LexerState state, int start, bool consumeFullText)
         {
+            SourceReader source = state.Source;
             string input = ReadExpressionInput(source, start);
 
             ExpressionSyntax node = SyntaxFactory.ParseExpression
             (
                 input,
                 offset: 0,
-                options: CSharpParseOptions.Default,
-                consumeFullText
+                options: state.ParseOptions,
+                consumeFullText: consumeFullText
             );
 
             int? errorOffset = node.IsMissing
@@ -75,7 +76,9 @@ namespace Pug.Lexer
                 : node
                     .GetDiagnostics()
                     .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)?
-                    .Location.SourceSpan.Start;
+                    .Location
+                    .SourceSpan
+                    .Start;
 
             if (errorOffset is { } offset)
             {
@@ -107,21 +110,7 @@ namespace Pug.Lexer
         /// <summary>
         /// Reads a C# expression, including lines joined by an explicit continuation marker.
         /// </summary>
-        /// <param name="source">The source reader to inspect.</param>
-        /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
-        /// <returns>The parsed expression without outer whitespace trivia.</returns>
-        /// <remarks>A backtick immediately followed by a line break continues the expression on the next physical line.</remarks>
-#if DEBUG
-        internal
-#endif
-        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, out int tokenEnd) =>
-            ReadExpression(source, start, false, out tokenEnd);
-
-        /// <summary>
-        /// Reads a C# expression, including lines joined by an explicit continuation marker.
-        /// </summary>
-        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
         /// <param name="consumeFullText">Whether all text before the uncontinued line boundary must belong to the expression.</param>
@@ -130,14 +119,10 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, bool consumeFullText, out int tokenEnd)
+        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(LexerState state, int start, bool consumeFullText, out int tokenEnd)
         {
-            ExpressionSyntax node = ParseExpression
-            (
-                source,
-                start,
-                consumeFullText
-            );
+            SourceReader source = state.Source;
+            ExpressionSyntax node = ParseExpression(state, start, consumeFullText);
 
             int parsedExpressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
 
@@ -159,7 +144,7 @@ namespace Pug.Lexer
         /// <summary>
         /// Reads a C# expression followed by the expected terminator, including explicitly continued lines.
         /// </summary>
-        /// <param name="source">The source reader to inspect.</param>
+        /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="terminator">The character that must immediately follow the expression and its trivia.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the terminator.</param>
@@ -167,14 +152,10 @@ namespace Pug.Lexer
 #if DEBUG
         internal
 #endif
-        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(SourceReader source, int start, char terminator, out int tokenEnd)
+        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(LexerState state, int start, char terminator, out int tokenEnd)
         {
-            ExpressionSyntax node = ParseExpression
-            (
-                source,
-                start,
-                consumeFullText: false
-            );
+            SourceReader source = state.Source;
+            ExpressionSyntax node = ParseExpression(state, start, consumeFullText: false);
 
             int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
             if (source.Peek(start + expressionEnd) != terminator)

@@ -8,8 +8,13 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Reflection;
 
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace Pug.Compilation
 {
+    using Properties;
+    using CSharpLanguageVersion = LanguageVersion;
+
     /// <summary>
     /// Configures runtime template compilation.
     /// </summary>
@@ -28,6 +33,34 @@ namespace Pug.Compilation
     /// </example>
     public sealed record CompilationOptions
     {
+        /// <summary>
+        /// Gets the language version selected for embedded C# and runtime compilation.
+        /// </summary>
+        internal CSharpLanguageVersion ParsedLanguageVersion { get; private init; } = CSharpLanguageVersion.Latest;
+
+        /// <summary>
+        /// Gets the C# language version used to parse and compile templates.
+        /// </summary>
+        /// <remarks>
+        /// The default is <c>latest</c>. Accepts version numbers such as <c>9</c> or <c>9.0</c>
+        /// and the case-insensitive names <c>default</c>, <c>latest</c>, <c>latestmajor</c>, and <c>preview</c>.
+        /// Supported versions depend on the compiler bundled with Pug. This setting applies to runtime compilation.
+        /// </remarks>
+        /// <example><code>CompilationOptions options = new() { LanguageVersion = "9.0" };</code></example>
+        /// <exception cref="ArgumentException">The assigned value is null or is not a recognized C# language version.</exception>
+        public string LanguageVersion
+        {
+            get;
+            init
+            {
+                if (value is null || !LanguageVersionFacts.TryParse(value, out CSharpLanguageVersion parsed))
+                    throw new ArgumentException(Resources.CompilationOptions_InvalidLanguageVersion, nameof(value));
+
+                field = value;
+                ParsedLanguageVersion = parsed;
+            }
+        } = "latest";
+
         /// <summary>
         /// Gets the strategy used to resolve dependencies and load generated assemblies.
         /// </summary>
@@ -76,7 +109,7 @@ namespace Pug.Compilation
         /// </summary>
         /// <remarks>
         /// The default settings use <see cref="CodeGenerationOptions.Default"/>, the default compiled assembly loader,
-        /// add no assembly references, and open template sources from the filesystem.
+        /// use the latest supported C# language version, add no assembly references, and open template sources from the filesystem.
         /// </remarks>
         public static CompilationOptions Default { get; } = new();
     }

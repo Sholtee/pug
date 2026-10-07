@@ -66,6 +66,7 @@ namespace Pug.SourceGeneration.Tests
                     ProjectDirectory = projectDirectory,
                     InternalVariableNamePrefix = prefix
                 },
+                CSharpParseOptions.Default,
                 new(),
                 CancellationToken.None
             );
@@ -119,6 +120,9 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(lowered.IsLowered, Is.True);
                     Assert.That(lowered.Implementation, Is.Not.Null);
+                    Assert.That(lowered.TemplateFiles, Is.SameAs(original.TemplateFiles));
+                    Assert.That(lowered.ParseOptions, Is.SameAs(original.ParseOptions));
+                    Assert.That(lowered.Request, Is.SameAs(original.Request));
                     Assert.That(lowered, Is.EqualTo(original));
                     Assert.That(lowered.GetHashCode(), Is.EqualTo(original.GetHashCode()));
                     Assert.That(original.Implementation, Is.Null);
@@ -146,6 +150,9 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
                     Assert.That(failed.IsLowered, Is.False);
+                    Assert.That(failed.TemplateFiles, Is.SameAs(original.TemplateFiles));
+                    Assert.That(failed.ParseOptions, Is.SameAs(original.ParseOptions));
+                    Assert.That(failed.Request, Is.SameAs(original.Request));
                     Assert.That(failed, Is.EqualTo(original));
                     Assert.That(failed.GetHashCode(), Is.EqualTo(original.GetHashCode()));
                     Assert.That(original.Diagnostics, Is.Null);
@@ -400,6 +407,134 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                     Assert.That(collector.Results.Select(static generation => generation.GenerationKey), Is.EquivalentTo(new[] { first.GenerationKey, CreateDeclaration("Views/Other.pug").GenerationKey }));
                     Assert.That(collector.Results.All(static generation => generation.IsLowered), Is.True);
+                }
+            );
+        }
+
+        [TestCase("entry")]
+        [TestCase("include")]
+        [TestCase("extends")]
+        public static void CreateProvider_ConsumerPreprocessorSymbolsShouldControlParsingAndRecoverFromFailure(string inputKind)
+        {
+            const string c_source = "-\n  #if FEATURE\n  var title = ;\n  #else\n  var title = \"content\";\n  #endif\np= title";
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
+            CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
+
+            GeneratorDriver driver = CreateGenerationDriver
+            (
+                collector,
+                [
+                    new MemoryAdditionalText("Views/Page.pug", inputKind is "entry" ? c_source : $"{inputKind} Shared.pug"),
+                    new MemoryAdditionalText("Views/Shared.pug", c_source)
+                ]
+            )
+            .WithUpdatedParseOptions(new CSharpParseOptions(preprocessorSymbols: ["FEATURE"]))
+            .RunGenerators(compilation);
+
+            TemplateGeneration failed = collector.Results.Single();
+
+            collector.Results.Clear();
+            driver = driver.WithUpdatedParseOptions(new CSharpParseOptions()).RunGenerators(compilation);
+
+            TemplateGeneration recovered = collector.Results.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+                    Assert.That(failed.IsLowered, Is.False);
+                    Assert.That(failed.Diagnostics, Has.Some.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(recovered.IsLowered, Is.True);
+                    Assert.That(recovered, Is.Not.EqualTo(failed));
+                }
+            );
+        }
+
+        [TestCase("p content")]
+        [TestCase("else\n  p orphan")]
+        public static void CreateProvider_ChangedLanguageVersionShouldInvalidateSuccessOrFailure(string source)
+        {
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
+            CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
+            GeneratorDriver driver = CreateGenerationDriver(collector, [new MemoryAdditionalText("Views/Page.pug", source)])
+                .WithUpdatedParseOptions(new CSharpParseOptions(LanguageVersion.CSharp10))
+                .RunGenerators(compilation);
+            TemplateGeneration original = collector.Results.Single();
+
+            collector.Results.Clear();
+            driver = driver.WithUpdatedParseOptions(new CSharpParseOptions(LanguageVersion.CSharp11)).RunGenerators(compilation);
+
+            TemplateGeneration updated = collector.Results.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+                    Assert.That(original.IsLowered, Is.EqualTo(source is "p content"));
+                    Assert.That(updated.IsLowered, Is.EqualTo(original.IsLowered));
+                    Assert.That(updated, Is.Not.EqualTo(original));
+                }
+            );
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public static void CreateProvider_ChangedPreprocessorSymbolsShouldRegenerateActiveBranch(bool initiallyEnabled, bool updatedEnabled)
+        {
+            const string c_source = "-\n  #if FEATURE\n  var title = \"enabled\";\n  #else\n  var title = \"disabled\";\n  #endif\np= title";
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
+            CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
+            GeneratorDriver driver = CreateGenerationDriver(collector, [new MemoryAdditionalText("Views/Page.pug", c_source)])
+                .WithUpdatedParseOptions(new CSharpParseOptions(preprocessorSymbols: initiallyEnabled ? ["FEATURE"] : []))
+                .RunGenerators(compilation);
+            TemplateGeneration original = collector.Results.Single();
+
+            collector.Results.Clear();
+            driver = driver.WithUpdatedParseOptions(new CSharpParseOptions(preprocessorSymbols: updatedEnabled ? ["FEATURE"] : [])).RunGenerators(compilation);
+
+            TemplateGeneration updated = collector.Results.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+                    Assert.That(ActiveTitle(original), Is.EqualTo(initiallyEnabled ? "\"enabled\"" : "\"disabled\""));
+                    Assert.That(ActiveTitle(updated), Is.EqualTo(updatedEnabled ? "\"enabled\"" : "\"disabled\""));
+                    Assert.That(updated, Is.Not.EqualTo(original));
+                }
+            );
+
+            static string ActiveTitle(TemplateGeneration generation) => generation.Implementation!
+                .DescendantNodes()
+                .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax>()
+                .Single(static variable => variable.Identifier.ValueText is "title")
+                .Initializer!.Value.ToString();
+        }
+
+        [TestCase("p content")]
+        [TestCase("else\n  p orphan")]
+        public static void CreateProvider_EquivalentParseOptionsShouldReuseSuccessOrFailure(string source)
+        {
+            CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);
+            CSharpCompilation compilation = CSharpCompilation.Create("Consumer");
+            GeneratorDriver driver = CreateGenerationDriver(collector, [new MemoryAdditionalText("Views/Page.pug", source)])
+                .WithUpdatedParseOptions(new CSharpParseOptions(LanguageVersion.CSharp11, preprocessorSymbols: ["FEATURE"]))
+                .RunGenerators(compilation);
+
+            Assert.That(collector.Results.Single().IsLowered, Is.EqualTo(source is "p content"));
+            collector.Results.Clear();
+
+            driver = driver.WithUpdatedParseOptions(new CSharpParseOptions(LanguageVersion.CSharp11, preprocessorSymbols: ["FEATURE"])).RunGenerators(compilation);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
+                    Assert.That(collector.Results, Is.Empty, "Equivalent parse options should preserve the cached output.");
                 }
             );
         }
