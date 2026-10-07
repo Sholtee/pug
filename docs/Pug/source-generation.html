@@ -150,7 +150,10 @@ await emails::Pug.Templates.Welcome(output, options);
 <p>Source-generated templates require no runtime compilation and support trimming
 and Native AOT.</p>
 <p>Source generation requires C# 8.0 or later. If your templates use newer C#
-features, configure your project to use the corresponding language version.</p>
+features, configure your project to use the corresponding language version.
+Embedded C# in templates, includes, and layouts uses your project's C# parse
+options, including <code>LangVersion</code> and preprocessor symbols from <code>DefineConstants</code>.
+Changing these settings regenerates the templates.</p>
 <p>See <a href="data-and-csharp.html#reserved-generated-names">reserved generated names</a>
 to configure the source generator's internal-name prefix.</p>
 

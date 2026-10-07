@@ -250,6 +250,10 @@ public sealed class PugTemplateAttribute : Attribute</code></pre>
   <pre><code class="lang-csharp">[assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]</code></pre>
 
 
+  <h2 id="Pug_PugTemplateAttribute_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Embedded C# in the template and its dependencies uses the consuming project's
+C# parse options, including its language version and preprocessor symbols.</p>
+</div>
 
 
   <h2 class="section" id="constructors">Constructors
@@ -342,6 +346,10 @@ public sealed class PugTemplateAttribute : Attribute</code></pre>
   <pre><code class="lang-csharp">[assembly: PugTemplate("Views/Page.pug", typeof(PageData), "Page")]</code></pre>
 
 
+  <h4 class="section" id="Pug_PugTemplateAttribute__ctor_System_String_System_Type_System_String__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Embedded C# in the template and its dependencies uses the consuming project's
+C# parse options, including its language version and preprocessor symbols.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">

@@ -4,7 +4,7 @@
   "files": [
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.CodeGenerationOptions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.CodeGenerationOptions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.CodeGenerationOptions.html"
@@ -14,11 +14,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.CodeGenerationOptions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.CodeGenerationOptions.yml\" sourcestartlinenumber=\"1\">Configures the C# emitted for templates.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.CodeGenerationOptions.yml\" sourcestartlinenumber=\"1\">Configures the C# emitted for templates.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.CompilationOptions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.CompilationOptions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Compilation.CompilationOptions.html"
@@ -28,11 +28,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Compilation.CompilationOptions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.CompilationOptions.yml\" sourcestartlinenumber=\"1\">Configures runtime template compilation.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.CompilationOptions.yml\" sourcestartlinenumber=\"1\">Configures runtime template compilation.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.IAssemblyLoader.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.IAssemblyLoader.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Compilation.IAssemblyLoader.html"
@@ -42,11 +42,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Compilation.IAssemblyLoader",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.IAssemblyLoader.yml\" sourcestartlinenumber=\"1\">Resolves dependencies and loads assemblies produced by runtime template compilation.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.IAssemblyLoader.yml\" sourcestartlinenumber=\"1\">Resolves dependencies and loads assemblies produced by runtime template compilation.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.TemplateCompiler.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.TemplateCompiler.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Compilation.TemplateCompiler.html"
@@ -56,11 +56,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Compilation.TemplateCompiler",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.TemplateCompiler.yml\" sourcestartlinenumber=\"1\">Compiles Pug templates into reusable render delegates.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.TemplateCompiler.yml\" sourcestartlinenumber=\"1\">Compiles Pug templates into reusable render delegates.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Compilation.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Compilation.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Compilation.html"
@@ -74,7 +74,7 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Exceptions.CompilationException.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Exceptions.CompilationException.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Exceptions.CompilationException.html"
@@ -84,11 +84,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Exceptions.CompilationException",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Exceptions.CompilationException.yml\" sourcestartlinenumber=\"1\">Represents a failure to compile generated C# code.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Exceptions.CompilationException.yml\" sourcestartlinenumber=\"1\">Represents a failure to compile generated C# code.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Exceptions.SourceException.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Exceptions.SourceException.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Exceptions.SourceException.html"
@@ -98,11 +98,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Exceptions.SourceException",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Exceptions.SourceException.yml\" sourcestartlinenumber=\"1\">Represents one or more errors associated with template source locations.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Exceptions.SourceException.yml\" sourcestartlinenumber=\"1\">Represents one or more errors associated with template source locations.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Exceptions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Exceptions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Exceptions.html"
@@ -116,7 +116,7 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.FilterDelegate.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.FilterDelegate.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.FilterDelegate.html"
@@ -126,11 +126,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.FilterDelegate",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.FilterDelegate.yml\" sourcestartlinenumber=\"1\">Represents a named template filter.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.FilterDelegate.yml\" sourcestartlinenumber=\"1\">Represents a named template filter.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.PugTemplateAttribute.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.PugTemplateAttribute.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.PugTemplateAttribute.html"
@@ -140,11 +140,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.PugTemplateAttribute",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.PugTemplateAttribute.yml\" sourcestartlinenumber=\"1\">Requests source generation for a PUG template.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.PugTemplateAttribute.yml\" sourcestartlinenumber=\"1\">Requests source generation for a PUG template.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderDelegate-1.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderDelegate-1.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.RenderDelegate-1.html"
@@ -154,11 +154,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderDelegate<TModel>",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderDelegate-1.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderDelegate-1.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderDelegate.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderDelegate.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.RenderDelegate.html"
@@ -168,11 +168,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderDelegate",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderDelegate.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer that does not require model data.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderDelegate.yml\" sourcestartlinenumber=\"1\">Represents a compiled template renderer that does not require model data.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptions-1.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptions-1.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.RenderingOptions-1.html"
@@ -182,11 +182,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderingOptions<TModel>",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptions-1.yml\" sourcestartlinenumber=\"1\">Provides the strongly typed model and settings used to render a template.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptions-1.yml\" sourcestartlinenumber=\"1\">Provides the strongly typed model and settings used to render a template.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.RenderingOptions.html"
@@ -196,11 +196,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderingOptions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptions.yml\" sourcestartlinenumber=\"1\">Provides the settings used to render a template without model data.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptions.yml\" sourcestartlinenumber=\"1\">Provides the settings used to render a template without model data.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptionsExtensions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptionsExtensions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.RenderingOptionsExtensions.html"
@@ -210,11 +210,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.RenderingOptionsExtensions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.RenderingOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for creating rendering options with registered filters.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.RenderingOptionsExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for creating rendering options with registered filters.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.AttributeItem.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.AttributeItem.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.AttributeItem.html"
@@ -224,11 +224,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.AttributeItem",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.AttributeItem.yml\" sourcestartlinenumber=\"1\">Represents an explicit element attribute or an attribute spread evaluated by generated code.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.AttributeItem.yml\" sourcestartlinenumber=\"1\">Represents an explicit element attribute or an attribute spread evaluated by generated code.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.AttributeItemFlags.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.AttributeItemFlags.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.AttributeItemFlags.html"
@@ -238,11 +238,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.AttributeItemFlags",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.AttributeItemFlags.yml\" sourcestartlinenumber=\"1\">Describes the state of an <xref href=\"Pug.Runtime.AttributeItem\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.AttributeItemFlags.yml\" sourcestartlinenumber=\"1\">Describes the state of an <xref href=\"Pug.Runtime.AttributeItem\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.FilterHelpers.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.FilterHelpers.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.FilterHelpers.html"
@@ -252,11 +252,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.FilterHelpers",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.FilterHelpers.yml\" sourcestartlinenumber=\"1\">Provides runtime operations used by generated filter code.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.FilterHelpers.yml\" sourcestartlinenumber=\"1\">Provides runtime operations used by generated filter code.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.HtmlWriter.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.HtmlWriter.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.HtmlWriter.html"
@@ -266,11 +266,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.HtmlWriter",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.HtmlWriter.yml\" sourcestartlinenumber=\"1\">Writes HTML markup through an <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref>-compatible API.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.HtmlWriter.yml\" sourcestartlinenumber=\"1\">Writes HTML markup through an <xref href=\"System.Xml.XmlWriter\" data-throw-if-not-resolved=\"false\"></xref>-compatible API.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.HtmlWriterExtensions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.HtmlWriterExtensions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.HtmlWriterExtensions.html"
@@ -280,11 +280,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.HtmlWriterExtensions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.HtmlWriterExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for the <xref href=\"Pug.Runtime.HtmlWriter\" data-throw-if-not-resolved=\"false\"></xref> class.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.HtmlWriterExtensions.yml\" sourcestartlinenumber=\"1\">Provides extension methods for the <xref href=\"Pug.Runtime.HtmlWriter\" data-throw-if-not-resolved=\"false\"></xref> class.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.IEnumerableExtensions.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.IEnumerableExtensions.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.IEnumerableExtensions.html"
@@ -294,11 +294,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.IEnumerableExtensions",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.IEnumerableExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for enumerating runtime collection values.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.IEnumerableExtensions.yml\" sourcestartlinenumber=\"1\">Provides helpers for enumerating runtime collection values.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.MixinBlock.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.MixinBlock.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.MixinBlock.html"
@@ -308,11 +308,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.Runtime.MixinBlock",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.MixinBlock.yml\" sourcestartlinenumber=\"1\">Represents the optional content supplied by a mixin caller.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.MixinBlock.yml\" sourcestartlinenumber=\"1\">Represents the optional content supplied by a mixin caller.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.Runtime.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.Runtime.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.Runtime.html"
@@ -326,7 +326,7 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDiagnostic.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDiagnostic.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.SourceDiagnostic.html"
@@ -336,11 +336,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.SourceDiagnostic",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDiagnostic.yml\" sourcestartlinenumber=\"1\">Describes a diagnostic associated with a template source location.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDiagnostic.yml\" sourcestartlinenumber=\"1\">Describes a diagnostic associated with a template source location.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDiagnosticSeverity.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDiagnosticSeverity.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.SourceDiagnosticSeverity.html"
@@ -350,11 +350,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.SourceDiagnosticSeverity",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDiagnosticSeverity.yml\" sourcestartlinenumber=\"1\">Specifies the severity of a source diagnostic.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDiagnosticSeverity.yml\" sourcestartlinenumber=\"1\">Specifies the severity of a source diagnostic.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDocument.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDocument.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.SourceDocument.html"
@@ -364,11 +364,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.SourceDocument",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceDocument.yml\" sourcestartlinenumber=\"1\">Identifies a Pug source document.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceDocument.yml\" sourcestartlinenumber=\"1\">Identifies a Pug source document.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceLocation.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceLocation.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.SourceLocation.html"
@@ -378,11 +378,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.SourceLocation",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.SourceLocation.yml\" sourcestartlinenumber=\"1\">Identifies a one-based position in a Pug source document.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.SourceLocation.yml\" sourcestartlinenumber=\"1\">Identifies a one-based position in a Pug source document.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.TemplateSourceAttribute.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.TemplateSourceAttribute.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.TemplateSourceAttribute.html"
@@ -392,11 +392,11 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Pug.TemplateSourceAttribute",
-      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.TemplateSourceAttribute.yml\" sourcestartlinenumber=\"1\">Identifies the logical source path of a generated template implementation.</p>\n"
+      "Summary": "<p sourcefile=\"../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.TemplateSourceAttribute.yml\" sourcestartlinenumber=\"1\">Identifies the logical source path of a generated template implementation.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/Pug.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/Pug.yml",
       "output": {
         ".html": {
           "relative_path": "api/Pug.html"
@@ -410,7 +410,7 @@
     },
     {
       "type": "Toc",
-      "source_relative_path": "../../../.dotnet/docs/37514101994-1/Metadata/Pug/api/toc.yml",
+      "source_relative_path": "../../../.dotnet/docs/37608993561-1/Metadata/Pug/api/toc.yml",
       "output": {
         ".html": {
           "relative_path": "api/toc.html"

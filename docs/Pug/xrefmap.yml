@@ -139,6 +139,18 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.Default
   fullName: Pug.Compilation.CompilationOptions.Default
   nameWithType: CompilationOptions.Default
+- uid: Pug.Compilation.CompilationOptions.LanguageVersion
+  name: LanguageVersion
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_LanguageVersion
+  commentId: P:Pug.Compilation.CompilationOptions.LanguageVersion
+  fullName: Pug.Compilation.CompilationOptions.LanguageVersion
+  nameWithType: CompilationOptions.LanguageVersion
+- uid: Pug.Compilation.CompilationOptions.LanguageVersion*
+  name: LanguageVersion
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_LanguageVersion_
+  commentId: Overload:Pug.Compilation.CompilationOptions.LanguageVersion
+  fullName: Pug.Compilation.CompilationOptions.LanguageVersion
+  nameWithType: CompilationOptions.LanguageVersion
 - uid: Pug.Compilation.CompilationOptions.References
   name: References
   href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_References
