@@ -47,7 +47,7 @@ namespace Pug
 {
     public static partial class Templates
     {
-        public static global::Pug.RenderDelegate<global::Example.PageData> Page { get; } =
+        public static global::Pug.AsyncRenderDelegate<global::Example.PageData> Page { get; } =
             global::Pug.Generated.Template_5BA3314C86029EA19677A39D75A322C2.RenderAsync;
     }
 }

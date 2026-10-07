@@ -43,7 +43,7 @@ namespace Pug.Tests
         public static void WithFilter_ShouldAddCaseInsensitiveFilterWithoutMutatingOptions()
         {
             RenderingOptions options = new();
-            FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+            AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
             RenderingOptions updatedOptions = options.WithFilter("markdown", filter);
 
             Assert.Multiple(() =>
@@ -57,7 +57,7 @@ namespace Pug.Tests
         [Test]
         public static void WithFilter_ShouldThrowForNullName()
         {
-            FilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+            AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
 
             ArgumentNullException? exception = Assert.Throws<ArgumentNullException>
             (
@@ -81,19 +81,19 @@ namespace Pug.Tests
         [Test]
         public static void WithFilter_ShouldThrowForExistingNameWithDifferentDelegate()
         {
-            FilterDelegate first = static (_, _) => new ValueTask<string>("first");
-            FilterDelegate second = static (_, _) => new ValueTask<string>("second");
+            AsyncFilterDelegate first = static (_, _) => new ValueTask<string>("first");
+            AsyncFilterDelegate second = static (_, _) => new ValueTask<string>("second");
             RenderingOptions options = new RenderingOptions().WithFilter("markdown", first);
 
             Assert.Throws<ArgumentException>(() => options.WithFilter("MARKDOWN", second));
         }
 
         [Test]
-        public static Task RenderDelegate_ShouldReceiveTypedOptions()
+        public static Task AsyncRenderDelegate_ShouldReceiveTypedOptions()
         {
             const string c_data = "page data";
             string? actualData = null;
-            RenderDelegate<string> renderer = (stm, options) =>
+            AsyncRenderDelegate<string> renderer = (stm, options) =>
             {
                 actualData = options.Model;
                 return default;

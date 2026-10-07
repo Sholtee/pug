@@ -3,6 +3,6 @@ namespace Pug
 {
     public static partial class Templates
     {
-        public static global::Pug.RenderDelegate<global::Example.PageData> Order_123 { get; } = global::Pug.Generated.Template_Order456.RenderAsync;
+        public static global::Pug.AsyncRenderDelegate<global::Example.PageData> Order_123 { get; } = global::Pug.Generated.Template_Order456.RenderAsync;
     }
 }

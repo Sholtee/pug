@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -64,14 +63,13 @@ namespace Pug.Tests
         [TestCaseSource(nameof(Cases))]
         public static async Task CompileFile_ShouldRenderExpectedHtml(string pugFile, string? jsonFile, string outputFile, bool prettyPrint)
         {
-            using MemoryStream output = new();
+            string actual;
 
             if (jsonFile is null)
             {
-                RenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
-                await template
+                AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
+                actual = await template.RenderStringAsync
                 (
-                    output,
                     RegisterFilters
                     (
                         new RenderingOptions
@@ -83,7 +81,7 @@ namespace Pug.Tests
             }
             else
             {
-                RenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
+                AsyncRenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
                 using StreamReader reader = File.OpenText(jsonFile);
                 string json = await reader.ReadToEndAsync().ConfigureAwait(false);
                 PugTestData data = JsonSerializer.Deserialize<PugTestData>
@@ -92,9 +90,8 @@ namespace Pug.Tests
                     s_jsonSerializerOptions
                 )!;
 
-                await template
+                actual = await template.RenderStringAsync
                 (
-                    output,
                     RegisterFilters
                     (
                         new RenderingOptions<PugTestData>
@@ -106,24 +103,20 @@ namespace Pug.Tests
                 ).ConfigureAwait(false);
             }
 
-            string
-                actual = Encoding.UTF8.GetString(output.ToArray()).NormalizeLineEndings(),
-                expected = ReadExpectedOutput(outputFile);
+            string expected = ReadExpectedOutput(outputFile);
 
-            Assert.That(actual, Is.EqualTo(expected));
+            Assert.That(actual.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
         [Test, Combinatorial]
         public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
         {
             string source = html ? $"doctype html\n{name}" : name;
-            RenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source);
-            using MemoryStream output = new();
-
-            await template(output, new RenderingOptions { PrettyPrint = false }).ConfigureAwait(false);
+            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source);
+            string actual = await template.RenderStringAsync(new RenderingOptions { PrettyPrint = false }).ConfigureAwait(false);
 
             string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";
-            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo(expected));
+            Assert.That(actual, Is.EqualTo(expected));
         }
     }
 }

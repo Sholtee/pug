@@ -15,6 +15,12 @@ namespace Pug.TestUtilities
 {
     internal abstract class CodeTestsBase(string fixtureDirectory)
     {
+        private static readonly string s_generatorVersion = typeof(PugTemplateAttribute)
+            .Assembly
+            .GetName()
+            .Version!
+            .ToString();
+
         protected void AssertCode(string fixture, IEnumerable<SyntaxNode> nodes, bool normalize = true, bool ignoreTrailingWhitespace = false)
         {
             string
@@ -28,6 +34,11 @@ namespace Pug.TestUtilities
                     (
                         Path.Combine(Environment.CurrentDirectory, fixtureDirectory, "CSharpFiles", $"{fixture}.txt")
                     )
+#if NETFRAMEWORK
+                    .Replace("{{PUG_VERSION}}", s_generatorVersion)
+#else
+                    .Replace("{{PUG_VERSION}}", s_generatorVersion, StringComparison.Ordinal)
+#endif
                     .NormalizeLineEndings()
                     .TrimEnd('\n');
 

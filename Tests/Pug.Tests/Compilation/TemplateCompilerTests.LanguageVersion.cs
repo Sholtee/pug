@@ -30,19 +30,16 @@ namespace Pug.Compilation.Tests
         private static async Task<string> CompileAndRender(TemplateCompiler compiler, string source, EntryPoint entryPoint)
         {
             SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
-            using MemoryStream
-                input = new(Encoding.UTF8.GetBytes(source)),
-                output = new();
+            using MemoryStream input = new(Encoding.UTF8.GetBytes(source));
 
-            RenderDelegate render = entryPoint switch
+            AsyncRenderDelegate render = entryPoint switch
             {
                 EntryPoint.Stream => compiler.Compile(input, document),
                 EntryPoint.File => compiler.CompileFile(document.FilePath!),
                 _ => compiler.CompileText(source, document)
             };
-            await render(output, new RenderingOptions()).ConfigureAwait(false);
 
-            return Encoding.UTF8.GetString(output.ToArray());
+            return await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
         }
         #endregion
 

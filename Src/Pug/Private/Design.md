@@ -25,7 +25,7 @@ flowchart TD
     lower -->|Runtime| emit["Compile and load a renderer"]
     lower -->|Build time| publish["C# sources + Pug.Templates catalog"]
     publish --> build["Consumer C# compilation"]
-    emit --> renderer["RenderDelegate / RenderDelegate{TModel}"]
+    emit --> renderer["AsyncRenderDelegate / AsyncRenderDelegate#60;TModel#62;"]
     build --> renderer
     options["Render options: model, filters, formatting"] --> render["Render the template"]
     renderer --> render

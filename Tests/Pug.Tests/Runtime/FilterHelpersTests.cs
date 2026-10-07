@@ -24,7 +24,7 @@ namespace Pug.Runtime.Tests
 
             KeyNotFoundException exception = Assert.ThrowsAsync<KeyNotFoundException>
             (
-                async () => await FilterHelpers.WriteAsync(htmlWriter, new Dictionary<string, FilterDelegate>(0), "markdown").ConfigureAwait(false)
+                async () => await FilterHelpers.WriteAsync(htmlWriter, new Dictionary<string, AsyncFilterDelegate>(0), "markdown").ConfigureAwait(false)
             )!;
 
             Assert.Multiple(() =>
@@ -39,7 +39,7 @@ namespace Pug.Runtime.Tests
         {
             string? actualContent = null;
             IReadOnlyDictionary<string, object?>? actualArguments = null;
-            Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
             filters["markdown"] = (content, arguments) =>
             {
                 actualContent = content;
@@ -75,7 +75,7 @@ namespace Pug.Runtime.Tests
         {
             string? actualContent = null;
             IReadOnlyDictionary<string, object?>? actualArguments = null;
-            Dictionary<string, FilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.OrdinalIgnoreCase);
             filters["plain"] = (content, arguments) =>
             {
                 actualContent = content;

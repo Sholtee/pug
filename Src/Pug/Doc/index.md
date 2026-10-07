@@ -18,23 +18,22 @@ Studio Package Manager Console, and project-file instructions.
 ### Compile and render a template
 
 `TemplateCompiler` can compile template text, files, and UTF-8 streams into
-reusable render delegates:
+reusable asynchronous render delegates:
 
 ```csharp
-using System.IO;
-using System.Text;
-
 using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate greeting = compiler.CompileText("h1 Hello");
+AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
 
-using MemoryStream output = new();
-await greeting(output, new RenderingOptions());
-
-string html = Encoding.UTF8.GetString(output.ToArray());
+string html = await greeting.RenderStringAsync(new RenderingOptions());
+// html is "<h1>Hello</h1>".
 ```
+
+`RenderStringAsync` returns the complete rendered markup as a string. To write
+directly to a stream, call `await greeting(output, options)` instead. See
+[rendering options](rendering.md) for output choices and pretty printing.
 
 Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 `TemplateCompiler` also reuses cached include fragments and inherited layouts
@@ -52,10 +51,10 @@ properties are available directly in template expressions:
 public sealed record PageData(string Title);
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-RenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
+AsyncRenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
 
-using MemoryStream output = new();
-await page(output, new RenderingOptions<PageData> { Model = new PageData("Welcome") });
+string html = await page.RenderStringAsync(new RenderingOptions<PageData> { Model = new PageData("Welcome") });
+// html is "<h1>Welcome</h1>".
 ```
 
 Expressions are C#, not JavaScript. See [template data and C#](data-and-csharp.md)
@@ -88,7 +87,7 @@ preprocessor symbols for embedded C#.
 | [Runtime compilation](compilation.md) | Compile files, streams, or text and configure source loading |
 | [Source-generated templates](source-generation.md) | Generate cached template catalogs during the build |
 | [Template data and C#](data-and-csharp.md) | Models, expressions, scope, and reserved generated names |
-| [Rendering options](rendering.md) | Configure compact or pretty-printed output |
+| [Rendering options](rendering.md) | Render to strings or streams and configure pretty printing |
 | [Diagnostics](diagnostics.md) | Find template errors and handle compilation failures |
 
 ## Migration and API

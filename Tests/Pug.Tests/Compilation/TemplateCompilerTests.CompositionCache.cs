@@ -6,7 +6,6 @@
 
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -33,13 +32,6 @@ namespace Pug.Compilation.Tests
                 }
             };
         }
-
-        private static async Task<string> Render(RenderDelegate template, RenderingOptions? options = null)
-        {
-            using MemoryStream output = new();
-            await template(output, options ?? new RenderingOptions()).ConfigureAwait(false);
-            return Encoding.UTF8.GetString(output.ToArray());
-        }
         #endregion
 
         [Test]
@@ -52,13 +44,13 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));
 
-            RenderDelegate first = compiler.CompileFile("Entry.pug");
+            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug");
             sources["Entry.pug"] = "article\n  include Shared.pug\n";
             sources["Shared.pug"] = "p Changed\n";
-            RenderDelegate second = compiler.CompileFile("Entry.pug");
+            AsyncRenderDelegate second = compiler.CompileFile("Entry.pug");
             string
-                firstHtml = await Render(first).ConfigureAwait(false),
-                secondHtml = await Render(second).ConfigureAwait(false);
+                firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
+                secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
             Assert.Multiple
             (
@@ -82,12 +74,12 @@ namespace Pug.Compilation.Tests
             };
             CompilationOptions options = CreateOptions(sources, out Dictionary<string, int> openCounts);
 
-            RenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
             sources["Shared.pug"] = "p Changed\n";
-            RenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
             string
-                firstHtml = await Render(first).ConfigureAwait(false),
-                secondHtml = await Render(second).ConfigureAwait(false);
+                firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
+                secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
             Assert.Multiple
             (
@@ -117,12 +109,12 @@ namespace Pug.Compilation.Tests
                 static (content, _) => new ValueTask<string>(content)
             );
 
-            RenderDelegate
+            AsyncRenderDelegate
                 first = compiler.CompileFile("Entry.pug"),
                 second = compiler.CompileFile("Other.pug");
             string
-                firstHtml = await Render(first, renderingOptions).ConfigureAwait(false),
-                secondHtml = await Render(second, renderingOptions).ConfigureAwait(false);
+                firstHtml = await first.RenderStringAsync(renderingOptions).ConfigureAwait(false),
+                secondHtml = await second.RenderStringAsync(renderingOptions).ConfigureAwait(false);
 
             Assert.Multiple
             (
@@ -152,12 +144,12 @@ namespace Pug.Compilation.Tests
                 static (content, _) => new ValueTask<string>(content)
             );
 
-            RenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
             sources["Message.txt"] = "Changed literal";
-            RenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
             string
-                firstHtml = await Render(first, renderingOptions).ConfigureAwait(false),
-                secondHtml = await Render(second, renderingOptions).ConfigureAwait(false);
+                firstHtml = await first.RenderStringAsync(renderingOptions).ConfigureAwait(false),
+                secondHtml = await second.RenderStringAsync(renderingOptions).ConfigureAwait(false);
 
             Assert.Multiple
             (
