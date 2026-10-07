@@ -9,7 +9,6 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -55,42 +54,22 @@ namespace Pug.SourceGeneration
                 file => new AdditionalTemplateFile
                 (
                     file.GetText(cancellation),
-                    NormalizePath(projectDirectory, file.Path)
+                    TemplatePath.Normalize(projectDirectory, file.Path)
                 )
             )
             .ToDictionary
             (
                 static file => file.FullPath,
                 static file => file,
-                PathComparer
+                TemplatePath.Comparer
             );
-
-        private static string NormalizePath(string projectDirectory, string path) => Path
-            .GetFullPath
-            (
-                Path.Combine
-                (
-                    projectDirectory,
-                    path.Replace('\\', Path.DirectorySeparatorChar)
-                )
-            )
-            .Normalize(NormalizationForm.FormC);
-
-        public static StringComparer PathComparer { get; } = Path.DirectorySeparatorChar is '\\'
-            ? StringComparer.OrdinalIgnoreCase
-            : StringComparer.Ordinal;
-
-        /// <summary>
-        /// Normalizes a dependency path using this project's directory.
-        /// </summary>
-        public string NormalizePath(string path) => NormalizePath(projectDirectory, path);
 
         /// <summary>
         /// Gets a dependency fingerprint, including a stable fingerprint for a missing file.
         /// </summary>
         public string GetFingerprint(string path) => TryGet(path, out AdditionalTemplateFile file)
             ? file.Fingerprint
-            : Fingerprint.Create(NormalizePath(path));
+            : Fingerprint.Create(TemplatePath.Normalize(projectDirectory, path));
 
         /// <summary>
         /// Finds an additional template file by its path.
@@ -100,7 +79,7 @@ namespace Pug.SourceGeneration
         /// <returns><see langword="true"/> if the file was found; otherwise, <see langword="false"/>.</returns>
         public bool TryGet(string path, [NotNullWhen(true)] out AdditionalTemplateFile file) => _files.TryGetValue
         (
-            NormalizePath(path),
+            TemplatePath.Normalize(projectDirectory, path),
             out file
         );
 

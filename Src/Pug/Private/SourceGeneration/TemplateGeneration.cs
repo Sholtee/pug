@@ -123,9 +123,9 @@ namespace Pug.SourceGeneration
 
             string templatePath = declaration.TemplatePath!;
 
-            HashSet<string> referencedPaths = new(AdditionalTemplateFiles.PathComparer)
+            HashSet<string> referencedPaths = new(TemplatePath.Comparer)
             {
-                templateFiles.NormalizePath(templatePath)
+                TemplatePath.Normalize(options.ProjectDirectory!, templatePath)
             };
 
             if (!templateFiles.TryGet(templatePath, out AdditionalTemplateFile file) || file.Text is null)
@@ -144,7 +144,7 @@ namespace Pug.SourceGeneration
                 foreach (TemplateReference dependency in composition.Dependencies)
                     referencedPaths.Add
                     (
-                        templateFiles.NormalizePath(dependency.Identity.FilePath!)
+                        TemplatePath.Normalize(options.ProjectDirectory!, dependency.Identity.FilePath!)
                     );
 
                 generation = composition.IsValid

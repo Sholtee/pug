@@ -25,6 +25,7 @@ implementation become available only after their respective stages succeed.
 | [TemplateDeclaration](TemplateDeclaration.cs) | Defines a validated template path, model type, and export name from an attribute declaration. |
 | [GeneratorOptions](GeneratorOptions.cs) | Supplies project location and naming configuration from MSBuild. |
 | [AdditionalTemplateFiles](AdditionalTemplateFiles.cs) | Provides source resolution and diagnostic locations within the registered file snapshot. |
+| [TemplatePath](TemplatePath.cs) | Defines the shared path identity policy for registered sources and generation dependencies. |
 | [TemplateGeneration](TemplateGeneration.cs) | Associates a template's generation result and diagnostics with its tracked dependencies. |
 | [TemplateCatalogEmitter](TemplateCatalogEmitter.cs) | Publishes named template exports and their catalog metadata. |
 | [GeneratorDiagnostics](GeneratorDiagnostics.cs) | Defines the generator's diagnostic IDs and messages. |
@@ -35,6 +36,11 @@ The generator supplies the model description, source access, and the consumer's
 structure, and `DocumentLowerer` owns translation to C#. `TemplateCatalogEmitter`
 adds the public catalog. The consumer's C# compiler owns assembly references and
 compilation of the published sources.
+
+`AdditionalTemplateFiles` and `TemplateGeneration` use the same `TemplatePath`
+normalization and platform comparison rules so file lookup and dependency tracking
+agree on source identity. Declaration-relative resolution and project containment
+validation remain the responsibility of `TemplateDeclaration`.
 
 ## Workflow
 
