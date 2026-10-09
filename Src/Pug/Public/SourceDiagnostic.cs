@@ -6,7 +6,7 @@
 namespace Pug
 {
     /// <summary>
-    /// Describes a diagnostic associated with a template source location.
+    /// Describes a diagnostic produced while processing or compiling a template.
     /// </summary>
     public sealed record SourceDiagnostic
     {
@@ -15,9 +15,9 @@ namespace Pug
         /// </summary>
         /// <param name="message">The message describing the diagnostic.</param>
         /// <param name="severity">The severity of the diagnostic.</param>
-        /// <param name="location">The source location associated with the diagnostic.</param>
+        /// <param name="location">The template source location, or <see langword="null"/> when no template location is available.</param>
         /// <param name="document">The source document containing the diagnostic, if known.</param>
-        public SourceDiagnostic(string message, SourceDiagnosticSeverity severity, SourceLocation location, SourceDocument? document = null)
+        public SourceDiagnostic(string message, SourceDiagnosticSeverity severity, SourceLocation? location = null, SourceDocument? document = null)
         {
             Message = message;
             Severity = severity;
@@ -36,9 +36,9 @@ namespace Pug
         public SourceDiagnosticSeverity Severity { get; }
 
         /// <summary>
-        /// Gets the source location associated with the diagnostic.
+        /// Gets the template source location, or <see langword="null"/> when no template location is available.
         /// </summary>
-        public SourceLocation Location { get; }
+        public SourceLocation? Location { get; }
 
         /// <summary>
         /// Gets the source document containing the diagnostic, if known.
