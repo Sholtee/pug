@@ -36,15 +36,6 @@ namespace Pug
                 ErrorCount++;
         }
 
-        public void AddRange(IEnumerable<SourceDiagnostic> diagnostics)
-        {
-            foreach (SourceDiagnostic diagnostic in diagnostics)
-                Add(diagnostic);
-        }
-
-        public void AddError(string message, SourceLocation? location, SourceDocument? document = null) =>
-            Add(new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document));
-
         public IReadOnlyList<SourceDiagnostic> ToReadOnlyList(int start = 0)
         {
             int count = Count - start;
@@ -52,6 +43,21 @@ namespace Pug
             return count is 0
                 ? []
                 : new ArraySegment<SourceDiagnostic>(_diagnostics, start, count);
+        }
+    }
+
+    internal static class DiagnosticBagExtensions
+    {
+        extension(DiagnosticBag self)
+        {
+            public void AddRange(params IEnumerable<SourceDiagnostic> diagnostics)
+            {
+                foreach (SourceDiagnostic diagnostic in diagnostics)
+                    self.Add(diagnostic);
+            }
+
+            public void AddError(string message, SourceLocation? location, SourceDocument? document = null) =>
+                self.Add(new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document));
         }
     }
 }
