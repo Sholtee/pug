@@ -1,0 +1,57 @@
+/********************************************************************************
+* DiagnosticBag.cs                                                              *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+
+namespace Pug
+{
+    /// <summary>
+    /// Collects diagnostics for one operation and publishes fixed read-only ranges.
+    /// </summary>
+    /// <remarks>
+    /// Storage is append-only: published entries must never be overwritten or cleared.
+    /// Growing the buffer preserves ranges that still reference the previous array.
+    /// </remarks>
+    internal sealed class DiagnosticBag
+    {
+        private SourceDiagnostic[] _diagnostics = new SourceDiagnostic[4];
+
+        public int Count { get; private set; }
+
+        public int ErrorCount { get; private set; }
+
+        public bool HasErrors => ErrorCount > 0;
+
+        public void Add(SourceDiagnostic diagnostic)
+        {
+            if (Count == _diagnostics.Length)
+                Array.Resize(ref _diagnostics, checked(_diagnostics.Length * 2));
+
+            _diagnostics[Count++] = diagnostic;
+
+            if (diagnostic.Severity is SourceDiagnosticSeverity.Error)
+                ErrorCount++;
+        }
+
+        public void AddRange(IEnumerable<SourceDiagnostic> diagnostics)
+        {
+            foreach (SourceDiagnostic diagnostic in diagnostics)
+                Add(diagnostic);
+        }
+
+        public void AddError(string message, SourceLocation? location, SourceDocument? document = null) =>
+            Add(new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document));
+
+        public IReadOnlyList<SourceDiagnostic> ToReadOnlyList(int start = 0)
+        {
+            int count = Count - start;
+
+            return count is 0
+                ? []
+                : new ArraySegment<SourceDiagnostic>(_diagnostics, start, count);
+        }
+    }
+}
