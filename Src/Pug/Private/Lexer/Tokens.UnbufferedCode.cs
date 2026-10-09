@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -13,7 +14,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -25,12 +25,18 @@ namespace Pug.Lexer
         #region Private
         private const string c_nestedIndentation = "  ";
 
-        private static List<CSharpSyntax<StatementSyntax>> ParseStatements(LexerState state, string value, int valueStart, int tokenEnd)
+        private static bool TryParseStatements(
+            LexerState state,
+            string value,
+            int valueStart,
+            int tokenEnd,
+            [NotNullWhen(true)] out List<CSharpSyntax<StatementSyntax>>? statements)
         {
             const string
                 c_blockPrefix = "{\n",
                 c_blockSuffix = "\n}";
 
+            statements = null;
             SourceReader source = state.Source;
 
             BlockSyntax body = (BlockSyntax) SyntaxFactory.ParseStatement
@@ -56,10 +62,11 @@ namespace Pug.Lexer
                     tokenEnd
                 );
 
-                throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
+                state.Diagnostics.AddError(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
+                return false;
             }
 
-            return
+            statements =
             [
                 ..body.Statements.Select
                 (
@@ -75,6 +82,31 @@ namespace Pug.Lexer
                     )
                 )
             ];
+            return true;
+        }
+
+        private static bool TryReadBlockEnd(LexerState state, int valueStart, out int tokenEnd)
+        {
+            SourceReader source = state.Source;
+            tokenEnd = valueStart;
+
+            while (true)
+            {
+                TokenizationResult indentationResult = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation);
+
+                if (indentationResult is TokenizationResult.Error)
+                    return false;
+
+                if (indentationResult is TokenizationResult.NoMatch)
+                    return true;
+
+                int contentStart = tokenEnd + lineIndentation.PrefixLength;
+
+                if (!source.IsEndOfLine(contentStart) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                    return true;
+
+                tokenEnd = contentStart + source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
+            }
         }
 
         private static void WriteNested(ITextOutput output, string value)
@@ -82,7 +114,7 @@ namespace Pug.Lexer
             for (int valueStart = 0; valueStart < value.Length;)
             {
                 int
-                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny("\r\n"),
+                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny(c_lineBreakCharacters),
                     valueEnd = relativeValueEnd < 0
                         ? value.Length
                         : valueStart + relativeValueEnd;
@@ -105,101 +137,76 @@ namespace Pug.Lexer
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, out UnbufferedCodeToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out UnbufferedCodeToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '-')
-                return false;
+                return TokenizationResult.NoMatch;
 
             SourceLocation start = source.Location;
-            int valueStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
+            int
+                valueStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1,
+                tokenEnd;
+            bool isBlock = source.IsEndOfLine(valueStart);
 
-            token = source.IsEndOfLine(valueStart) ? TryTokenizeBlock() : TryTokenizeStatement();
-
-            return true;
-
-            UnbufferedCodeToken TryTokenizeStatement()
+            if (isBlock)
             {
-                ReadOnlySpan<char> value = source.ReadUntil(valueStart, c_lineBreakCharacters);
-                int tokenEnd = valueStart + value.Length;
+                if (!TryReadBlockEnd(state, valueStart, out tokenEnd))
+                    return TokenizationResult.Error;
+            }
+            else
+                tokenEnd = valueStart + source.ReadUntil(valueStart, c_lineBreakCharacters).Length;
 
-                List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
+            // Preserve indentation and line endings so Roslyn's character offsets
+            // map directly back to the consumed source.
+            string value = source.Read(valueStart, tokenEnd - valueStart).ToString();
+
+            // A PUG line terminates inline unbuffered code. Put the synthetic
+            // terminator on its own line so a trailing C# comment cannot consume it.
+            if (!isBlock)
+                value = string.Concat(value, "\n;");
+
+            if (!TryParseStatements
+            (
+                state,
+                value,
+                valueStart,
+                tokenEnd,
+                out List<CSharpSyntax<StatementSyntax>>? statements
+            ))
+                return TokenizationResult.Error;
+
+            // Remove only the parser-only empty statement left when inline code
+            // already supplied its terminator.
+            if (!isBlock && statements[^1].Syntax is EmptyStatementSyntax)
+                statements.RemoveAt(statements.Count - 1);
+
+            // Comment-only inline input becomes empty after removing the synthetic
+            // terminator. Report empty inline input at its start and blocks at their end.
+            if (statements.Count is 0)
+            {
+                state.Diagnostics.AddError
                 (
-                    state,
-                    // A PUG line terminates inline unbuffered code, so make that delimiter
-                    // explicit only in Roslyn's input. Put it on its own line so a trailing
-                    // C# line comment cannot consume it. The consumed source remains unchanged.
-                    string.Concat(value.ToString(), "\n;"),
-                    valueStart,
-                    tokenEnd
+                    Resources.UnbufferedCodeToken_InvalidCode,
+                    source.GetLocation(isBlock ? tokenEnd : valueStart),
+                    source.Document
                 );
-
-                // When the user already supplied the terminator, the parser-only one becomes
-                // a final empty statement. Remove only that artifact and retain every
-                // statement originating from the source.
-                if (statements[^1].Syntax is EmptyStatementSyntax)
-                    statements.RemoveAt(statements.Count - 1);
-
-                // For comment-only input, the parser-only terminator is the sole statement.
-                // Removing it must not turn the token into an apparently valid empty list.
-                if (statements.Count is 0)
-                    throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(valueStart), source.Document);
-
-                return new UnbufferedCodeToken
-                {
-                    Statements = statements,
-                    SourceSpan = new
-                    (
-                        source.Document,
-                        start,
-                        source.Consume(tokenEnd)
-                    )
-                };
+                return TokenizationResult.Error;
             }
 
-            UnbufferedCodeToken TryTokenizeBlock()
+            token = new UnbufferedCodeToken
             {
-                int tokenEnd = valueStart;
-
-                while (LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation))
-                {
-                    if (!source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength))
-                    {
-                        if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                            break;
-                    }
-
-                    int contentStart = tokenEnd + lineIndentation.PrefixLength;
-
-                    tokenEnd = contentStart + source.ReadUntil(contentStart, c_lineBreakCharacters).Length;
-                }
-
-                List<CSharpSyntax<StatementSyntax>> statements = ParseStatements
+                Statements = statements,
+                SourceSpan = new
                 (
-                    state,
-                    // Preserve indentation and line endings so Roslyn's character offsets
-                    // map directly back to the consumed source.
-                    source.Read(valueStart, tokenEnd - valueStart).ToString(),
-                    valueStart,
-                    tokenEnd
-                );
-
-                if (statements.Count is 0)
-                    throw new SourceException(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(tokenEnd), source.Document);
-
-                return new UnbufferedCodeToken
-                {
-                    Statements = statements,
-                    SourceSpan = new
-                    (
-                        source.Document,
-                        start,
-                        source.Consume(tokenEnd)
-                    )
-                };
-            }
+                    source.Document,
+                    start,
+                    source.Consume(tokenEnd)
+                )
+            };
+            return TokenizationResult.Matched;
         }
 
         /// <summary>
@@ -211,14 +218,14 @@ namespace Pug.Lexer
         {
             output.Write("-");
 
-            for (int index = 0; index < Statements.Count; index++)
+            foreach (CSharpSyntax<StatementSyntax> statement in Statements)
             {
                 output.WriteLine();
 
                 WriteNested
                 (
                     output,
-                    Statements[index]
+                    statement
                         .Syntax
                         .NormalizeWhitespace(indentation: c_nestedIndentation, eol: output.NewLine)
                         .ToFullString()

@@ -23,37 +23,42 @@ namespace Pug.Lexer
         /// </summary>
         public required IReadOnlyList<CSharpSyntax<ExpressionSyntax>> ArgumentExpressions { get; init; }
 
-        public static bool TryTokenize(LexerState state, out CallToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out CallToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '+')
-                return false;
+                return TokenizationResult.NoMatch;
 
             // spaces are allowed between the + and the mixin name
             int nameStart = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
             ReadOnlySpan<char> name = source.Read(nameStart, source.Skip(nameStart, c_nameCharacters));
             if (name.IsEmpty)
-                return false;
+                return TokenizationResult.NoMatch;
 
-            int tokenEnd = nameStart + name.Length;
+            int 
+                tokenEnd = nameStart + name.Length,
+                // spaces are allowed between the mixin name and (
+                argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
+
             ArgumentListSyntax? arguments = null;
-            IReadOnlyList<CSharpSyntax<ExpressionSyntax>> argumentExpressions = [];
 
-            // spaces are allowed between the mixin name and (
-            int argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
+            IReadOnlyList<CSharpSyntax<ExpressionSyntax>> argumentExpressions = [];
 
             if (source.Peek(argumentsStart) is '(')
             {
-                arguments = ReadParenthesizedSyntax
+                if (!TryReadParenthesizedSyntax
                 (
                     state,
                     argumentsStart,
                     SyntaxFactory.ParseArgumentList,
+                    out arguments,
                     out int argumentsEnd
-                );
+                ))
+                    return TokenizationResult.Error;
+
                 argumentExpressions =
                 [
                     .. arguments.Arguments.Select
@@ -61,6 +66,7 @@ namespace Pug.Lexer
                         argument => new CSharpSyntax<ExpressionSyntax>(source, argumentsStart, argument.Expression)
                     )
                 ];
+
                 tokenEnd = argumentsEnd;
             }
 
@@ -85,7 +91,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

@@ -15,17 +15,17 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "default";
 
-        public static bool TryTokenize(LexerState state, out DefaultToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out DefaultToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_keyword.Length).Equals(c_keyword, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
 
             int tokenEnd = c_keyword.Length + source.Skip(c_keyword.Length, c_inlineWhitespaceCharacters);
             if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new DefaultToken
             {
@@ -37,7 +37,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output) => output.Write(c_keyword);

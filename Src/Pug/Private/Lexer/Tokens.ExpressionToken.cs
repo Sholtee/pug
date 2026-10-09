@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 
@@ -13,7 +14,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -58,12 +58,12 @@ namespace Pug.Lexer
             }
         }
 
-        private static ExpressionSyntax ParseExpression(LexerState state, int start, bool consumeFullText)
+        private static bool TryParseExpression(LexerState state, int start, bool consumeFullText, [NotNullWhen(true)] out ExpressionSyntax? node)
         {
             SourceReader source = state.Source;
             string input = ReadExpressionInput(source, start);
 
-            ExpressionSyntax node = SyntaxFactory.ParseExpression
+            node = SyntaxFactory.ParseExpression
             (
                 input,
                 offset: 0,
@@ -94,16 +94,18 @@ namespace Pug.Lexer
                         offset = trailingTokenOffset;
                 }
 
-                throw new SourceException
+                state.Diagnostics.AddError
                 (
                     Resources.ValueToken_InvalidExpression,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
                     source.GetLocation(start + offset),
                     source.Document
                 );
+                node = null;
+                return false;
             }
 
-            return node;
+            return true;
         }
         #endregion
 
@@ -112,17 +114,31 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the expression starts.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression.</param>
         /// <param name="consumeFullText">Whether all text before the uncontinued line boundary must belong to the expression.</param>
-        /// <returns>The parsed expression without outer whitespace trivia.</returns>
+        /// <param name="expression">The parsed expression without outer whitespace trivia on success; otherwise, <see langword="null"/>.</param>
+        /// <param name="tokenEnd">The source-relative offset immediately after the parsed expression on success; otherwise, zero.</param>
+        /// <returns><see langword="true"/> on success; otherwise, <see langword="false"/> after reporting an error.</returns>
         /// <remarks>A backtick immediately followed by a line break continues the expression on the next physical line.</remarks>
 #if DEBUG
         internal
 #endif
-        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(LexerState state, int start, bool consumeFullText, out int tokenEnd)
+        protected static bool TryReadExpression
+        (
+            LexerState state,
+            int start,
+            bool consumeFullText,
+            [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression,
+            out int tokenEnd
+        )
         {
+            if (!TryParseExpression(state, start, consumeFullText, out ExpressionSyntax? node))
+            {
+                expression = null;
+                tokenEnd = 0;
+                return false;
+            }
+
             SourceReader source = state.Source;
-            ExpressionSyntax node = ParseExpression(state, start, consumeFullText);
 
             int parsedExpressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
 
@@ -130,15 +146,15 @@ namespace Pug.Lexer
             {
                 // Roslyn attaches separator whitespace to a partially consumed expression as trailing
                 // trivia. Exclude it from the token boundary.
-                ReadOnlySpan<char> expression = source.Read(start, parsedExpressionEnd);
-                parsedExpressionEnd -= expression.Length - expression.TrimEnd(c_inlineWhitespaceCharacters).Length;
+                ReadOnlySpan<char> expressionText = source.Read(start, parsedExpressionEnd);
+                parsedExpressionEnd -= expressionText.Length - expressionText.TrimEnd(c_inlineWhitespaceCharacters).Length;
             }
 
             tokenEnd = start + parsedExpressionEnd;
-
             // Outer whitespace remains part of the consumed source but not the parsed expression.
-            return new CSharpSyntax<ExpressionSyntax>(source, start, node)
+            expression = new CSharpSyntax<ExpressionSyntax>(source, start, node)
                 .WithoutOuterWhitespaceTrivia();
+            return true;
         }
 
         /// <summary>
@@ -147,25 +163,42 @@ namespace Pug.Lexer
         /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the expression starts.</param>
         /// <param name="terminator">The character that must immediately follow the expression and its trivia.</param>
-        /// <param name="tokenEnd">The source-relative offset immediately after the terminator.</param>
-        /// <returns>The parsed expression without outer whitespace trivia.</returns>
+        /// <param name="expression">The parsed expression without outer whitespace trivia on success; otherwise, <see langword="null"/>.</param>
+        /// <param name="tokenEnd">The source-relative offset immediately after the terminator on success; otherwise, zero.</param>
+        /// <returns><see langword="true"/> on success; otherwise, <see langword="false"/> after reporting an error.</returns>
 #if DEBUG
         internal
 #endif
-        protected static CSharpSyntax<ExpressionSyntax> ReadExpression(LexerState state, int start, char terminator, out int tokenEnd)
+        protected static bool TryReadExpression
+        (
+            LexerState state,
+            int start,
+            char terminator,
+            [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression,
+            out int tokenEnd
+        )
         {
+            expression = null;
+            tokenEnd = 0;
+
+            if (!TryParseExpression(state, start, consumeFullText: false, out ExpressionSyntax? node))
+                return false;
+
             SourceReader source = state.Source;
-            ExpressionSyntax node = ParseExpression(state, start, consumeFullText: false);
 
             int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
             if (source.Peek(start + expressionEnd) != terminator)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd), source.Document);
+            {
+                state.Diagnostics.AddError(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd), source.Document);
+                return false;
+            }
 
             tokenEnd = start + expressionEnd + 1;
 
             // Outer whitespace remains part of the consumed source but not the parsed expression.
-            return new CSharpSyntax<ExpressionSyntax>(source, start, node)
+            expression = new CSharpSyntax<ExpressionSyntax>(source, start, node)
                 .WithoutOuterWhitespaceTrivia();
+            return true;
         }
 
         /// <summary>

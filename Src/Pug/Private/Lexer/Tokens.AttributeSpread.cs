@@ -9,7 +9,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -20,7 +19,7 @@ namespace Pug.Lexer
     {
         private const string c_operator = "...";
 
-        public static bool TryTokenize(LexerState state, out AttributeSpreadToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out AttributeSpreadToken token)
         {
             token = null!;
             SourceReader source = state.Source;
@@ -30,26 +29,27 @@ namespace Pug.Lexer
                 operatorStart = leadingWhitespace + 1;
 
             if (source.Peek(leadingWhitespace) is not '{')
-                return false;
+                return TokenizationResult.NoMatch;
 
-            bool mustEscape = true;
-            if (source.Peek(operatorStart) is '!')
-            {
-                mustEscape = false;
-                operatorStart++;
-            }
+            bool mustEscape = source.Peek(operatorStart) is not '!';
+            if (!mustEscape)
+                operatorStart++;  // skip the !
 
             if (!source.Read(operatorStart, c_operator.Length).Equals(c_operator, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
 
             int expressionStart = operatorStart + c_operator.Length;
             expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
 
-            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(state, expressionStart, '}', out int expressionEnd);
+            if (!TryReadExpression(state, expressionStart, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int expressionEnd))
+                return TokenizationResult.Error;
 
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(expressionEnd), source.Document);
+            {
+                state.Diagnostics.AddError(Resources.ValueToken_InvalidExpression, source.GetLocation(expressionEnd), source.Document);
+                return TokenizationResult.Error;
+            }
 
             int trailingOffset = GetTrailingOffset(source, expressionEnd);
 
@@ -68,7 +68,7 @@ namespace Pug.Lexer
 
             source.Consume(trailingOffset - expressionEnd);
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

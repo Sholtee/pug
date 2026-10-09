@@ -7,7 +7,6 @@ using System;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -18,29 +17,47 @@ namespace Pug.Lexer
     {
         private const string c_operator = "...";
 
-        private static int FindItemEnd(SourceReader source, int start)
+        private static bool TryFindItemEnd(LexerState state, int start, out int itemEnd)
         {
+            SourceReader source = state.Source;
             ReadOnlySpan<char> value = source.ReadUntil(start, c_lineBreakCharacters);
 
             int closingStart = value.IndexOf("}}", StringComparison.Ordinal);
             if (closingStart < 0)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + value.Length), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(start + value.Length),
+                    source.Document
+                );
+                itemEnd = 0;
+                return false;
+            }
 
             // The final two braces in the first closing run form the delimiter, allowing
             // an expression-ending '}' immediately before it. Embedded "}}" is not supported.
             ReadOnlySpan<char> trailing = value[(closingStart + 2)..];
 
-            int
-                itemEnd = start + value.Length - trailing.TrimStart("}").Length,
-                next = source.Peek(itemEnd);
+            itemEnd = start + value.Length - trailing.TrimStart("}").Length;
+            int next = source.Peek(itemEnd);
 
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(itemEnd), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(itemEnd),
+                    source.Document
+                );
+                itemEnd = 0;
+                return false;
+            }
 
-            return itemEnd;
+            return true;
         }
 
-        public static bool TryTokenize(LexerState state, out EscapedAttributeSpreadToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out EscapedAttributeSpreadToken token)
         {
             token = null!;
             SourceReader source = state.Source;
@@ -50,16 +67,18 @@ namespace Pug.Lexer
                 operatorStart = leadingWhitespace + 2;
 
             if (source.Peek(leadingWhitespace) is not '{' || source.Peek(leadingWhitespace + 1) is not '{')
-                return false;
+                return TokenizationResult.NoMatch;
 
             if (source.Peek(operatorStart) is '!')
                 operatorStart++;
 
             if (!source.Read(operatorStart, c_operator.Length).Equals(c_operator, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
+
+            if (!TryFindItemEnd(state, operatorStart + c_operator.Length, out int itemEnd))
+                return TokenizationResult.Error;
 
             int
-                itemEnd = FindItemEnd(source, operatorStart + c_operator.Length),
                 nameStart = leadingWhitespace + 1,
                 trailingOffset = GetTrailingOffset(source, itemEnd);
 
@@ -82,7 +101,7 @@ namespace Pug.Lexer
 
             source.Consume(trailingOffset);
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

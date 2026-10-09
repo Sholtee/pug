@@ -7,7 +7,6 @@ using System;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -18,23 +17,25 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "include:";
 
-        public static bool TryTokenize(LexerState state, out FilteredIncludeToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out FilteredIncludeToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
 
             int nameLength = source.Skip(c_prefix.Length, c_nameCharacters);
-
             if (nameLength is 0)
-                throw new SourceException
+            {
+                state.Diagnostics.AddError
                 (
                     string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken)),
                     source.GetLocation(c_prefix.Length),
                     source.Document
                 );
+                return TokenizationResult.Error;
+            }
 
             token = new FilteredIncludeToken
             {
@@ -47,7 +48,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

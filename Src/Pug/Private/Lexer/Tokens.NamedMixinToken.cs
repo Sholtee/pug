@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -10,7 +11,6 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -27,13 +27,21 @@ namespace Pug.Lexer
         /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the syntax starts.</param>
         /// <param name="parse">The parser used to create the syntax node.</param>
+        /// <param name="syntax">The parsed syntax node when parsing succeeds.</param>
         /// <param name="tokenEnd">The source-relative offset immediately after the closing parenthesis.</param>
-        /// <returns>The parsed syntax node.</returns>
-        protected static TSyntax ReadParenthesizedSyntax(LexerState state, int start, ParenthesizedSyntaxReaderDelegate parse, out int tokenEnd)
+        /// <returns><see langword="true"/> when parsing succeeds; otherwise, <see langword="false"/> after reporting an error.</returns>
+        protected static bool TryReadParenthesizedSyntax
+        (
+            LexerState state,
+            int start,
+            ParenthesizedSyntaxReaderDelegate parse,
+            [NotNullWhen(true)] out TSyntax? syntax,
+            out int tokenEnd
+        )
         {
             SourceReader source = state.Source;
 
-            TSyntax syntax = parse
+            syntax = parse
             (
                 source.ReadUntil(start, c_lineBreakCharacters).ToString(),
                 offset: 0,
@@ -51,13 +59,21 @@ namespace Pug.Lexer
                     .Location
                     .SourceSpan
                     .Start;
-
             if (errorOffset is { } offset)
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(start + offset), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(start + offset),
+                    source.Document
+                );
+                syntax = null;
+                tokenEnd = 0;
+                return false;
+            }
 
             tokenEnd = start + close.Span.End;
-
-            return syntax;
+            return true;
         }
 
         /// <summary>

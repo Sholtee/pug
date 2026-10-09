@@ -7,7 +7,6 @@ using System;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -17,15 +16,16 @@ namespace Pug.Lexer
     {
         private const string c_operator = "&attributes(";
 
-        public static bool TryTokenize(LexerState state, out AndAttributesToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out AndAttributesToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_operator.Length).Equals(c_operator, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
 
-            throw new SourceException(Resources.AndAttributesToken_Unsupported, source.Location, source.Document);
+            state.Diagnostics.AddError(Resources.AndAttributesToken_Unsupported, source.Location, source.Document);
+            return TokenizationResult.Error;
         }
     }
 }

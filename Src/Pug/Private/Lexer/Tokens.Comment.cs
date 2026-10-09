@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace Pug.Lexer
@@ -13,18 +14,30 @@ namespace Pug.Lexer
     /// </summary>
     internal abstract record CommentToken : ValueToken
     {
-        protected static string ReadValue(LexerState state, int valueStart, out SourceLocation end)
+        protected static bool TryReadValue(LexerState state, int valueStart, [NotNullWhen(true)] out string? value, out SourceLocation end)
         {
-            string value = state
+            string firstLineValue = state
                 .Source
                 .ReadUntil(valueStart, c_lineBreakCharacters)
                 .ToString();
 
             StringBuilder? multilineValue = null;
-            int tokenEnd = valueStart + value.Length;
+            int tokenEnd = valueStart + firstLineValue.Length;
 
-            while (LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation))
+            while (true)
             {
+                TokenizationResult result = LineIndentation.TryRead(state, tokenEnd, out LineIndentation lineIndentation);
+
+                if (result is TokenizationResult.Error)
+                {
+                    value = null;
+                    end = default;
+                    return false;
+                }
+
+                if (result is TokenizationResult.NoMatch)
+                    break;
+
                 bool blankLine = state.Source.IsEndOfLine(tokenEnd + lineIndentation.PrefixLength);
 
                 if (!blankLine && lineIndentation.Indents <= state.Indentation.CurrentIndent)
@@ -33,8 +46,7 @@ namespace Pug.Lexer
                 int contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
                 ReadOnlySpan<char> content = state.Source.ReadUntil(contentStart, c_lineBreakCharacters);
 
-                multilineValue ??= new StringBuilder(value);
-
+                multilineValue ??= new StringBuilder(firstLineValue);
                 multilineValue
                     .Append('\n')
                     .Append(content.ToString());
@@ -43,7 +55,8 @@ namespace Pug.Lexer
             }
 
             end = state.Source.Consume(tokenEnd);
-            return multilineValue?.ToString() ?? value;
+            value = multilineValue?.ToString() ?? firstLineValue;
+            return true;
         }
     }
 
@@ -56,16 +69,18 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "//";
 
-        public static bool TryTokenize(LexerState state, out RenderedCommentToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out RenderedCommentToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal) || source.Peek(c_prefix.Length) is '-')
-                return false;
+                return TokenizationResult.NoMatch;
 
             SourceLocation start = source.Location;
-            string value = ReadValue(state, c_prefix.Length, out SourceLocation end);
+
+            if (!TryReadValue(state, c_prefix.Length, out string? value, out SourceLocation end))
+                return TokenizationResult.Error;
 
             token = new RenderedCommentToken
             {
@@ -78,7 +93,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)
@@ -97,16 +112,18 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "//-";
 
-        public static bool TryTokenize(LexerState state, out SilentCommentToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out SilentCommentToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.Ordinal))
-                return false;
+                return TokenizationResult.NoMatch;
 
             SourceLocation start = source.Location;
-            string value = ReadValue(state, c_prefix.Length, out SourceLocation end);
+
+            if (!TryReadValue(state, c_prefix.Length, out string? value, out SourceLocation end))
+                return TokenizationResult.Error;
 
             token = new SilentCommentToken
             {
@@ -119,7 +136,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

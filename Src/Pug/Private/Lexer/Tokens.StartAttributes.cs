@@ -11,13 +11,15 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[a(href="//google.com") Google]]></code></example>
     internal sealed record StartAttributesToken : Token
     {
-        public static bool TryTokenize(LexerState state, out StartAttributesToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out StartAttributesToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '(')
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new StartAttributesToken
             {
@@ -29,7 +31,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

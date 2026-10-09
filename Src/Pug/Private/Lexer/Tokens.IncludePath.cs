@@ -12,20 +12,19 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record IncludePathToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, out IncludePathToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out IncludePathToken token)
         {
             token = null!;
             SourceReader source = state.Source;
-            int whitespace = source.Skip(0, c_inlineWhitespaceCharacters);
 
+            int whitespace = source.Skip(0, c_inlineWhitespaceCharacters);
             if (whitespace is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             ReadOnlySpan<char> path = source.ReadUntil(whitespace, c_lineBreakCharacters);
             string value = path.TrimEnd().ToString();
-
             if (value.Length is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new IncludePathToken
             {
@@ -38,7 +37,7 @@ namespace Pug.Lexer
                 Value = value
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

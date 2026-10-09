@@ -8,7 +8,6 @@ using System.Text;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -21,8 +20,9 @@ namespace Pug.Lexer
             (delimiter is '{' && marker is '#' or '!') ||
             (marker is '#' && delimiter is '[');
 
-        protected static bool TryReadText(SourceReader source, char? terminator, out string value, out int textEnd)
+        protected static TokenizationResult TryReadText(LexerState state, char? terminator, out string value, out int textEnd)
         {
+            SourceReader source = state.Source;
             value = null!;
             textEnd = 0;
 
@@ -40,25 +40,21 @@ namespace Pug.Lexer
                 textEnd += source.ReadUntil(textEnd, stopCharacters).Length;
 
                 if (source.IsEndOfLine(textEnd))
-                {
-                    if (textEnd is 0)
-                        return false;
-
-                    value = ReadTextValue(valueStart, textEnd);
-                    return true;
-                }
+                    break;
 
                 if (source.Peek(textEnd) is '\r')
-                    throw new SourceException(Resources.TextToken_UnsupportedLineEnding, source.GetLocation(textEnd), source.Document);
+                {
+                    state.Diagnostics.AddError
+                    (
+                        Resources.TextToken_UnsupportedLineEnding,
+                        source.GetLocation(textEnd),
+                        source.Document
+                    );
+                    return TokenizationResult.Error;
+                }
 
                 if (terminator is { } end && source.Peek(textEnd) == end)
-                {
-                    if (textEnd is 0)
-                        return false;
-
-                    value = ReadTextValue(valueStart, textEnd);
-                    return true;
-                }
+                    break;
 
                 if (!IsTokenStart(source.Peek(textEnd), source.Peek(textEnd + 1)))
                 {
@@ -66,50 +62,41 @@ namespace Pug.Lexer
                     continue;
                 }
 
+                if (textEnd is 0 || source.Peek(textEnd - 1) is not '\\')
+                    break;
+
                 // An escaped token start is text content, without its escape character.
-                if (textEnd > 0 && source.Peek(textEnd - 1) is '\\')
-                {
-                    valueBuilder ??= new StringBuilder();
-
-                    AppendText(valueStart, textEnd - valueStart - 1);
-                    AppendText(textEnd, 2);
-
-                    valueStart = textEnd + 2;
-                    textEnd += 2;
-
-                    continue;
-                }
-
-                if (textEnd is 0)
-                    return false;
-
-                value = ReadTextValue(valueStart, textEnd);
-                return true;
+                valueBuilder ??= new StringBuilder();
+                source.AppendTo(valueBuilder, valueStart, textEnd - valueStart - 1);
+                valueStart = textEnd;
+                textEnd += 2;
             }
 
-            string ReadTextValue(int valueStart, int textEnd)
+            if (textEnd is 0)
+                return TokenizationResult.NoMatch;
+
+            if (valueBuilder is null)
+                value = source.Read(0, textEnd).ToString();
+            else
             {
-                if (valueBuilder is null)
-                    return source.Read(0, textEnd).ToString();
-
-                AppendText(valueStart, textEnd - valueStart);
-                return valueBuilder.ToString();
+                source.AppendTo(valueBuilder, valueStart, textEnd - valueStart);
+                value = valueBuilder.ToString();
             }
 
-            void AppendText(int start, int length)
-            {
-                if (length > 0)
-                    source.AppendTo(valueBuilder, start, length);
-            }
+            return TokenizationResult.Matched;
         }
 
-        public static bool TryTokenize(LexerState state, out TextToken token)
-        {
-            token = null!;
+        public static TokenizationResult TryTokenize(LexerState state, out TextToken token)
+        { 
             SourceReader source = state.Source;
 
-            if (!TryReadText(source, terminator: null, out string value, out int textEnd))
-                return false;
+            TokenizationResult result = TryReadText(state, terminator: null, out string value, out int textEnd);
+
+            if (result is not TokenizationResult.Matched)
+            {
+                token = null!;
+                return result;
+            }
 
             token = new TextToken
             {
@@ -122,24 +109,22 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)
         {
             StringBuilder? escaped = null;
-            ReadOnlySpan<char> remaining = Value.AsSpan();
             int remainingStart = 0, valueStart = 0;
 
-            while (!remaining.IsEmpty)
+            while (remainingStart < Value.Length)
             {
-                int relativeIndex = remaining.IndexOfAny("#!");
+                int relativeIndex = Value.AsSpan(remainingStart).IndexOfAny("#!");
                 if (relativeIndex < 0)
                     break;
 
                 int index = remainingStart + relativeIndex;
                 remainingStart = index + 1;
-                remaining = Value.AsSpan(remainingStart);
 
                 if (index + 1 >= Value.Length || !IsTokenStart(Value[index], Value[index + 1]))
                     continue;

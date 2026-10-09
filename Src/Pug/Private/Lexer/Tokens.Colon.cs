@@ -11,18 +11,17 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p: strong Name]]></code></example>
     internal sealed record ColonToken : Token
     {
-        public static bool TryTokenize(LexerState state, out ColonToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out ColonToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) != ':')
-                return false;
+                return TokenizationResult.NoMatch;
 
             int spaces = source.Skip(1, " ");
-
             if (spaces is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new ColonToken
             {
@@ -34,7 +33,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output) => output.Write(": ");

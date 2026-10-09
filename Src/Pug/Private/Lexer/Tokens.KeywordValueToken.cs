@@ -7,7 +7,6 @@ using System;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -15,17 +14,19 @@ namespace Pug.Lexer
     /// </summary>
     internal abstract record KeywordValueToken<TValue> : ValueToken<TValue>
     {
-        protected static void EnsureKeywordValueNotEmpty(SourceReader source, string keyword, string value, int valueStart)
+        protected static bool ValidateKeywordValue(LexerState state, string keyword, string value, int valueStart)
         {
             if (value.Length is not 0)
-                return;
+                return true;
 
-            throw new SourceException
+            SourceReader source = state.Source;
+            state.Diagnostics.AddError
             (
                 string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, keyword),
                 source.GetLocation(valueStart),
                 source.Document
             );
+            return false;
         }
 
         protected static bool TryReadKeywordValue(SourceReader source, string keyword, out string value, out int tokenEnd)

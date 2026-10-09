@@ -11,13 +11,15 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
     internal sealed record EndTagInterpolationToken : Token
     {
-        public static bool TryTokenize(LexerState state, out EndTagInterpolationToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out EndTagInterpolationToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not ']')
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new EndTagInterpolationToken
             {
@@ -29,7 +31,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output) => output.Write("]");

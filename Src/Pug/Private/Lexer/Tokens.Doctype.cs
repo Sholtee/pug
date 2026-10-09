@@ -13,13 +13,15 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "doctype";
 
-        public static bool TryTokenize(LexerState state, out DoctypeToken token)
-        {
-            token = null!;
+        public static TokenizationResult TryTokenize(LexerState state, out DoctypeToken token)
+        {      
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int tokenEnd))
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new DoctypeToken
             {
@@ -32,7 +34,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

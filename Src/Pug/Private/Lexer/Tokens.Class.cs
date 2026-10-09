@@ -11,20 +11,20 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[a.button]]></code></example>
     internal sealed record ClassToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, out ClassToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out ClassToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
-                return false;
+                return TokenizationResult.NoMatch;
 
             int nameLength = source.Skip(1, c_nameCharacters);
             if (nameLength is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             if (source.Skip(1, c_insignificantNameCharacters) == nameLength)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new ClassToken
             {
@@ -37,7 +37,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

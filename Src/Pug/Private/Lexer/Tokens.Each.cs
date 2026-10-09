@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -26,7 +25,7 @@ namespace Pug.Lexer
             c_keyword = "each",
             c_in = "in";
 
-        private static void ReadDeclarations
+        private static bool TryReadDeclarations
         (
             LexerState state,
             int start,
@@ -35,10 +34,21 @@ namespace Pug.Lexer
             out int tokenEnd
         )
         {
+            value = null!;
+            key = null;
+            tokenEnd = 0;
             SourceReader source = state.Source;
 
             if (source.Peek(start) is not '(')
-                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.EachToken_InvalidVariableDeclarations,
+                    source.GetLocation(start),
+                    source.Document
+                );
+                return false;
+            }
 
             ParameterListSyntax declarations = SyntaxFactory.ParseParameterList
             (
@@ -50,38 +60,57 @@ namespace Pug.Lexer
             );
 
             if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } error)
-                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + error.Location.SourceSpan.Start), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.EachToken_InvalidVariableDeclarations,
+                    source.GetLocation(start + error.Location.SourceSpan.Start),
+                    source.Document
+                );
+                return false;
+            }
 
             SeparatedSyntaxList<ParameterSyntax> parameters = declarations.Parameters;
             if
             (
-                parameters.Count is not (1 or 2) ||
-                parameters.Any
+                parameters.Count is not (1 or 2) || parameters.Any
                 (
                     static parameter => parameter is
                         // ([Attribute] int item)
                         { AttributeLists.Count: > 0 } or
-
                         // (ref int item)
                         { Modifiers.Count: > 0 } or
-
                         // (var item)
                         { Type: null or IdentifierNameSyntax { Identifier.Text: "var" } } or
-
                         // (int item = 0)
                         { Default: not null }
                 )
             )
-                throw new SourceException(Resources.EachToken_InvalidVariableDeclarations, source.GetLocation(start + declarations.OpenParenToken.SpanStart), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.EachToken_InvalidVariableDeclarations,
+                    source.GetLocation(start + declarations.OpenParenToken.SpanStart),
+                    source.Document
+                );
+                return false;
+            }
 
             value = ConvertToVariableDeclaration(parameters[0]);
             key = parameters.Count is 2
                 ? ConvertToVariableDeclaration(parameters[1])
                 : null;
             tokenEnd = start + declarations.CloseParenToken.Span.End;
+            return true;
 
-            static VariableDeclarationSyntax ConvertToVariableDeclaration(ParameterSyntax parameter) =>
-                SyntaxFactory.VariableDeclaration(parameter.Type!, SyntaxFactory.SingletonSeparatedList(SyntaxFactory.VariableDeclarator(parameter.Identifier)));
+            static VariableDeclarationSyntax ConvertToVariableDeclaration(ParameterSyntax parameter) => SyntaxFactory.VariableDeclaration
+            (
+                parameter.Type!,
+                SyntaxFactory.SingletonSeparatedList
+                (
+                    SyntaxFactory.VariableDeclarator(parameter.Identifier)
+                )
+            );
         }
         #endregion
 
@@ -95,7 +124,7 @@ namespace Pug.Lexer
         /// </summary>
         public required VariableDeclarationSyntax? Key { get; init; }
 
-        public static bool TryTokenize(LexerState state, out EachToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out EachToken token)
         {
             token = null!;
             SourceReader source = state.Source;
@@ -103,11 +132,12 @@ namespace Pug.Lexer
             int offset = 0;
 
             if (!TryReadNext(out ReadOnlySpan<char> keyword) || !(keyword.Equals(c_keyword, StringComparison.Ordinal) || keyword.Equals("for", StringComparison.Ordinal)))
-                return false;
+                return TokenizationResult.NoMatch;
 
             SkipInlineWhitespaces();
 
-            ReadDeclarations(state, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset);
+            if (!TryReadDeclarations(state, offset, out VariableDeclarationSyntax value, out VariableDeclarationSyntax? key, out offset))
+                return TokenizationResult.Error;
 
             SkipInlineWhitespaces();
 
@@ -115,15 +145,33 @@ namespace Pug.Lexer
             int keywordStart = offset;
 
             if (!TryReadNext(out keyword) || !keyword.Equals(c_in, StringComparison.Ordinal))
-                throw new SourceException(Resources.EachToken_MissingInKeyword, source.GetLocation(keywordStart), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.EachToken_MissingInKeyword,
+                    source.GetLocation(keywordStart),
+                    source.Document
+                );
+                return TokenizationResult.Error;
+            }
 
             SkipInlineWhitespaces();
 
-            CSharpSyntax<ExpressionSyntax> expression = ReadExpression(state, offset, consumeFullText: false, out offset);
+            if (!TryReadExpression(state, offset, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? expression, out offset))
+                return TokenizationResult.Error;
+
             offset += source.Skip(offset, c_inlineWhitespaceCharacters);
 
             if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
-                throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
+            {
+                state.Diagnostics.AddError
+                (
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(offset),
+                    source.Document
+                );
+                return TokenizationResult.Error;
+            }
 
             token = new EachToken
             {
@@ -138,12 +186,11 @@ namespace Pug.Lexer
                 ),
             };
 
-            return true;
+            return TokenizationResult.Matched;
 
             bool TryReadNext(out ReadOnlySpan<char> value)
             {
                 value = source.ReadUntil(offset, c_whitespaceCharacters);
-
                 if (value.IsEmpty)
                     return false;
 

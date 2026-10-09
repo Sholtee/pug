@@ -12,24 +12,20 @@ namespace Pug.Lexer
     /// </summary>
     internal abstract record ConditionToken : KeywordExpressionToken
     {
-        protected static bool TryRead
-        (
-            LexerState state,
-            string keyword,
-            out CSharpSyntax<ExpressionSyntax> expression,
-            out SourceSpan tokenSource
-        )
+        protected static TokenizationResult TryRead(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource)
         {
             SourceReader source = state.Source;
 
-            if (TryReadBlockKeywordExpression(state, keyword, out expression, out int tokenEnd))
-            {
-                tokenSource = new(source.Document, source.Location, source.Consume(tokenEnd));
-                return true;
-            }
+            TokenizationResult result = TryReadBlockKeywordExpression(state, keyword, out expression, out int tokenEnd);
 
-            tokenSource = default;
-            return false;
+            tokenSource = result is not TokenizationResult.Matched ? default : new SourceSpan
+            (
+                source.Document,
+                source.Location,
+                source.Consume(tokenEnd)
+            );
+
+            return result;
         }
 
         protected void WriteTo(string keyword, ITextOutput output)
@@ -47,20 +43,17 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "if";
 
-        public static bool TryTokenize(LexerState state, out IfToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out IfToken token)
         {
-            if (!TryRead(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource))
-            {
-                token = null!;
-                return false;
-            }
+            TokenizationResult result = TryRead(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource);
 
-            token = new IfToken
+            token = result is not TokenizationResult.Matched ? null! : new IfToken
             {
                 Expression = expression,
                 SourceSpan = tokenSource
             };
-            return true;
+
+            return result;
         }
 
         public override void WriteTo(ITextOutput output) => WriteTo(c_keyword, output);
@@ -74,20 +67,17 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "unless";
 
-        public static bool TryTokenize(LexerState state, out UnlessToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out UnlessToken token)
         {
-            if (!TryRead(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource))
-            {
-                token = null!;
-                return false;
-            }
+            TokenizationResult result = TryRead(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out SourceSpan tokenSource);
 
-            token = new UnlessToken
+            token = result is not TokenizationResult.Matched ? null! : new UnlessToken
             {
                 Expression = expression,
                 SourceSpan = tokenSource
             };
-            return true;
+
+            return result;
         }
 
         public override void WriteTo(ITextOutput output) => WriteTo(c_keyword, output);

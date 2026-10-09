@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -12,7 +13,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -23,9 +23,10 @@ namespace Pug.Lexer
         private const string c_keyword = "using";
 
         #region Private
-        private static NameSyntax ParseNamespace(SourceReader source, string value, int valueStart)
+        private static bool TryParseNamespace(LexerState state, string value, int valueStart, [NotNullWhen(true)] out NameSyntax? name)
         {
-            NameSyntax name = SyntaxFactory.ParseName
+            SourceReader source = state.Source;
+            name = SyntaxFactory.ParseName
             (
                 value,
                 offset: 0,
@@ -53,32 +54,38 @@ namespace Pug.Lexer
                         offset = trailingTokenOffset;
                 }
 
-                throw new SourceException
+                state.Diagnostics.AddError
                 (
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
                     source.GetLocation(valueStart + offset),
                     source.Document
                 );
+                name = null;
+                return false;
             }
 
-            return name;
+            return true;
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, out UsingToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out UsingToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
-                return false;
+                return TokenizationResult.NoMatch;
 
-            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+                return TokenizationResult.Error;
+
+            if (!TryParseNamespace(state, value, valueStart, out NameSyntax? name))
+                return TokenizationResult.Error;
 
             token = new UsingToken
             {
-                Value = ParseNamespace(source, value, valueStart),
+                Value = name,
                 SourceSpan = new
                 (
                     source.Document,
@@ -87,7 +94,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

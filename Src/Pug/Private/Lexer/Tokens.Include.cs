@@ -13,15 +13,16 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "include";
 
-        public static bool TryTokenize(LexerState state, out IncludeToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out IncludeToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
-                return false;
+                return TokenizationResult.NoMatch;
 
-            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+                return TokenizationResult.Error;
 
             token = new IncludeToken
             {
@@ -34,7 +35,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

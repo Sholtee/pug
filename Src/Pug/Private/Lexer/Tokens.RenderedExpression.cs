@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
 namespace Pug.Lexer
 {
     /// <summary>
@@ -11,7 +13,7 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[= pageTitle]]></code></example>
     internal sealed record RenderedExpressionToken : RenderedValueToken
     {
-        public static bool TryTokenize(LexerState state, out RenderedExpressionToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out RenderedExpressionToken token)
         {
             token = null!;
             SourceReader source = state.Source;
@@ -32,17 +34,20 @@ namespace Pug.Lexer
                     break;
 
                 default:
-                    return false;
+                    return TokenizationResult.NoMatch;
             }
 
             valueStart += source.Skip(valueStart, c_inlineWhitespaceCharacters);
 
             if (source.IsEndOfLine(valueStart))
-                return false;
+                return TokenizationResult.NoMatch;
+
+            if (!TryReadExpression(state, valueStart, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd))
+                return TokenizationResult.Error;
 
             token = new RenderedExpressionToken
             {
-                Expression = ReadExpression(state, valueStart, consumeFullText: true, out int tokenEnd),
+                Expression = expression,
                 SourceSpan = new
                 (
                     source.Document,
@@ -52,7 +57,7 @@ namespace Pug.Lexer
                 MustEscape = mustEscape
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

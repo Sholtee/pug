@@ -9,7 +9,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -18,7 +17,7 @@ namespace Pug.Lexer
     internal abstract record KeywordExpressionToken : ExpressionToken
     {
         #region Private
-        private static bool TryReadKeywordExpression
+        private static TokenizationResult TryReadKeywordExpression
         (
             LexerState state,
             string keyword,
@@ -28,44 +27,52 @@ namespace Pug.Lexer
             out int tokenEnd
         )
         {
+            expression = null!;
+            tokenEnd = 0;
             SourceReader source = state.Source;
 
             if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
-            {
-                expression = null!;
-                tokenEnd = 0;
-                return false;
-            }
+                return TokenizationResult.NoMatch;
 
             int keywordEnd = offset + keyword.Length;
 
-            expression = ReadExpression
+            if (!TryReadExpression
             (
                 state,
                 keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),
                 consumeFullText: !allowBlockExpansion,
+                out expression!,
                 out tokenEnd
-            );
+            ))
+                return TokenizationResult.Error;
 
             if (allowBlockExpansion)
             {
                 tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
 
                 if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
-                    throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(tokenEnd), source.Document);
+                {
+                    state.Diagnostics.AddError
+                    (
+                        Resources.ValueToken_InvalidExpression,
+                        source.GetLocation(tokenEnd),
+                        source.Document
+                    );
+                    return TokenizationResult.Error;
+                }
             }
 
-            return true;
+            return TokenizationResult.Matched;
         }
         #endregion
 
-        protected static bool TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+        protected static TokenizationResult TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
             TryReadKeywordExpression(state, keyword, 0, false, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+        protected static TokenizationResult TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
             TryReadKeywordExpression(state, keyword, 0, true, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression
+        protected static TokenizationResult TryReadBlockKeywordExpression
         (
             LexerState state,
             string keyword,

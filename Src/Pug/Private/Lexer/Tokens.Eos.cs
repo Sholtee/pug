@@ -13,12 +13,12 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p Done]]></code></example>
     internal sealed record EosToken : Token
     {
-        public static bool TryTokenize(LexerState state, IList<Token> tokens)
+        public static TokenizationResult TryTokenize(LexerState state, IList<Token> tokens)
         {
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not -1)
-                return false;
+                return TokenizationResult.NoMatch;
 
             for (IndentationContext indentation = state.Indentation; indentation.CurrentIndent > 0; indentation.PopIndent())
                 // EOF has no line-break prefix to consume, but each outdent still
@@ -50,7 +50,7 @@ namespace Pug.Lexer
                 }
             );
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

@@ -11,13 +11,15 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[| Plain text]]></code></example>
     internal sealed record PipeToken : Token
     {
-        public static bool TryTokenize(LexerState state, out PipeToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out PipeToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '|')
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new PipeToken
             {
@@ -32,7 +34,7 @@ namespace Pug.Lexer
             if (source.Peek(0) is ' ')
                 source.Consume(1);
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

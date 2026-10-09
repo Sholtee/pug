@@ -15,13 +15,15 @@ namespace Pug.Lexer
     {
         private const string c_prefix = "#[";
 
-        public static bool TryTokenize(LexerState state, out StartTagInterpolationToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out StartTagInterpolationToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (!source.Read(0, c_prefix.Length).Equals(c_prefix, StringComparison.OrdinalIgnoreCase))
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new StartTagInterpolationToken
             {
@@ -33,7 +35,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output) => output.Write(c_prefix);

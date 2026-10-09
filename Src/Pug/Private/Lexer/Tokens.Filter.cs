@@ -11,17 +11,17 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[:markdown]]></code></example>
     internal record FilterToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, out FilterToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out FilterToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not ':')
-                return false;
+                return TokenizationResult.NoMatch;
 
             int nameLength = source.Skip(1, c_nameCharacters);
             if (nameLength is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new FilterToken
             {
@@ -34,7 +34,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)
