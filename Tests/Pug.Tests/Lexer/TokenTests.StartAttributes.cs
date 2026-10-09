@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("(href=\"/\")"));
 
-            Token token = AssertTokenizes<StartAttributesToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartAttributesToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<StartAttributesToken>(new LexerState(source));
+            AssertRejects<StartAttributesToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

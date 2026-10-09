@@ -24,7 +24,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<ClassToken>(new LexerState(source));
+            Token token = AssertTokenizes<ClassToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ClassToken
@@ -51,7 +51,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<ClassToken>(new LexerState(source));
+            Token token = AssertTokenizes<ClassToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ClassToken
@@ -80,7 +80,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<ClassToken>(new LexerState(source));
+            AssertRejects<ClassToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

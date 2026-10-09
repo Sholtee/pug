@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -49,7 +49,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -75,7 +75,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new BlockToken
@@ -106,7 +106,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<BlockToken>(new LexerState(source));
+            AssertRejects<BlockToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 

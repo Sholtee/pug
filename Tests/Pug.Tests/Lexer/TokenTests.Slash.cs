@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class SlashTokenTests : TokenTest
     {
@@ -20,7 +18,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("/text"));
 
-            Token token = AssertTokenizes<SlashToken>(new LexerState(source));
+            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -43,7 +41,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("/ \t" + lineBreak + "text"));
 
-            Token token = AssertTokenizes<SlashToken>(new LexerState(source));
+            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -65,7 +63,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("/ \t"));
 
-            Token token = AssertTokenizes<SlashToken>(new LexerState(source));
+            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -87,7 +85,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("/ text"));
 
-            Token token = AssertTokenizes<SlashToken>(new LexerState(source));
+            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -111,7 +109,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<SlashToken>(new LexerState(source));
+            AssertRejects<SlashToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -121,7 +119,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("br/"));
 
-            Token[] tokens = Lexer.Tokenize(source).ToArray();
+            Token[] tokens = Tokenize(source);
 
             Assert.That(
                 tokens,
@@ -165,7 +163,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("br/\np"));
 
-            Token[] tokens = Lexer.Tokenize(source).ToArray();
+            Token[] tokens = Tokenize(source);
 
             Assert.That
             (
@@ -194,15 +192,12 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => Lexer.Tokenize(source).ToArray()
-            )!;
+            SourceDiagnostic error = AssertLexingError(source);
 
-            Assert.That(error.Diagnostics[0].Message, Does.Contain(nameof(EosToken)));
+            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
-                Assert.That(error.Diagnostics[0].Message, Does.Contain(expectedTokenName));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
+                Assert.That(error.Message, Does.Contain(expectedTokenName));
+            Assert.That(error.Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, column)));
             Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
         }

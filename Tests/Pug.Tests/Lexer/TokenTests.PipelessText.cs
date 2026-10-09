@@ -14,7 +14,7 @@ namespace Pug.Lexer.Tests
     {
         private static LexerState CreateState(SourceReader source, int parentIndent = 0)
         {
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
@@ -232,7 +232,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
             using SourceReader source = new(new StringReader("#{name}\np"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertTokenizes<TextInterpolationToken>(state);
             AssertRejects<PipelessTextToken>(state);
@@ -245,7 +245,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectInterpolationWithoutConsumingIt(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertRejects<PipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -256,7 +256,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectEndOfSource()
         {
             using SourceReader source = new(new StringReader(string.Empty));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertRejects<PipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

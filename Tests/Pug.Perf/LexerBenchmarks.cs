@@ -36,7 +36,7 @@ namespace Pug.Perf
             using SourceReader source = new(new StringReader(_source));
             int tokenCount = 0;
 
-            foreach (Token _ in Lexer.Tokenize(source))
+            foreach (Token _ in Lexer.Tokenize(source, new DiagnosticBag()))
                 tokenCount++;
 
             return tokenCount;

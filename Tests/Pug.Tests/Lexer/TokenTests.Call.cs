@@ -13,7 +13,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -61,7 +60,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertCallToken(new LexerState(source), new SourceLocation(1, input.Length + 1), name, arguments);
+            AssertCallToken(CreateStateFor(source), new SourceLocation(1, input.Length + 1), name, arguments);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
@@ -74,7 +73,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", null);
+            AssertCallToken(CreateStateFor(source), new SourceLocation(1, tokenEnd + 1), "list", null);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
         }
@@ -87,7 +86,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", "items");
+            AssertCallToken(CreateStateFor(source), new SourceLocation(1, tokenEnd + 1), "list", "items");
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
         }
@@ -101,7 +100,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            AssertCallToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", c_arguments);
+            AssertCallToken(CreateStateFor(source), new SourceLocation(1, tokenEnd + 1), "list", c_arguments);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
         }
@@ -115,13 +114,10 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<CallToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -136,7 +132,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<CallToken>(new LexerState(source));
+            AssertRejects<CallToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -155,16 +151,13 @@ namespace Pug.Lexer.Tests
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => Lexer.Tokenize(source).ToArray()
-            )!;
+            SourceDiagnostic error = AssertLexingError(source);
 
-            Assert.That(error.Diagnostics[0].Message, Does.Contain(nameof(EosToken)));
+            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
-                Assert.That(error.Diagnostics[0].Message, Does.Contain(expectedTokenName));
+                Assert.That(error.Message, Does.Contain(expectedTokenName));
 
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(source.Location));
+            Assert.That(error.Location, Is.EqualTo(source.Location));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, remainingStart + 1)));
             Assert.That
             (
@@ -180,7 +173,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "+button(" + c_arguments + ")";
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer.Tokenize(source).ToArray();
+            Token[] tokens = Tokenize(source);
 
             AssertCallTokenProperties(tokens[0], new SourceLocation(1, c_input.Length + 1), "button", c_arguments);
         }
@@ -191,7 +184,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "+button()\n  p text";
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer.Tokenize(source).ToArray();
+            Token[] tokens = Tokenize(source);
 
             Assert.That
             (
@@ -213,32 +206,26 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowWhenClosingParenthesisIsMissing()
+        public static void TryTokenize_ShouldReportErrorWhenClosingParenthesisIsMissing()
         {
             using SourceReader source = new(new StringReader("+list("));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<CallToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowForInvalidArguments()
+        public static void TryTokenize_ShouldReportErrorForInvalidArguments()
         {
             using SourceReader source = new(new StringReader("+list(items,, count)"));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<CallToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 13)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

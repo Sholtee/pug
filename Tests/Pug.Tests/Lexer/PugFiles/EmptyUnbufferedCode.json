@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.Exceptions.SourceException",
+  "Severity": "Error",
   "Message": "Unbuffered code must contain valid C# statements only.",
   "Location": {
     "Line": 1,

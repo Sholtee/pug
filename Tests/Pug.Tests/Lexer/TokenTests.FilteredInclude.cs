@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -22,7 +21,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<FilteredIncludeToken>(new LexerState(source));
+            Token token = AssertTokenizes<FilteredIncludeToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -50,7 +49,7 @@ namespace Pug.Lexer.Tests
             const string c_filteredInclude = "include:markdown";
             using SourceReader source = new(new StringReader(c_filteredInclude + remainder));
 
-            Token token = AssertTokenizes<FilteredIncludeToken>(new LexerState(source));
+            Token token = AssertTokenizes<FilteredIncludeToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -80,7 +79,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<FilteredIncludeToken>(new LexerState(source));
+            AssertRejects<FilteredIncludeToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -94,17 +93,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<FilteredIncludeToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<FilteredIncludeToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken))));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 9)));
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken))));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 9)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
                 }

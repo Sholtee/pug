@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<RenderedCommentToken>(new LexerState(source));
+            Token token = AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -50,7 +50,7 @@ namespace Pug.Lexer.Tests
             string input = c_comment + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<RenderedCommentToken>(new LexerState(source));
+            Token token = AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -78,7 +78,7 @@ namespace Pug.Lexer.Tests
         {
             string input = "// comment" + lineBreak + "    first" + lineBreak + lineBreak + "      second" + lineBreak + "  sibling";
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
 
             Token token = AssertTokenizes<RenderedCommentToken>(state);
@@ -117,7 +117,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<RenderedCommentToken>(new LexerState(source));
+            AssertRejects<RenderedCommentToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -133,8 +133,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer
-                .Tokenize(source)
+            Token[] tokens = Tokenize(source)
                 .Where(static token => token is not LayoutToken and not EosToken)
                 .ToArray();
 
@@ -163,7 +162,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<SilentCommentToken>(new LexerState(source));
+            Token token = AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -193,7 +192,7 @@ namespace Pug.Lexer.Tests
             string input = c_comment + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<SilentCommentToken>(new LexerState(source));
+            Token token = AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -221,7 +220,7 @@ namespace Pug.Lexer.Tests
         {
             string input = "//- comment" + lineBreak + "  first" + lineBreak + "    second" + lineBreak + "sibling";
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Token token = AssertTokenizes<SilentCommentToken>(state);
 
@@ -258,7 +257,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<SilentCommentToken>(new LexerState(source));
+            AssertRejects<SilentCommentToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -277,8 +276,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer
-                .Tokenize(source)
+            Token[] tokens = Tokenize(source)
                 .Where(static token => token is not LayoutToken and not EosToken)
                 .ToArray();
 

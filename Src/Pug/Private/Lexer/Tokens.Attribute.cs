@@ -52,7 +52,7 @@ namespace Pug.Lexer
                     break;
 
                 default:
-                    expression = null!;
+                    expression = CSharpSyntax.Empty;
                     mustEscape = false;
                     return TokenizationResult.NoMatch;
             }

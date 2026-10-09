@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class ColonTokenTests : TokenTest
     {
@@ -20,7 +18,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(":  strong"));
 
-            Token token = AssertTokenizes<ColonToken>(new LexerState(source));
+            Token token = AssertTokenizes<ColonToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new ColonToken
@@ -45,7 +43,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<ColonToken>(new LexerState(source));
+            AssertRejects<ColonToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -55,7 +53,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            AssertLexingError(source);
         }
 
         [TestCase("p: +card()")]
@@ -73,7 +71,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.DoesNotThrow(() => Lexer.Tokenize(source).ToArray());
+            Assert.DoesNotThrow(() => Tokenize(source));
         }
 
         [TestCase("p: = value")]
@@ -81,7 +79,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            AssertLexingError(source);
         }
 
         [Test]
@@ -90,7 +88,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("p: doctype html"));
 
             Assert.That(
-                Lexer.Tokenize(source).Select(static token => token.GetType()),
+                Tokenize(source).Select(static token => token.GetType()),
                 Is.EqualTo(new[]
                 {
                     typeof(TagToken),

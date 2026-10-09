@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnDotToken()
         {
             using SourceReader source = new(new StringReader(".\n  text"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Token token = AssertTokenizes<DotToken>(state);
 
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(". \t\r\n  text"));
 
-            Token token = AssertTokenizes<DotToken>(new LexerState(source));
+            Token token = AssertTokenizes<DotToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -67,7 +67,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<DotToken>(new LexerState(source));
+            AssertRejects<DotToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

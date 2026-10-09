@@ -16,7 +16,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
         {
             using SourceReader source = new(new StringReader("text"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertRejects<StartPipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectEmptyBlock()
         {
             using SourceReader source = new(new StringReader("\np"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertRejects<StartPipelessTextToken>(state);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnTokenAfterConsumingOpeningLineBreak()
         {
             using SourceReader source = new(new StringReader("\n"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Assert.That
             (
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldStripParentIndent()
         {
             using SourceReader source = new(new StringReader("\n    text"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
 
             Assert.That
@@ -85,7 +85,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldNotEstablishIndentationCharacter()
         {
             using SourceReader source = new(new StringReader("\n\ttext"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
 

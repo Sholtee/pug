@@ -113,14 +113,14 @@ namespace Pug.SourceGeneration
         /// <remarks>The diagnostic's line and column are clamped to the source file's bounds.</remarks>
         public Location GetLocation(SourceDiagnostic diagnostic, Location fallback)
         {
-            if (diagnostic.Document?.FilePath is not { } path || !TryGet(path, out AdditionalTemplateFile file) || file.Text is not { } text)
+            if (diagnostic.Location is not { } location || diagnostic.Document?.FilePath is not { } path || !TryGet(path, out AdditionalTemplateFile file) || file.Text is not { } text)
                 return fallback;
 
             TextLine line = text.Lines
             [
                 Math.Min
                 (
-                    Math.Max(diagnostic.Location.Line - 1, 0),
+                    Math.Max(location.Line - 1, 0),
                     text.Lines.Count - 1
                 )
             ];
@@ -129,7 +129,7 @@ namespace Pug.SourceGeneration
             (
                 line.Start + Math.Min
                 (
-                    Math.Max(diagnostic.Location.Column - 1, 0),
+                    Math.Max(location.Column - 1, 0),
                     line.Span.Length
                 ),
                 0

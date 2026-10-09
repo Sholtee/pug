@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<ElseToken>(new LexerState(source));
+            Token token = AssertTokenizes<ElseToken>(CreateStateFor(source));
             Assert.That(token, Is.EqualTo(new ElseToken
             {
                 SourceSpan = new
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = "else  \t";
             using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
 
-            Token token = AssertTokenizes<ElseToken>(new LexerState(source));
+            Token token = AssertTokenizes<ElseToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
@@ -55,7 +55,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<ElseToken>(new LexerState(source));
+            AssertRejects<ElseToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

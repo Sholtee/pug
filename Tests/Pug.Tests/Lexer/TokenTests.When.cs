@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -26,7 +25,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<WhenToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -44,7 +43,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<WhenToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression
@@ -62,7 +61,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<WhenToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, c_expression.Length + 6),
                 c_expression
@@ -83,7 +82,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<WhenToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, statement.Length + 1),
                 c_expression
@@ -104,7 +103,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<WhenToken>(new LexerState(source));
+            AssertRejects<WhenToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -114,33 +113,27 @@ namespace Pug.Lexer.Tests
         [TestCase("when\t")]
         [TestCase("when\n")]
         [TestCase("when Model.Items[0")]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<WhenToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<WhenToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowForTrailingContent()
+        public static void TryTokenize_ShouldReportErrorForTrailingContent()
         {
             const string c_input = "when Role.Admin garbage";
             using SourceReader source = new(new StringReader(c_input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<WhenToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<WhenToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 17)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 17)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

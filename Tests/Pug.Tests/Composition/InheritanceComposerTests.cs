@@ -24,7 +24,7 @@ namespace Pug.Composition.Tests
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return [.. Lexer.Tokenize(source)];
+            return [.. Lexer.Tokenize(source, new DiagnosticBag())];
         }
 
         private static string Compose(string root, params string[] layers)

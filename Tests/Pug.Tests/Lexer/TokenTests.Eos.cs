@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("p"));
 
-            AssertRejects<EosToken>(new LexerState(source));
+            AssertRejects<EosToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
         }
@@ -27,7 +27,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(""));
 
-            Token token = AssertTokenizes<EosToken>(new LexerState(source));
+            Token token = AssertTokenizes<EosToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -48,7 +48,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnOutdentTokensBeforeEosToken()
         {
             using SourceReader source = new(new StringReader(""));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 

@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("important] trailing"));
 
-            Token token = AssertTokenizes<TagInterpolationTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagInterpolationTextToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -44,7 +44,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello #{name}]"));
 
-            Token token = AssertTokenizes<TagInterpolationTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagInterpolationTextToken>(CreateStateFor(source));
 
             Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
             {
@@ -64,7 +64,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("\\#[strong text]"));
 
-            Token token = AssertTokenizes<TagInterpolationTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagInterpolationTextToken>(CreateStateFor(source));
 
             Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
             {
@@ -87,7 +87,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<TagInterpolationTextToken>(new LexerState(source));
+            AssertRejects<TagInterpolationTextToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -25,7 +24,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<UnlessToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -43,7 +42,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<UnlessToken>(new LexerState(source));
+            AssertRejects<UnlessToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -52,17 +51,14 @@ namespace Pug.Lexer.Tests
         [TestCase("unless ")]
         [TestCase("unless user.Items[0")]
         [TestCase("unless(user\r\n)")]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<UnlessToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<UnlessToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

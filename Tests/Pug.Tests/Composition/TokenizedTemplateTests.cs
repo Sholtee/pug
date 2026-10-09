@@ -31,7 +31,7 @@ namespace Pug.Composition.Tests
         public static void Create_WithoutPreambleShouldPreserveAllLexerTokens(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            Token[] expected = [.. Lexer.Tokenize(source)];
+            Token[] expected = [.. Lexer.Tokenize(source, new DiagnosticBag())];
 
             TokenizedTemplate template = Create(text);
 
@@ -176,12 +176,32 @@ namespace Pug.Composition.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
-        [Test]
-        public static void Create_ShouldReportBodyLexingErrorsBeforeReturning()
+        [TestCase("?", 1, 1)]
+        [TestCase("using", 1, 6)]
+        [TestCase("using System.Text\np Valid\nif", 3, 3)]
+        [TestCase("extends Base.pug\nif", 2, 3)]
+        public static void Create_ShouldThrowSourceExceptionWithLexerDiagnostics(string input, int line, int column)
         {
-            using SourceReader source = new(new StringReader("using System.Text\np valid\np(\n"));
+            SourceDocument document = new("Invalid.pug");
+            using SourceReader source = new(new StringReader(input), document);
 
-            Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None));
+            SourceException exception = Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None))!;
+            SourceDiagnostic diagnostic = exception.Diagnostics.Single();
+
+            using SourceReader expectedSource = new(new StringReader(input), document);
+            DiagnosticBag expectedDiagnostics = new();
+            _ = Lexer.Tokenize(expectedSource, expectedDiagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics, Is.EqualTo(expectedDiagnostics.ToReadOnlyList()));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
+                }
+            );
         }
     }
 }

@@ -10,7 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Pug.Properties;
 
     [TestFixture]
@@ -21,23 +20,20 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("  span"));
 
-            AssertRejects<LayoutToken>(new LexerState(source));
+            AssertRejects<LayoutToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("  "));
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowForMixedIndentationCharacters()
+        public static void TryTokenize_ShouldReportErrorForMixedIndentationCharacters()
         {
             using SourceReader source = new(new StringReader("\n \tspan"));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<LayoutToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<LayoutToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 2)));
+            Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
         }
 
         [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]
@@ -47,8 +43,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            IndentToken indent = Lexer
-                .Tokenize(source)
+            IndentToken indent = Tokenize(source)
                 .OfType<IndentToken>()
                 .Single();
 

@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectSameOrLowerIndentationWithoutChangingState(int indents)
         {
             using SourceReader source = new(new StringReader($"\n{new string(' ', indents)}span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.IndentCharacter = ' ';
             state.Indentation.PushIndent(2);
 
@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(IndentToken.TryTokenize(state, new LineIndentation(1, indents, ' '), out IndentToken token), Is.False);
+                    Assert.That(IndentToken.TryTokenize(state, new LineIndentation(1, indents, ' '), out IndentToken token), Is.EqualTo(TokenizationResult.NoMatch));
                     Assert.That(token, Is.Null);
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
@@ -40,7 +40,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnIndentTokenAndUpdateStateForGreaterIndentation()
         {
             using SourceReader source = new(new StringReader("\n  span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Token token = AssertTokenizes<LayoutToken>(state);
             Assert.That(
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldPushIndentWithoutReplacingEstablishedCharacter()
         {
             using SourceReader source = new(new StringReader("\n    span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.IndentCharacter = ' ';
             state.Indentation.PushIndent(2);
 

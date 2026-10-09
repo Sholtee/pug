@@ -10,7 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -21,7 +20,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("checked disabled"));
 
-            Token result = AssertTokenizes<AttributeToken>(new LexerState(source));
+            Token result = AssertTokenizes<AttributeToken>(CreateStateFor(source));
 
             Assert.That(result, Is.TypeOf<AttributeToken>());
 
@@ -51,7 +50,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 "\"hello\""
@@ -79,7 +78,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 c_expression
@@ -106,7 +105,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 "content"
@@ -138,7 +137,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, tokenEnd + 1),
                 expression
@@ -163,7 +162,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 11),
                 "value"
@@ -182,7 +181,7 @@ namespace Pug.Lexer.Tests
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, c_input.Length + 1),
                 "value // {...notSpread}"
@@ -196,17 +195,14 @@ namespace Pug.Lexer.Tests
         [TestCase("class=)", 7)]
         [TestCase("class=value;next", 12)]
         [TestCase("class=(value\n)", 13)]
-        public static void TryTokenize_ShouldThrowForInvalidValue(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidValue(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<AttributeToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

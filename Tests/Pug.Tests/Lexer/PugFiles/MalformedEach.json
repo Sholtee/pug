@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.Exceptions.SourceException",
+  "Severity": "Error",
   "Message": "Each loop requires the \u0022in\u0022 keyword.",
   "Location": {
     "Line": 1,

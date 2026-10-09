@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -27,7 +26,7 @@ namespace Pug.Lexer.Tests
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -50,7 +49,7 @@ namespace Pug.Lexer.Tests
 
             RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, expectedValue.Length + 3),
                 c_code
@@ -63,17 +62,14 @@ namespace Pug.Lexer.Tests
         [TestCase("= items[0", 10)]
         [TestCase("!= 'multiple characters'", 4)]
         [TestCase("= (items\n)", 9)]
-        public static void TryTokenize_ShouldThrowForInvalidCSharpExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidCSharpExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<RenderedExpressionToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<RenderedExpressionToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -91,7 +87,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<RenderedExpressionToken>(new LexerState(source));
+            AssertRejects<RenderedExpressionToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

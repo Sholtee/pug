@@ -77,8 +77,8 @@ namespace Pug.Compilation.Tests
                     (
                         diagnostic.Code,
                         diagnostic.Document!.Name,
-                        diagnostic.Location.Line,
-                        diagnostic.Location.Column
+                        diagnostic.Location!.Value.Line,
+                        diagnostic.Location!.Value.Column
                     )
                 )
             );

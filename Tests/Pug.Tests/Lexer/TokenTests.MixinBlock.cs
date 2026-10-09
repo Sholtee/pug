@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<MixinBlockToken>(new LexerState(source));
+            Token token = AssertTokenizes<MixinBlockToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinBlockToken
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = "block  \t";
             using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
 
-            Token token = AssertTokenizes<MixinBlockToken>(new LexerState(source));
+            Token token = AssertTokenizes<MixinBlockToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new MixinBlockToken
@@ -67,7 +67,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<MixinBlockToken>(new LexerState(source));
+            AssertRejects<MixinBlockToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

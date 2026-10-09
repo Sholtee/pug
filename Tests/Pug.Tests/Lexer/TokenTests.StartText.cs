@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("  Hello"));
 
-            Token token = AssertTokenizes<StartTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartTextToken>(CreateStateFor(source));
 
             Assert.That
             (
@@ -45,7 +45,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<StartTextToken>(new LexerState(source));
+            AssertRejects<StartTextToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

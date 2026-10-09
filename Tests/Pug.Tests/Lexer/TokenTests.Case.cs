@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -25,7 +24,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<CaseToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -43,7 +42,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<CaseToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression
@@ -65,7 +64,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<CaseToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, statement.Length + 1),
                 c_expression
@@ -86,7 +85,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<CaseToken>(new LexerState(source));
+            AssertRejects<CaseToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -96,17 +95,14 @@ namespace Pug.Lexer.Tests
         [TestCase("case\t")]
         [TestCase("case\n")]
         [TestCase("case user.Items[0")]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<CaseToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<CaseToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

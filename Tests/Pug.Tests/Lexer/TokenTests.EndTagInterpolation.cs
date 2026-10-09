@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("] text"));
 
-            Token token = AssertTokenizes<EndTagInterpolationToken>(new LexerState(source));
+            Token token = AssertTokenizes<EndTagInterpolationToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -42,7 +42,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<EndTagInterpolationToken>(new LexerState(source));
+            AssertRejects<EndTagInterpolationToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

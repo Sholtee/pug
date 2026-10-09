@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -23,7 +22,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input + " next"));
 
-            Token token = AssertTokenizes<EscapedAttributeSpreadToken>(new LexerState(source));
+            Token token = AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
 
             Assert.That(token, Is.TypeOf<EscapedAttributeSpreadToken>());
 
@@ -52,7 +51,7 @@ namespace Pug.Lexer.Tests
 
             EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
             (
-                new LexerState(source)
+                CreateStateFor(source)
             );
 
             Assert.Multiple
@@ -74,7 +73,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("{{...attrs}} next"));
             EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
             (
-                new LexerState(source)
+                CreateStateFor(source)
             );
             using StringWriter output = new();
 
@@ -91,7 +90,7 @@ namespace Pug.Lexer.Tests
 
             EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
             (
-                new LexerState(source)
+                CreateStateFor(source)
             );
 
             Assert.That(token.HasFollowingItem, Is.False);
@@ -110,23 +109,20 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<EscapedAttributeSpreadToken>(new LexerState(source));
+            AssertRejects<EscapedAttributeSpreadToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("{{...attrs}", 12)]
         [TestCase("{{...attrs}}x", 13)]
-        public static void TryTokenize_ShouldThrowForInvalidDelimiter(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidDelimiter(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<EscapedAttributeSpreadToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<EscapedAttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

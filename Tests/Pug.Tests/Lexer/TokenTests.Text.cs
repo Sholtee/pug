@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -20,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello #{name}!"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -43,7 +42,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello #[strong text]"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -66,7 +65,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello \\#{name}"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -88,7 +87,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello \\#[strong]"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -111,7 +110,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -134,7 +133,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -152,17 +151,14 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowForUnsupportedLineEnding()
+        public static void TryTokenize_ShouldReportErrorForUnsupportedLineEnding()
         {
             using SourceReader source = new(new StringReader("Hello\rnext"));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<TextToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<TextToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 6)));
+            Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -171,7 +167,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello\np Next"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -194,7 +190,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("Hello ] text"));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -218,7 +214,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<TextToken>(new LexerState(source));
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -243,7 +239,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<TextToken>(new LexerState(source));
+            AssertRejects<TextToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

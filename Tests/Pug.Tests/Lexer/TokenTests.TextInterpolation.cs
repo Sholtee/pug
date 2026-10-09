@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -23,7 +22,7 @@ namespace Pug.Lexer.Tests
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
@@ -40,7 +39,7 @@ namespace Pug.Lexer.Tests
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, 8),
                 "name"
@@ -60,7 +59,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<TextInterpolationToken>(new LexerState(source));
+            AssertRejects<TextInterpolationToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -70,17 +69,14 @@ namespace Pug.Lexer.Tests
         [TestCase("!{html", 7)]
         [TestCase("#{name\n}", 7)]
         [TestCase("!{html\r\n}", 7)]
-        public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidInterpolationExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<TextInterpolationToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<TextInterpolationToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

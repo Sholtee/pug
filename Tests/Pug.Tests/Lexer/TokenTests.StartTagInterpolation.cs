@@ -11,8 +11,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class StartTagInterpolationTokenTests : TokenTest
     {
@@ -21,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("#[strong text]"));
 
-            Token token = AssertTokenizes<StartTagInterpolationToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartTagInterpolationToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -51,7 +49,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<StartTagInterpolationToken>(new LexerState(source));
+            AssertRejects<StartTagInterpolationToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -60,8 +58,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("p Before #[span(attr=value): strong content #{name}] after"));
 
-            Type[] tokenTypes = Lexer
-                .Tokenize(source)
+            Type[] tokenTypes = Tokenize(source)
                 .Select(static token => token.GetType())
                 .ToArray();
 
@@ -93,8 +90,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("p.\n  Before #[strong content] after"));
 
-            Type[] tokenTypes = Lexer
-                .Tokenize(source)
+            Type[] tokenTypes = Tokenize(source)
                 .Select(static token => token.GetType())
                 .ToArray();
 
@@ -122,7 +118,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("span content]"));
 
             Type[] tokenTypes = Lexer
-                .Tokenize(source, LexerMode.TagInterpolation)
+                .Tokenize(source, LexerMode.TagInterpolation, new DiagnosticBag())
                 .Select(static token => token.GetType())
                 .ToArray();
 
@@ -149,7 +145,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.That(Lexer.Tokenize(source).Last(), Is.TypeOf<EosToken>());
+            Assert.That(Tokenize(source).Last(), Is.TypeOf<EosToken>());
         }
 
         [TestCase("p #[]")]
@@ -167,7 +163,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            AssertLexingError(source);
         }
 
         [TestCase("p #[span(attr=`\nvalue)]")]
@@ -177,7 +173,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.That(Lexer.Tokenize(source).Last(), Is.TypeOf<EosToken>());
+            Assert.That(Tokenize(source).Last(), Is.TypeOf<EosToken>());
         }
 
         [TestCase("p #[span\n]")]
@@ -187,7 +183,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            AssertLexingError(source);
         }
     }
 }

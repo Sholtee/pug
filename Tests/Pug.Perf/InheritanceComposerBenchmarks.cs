@@ -26,7 +26,7 @@ namespace Pug.Perf
         private static List<Token> Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            List<Token> tokens = [.. Lexer.Tokenize(reader)];
+            List<Token> tokens = [.. Lexer.Tokenize(reader, new DiagnosticBag())];
             return tokens;
         }
         #endregion

@@ -4,12 +4,12 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Pug.Properties;
 
     [TestFixture]
@@ -19,14 +19,14 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectSameIndentation()
         {
             using SourceReader source = new(new StringReader("\nspan"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             Token[] tokens = [];
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 0, null)), Is.False);
+                    Assert.That(OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 0, null)), Is.EqualTo(TokenizationResult.NoMatch));
                     Assert.That(tokens, Is.Empty);
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -37,7 +37,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnOutdentTokenForPreviousIndentation()
         {
             using SourceReader source = new(new StringReader("\n  span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnMultipleOutdentTokensForMultipleClosedIndentations()
         {
             using SourceReader source = new(new StringReader("\nspan"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
@@ -103,17 +103,18 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldThrowForInconsistentIndentation()
+        public static void TryTokenize_ShouldReportErrorForInconsistentIndentation()
         {
             using SourceReader source = new(new StringReader("\n  span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(4);
             Token[] tokens = [];
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 2, ' '))
-            )!;
+            TokenizationResult result = OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 2, ' '));
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Error));
+            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
 
             Assert.Multiple
             (
@@ -121,10 +122,10 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That
                     (
-                        error.Diagnostics[0].Message,
+                        error.Message,
                         Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, 0, 4))
                     );
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(tokens, Is.Empty);
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(4));

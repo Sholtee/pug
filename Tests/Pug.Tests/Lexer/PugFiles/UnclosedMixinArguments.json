@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.Exceptions.SourceException",
+  "Severity": "Error",
   "Message": "Invalid expression.",
   "Location": {
     "Line": 1,

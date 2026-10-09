@@ -4,12 +4,12 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Pug.Properties;
 
     [TestFixture]
@@ -19,16 +19,16 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldRejectInputWithoutLineBreak()
         {
             using SourceReader source = new(new StringReader("  span"));
-            LexerState state = new(source);
+            LexerState state = new(source, new DiagnosticBag());
             state.Indentation.IndentCharacter = '\t';
 
-            bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.False);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.NoMatch));
                     Assert.That(indentation, Is.EqualTo(default(LineIndentation)));
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo('\t'));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -41,15 +41,15 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldReadIndentation(string lineBreak, string indents, int lineBreakLength, char indentCharacter)
         {
             using SourceReader source = new(new StringReader($"{lineBreak}{indents}span"));
-            LexerState state = new(source);
+            LexerState state = new(source, new DiagnosticBag());
 
-            bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.True);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(indentation, Is.EqualTo(new LineIndentation(lineBreakLength, indents.Length, indentCharacter)));
                     Assert.That(indentation.PrefixLength, Is.EqualTo(lineBreakLength + indents.Length));
                     Assert.That(state.Indentation.IndentCharacter, Is.Null);
@@ -65,13 +65,13 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader($"{c_prefix}\n  span"));
 
-            bool result = LineIndentation.TryRead(new LexerState(source), c_prefix.Length, out LineIndentation indentation);
+            TokenizationResult result = LineIndentation.TryRead(new LexerState(source, new DiagnosticBag()), c_prefix.Length, out LineIndentation indentation);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.True);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(indentation, Is.EqualTo(new LineIndentation(1, 2, ' ')));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -83,16 +83,16 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldIgnoreMixedWhitespaceOnBlankLines(string input, int lineBreakLength)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = new(source, new DiagnosticBag());
             state.Indentation.IndentCharacter = ' ';
 
-            bool result = LineIndentation.TryRead(state, out LineIndentation indentation);
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.True);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(indentation, Is.EqualTo(new LineIndentation(lineBreakLength, 2, null)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -104,20 +104,22 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldRejectMixedIndentation(string input, char? indentCharacter, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = new(source, new DiagnosticBag());
             state.Indentation.IndentCharacter = indentCharacter;
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => LineIndentation.TryRead(state, out _)
-            )!;
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Error));
+            Assert.That(indentation, Is.EqualTo(default(LineIndentation)));
+            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, expectedColumn)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, expectedColumn)));
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(indentCharacter));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

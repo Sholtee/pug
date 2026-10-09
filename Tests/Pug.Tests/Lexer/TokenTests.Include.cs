@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -23,7 +22,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
+            Token token = AssertTokenizes<IncludeToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IncludeToken
@@ -48,7 +47,7 @@ namespace Pug.Lexer.Tests
             string input = c_includeStatement + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<IncludeToken>(new LexerState(source));
+            Token token = AssertTokenizes<IncludeToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new IncludeToken
@@ -74,7 +73,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<IncludeToken>(new LexerState(source));
+            AssertRejects<IncludeToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -89,17 +88,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<IncludeToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<IncludeToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "include")));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "include")));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

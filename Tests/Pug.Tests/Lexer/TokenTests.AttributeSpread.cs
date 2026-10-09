@@ -10,7 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -24,7 +23,7 @@ namespace Pug.Lexer.Tests
 
             AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 "attrs"
@@ -43,7 +42,7 @@ namespace Pug.Lexer.Tests
 
             AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 "attrs"
@@ -64,7 +63,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<AttributeSpreadToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_value
@@ -84,13 +83,10 @@ namespace Pug.Lexer.Tests
             string input = value;
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<AttributeSpreadToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -106,7 +102,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<AttributeSpreadToken>(new LexerState(source));
+            AssertRejects<AttributeSpreadToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -114,17 +110,14 @@ namespace Pug.Lexer.Tests
         [TestCase("{!...}", 6)]
         [TestCase("{...value;next}", 10)]
         [TestCase("{...attrs}x", 11)]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<AttributeSpreadToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -135,8 +128,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AttributeSpreadToken[] spreads = Lexer
-                .Tokenize(source)
+            AttributeSpreadToken[] spreads = Tokenize(source)
                 .OfType<AttributeSpreadToken>()
                 .ToArray();
 
@@ -160,8 +152,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("div(first=one {...firstSpread} second=two, {!...secondSpread})"));
 
-            Token[] attributes = Lexer
-                .Tokenize(source)
+            Token[] attributes = Tokenize(source)
                 .Where(static token => token is AttributeToken or AttributeSpreadToken)
                 .ToArray();
 
@@ -188,7 +179,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token[] tokens = Lexer.Tokenize(source).ToArray();
+            Token[] tokens = Tokenize(source);
 
             Assert.That(tokens, Has.None.InstanceOf<AttributeSpreadToken>());
             Assert.That(tokens.OfType<AttributeToken>().Single().Name, Is.EqualTo(expectedName));

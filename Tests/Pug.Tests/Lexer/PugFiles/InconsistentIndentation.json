@@ -1,5 +1,5 @@
 {
-  "$type": "Pug.Exceptions.SourceException",
+  "Severity": "Error",
   "Message": "Inconsistent indentation. Expecting either 2 or 6 spaces/tabs.",
   "Location": {
     "Line": 4,

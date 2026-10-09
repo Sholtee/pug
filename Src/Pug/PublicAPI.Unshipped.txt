@@ -69,10 +69,10 @@ Pug.SourceDiagnostic.Code.get -> string?
 Pug.SourceDiagnostic.Code.init -> void
 Pug.SourceDiagnostic.Document.get -> Pug.SourceDocument?
 Pug.SourceDiagnostic.Equals(Pug.SourceDiagnostic? other) -> bool
-Pug.SourceDiagnostic.Location.get -> Pug.SourceLocation
+Pug.SourceDiagnostic.Location.get -> Pug.SourceLocation?
 Pug.SourceDiagnostic.Message.get -> string!
 Pug.SourceDiagnostic.Severity.get -> Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnostic.SourceDiagnostic(string! message, Pug.SourceDiagnosticSeverity severity, Pug.SourceLocation location, Pug.SourceDocument? document = null) -> void
+Pug.SourceDiagnostic.SourceDiagnostic(string! message, Pug.SourceDiagnosticSeverity severity, Pug.SourceLocation? location = null, Pug.SourceDocument? document = null) -> void
 Pug.SourceDiagnosticSeverity
 Pug.SourceDiagnosticSeverity.Error = 3 -> Pug.SourceDiagnosticSeverity
 Pug.SourceDiagnosticSeverity.Hidden = 0 -> Pug.SourceDiagnosticSeverity

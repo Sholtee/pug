@@ -18,7 +18,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"{lineBreak}span"));
 
-            Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
+            Token token = AssertTokenizes<NewlineToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new NewlineToken
@@ -39,7 +39,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("\n\nspan"));
 
-            Token token = AssertTokenizes<NewlineToken>(new LexerState(source));
+            Token token = AssertTokenizes<NewlineToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new NewlineToken
@@ -59,7 +59,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldTreatTrailingWhitespaceAsBlankLine()
         {
             using SourceReader source = new(new StringReader("\n  "));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             Token token = AssertTokenizes<NewlineToken>(state);
 
@@ -82,7 +82,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldNotEstablishIndentationFromBlankLine()
         {
             using SourceReader source = new(new StringReader("\n\t\n  span"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertTokenizes<NewlineToken>(state);
             Token token = AssertTokenizes<LayoutToken>(state);
@@ -96,7 +96,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldNotValidateIndentationOnBlankLine()
         {
             using SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertTokenizes<LayoutToken>(state);
             source.Consume(4);

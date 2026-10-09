@@ -21,7 +21,9 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(sourceText);
             using StringWriter output = new() { NewLine = newLine };
 
-            new TokenWriter(output).Write(Lexer.Tokenize(source));
+            DiagnosticBag diagnostics = new();
+            new TokenWriter(output).Write(Lexer.Tokenize(source, diagnostics));
+            Assert.That(diagnostics.Count, Is.Zero);
             return output.ToString();
         }
         #endregion

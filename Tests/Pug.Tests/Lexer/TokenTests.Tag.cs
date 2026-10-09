@@ -10,7 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -28,7 +27,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<TagToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -53,7 +52,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token token = AssertTokenizes<TagToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -79,7 +78,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<TagToken>(new LexerState(source));
+            Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new TagToken
@@ -108,24 +107,21 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<TagToken>(new LexerState(source));
+            AssertRejects<TagToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("svg:path:segment", 9)]
         [TestCase("a::b", 3)]
         [TestCase("a:b:c:d", 4)]
-        public static void TryTokenize_ShouldThrowForMultipleNamespaceSeparators(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForMultipleNamespaceSeparators(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<TagToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<TagToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("| Hello #{name}!"));
 
-            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
+            Token token = AssertTokenizes<PipeToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -41,7 +41,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("|Hello"));
 
-            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
+            Token token = AssertTokenizes<PipeToken>(CreateStateFor(source));
 
             Assert.That(
                 token,
@@ -65,7 +65,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("|\n"));
 
-            Token[] tokens = AssertTokenizesMany<PipeToken>(new LexerState(source));
+            Token[] tokens = AssertTokenizesMany<PipeToken>(CreateStateFor(source));
 
             Assert.That(
                 tokens,
@@ -92,7 +92,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<PipeToken>(new LexerState(source));
+            AssertRejects<PipeToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

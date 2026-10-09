@@ -10,7 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -23,7 +22,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            UsingToken token = (UsingToken) AssertTokenizes<UsingToken>(new LexerState(source));
+            UsingToken token = (UsingToken) AssertTokenizes<UsingToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -45,7 +44,7 @@ namespace Pug.Lexer.Tests
             const string c_using = "using System.Text";
             using SourceReader source = new(new StringReader(c_using + lineBreak + "p Next"));
 
-            UsingToken token = (UsingToken) AssertTokenizes<UsingToken>(new LexerState(source));
+            UsingToken token = (UsingToken) AssertTokenizes<UsingToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -68,7 +67,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<UsingToken>(new LexerState(source));
+            AssertRejects<UsingToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -81,17 +80,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<UsingToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -107,17 +103,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<UsingToken>(new LexerState(source))
-            )!;
+            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -136,8 +129,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer
-                .Tokenize(source)
+            Token[] tokens = Tokenize(source)
                 .Where(static token => token is not LayoutToken and not EosToken)
                 .ToArray();
 
@@ -167,8 +159,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Lexer
-                .Tokenize(source)
+            Token[] tokens = Tokenize(source)
                 .Where(static token => token is TagToken)
                 .ToArray();
 

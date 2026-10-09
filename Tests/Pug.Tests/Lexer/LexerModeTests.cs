@@ -26,9 +26,9 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(" text"));
             List<Token> tokens = [];
 
-            bool success = registrations.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+            TokenizationResult result = registrations.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
 
-            Assert.That(success, Is.True);
+            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
             Assert.That(tokens, Has.Count.EqualTo(1));
             Assert.That(tokens[0], Is.TypeOf<StartTextToken>());
             Assert.That(nextMode, Is.SameAs(firstContinuation));
@@ -43,13 +43,13 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(".example"));
             List<Token> tokens = [];
 
-            bool success = mode.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+            TokenizationResult result = mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(success, Is.True);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(nextMode, Is.SameAs(mode));
                     Assert.That(tokens, Has.Count.EqualTo(1));
                 }
@@ -65,13 +65,13 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(".example"));
             List<Token> tokens = [];
 
-            bool success = mode.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+            TokenizationResult result = mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(success, Is.True);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(nextMode, Is.SameAs(included));
                 }
             );
@@ -164,9 +164,9 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("?"));
             List<Token> tokens = [];
 
-            bool success = registrations.TryTokenize(new LexerState(source), tokens, out LexerMode nextMode);
+            TokenizationResult result = registrations.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out LexerMode nextMode);
 
-            Assert.That(success, Is.False);
+            Assert.That(result, Is.EqualTo(TokenizationResult.NoMatch));
             Assert.That(tokens, Is.Empty);
             Assert.That(nextMode, Is.Null);
             Assert.That(registrations.ExpectedTokenNames, Is.EqualTo(new[] { nameof(ClassToken), nameof(IdToken) }));

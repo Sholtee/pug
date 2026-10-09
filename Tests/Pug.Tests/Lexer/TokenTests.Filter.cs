@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<FilterToken>(new LexerState(source));
+            Token token = AssertTokenizes<FilterToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new FilterToken
@@ -44,7 +44,7 @@ namespace Pug.Lexer.Tests
             const string c_statement = ":markdown";
             using SourceReader source = new(new StringReader(c_statement + remainder));
 
-            Token token = AssertTokenizes<FilterToken>(new LexerState(source));
+            Token token = AssertTokenizes<FilterToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new FilterToken
@@ -70,7 +70,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<FilterToken>(new LexerState(source));
+            AssertRejects<FilterToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

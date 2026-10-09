@@ -12,8 +12,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class UnbufferedCodeTokenTests : TokenTest
     {
@@ -27,7 +25,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
@@ -46,7 +44,7 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(c_input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0].Syntax, Is.TypeOf<ExpressionStatementSyntax>());
@@ -69,7 +67,7 @@ namespace Pug.Lexer.Tests
             string input = "- " + expectedValue + lineBreak + "p= x";
             using SourceReader source = new(new StringReader(input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
@@ -87,7 +85,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
             Assert.That(token.Statements[0].Syntax, Is.TypeOf(statementType));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -99,7 +97,7 @@ namespace Pug.Lexer.Tests
             const string c_input = "- Foo(); Bar()";
             using SourceReader source = new(new StringReader(c_input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.Statements.Count, Is.EqualTo(2));
             Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo();"));
             Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Bar()\n;"));
@@ -113,7 +111,7 @@ namespace Pug.Lexer.Tests
             string input = "-" + lineBreak + "  var title = \"Pug\";" + lineBreak + "  Render(title);" + lineBreak + "p";
             using SourceReader source = new(new StringReader(input));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 17)));
             Assert.That(token.Statements.Count, Is.EqualTo(2));
@@ -129,7 +127,7 @@ namespace Pug.Lexer.Tests
         public static void TryTokenizeBlock_ShouldNotEstablishIndentationCharacter()
         {
             using SourceReader source = new(new StringReader("-\n\tRender();"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
             AssertTokenizes<UnbufferedCodeToken>(state);
 
@@ -142,7 +140,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("-" + lineBreak + "      if (enabled)" + lineBreak + "        Render(title);" + lineBreak + "p"));
 
-            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(new LexerState(source));
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 23)));
             Assert.That(token.Statements.Count, Is.EqualTo(1));
@@ -160,13 +158,13 @@ namespace Pug.Lexer.Tests
         [TestCase("-\n  // comment", 2, 13)]
         [TestCase("- using System;", 1, 15)]
         [TestCase("- class C {}", 1, 3)]
-        public static void TryTokenize_ShouldThrowForInvalidCSharp(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorForInvalidCSharp(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -174,13 +172,13 @@ namespace Pug.Lexer.Tests
         [TestCase("-", 1, 2)]
         [TestCase("- ", 1, 3)]
         [TestCase("-\t", 1, 3)]
-        public static void TryTokenize_ShouldThrowWhenDashHasNoCode(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorWhenDashHasNoCode(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -189,13 +187,13 @@ namespace Pug.Lexer.Tests
         [TestCase("-\n  \n", 3, 1)]
         [TestCase("-\n  \n  \n", 4, 1)]
         [TestCase("-\ntext", 1, 2)]
-        public static void TryTokenize_ShouldThrowWhenDashBlockHasNoCode(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportErrorWhenDashBlockHasNoCode(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>(() => TryTokenize<UnbufferedCodeToken>(new LexerState(source)))!;
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
@@ -208,7 +206,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<UnbufferedCodeToken>(new LexerState(source));
+            AssertRejects<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

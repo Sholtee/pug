@@ -14,6 +14,7 @@ namespace Pug.Lexer.Tests
 {
     internal abstract class TokenTest
     {
+        #region Private
         private static class Tokenizer<TToken> where TToken : Token
         {
             private static TryTokenizeCompositeDelegate CreateTokenizer()
@@ -45,16 +46,18 @@ namespace Pug.Lexer.Tests
 
                 return (state, tokens) =>
                 {
-                    if (!tryTokenize(state, out TToken token))
-                        return false;
+                    TokenizationResult result = tryTokenize(state, out TToken token);
 
-                    tokens.Add(token);
-                    return true;
+                    if (result is TokenizationResult.Matched)
+                        tokens.Add(token);
+
+                    return result;
                 };
             }
 
             public static TryTokenizeCompositeDelegate TryTokenize { get; } = CreateTokenizer();
         }
+        #endregion
 
         protected static SourceLocation GetLineEndLocation(SourceReader source, string input)
         {
@@ -62,20 +65,22 @@ namespace Pug.Lexer.Tests
             return source.GetLocation(lineEnd < 0 ? input.Length : lineEnd);
         }
 
-        protected static Token AssertTokenizes<TToken>(LexerState state) where TToken : Token
-        {
-            List<Token> tokens = [];
-
-            Assert.That(Tokenizer<TToken>.TryTokenize(state, tokens), Is.True);
-
-            return tokens.Single();
-        }
+        protected static Token AssertTokenizes<TToken>(LexerState state) where TToken : Token =>
+            AssertTokenizesMany<TToken>(state).Single();
 
         protected static Token[] AssertTokenizesMany<TToken>(LexerState state) where TToken : Token
         {
             List<Token> tokens = [];
+            TokenizationResult result = Tokenizer<TToken>.TryTokenize(state, tokens);
 
-            Assert.That(Tokenizer<TToken>.TryTokenize(state, tokens), Is.True);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
 
             return tokens.ToArray();
         }
@@ -83,18 +88,58 @@ namespace Pug.Lexer.Tests
         protected static void AssertRejects<TToken>(LexerState state) where TToken : Token
         {
             List<Token> tokens = [];
+            SourceLocation location = state.Source.Location;
+            TokenizationResult result = Tokenizer<TToken>.TryTokenize(state, tokens);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(Tokenizer<TToken>.TryTokenize(state, tokens), Is.False);
+                    Assert.That(result, Is.EqualTo(TokenizationResult.NoMatch));
                     Assert.That(tokens, Is.Empty);
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                    Assert.That(state.Source.Location, Is.EqualTo(location));
                 }
             );
         }
 
-        protected static bool TryTokenize<TToken>(LexerState state) where TToken : Token =>
+        protected static SourceDiagnostic AssertReportsError<TToken>(LexerState state) where TToken : Token
+        {
+            Assert.That(TryTokenize<TToken>(state), Is.EqualTo(TokenizationResult.Error));
+            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+
+            SourceDiagnostic diagnostic = state.Diagnostics.ToReadOnlyList().Single();
+            Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+            Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
+            return diagnostic;
+        }
+
+        protected static Token[] Tokenize(SourceReader source)
+        {
+            DiagnosticBag diagnostics = new();
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(diagnostics.HasErrors, Is.False);
+            return tokens;
+        }
+
+        protected static SourceDiagnostic AssertLexingError(SourceReader source)
+        {
+            DiagnosticBag diagnostics = new();
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+            Assert.That(tokens.OfType<EosToken>(), Is.Empty);
+
+            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
+            Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+            Assert.That(diagnostic.Document, Is.SameAs(source.Document));
+            return diagnostic;
+        }
+
+        protected static LexerState CreateStateFor(SourceReader source) => new LexerState(source, new DiagnosticBag());
+
+        protected static TokenizationResult TryTokenize<TToken>(LexerState state) where TToken : Token =>
             Tokenizer<TToken>.TryTokenize(state, []);
     }
 

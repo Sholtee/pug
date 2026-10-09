@@ -17,7 +17,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(") text"));
 
-            Token token = AssertTokenizes<EndAttributesToken>(new LexerState(source));
+            Token token = AssertTokenizes<EndAttributesToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EndAttributesToken
@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(" \t\r\n  )text"));
 
-            Token token = AssertTokenizes<EndAttributesToken>(new LexerState(source));
+            Token token = AssertTokenizes<EndAttributesToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new EndAttributesToken
@@ -61,7 +61,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<EndAttributesToken>(new LexerState(source));
+            AssertRejects<EndAttributesToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

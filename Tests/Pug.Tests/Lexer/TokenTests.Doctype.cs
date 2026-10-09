@@ -20,7 +20,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
+            Token token = AssertTokenizes<DoctypeToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
@@ -45,7 +45,7 @@ namespace Pug.Lexer.Tests
             string input = c_doctype + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<DoctypeToken>(new LexerState(source));
+            Token token = AssertTokenizes<DoctypeToken>(CreateStateFor(source));
             Assert.That(
                 token,
                 Is.EqualTo(new DoctypeToken
@@ -72,7 +72,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<DoctypeToken>(new LexerState(source));
+            AssertRejects<DoctypeToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }

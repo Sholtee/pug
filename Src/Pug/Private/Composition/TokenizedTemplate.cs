@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
 {
+    using Exceptions;
     using Lexer;
 
     /// <summary>
@@ -34,7 +35,11 @@ namespace Pug.Composition
         /// </summary>
         public static TokenizedTemplate Create(SourceReader source, CSharpParseOptions? parseOptions, CancellationToken cancellation)
         {
-            List<Token> tokens = [.. Lexer.Tokenize(source, 0, parseOptions, cancellation)];
+            DiagnosticBag diagnostics = new();
+            List<Token> tokens = [.. Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellation)];
+
+            if (diagnostics.HasErrors)
+                throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
 
             List<NameSyntax> usings = [];
 

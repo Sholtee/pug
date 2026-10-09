@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<IncludePathToken>(new LexerState(source));
+            Token token = AssertTokenizes<IncludePathToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -46,7 +46,7 @@ namespace Pug.Lexer.Tests
             string input = c_includePath + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<IncludePathToken>(new LexerState(source));
+            Token token = AssertTokenizes<IncludePathToken>(CreateStateFor(source));
             Assert.That
             (
                 token,
@@ -73,7 +73,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<IncludePathToken>(new LexerState(source));
+            AssertRejects<IncludePathToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
@@ -88,7 +88,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<IncludePathToken>(new LexerState(source));
+            AssertRejects<IncludePathToken>(CreateStateFor(source));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
