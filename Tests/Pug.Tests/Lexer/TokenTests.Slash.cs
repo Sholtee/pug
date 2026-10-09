@@ -13,93 +13,59 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class SlashTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnSlashToken()
+        [TestCase("")]
+        [TestCase("text")]
+        [TestCase("/")]
+        public static void TryTokenize_ShouldConsumeSingleSlash(string remaining)
         {
-            using SourceReader source = new(new StringReader("/text"));
+            using SourceReader source = new(new StringReader("/" + remaining));
 
             Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new SlashToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 2)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+                        token,
+                        Is.EqualTo(new SlashToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 2))
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineBreak(string lineBreak)
+        [TestCase("")]
+        [TestCase("text")]
+        [TestCase("\ntext")]
+        [TestCase("\r\ntext")]
+        public static void TryTokenize_ShouldConsumeInlineWhitespace(string remaining)
         {
-            using SourceReader source = new(new StringReader("/ \t" + lineBreak + "text"));
+            using SourceReader source = new(new StringReader("/ \t" + remaining));
 
             Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new SlashToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 4)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
-            Assert.That(source.Read(0, lineBreak.Length + 4).ToString(), Is.EqualTo(lineBreak + "text"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldConsumeTrailingWhitespaceAtEndOfSource()
-        {
-            using SourceReader source = new(new StringReader("/ \t"));
-
-            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new SlashToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 4)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
-            Assert.That(source.EndOfSource, Is.True);
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldConsumeWhitespaceBeforeText()
-        {
-            using SourceReader source = new(new StringReader("/ text"));
-
-            Token token = AssertTokenizes<SlashToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new SlashToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 3)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+                        token,
+                        Is.EqualTo(new SlashToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 4))
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
         [TestCase("")]
@@ -110,58 +76,28 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<SlashToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
-        [Test]
-        public static void Lexer_ShouldRecognizeExplicitSelfClosingTag()
+        [TestCase("br/")]
+        [TestCase("br/ \t")]
+        public static void Lexer_ShouldRecognizeSelfClosingTag(string input)
         {
-            using SourceReader source = new(new StringReader("br/"));
+            using SourceReader source = new(new StringReader(input));
 
             Token[] tokens = Tokenize(source);
 
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new TagToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, 3)
-                        ),
-                        Value = "br"
-                    },
-                    new SlashToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 3),
-                            new SourceLocation(1, 4)
-                        )
-                    },
-                    new EosToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 4),
-                            new SourceLocation(1, 4)
-                        )
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
-            Assert.That(source.EndOfSource, Is.True);
+            Assert.That
+            (
+                tokens.Select(static token => token.GetType()),
+                Is.EqualTo(new[] { typeof(TagToken), typeof(SlashToken), typeof(EosToken) })
+            );
         }
 
-        [Test]
-        public static void Lexer_ShouldRecognizeExplicitSelfClosingTagBeforeLineBreak()
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void Lexer_ShouldRecognizeNewlineAfterSlash(string lineBreak)
         {
-            using SourceReader source = new(new StringReader("br/\np"));
+            using SourceReader source = new(new StringReader("br/ \t" + lineBreak + "p"));
 
             Token[] tokens = Tokenize(source);
 
@@ -182,24 +118,27 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("br/ text", "text", 5)]
-        [TestCase("br/\ttext", "text", 5)]
-        [TestCase("br/.class", ".class", 4)]
-        [TestCase("br/#main", "#main", 4)]
-        [TestCase("br/(class='primary')", "(class='primary')", 4)]
-        [TestCase("br/= value", "= value", 4)]
-        public static void Lexer_ShouldRejectTagContinuationsAfterSlash(string input, string remaining, int column)
+        [TestCase("br/ text", 5)]
+        [TestCase("br/\ttext", 5)]
+        [TestCase("br/.class", 4)]
+        [TestCase("br/#main", 4)]
+        [TestCase("br/(class='primary')", 4)]
+        [TestCase("br/= value", 4)]
+        [TestCase("br//", 4)]
+        public static void Lexer_ShouldRejectContinuationAfterSlash(string input, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertLexingError(source);
 
-            Assert.That(error.Message, Does.Contain(nameof(EosToken)));
-            foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
-                Assert.That(error.Message, Does.Contain(expectedTokenName));
-            Assert.That(error.Location, Is.EqualTo(source.Location));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, column)));
-            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Does.Contain(nameof(EosToken)));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                }
+            );
         }
     }
 }

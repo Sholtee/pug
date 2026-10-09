@@ -18,6 +18,8 @@ namespace Pug.Lexer.Tests
         [TestCase("case   user.Role  ", "user.Role")]
         [TestCase("case\tuser.Role", "user.Role")]
         [TestCase("case(user.Role)", "(user.Role)")]
+        [TestCase("case user.IsAdmin ? Role.Admin : Role.User", "user.IsAdmin ? Role.Admin : Role.User")]
+        [TestCase("case Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)", "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)")]
         public static void TryTokenize_ShouldReturnCaseToken(string input, string value)
         {
             using SourceReader source = new(new StringReader(input));
@@ -30,36 +32,64 @@ namespace Pug.Lexer.Tests
                 value
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
         [Test]
-        public static void TryTokenize_ShouldReadNestedExpression()
+        public static void TryTokenize_ShouldUseCurrentLocation()
         {
-            const string c_expression = "Model.Items[GetIndex(\"not ]\")].First(item => item.IsVisible)";
-            string input = "case " + c_expression;
+            const string
+                c_prefix = "p\n  ",
+                c_input = "case user.Role";
+            using SourceReader source = new(new StringReader(c_prefix + c_input));
+            source.Consume(c_prefix.Length);
+
+            CaseToken token = AssertExpressionToken<CaseToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(2, 3),
+                new SourceLocation(2, c_input.Length + 3),
+                "user.Role"
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldReadContinuedExpression(string lineBreak)
+        {
+            const string c_lastLine = "    Role.User";
+            string input = "case user.Role ??`" + lineBreak + c_lastLine;
             using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<CaseToken>
             (
                 CreateStateFor(source),
                 new SourceLocation(1, 1),
-                new SourceLocation(1, input.Length + 1),
-                c_expression
+                new SourceLocation(2, c_lastLine.Length + 1),
+                "user.Role ?? " + lineBreak + c_lastLine
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, c_lastLine.Length + 1)));
         }
 
-        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
-        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        [TestCase("", "\n")]
+        [TestCase("", "\r\n")]
+        [TestCase(" \t", "\n")]
+        [TestCase(" \t", "\r\n")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string c_expression = "user.Role";
-            string statement = "case " + c_expression + trailingWhitespace;
-            string input = statement + lineBreak + "when Role.Admin";
+
+            string
+                statement = "case " + c_expression + trailingWhitespace,
+                input = statement + lineBreak + "when Role.Admin";
+
             using SourceReader source = new(new StringReader(input));
 
             AssertExpressionToken<CaseToken>
@@ -69,8 +99,14 @@ namespace Pug.Lexer.Tests
                 new SourceLocation(1, statement.Length + 1),
                 c_expression
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("")]
@@ -86,24 +122,31 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CaseToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
-        [TestCase("case")]
-        [TestCase("case ")]
-        [TestCase("case\t")]
-        [TestCase("case\n")]
-        [TestCase("case user.Items[0")]
-        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input)
+        [TestCase("case", 5)]
+        [TestCase("case ", 6)]
+        [TestCase("case\t", 6)]
+        [TestCase("case\n", 5)]
+        [TestCase("case\r\n", 5)]
+        [TestCase("case user.Items[0", 18)]
+        [TestCase("case user.Role extra", 16)]
+        [TestCase("case user.Role: p Admin", 15)]
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<CaseToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

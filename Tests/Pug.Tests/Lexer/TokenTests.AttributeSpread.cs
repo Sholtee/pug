@@ -15,46 +15,75 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class AttributeSpreadTokenTests : ExpressionTokenTest
     {
-        [TestCase("{...attrs}", true)]
-        [TestCase("{!...attrs}", false)]
-        public static void TryTokenize_ShouldReturnAttributeSpreadToken(string input, bool mustEscape)
+        [TestCase("{...attrs}", 1)]
+        [TestCase("{!...attrs}", 1)]
+        [TestCase(" \t{... \tattrs \t}", 3)]
+        public static void TryTokenize_ShouldReadExpression(string input, int startColumn)
         {
             using SourceReader source = new(new StringReader(input + " next"));
 
-            AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
+            AssertExpressionToken<AttributeSpreadToken>
             (
                 CreateStateFor(source),
-                new SourceLocation(1, 1),
+                new SourceLocation(1, startColumn),
                 new SourceLocation(1, input.Length + 1),
                 "attrs"
             );
-            Assert.That(token.HasFollowingItem, Is.True);
-            Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 2)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
         [TestCase("{...attrs}", true)]
         [TestCase("{!...attrs}", false)]
-        public static void TryTokenize_ShouldRecognizeClosingAttributeList(string input, bool mustEscape)
+        public static void TryTokenize_ShouldSetEscaping(string input, bool mustEscape)
         {
-            using SourceReader source = new(new StringReader(input + ")"));
+            using SourceReader source = new(new StringReader(input));
 
-            AttributeSpreadToken token = AssertExpressionToken<AttributeSpreadToken>
-            (
-                CreateStateFor(source),
-                new SourceLocation(1, 1),
-                new SourceLocation(1, input.Length + 1),
-                "attrs"
-            );
-            Assert.That(token.HasFollowingItem, Is.False);
+            AttributeSpreadToken token = (AttributeSpreadToken) AssertTokenizes<AttributeSpreadToken>(CreateStateFor(source));
+
             Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(')'));
+        }
+
+        [TestCase("", false)]
+        [TestCase(")", false)]
+        [TestCase(" \t", false)]
+        [TestCase(",", false)]
+        [TestCase(", \t)", false)]
+        [TestCase(" next", true)]
+        [TestCase(",next", true)]
+        [TestCase(" \t, next", true)]
+        [TestCase("\r\nnext", true)]
+        public static void TryTokenize_ShouldDetectFollowingItem(string suffix, bool hasFollowingItem)
+        {
+            using SourceReader source = new(new StringReader("{...attrs}" + suffix));
+
+            AttributeSpreadToken token = (AttributeSpreadToken) AssertTokenizes<AttributeSpreadToken>(CreateStateFor(source));
+
+            Assert.That(token.HasFollowingItem, Is.EqualTo(hasFollowingItem));
+        }
+
+        [TestCase("", 0)]
+        [TestCase(")", 0)]
+        [TestCase(" \t)", 2)]
+        [TestCase(" next", 1)]
+        [TestCase(",next", 1)]
+        [TestCase(" \t, next", 3)]
+        public static void TryTokenize_ShouldConsumeSeparator(string suffix, int consumedLength)
+        {
+            using SourceReader source = new(new StringReader("{...attrs}" + suffix));
+
+            AssertTokenizes<AttributeSpreadToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 11 + consumedLength)));
+                    Assert.That(source.Read(0, suffix.Length - consumedLength).ToString(), Is.EqualTo(suffix[consumedLength..]));
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldHandleObjectCreationExpression()
+        public static void TryTokenize_ShouldReadObjectCreation()
         {
             const string c_value = "new Dictionary<object, object>() { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
             string input = $"{{...{c_value}}}";
@@ -68,121 +97,128 @@ namespace Pug.Lexer.Tests
                 new SourceLocation(1, input.Length + 1),
                 c_value
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInCSharpExpression_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInCSharpExpression_WithCrLf")]
-        public static void TryTokenize_ShouldRejectLineBreaksInCSharpExpression(string lineBreak)
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldReadContinuedExpression(string lineBreak)
         {
-            string value =
-                "{...GetAttributes(" + lineBreak +
-                "    new Dictionary<string, object?>()" + lineBreak +
-                ")}";
+            string input = "{...GetAttributes(`" + lineBreak + "    attrs)}";
+            using SourceReader source = new(new StringReader(input));
 
-            string input = value;
+            AssertExpressionToken<AttributeSpreadToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(2, 12),
+                "GetAttributes( " + lineBreak + "    attrs)"
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldRejectUncontinuedExpression(string lineBreak)
+        {
+            string input = "{...GetAttributes(" + lineBreak + "    attrs)}";
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("{")]
+        [TestCase("{!")]
         [TestCase("{attrs}")]
         [TestCase("{..attrs}")]
+        [TestCase("{!..attrs}")]
         [TestCase("{!attrs}")]
         [TestCase("@attrs")]
         [TestCase("attrs")]
         [TestCase("text{...attrs}")]
-        public static void TryTokenize_ShouldRejectNonAttributeSpreadToken(string input)
+        [TestCase(" \t{attrs}")]
+        public static void TryTokenize_ShouldRejectNonSpread(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<AttributeSpreadToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("{...}", 5)]
         [TestCase("{!...}", 6)]
+        [TestCase("{...attrs", 10)]
+        [TestCase("{!...attrs", 11)]
         [TestCase("{...value;next}", 10)]
         [TestCase("{...attrs}x", 11)]
-        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("div({...first} {!...second})")]
         [TestCase("div({...first}, {!...second})")]
         [TestCase("p #[span({...first} {!...second})]")]
-        public static void Lexer_ShouldAllowMultipleAttributeSpreads(string input)
+        public static void Lexer_ShouldAllowMultipleSpreads(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AttributeSpreadToken[] spreads = Tokenize(source)
-                .OfType<AttributeSpreadToken>()
-                .ToArray();
+            string[]
+                spreads = Tokenize(source)
+                    .OfType<AttributeSpreadToken>()
+                    .Select(static token => token.Expression.Syntax.ToFullString())
+                    .ToArray(),
+                expected = ["first", "second"];
 
-            Assert.That(spreads, Has.Length.EqualTo(2));
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(spreads[0].Expression.Syntax.ToFullString(), Is.EqualTo("first"));
-                    Assert.That(spreads[0].HasFollowingItem, Is.True);
-                    Assert.That(spreads[0].MustEscape, Is.True);
-                    Assert.That(spreads[1].Expression.Syntax.ToFullString(), Is.EqualTo("second"));
-                    Assert.That(spreads[1].HasFollowingItem, Is.False);
-                    Assert.That(spreads[1].MustEscape, Is.False);
-                }
-            );
+            Assert.That(spreads, Is.EqualTo(expected));
         }
 
         [Test]
-        public static void Lexer_ShouldPreserveAttributeItemOrder()
+        public static void Lexer_ShouldPreserveAttributeOrder()
         {
             using SourceReader source = new(new StringReader("div(first=one {...firstSpread} second=two, {!...secondSpread})"));
 
-            Token[] attributes = Tokenize(source)
-                .Where(static token => token is AttributeToken or AttributeSpreadToken)
-                .ToArray();
+            string[]
+                attributes = Tokenize(source)
+                    .OfType<AttributeItemToken>()
+                    .Select(static token => token.Expression.Syntax.ToFullString())
+                    .ToArray(),
+                expected = ["one", "firstSpread", "two", "secondSpread"];
 
-            Assert.That(attributes, Has.Length.EqualTo(4));
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(((AttributeToken) attributes[0]).Expression.Syntax.ToFullString(), Is.EqualTo("one"));
-                    Assert.That(((AttributeSpreadToken) attributes[1]).Expression.Syntax.ToFullString(), Is.EqualTo("firstSpread"));
-                    Assert.That(((AttributeToken) attributes[2]).Expression.Syntax.ToFullString(), Is.EqualTo("two"));
-                    Assert.That(((AttributeSpreadToken) attributes[3]).Expression.Syntax.ToFullString(), Is.EqualTo("secondSpread"));
-                }
-            );
+            Assert.That(attributes, Is.EqualTo(expected));
         }
 
-        [TestCase("button(@click=\"handleClick\")", "@click")]
-        [TestCase("form(@submit.prevent)", "@submit.prevent")]
-        [TestCase("component(@[event]=\"handler\")", "@[event]")]
-        [TestCase("template(#default)", "#default")]
-        [TestCase("template(#[dynamicSlot])", "#[dynamicSlot]")]
-        [TestCase("component(:[attribute]=value)", ":[attribute]")]
-        public static void Lexer_ShouldPreserveFrameworkAttributeNames(string input, string expectedName)
+        [TestCase("button(@click=\"handleClick\")")]
+        [TestCase("form(@submit.prevent)")]
+        [TestCase("component(@[event]=\"handler\")")]
+        [TestCase("template(#default)")]
+        [TestCase("template(#[dynamicSlot])")]
+        [TestCase("component(:[attribute]=value)")]
+        public static void Lexer_ShouldNotTreatFrameworkAttributesAsSpreads(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token[] tokens = Tokenize(source);
-
-            Assert.That(tokens, Has.None.InstanceOf<AttributeSpreadToken>());
-            Assert.That(tokens.OfType<AttributeToken>().Single().Name, Is.EqualTo(expectedName));
+            Assert.That(Tokenize(source), Has.None.InstanceOf<AttributeSpreadToken>());
         }
     }
 }

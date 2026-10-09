@@ -12,25 +12,31 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class EndAttributesTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnEndAttributesToken()
+        [TestCase("")]
+        [TestCase(" text")]
+        [TestCase(")")]
+        public static void TryTokenize_ShouldConsumeClosingParenthesis(string remaining)
         {
-            using SourceReader source = new(new StringReader(") text"));
+            using SourceReader source = new(new StringReader(")" + remaining));
 
             Token token = AssertTokenizes<EndAttributesToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new EndAttributesToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 2)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
+                        token,
+                        Is.EqualTo(new EndAttributesToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 2))
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
         [Test]
@@ -39,30 +45,37 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(" \t\r\n  )text"));
 
             Token token = AssertTokenizes<EndAttributesToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new EndAttributesToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(2, 3),
-                        new SourceLocation(2, 4)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+                        token,
+                        Is.EqualTo(new EndAttributesToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(2, 3), new SourceLocation(2, 4))
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
+                    Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("text")]
         [TestCase("  text")]
-        public static void TryTokenize_ShouldRejectNonEndAttributesToken(string input)
+        [TestCase(" \t\r\n  ")]
+        [TestCase("(")]
+        [TestCase("]")]
+        [TestCase("text)")]
+        public static void TryTokenize_ShouldRejectNonTerminator(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<EndAttributesToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

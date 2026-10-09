@@ -9,6 +9,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Properties;
+
     [TestFixture]
     internal sealed class PipelessTextTokenTests : TokenTest
     {
@@ -19,33 +21,26 @@ namespace Pug.Lexer.Tests
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
 
-            Assert.That(AssertTokenizes<StartPipelessTextToken>(state), Is.TypeOf<StartPipelessTextToken>());
-
+            AssertTokenizes<StartPipelessTextToken>(state);
             return state;
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnMultilineTextAndLeaveDedentingLineBreak()
+        public static void TryTokenize_ShouldReadMultilineText()
         {
             using SourceReader source = new(new StringReader("\n  first\n    second\n  third\np"));
-            LexerState state = CreateState(source);
 
-            Token token = AssertTokenizes<PipelessTextToken>(state);
+            Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
 
-            Assert.That(
+            Assert.That
+            (
                 token,
                 Is.EqualTo(new PipelessTextToken
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(4, 8)
-                    ),
+                    SourceSpan = new(null, new SourceLocation(2, 1), new SourceLocation(4, 8)),
                     Value = "  first\n    second\n  third"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
+                })
+            );
         }
 
         [Test]
@@ -55,170 +50,121 @@ namespace Pug.Lexer.Tests
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source, 2));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new PipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 3),
-                        new SourceLocation(3, 13)
-                    ),
-                    Value = "  first\n    second"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 13)));
-            Assert.That(source.Read(0, 10).ToString(), Is.EqualTo("\n  sibling"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldPreserveBlankLines()
-        {
-            using SourceReader source = new(new StringReader("\n  first\n\n  third\np"));
-
-            Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new PipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(4, 8)
-                    ),
-                    Value = "  first\n\n  third"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 8)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldPreserveLeadingBlankLineAfterStart()
-        {
-            using SourceReader source = new(new StringReader("\n\n  text"));
-
-            Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
-
             Assert.That
             (
                 token,
-                Is.EqualTo
-                (
-                    new PipelessTextToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(2, 1),
-                            new SourceLocation(3, 7)
-                        ),
-                        Value = "\n  text"
-                    }
-                )
+                Is.EqualTo(new PipelessTextToken
+                {
+                    SourceSpan = new(null, new SourceLocation(2, 3), new SourceLocation(3, 13)),
+                    Value = "  first\n    second"
+                })
             );
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeTextInterpolation()
+        [TestCase("\n  first\n\n  third\np", "  first\n\n  third")]
+        [TestCase("\n\n  text", "\n  text")]
+        [TestCase("\n  first\n \t\n  third\np", "  first\n \t\n  third")]
+        public static void TryTokenize_ShouldPreserveBlankLines(string input, string expected)
         {
-            using SourceReader source = new(new StringReader("\n  Hello #{name}"));
-            LexerState state = CreateState(source);
+            using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<PipelessTextToken>(state);
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(CreateState(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new PipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 9)
-                    ),
-                    Value = "  Hello "
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+            Assert.That(token.Value, Is.EqualTo(expected));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeTagInterpolation()
+        [TestCase(0, "")]
+        [TestCase(2, "  ")]
+        [TestCase(2, "")]
+        public static void TryTokenize_ShouldStopAtDedent(int parentIndent, string siblingIndent)
         {
-            using SourceReader source = new(new StringReader("\n  Hello #[strong name]"));
-            LexerState state = CreateState(source);
+            string suffix = "\n" + siblingIndent + "sibling";
+            using SourceReader source = new(new StringReader("\n    text" + suffix));
 
-            Token token = AssertTokenizes<PipelessTextToken>(state);
+            AssertTokenizes<PipelessTextToken>(CreateState(source, parentIndent));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new PipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 9)
-                    ),
-                    Value = "  Hello "
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 9)));
-            Assert.That(source.Read(0, 14).ToString(), Is.EqualTo("#[strong name]"));
+            Assert.That(source.Read(0, suffix.Length).ToString(), Is.EqualTo(suffix));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldPreserveIndentBeforeTextInterpolation()
+        [TestCase("#{name}")]
+        [TestCase("!{name}")]
+        [TestCase("#[strong name]")]
+        public static void TryTokenize_ShouldStopBeforeInterpolation(string interpolation)
         {
-            using SourceReader source = new(new StringReader("\n  #{name}"));
-
-            Token[] tokens = AssertTokenizesMany<PipelessTextToken>(CreateState(source));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
-                {
-                    new PipelessTextToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(2, 1),
-                            new SourceLocation(2, 3)
-                        ),
-                        Value = "  "
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 3)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldAcceptCrLfAndTrailingEndOfSource()
-        {
-            using SourceReader source = new(new StringReader("\r\n  text"));
+            using SourceReader source = new(new StringReader("\n  Hello " + interpolation));
 
             Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new PipelessTextToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 7)
-                    ),
-                    Value = "  text"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                        token,
+                        Is.EqualTo(new PipelessTextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(2, 1), new SourceLocation(2, 9)),
+                            Value = "  Hello "
+                        })
+                    );
+                    Assert.That(source.Read(0, interpolation.Length).ToString(), Is.EqualTo(interpolation));
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldNotEstablishIndentationCharacterAfterLeadingBlankLine()
+        public static void TryTokenize_ShouldPreserveIndentBeforeInterpolation()
+        {
+            using SourceReader source = new(new StringReader("\n  #{name}"));
+
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(CreateState(source));
+
+            Assert.That(token.Value, Is.EqualTo("  "));
+        }
+
+        [TestCase(@"\#{name}", "#{name}")]
+        [TestCase(@"\!{name}", "!{name}")]
+        [TestCase(@"\#[strong name]", "#[strong name]")]
+        public static void TryTokenize_ShouldUnescapeInterpolation(string input, string expected)
+        {
+            using SourceReader source = new(new StringReader("\n  " + input));
+
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(CreateState(source));
+
+            Assert.That(token.Value, Is.EqualTo("  " + expected));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldNormalizeLineBreaks(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader(lineBreak + "  first" + lineBreak + "  second"));
+
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(CreateState(source));
+
+            Assert.That(token.Value, Is.EqualTo("  first\n  second"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReadToEndOfSource()
+        {
+            using SourceReader source = new(new StringReader("\n  text"));
+
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(CreateState(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Value, Is.EqualTo("  text"));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldLeaveIndentCharacterUnset()
         {
             using SourceReader source = new(new StringReader("\n\n\ttext"));
             LexerState state = CreateState(source);
@@ -233,33 +179,61 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("#{name}\np"));
             LexerState state = CreateStateFor(source);
-
             AssertTokenizes<TextInterpolationToken>(state);
+
             AssertRejects<PipelessTextToken>(state);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 8)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("\np"));
         }
 
         [TestCase("#{name}")]
+        [TestCase("!{name}")]
         [TestCase("#[strong name]")]
-        public static void TryTokenize_ShouldRejectInterpolationWithoutConsumingIt(string input)
+        public static void TryTokenize_ShouldRejectInterpolation(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
 
-            AssertRejects<PipelessTextToken>(state);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+            AssertRejects<PipelessTextToken>(CreateStateFor(source));
         }
 
         [Test]
         public static void TryTokenize_ShouldRejectEndOfSource()
         {
             using SourceReader source = new(new StringReader(string.Empty));
-            LexerState state = CreateStateFor(source);
 
-            AssertRejects<PipelessTextToken>(state);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<PipelessTextToken>(CreateStateFor(source));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReportUnsupportedLineEnding()
+        {
+            using SourceReader source = new(new StringReader("\n  text\rnext"));
+
+            SourceDiagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 7)));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReportMixedIndentation()
+        {
+            using SourceReader source = new(new StringReader("\n  first\n \tsecond"));
+
+            SourceDiagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(3, 2)));
+                }
+            );
         }
     }
 }

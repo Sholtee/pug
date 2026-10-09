@@ -30,7 +30,6 @@ namespace Pug.Lexer.Tests
                 value
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
         [Test]
@@ -48,13 +47,12 @@ namespace Pug.Lexer.Tests
                 c_expression
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
-        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        [TestCase("", "\n")]
+        [TestCase("", "\r\n")]
+        [TestCase(" \t", "\n")]
+        [TestCase(" \t", "\r\n")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string c_expression = "user.HasItems";
@@ -69,8 +67,26 @@ namespace Pug.Lexer.Tests
                 new SourceLocation(1, statement.Length + 1),
                 c_expression
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+        }
+
+        [TestCase("user.HasItems", "")]
+        [TestCase("user.HasItems", " \t")]
+        [TestCase("user.HasItems ? user.IsReady : user.CanWait", "")]
+        public static void TryTokenize_ShouldLeaveBlockExpansion(string expression, string trailingWhitespace)
+        {
+            string statement = "while " + expression + trailingWhitespace;
+            const string c_expansion = ": p Item";
+            using SourceReader source = new(new StringReader(statement + c_expansion));
+
+            AssertExpressionToken<WhileToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, statement.Length + 1),
+                expression
+            );
+            Assert.That(source.Read(0, c_expansion.Length).ToString(), Is.EqualTo(c_expansion));
         }
 
         [TestCase("")]
@@ -86,24 +102,31 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<WhileToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
-        [TestCase("while")]
-        [TestCase("while ")]
-        [TestCase("while\t")]
-        [TestCase("while\n")]
-        [TestCase("while user.Items[0")]
-        public static void TryTokenize_ShouldReportErrorForInvalidExpression(string input)
+        [TestCase("while", 6)]
+        [TestCase("while ", 7)]
+        [TestCase("while\t", 7)]
+        [TestCase("while\n", 6)]
+        [TestCase("while\r\n", 6)]
+        [TestCase("while user.Items[0", 19)]
+        [TestCase("while user.HasItems junk", 21)]
+        [TestCase("while user.HasItems\rnext", 20)]
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<WhileToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

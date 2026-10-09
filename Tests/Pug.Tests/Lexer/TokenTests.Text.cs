@@ -14,233 +14,207 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class TextTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnOneTextToken()
+        [TestCase("#{name}")]
+        [TestCase("!{html}")]
+        [TestCase("#[strong text]")]
+        public static void TryTokenize_ShouldStopBeforeInterpolation(string interpolation)
         {
-            using SourceReader source = new(new StringReader("Hello #{name}!"));
+            using SourceReader source = new(new StringReader("Hello " + interpolation));
 
             Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 7)
-                    ),
-                    Value = "Hello "
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("#{name}"));
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 7)),
+                            Value = "Hello "
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
+                    Assert.That(source.Read(0, interpolation.Length).ToString(), Is.EqualTo(interpolation));
+                }
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeTagInterpolation()
-        {
-            using SourceReader source = new(new StringReader("Hello #[strong text]"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 7)
-                    ),
-                    Value = "Hello "
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 7)));
-            Assert.That(source.Read(0, 14).ToString(), Is.EqualTo("#[strong text]"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldUnescapeEscapedInterpolationStart()
-        {
-            using SourceReader source = new(new StringReader("Hello \\#{name}"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 15)
-                    ),
-                    Value = "Hello #{name}"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldUnescapeEscapedTagInterpolationStart()
-        {
-            using SourceReader source = new(new StringReader("Hello \\#[strong]"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 17)
-                    ),
-                    Value = "Hello #[strong]"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
-
-        [TestCase('#')]
-        [TestCase('!')]
-        public static void TryTokenize_ShouldNotConsumeLineBreakAfterEscapedInterpolationStart(char marker)
-        {
-            using SourceReader source = new(new StringReader($"Hello \\{marker}{{\nspan"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 10)
-                    ),
-                    Value = $"Hello {marker}{{"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo('\n'));
-        }
-
-        [TestCase('#')]
-        [TestCase('!')]
-        public static void TryTokenize_ShouldNotReadPastEndAfterEscapedInterpolationStart(char marker)
-        {
-            using SourceReader source = new(new StringReader($"Hello \\{marker}{{"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 10)
-                    ),
-                    Value = $"Hello {marker}{{"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldReportErrorForUnsupportedLineEnding()
-        {
-            using SourceReader source = new(new StringReader("Hello\rnext"));
-
-            SourceDiagnostic error = AssertReportsError<TextToken>(CreateStateFor(source));
-
-            Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeLineBreak()
-        {
-            using SourceReader source = new(new StringReader("Hello\np Next"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 6)
-                    ),
-                    Value = "Hello"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 6)));
-            Assert.That(source.Peek(0), Is.EqualTo('\n'));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldKeepClosingBracketInText()
-        {
-            using SourceReader source = new(new StringReader("Hello ] text"));
-
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
-
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 13)
-                    ),
-                    Value = "Hello ] text"
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
-
-        [TestCase("Hello #!", 9)]
-        [TestCase("#!", 3)]
-        [TestCase("!text", 6)]
-        public static void TryTokenize_ShouldKeepBareInterpolationPrefixesInText(string input, int endColumn)
+        [TestCase("Hello \\#{name}", "Hello #{name}")]
+        [TestCase("Hello \\!{html}", "Hello !{html}")]
+        [TestCase("Hello \\#[strong]", "Hello #[strong]")]
+        [TestCase("\\#{first}\\!{second}\\#[strong]", "#{first}!{second}#[strong]")]
+        public static void TryTokenize_ShouldUnescapeInterpolation(string input, string expected)
         {
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new TextToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, endColumn)
-                    ),
-                    Value = input
-                }));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            Value = expected
+                        })
+                    );
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
+        }
+
+        [TestCase("#{")]
+        [TestCase("!{")]
+        [TestCase("#[")]
+        public static void TryTokenize_ShouldStopAtLineBreakAfterEscapedPrefix(string prefix)
+        {
+            using SourceReader source = new(new StringReader($"Hello \\{prefix}\nspan"));
+
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 10)),
+                            Value = $"Hello {prefix}"
+                        })
+                    );
+                    Assert.That(source.Peek(0), Is.EqualTo('\n'));
+                }
+            );
+        }
+
+        [TestCase("#{")]
+        [TestCase("!{")]
+        [TestCase("#[")]
+        public static void TryTokenize_ShouldAcceptEscapedPrefixAtEnd(string prefix)
+        {
+            using SourceReader source = new(new StringReader($"Hello \\{prefix}"));
+
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 10)),
+                            Value = $"Hello {prefix}"
+                        })
+                    );
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
+        }
+
+        [TestCase("\r", 1)]
+        [TestCase("Hello\rnext", 6)]
+        public static void TryTokenize_ShouldReportUnsupportedLineEnding(string input, int column)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceDiagnostic error = AssertReportsError<TextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("Hello" + lineBreak + "p Next"));
+
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 6)),
+                            Value = "Hello"
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 6)));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
+        }
+
+        [TestCase("Hello")]
+        [TestCase(" Hello ")]
+        [TestCase("Hello ] text")]
+        [TestCase("Hello #!")]
+        [TestCase("#!")]
+        [TestCase("!text")]
+        [TestCase("Hello \\world")]
+        [TestCase("\\#text")]
+        [TestCase("\\![text]")]
+        [TestCase("Hello \\")]
+        public static void TryTokenize_ShouldPreserveLiteralText(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        token,
+                        Is.EqualTo(new TextToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            Value = input
+                        })
+                    );
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("\n")]
+        [TestCase("\r\n")]
         [TestCase("#{name}")]
         [TestCase("!{html}")]
+        [TestCase("#[strong text]")]
         public static void TryTokenize_ShouldRejectNonTextToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TextToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

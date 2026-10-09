@@ -12,37 +12,43 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class StartAttributesTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnStartAttributesToken()
+        [TestCase("(")]
+        [TestCase("()")]
+        [TestCase("(href=\"/\")")]
+        public static void TryTokenize_ShouldConsumeOpeningParenthesis(string input)
         {
-            using SourceReader source = new(new StringReader("(href=\"/\")"));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<StartAttributesToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new StartAttributesToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 2)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 9).ToString(), Is.EqualTo("href=\"/\")"));
+                        token,
+                        Is.EqualTo(new StartAttributesToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 2))
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("href")]
-        [TestCase(" href")]
-        public static void TryTokenize_ShouldRejectNonStartAttributesToken(string input)
+        [TestCase(")")]
+        [TestCase(" (")]
+        [TestCase("\t(")]
+        [TestCase("\n(")]
+        public static void TryTokenize_ShouldRejectNonOpeningParenthesis(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<StartAttributesToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

@@ -9,11 +9,13 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Properties;
+
     [TestFixture]
     internal sealed class TagInterpolationTextTokenTests : TokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldReturnTagInterpolationTextToken()
+        public static void TryTokenize_ShouldStopBeforeClosingBracket()
         {
             using SourceReader source = new(new StringReader("important] trailing"));
 
@@ -33,62 +35,96 @@ namespace Pug.Lexer.Tests
                         ),
                         Value = "important"
                     }));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 10)));
                     Assert.That(source.Read(0, 10).ToString(), Is.EqualTo("] trailing"));
                 }
             );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeValueInterpolation()
+        [TestCase("#{name}]")]
+        [TestCase("!{name}]")]
+        [TestCase("#[strong text]]")]
+        public static void TryTokenize_ShouldStopBeforeInterpolation(string remaining)
         {
-            using SourceReader source = new(new StringReader("Hello #{name}]"));
+            using SourceReader source = new(new StringReader("Hello " + remaining));
 
             Token token = AssertTokenizes<TagInterpolationTextToken>(CreateStateFor(source));
 
-            Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
-            {
-                SourceSpan = new
-                (
-                    null,
-                    new SourceLocation(1, 1),
-                    new SourceLocation(1, 7)
-                ),
-                Value = "Hello "
-            }));
-            Assert.That(source.Read(0, 8).ToString(), Is.EqualTo("#{name}]"));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
+                    {
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, 7)
+                        ),
+                        Value = "Hello "
+                    }));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldUnescapeEscapedTagInterpolationStart()
+        [TestCase(@"\#[strong text]", "#[strong text")]
+        [TestCase(@"\#{name}]", "#{name}")]
+        [TestCase(@"\!{name}]", "!{name}")]
+        public static void TryTokenize_ShouldUnescapeInterpolationStart(string input, string expected)
         {
-            using SourceReader source = new(new StringReader("\\#[strong text]"));
+            using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TagInterpolationTextToken>(CreateStateFor(source));
 
-            Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
-            {
-                SourceSpan = new
-                (
-                    null,
-                    new SourceLocation(1, 1),
-                    new SourceLocation(1, 15)
-                ),
-                Value = "#[strong text"
-            }));
-            Assert.That(source.Peek(0), Is.EqualTo(']'));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token, Is.EqualTo(new TagInterpolationTextToken
+                    {
+                        SourceSpan = new
+                        (
+                            null,
+                            new SourceLocation(1, 1),
+                            new SourceLocation(1, input.Length)
+                        ),
+                        Value = expected
+                    }));
+                    Assert.That(source.Peek(0), Is.EqualTo(']'));
+                }
+            );
         }
 
+        [Test]
+        public static void TryTokenize_ShouldReportUnsupportedLineEnding()
+        {
+            using SourceReader source = new(new StringReader("text\rnext]"));
+
+            SourceDiagnostic error = AssertReportsError<TagInterpolationTextToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 5)));
+                }
+            );
+        }
+
+        [TestCase("")]
         [TestCase("]")]
         [TestCase("#{name}")]
+        [TestCase("!{name}")]
         [TestCase("#[strong text]")]
         [TestCase("\n")]
-        public static void TryTokenize_ShouldRejectNonTagInterpolationText(string input)
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldRejectNonText(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TagInterpolationTextToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

@@ -16,7 +16,10 @@ namespace Pug.Lexer.Tests
     {
         [TestCase("#{tagName}", "tagName")]
         [TestCase("#{tagFactory(\"section\")}", "tagFactory(\"section\")")]
-        public static void TryTokenize_ShouldReturnDynamicTagToken(string input, string value)
+        [TestCase("#{ \t tagName \t }", "tagName")]
+        [TestCase("#{new { Name = \"section\" }.Name}", "new { Name = \"section\" }.Name")]
+        [TestCase("#{tagFactory(\"}\")}", "tagFactory(\"}\")")]
+        public static void TryTokenize_ShouldReturnDynamicTag(string input, string expression)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -25,54 +28,91 @@ namespace Pug.Lexer.Tests
                 CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
-                value
+                expression
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("")]
+        [TestCase(".class")]
+        [TestCase("(id=\"tag\")")]
+        [TestCase(" text")]
+        [TestCase("\n")]
+        public static void TryTokenize_ShouldConsumeInterpolation(string suffix)
+        {
+            using SourceReader source = new(new StringReader("#{tagName}" + suffix));
+
+            AssertTokenizes<DynamicTagToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 11)));
+                    Assert.That(source.Read(0, suffix.Length).ToString(), Is.EqualTo(suffix));
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldStopAfterInterpolation()
+        public static void TryTokenize_ShouldUseCurrentLocation()
         {
-            using SourceReader source = new(new StringReader("#{tagName}.class"));
+            using SourceReader source = new(new StringReader("\n  #{tagName}"));
+            source.Consume(3);
 
             AssertExpressionToken<DynamicTagToken>
             (
                 CreateStateFor(source),
-                new SourceLocation(1, 1),
-                new SourceLocation(1, 11),
+                new SourceLocation(2, 3),
+                new SourceLocation(2, 13),
                 "tagName"
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 11)));
-            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(".class"));
         }
 
         [TestCase("")]
         [TestCase("#")]
         [TestCase("!")]
+        [TestCase("tagName")]
         [TestCase("#tagName")]
         [TestCase("!tagName")]
         [TestCase("!{}")]
         [TestCase("!{tagName}")]
-        public static void TryTokenize_ShouldRejectNonDynamicTagToken(string input)
+        [TestCase(" #{tagName}")]
+        public static void TryTokenize_ShouldRejectInvalidPrefix(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DynamicTagToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("#{}", 3)]
+        [TestCase("#{", 3)]
         [TestCase("#{tagName", 10)]
+        [TestCase("#{tagName)", 10)]
         [TestCase("#{tagName\n}", 10)]
-        public static void TryTokenize_ShouldReportErrorForInvalidInterpolationExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<DynamicTagToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        [TestCase("#{}")]
+        [TestCase("#{tagName")]
+        public static void TryTokenize_ShouldPreserveSourceOnInvalidExpression(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertReportsError<DynamicTagToken>(CreateStateFor(source));
+
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }

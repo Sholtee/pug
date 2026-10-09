@@ -12,87 +12,81 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class EosTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldRejectWhenInputRemains()
+        [TestCase("p")]
+        [TestCase(" ")]
+        [TestCase("\n")]
+        public static void TryTokenize_ShouldRejectRemainingInput(string input)
         {
-            using SourceReader source = new(new StringReader("p"));
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+            state.Indentation.PushIndent(2);
 
-            AssertRejects<EosToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("p"));
+            AssertRejects<EosToken>(state);
+
+            Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldReturnEosTokenAtEndOfSource()
+        [TestCase("", 1, 1)]
+        [TestCase("p\n  span", 2, 7)]
+        public static void TryTokenize_ShouldReturnEosAtCurrentLocation(string input, int line, int column)
         {
-            using SourceReader source = new(new StringReader(""));
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            using SourceReader source = new(new StringReader(input), document);
+            source.Consume(input.Length);
 
             Token token = AssertTokenizes<EosToken>(CreateStateFor(source));
 
-            Assert.That(
+            Assert.That
+            (
                 token,
                 Is.EqualTo(new EosToken
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.EndOfSource, Is.True);
+                    SourceSpan = new(document, new SourceLocation(line, column), new SourceLocation(line, column))
+                })
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldReturnOutdentTokensBeforeEosToken()
+        [TestCase(0)]
+        [TestCase(6)]
+        public static void TryTokenize_ShouldCloseIndentationBeforeEos(int indentationOffset)
         {
-            using SourceReader source = new(new StringReader(""));
-            LexerState state = CreateStateFor(source);
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            using SourceReader source = new(new StringReader("p\n    span"), document);
+            source.Consume(10);
+            LexerState state = CreateStateFor(source, indentationOffset);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
 
             Token[] tokens = AssertTokenizesMany<EosToken>(state);
 
-            // EOF outdents have no line-break prefix to consume, but each span keeps
-            // the indentation column being closed.
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
+            Assert.Multiple
+            (
+                () =>
                 {
-                    new OutdentToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 4),
-                            new SourceLocation(1, 5)
-                        ),
-                        Width = 2
-                    },
-                    new OutdentToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 2),
-                            new SourceLocation(1, 3)
-                        ),
-                        Width = 0
-                    },
-                    new EosToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, 1)
-                        )
-                    }
-                }));
-            Assert.That(state.Indentation.CurrentIndent, Is.Zero);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.EndOfSource, Is.True);
+                    Assert.That
+                    (
+                        tokens,
+                        Is.EqualTo(new Token[]
+                        {
+                            new OutdentToken
+                            {
+                                SourceSpan = new(document, new SourceLocation(2, 4), new SourceLocation(2, 5)),
+                                Width = indentationOffset + 2
+                            },
+                            new OutdentToken
+                            {
+                                SourceSpan = new(document, new SourceLocation(2, 2), new SourceLocation(2, 3)),
+                                Width = indentationOffset
+                            },
+                            new EosToken
+                            {
+                                SourceSpan = new(document, new SourceLocation(2, 9), new SourceLocation(2, 9))
+                            }
+                        })
+                    );
+                    Assert.That(state.Indentation.CurrentIndent, Is.Zero);
+                }
+            );
         }
     }
 }

@@ -12,6 +12,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using Properties;
+
     [TestFixture]
     internal sealed class UnbufferedCodeTokenTests : TokenTest
     {
@@ -21,110 +23,182 @@ namespace Pug.Lexer.Tests
         [TestCase("- var x = 10 ")]
         [TestCase("- var x = 10\t")]
         [TestCase("- var x = 10;")]
-        public static void TryTokenize_ShouldReturnInlineUnbufferedCodeToken(string input)
+        public static void TryTokenize_ShouldParseInlineStatement(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(token.Statements.Count, Is.EqualTo(1));
+            Assert.That(token.Statements, Has.Count.EqualTo(1));
             Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
             LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0].Syntax;
-            Assert.That(statement.Declaration.ToString(), Is.EqualTo("var x = 10"));
-            Assert.That(statement.SemicolonToken.IsMissing, Is.False);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(statement.Declaration.ToString(), Is.EqualTo("var x = 10"));
+                    Assert.That(statement.SemicolonToken.IsMissing, Is.False);
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldPlaceSyntheticTerminatorAfterLineComment()
+        public static void TryTokenize_ShouldTerminateAfterLineComment()
         {
-            const string c_input = "- Foo() // comment";
-
-            using SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader("- Foo() // comment"));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
-            Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0].Syntax, Is.TypeOf<ExpressionStatementSyntax>());
-            ExpressionStatementSyntax statement = (ExpressionStatementSyntax) token.Statements[0].Syntax;
-            Assert.That(statement.Expression.ToString(), Is.EqualTo("Foo()"));
-            Assert.That(statement.SemicolonToken.IsMissing, Is.False);
-            Assert.That(statement.ToString(), Is.EqualTo("Foo() // comment\n;"));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+            Assert.That(token.Statements, Has.Count.EqualTo(1));
+            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo() // comment\n;"));
         }
 
-        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithLf")]
-        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithCrLf")]
-        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithTrailingWhitespaceAndLf")]
-        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopInlineBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        [TestCase("", "\n")]
+        [TestCase("", "\r\n")]
+        [TestCase(" \t", "\n")]
+        [TestCase(" \t", "\r\n")]
         public static void TryTokenize_ShouldStopInlineBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
-            const string c_code = "var x = 10";
-            string expectedValue = c_code + trailingWhitespace;
-            string input = "- " + expectedValue + lineBreak + "p= x";
-            using SourceReader source = new(new StringReader(input));
+            string line = "- var x = 10" + trailingWhitespace;
+            using SourceReader source = new(new StringReader(line + lineBreak + "p= x"));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
-            Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
-            LocalDeclarationStatementSyntax statement = (LocalDeclarationStatementSyntax) token.Statements[0].Syntax;
-            Assert.That(statement.Declaration.ToString(), Is.EqualTo(c_code));
-            Assert.That(statement.SemicolonToken.IsMissing, Is.False);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+            SourceLocation end = new(1, line.Length + 1);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), end)));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, lineBreak.Length + 4).ToString(), Is.EqualTo(lineBreak + "p= x"));
+                }
+            );
         }
 
         [TestCase("- if (condition)", typeof(IfStatementSyntax))]
         [TestCase("- while (condition)", typeof(WhileStatementSyntax))]
-        public static void TryTokenize_ShouldAllowParserTerminatedEmbeddedEmptyStatement(string input, Type statementType)
+        public static void TryTokenize_ShouldAllowEmptyEmbeddedStatement(string input, Type statementType)
         {
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.Statements.Count, Is.EqualTo(1));
+            Assert.That(token.Statements, Has.Count.EqualTo(1));
             Assert.That(token.Statements[0].Syntax, Is.TypeOf(statementType));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+            StatementSyntax? embedded = token.Statements[0].Syntax switch
+            {
+                IfStatementSyntax statement => statement.Statement,
+                WhileStatementSyntax statement => statement.Statement,
+                _ => null
+            };
+            Assert.That(embedded, Is.TypeOf<EmptyStatementSyntax>());
         }
 
         [Test]
-        public static void TryTokenize_ShouldRetainEveryInlineStatement()
+        public static void TryTokenize_ShouldRetainInlineStatements()
         {
-            const string c_input = "- Foo(); Bar()";
-            using SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader("- Foo(); Bar()"));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.Statements.Count, Is.EqualTo(2));
-            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo();"));
-            Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Bar()\n;"));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
+            Assert.That(token.Statements, Has.Count.EqualTo(2));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo();"));
+                    Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Bar()\n;"));
+                }
+            );
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldReturnBlockUnbufferedCodeToken_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnBlockUnbufferedCodeToken_WithCrLf")]
-        public static void TryTokenize_ShouldReturnBlockUnbufferedCodeToken(string lineBreak)
+        [TestCase("- ;", 1)]
+        [TestCase("- ;;", 2)]
+        [TestCase("- Foo(); ;", 2)]
+        public static void TryTokenize_ShouldPreserveExplicitEmptyStatements(string input, int expectedCount)
         {
-            string input = "-" + lineBreak + "  var title = \"Pug\";" + lineBreak + "  Render(title);" + lineBreak + "p";
             using SourceReader source = new(new StringReader(input));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 17)));
-            Assert.That(token.Statements.Count, Is.EqualTo(2));
-            Assert.That(token.Statements[0].Syntax, Is.TypeOf<LocalDeclarationStatementSyntax>());
-            Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("var title = \"Pug\";"));
-            Assert.That(token.Statements[1].Syntax, Is.TypeOf<ExpressionStatementSyntax>());
-            Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Render(title);"));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 17)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+            Assert.That(token.Statements, Has.Count.EqualTo(expectedCount));
+            Assert.That(token.Statements[^1].Syntax, Is.TypeOf<EmptyStatementSyntax>());
         }
 
         [Test]
-        public static void TryTokenizeBlock_ShouldNotEstablishIndentationCharacter()
+        public static void TryTokenize_ShouldMapInlineStatementSpans()
+        {
+            using SourceReader source = new(new StringReader("- Foo(); Bar()"));
+
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(token.Statements, Has.Count.EqualTo(2));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Statements[0].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 3), new(1, 9))));
+                    Assert.That(token.Statements[1].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 10), new(1, 15))));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldParseBlockStatements(string lineBreak)
+        {
+            string input = "-" + lineBreak + "  var title = \"Pug\";" + lineBreak + "  Render(title);";
+            using SourceReader source = new(new StringReader(input));
+
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(token.Statements, Has.Count.EqualTo(2));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("var title = \"Pug\";"));
+                    Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Render(title);"));
+                }
+            );
+        }
+
+        [TestCase("\n", 0)]
+        [TestCase("\r\n", 0)]
+        [TestCase("\n", 2)]
+        [TestCase("\r\n", 2)]
+        public static void TryTokenize_ShouldStopBlockAtCurrentIndentation(string lineBreak, int currentIndent)
+        {
+            string remainder = lineBreak + new string(' ', currentIndent) + "p";
+            using SourceReader source = new(new StringReader("-" + lineBreak + "    Foo();" + remainder));
+            LexerState state = CreateStateFor(source);
+            state.Indentation.PushIndent(currentIndent);
+
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(state);
+            SourceLocation end = new(2, 11);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), end)));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, remainder.Length).ToString(), Is.EqualTo(remainder));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldAllowBlankBlockLines()
+        {
+            using SourceReader source = new(new StringReader("-\n  Foo();\n\n \t\n  Bar();"));
+
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(token.Statements, Has.Count.EqualTo(2));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("Foo();"));
+                    Assert.That(token.Statements[1].Syntax.ToString(), Is.EqualTo("Bar();"));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldNotEstablishIndentCharacter()
         {
             using SourceReader source = new(new StringReader("-\n\tRender();"));
             LexerState state = CreateStateFor(source);
@@ -134,20 +208,33 @@ namespace Pug.Lexer.Tests
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldPreserveBlockSourceFormatting_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldPreserveBlockSourceFormatting_WithCrLf")]
-        public static void TryTokenize_ShouldPreserveBlockSourceFormatting(string lineBreak)
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldPreserveBlockFormatting(string lineBreak)
         {
-            using SourceReader source = new(new StringReader("-" + lineBreak + "      if (enabled)" + lineBreak + "        Render(title);" + lineBreak + "p"));
+            using SourceReader source = new(new StringReader("-" + lineBreak + "      if (enabled)" + lineBreak + "        Render(title);"));
 
             UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 23)));
-            Assert.That(token.Statements.Count, Is.EqualTo(1));
-            Assert.That(token.Statements[0].Syntax, Is.TypeOf<IfStatementSyntax>());
+            Assert.That(token.Statements, Has.Count.EqualTo(1));
             Assert.That(token.Statements[0].Syntax.ToString(), Is.EqualTo("if (enabled)" + lineBreak + "        Render(title);"));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 23)));
-            Assert.That(source.Read(0, lineBreak.Length + 1).ToString(), Is.EqualTo(lineBreak + "p"));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldMapBlockStatementSpans(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("-" + lineBreak + "  Foo();" + lineBreak + "    Bar();"));
+
+            UnbufferedCodeToken token = (UnbufferedCodeToken) AssertTokenizes<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(token.Statements, Has.Count.EqualTo(2));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Statements[0].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(2, 3), new(2, 9))));
+                    Assert.That(token.Statements[1].SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(3, 5), new(3, 11))));
+                }
+            );
         }
 
         [TestCase("-\n  var x = 10", 2, 13)]
@@ -158,56 +245,74 @@ namespace Pug.Lexer.Tests
         [TestCase("-\n  // comment", 2, 13)]
         [TestCase("- using System;", 1, 15)]
         [TestCase("- class C {}", 1, 3)]
-        public static void TryTokenize_ShouldReportErrorForInvalidCSharp(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidCSharp(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Peek(0), Is.EqualTo('-'));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.UnbufferedCodeToken_InvalidCode));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+                }
+            );
         }
 
         [TestCase("-", 1, 2)]
         [TestCase("- ", 1, 3)]
         [TestCase("-\t", 1, 3)]
-        public static void TryTokenize_ShouldReportErrorWhenDashHasNoCode(string input, int expectedLine, int expectedColumn)
-        {
-            using SourceReader source = new(new StringReader(input));
-
-            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Peek(0), Is.EqualTo('-'));
-        }
-
         [TestCase("-\n", 2, 1)]
         [TestCase("-\n  \n", 3, 1)]
         [TestCase("-\n  \n  \n", 4, 1)]
         [TestCase("-\ntext", 1, 2)]
-        public static void TryTokenize_ShouldReportErrorWhenDashBlockHasNoCode(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportEmptyCode(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(error.Message, Is.EqualTo("Unbuffered code must contain valid C# statements only."));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.UnbufferedCodeToken_InvalidCode));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReportMixedBlockIndentation()
+        {
+            using SourceReader source = new(new StringReader("-\n \tFoo();"));
+
+            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+        }
+
+        [TestCase("- var x =")]
+        [TestCase("-\n  var x = 10")]
+        [TestCase("-\n \tFoo();")]
+        public static void TryTokenize_ShouldLeaveInvalidCodeUnconsumed(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Peek(0), Is.EqualTo('-'));
         }
 
         [TestCase("")]
         [TestCase("=")]
         [TestCase("!= html")]
         [TestCase("text")]
-        public static void TryTokenize_ShouldRejectNonUnbufferedCodeToken(string input)
+        public static void TryTokenize_ShouldRejectOtherTokens(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

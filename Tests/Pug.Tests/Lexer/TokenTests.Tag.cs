@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -15,58 +14,64 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class TagTokenTests : TokenTest
     {
-        [TestCase("p", "p")]
-        [TestCase("div", "div")]
-        [TestCase("h1", "h1")]
-        [TestCase("_component", "_component")]
-        [TestCase("my-tag", "my-tag")]
-        [TestCase("my-tag_1", "my-tag_1")]
-        [TestCase("svg:path", "svg:path")]
-        [TestCase("my-tag:part_1", "my-tag:part_1")]
-        public static void TryTokenize_ShouldReturnTagToken(string input, string value)
+        [TestCase("p")]
+        [TestCase("div")]
+        [TestCase("DIV")]
+        [TestCase("h1")]
+        [TestCase("123")]
+        [TestCase("_component")]
+        [TestCase("my-tag")]
+        [TestCase("my--tag")]
+        [TestCase("my-tag_1")]
+        [TestCase("svg:path")]
+        [TestCase("my-tag:part_1")]
+        public static void TryTokenize_ShouldReturnTagToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new TagToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, input.Length + 1)
-                    ),
-                    Value = value
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                        token,
+                        Is.EqualTo(new TagToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            Value = input
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                }
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopAfterTagName()
+        [TestCase(" Hello")]
+        [TestCase("\tHello")]
+        [TestCase("\nspan")]
+        [TestCase(".class")]
+        [TestCase("#id")]
+        [TestCase("(title='x')")]
+        [TestCase("/")]
+        [TestCase("=title")]
+        public static void TryTokenize_ShouldStopAfterTagName(string remaining)
         {
-            const string c_input = "p Hello";
-            int tokenEnd = c_input.IndexOf(" Hello", StringComparison.Ordinal);
-
-            using SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader("p" + remaining));
 
             Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new TagToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, tokenEnd + 1)
-                    ),
-                    Value = "p"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" Hello"));
+                    Assert.That(((TagToken) token).Value, Is.EqualTo("p"));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
         [TestCase("foo-", "foo", "-")]
@@ -74,25 +79,45 @@ namespace Pug.Lexer.Tests
         [TestCase("foo-:", "foo", "-:")]
         [TestCase("foo---", "foo", "---")]
         [TestCase("svg:path:", "svg:path", ":")]
-        public static void TryTokenize_ShouldLeaveTrailingNameSeparators(string input, string value, string remaining)
+        public static void TryTokenize_ShouldLeaveTrailingSeparators(string input, string value, string remaining)
         {
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new TagToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, value.Length + 1)
-                    ),
-                    Value = value
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, value.Length + 1)));
-            Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                        token,
+                        Is.EqualTo(new TagToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, value.Length + 1)),
+                            Value = value
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, value.Length + 1)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldUseCurrentSourceSpan()
+        {
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            using SourceReader source = new(new StringReader("p\n  svg:path"), document);
+            source.Consume(4);
+
+            Token token = AssertTokenizes<TagToken>(CreateStateFor(source));
+
+            Assert.That
+            (
+                token.SourceSpan,
+                Is.EqualTo(new SourceSpan(document, new SourceLocation(2, 3), new SourceLocation(2, 11)))
+            );
         }
 
         [TestCase("")]
@@ -108,21 +133,26 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<TagToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("svg:path:segment", 9)]
         [TestCase("a::b", 3)]
         [TestCase("a:b:c:d", 4)]
-        public static void TryTokenize_ShouldReportErrorForMultipleNamespaceSeparators(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportMultipleNamespaceSeparators(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<TagToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.TagToken_MultipleNamespaceSeparators));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

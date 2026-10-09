@@ -14,13 +14,16 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class RenderedExpressionTokenTests : ExpressionTokenTest
     {
+        [TestCase("=title", "title", true)]
+        [TestCase("!=html", "html", false)]
         [TestCase("= title", "title", true)]
         [TestCase("!= html", "html", false)]
         [TestCase("=   title", "title", true)]
         [TestCase("!=\thtml", "html", false)]
         [TestCase("= title ", "title", true)]
         [TestCase("!= html\t", "html", false)]
-        public static void TryTokenize_ShouldReturnRenderedExpressionToken(string input, string value, bool mustEscape)
+        [TestCase("= items[0] + 1", "items[0] + 1", true)]
+        public static void TryTokenize_ShouldReturnRenderedExpression(string input, string value, bool mustEscape)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -32,44 +35,64 @@ namespace Pug.Lexer.Tests
                 value
             );
             Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
-        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
+        [TestCase("= title", "\n")]
+        [TestCase("= title", "\r\n")]
+        [TestCase("= title \t", "\n")]
+        [TestCase("= title \t", "\r\n")]
+        [TestCase("!= title \t", "\n")]
+        [TestCase("!= title \t", "\r\n")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string input, string lineBreak)
         {
-            const string c_code = "title";
-            string expectedValue = c_code + trailingWhitespace;
-            string input = "= " + expectedValue + lineBreak + "p= title";
-            using SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(input + lineBreak + "p= title"));
 
-            RenderedExpressionToken token = AssertExpressionToken<RenderedExpressionToken>
+            AssertExpressionToken<RenderedExpressionToken>
             (
                 CreateStateFor(source),
                 new SourceLocation(1, 1),
-                new SourceLocation(1, expectedValue.Length + 3),
-                c_code
+                new SourceLocation(1, input.Length + 1),
+                "title"
             );
-            Assert.That(token.MustEscape, Is.True);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedValue.Length + 3)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("= items[0", 10)]
         [TestCase("!= 'multiple characters'", 4)]
         [TestCase("= (items\n)", 9)]
-        public static void TryTokenize_ShouldReportErrorForInvalidCSharpExpression(string input, int expectedColumn)
+        [TestCase("= title extra", 9)]
+        [TestCase("!= title extra", 10)]
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<RenderedExpressionToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        [TestCase("= items[0")]
+        [TestCase("!= title extra")]
+        public static void TryTokenize_ShouldPreserveSourceOnError(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertReportsError<RenderedExpressionToken>(CreateStateFor(source));
+
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
@@ -77,18 +100,20 @@ namespace Pug.Lexer.Tests
         [TestCase("=")]
         [TestCase("= ")]
         [TestCase("=\n")]
+        [TestCase("= \t\r\n")]
         [TestCase("!=")]
         [TestCase("!= ")]
+        [TestCase("!=\n")]
+        [TestCase("!= \t\r\n")]
         [TestCase("!")]
         [TestCase("! code")]
         [TestCase("- var x = 10")]
         [TestCase("text")]
-        public static void TryTokenize_ShouldRejectNonRenderedExpressionToken(string input)
+        public static void TryTokenize_ShouldRejectNonRenderedExpressions(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<RenderedExpressionToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

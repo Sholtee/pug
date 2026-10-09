@@ -187,9 +187,15 @@ namespace Pug.Lexer
             SourceReader source = state.Source;
 
             int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
+
             if (source.Peek(start + expressionEnd) != terminator)
             {
-                state.Diagnostics.AddError(Resources.ValueToken_InvalidExpression, source.GetLocation(start + expressionEnd), source.Document);
+                state.Diagnostics.AddError
+                (
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(start + expressionEnd),
+                    source.Document
+                );
                 return false;
             }
 

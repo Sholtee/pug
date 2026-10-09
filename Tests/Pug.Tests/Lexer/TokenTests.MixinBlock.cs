@@ -20,56 +20,59 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<MixinBlockToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new MixinBlockToken
+            SourceSpan expectedSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1));
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, input.Length + 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                    Assert.That(token, Is.EqualTo(new MixinBlockToken { SourceSpan = expectedSpan }));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
         }
 
-        [TestCase("\n")]
-        [TestCase("\r\n")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [TestCase("block", "\n")]
+        [TestCase("block", "\r\n")]
+        [TestCase("block  \t", "\n")]
+        [TestCase("block  \t", "\r\n")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string statement, string lineBreak)
         {
-            const string c_statement = "block  \t";
-            using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Content"));
+            using SourceReader source = new(new StringReader(statement + lineBreak + "p Content"));
 
             Token token = AssertTokenizes<MixinBlockToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new MixinBlockToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, c_statement.Length + 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("")]
+        [TestCase("bloc")]
         [TestCase("blocks")]
         [TestCase("BLOCK")]
         [TestCase(" block")]
-        [TestCase("block content")]
-        public static void TryTokenize_ShouldRejectNonMixinBlockToken(string input)
+        public static void TryTokenize_ShouldRejectInvalidKeyword(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<MixinBlockToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+        }
+
+        [TestCase("block content")]
+        [TestCase("block\tcontent")]
+        [TestCase("block:")]
+        [TestCase("block\r")]
+        public static void TryTokenize_ShouldRejectTrailingContent(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertRejects<MixinBlockToken>(CreateStateFor(source));
         }
     }
 }

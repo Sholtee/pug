@@ -12,100 +12,136 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class NewlineTokenTests : TokenTest
     {
-        [TestCase("\n", TestName = "TryTokenize_ShouldReturnNewlineTokenForSameIndentation_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldReturnNewlineTokenForSameIndentation_WithCrLf")]
-        public static void TryTokenize_ShouldReturnNewlineTokenForSameIndentation(string lineBreak)
+        [TestCase("\n", "")]
+        [TestCase("\r\n", "")]
+        [TestCase("\n", "  ")]
+        [TestCase("\r\n", "  ")]
+        [TestCase("\n", "\t")]
+        [TestCase("\r\n", "\t")]
+        public static void TryTokenize_ShouldMatchSameIndentation(string lineBreak, string indentation)
         {
-            using SourceReader source = new(new StringReader($"{lineBreak}span"));
+            using SourceReader source = new(new StringReader($"{lineBreak}{indentation}span"));
+            LexerState state = CreateStateFor(source);
 
-            Token token = AssertTokenizes<NewlineToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new NewlineToken
+            if (indentation.Length > 0)
+            {
+                state.Indentation.PushIndent(indentation.Length);
+                state.Indentation.IndentCharacter = indentation[0];
+            }
+
+            Token token = AssertTokenizes<NewlineToken>(state);
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+                        token.SourceSpan,
+                        Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 1), new SourceLocation(2, indentation.Length + 1)))
+                    );
+                    Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldReturnNewlineTokenForBlankLine()
+        public static void TryTokenize_ShouldMatchOneBlankLine()
         {
             using SourceReader source = new(new StringReader("\n\nspan"));
 
             Token token = AssertTokenizes<NewlineToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new NewlineToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
-            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 1), new SourceLocation(2, 1))));
+                    Assert.That(source.Peek(0), Is.EqualTo('\n'));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("  ")]
+        [TestCase("\t")]
+        [TestCase(" \t")]
+        public static void TryTokenize_ShouldMatchTrailingWhitespace(string whitespace)
+        {
+            using SourceReader source = new(new StringReader($"\n{whitespace}"));
+
+            Token token = AssertTokenizes<NewlineToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 1), new SourceLocation(2, 1))));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
         }
 
         [Test]
-        public static void TryTokenize_ShouldTreatTrailingWhitespaceAsBlankLine()
+        public static void TryTokenize_ShouldNotSetIndentCharacterOnBlankLine()
         {
-            using SourceReader source = new(new StringReader("\n  "));
+            using SourceReader source = new(new StringReader("\n\t\n"));
             LexerState state = CreateStateFor(source);
 
-            Token token = AssertTokenizes<NewlineToken>(state);
+            AssertTokenizes<NewlineToken>(state);
 
-            Assert.That(
-                token,
-                Is.EqualTo(new NewlineToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(2, 1),
-                        new SourceLocation(2, 1)
-                    )
-                }));
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+        }
+
+        [TestCase("\t")]
+        [TestCase(" \t")]
+        public static void TryTokenize_ShouldIgnoreBlankLineIndentation(string whitespace)
+        {
+            using SourceReader source = new(new StringReader($"\n{whitespace}\n"));
+            LexerState state = CreateStateFor(source);
+            state.Indentation.PushIndent(2);
+            state.Indentation.IndentCharacter = ' ';
+
+            AssertTokenizes<NewlineToken>(state);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
+                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("span")]
+        [TestCase("  span")]
+        public static void TryTokenize_ShouldRejectMissingLineBreak(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertRejects<NewlineToken>(CreateStateFor(source));
+        }
+
+        [TestCase(0)]
+        [TestCase(4)]
+        public static void TryTokenize_ShouldRejectChangedIndentation(int currentIndent)
+        {
+            using SourceReader source = new(new StringReader("\n  span"));
+            LexerState state = CreateStateFor(source);
+            state.Indentation.PushIndent(currentIndent);
+            state.Indentation.IndentCharacter = ' ';
+
+            AssertRejects<NewlineToken>(state);
         }
 
         [Test]
-        public static void TryTokenize_ShouldNotEstablishIndentationFromBlankLine()
+        public static void TryTokenize_ShouldReportMixedIndentation()
         {
-            using SourceReader source = new(new StringReader("\n\t\n  span"));
-            LexerState state = CreateStateFor(source);
+            using SourceReader source = new(new StringReader("\n \tspan"));
 
-            AssertTokenizes<NewlineToken>(state);
-            Token token = AssertTokenizes<LayoutToken>(state);
-
-            Assert.That(token, Is.TypeOf<IndentToken>());
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("span"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldNotValidateIndentationOnBlankLine()
-        {
-            using SourceReader source = new(new StringReader("\n  span\n\t\n  sibling"));
-            LexerState state = CreateStateFor(source);
-
-            AssertTokenizes<LayoutToken>(state);
-            source.Consume(4);
-            AssertTokenizes<NewlineToken>(state);
-            Token token = AssertTokenizes<NewlineToken>(state);
-
-            Assert.That(token, Is.TypeOf<NewlineToken>());
-            Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
-            Assert.That(source.Read(0, 7).ToString(), Is.EqualTo("sibling"));
+            AssertReportsError<NewlineToken>(CreateStateFor(source));
         }
     }
 }

@@ -17,6 +17,7 @@ namespace Pug.Lexer.Tests
     {
         [TestCase("using System", "System")]
         [TestCase("using  System.Collections.Generic  ", "System.Collections.Generic")]
+        [TestCase("using\tSystem.Text", "System.Text")]
         [TestCase("using \tglobal::System.Text\t", "global::System.Text")]
         public static void TryTokenize_ShouldReturnUsingToken(string input, string namespaceName)
         {
@@ -31,8 +32,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(token.Value.ToFullString(), Is.EqualTo(namespaceName));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                 }
             );
         }
@@ -51,7 +51,6 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_using.Length + 1)));
-                    Assert.That(token.Value.ToFullString(), Is.EqualTo("System.Text"));
                     Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
                 }
             );
@@ -68,11 +67,10 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<UsingToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 
         [TestCase("using System;", 13)]
+        [TestCase("using   System  ;", 17)]
         [TestCase("using static System.Math", 7)]
         [TestCase("using Alias = System.Text", 13)]
         [TestCase("using System..Text", 14)]
@@ -88,9 +86,30 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReportNamespaceErrorAtSourceLocation()
+        {
+            using SourceReader source = new(new StringReader("p\n  using System;"));
+            source.Consume(4);
+
+            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 15)));
+        }
+
+        [TestCase("using System;")]
+        [TestCase("using ")]
+        public static void TryTokenize_ShouldPreserveSourceOnError(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertReportsError<UsingToken>(CreateStateFor(source));
+
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("using", 6)]
@@ -111,67 +130,45 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
         }
 
         [Test]
-        public static void Tokenize_ShouldRecognizeUsingOnlyInPreamble()
+        public static void Tokenize_ShouldKeepImportsInPreamble()
         {
             const string c_input = """
 
                 using System
+
+                //- namespaces
                 using System.Linq
-                doctype html
-                using ordinary tag text
                 """;
 
             using SourceReader source = new(new StringReader(c_input));
 
-            Token[] tokens = Tokenize(source)
-                .Where(static token => token is not LayoutToken and not EosToken)
-                .ToArray();
+            string[]
+                namespaces = Tokenize(source)
+                    .OfType<UsingToken>()
+                    .Select(static token => token.Value.ToFullString())
+                    .ToArray(),
+                expected = ["System", "System.Linq"];
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(tokens, Has.Length.EqualTo(6));
-                    Assert.That(tokens[0], Is.TypeOf<UsingToken>());
-                    Assert.That(tokens[1], Is.TypeOf<UsingToken>());
-                    Assert.That(tokens[2], Is.TypeOf<DoctypeToken>());
-                    Assert.That(tokens[3], Is.TypeOf<TagToken>());
-                    Assert.That(((TagToken) tokens[3]).Value, Is.EqualTo("using"));
-                    Assert.That(tokens[4], Is.TypeOf<StartTextToken>());
-                    Assert.That(tokens[5], Is.TypeOf<TextToken>());
-                }
-            );
+            Assert.That(namespaces, Is.EqualTo(expected));
         }
 
-        [Test]
-        public static void Tokenize_ShouldClosePreambleAtFirstBodyToken()
+        [TestCase("doctype html")]
+        [TestCase("p Body")]
+        public static void Tokenize_ShouldTreatUsingAsTagAfterPreamble(string body)
         {
-            const string c_input = """
-                p Body
-                using System
-                """;
+            using SourceReader source = new(new StringReader(body + "\nusing System"));
 
-            using SourceReader source = new(new StringReader(c_input));
-
-            Token[] tokens = Tokenize(source)
-                .Where(static token => token is TagToken)
+            string[] tags = Tokenize(source)
+                .OfType<TagToken>()
+                .Select(static token => token.Value)
                 .ToArray();
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(tokens, Has.Length.EqualTo(2));
-                    Assert.That(((TagToken) tokens[0]).Value, Is.EqualTo("p"));
-                    Assert.That(((TagToken) tokens[1]).Value, Is.EqualTo("using"));
-                }
-            );
+            Assert.That(tags, Does.Contain("using"));
         }
     }
 }

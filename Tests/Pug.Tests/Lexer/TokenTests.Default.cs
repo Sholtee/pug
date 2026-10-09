@@ -20,82 +20,95 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DefaultToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new DefaultToken
+            SourceLocation end = new(1, input.Length + 1);
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, input.Length + 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                    Assert.That(token, Is.EqualTo(new DefaultToken { SourceSpan = new(null, new SourceLocation(1, 1), end) }));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                }
+            );
         }
 
-        [TestCase("\n")]
-        [TestCase("\r\n")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [TestCase("default", "\n")]
+        [TestCase("default", "\r\n")]
+        [TestCase("default  \t", "\n")]
+        [TestCase("default  \t", "\r\n")]
+        public static void TryTokenize_ShouldStopBeforeLineBreak(string statement, string lineBreak)
         {
-            const string c_statement = "default  \t";
-            using SourceReader source = new(new StringReader(c_statement + lineBreak + "p Guest"));
+            using SourceReader source = new(new StringReader(statement + lineBreak + "p Guest"));
 
             Token token = AssertTokenizes<DefaultToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new DefaultToken
+            SourceLocation end = new(1, statement.Length + 1);
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, c_statement.Length + 1)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_statement.Length + 1)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(end));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("default: p Guest", 8)]
         [TestCase("default : p Guest", 9)]
+        [TestCase("default\t : p Guest", 10)]
         public static void TryTokenize_ShouldStopBeforeBlockExpansion(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DefaultToken>(CreateStateFor(source));
+            SourceLocation end = new(1, expectedColumn);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(end));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Peek(0), Is.EqualTo(':'));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveSourceSpan()
+        {
+            SourceDocument document = new("template.pug", "templates/template.pug");
+            using SourceReader source = new(new StringReader("p\n  default"), document);
+            source.Consume(4);
+
+            Token token = AssertTokenizes<DefaultToken>(CreateStateFor(source));
+
             Assert.That
             (
-                token,
-                Is.EqualTo(new DefaultToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, expectedColumn)
-                    )
-                })
+                token.SourceSpan,
+                Is.EqualTo(new SourceSpan(document, new SourceLocation(2, 3), new SourceLocation(2, 10)))
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Peek(0), Is.EqualTo(':'));
         }
 
         [TestCase("")]
+        [TestCase("defaul")]
         [TestCase("defaults")]
         [TestCase("DEFAULT")]
         [TestCase(" default")]
         [TestCase("default Role.Guest")]
         [TestCase("default (Role.Guest)")]
+        [TestCase("default;")]
+        [TestCase("default\r")]
+        [TestCase("default\v")]
+        [TestCase("default\f")]
+        [TestCase("default\u00a0")]
         [TestCase("when Role.Guest")]
         public static void TryTokenize_ShouldRejectNonDefaultToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DefaultToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
     }
 }

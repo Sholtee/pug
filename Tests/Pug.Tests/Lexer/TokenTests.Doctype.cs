@@ -15,57 +15,62 @@ namespace Pug.Lexer.Tests
         [TestCase("doctype html", "html")]
         [TestCase("doctype", "")]
         [TestCase("doctype ", "")]
+        [TestCase("doctype \t ", "")]
         [TestCase("doctype    xml", "xml")]
+        [TestCase("doctype\thtml", "html")]
+        [TestCase("doctype \t html \t ", "html")]
+        [TestCase("doctype html  PUBLIC \"custom.dtd\"", "html  PUBLIC \"custom.dtd\"")]
         public static void TryTokenize_ShouldReturnDoctypeToken(string input, string value)
         {
             using SourceReader source = new(new StringReader(input));
 
             Token token = AssertTokenizes<DoctypeToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new DoctypeToken
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, input.Length + 1)
-                    ),
-                    Value = value
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                        token,
+                        Is.EqualTo(new DoctypeToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, input.Length + 1)),
+                            Value = value
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string lineBreak)
+        [Test]
+        public static void TryTokenize_ShouldStopBeforeLineBreak([Values("doctype", "doctype \t ", "doctype html")] string doctype, [Values("\n", "\r\n")] string lineBreak)
         {
-            const string c_doctype = "doctype html";
-            string input = c_doctype + lineBreak + "p Next";
-            using SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader(doctype + lineBreak + "p Next"));
 
             Token token = AssertTokenizes<DoctypeToken>(CreateStateFor(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new DoctypeToken
+            SourceLocation end = new(1, doctype.Length + 1);
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, c_doctype.Length + 1)
-                    ),
-                    Value = "html"
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_doctype.Length + 1)));
-            Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(1, 1), end)));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("doc")]
         [TestCase("DOCTYPE html")]
         [TestCase("doctypecica")]
+        [TestCase("doctype-html")]
+        [TestCase("doctype: html")]
+        [TestCase("doctype\r")]
         [TestCase(" doctype html")]
         [TestCase("-doctype html")]
         public static void TryTokenize_ShouldRejectNonDoctypeToken(string input)
@@ -73,7 +78,6 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<DoctypeToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
         }
 

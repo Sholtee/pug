@@ -7,8 +7,6 @@ using System;
 using System.IO;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -19,12 +17,11 @@ namespace Pug.Lexer.Tests
     internal sealed class CallTokenTests : TokenTest
     {
         #region Private
-        private static CallToken AssertCallTokenProperties(Token token, SourceLocation end, string name, string? arguments)
+        private static void AssertCallTokenProperties(Token token, SourceLocation end, string name, string? arguments)
         {
             Assert.That(token, Is.TypeOf<CallToken>());
 
             CallToken callToken = (CallToken) token;
-            ArgumentListSyntax? argumentList = callToken.InputList;
 
             Assert.Multiple
             (
@@ -33,18 +30,16 @@ namespace Pug.Lexer.Tests
                     Assert.That(callToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(callToken.SourceSpan.End, Is.EqualTo(end));
                     Assert.That(callToken.Name, Is.EqualTo(name));
-                    Assert.That(argumentList?.ToString(), Is.EqualTo(arguments is null ? null : $"({arguments})"));
+                    Assert.That(callToken.InputList?.ToString(), Is.EqualTo(arguments is null ? null : $"({arguments})"));
                 }
             );
-
-            return callToken;
         }
 
-        private static CallToken AssertCallToken(LexerState state, SourceLocation end, string name, string? arguments)
+        private static void AssertCallToken(LexerState state, SourceLocation end, string name, string? arguments)
         {
             Token token = AssertTokenizes<CallToken>(state);
 
-            return AssertCallTokenProperties(token, end, name, arguments);
+            AssertCallTokenProperties(token, end, name, arguments);
         }
         #endregion
 
@@ -52,6 +47,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+ list", "list", null)]
         [TestCase("+\tlist", "list", null)]
         [TestCase("+list-item_1", "list-item_1", null)]
+        [TestCase("+list()", "list", "")]
         [TestCase("+list(items)", "list", "items")]
         [TestCase("+ list(items)", "list", "items")]
         [TestCase("+list  ", "list", null)]
@@ -66,7 +62,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldStopAfterCallNameWhenNoArgumentsFollow()
+        public static void TryTokenize_ShouldLeaveTextAfterName()
         {
             const string c_input = "+list text";
             int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
@@ -78,17 +74,15 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldAllowSpacesBeforeArguments()
+        [TestCase("  ")]
+        [TestCase("\t")]
+        public static void TryTokenize_ShouldAllowWhitespaceBeforeArguments(string whitespace)
         {
-            const string c_input = "+list  (items) text";
-            int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
+            string input = $"+list{whitespace}(items)";
 
-            using SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(input));
 
-            AssertCallToken(CreateStateFor(source), new SourceLocation(1, tokenEnd + 1), "list", "items");
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
+            AssertCallToken(CreateStateFor(source), new SourceLocation(1, input.Length + 1), "list", "items");
         }
 
         [Test]
@@ -103,6 +97,91 @@ namespace Pug.Lexer.Tests
             AssertCallToken(CreateStateFor(source), new SourceLocation(1, tokenEnd + 1), "list", c_arguments);
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
+        }
+
+        [TestCase("+list")]
+        [TestCase("+list()")]
+        public static void TryTokenize_ShouldHaveNoArgumentExpressions(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            CallToken token = (CallToken) AssertTokenizes<CallToken>(CreateStateFor(source));
+
+            Assert.That(token.ArgumentExpressions, Is.Empty);
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveArgumentSpans()
+        {
+            using SourceReader source = new(new StringReader("\n  + list ( first: items, count + 1 )"));
+            source.Consume(3);
+
+            CallToken token = (CallToken) AssertTokenizes<CallToken>(CreateStateFor(source));
+            string[] expectedExpressions = ["items", "count + 1"];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        token.ArgumentExpressions.Select(static argument => argument.Syntax.ToString()),
+                        Is.EqualTo(expectedExpressions)
+                    );
+                    Assert.That
+                    (
+                        token.ArgumentExpressions.Select(static argument => argument.SourceSpan),
+                        Is.EqualTo
+                        (
+                            new SourceSpan?[]
+                            {
+                                new SourceSpan(source.Document, new SourceLocation(2, 19), new SourceLocation(2, 24)),
+                                new SourceSpan(source.Document, new SourceLocation(2, 26), new SourceLocation(2, 35))
+                            }
+                        )
+                    );
+                }
+            );
+        }
+
+        [Test]
+        [Combinatorial]
+        public static void TryTokenize_ShouldConsumeWhitespaceBeforeLineEnd([Values("", "(items)")] string arguments, [Values("\n", "\r\n")] string lineBreak)
+        {
+            string call = $"+list{arguments}\t ";
+            using SourceReader source = new(new StringReader(call + lineBreak + "p next"));
+
+            CallToken token = (CallToken) AssertTokenizes<CallToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, call.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                    Assert.That(source.Peek(0), Is.EqualTo((int) lineBreak[0]));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("(items)")]
+        public static void TryTokenize_ShouldLeaveWhitespaceBeforeCarriageReturn(string arguments)
+        {
+            string call = $"+list{arguments}";
+            const string c_remaining = "\t \rnext";
+            using SourceReader source = new(new StringReader(call + c_remaining));
+
+            Token token = AssertTokenizes<CallToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, call.Length + 1)));
+                    Assert.That(source.Read(0, c_remaining.Length).ToString(), Is.EqualTo(c_remaining));
+                }
+            );
         }
 
         [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInArguments_WithLf")]
@@ -133,7 +212,6 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CallToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [TestCase("+button(\"Save\")(class='primary large' id='save-btn' data-action='save')", "(class")]
@@ -167,7 +245,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldAllowMixinValuesAsRegularArguments()
+        public static void Lexer_ShouldParseMultipleArguments()
         {
             const string c_arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
             const string c_input = "+button(" + c_arguments + ")";
@@ -206,7 +284,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportErrorWhenClosingParenthesisIsMissing()
+        public static void TryTokenize_ShouldRejectUnclosedArguments()
         {
             using SourceReader source = new(new StringReader("+list("));
 
@@ -218,7 +296,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportErrorForInvalidArguments()
+        public static void TryTokenize_ShouldRejectInvalidArguments()
         {
             using SourceReader source = new(new StringReader("+list(items,, count)"));
 

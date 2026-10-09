@@ -12,38 +12,39 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class EndTagInterpolationTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnEndTagInterpolationToken()
+        [TestCase("")]
+        [TestCase(" text")]
+        [TestCase("]")]
+        public static void TryTokenize_ShouldConsumeClosingBracket(string remaining)
         {
-            using SourceReader source = new(new StringReader("] text"));
+            using SourceReader source = new(new StringReader("]" + remaining));
 
             Token token = AssertTokenizes<EndTagInterpolationToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(new EndTagInterpolationToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 2)
-                    )
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" text"));
+                        token.SourceSpan,
+                        Is.EqualTo(new SourceSpan(null, new SourceLocation(1, 1), new SourceLocation(1, 2)))
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("[")]
         [TestCase(" ]")]
         [TestCase("text")]
-        public static void TryTokenize_ShouldRejectNonEndTagInterpolationToken(string input)
+        public static void TryTokenize_ShouldRejectNonClosingBracket(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<EndTagInterpolationToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
     }
 }

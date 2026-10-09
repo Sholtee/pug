@@ -18,84 +18,100 @@ namespace Pug.Lexer.Tests
         [TestCase("{{!...attrs}}", "{!...attrs}")]
         [TestCase("{{...browser && { onclick: () => alert('x') }}}", "{...browser && { onclick: () => alert('x') }}")]
         [TestCase("{{...{ outer: { inner: true }}}}", "{...{ outer: { inner: true }}}")]
-        public static void TryTokenize_ShouldReturnEscapedAttributeSpreadToken(string input, string expectedName)
+        public static void TryTokenize_ShouldPreserveLiteralSpread(string input, string expectedName)
         {
-            using SourceReader source = new(new StringReader(input + " next"));
+            using SourceReader source = new(new StringReader(input));
+
+            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Name, Is.EqualTo(expectedName));
+                    Assert.That(token.Expression, Is.SameAs(CSharpSyntax.Empty));
+                    Assert.That(token.MustEscape, Is.False);
+                }
+            );
+        }
+
+        [TestCase("", 1, 1)]
+        [TestCase(" \t", 1, 3)]
+        [TestCase("\r\n ", 2, 2)]
+        public static void TryTokenize_ShouldExcludeWhitespaceFromSpan(string whitespace, int line, int column)
+        {
+            const string c_input = "{{...attrs}}";
+            using SourceReader source = new(new StringReader(whitespace + c_input + " next"));
 
             Token token = AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(token, Is.TypeOf<EscapedAttributeSpreadToken>());
-
-            EscapedAttributeSpreadToken attribute = (EscapedAttributeSpreadToken) token;
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(attribute.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(attribute.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-                    Assert.That(attribute.HasFollowingItem, Is.True);
-                    Assert.That(attribute.Expression, Is.SameAs(CSharpSyntax.Empty));
-                    Assert.That(attribute.MustEscape, Is.False);
-                    Assert.That(attribute.Name, Is.EqualTo(expectedName));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(line, column)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(line, column + c_input.Length)));
                 }
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 2)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldHandleLeadingWhitespace()
+        [TestCase(" next", true)]
+        [TestCase(",next", true)]
+        [TestCase(" , \t next", true)]
+        [TestCase("", false)]
+        [TestCase(" \t", false)]
+        [TestCase(")", false)]
+        [TestCase(" \t)", false)]
+        [TestCase(",)", false)]
+        [TestCase(", \t)", false)]
+        public static void TryTokenize_ShouldDetectFollowingItem(string suffix, bool expected)
         {
-            const string c_input = " {{...attrs}}";
-            using SourceReader source = new(new StringReader(c_input + " next"));
+            using SourceReader source = new(new StringReader("{{...attrs}}" + suffix));
 
-            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
-            (
-                CreateStateFor(source)
-            );
+            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
+
+            Assert.That(token.HasFollowingItem, Is.EqualTo(expected));
+        }
+
+        [TestCase(" next", "next")]
+        [TestCase(",next", "next")]
+        [TestCase(" \t,next", "next")]
+        [TestCase(", next", " next")]
+        [TestCase(")", ")")]
+        [TestCase(" \t)", ")")]
+        [TestCase("", "")]
+        public static void TryTokenize_ShouldConsumeSeparators(string suffix, string remaining)
+        {
+            string input = "{{...attrs}}" + suffix;
+            using SourceReader source = new(new StringReader(input));
+
+            AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Name, Is.EqualTo("{...attrs}"));
-                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 2)));
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 2)));
-                    Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length - remaining.Length + 1)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
                 }
             );
         }
 
-        [Test]
-        public static void WriteTo_FollowingItemShouldBeSeparatedByWhitespace()
+        [TestCase("{{...attrs}}", "{{...attrs}}")]
+        [TestCase("{{!...attrs}}", "{{!...attrs}}")]
+        [TestCase("{{...{ inner: true }}}", "{{...{ inner: true }}}")]
+        [TestCase("{{...attrs}} next", "{{...attrs}} ")]
+        [TestCase("{{...attrs}},next", "{{...attrs}} ")]
+        [TestCase("{{...attrs}})", "{{...attrs}}")]
+        public static void WriteTo_ShouldWriteEscapedSpread(string input, string expected)
         {
-            using SourceReader source = new(new StringReader("{{...attrs}} next"));
-            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
-            (
-                CreateStateFor(source)
-            );
+            using SourceReader source = new(new StringReader(input));
+            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
             using StringWriter output = new();
 
             token.WriteTo(new TokenWriter(output));
 
-            Assert.That(output.ToString(), Is.EqualTo("{{...attrs}} "));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldRecognizeClosingAttributeList()
-        {
-            const string c_input = "{{...attrs}}";
-            using SourceReader source = new(new StringReader(c_input + ")"));
-
-            EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>
-            (
-                CreateStateFor(source)
-            );
-
-            Assert.That(token.HasFollowingItem, Is.False);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(')'));
+            Assert.That(output.ToString(), Is.EqualTo(expected));
         }
 
         [TestCase("")]
@@ -104,26 +120,36 @@ namespace Pug.Lexer.Tests
         [TestCase("{...attrs}")]
         [TestCase("{{attrs}}")]
         [TestCase("{{..attrs}}")]
+        [TestCase("{{!..attrs}}")]
         [TestCase("text{{...attrs}}")]
-        public static void TryTokenize_ShouldRejectNonEscapedAttributeSpread(string input)
+        [TestCase(" \t{{attrs}}")]
+        public static void TryTokenize_ShouldRejectOtherInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<EscapedAttributeSpreadToken>(CreateStateFor(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
+        [TestCase("{{...attrs", 11)]
         [TestCase("{{...attrs}", 12)]
+        [TestCase("{{...attrs\n}}", 11)]
+        [TestCase("{{...attrs\r\n}}", 11)]
         [TestCase("{{...attrs}}x", 13)]
-        public static void TryTokenize_ShouldReportErrorForInvalidDelimiter(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidDelimiter(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
             SourceDiagnostic error = AssertReportsError<EscapedAttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

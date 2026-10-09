@@ -137,7 +137,7 @@ namespace Pug.Lexer.Tests
             return diagnostic;
         }
 
-        protected static LexerState CreateStateFor(SourceReader source) => new LexerState(source, new DiagnosticBag());
+        protected static LexerState CreateStateFor(SourceReader source, int indentationOffset = 0) => new LexerState(source, new DiagnosticBag(), indentationOffset);
 
         protected static TokenizationResult TryTokenize<TToken>(LexerState state) where TToken : Token =>
             Tokenizer<TToken>.TryTokenize(state, []);
