@@ -16,6 +16,8 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[p This is #[strong important].]]></code></example>
     internal record TextToken : ValueToken
     {
+        private const string c_interpolationMarkers = "#!";
+
         private static bool IsTokenStart(int marker, int delimiter) =>
             (delimiter is '{' && marker is '#' or '!') ||
             (marker is '#' && delimiter is '[');
@@ -29,7 +31,7 @@ namespace Pug.Lexer
             StringBuilder? valueBuilder = null;
             int valueStart = 0;
 
-            const string c_stopCharacters = c_lineBreakCharacters + "#!";
+            const string c_stopCharacters = c_lineBreakCharacters + c_interpolationMarkers;
 
             ReadOnlySpan<char> stopCharacters = terminator is { } terminatorCharacter
                 ? [.. c_stopCharacters, terminatorCharacter]
@@ -87,7 +89,7 @@ namespace Pug.Lexer
         }
 
         public static TokenizationResult TryTokenize(LexerState state, out TextToken token)
-        { 
+        {
             SourceReader source = state.Source;
 
             TokenizationResult result = TryReadText(state, terminator: null, out string value, out int textEnd);
@@ -119,7 +121,7 @@ namespace Pug.Lexer
 
             while (remainingStart < Value.Length)
             {
-                int relativeIndex = Value.AsSpan(remainingStart).IndexOfAny("#!");
+                int relativeIndex = Value.AsSpan(remainingStart).IndexOfAny(c_interpolationMarkers);
                 if (relativeIndex < 0)
                     break;
 

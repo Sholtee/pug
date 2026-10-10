@@ -26,6 +26,10 @@ namespace Pug.Lexer.Tests
         [TestCase("block content-name_1", "content-name_1", BlockMode.Replace)]
         [TestCase("block append", "append", BlockMode.Replace)]
         [TestCase("block prepend", "prepend", BlockMode.Replace)]
+        [TestCase("block append \t ", "append", BlockMode.Replace)]
+        [TestCase("block prepend \t ", "prepend", BlockMode.Replace)]
+        [TestCase("block appendix", "appendix", BlockMode.Replace)]
+        [TestCase("block prepended", "prepended", BlockMode.Replace)]
         public static void TryTokenize_ShouldReturnBlockToken(string input, string name, BlockMode mode)
         {
             using SourceReader source = new(new StringReader(input));

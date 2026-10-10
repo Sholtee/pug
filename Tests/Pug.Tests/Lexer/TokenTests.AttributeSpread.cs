@@ -135,6 +135,46 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("{...", "\n")]
+        [TestCase("{...", "\r\n")]
+        [TestCase("{...", "\r")]
+        [TestCase("{!...", "\n")]
+        [TestCase("{!...", "\r\n")]
+        [TestCase("{!...", "\r")]
+        public static void TryTokenize_ShouldRejectUncontinuedLineBreakBeforeExpression(string prefix, string lineBreak)
+        {
+            using SourceReader source = new(new StringReader(prefix + " \t" + lineBreak + "    attrs}"));
+
+            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, prefix.Length + 3)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
+        }
+
+        [TestCase("{...", "\n")]
+        [TestCase("{...", "\r\n")]
+        [TestCase("{!...", "\n")]
+        [TestCase("{!...", "\r\n")]
+        public static void TryTokenize_ShouldReadContinuedLineBreakBeforeExpression(string prefix, string lineBreak)
+        {
+            using SourceReader source = new(new StringReader(prefix + " \t`" + lineBreak + "    attrs}"));
+
+            AssertExpressionToken<AttributeSpreadToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(2, 11),
+                lineBreak + "    attrs"
+            );
+        }
+
         [TestCase("")]
         [TestCase("{")]
         [TestCase("{!")]

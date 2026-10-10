@@ -106,6 +106,26 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, lineBreak.Length + 9).ToString(), Is.EqualTo(lineBreak + "  sibling"));
         }
 
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldPreserveLongMultilineContent(string lineBreak)
+        {
+            string content = new('x', 8192);
+            using SourceReader source = new(new StringReader("// comment" + lineBreak + "  " + content + lineBreak + "p Next"));
+
+            RenderedCommentToken token = (RenderedCommentToken) AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Value, Is.EqualTo(" comment\n  " + content));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, content.Length + 3)));
+                    Assert.That(source.Read(0, lineBreak.Length + 6).ToString(), Is.EqualTo(lineBreak + "p Next"));
+                }
+            );
+        }
+
         [TestCase("\n", "\n")]
         [TestCase("\r\n", "\n")]
         [TestCase("\n \t", "\n \t")]
@@ -275,6 +295,26 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 11)));
             Assert.That(source.Read(0, lineBreak.Length + 7).ToString(), Is.EqualTo(lineBreak + "sibling"));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldPreserveLongMultilineContent(string lineBreak)
+        {
+            string content = new('x', 8192);
+            using SourceReader source = new(new StringReader("//- comment" + lineBreak + "  " + content + lineBreak + "p Next"));
+
+            SilentCommentToken token = (SilentCommentToken) AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Value, Is.EqualTo(" comment\n  " + content));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, content.Length + 3)));
+                    Assert.That(source.Read(0, lineBreak.Length + 6).ToString(), Is.EqualTo(lineBreak + "p Next"));
+                }
+            );
         }
 
         [TestCase("\n", "\n")]

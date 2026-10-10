@@ -16,13 +16,13 @@ namespace Pug.Lexer
     {
         protected static bool TryReadValue(LexerState state, int valueStart, [NotNullWhen(true)] out string? value, out SourceLocation end)
         {
-            string firstLineValue = state
+            string firstLine = state
                 .Source
                 .ReadUntil(valueStart, c_lineBreakCharacters)
                 .ToString();
 
-            StringBuilder? multilineValue = null;
-            int tokenEnd = valueStart + firstLineValue.Length;
+            StringBuilder? lines = null;
+            int tokenEnd = valueStart + firstLine.Length;
 
             while (true)
             {
@@ -46,16 +46,20 @@ namespace Pug.Lexer
                 int contentStart = tokenEnd + lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
                 ReadOnlySpan<char> content = state.Source.ReadUntil(contentStart, c_lineBreakCharacters);
 
-                multilineValue ??= new StringBuilder(firstLineValue);
-                multilineValue
-                    .Append('\n')
-                    .Append(content.ToString());
+                lines ??= new StringBuilder(firstLine);
+                
+                state.Source.AppendTo
+                (
+                    lines.Append('\n'),
+                    contentStart,
+                    content.Length
+                );
 
                 tokenEnd = contentStart + content.Length;
             }
 
             end = state.Source.Consume(tokenEnd);
-            value = multilineValue?.ToString() ?? firstLineValue;
+            value = lines?.ToString() ?? firstLine;
             return true;
         }
     }

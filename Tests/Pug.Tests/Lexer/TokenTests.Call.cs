@@ -99,6 +99,28 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
         }
 
+        [Test]
+        public static void TryTokenize_ShouldPreserveArgumentsContainingNestedCommas()
+        {
+            const string c_arguments = "first: (1, 2), second: new[] { 3, 4 }, item => (item, 5)";
+            string[] expected = ["(1, 2)", "new[] { 3, 4 }", "item => (item, 5)"];
+            using SourceReader source = new(new StringReader($"+list({c_arguments})"));
+            CallToken token = (CallToken) AssertTokenizes<CallToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.InputList!.ToString(), Is.EqualTo($"({c_arguments})"));
+                    Assert.That
+                    (
+                        token.ArgumentExpressions.Select(static argument => argument.Syntax.ToString()),
+                        Is.EqualTo(expected)
+                    );
+                }
+            );
+        }
+
         [TestCase("+list")]
         [TestCase("+list()")]
         public static void TryTokenize_ShouldHaveNoArgumentExpressions(string input)

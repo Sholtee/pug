@@ -117,7 +117,7 @@ namespace Pug.Lexer
             (
                 Mode switch
                 {
-                    BlockMode.Replace => $"{c_keyword}",
+                    BlockMode.Replace => c_keyword,
                     BlockMode.Prepend => $"{c_keyword} {c_prepend}",
                     BlockMode.Append => $"{c_keyword} {c_append}",
                     _ => throw new NotSupportedException(Mode.ToString())

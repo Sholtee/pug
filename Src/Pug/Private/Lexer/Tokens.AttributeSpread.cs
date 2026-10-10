@@ -39,7 +39,7 @@ namespace Pug.Lexer
                 return TokenizationResult.NoMatch;
 
             int expressionStart = operatorStart + c_operator.Length;
-            expressionStart += source.Skip(expressionStart, c_whitespaceCharacters);
+            expressionStart += source.Skip(expressionStart, c_inlineWhitespaceCharacters);
 
             if (!TryReadExpression(state, expressionStart, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int expressionEnd))
                 return TokenizationResult.Error;

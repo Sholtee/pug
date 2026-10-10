@@ -43,7 +43,7 @@ namespace Pug.Lexer
             if (name.IsEmpty)
                 return TokenizationResult.NoMatch;
 
-            int 
+            int
                 tokenEnd = nameStart + name.Length,
                 // spaces are allowed between the mixin name and (
                 parametersStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
@@ -68,6 +68,8 @@ namespace Pug.Lexer
                     parameters.Parameters.Any
                     (
                         static parameter => parameter is
+                            // (__arglist)
+                            { Type: null } or
                             // ([Attribute] string value)
                             { AttributeLists.Count: > 0 } or
                             // (ref string value), (params string[] values), etc.

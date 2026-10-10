@@ -109,7 +109,7 @@ namespace Pug.Lexer
         /// <summary>
         /// Gets the name quote when available. 
         /// </summary>
-        public required char? NameQuote { get; init; }
+        public char? NameQuote { get; init; }
 
         public static TokenizationResult TryTokenize(LexerState state, out AttributeToken token)
         {

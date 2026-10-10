@@ -90,6 +90,17 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("using System /* comment */ ;", 28)]
+        [TestCase("using /* leading */ System /* first */ /* second */ ;", 53)]
+        public static void TryTokenize_ShouldReportTrailingTokenAfterComments(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+        }
+
         [Test]
         public static void TryTokenize_ShouldReportNamespaceErrorAtSourceLocation()
         {

@@ -31,10 +31,15 @@ namespace Pug.Lexer
             tokenEnd = 0;
             SourceReader source = state.Source;
 
-            if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
+            if (!source.Read(offset, keyword.Length).Equals(keyword, StringComparison.Ordinal))
                 return TokenizationResult.NoMatch;
 
-            int keywordEnd = offset + keyword.Length;
+            int
+                keywordEnd = offset + keyword.Length,
+                next = source.Peek(keywordEnd);
+
+            if (next is not (-1 or '(') && c_whitespaceCharacters.AsSpan().IndexOf((char) next) < 0)
+                return TokenizationResult.NoMatch;
 
             if (!TryReadExpression
             (

@@ -38,7 +38,7 @@ namespace Pug.Lexer
             if (name.IsEmpty)
                 return TokenizationResult.NoMatch;
 
-            int 
+            int
                 tokenEnd = nameStart + name.Length,
                 // spaces are allowed between the mixin name and (
                 argumentsStart = tokenEnd + source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
@@ -59,13 +59,13 @@ namespace Pug.Lexer
                 ))
                     return TokenizationResult.Error;
 
-                argumentExpressions =
-                [
-                    .. arguments.Arguments.Select
+                argumentExpressions = new List<CSharpSyntax<ExpressionSyntax>>
+                (
+                    arguments.Arguments.Select
                     (
                         argument => new CSharpSyntax<ExpressionSyntax>(source, argumentsStart, argument.Expression)
                     )
-                ];
+                );
 
                 tokenEnd = argumentsEnd;
             }

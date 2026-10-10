@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
@@ -26,12 +25,7 @@ namespace Pug.Lexer
         private static bool TryParseNamespace(LexerState state, string value, int valueStart, [NotNullWhen(true)] out NameSyntax? name)
         {
             SourceReader source = state.Source;
-            name = SyntaxFactory.ParseName
-            (
-                value,
-                offset: 0,
-                consumeFullText: true
-            );
+            name = SyntaxFactory.ParseName(value, offset: 0, consumeFullText: true);
 
             int? errorOffset = name.IsMissing
                 ? 0
@@ -42,17 +36,17 @@ namespace Pug.Lexer
 
             if (errorOffset is { } offset)
             {
-                if (offset is 0 && name.Span.End > 0)
-                {
-                    ReadOnlySpan<char> trailingValue = value.AsSpan(name.Span.End);
-                    int trailingTokenOffset = name.Span.End + trailingValue.Length - trailingValue.TrimStart().Length;
-
-                    // Roslyn may attach an unexpected trailing token as skipped trivia and
-                    // report the diagnostic on the valid expression at offset zero. Point at
-                    // the first non-whitespace character after that parsed expression instead.
-                    if (trailingTokenOffset < value.Length)
-                        offset = trailingTokenOffset;
-                }
+                // Roslyn may report an unexpected trailing token on the valid name.
+                // Use the skipped token's span so preceding C# comments are ignored.
+                if 
+                (
+                    offset == name.SpanStart &&
+                    name
+                        .GetTrailingTrivia()
+                        .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
+                        .GetStructure() is SkippedTokensTriviaSyntax skippedTokens
+                )
+                    offset = skippedTokens.Tokens[0].SpanStart;
 
                 state.Diagnostics.AddError
                 (
