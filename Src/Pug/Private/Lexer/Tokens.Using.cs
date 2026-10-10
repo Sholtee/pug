@@ -38,7 +38,7 @@ namespace Pug.Lexer
             {
                 // Roslyn may report an unexpected trailing token on the valid name.
                 // Use the skipped token's span so preceding C# comments are ignored.
-                if 
+                if
                 (
                     offset == name.SpanStart &&
                     name
@@ -48,7 +48,7 @@ namespace Pug.Lexer
                 )
                     offset = skippedTokens.Tokens[0].SpanStart;
 
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.

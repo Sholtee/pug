@@ -61,7 +61,7 @@ namespace Pug.Lexer
                     .Start;
             if (errorOffset is { } offset)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(start + offset),

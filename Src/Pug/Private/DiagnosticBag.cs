@@ -56,9 +56,9 @@ namespace Pug
                     self.Add(diagnostic);
             }
 
-            public void AddError(string message, SourceLocation? location = null, SourceDocument? document = null) => self.Add
+            public void AddError(SourceDiagnosticOrigin origin, string message, SourceLocation? location = null, SourceDocument? document = null) => self.Add
             (
-                new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document)
+                new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document) { Origin = origin }
             );
         }
     }

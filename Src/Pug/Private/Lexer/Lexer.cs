@@ -100,7 +100,7 @@ namespace Pug.Lexer
                 switch (result)
                 {
                     case TokenizationResult.NoMatch:
-                        diagnostics.AddError
+                        diagnostics.AddLexerError
                         (
                             string.Format
                             (

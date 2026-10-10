@@ -43,7 +43,7 @@ namespace Pug.Lexer
 
             if (additionalNamespaceSeparator >= 0)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.TagToken_MultipleNamespaceSeparators,
                     source.GetLocation(additionalNamespaceSeparator),

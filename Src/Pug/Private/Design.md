@@ -89,4 +89,6 @@ Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
 preserves embedded C# locations, so later C# errors can
 point back to the original template, include, or layout. Runtime compilation
 exposes failures as exceptions; source generation reports diagnostics to Roslyn.
+Each source diagnostic carries an internal origin identifying the stage that
+produced it: lexer, composition, parser, lowering, or compilation.
 See the module docs for the detailed ownership, caching, and diagnostic contracts.

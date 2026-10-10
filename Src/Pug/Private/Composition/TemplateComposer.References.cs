@@ -38,6 +38,7 @@ namespace Pug.Composition
 
                 throw new SourceException
                 (
+                    SourceDiagnosticOrigin.Composition,
                     string.Format
                     (
                         Resources.Culture,

@@ -269,7 +269,7 @@ namespace Pug.Composition
                     position++;
 
                     if (token is ExtendsToken extends)
-                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
+                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     if (token is BlockToken block)
                     {
@@ -347,6 +347,7 @@ namespace Pug.Composition
                     if (blocks.ContainsKey(name))
                         throw new SourceException
                         (
+                            SourceDiagnosticOrigin.Composition,
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, block.Declaration.Value),
                             block.Declaration.SourceSpan.Start,
                             block.Declaration.SourceSpan.Document
@@ -384,6 +385,7 @@ namespace Pug.Composition
                         if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
                             throw new SourceException
                             (
+                                SourceDiagnosticOrigin.Composition,
                                 string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
                                 declaration.SourceSpan.Start,
                                 declaration.SourceSpan.Document
@@ -426,6 +428,7 @@ namespace Pug.Composition
                     if (operations.Contains(block.Declaration.Value))
                         throw new SourceException
                         (
+                            SourceDiagnosticOrigin.Composition,
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
                             block.Declaration.SourceSpan.Start,
                             block.Declaration.SourceSpan.Document

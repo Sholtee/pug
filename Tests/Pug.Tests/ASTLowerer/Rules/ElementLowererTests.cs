@@ -211,11 +211,15 @@ namespace Pug.ASTLowerer.Tests
                 )
             )!;
 
-            Assert.That
-            (
-                exception.Diagnostics[0].Message,
-                Is.EqualTo(string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, "img"))
-            );
+            Assert.Multiple(() =>
+            {
+                Assert.That
+                (
+                    exception.Diagnostics[0].Message,
+                    Is.EqualTo(string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, "img"))
+                );
+                Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lowering));
+            });
         }
     }
 }

@@ -33,6 +33,7 @@ namespace Pug.Exceptions.Tests
                 Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(location));
                 Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
                 Assert.That(exception.Diagnostics[0].Code, Is.Null);
+                Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Unknown));
             });
         }
 
@@ -41,8 +42,8 @@ namespace Pug.Exceptions.Tests
         {
             SourceDiagnostic[] diagnostics =
             [
-                new("Be careful.", SourceDiagnosticSeverity.Warning, new SourceLocation(1, 1)),
-                new("Invalid source.", SourceDiagnosticSeverity.Error, new SourceLocation(2, 3)) { Code = "PUG001" }
+                new("Be careful.", SourceDiagnosticSeverity.Warning, new SourceLocation(1, 1)) { Origin = SourceDiagnosticOrigin.Lexer },
+                new("Invalid source.", SourceDiagnosticSeverity.Error, new SourceLocation(2, 3)) { Code = "PUG001", Origin = SourceDiagnosticOrigin.Parser }
             ];
             InvalidOperationException innerException = new();
 
@@ -53,6 +54,8 @@ namespace Pug.Exceptions.Tests
                 Assert.That(exception.Message, Is.EqualTo("Source contains errors."));
                 Assert.That(exception.InnerException, Is.SameAs(innerException));
                 Assert.That(exception.Diagnostics, Is.EqualTo(diagnostics));
+                Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                Assert.That(exception.Diagnostics[1].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
             });
         }
 

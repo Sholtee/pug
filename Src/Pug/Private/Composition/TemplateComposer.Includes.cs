@@ -118,10 +118,10 @@ namespace Pug.Composition
                     // Header extraction and inheritance have already consumed valid extends and block
                     // directives. Any that survive here are invalid body directives, as in a standalone block.
                     case BlockToken block:
-                        throw new SourceException(Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
+                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
 
                     case ExtendsToken extends:
-                        throw new SourceException(Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
+                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
 
                     case IncludePathToken includePath:
                         AppendLiteralInclude(includePath, output, dependencies);

@@ -214,6 +214,7 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
                     Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
                 }
             );
             sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
@@ -389,6 +390,7 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
                 }
             );
             sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
@@ -461,6 +463,7 @@ namespace Pug.Composition.Tests
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
                 }
             );
             sourceFactory.Verify(factory => factory(entryDocument), Times.Once);

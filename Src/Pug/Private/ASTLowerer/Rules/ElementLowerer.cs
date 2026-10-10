@@ -76,6 +76,7 @@ namespace Pug.ASTLowerer
             if (implicitVoid && node.Body.HasMeaningfulContent)
                 throw new SourceException
                 (
+                    SourceDiagnosticOrigin.Lowering,
                     string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, staticName),
                     node.Source.Start,
                     node.Source.Document

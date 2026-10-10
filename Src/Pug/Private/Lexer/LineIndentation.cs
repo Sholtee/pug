@@ -93,7 +93,7 @@ namespace Pug.Lexer
 
                 if (matchingIndents != indents)
                 {
-                    state.Diagnostics.AddError
+                    state.Diagnostics.AddLexerError
                     (
                         Resources.IndentToken_MixedIndentation,
                         source.GetLocation(offset + lineBreakLength + matchingIndents),

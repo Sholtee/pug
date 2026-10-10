@@ -198,6 +198,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(exception.Diagnostics, Is.EqualTo(expectedDiagnostics.ToReadOnlyList()));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(document));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
                 }

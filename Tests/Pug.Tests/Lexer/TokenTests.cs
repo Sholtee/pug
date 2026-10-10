@@ -107,6 +107,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
                 }
             );
@@ -140,6 +141,7 @@ namespace Pug.Lexer.Tests
 
             SourceDiagnostic diagnostic = state.Diagnostics.ToReadOnlyList().Single();
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+            Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
             return diagnostic;
         }
@@ -171,6 +173,7 @@ namespace Pug.Lexer.Tests
 
             SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+            Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(source.Document));
             Assert.That(tokens.Any(token => token.Diagnostics.Contains(diagnostic)), Is.True);
             return diagnostic;

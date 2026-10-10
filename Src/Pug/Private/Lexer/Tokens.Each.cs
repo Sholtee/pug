@@ -41,7 +41,7 @@ namespace Pug.Lexer
 
             if (source.Peek(start) is not '(')
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start),
@@ -63,7 +63,7 @@ namespace Pug.Lexer
 
             if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } error)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start + error.Location.SourceSpan.Start),
@@ -89,7 +89,7 @@ namespace Pug.Lexer
                 )
             )
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start + declarations.OpenParenToken.SpanStart),
@@ -148,7 +148,7 @@ namespace Pug.Lexer
 
             if (!TryReadNext(out keyword) || !keyword.Equals(c_in, StringComparison.Ordinal))
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.EachToken_MissingInKeyword,
                     source.GetLocation(keywordStart),

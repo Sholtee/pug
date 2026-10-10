@@ -310,6 +310,7 @@ namespace Pug.Parser
 
             throw new SourceException
             (
+                SourceDiagnosticOrigin.Parser,
                 string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
                 location,
                 token?.SourceSpan.Document ?? owner?.SourceSpan.Document
@@ -322,6 +323,7 @@ namespace Pug.Parser
         [DoesNotReturn]
         public void Unexpected(Token token) => throw new SourceException
         (
+            SourceDiagnosticOrigin.Parser,
             string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, token.GetType().Name),
             token.SourceSpan.Start,
             token.SourceSpan.Document

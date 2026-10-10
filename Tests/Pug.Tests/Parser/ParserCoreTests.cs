@@ -44,6 +44,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(default(SourceLocation)));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
                     Assert.That(exception.Diagnostics[0].Document, Is.Null);
                 }
             );
@@ -178,6 +179,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(EosToken))));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(trailing.SourceSpan.Start));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
                     Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
                 }
             );

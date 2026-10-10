@@ -20,7 +20,7 @@ namespace Pug.Lexer
                 return true;
 
             SourceReader source = state.Source;
-            state.Diagnostics.AddError
+            state.Diagnostics.AddLexerError
             (
                 string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, keyword),
                 source.GetLocation(valueStart),

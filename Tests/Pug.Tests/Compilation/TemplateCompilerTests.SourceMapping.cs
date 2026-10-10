@@ -87,6 +87,7 @@ namespace Pug.Compilation.Tests
             {
                 Assert.That(exception.InnerException?.GetType(), Is.EqualTo(expected.IsParserError ? null : typeof(CompilationException)));
                 Assert.That(exception.Diagnostics, Is.All.Property(nameof(SourceDiagnostic.Severity)).EqualTo(SourceDiagnosticSeverity.Error));
+                Assert.That(exception.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsParserError ? SourceDiagnosticOrigin.Lexer : SourceDiagnosticOrigin.Compilation));
                 Assert.That(actual, Is.EqualTo(Order(expected.Diagnostics)));
             });
         }

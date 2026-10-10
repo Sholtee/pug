@@ -62,7 +62,7 @@ namespace Pug.Lexer
                     tokenEnd
                 );
 
-                state.Diagnostics.AddError(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
+                state.Diagnostics.AddLexerError(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
                 return false;
             }
 
@@ -187,7 +187,7 @@ namespace Pug.Lexer
             // terminator. Report empty inline input at its start and blocks at their end.
             if (statements.Count is 0)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.UnbufferedCodeToken_InvalidCode,
                     source.GetLocation(isBlock ? tokenEnd : valueStart),

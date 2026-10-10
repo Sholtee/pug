@@ -28,7 +28,7 @@ namespace Pug.Lexer
             {
                 (int lowerIndent, int upperIndent) = indentation.GetIndentBounds(lineIndentation.Indents);
 
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     string.Format
                     (

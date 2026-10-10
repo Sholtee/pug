@@ -127,7 +127,7 @@ namespace Pug.Lexer
                         offset = trailingTokenOffset;
                 }
 
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.ValueToken_InvalidExpression,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
@@ -184,7 +184,7 @@ namespace Pug.Lexer
 
                 if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
                 {
-                    state.Diagnostics.AddError
+                    state.Diagnostics.AddLexerError
                     (
                         Resources.ValueToken_InvalidExpression,
                         source.GetLocation(tokenEnd),
@@ -288,7 +288,7 @@ namespace Pug.Lexer
                 // without treating nested C# delimiters as PUG boundaries.
                 if (valid)
                 {
-                    state.Diagnostics.AddError
+                    state.Diagnostics.AddLexerError
                     (
                         Resources.ValueToken_InvalidExpression,
                         source.GetLocation(expressionEnd),

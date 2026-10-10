@@ -8,8 +8,17 @@ namespace Pug
     /// <summary>
     /// Describes a diagnostic produced while processing or compiling a template.
     /// </summary>
+    /// <remarks>
+    /// Value equality includes the internally assigned diagnostic origin. Diagnostics with identical
+    /// public properties can be unequal when they originate from different processing stages.
+    /// </remarks>
     public sealed record SourceDiagnostic
     {
+        /// <summary>
+        /// Gets the pipeline stage that produced this diagnostic.
+        /// </summary>
+        internal SourceDiagnosticOrigin Origin { get; init; }
+
         /// <summary>
         /// Creates a source diagnostic.
         /// </summary>

@@ -46,7 +46,7 @@ namespace Pug.Lexer
 
                 if (source.Peek(textEnd) is '\r')
                 {
-                    state.Diagnostics.AddError
+                    state.Diagnostics.AddLexerError
                     (
                         Resources.TextToken_UnsupportedLineEnding,
                         source.GetLocation(textEnd),

@@ -79,7 +79,8 @@ namespace Pug.Compilation
                             new SourceDocument(mapped.Path)
                         )
                         {
-                            Code = diagnostic.Id
+                            Code = diagnostic.Id,
+                            Origin = SourceDiagnosticOrigin.Compilation
                         }
                     );
                 }

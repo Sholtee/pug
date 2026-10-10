@@ -30,6 +30,21 @@ namespace Pug.Exceptions
     {
         private SourceException(IReadOnlyList<SourceDiagnostic> diagnostics, Exception? innerException) : base(Resources.SourceException_Message, innerException) => Diagnostics = diagnostics;
 
+        internal SourceException
+        (
+            SourceDiagnosticOrigin origin,
+            string message,
+            SourceLocation location,
+            SourceDocument? document,
+            Exception? innerException = null
+        ) : this
+        (
+            [new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document) { Origin = origin }],
+            innerException
+        )
+        {
+        }
+
         /// <summary>
         /// Creates an error associated with a source document.
         /// </summary>
@@ -39,7 +54,10 @@ namespace Pug.Exceptions
         /// <param name="innerException">The exception causing this error, if any.</param>
         public SourceException(string message, SourceLocation location, SourceDocument? document, Exception? innerException = null) : this
         (
-            [new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document)],
+            SourceDiagnosticOrigin.Unknown,
+            message,
+            location,
+            document,
             innerException
         )
         {

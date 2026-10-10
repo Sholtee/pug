@@ -28,7 +28,7 @@ namespace Pug.Lexer
 
             if (state.Indentation.CurrentIndent > 0)
             {
-                state.Diagnostics.AddError(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
+                state.Diagnostics.AddLexerError(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
                 return TokenizationResult.Error;
             }
 

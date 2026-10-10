@@ -28,7 +28,7 @@ namespace Pug.Lexer
             int nameLength = source.Skip(c_prefix.Length, c_nameCharacters);
             if (nameLength is 0)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken)),
                     source.GetLocation(c_prefix.Length),

@@ -50,6 +50,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(error!.Diagnostics[0].Message, Is.EqualTo(message));
+                    Assert.That(error.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
                     Assert.That(error.Diagnostics[0].Document, Is.SameAs(declaration.SourceSpan.Document));
                     Assert.That(error.Diagnostics[0].Location, Is.EqualTo(declaration.SourceSpan.Start));
                 }

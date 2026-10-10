@@ -25,7 +25,7 @@ namespace Pug.Lexer
             int closingStart = value.IndexOf("}}", StringComparison.Ordinal);
             if (closingStart < 0)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(start + value.Length),
@@ -44,7 +44,7 @@ namespace Pug.Lexer
 
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
             {
-                state.Diagnostics.AddError
+                state.Diagnostics.AddLexerError
                 (
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(itemEnd),

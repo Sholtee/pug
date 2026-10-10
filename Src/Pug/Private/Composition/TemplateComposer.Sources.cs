@@ -19,6 +19,7 @@ namespace Pug.Composition
         /// </summary>
         private static SourceException CreateEntrySourceResolutionException(Exception exception, string filePath, SourceDocument? document) => new
         (
+            SourceDiagnosticOrigin.Composition,
             string.Format(Resources.Culture, Resources.TemplateComposer_SourceResolutionFailed, Path.GetFileName(filePath)),
             new SourceLocation(1, 1),
             document,
@@ -30,6 +31,7 @@ namespace Pug.Composition
         /// </summary>
         private static SourceException CreateReferencedSourceResolutionException(Exception exception, ValueToken<string> reference) => new
         (
+            SourceDiagnosticOrigin.Composition,
             string.Format
             (
                 Resources.Culture,
