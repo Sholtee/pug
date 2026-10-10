@@ -374,6 +374,29 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("$\"{new { Text = \"}\" }.Text}\"")]
+        [TestCase("@\"a\"\"}b\"")]
+        [TestCase("\"\"\"literal } text\"\"\"")]
+        public static void TryReadExpression_ShouldKeepStringBracesInsideExpression(string inputExpression)
+        {
+            string input = inputExpression + "} tail";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            bool success = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Assert.That(success, Is.True);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression!.Syntax.ToFullString(), Is.EqualTo(inputExpression));
+                    Assert.That(tokenEnd, Is.EqualTo(inputExpression.Length + 1));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
+
         [TestCase("\n")]
         [TestCase("\r\n")]
         public static void TryReadExpression_ShouldReadContinuationBeforeTerminator(string lineBreak)
@@ -404,6 +427,30 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("\n", '}')]
+        [TestCase("\r\n", '}')]
+        [TestCase("\n", ')')]
+        [TestCase("\r\n", ')')]
+        public static void TryReadExpression_ShouldReadIndentedTerminatorAfterContinuation(string lineBreak, char terminator)
+        {
+            string input = "value`" + lineBreak + "  " + terminator + " tail";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            bool success = ExpressionToken.TryReadExpression(state, 0, terminator, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Assert.That(success, Is.True);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression!.Syntax.ToString(), Is.EqualTo("value"));
+                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
+
         [Test]
         public static void TryReadExpression_ShouldAllowWhitespaceBeforeTerminator()
         {
@@ -424,6 +471,29 @@ namespace Pug.Lexer.Tests
                     Assert.That(value!.Syntax.ToFullString(), Is.EqualTo("expression"));
                     Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldRejectTerminatorAfterUncontinuedLineBreak(string lineBreak)
+        {
+            string input = "value" + lineBreak + "  }";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            bool success = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(success, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
                 }
             );
         }

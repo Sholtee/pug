@@ -20,6 +20,17 @@ ordinary, explicitly typed, by-value C# parameters. Attributes and modifiers
 such as `params`, `ref`, `out`, `in`, `this`, and `scoped` are rejected. Default
 parameter values remain supported.
 
+Parameter and argument lists can span physical lines when a backtick immediately
+precedes each continued LF or CRLF line break:
+
+```pug
++card(product, `
+  index)
+```
+
+The continuation line's indentation belongs to the C# list. See
+[C# expressions](data-and-csharp.md#c-expressions) for continuation rules.
+
 ## Caller blocks
 
 A mixin can render the optional body supplied by its caller through the special

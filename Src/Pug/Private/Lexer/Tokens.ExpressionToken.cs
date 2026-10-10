@@ -17,12 +17,25 @@ namespace Pug.Lexer
     using Properties;
 
     /// <summary>
-    /// Base type for tokens that read C# expressions.
+    /// Base type for tokens that read C# input with explicit line continuations.
     /// </summary>
-    internal abstract record ExpressionToken : Token
+    internal abstract record CSharpInputToken : Token
     {
-        #region Private
-        private static string ReadExpressionInput(SourceReader source, int start)
+        /// <summary>
+        /// Reads C# input from the specified offset, including explicitly continued lines.
+        /// </summary>
+        /// <param name="source">The source containing the C# input.</param>
+        /// <param name="start">The offset where the input starts.</param>
+        /// <returns>The input up to the first non-continued line break or the end of the source.</returns>
+        /// <remarks>
+        /// Each backtick immediately followed by a line break is replaced with a space, preserving
+        /// the line break and source offsets so parsed syntax and diagnostics remain aligned with the source.
+        /// The terminating non-continued line break is excluded from the returned input.
+        /// </remarks>
+#if DEBUG
+        internal
+#endif
+        protected static string ReadExpressionInput(SourceReader source, int start)
         {
             int lineStart = start;
             StringBuilder? normalized = null;
@@ -40,7 +53,7 @@ namespace Pug.Lexer
                 if (lineBreakLength is 0)
                 {
                     if (normalized is null)
-                        return source.Read(start, expressionEnd - start).ToString();
+                        return line.ToString();
 
                     source.AppendTo(normalized, lineStart, line.Length);
                     return normalized.ToString();
@@ -52,12 +65,24 @@ namespace Pug.Lexer
                 // Roslyn does not recognize PUG's continuation marker. Replace it with a
                 // same-width whitespace placeholder instead of removing it so syntax spans,
                 // token boundaries, and diagnostic offsets stay aligned with the source.
-                source.AppendTo(normalized.Append(' '), expressionEnd, lineBreakLength);
+                source.AppendTo
+                (
+                    normalized.Append(' '),
+                    expressionEnd,
+                    lineBreakLength
+                );
 
                 lineStart = expressionEnd + lineBreakLength;
             }
         }
+    }
 
+    /// <summary>
+    /// Base type for tokens that read C# expressions.
+    /// </summary>
+    internal abstract record ExpressionToken : CSharpInputToken
+    {
+        #region Private
         private static bool TryParseExpression(LexerState state, int start, bool consumeFullText, [NotNullWhen(true)] out ExpressionSyntax? node)
         {
             SourceReader source = state.Source;
@@ -186,20 +211,24 @@ namespace Pug.Lexer
 
             SourceReader source = state.Source;
 
-            int expressionEnd = node.GetLastToken(includeZeroWidth: true).FullSpan.End;
+            int expressionEnd = start + node.GetLastToken(includeZeroWidth: true).FullSpan.End;
 
-            if (source.Peek(start + expressionEnd) != terminator)
+            // After a continuation, Roslyn can attach indentation to the terminator as
+            // leading trivia instead of including it in the expression's trailing trivia.
+            expressionEnd += source.Skip(expressionEnd, c_inlineWhitespaceCharacters);
+
+            if (source.Peek(expressionEnd) != terminator)
             {
                 state.Diagnostics.AddError
                 (
                     Resources.ValueToken_InvalidExpression,
-                    source.GetLocation(start + expressionEnd),
+                    source.GetLocation(expressionEnd),
                     source.Document
                 );
                 return false;
             }
 
-            tokenEnd = start + expressionEnd + 1;
+            tokenEnd = expressionEnd + 1;
 
             // Outer whitespace remains part of the consumed source but not the parsed expression.
             expression = new CSharpSyntax<ExpressionSyntax>(source, start, node)

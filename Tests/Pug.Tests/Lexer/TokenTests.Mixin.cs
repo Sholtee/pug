@@ -203,6 +203,8 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("mixin list(__arglist)")]
+        [TestCase("mixin list(string item, __arglist)")]
         [TestCase("mixin list([Obsolete] string item)")]
         [TestCase("mixin list(params string[] items)")]
         [TestCase("mixin list(ref string item)")]

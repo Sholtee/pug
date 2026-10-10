@@ -17,12 +17,12 @@ namespace Pug.Lexer
     /// Base type for tokens that name a mixin.
     /// </summary>
     /// <typeparam name="TSyntax">The type of input list syntax captured by the token.</typeparam>
-    internal abstract record NamedMixinToken<TSyntax> : Token where TSyntax : CSharpSyntaxNode
+    internal abstract record NamedMixinToken<TSyntax> : CSharpInputToken where TSyntax : CSharpSyntaxNode
     {
         protected delegate TSyntax ParenthesizedSyntaxReaderDelegate(string input, int offset, CSharpParseOptions options, bool consumeFullText);
 
         /// <summary>
-        /// Reads parenthesized C# syntax from the current line.
+        /// Reads parenthesized C# syntax, including explicitly continued lines.
         /// </summary>
         /// <param name="state">The source and C# parsing options for the current lexer run.</param>
         /// <param name="start">The offset where the syntax starts.</param>
@@ -43,7 +43,7 @@ namespace Pug.Lexer
 
             syntax = parse
             (
-                source.ReadUntil(start, c_lineBreakCharacters).ToString(),
+                ReadExpressionInput(source, start),
                 offset: 0,
                 options: state.ParseOptions,
                 consumeFullText: false
