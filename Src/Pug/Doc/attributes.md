@@ -97,6 +97,14 @@ name as its value. See [doctypes](doctype.md).
 
 ## Framework-style names
 
+Quote an attribute name when it contains punctuation that would otherwise end
+the name, such as the parentheses in an event binding. Single and double quotes
+are accepted and are not part of the rendered name:
+
+```pug
+button("(click)"="play()") Play
+```
+
 Framework-style names remain ordinary attributes, including dynamic segments:
 
 ```pug

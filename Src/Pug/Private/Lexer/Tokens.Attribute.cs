@@ -18,19 +18,39 @@ namespace Pug.Lexer
     internal record AttributeToken : AttributeItemToken
     {
         #region Private
-        private static bool TryReadName(SourceReader source, ref int offset, out string name)
-        {
-            // ')' closes the attributes list and ',' separates attributes; neither can start a name.
-            ReadOnlySpan<char> value = source.ReadUntil(offset, "),!=" + c_whitespaceCharacters);
+        private const string c_nameTerminators = "),!=" + c_whitespaceCharacters;
 
-            if (value.IsEmpty)
+        private static bool TryReadName(SourceReader source, ref int offset, out string name, out char? quote)
+        {
+            name = null!;
+            quote = source.Peek(offset) is int c and ('"' or '\'') ? (char) c : null;
+
+            if (quote is char delimiter)
             {
-                name = string.Empty;
-                return false;
+                // Quoted names may contain attribute delimiters such as "(click)".
+                ReadOnlySpan<char> value = source.ReadUntil(offset + 1, [delimiter]);
+
+                if (value.IsEmpty || source.Peek(offset + value.Length + 1) != delimiter)
+                    return false;
+
+                int next = source.Peek(offset + value.Length + 2);
+                if (next != -1 && c_nameTerminators.IndexOf((char) next) < 0)
+                    return false;
+
+                // Looking past the closing quote may have grown the source buffer.
+                name = source.Read(offset + 1, value.Length).ToString();
+                offset += value.Length + 2;
+            }
+            else
+            {
+                ReadOnlySpan<char> value = source.ReadUntil(offset, c_nameTerminators);
+                if (value.IsEmpty)
+                    return false;
+
+                name = value.ToString();
+                offset += value.Length;
             }
 
-            name = value.ToString();
-            offset += value.Length;
             return true;
         }
 
@@ -86,6 +106,11 @@ namespace Pug.Lexer
         /// </summary>
         public required string Name { get; init; }
 
+        /// <summary>
+        /// Gets the name quote when available. 
+        /// </summary>
+        public required char? NameQuote { get; init; }
+
         public static TokenizationResult TryTokenize(LexerState state, out AttributeToken token)
         {
             token = null!;
@@ -95,7 +120,7 @@ namespace Pug.Lexer
                 leadingWhitespace = source.Skip(0, c_whitespaceCharacters),
                 offset = leadingWhitespace;
 
-            if (!TryReadName(source, ref offset, out string name))
+            if (!TryReadName(source, ref offset, out string name, out char? nameQuote))
                 return TokenizationResult.NoMatch;
 
             if (TryReadValue(state, ref offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape) is TokenizationResult.Error)
@@ -113,6 +138,7 @@ namespace Pug.Lexer
                     source.Consume(offset - leadingWhitespace)
                 ),
                 Name = name,
+                NameQuote = nameQuote,
                 Expression = expression,
                 MustEscape = mustEscape
             };
@@ -124,7 +150,13 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
+            if (NameQuote is not null)
+                output.Write(NameQuote.ToString());
+
             output.Write(Name);
+
+            if (NameQuote is not null)
+                output.Write(NameQuote.ToString());
 
             if (Expression != CSharpSyntax.Empty)
             {

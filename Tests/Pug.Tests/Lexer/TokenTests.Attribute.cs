@@ -225,5 +225,109 @@ namespace Pug.Lexer.Tests
                 }
             );
         }
+
+        [Test]
+        public static void TryTokenize_ShouldRemoveQuotesFromAttributeName()
+        {
+            using SourceReader source = new(new StringReader("\"title\"=\"x\""));
+
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            Assert.That(token.Name, Is.EqualTo("title"));
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveParenthesesInsideQuotedAttributeName()
+        {
+            using SourceReader source = new(new StringReader("\"(click)\"=\"play()\""));
+
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            Assert.That(token.Name, Is.EqualTo("(click)"));
+        }
+
+        [TestCase("'(click)'", "(click)")]
+        [TestCase("\"[value]\"", "[value]")]
+        [TestCase("'name,!=value'", "name,!=value")]
+        [TestCase("\"name with spaces\"", "name with spaces")]
+        public static void TryTokenize_ShouldReadQuotedNameWithUnescapedValue(string quotedName, string name)
+        {
+            string input = $" \t{quotedName}!=value, next";
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeToken token = AssertExpressionToken<AttributeToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 3),
+                new SourceLocation(1, quotedName.Length + 10),
+                "value"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Name, Is.EqualTo(name));
+                    Assert.That(token.MustEscape, Is.False);
+                    Assert.That(token.HasFollowingItem, Is.True);
+                    Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
+                }
+            );
+        }
+
+        [TestCase("'checked'")]
+        [TestCase("\"checked\"")]
+        public static void TryTokenize_ShouldReadQuotedValuelessAttribute(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Name, Is.EqualTo("checked"));
+                    Assert.That(token.Expression, Is.SameAs(CSharpSyntax.Empty));
+                }
+            );
+        }
+
+        [TestCase("'")]
+        [TestCase("\"")]
+        [TestCase("'title")]
+        [TestCase("\"title")]
+        [TestCase("''")]
+        [TestCase("\"\"")]
+        public static void TryTokenize_ShouldRejectUnclosedOrEmptyQuotedName(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertRejects<AttributeToken>(CreateStateFor(source));
+        }
+
+        [TestCase("'title'next")]
+        [TestCase("\"title\"next")]
+        public static void TryTokenize_ShouldRejectTextImmediatelyFollowingQuotedName(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertRejects<AttributeToken>(CreateStateFor(source));
+        }
+
+        [TestCase("'(click)'=\"play()\"")]
+        [TestCase("\"(click)\"=\"play()\"")]
+        [TestCase("'name,!=value'")]
+        [TestCase("'name\"value'")]
+        public static void WriteTo_ShouldPreserveQuotedName(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+            using StringWriter output = new();
+            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
+
+            token.WriteTo(new TokenWriter(output));
+
+            Assert.That(output.ToString(), Is.EqualTo(input));
+        }
     }
 }
