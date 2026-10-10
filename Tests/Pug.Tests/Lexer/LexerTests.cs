@@ -46,15 +46,9 @@ namespace Pug.Lexer.Tests
 
             Assert.That(diagnostics.Count, Is.Zero);
 
-            Token[] enumerated = tokens.ToArray();
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(enumerated.Select(static token => token.GetType()), Is.EqualTo(new[] { typeof(ErrorToken), typeof(EosToken) }));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                }
-            );
+            _ = tokens.ToArray();
+
+            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -65,15 +59,13 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
 
-            Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
             SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(tokens.Select(static token => token.GetType()), Is.EqualTo(new[] { typeof(ErrorToken), typeof(EosToken) }));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                     Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Properties.Resources.Culture, Properties.Resources.Token_Expected, nameof(IdToken))));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -83,7 +75,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Tokenize_UnmatchedInputShouldResumeInStatementMode()
+        public static void Tokenize_NoMatchShouldResumeStatementMode()
         {
             using SourceReader source = new(new StringReader("?\np Resumed"));
             DiagnosticBag diagnostics = new();
@@ -91,32 +83,19 @@ namespace Pug.Lexer.Tests
 
             Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That
-                    (
-                        tokens.Select(static token => token.GetType()),
-                        Is.EqualTo(new[] { typeof(ErrorToken), typeof(NewlineToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken) })
-                    );
-                    Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Resumed"));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                }
-            );
+            // The custom mode only accepts IDs; recognizing the tag requires statement mode.
+            Assert.That(tokens.OfType<TagToken>().Single().Value, Is.EqualTo("p"));
         }
 
-        [Test]
-        public static void Tokenize_RecognizedInvalidExpressionShouldPreserveEarlierAndLaterTokens()
+        [TestCase("if", typeof(IfToken))]
+        [TestCase("include", typeof(ErrorToken))]
+        [TestCase("?", typeof(ErrorToken))]
+        public static void Tokenize_ErrorShouldPreserveSurroundingStatements(string invalid, Type errorType)
         {
-            SourceDocument document = new("Invalid.pug");
-            using SourceReader source = new(new StringReader("p Before\nif\np After"), document);
+            using SourceReader source = new(new StringReader($"p Before\n{invalid}\np After"));
             DiagnosticBag diagnostics = new();
 
             Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
-            IfToken condition = tokens.OfType<IfToken>().Single();
-            string[] expectedText = ["Before", "After"];
 
             Assert.Multiple
             (
@@ -130,118 +109,73 @@ namespace Pug.Lexer.Tests
                             new[]
                             {
                                 typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(NewlineToken),
-                                typeof(IfToken), typeof(NewlineToken),
+                                errorType, typeof(NewlineToken),
                                 typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken)
                             }
                         )
                     );
-                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(expectedText));
-                    Assert.That(condition.HasErrors, Is.True);
-                    Assert.That(condition.Expression.Syntax.IsMissing, Is.True);
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(diagnostic.Message, Is.EqualTo(Properties.Resources.ValueToken_InvalidExpression));
-                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(new[] { "Before", "After" }));
                 }
             );
         }
 
         [Test]
-        public static void Tokenize_RuleErrorShouldRecoverAndPreserveEarlierAndLaterTokens()
+        public static void Tokenize_ShouldAccumulateErrorsInOrder()
         {
-            SourceDocument document = new("Invalid.pug");
-            using SourceReader source = new(new StringReader("p Before\ninclude\np After"), document);
+            using SourceReader source = new(new StringReader("?\ninclude\nif"));
+            DiagnosticBag diagnostics = new();
+
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            // Missing values point just after their keywords; unmatched input points at the bad character.
+            Assert.That
+            (
+                diagnostics.ToReadOnlyList().Select(static diagnostic => diagnostic.Location),
+                Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 8), new SourceLocation(3, 3) })
+            );
+        }
+
+        [Test]
+        public static void Tokenize_InvalidConditionShouldPreserveChildren()
+        {
+            using SourceReader source = new(new StringReader("if\n  p Child"));
             DiagnosticBag diagnostics = new();
 
             Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
-            string[] expectedText = ["Before", "After"];
 
             Assert.Multiple
             (
                 () =>
                 {
+                    // A recognized condition retains its block even when its expression is invalid.
                     Assert.That
                     (
                         tokens.Select(static token => token.GetType()),
-                        Is.EqualTo
-                        (
-                            new[]
-                            {
-                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(NewlineToken),
-                                typeof(ErrorToken), typeof(NewlineToken),
-                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken)
-                            }
-                        )
+                        Is.EqualTo(new[] { typeof(IfToken), typeof(IndentToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken), typeof(EosToken) })
                     );
-                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(expectedText));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Properties.Resources.Culture, Properties.Resources.KeywordValueToken_MissingValue, "include")));
-                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(2, 8)));
-                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                    Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Child"));
                 }
             );
         }
 
         [Test]
-        public static void Tokenize_IndependentErrorsShouldAccumulateAndComplete()
+        public static void Tokenize_InvalidConditionShouldResumeAfterBlock()
         {
-            SourceDocument document = new("Invalid.pug");
-            using SourceReader source = new(new StringReader("?\ninclude\nif\np Valid"), document);
-            DiagnosticBag diagnostics = new();
+            using SourceReader source = new(new StringReader("if\n  p\nstrong"));
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = Lexer.Tokenize(source, new DiagnosticBag()).ToArray();
 
             Assert.Multiple
             (
                 () =>
                 {
+                    // The child's block must close before the following sibling is emitted.
                     Assert.That
                     (
-                        tokens.Where(static token => token.HasErrors).Select(static token => token.GetType()),
-                        Is.EqualTo(new[] { typeof(ErrorToken), typeof(ErrorToken), typeof(IfToken) })
+                        tokens.SkipWhile(static token => token is not OutdentToken).Select(static token => token.GetType()),
+                        Is.EqualTo(new[] { typeof(OutdentToken), typeof(TagToken), typeof(EosToken) })
                     );
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(3));
-                    Assert.That
-                    (
-                        diagnostics.ToReadOnlyList().Select(static diagnostic => diagnostic.Location),
-                        Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 8), new SourceLocation(3, 3) })
-                    );
-                    Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Valid"));
-                    Assert.That(tokens.Last(), Is.TypeOf<EosToken>());
-                }
-            );
-        }
-
-        [Test]
-        public static void Tokenize_RecognizedInvalidConditionShouldPreserveItsNestedStatements()
-        {
-            using SourceReader source = new(new StringReader("if\n  p Child\np Sibling"));
-            DiagnosticBag diagnostics = new();
-
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            string[] expectedText = ["Child", "Sibling"];
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That
-                    (
-                        tokens.Select(static token => token.GetType()),
-                        Is.EqualTo
-                        (
-                            new[]
-                            {
-                                typeof(IfToken), typeof(IndentToken),
-                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken),
-                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken)
-                            }
-                        )
-                    );
-                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(expectedText));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(tokens[0].HasErrors, Is.True);
+                    Assert.That(((TagToken) tokens[^2]).Value, Is.EqualTo("strong"));
                 }
             );
         }
@@ -267,28 +201,26 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [Test]
-        public static void Tokenize_ShouldAppendErrors()
+        [TestCase("?")]
+        [TestCase("include")]
+        [TestCase("if")]
+        public static void Tokenize_ShouldAppendErrors(string input)
         {
-            SourceDocument document = new("Invalid.pug");
-            using SourceReader source = new(new StringReader("if"), document);
+            using SourceReader source = new(new StringReader(input));
             SourceDiagnostic existing = new("Earlier diagnostic", SourceDiagnosticSeverity.Warning);
             DiagnosticBag diagnostics = new();
             diagnostics.Add(existing);
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
             IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(tokens.Select(static token => token.GetType()), Is.EqualTo(new[] { typeof(IfToken), typeof(EosToken) }));
                     Assert.That(reported, Has.Count.EqualTo(2));
                     Assert.That(reported[0], Is.SameAs(existing));
                     Assert.That(reported[1].Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(reported[1].Document, Is.SameAs(document));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }

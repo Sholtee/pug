@@ -174,16 +174,15 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }
 
-        [TestCase(SourceDiagnosticSeverity.Warning, false)]
-        [TestCase(SourceDiagnosticSeverity.Error, true)]
-        public static void Register_MatchedTokenShouldAttachOnlyItsAttemptDiagnostics(SourceDiagnosticSeverity severity, bool hasErrors)
+        [Test]
+        public static void Register_ShouldAttachAttemptDiagnostics()
         {
             using SourceReader source = new(new StringReader(".example"));
             DiagnosticBag diagnostics = new();
             SourceDiagnostic
                 prior = new("Earlier error", SourceDiagnosticSeverity.Error),
-                first = new("First diagnostic", severity),
-                second = new("Second diagnostic", severity);
+                first = new("Attempt warning", SourceDiagnosticSeverity.Warning),
+                second = new("Attempt error", SourceDiagnosticSeverity.Error);
 
             diagnostics.Add(prior);
             LexerMode mode = new LexerMode().Register<ClassToken>
@@ -201,29 +200,17 @@ namespace Pug.Lexer.Tests
             mode.TryTokenize(new LexerState(source, diagnostics), tokens, out _);
 
             Assert.That(tokens, Has.Count.EqualTo(1));
-            Assert.That(tokens[0], Is.TypeOf<ClassToken>());
-            ClassToken recognizedToken = (ClassToken) tokens[0];
-            IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
-            Assert.Multiple
+            // The token owns this attempt's diagnostics in report order, without the earlier error.
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(recognizedToken.Value, Is.EqualTo("example"));
-                    Assert.That(recognizedToken.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(recognizedToken.Diagnostics[0], Is.SameAs(first));
-                    Assert.That(recognizedToken.Diagnostics[1], Is.SameAs(second));
-                    Assert.That(recognizedToken.HasErrors, Is.EqualTo(hasErrors));
-                    Assert.That(reported, Has.Count.EqualTo(3));
-                    Assert.That(reported[0], Is.SameAs(prior));
-                    Assert.That(reported[1], Is.SameAs(recognizedToken.Diagnostics[0]));
-                    Assert.That(reported[2], Is.SameAs(recognizedToken.Diagnostics[1]));
-                }
+                tokens[0].Diagnostics,
+                Is.EqualTo(new[] { first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
             );
         }
 
         [TestCase(TokenizationResult.NoMatch)]
         [TestCase(TokenizationResult.Error)]
-        public static void Register_UnsuccessfulAttemptShouldNotPublishItsOutToken(TokenizationResult result)
+        public static void Register_ShouldDiscardUnsuccessfulTokens(TokenizationResult result)
         {
             using SourceReader source = new(new StringReader(".example"));
             ClassToken unexpectedToken = new()

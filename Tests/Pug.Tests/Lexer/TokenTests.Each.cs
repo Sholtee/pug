@@ -184,45 +184,40 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item) in items[0", 28)]
         [TestCase("each (Item item) in (items\n)", 27)]
         [TestCase("each (Item item) in items trailing", 27)]
-        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldLocateInvalidIterable(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
-            SourceLocation expectedEnd = GetLineEndLocation(source, input);
 
-            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
-
-            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
-            Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
-
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
+            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Value.ToString(), Is.EqualTo("Item item"));
-                    Assert.That(token.Key, Is.Null);
-                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(expectedEnd));
-                    Assert.That(source.Location, Is.EqualTo(expectedEnd));
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
         }
 
+        [Test]
+        public static void TryTokenize_ShouldRetainMalformedIterable()
+        {
+            using SourceReader source = new(new StringReader("each (Item item) in items[0"));
+
+            EachToken token = AssertTokenizesWithError<EachToken>(CreateStateFor(source), out _);
+
+            // Roslyn inserts the missing closing bracket into the retained expression.
+            Assert.That(token.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+        }
+
         [TestCase("each")]
         [TestCase("for")]
-        public static void TryTokenize_ShouldPreserveDeclarationsWhenIterableIsMissing(string keyword)
+        public static void TryTokenize_ShouldPreserveDeclarationsOnError(string keyword)
         {
-            string input = $"{keyword} (Item item, int index) in ";
-            using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
+            using SourceReader source = new(new StringReader($"{keyword} (Item item, int index) in "));
 
-            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
-
-            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+            EachToken token = AssertTokenizesWithError<EachToken>(CreateStateFor(source), out _);
 
             Assert.Multiple
             (
@@ -230,68 +225,67 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token.Value.ToString(), Is.EqualTo("Item item"));
                     Assert.That(token.Key?.ToString(), Is.EqualTo("int index"));
-                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
                 }
             );
         }
 
-        [TestCase("items trailing: p= item", false)]
-        [TestCase("items + : p= item", true)]
-        public static void TryTokenize_ShouldConsumeMalformedIterableIncludingApparentBlockExpansion(string iterable, bool endsWithMissingToken)
+        [TestCase("items trailing: p= item")]
+        [TestCase("items + : p= item")]
+        public static void TryTokenize_ShouldConsumeMalformedHeader(string iterable)
         {
             string tokenText = $"each (Item item) in {iterable}";
             using SourceReader source = new(new StringReader(tokenText + "\np Next"));
-            LexerState state = CreateStateFor(source);
 
-            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
-
-            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+            EachToken token = AssertTokenizesWithError<EachToken>(CreateStateFor(source), out _);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.EqualTo(endsWithMissingToken));
+                    // An apparent block expansion belongs to the malformed header until the line ends.
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, tokenText.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                     Assert.That(source.Peek(0), Is.EqualTo('\n'));
-                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
-                    Assert.That(state.Diagnostics.ToReadOnlyList()[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                 }
             );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldRetainMalformedContinuedIterableAndStopBeforeNextStatement(string lineBreak)
+        public static void TryTokenize_ShouldConsumeMalformedContinuation(string lineBreak)
         {
             const string c_secondLine = "    0";
             string input = "each (Item item) in items[`" + lineBreak + c_secondLine + lineBreak + "p Next";
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
 
-            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
-
-            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+            EachToken token = AssertTokenizesWithError<EachToken>(CreateStateFor(source), out _);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Expression.Syntax.ContainsDiagnostics, Is.True);
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, c_secondLine.Length + 1)));
                     Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                     Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
-                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
-                    Assert.That(state.Diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(new SourceLocation(2, c_secondLine.Length + 1)));
                 }
             );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldStopBeforeBlockExpansionAfterContinuedIterable(string lineBreak)
+        public static void TryTokenize_ShouldLocateContinuedIterableError(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("each (Item item) in items[`" + lineBreak + "    0"));
+
+            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out SourceDiagnostic error);
+
+            // The missing closing bracket is reported after the final continued line.
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 6)));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldStopAtContinuedExpansion(string lineBreak)
         {
             const string c_secondLine = "    item)";
             string

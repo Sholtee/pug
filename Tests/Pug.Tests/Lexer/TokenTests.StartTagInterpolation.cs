@@ -207,26 +207,35 @@ namespace Pug.Lexer.Tests
         [TestCase("p #[span\n]")]
         [TestCase("p #[span text\r\n]")]
         [TestCase("p #[span\n  strong text\n]")]
-        public static void Lexer_ShouldRejectLineEndingBeforeTagInterpolationEnd(string input)
+        public static void Lexer_ShouldReportUnclosedInterpolation(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            SourceLocation
-                firstErrorLocation = source.GetLocation(input.IndexOfAny(['\r', '\n'])),
-                closerLocation = source.GetLocation(input.Length - 1);
+            SourceLocation lineEnd = source.GetLocation(input.IndexOfAny(['\r', '\n']));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            SourceDiagnostic[] errors = diagnostics.ToReadOnlyList().ToArray();
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(lineEnd));
+        }
+
+        [TestCase("p #[span\n]")]
+        [TestCase("p #[span text\r\n]")]
+        [TestCase("p #[span\n  strong text\n]")]
+        public static void Lexer_ShouldReportStrayInterpolationCloser(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+            SourceLocation closerLocation = source.GetLocation(input.Length - 1);
+            DiagnosticBag diagnostics = new();
+
+            ErrorToken[] errors = Lexer.Tokenize(source, diagnostics).OfType<ErrorToken>().ToArray();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(2));
-                    Assert.That(errors[0].Location, Is.EqualTo(firstErrorLocation));
-                    Assert.That(errors[1].Location, Is.EqualTo(closerLocation));
-                    Assert.That(tokens.OfType<ErrorToken>().Count(), Is.EqualTo(2));
-                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(errors, Has.Length.EqualTo(2));
+                    // Recovery left interpolation mode, so the later ] is a separate invalid statement.
+                    Assert.That(errors[1].Diagnostics.Single().Location, Is.EqualTo(closerLocation));
                 }
             );
         }

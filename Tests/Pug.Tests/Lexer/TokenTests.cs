@@ -98,13 +98,20 @@ namespace Pug.Lexer.Tests
                     Assert.That(tokens, Has.Count.EqualTo(1));
                     Assert.That(tokens, Has.All.TypeOf<TToken>());
                     Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
-                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
 
-            error = state.Diagnostics.ToReadOnlyList().Single();
-            Assert.That(error.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-            Assert.That(error.Document, Is.SameAs(state.Source.Document));
+            SourceDiagnostic diagnostic = state.Diagnostics.ToReadOnlyList().Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
+                }
+            );
+
+            error = diagnostic;
             return (TToken) tokens.Single();
         }
 

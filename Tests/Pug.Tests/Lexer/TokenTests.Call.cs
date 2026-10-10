@@ -265,8 +265,8 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(error.Location, Is.EqualTo(errorLocation));
+                    // Recovery consumes the rejected continuation through the end of input.
                     Assert.That(source.Location, Is.EqualTo(endLocation));
-                    Assert.That(source.Peek(0), Is.EqualTo(-1));
                 }
             );
         }

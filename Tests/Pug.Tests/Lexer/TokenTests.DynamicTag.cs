@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldRetainEmptyExpressionWithRecognizedCloser()
+        public static void TryTokenize_ShouldRetainEmptyExpression()
         {
             using SourceReader source = new(new StringReader("#{}"));
 
@@ -43,6 +43,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
+                    // The closer gives the token a boundary even though its expression is missing.
                     Assert.That(token.Expression.Syntax.IsMissing, Is.True);
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));

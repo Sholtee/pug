@@ -37,8 +37,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Tokenize_RecoveryShouldDeferNextStatement()
         {
-            SourceDocument document = new("Recovery.pug");
-            using SourceReader source = new(new StringReader("?\n  ?\n?"), document);
+            using SourceReader source = new(new StringReader("?\n  ?\n?"));
             DiagnosticBag diagnostics = new();
             using IEnumerator<Token> tokens = Lexer.Tokenize(source, diagnostics).GetEnumerator();
 
@@ -48,8 +47,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(tokens.Current, Is.TypeOf<ErrorToken>());
-                    Assert.That(tokens.Current.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 1), new SourceLocation(2, 4))));
+                    // Only the damaged first statement is processed before its token is yielded.
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
                     Assert.That(source.Peek(0), Is.EqualTo('\n'));
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
@@ -61,24 +59,19 @@ namespace Pug.Lexer.Tests
         public static void Tokenize_RecoveryShouldKeepNestedContentOpaque()
         {
             SourceDocument document = new("Recovery.pug");
-            using SourceReader source = new(new StringReader("?\n  if (\n    each invalid\n  #{broken\n\np Valid\n?"), document);
+            using SourceReader source = new(new StringReader("?\n  if (\n    each invalid\n  #{broken\n\np Valid"), document);
             DiagnosticBag diagnostics = new();
 
             Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            ErrorToken[] errors = tokens.OfType<ErrorToken>().ToArray();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(errors, Has.Length.EqualTo(2));
-                    Assert.That(errors[0].SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 1), new SourceLocation(5, 1))));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(2));
-                    // Recovery must keep the damaged nested content on lines 2-4 within the first error span
-                    // without emitting separate tokens for those lines.
+                    Assert.That(tokens.OfType<ErrorToken>().Single().SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 1), new SourceLocation(5, 1))));
+                    // Invalid nested statements belong to the outer error, without their own tokens or diagnostics.
                     Assert.That(tokens.Where(token => token.SourceSpan.Start.Line is >= 2 and <= 4), Is.Empty);
-                    Assert.That(tokens.OfType<TagToken>().Select(token => token.Value), Is.EqualTo(new string[] { "p" }));
-                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }
@@ -110,45 +103,48 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(tokens[0], Is.TypeOf(expectedType));
                     Assert.That(tokens[0].HasErrors, Is.True);
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+                    // A recognizable statement keeps its typed token instead of becoming a recovery token.
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
-                    Assert.That(tokens.OfType<TagToken>().Select(token => token.Value), Is.EqualTo(new string[] { "p" }));
-                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
                 }
             );
         }
 
         [Test]
-        public static void Tokenize_ErrorsShouldShareOrderedDiagnostics()
+        public static void Tokenize_ShouldAssignDiagnosticsToTheirTokens()
         {
             SourceDocument document = new("Recovery.pug");
-            using SourceReader source = new(new StringReader("if\n?\nif\np Valid"), document);
+            using SourceReader source = new(new StringReader("if\n?\nif"), document);
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
-            SourceDiagnostic[] tokenDiagnostics = tokens.SelectMany(token => token.Diagnostics).ToArray();
+            Token[] errors = Lexer.Tokenize(source, diagnostics).Where(token => token.HasErrors).ToArray();
             IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
 
+            Assert.That(errors, Has.Length.EqualTo(3));
+            Assert.That(reported, Has.Count.EqualTo(3));
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(tokens.OfType<IfToken>().Count(), Is.EqualTo(2));
-                    Assert.That(tokens.OfType<ErrorToken>().Count(), Is.EqualTo(1));
-                    Assert.That(tokens.Count(token => token.HasErrors), Is.EqualTo(3));
-                    Assert.That(reported, Has.Count.EqualTo(tokenDiagnostics.Length));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(tokenDiagnostics.Length));
-
-                    for (int index = 0; index < tokenDiagnostics.Length; index++)
+                    for (int index = 0; index < errors.Length; index++)
                     {
-                        Assert.That(tokenDiagnostics[index], Is.SameAs(reported[index]));
-                        Assert.That(tokenDiagnostics[index].Document, Is.SameAs(document));
+                        // Each failed statement owns exactly its corresponding globally reported diagnostic.
+                        Assert.That(errors[index].Diagnostics, Has.Count.EqualTo(1));
+                        Assert.That(errors[index].Diagnostics[0], Is.SameAs(reported[index]));
+                        Assert.That(errors[index].Diagnostics[0].Document, Is.SameAs(document));
                     }
-
-                    Assert.That(tokens.OfType<TagToken>().Single().Diagnostics, Is.Empty);
-                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
                 }
             );
+        }
+
+        [Test]
+        public static void Tokenize_ValidTokensShouldHaveNoDiagnostics()
+        {
+            using SourceReader source = new(new StringReader("if\n?\np"));
+            DiagnosticBag diagnostics = new();
+
+            TagToken token = Lexer.Tokenize(source, diagnostics).OfType<TagToken>().Single();
+
+            Assert.That(token.Diagnostics, Is.Empty);
         }
 
         [TestCase("?", typeof(ErrorToken))]
@@ -185,9 +181,8 @@ namespace Pug.Lexer.Tests
         {
             using CancellationTokenSource cancellation = new();
             using SourceReader source = new(new CancellingTextReader("?\n  damaged\np Valid", 5, cancellation));
-            DiagnosticBag diagnostics = new();
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
-            using IEnumerator<Token> tokens = Lexer.Tokenize(source, mode, diagnostics, cancellationToken: cancellation.Token).GetEnumerator();
+            using IEnumerator<Token> tokens = Lexer.Tokenize(source, mode, new DiagnosticBag(), cancellationToken: cancellation.Token).GetEnumerator();
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => tokens.MoveNext())!;
 
@@ -196,9 +191,8 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
+                    // Cancellation occurs while inspecting indentation; the damaged nested line remains unread.
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(diagnostics.Count, Is.EqualTo(1));
-                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }

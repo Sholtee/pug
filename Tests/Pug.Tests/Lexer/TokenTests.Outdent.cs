@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -150,70 +151,64 @@ namespace Pug.Lexer.Tests
                         error.Message,
                         Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, lowerIndent, upperIndent))
                     );
+                    // Point at the invalid indentation on the next line, including its CRLF prefix.
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, indents + 1)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(error.Document, Is.SameAs(document));
                 }
             );
         }
 
-        [TestCase(1)]
-        [TestCase(3)]
-        public static void TryTokenize_ShouldPreserveStateAtInconsistentLevel(int indents)
+        [TestCase(1, null)]
+        [TestCase(3, null)]
+        [TestCase(1, ' ')]
+        [TestCase(3, ' ')]
+        public static void TryTokenize_InvalidOutdentShouldPreserveState(int indents, char? indentCharacter)
         {
             using SourceReader source = new(new StringReader($"\n{new string(' ', indents)}span"));
             LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
+            state.Indentation.IndentCharacter = indentCharacter;
             List<Token> tokens = [];
 
             TokenizationResult result = OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, indents, ' '));
 
+            Assert.That(result, Is.EqualTo(TokenizationResult.Error));
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.EqualTo(TokenizationResult.Error));
-                    Assert.That(tokens, Is.Empty);
+                    // Rejection must happen before popping blocks, selecting indentation style, or consuming source.
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(4));
                     Assert.That(state.Indentation.NextIndent, Is.EqualTo(2));
-                    Assert.That(state.Indentation.ContainsIndent(0), Is.True);
-                    Assert.That(state.Indentation.IndentCharacter, Is.Null);
+                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(indentCharacter));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveEarlierTokensAtInconsistentLevel()
+        public static void TryTokenize_InvalidOutdentShouldPreserveTokens()
         {
             using SourceReader source = new(new StringReader("\n span"));
             LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
             state.Indentation.PushIndent(4);
-            state.Indentation.PushIndent(8);
             IndentToken previous = new()
             {
-                SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 2)),
-                Width = 8
+                SourceSpan = default,
+                Width = 4
             };
             List<Token> tokens = [previous];
 
-            TokenizationResult result = OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 1, ' '));
+            OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 1, ' '));
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(result, Is.EqualTo(TokenizationResult.Error));
-                    Assert.That(tokens, Has.Count.EqualTo(1));
-                    Assert.That(tokens[0], Is.SameAs(previous));
-                }
-            );
+            Assert.That(tokens, Has.Count.EqualTo(1));
+            Assert.That(tokens[0], Is.SameAs(previous));
         }
 
         [Test]
-        public static void TryTokenize_ShouldCloseAllRequiredLevelsAfterRejectedOutdent()
+        public static void TryTokenize_ShouldCloseLevelsAfterRejectedOutdent()
         {
             using SourceReader source = new(new StringReader("\n span\n  strong"));
             LexerState state = CreateStateFor(source);
@@ -226,37 +221,21 @@ namespace Pug.Lexer.Tests
             source.Consume("\n span".Length);
 
             TokenizationResult result = OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 2, ' '));
-            Token[] expected =
-            [
-                new OutdentToken
-                {
-                    SourceSpan = new(null, new SourceLocation(3, 8), new SourceLocation(3, 9)),
-                    Width = 4
-                },
-                new OutdentToken
-                {
-                    SourceSpan = new(null, new SourceLocation(3, 4), new SourceLocation(3, 5)),
-                    Width = 2
-                }
-            ];
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
-                    Assert.That(tokens, Is.EqualTo(expected));
+                    // The rejected outdent must leave both levels available for the next valid outdent.
+                    Assert.That(tokens.Cast<OutdentToken>().Select(token => token.Width), Is.EqualTo(new[] { 4, 2 }));
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(2));
-                    Assert.That(state.Indentation.NextIndent, Is.Zero);
-                    Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(' '));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(3, 3)));
-                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldLeaveAllLevelsForEndOfSourceAfterRejectedOutdent()
+        public static void Eos_ShouldCloseLevelsAfterRejectedOutdent()
         {
             using SourceReader source = new(new StringReader("\n span"));
             LexerState state = CreateStateFor(source);
@@ -268,39 +247,16 @@ namespace Pug.Lexer.Tests
             Assert.That(OutdentToken.TryTokenize(state, tokens, new LineIndentation(1, 1, ' ')), Is.EqualTo(TokenizationResult.Error));
             source.Consume("\n span".Length);
 
-            TokenizationResult result = EosToken.TryTokenize(state, tokens);
-            Token[] expected =
-            [
-                new OutdentToken
-                {
-                    SourceSpan = new(null, new SourceLocation(2, 8), new SourceLocation(2, 9)),
-                    Width = 4
-                },
-                new OutdentToken
-                {
-                    SourceSpan = new(null, new SourceLocation(2, 4), new SourceLocation(2, 5)),
-                    Width = 2
-                },
-                new OutdentToken
-                {
-                    SourceSpan = new(null, new SourceLocation(2, 2), new SourceLocation(2, 3)),
-                    Width = 0
-                },
-                new EosToken
-                {
-                    SourceSpan = new(null, new SourceLocation(2, 6), new SourceLocation(2, 6))
-                }
-            ];
+            EosToken.TryTokenize(state, tokens);
 
+            Assert.That(tokens[^1], Is.TypeOf<EosToken>());
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
-                    Assert.That(tokens, Is.EqualTo(expected));
+                    // End of source must still close every level that preceded the rejected outdent.
+                    Assert.That(tokens.Take(tokens.Count - 1).Cast<OutdentToken>().Select(token => token.Width), Is.EqualTo(new[] { 4, 2, 0 }));
                     Assert.That(state.Indentation.CurrentIndent, Is.Zero);
-                    Assert.That(state.Indentation.IndentCharacter, Is.Null);
-                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }

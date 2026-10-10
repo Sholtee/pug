@@ -229,15 +229,32 @@ namespace Pug.Lexer.Tests
         [TestCase(" \tclass=GetValue(, next=\"ok\")", 18)]
         [TestCase(" \tclass=(value + ), next=\"ok\")", 18)]
         [TestCase(" \tclass=[1, , 2], next=\"ok\")", 13)]
-        public static void TryTokenize_ShouldRejectMalformedNestedValueWithoutGuessingAttributeBoundary(string input, int expectedColumn)
+        public static void TryTokenize_ShouldLocateNestedValueError(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
 
-            TokenizationResult result = AttributeToken.TryTokenize(state, out AttributeToken token);
+            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
-            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        [TestCase(" \tclass=GetValue(, next=\"ok\")")]
+        [TestCase(" \tclass=(value + ), next=\"ok\")")]
+        [TestCase(" \tclass=[1, , 2], next=\"ok\")")]
+        [TestCase("  class=value; next=\"ok\")")]
+        public static void TryTokenize_ShouldPreserveSourceOnInvalidValue(string attribute)
+        {
+            using SourceReader source = new(new StringReader("p\n" + attribute));
+            source.Consume(2);
+
+            TokenizationResult result = AttributeToken.TryTokenize(CreateStateFor(source), out AttributeToken token);
 
             Assert.Multiple
             (
@@ -245,41 +262,22 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(result, Is.EqualTo(TokenizationResult.Error));
                     Assert.That(token, Is.Null);
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(error.Document, Is.SameAs(source.Document));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+                    // A nested comma or closer cannot safely identify the next attribute after an error.
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
                 }
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportInvalidBoundaryAtCurrentSourceLocationWithoutConsumingAttribute()
+        public static void TryTokenize_ShouldLocateInvalidBoundary()
         {
-            const string c_attribute = "  class=value; next=\"ok\")";
-            using SourceReader source = new(new StringReader("p\n" + c_attribute));
+            using SourceReader source = new(new StringReader("p\n  class=value; next=\"ok\")"));
             source.Consume(2);
-            LexerState state = CreateStateFor(source);
 
-            TokenizationResult result = AttributeToken.TryTokenize(state, out AttributeToken token);
+            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
-            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(result, Is.EqualTo(TokenizationResult.Error));
-                    Assert.That(token, Is.Null);
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 14)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(source.Read(0, c_attribute.Length).ToString(), Is.EqualTo(c_attribute));
-                }
-            );
+            // The semicolon is invalid at the attribute boundary, on the reader's current line.
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 14)));
         }
 
         [Test]

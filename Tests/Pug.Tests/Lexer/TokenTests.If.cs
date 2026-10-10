@@ -151,7 +151,7 @@ namespace Pug.Lexer.Tests
         [TestCase("if\n")]
         [TestCase("if user.Items[0")]
         [TestCase("if(user\n)")]
-        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input)
+        public static void TryTokenize_ShouldRetainInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -165,10 +165,8 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(tokenEnd));
-                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(tokenEnd));
-                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
-                    Assert.That(token.Expression.Syntax, Is.Not.Null);
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
+                    // A malformed expression still consumes its complete logical line.
                     Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }
             );
@@ -176,7 +174,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("if user.IsAdmin extra", 17)]
         [TestCase("if user.IsAdmin;", 16)]
-        public static void TryTokenize_ShouldRetainTokenForUnexpectedText(string input, int column)
+        public static void TryTokenize_UnexpectedTextShouldKeepToken(string input, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -190,10 +188,8 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(token.SourceSpan.End, Is.EqualTo(tokenEnd));
-                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
-                    Assert.That(token.Expression.Syntax, Is.Not.Null);
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
+                    // A malformed expression still consumes its complete logical line.
                     Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }
             );

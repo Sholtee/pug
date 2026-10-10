@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("{...}", true, 5)]
         [TestCase("{!...}", false, 6)]
-        public static void TryTokenize_ShouldRetainEmptyExpressionWithRecognizedCloser(string input, bool mustEscape, int expectedColumn)
+        public static void TryTokenize_ShouldRetainEmptyExpression(string input, bool mustEscape, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -43,6 +43,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
+                    // The closer gives the token a boundary even though its expression is missing.
                     Assert.That(token.Expression.Syntax.IsMissing, Is.True);
                     Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
                     Assert.That(token.HasFollowingItem, Is.False);
