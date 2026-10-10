@@ -250,6 +250,9 @@ namespace Pug.Lexer.Tests
         {
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
+            SourceLocation
+                errorLocation = source.GetLocation(remainingStart),
+                endLocation = source.GetLocation(input.Length);
 
             SourceDiagnostic error = AssertLexingError(source);
 
@@ -257,12 +260,14 @@ namespace Pug.Lexer.Tests
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
                 Assert.That(error.Message, Does.Contain(expectedTokenName));
 
-            Assert.That(error.Location, Is.EqualTo(source.Location));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, remainingStart + 1)));
-            Assert.That
+            Assert.Multiple
             (
-                source.Read(0, input.Length - remainingStart).ToString(),
-                Is.EqualTo(input.Substring(remainingStart))
+                () =>
+                {
+                    Assert.That(error.Location, Is.EqualTo(errorLocation));
+                    Assert.That(source.Location, Is.EqualTo(endLocation));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
             );
         }
 

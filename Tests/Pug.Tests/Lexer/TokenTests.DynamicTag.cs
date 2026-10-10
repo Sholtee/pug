@@ -32,6 +32,27 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [Test]
+        public static void TryTokenize_ShouldRetainEmptyExpressionWithRecognizedCloser()
+        {
+            using SourceReader source = new(new StringReader("#{}"));
+
+            DynamicTagToken token = AssertTokenizesWithError<DynamicTagToken>(CreateStateFor(source), out SourceDiagnostic error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 3)));
+                }
+            );
+        }
+
         [TestCase("")]
         [TestCase(".class")]
         [TestCase("(id=\"tag\")")]
@@ -84,7 +105,6 @@ namespace Pug.Lexer.Tests
             AssertRejects<DynamicTagToken>(CreateStateFor(source));
         }
 
-        [TestCase("#{}", 3)]
         [TestCase("#{", 3)]
         [TestCase("#{tagName", 10)]
         [TestCase("#{tagName)", 10)]
@@ -105,7 +125,6 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("#{}")]
         [TestCase("#{tagName")]
         public static void TryTokenize_ShouldPreserveSourceOnInvalidExpression(string input)
         {

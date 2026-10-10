@@ -184,26 +184,134 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item) in items[0", 28)]
         [TestCase("each (Item item) in (items\n)", 27)]
         [TestCase("each (Item item) in items trailing", 27)]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+            SourceLocation expectedEnd = GetLineEndLocation(source, input);
 
-            SourceDiagnostic error = AssertReportsError<EachToken>(CreateStateFor(source));
+            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+            Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(token.Value.ToString(), Is.EqualTo("Item item"));
+                    Assert.That(token.Key, Is.Null);
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(expectedEnd));
+                    Assert.That(source.Location, Is.EqualTo(expectedEnd));
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
         }
 
+        [TestCase("each")]
+        [TestCase("for")]
+        public static void TryTokenize_ShouldPreserveDeclarationsWhenIterableIsMissing(string keyword)
+        {
+            string input = $"{keyword} (Item item, int index) in ";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Value.ToString(), Is.EqualTo("Item item"));
+                    Assert.That(token.Key?.ToString(), Is.EqualTo("int index"));
+                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+                }
+            );
+        }
+
+        [TestCase("items trailing: p= item", false)]
+        [TestCase("items + : p= item", true)]
+        public static void TryTokenize_ShouldConsumeMalformedIterableIncludingApparentBlockExpansion(string iterable, bool endsWithMissingToken)
+        {
+            string tokenText = $"each (Item item) in {iterable}";
+            using SourceReader source = new(new StringReader(tokenText + "\np Next"));
+            LexerState state = CreateStateFor(source);
+
+            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.EqualTo(endsWithMissingToken));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, tokenText.Length + 1)));
+                    Assert.That(source.Peek(0), Is.EqualTo('\n'));
+                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+                    Assert.That(state.Diagnostics.ToReadOnlyList()[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldRetainMalformedContinuedIterableAndStopBeforeNextStatement(string lineBreak)
+        {
+            const string c_secondLine = "    0";
+            string input = "each (Item item) in items[`" + lineBreak + c_secondLine + lineBreak + "p Next";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            TokenizationResult result = EachToken.TryTokenize(state, out EachToken token);
+
+            Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.Syntax.ContainsDiagnostics, Is.True);
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, c_secondLine.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+                    Assert.That(state.Diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(new SourceLocation(2, c_secondLine.Length + 1)));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldStopBeforeBlockExpansionAfterContinuedIterable(string lineBreak)
+        {
+            const string c_secondLine = "    item)";
+            string
+                input = "each (Item item) in GetItems(`" + lineBreak + c_secondLine + ": p= item",
+                expectedExpression = "GetItems( " + lineBreak + c_secondLine;
+
+            using SourceReader source = new(new StringReader(input));
+
+            AssertExpressionToken<EachToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(2, c_secondLine.Length + 1),
+                expectedExpression
+            );
+            Assert.That(source.Peek(0), Is.EqualTo(':'));
+        }
+
         [TestCase("each (var item) in items")]
         [TestCase("each (Item item) of items")]
-        [TestCase("each (Item item) in items[0")]
-        [TestCase("each (Item item) in items trailing")]
         public static void TryTokenize_ShouldPreserveSourceOnError(string input)
         {
             using SourceReader source = new(new StringReader(input));

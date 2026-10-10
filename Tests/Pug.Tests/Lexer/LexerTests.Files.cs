@@ -74,8 +74,9 @@ namespace Pug.Lexer.Tests
             {
                 if (typeof(Token).IsAssignableFrom(typeInfo.Type))
                 {
-                    JsonPropertyInfo sourceSpan = typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan));
-                    typeInfo.Properties.Remove(sourceSpan);
+                    typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan)));
+                    typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.Diagnostics)));
+                    typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.HasErrors)));
 
                     JsonPropertyInfo start = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.Start));
                     start.Get = static instance => ((Token) instance).SourceSpan.Start;
@@ -85,6 +86,9 @@ namespace Pug.Lexer.Tests
                     end.Get = static instance => ((Token) instance).SourceSpan.End;
                     typeInfo.Properties.Add(end);
                 }
+
+                if (typeInfo.Type == typeof(AttributeToken))
+                    typeInfo.Properties.Single(static property => property.Name == nameof(AttributeToken.NameQuote)).ShouldSerialize = static (_, value) => value is not null;
 
                 if (typeInfo.Type != typeof(Token))
                     return;
@@ -131,20 +135,25 @@ namespace Pug.Lexer.Tests
         private static JsonNode? CreateSnapshot(string pugFile)
         {
             using TextReader reader = new StreamReader(pugFile);
-            using SourceReader source = new(reader);
+            using SourceReader source = new(reader, new SourceDocument(Path.GetFileNameWithoutExtension(pugFile), pugFile));
             DiagnosticBag diagnostics = new();
-            List<Token> tokens = Lexer.Tokenize(source, diagnostics).ToList();
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
 
             if (diagnostics.HasErrors)
             {
-                SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
+                JsonArray errors = [];
 
-                return new JsonObject
+                foreach (SourceDiagnostic diagnostic in diagnostics.ToReadOnlyList())
                 {
-                    [nameof(SourceDiagnostic.Severity)] = diagnostic.Severity.ToString(),
-                    [nameof(SourceDiagnostic.Message)] = diagnostic.Message,
-                    [nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions)
-                };
+                    errors.Add(new JsonObject
+                    {
+                        [nameof(SourceDiagnostic.Severity)] = diagnostic.Severity.ToString(),
+                        [nameof(SourceDiagnostic.Message)] = diagnostic.Message,
+                        [nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions)
+                    });
+                }
+
+                return errors;
             }
 
             return JsonSerializer.SerializeToNode(tokens, s_serializerOptions);

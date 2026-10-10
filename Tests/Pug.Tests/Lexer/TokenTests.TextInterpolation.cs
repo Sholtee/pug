@@ -34,6 +34,29 @@ namespace Pug.Lexer.Tests
             Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
         }
 
+        [TestCase("#{}", true)]
+        [TestCase("!{}", false)]
+        public static void TryTokenize_ShouldRetainEmptyExpressionWithRecognizedCloser(string input, bool mustEscape)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            TextInterpolationToken token = AssertTokenizesWithError<TextInterpolationToken>(CreateStateFor(source), out SourceDiagnostic error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
+                    Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 3)));
+                }
+            );
+        }
+
         [TestCase("#{name}!", '!')]
         [TestCase("!{html}!", '!')]
         [TestCase("#{name}\nnext", '\n')]
@@ -70,8 +93,6 @@ namespace Pug.Lexer.Tests
             AssertRejects<TextInterpolationToken>(CreateStateFor(source));
         }
 
-        [TestCase("#{}", 3)]
-        [TestCase("!{}", 3)]
         [TestCase("#{name", 7)]
         [TestCase("!{html", 7)]
         [TestCase("#{name\n}", 7)]

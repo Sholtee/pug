@@ -112,11 +112,13 @@ namespace Pug.Lexer.Tests
         [TestCase("while user.Items[0", 19)]
         [TestCase("while user.HasItems junk", 21)]
         [TestCase("while user.HasItems\rnext", 20)]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input, int column)
+        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input, int column)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<WhileToken>(CreateStateFor(source));
+            SourceLocation tokenEnd = GetLineEndLocation(source, input);
+
+            WhileToken token = AssertTokenizesWithError<WhileToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
@@ -124,7 +126,11 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
+                    Assert.That(token.Expression.Syntax, Is.Not.Null);
+                    Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }
             );
         }

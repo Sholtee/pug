@@ -31,6 +31,30 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("{...}", true, 5)]
+        [TestCase("{!...}", false, 6)]
+        public static void TryTokenize_ShouldRetainEmptyExpressionWithRecognizedCloser(string input, bool mustEscape, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AttributeSpreadToken token = AssertTokenizesWithError<AttributeSpreadToken>(CreateStateFor(source), out SourceDiagnostic error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
+                    Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(token.HasFollowingItem, Is.False);
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
         [TestCase("{...attrs}", true)]
         [TestCase("{!...attrs}", false)]
         public static void TryTokenize_ShouldSetEscaping(string input, bool mustEscape)
@@ -193,8 +217,6 @@ namespace Pug.Lexer.Tests
             AssertRejects<AttributeSpreadToken>(CreateStateFor(source));
         }
 
-        [TestCase("{...}", 5)]
-        [TestCase("{!...}", 6)]
         [TestCase("{...attrs", 10)]
         [TestCase("{!...attrs", 11)]
         [TestCase("{...value;next}", 10)]

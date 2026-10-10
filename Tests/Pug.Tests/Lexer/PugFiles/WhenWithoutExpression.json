@@ -1,8 +1,10 @@
-{
-  "Severity": "Error",
-  "Message": "Invalid expression.",
-  "Location": {
-    "Line": 1,
-    "Column": 5
+[
+  {
+    "Severity": "Error",
+    "Message": "Invalid expression.",
+    "Location": {
+      "Line": 1,
+      "Column": 5
+    }
   }
-}
+]

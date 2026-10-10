@@ -210,8 +210,25 @@ namespace Pug.Lexer.Tests
         public static void Lexer_ShouldRejectLineEndingBeforeTagInterpolationEnd(string input)
         {
             using SourceReader source = new(new StringReader(input));
+            SourceLocation
+                firstErrorLocation = source.GetLocation(input.IndexOfAny(['\r', '\n'])),
+                closerLocation = source.GetLocation(input.Length - 1);
+            DiagnosticBag diagnostics = new();
 
-            AssertLexingError(source);
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            SourceDiagnostic[] errors = diagnostics.ToReadOnlyList().ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(2));
+                    Assert.That(errors[0].Location, Is.EqualTo(firstErrorLocation));
+                    Assert.That(errors[1].Location, Is.EqualTo(closerLocation));
+                    Assert.That(tokens.OfType<ErrorToken>().Count(), Is.EqualTo(2));
+                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                }
+            );
         }
     }
 }

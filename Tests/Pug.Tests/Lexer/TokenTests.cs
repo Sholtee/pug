@@ -85,6 +85,29 @@ namespace Pug.Lexer.Tests
             return tokens.ToArray();
         }
 
+        protected static TToken AssertTokenizesWithError<TToken>(LexerState state, out SourceDiagnostic error) where TToken : Token
+        {
+            List<Token> tokens = [];
+            TokenizationResult result = Tokenizer<TToken>.TryTokenize(state, tokens);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
+                    Assert.That(tokens, Has.Count.EqualTo(1));
+                    Assert.That(tokens, Has.All.TypeOf<TToken>());
+                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                }
+            );
+
+            error = state.Diagnostics.ToReadOnlyList().Single();
+            Assert.That(error.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+            Assert.That(error.Document, Is.SameAs(state.Source.Document));
+            return (TToken) tokens.Single();
+        }
+
         protected static void AssertRejects<TToken>(LexerState state) where TToken : Token
         {
             List<Token> tokens = [];
@@ -128,12 +151,21 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
 
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(tokens.OfType<EosToken>(), Is.Empty);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
+                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(tokens.Any(static token => token.HasErrors), Is.True);
+                }
+            );
 
             SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
             Assert.That(diagnostic.Document, Is.SameAs(source.Document));
+            Assert.That(tokens.Any(token => token.Diagnostics.Contains(diagnostic)), Is.True);
             return diagnostic;
         }
 

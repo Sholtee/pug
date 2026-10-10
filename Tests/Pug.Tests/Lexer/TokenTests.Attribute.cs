@@ -226,6 +226,62 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase(" \tclass=GetValue(, next=\"ok\")", 18)]
+        [TestCase(" \tclass=(value + ), next=\"ok\")", 18)]
+        [TestCase(" \tclass=[1, , 2], next=\"ok\")", 13)]
+        public static void TryTokenize_ShouldRejectMalformedNestedValueWithoutGuessingAttributeBoundary(string input, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            TokenizationResult result = AttributeToken.TryTokenize(state, out AttributeToken token);
+
+            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Error));
+                    Assert.That(token, Is.Null);
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(error.Document, Is.SameAs(source.Document));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReportInvalidBoundaryAtCurrentSourceLocationWithoutConsumingAttribute()
+        {
+            const string c_attribute = "  class=value; next=\"ok\")";
+            using SourceReader source = new(new StringReader("p\n" + c_attribute));
+            source.Consume(2);
+            LexerState state = CreateStateFor(source);
+
+            TokenizationResult result = AttributeToken.TryTokenize(state, out AttributeToken token);
+
+            Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList()[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.EqualTo(TokenizationResult.Error));
+                    Assert.That(token, Is.Null);
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 14)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(source.Read(0, c_attribute.Length).ToString(), Is.EqualTo(c_attribute));
+                }
+            );
+        }
+
         [Test]
         public static void TryTokenize_ShouldRemoveQuotesFromAttributeName()
         {

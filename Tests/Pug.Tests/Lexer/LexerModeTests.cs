@@ -173,5 +173,77 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
             Assert.That(source.Read(0, 1).ToString(), Is.EqualTo("?"));
         }
+
+        [TestCase(SourceDiagnosticSeverity.Warning, false)]
+        [TestCase(SourceDiagnosticSeverity.Error, true)]
+        public static void Register_MatchedTokenShouldAttachOnlyItsAttemptDiagnostics(SourceDiagnosticSeverity severity, bool hasErrors)
+        {
+            using SourceReader source = new(new StringReader(".example"));
+            DiagnosticBag diagnostics = new();
+            SourceDiagnostic
+                prior = new("Earlier error", SourceDiagnosticSeverity.Error),
+                first = new("First diagnostic", severity),
+                second = new("Second diagnostic", severity);
+
+            diagnostics.Add(prior);
+            LexerMode mode = new LexerMode().Register<ClassToken>
+            (
+                (LexerState state, out ClassToken token) =>
+                {
+                    TokenizationResult result = ClassToken.TryTokenize(state, out token);
+                    state.Diagnostics.Add(first);
+                    state.Diagnostics.Add(second);
+                    return result;
+                }
+            );
+            List<Token> tokens = [];
+
+            mode.TryTokenize(new LexerState(source, diagnostics), tokens, out _);
+
+            Assert.That(tokens, Has.Count.EqualTo(1));
+            Assert.That(tokens[0], Is.TypeOf<ClassToken>());
+            ClassToken recognizedToken = (ClassToken) tokens[0];
+            IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(recognizedToken.Value, Is.EqualTo("example"));
+                    Assert.That(recognizedToken.Diagnostics, Has.Count.EqualTo(2));
+                    Assert.That(recognizedToken.Diagnostics[0], Is.SameAs(first));
+                    Assert.That(recognizedToken.Diagnostics[1], Is.SameAs(second));
+                    Assert.That(recognizedToken.HasErrors, Is.EqualTo(hasErrors));
+                    Assert.That(reported, Has.Count.EqualTo(3));
+                    Assert.That(reported[0], Is.SameAs(prior));
+                    Assert.That(reported[1], Is.SameAs(recognizedToken.Diagnostics[0]));
+                    Assert.That(reported[2], Is.SameAs(recognizedToken.Diagnostics[1]));
+                }
+            );
+        }
+
+        [TestCase(TokenizationResult.NoMatch)]
+        [TestCase(TokenizationResult.Error)]
+        public static void Register_UnsuccessfulAttemptShouldNotPublishItsOutToken(TokenizationResult result)
+        {
+            using SourceReader source = new(new StringReader(".example"));
+            ClassToken unexpectedToken = new()
+            {
+                Value = "example",
+                SourceSpan = new(source.Document, source.Location, source.Location)
+            };
+            LexerMode mode = new LexerMode().Register<ClassToken>
+            (
+                (LexerState state, out ClassToken token) =>
+                {
+                    token = unexpectedToken;
+                    return result;
+                }
+            );
+            List<Token> tokens = [];
+
+            mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out _);
+
+            Assert.That(tokens, Is.Empty);
+        }
     }
 }

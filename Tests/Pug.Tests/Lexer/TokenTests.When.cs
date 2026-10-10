@@ -117,30 +117,36 @@ namespace Pug.Lexer.Tests
         [TestCase("when\t")]
         [TestCase("when\n")]
         [TestCase("when Model.Items[0")]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input)
+        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<WhenToken>(CreateStateFor(source));
+            SourceLocation tokenEnd = GetLineEndLocation(source, input);
+
+            WhenToken token = AssertTokenizesWithError<WhenToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(error.Location, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
+                    Assert.That(token.Expression.Syntax, Is.Not.Null);
+                    Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportTrailingContent()
+        public static void TryTokenize_ShouldRetainTokenForTrailingContent()
         {
             const string c_input = "when Role.Admin garbage";
             using SourceReader source = new(new StringReader(c_input));
 
-            SourceDiagnostic error = AssertReportsError<WhenToken>(CreateStateFor(source));
+            WhenToken token = AssertTokenizesWithError<WhenToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
@@ -148,7 +154,10 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 17)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.Expression.Syntax.ToFullString(), Is.EqualTo("Role.Admin"));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                 }
             );
         }

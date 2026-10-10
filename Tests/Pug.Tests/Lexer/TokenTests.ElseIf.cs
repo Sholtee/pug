@@ -89,29 +89,36 @@ namespace Pug.Lexer.Tests
         [TestCase("else if\n")]
         [TestCase("else if user.Items[0")]
         [TestCase("else if ready\rnext")]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input)
+        public static void TryTokenize_ShouldRetainTokenForInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<ElseIfToken>(CreateStateFor(source));
+            SourceLocation tokenEnd = GetLineEndLocation(source, input);
+
+            ElseIfToken token = AssertTokenizesWithError<ElseIfToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Location, Is.EqualTo(GetLineEndLocation(source, input)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(error.Location, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan.Document, Is.SameAs(source.Document));
+                    Assert.That(token.Expression.Syntax, Is.Not.Null);
+                    Assert.That(source.Location, Is.EqualTo(tokenEnd));
                 }
             );
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportUnexpectedSuffix()
+        public static void TryTokenize_ShouldRetainTokenForUnexpectedSuffix()
         {
-            using SourceReader source = new(new StringReader("else if true extra"));
+            const string c_input = "else if true extra";
+            using SourceReader source = new(new StringReader(c_input));
 
-            SourceDiagnostic error = AssertReportsError<ElseIfToken>(CreateStateFor(source));
+            ElseIfToken token = AssertTokenizesWithError<ElseIfToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
@@ -119,7 +126,10 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 14)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.Expression.Syntax.ToFullString(), Is.EqualTo("true"));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, c_input.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                 }
             );
         }
