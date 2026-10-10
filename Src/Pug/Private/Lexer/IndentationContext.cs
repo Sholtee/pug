@@ -30,6 +30,22 @@ namespace Pug.Lexer
         public int NextIndent => _indentStack.Count > 1 ? _indentStack[^2] : 0;
 
         /// <summary>
+        /// Determines whether an indentation width belongs to an active block.
+        /// </summary>
+        /// <param name="indents">The indentation width to inspect.</param>
+        public bool ContainsIndent(int indents) => _indentStack.Contains(indents);
+
+        /// <summary>
+        /// Gets the active indentation widths surrounding an unrecognized outdent width.
+        /// </summary>
+        /// <param name="indents">An unrecognized indentation width below the current width.</param>
+        public (int Lower, int Upper) GetIndentBounds(int indents)
+        {
+            int upperIndex = ~_indentStack.BinarySearch(indents);
+            return (_indentStack[upperIndex - 1], _indentStack[upperIndex]);
+        }
+
+        /// <summary>
         /// Pushes a new indentation width onto the stack.
         /// </summary>
         /// <param name="indents">The indentation width for the nested block.</param>

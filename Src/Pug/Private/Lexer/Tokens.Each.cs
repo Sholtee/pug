@@ -50,6 +50,8 @@ namespace Pug.Lexer
                 return false;
             }
 
+            // TODO: Retain malformed declarations when a real closing ')' and the following 'in'
+            // identify the iterable, and the value/optional-key declaration shape remains trustworthy.
             ParameterListSyntax declarations = SyntaxFactory.ParseParameterList
             (
                 // Read to the line boundary so Roslyn can find the matching close parenthesis when parameter types contain nested parentheses.
@@ -157,21 +159,7 @@ namespace Pug.Lexer
 
             SkipInlineWhitespaces();
 
-            if (!TryReadExpression(state, offset, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? expression, out offset))
-                return TokenizationResult.Error;
-
-            offset += source.Skip(offset, c_inlineWhitespaceCharacters);
-
-            if (!source.IsEndOfLine(offset) && source.Peek(offset) is not ':')
-            {
-                state.Diagnostics.AddError
-                (
-                    Resources.ValueToken_InvalidExpression,
-                    source.GetLocation(offset),
-                    source.Document
-                );
-                return TokenizationResult.Error;
-            }
+            ReadBlockExpression(state, offset, out CSharpSyntax<ExpressionSyntax> expression, out offset);
 
             token = new EachToken
             {

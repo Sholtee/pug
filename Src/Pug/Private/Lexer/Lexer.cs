@@ -17,8 +17,8 @@ namespace Pug.Lexer
     /// Extracts tokens from source text.
     /// </summary>
     /// <remarks>
-    /// Tokenization stops after reporting an error. Consumers must check the diagnostic collection
-    /// before treating the token sequence as complete.
+    /// Tokenization accumulates source errors and recovers to subsequent statements during enumeration.
+    /// Consumers must check the diagnostic collection before using the recovered token sequence.
     /// Existing diagnostics do not affect token recognition.
     /// </remarks>
     internal static class Lexer
@@ -91,11 +91,14 @@ namespace Pug.Lexer
 
                 tokens.Clear();
 
-                switch (mode.TryTokenize(state, tokens, out LexerMode nextMode))
-                {
-                    case TokenizationResult.Error:
-                        yield break;
+                SourceLocation errorStart = source.Location;
+                int
+                    recoveryIndent = state.Indentation.CurrentIndent,
+                    diagnosticStart = diagnostics.Count;
+                TokenizationResult result = mode.TryTokenize(state, tokens, out LexerMode nextMode);
 
+                switch (result)
+                {
                     case TokenizationResult.NoMatch:
                         diagnostics.AddError
                         (
@@ -108,7 +111,19 @@ namespace Pug.Lexer
                             source.Location,
                             source.Document
                         );
-                        yield break;
+                        goto case TokenizationResult.Error;
+
+                    case TokenizationResult.Error:
+                        yield return ErrorToken.RecoverToStatementBoundary
+                        (
+                            state,
+                            errorStart,
+                            recoveryIndent,
+                            diagnosticStart,
+                            cancellationToken
+                        );
+                        mode = LexerMode.Statement;
+                        break;
 
                     case TokenizationResult.Matched:
                         for (int index = 0; index < tokens.Count; index++)

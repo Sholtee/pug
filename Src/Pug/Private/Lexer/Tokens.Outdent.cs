@@ -24,27 +24,29 @@ namespace Pug.Lexer
             if (indentation.CurrentIndent <= lineIndentation.Indents)
                 return TokenizationResult.NoMatch;
 
+            if (!indentation.ContainsIndent(lineIndentation.Indents))
+            {
+                (int lowerIndent, int upperIndent) = indentation.GetIndentBounds(lineIndentation.Indents);
+
+                state.Diagnostics.AddError
+                (
+                    string.Format
+                    (
+                        Resources.Culture,
+                        Resources.IndentToken_InconsistentIndentation,
+                        lowerIndent,
+                        upperIndent
+                    ),
+                    state.Source.GetLocation(lineIndentation.PrefixLength),
+                    state.Source.Document
+                );
+                return TokenizationResult.Error;
+            }
+
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
-                if (indentation.NextIndent < lineIndentation.Indents)
-                {
-                    state.Diagnostics.AddError
-                    (
-                        string.Format
-                        (
-                            Resources.Culture,
-                            Resources.IndentToken_InconsistentIndentation,
-                            indentation.NextIndent,
-                            indentation.CurrentIndent
-                        ),
-                        state.Source.Location,
-                        state.Source.Document
-                    );
-                    return TokenizationResult.Error;
-                }
-
                 // Emit before popping so the span marks the indentation column being closed.
                 tokens.Add
                 (

@@ -77,6 +77,8 @@ namespace Pug.Lexer
                     return TokenizationResult.NoMatch;
             }
 
+            // TODO: Retain malformed values only when a C# aware boundary identifies the next
+            // attribute or list closer without consuming them as part of the expression.
             if (!TryReadExpression
             (
                 state,

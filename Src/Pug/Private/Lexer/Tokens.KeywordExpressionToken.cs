@@ -9,8 +9,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Properties;
-
     /// <summary>
     /// Base type for keyword tokens that capture a C# expression from their source line.
     /// </summary>
@@ -41,32 +39,15 @@ namespace Pug.Lexer
             if (next is not (-1 or '(') && c_whitespaceCharacters.AsSpan().IndexOf((char) next) < 0)
                 return TokenizationResult.NoMatch;
 
-            if (!TryReadExpression
-            (
-                state,
-                keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),
-                consumeFullText: !allowBlockExpansion,
-                out expression!,
-                out tokenEnd
-            ))
-                return TokenizationResult.Error;
+            int expressionStart = keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters);
 
             if (allowBlockExpansion)
             {
-                tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
-
-                if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
-                {
-                    state.Diagnostics.AddError
-                    (
-                        Resources.ValueToken_InvalidExpression,
-                        source.GetLocation(tokenEnd),
-                        source.Document
-                    );
-                    return TokenizationResult.Error;
-                }
+                ReadBlockExpression(state, expressionStart, out expression, out tokenEnd);
+                return TokenizationResult.Matched;
             }
 
+            ReadLineExpression(state, expressionStart, out expression, out tokenEnd);
             return TokenizationResult.Matched;
         }
         #endregion
