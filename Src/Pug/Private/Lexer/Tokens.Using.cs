@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -22,10 +21,13 @@ namespace Pug.Lexer
         private const string c_keyword = "using";
 
         #region Private
-        private static bool TryParseNamespace(LexerState state, string value, int valueStart, [NotNullWhen(true)] out NameSyntax? name)
+        private static NameSyntax ParseNamespace(LexerState state, string value, int valueStart)
         {
             SourceReader source = state.Source;
-            name = SyntaxFactory.ParseName(value, offset: 0, consumeFullText: true);
+            NameSyntax name = SyntaxFactory.ParseName(value, offset: 0, consumeFullText: true);
+
+            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+                return name;
 
             int? errorOffset = name.IsMissing
                 ? 0
@@ -55,31 +57,25 @@ namespace Pug.Lexer
                     source.GetLocation(valueStart + offset),
                     source.Document
                 );
-                name = null;
-                return false;
             }
 
-            return true;
+            return name;
         }
         #endregion
 
         public static TokenizationResult TryTokenize(LexerState state, out UsingToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
+            {
+                token = null!;
                 return TokenizationResult.NoMatch;
-
-            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
-                return TokenizationResult.Error;
-
-            if (!TryParseNamespace(state, value, valueStart, out NameSyntax? name))
-                return TokenizationResult.Error;
+            }
 
             token = new UsingToken
             {
-                Value = name,
+                Value = ParseNamespace(state, value, valueStart),
                 SourceSpan = new
                 (
                     source.Document,

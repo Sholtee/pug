@@ -74,16 +74,17 @@ namespace Pug.Lexer.Tests
         [TestCase("using static System.Math", 7)]
         [TestCase("using Alias = System.Text", 13)]
         [TestCase("using System..Text", 14)]
-        public static void TryTokenize_ShouldRejectInvalidNamespace(string input, int expectedColumn)
+        public static void TryTokenize_ShouldRetainInvalidNamespace(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(token.Value.ContainsDiagnostics, Is.True);
                     Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
@@ -96,7 +97,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
@@ -107,20 +108,34 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("p\n  using System;"));
             source.Consume(4);
 
-            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 15)));
         }
 
-        [TestCase("using System;")]
-        [TestCase("using ")]
-        public static void TryTokenize_ShouldPreserveSourceOnError(string input)
+        [TestCase("using System;", "")]
+        [TestCase("using System;", "\n")]
+        [TestCase("using System;", "\r\n")]
+        [TestCase("using ", "")]
+        [TestCase("using ", "\n")]
+        [TestCase("using ", "\r\n")]
+        public static void TryTokenize_ShouldConsumeInvalidImport(string input, string lineBreak)
         {
-            using SourceReader source = new(new StringReader(input));
+            string suffix = lineBreak.Length is 0 ? string.Empty : lineBreak + "p Next";
+            using SourceReader source = new(new StringReader(input + suffix));
 
-            AssertReportsError<UsingToken>(CreateStateFor(source));
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
 
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                    Assert.That(source.Read(0, suffix.Length).ToString(), Is.EqualTo(suffix));
+                }
+            );
         }
 
         [TestCase("using", 6)]
@@ -129,16 +144,17 @@ namespace Pug.Lexer.Tests
         [TestCase("using \t", 8)]
         [TestCase("using\n", 6)]
         [TestCase("using\r\n", 6)]
-        public static void TryTokenize_ShouldRejectEmptyValue(string input, int expectedColumn)
+        public static void TryTokenize_ShouldRetainMissingNamespace(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<UsingToken>(CreateStateFor(source));
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(token.Value.IsMissing, Is.True);
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
@@ -166,6 +182,55 @@ namespace Pug.Lexer.Tests
                 expected = ["System", "System.Linq"];
 
             Assert.That(namespaces, Is.EqualTo(expected));
+        }
+
+        [TestCase("using System..Text")]
+        [TestCase("using")]
+        [TestCase("using /* comment */")]
+        public static void Tokenize_InvalidImportShouldKeepFollowingImportsInPreamble(string invalidImport)
+        {
+            using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            UsingToken[] imports = tokens.OfType<UsingToken>().ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(imports, Has.Length.EqualTo(2));
+                    Assert.That(imports.Last().Value.ToFullString(), Is.EqualTo("System.Linq"));
+                    Assert.That(imports.Last().HasErrors, Is.False);
+                    Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "p" }));
+                    Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
+                }
+            );
+        }
+
+        [Test]
+        public static void Tokenize_ShouldAssignInvalidImportDiagnosticsToTheirTokens()
+        {
+            using SourceReader source = new(new StringReader("using System..Text\nusing\nusing System.Linq"));
+            DiagnosticBag diagnostics = new();
+
+            UsingToken[] imports = Lexer.Tokenize(source, diagnostics).OfType<UsingToken>().ToArray();
+            SourceDiagnostic[] errors = diagnostics.ToReadOnlyList().ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(imports, Has.Length.EqualTo(3));
+                    Assert.That(errors, Has.Length.EqualTo(2));
+                    Assert.That(imports[0].HasErrors, Is.True);
+                    Assert.That(imports[0].Diagnostics.Single(), Is.SameAs(errors[0]));
+                    Assert.That(imports[1].HasErrors, Is.True);
+                    Assert.That(imports[1].Diagnostics.Single(), Is.SameAs(errors[1]));
+                    Assert.That(imports[2].HasErrors, Is.False);
+                    Assert.That(imports[2].Diagnostics, Is.Empty);
+                }
+            );
         }
 
         [TestCase("doctype html")]

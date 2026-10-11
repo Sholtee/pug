@@ -147,6 +147,10 @@ when bounded by the logical line. An `each` statement can retain an erroneous
 iterable when its declaration and `in` boundary are valid; malformed declarations
 remain strict.
 
+Namespace imports retain their `UsingToken` and remain in `Preamble` mode when
+the namespace is malformed or missing. Their line boundary remains trustworthy,
+so diagnostics on one import do not prevent recognition of subsequent imports.
+
 Interpolation, dynamic tags, and attribute spreads retain malformed expressions
 only when their required closing delimiter remains reliable. Ordinary attribute
 values retain strict recognition. An unclear endpoint requires recovery rather

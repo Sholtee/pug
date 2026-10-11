@@ -176,6 +176,41 @@ namespace Pug.Composition.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
+        [Test]
+        public static void Create_ShouldReportEachInvalidImportBeforeRejectingSource()
+        {
+            SourceDocument document = new("Invalid.pug");
+            using SourceReader source = new(new StringReader("using System..Text\nusing System.Linq\nusing\np Body"), document);
+
+            SourceException exception = Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        exception.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo(new[] { new SourceLocation(1, 14), new SourceLocation(3, 6) })
+                    );
+                    Assert.That
+                    (
+                        exception.Diagnostics.Select(static diagnostic => diagnostic.Message),
+                        Is.EqualTo
+                        (
+                            new[]
+                            {
+                                Properties.Resources.UsingToken_InvalidNamespace,
+                                string.Format(Properties.Resources.Culture, Properties.Resources.KeywordValueToken_MissingValue, "using")
+                            }
+                        )
+                    );
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(document));
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Lexer));
+                }
+            );
+        }
+
         [TestCase("?", 1, 1)]
         [TestCase("using", 1, 6)]
         [TestCase("using System.Text\np Valid\nif", 3, 3)]
