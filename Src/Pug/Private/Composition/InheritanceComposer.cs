@@ -68,7 +68,7 @@ namespace Pug.Composition
                 {
                     Debug.Assert(body.Boundary is not null, "Boundary should not be null here");
 
-                    // The outer body's closing boundary supersedes any pending boundary from its
+                    // The outer body's closing boundary overwrites any pending boundary from its
                     // final nested block. Empty bodies leave the preceding boundary intact.
                     _boundary = body.Boundary;
                 }
@@ -268,43 +268,52 @@ namespace Pug.Composition
 
                     position++;
 
-                    if (token is ExtendsToken extends)
+                    switch (token)
                     {
-                        FlushContent();
+                        case ExtendsToken extends:
+                        {
+                            FlushContent();
 
-                        diagnostics.AddCompositionError
-                        (
-                            Resources.TemplateTokenReader_InvalidExtends,
-                            extends.SourceSpan.Start,
-                            extends.SourceSpan.Document
-                        );
+                            diagnostics.AddCompositionError
+                            (
+                                Resources.TemplateTokenReader_InvalidExtends,
+                                extends.SourceSpan.Start,
+                                extends.SourceSpan.Document
+                            );
 
-                        contentStart = position;
-                        continue;
+                            contentStart = position;
+                            continue;
+                        }
+
+                        case BlockToken block:
+                        {
+                            FlushContent();
+
+                            Layout body = ReadBlockBody(tokens, currentIndentationWidth, diagnostics, ref position);
+
+                            parts.Add
+                            (
+                                new BlockPart(block, currentIndentationWidth, body)
+                            );
+
+                            contentStart = position;
+                            continue;
+                        }
+
+                        case ErrorToken:
+                        {
+                            HasOpaqueContent = true;
+                            break;
+                        }
+
+                        case IndentationToken indentation:
+                        {
+                            currentIndentationWidth = indentation.Width;
+                            break;
+                        }
                     }
-
-                    if (token is BlockToken block)
-                    {
-                        FlushContent();
-
-                        Layout body = ReadBlockBody(tokens, currentIndentationWidth, diagnostics, ref position);
-
-                        parts.Add
-                        (
-                            new BlockPart(block, currentIndentationWidth, body)
-                        );
-
-                        contentStart = position;
-                        continue;
-                    }
-
-                    if (token is ErrorToken)
-                        HasOpaqueContent = true;
 
                     contentCount++;
-
-                    if (token is IndentationToken indentation)
-                        currentIndentationWidth = indentation.Width;
                 }
 
                 FlushContent();
