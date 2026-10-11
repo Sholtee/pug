@@ -9,15 +9,18 @@ using System.Diagnostics;
 
 namespace Pug.Composition
 {
-    using Exceptions;
     using Lexer;
     using Properties;
 
     /// <summary>
     /// Applies the block operations from an inheritance chain to its root template.
     /// </summary>
-    /// <remarks>Root and layer tokens are tokenized at zero indentation; include insertion rebases the composed result.</remarks>
-    internal sealed class InheritanceComposer
+    /// <param name="diagnostics">The shared pipeline bag receiving composition errors.</param>
+    /// <remarks>
+    /// Root and layer tokens are tokenized at zero indentation; include insertion rebases the composed result.
+    /// Invalid declarations and operations are reported to the diagnostic bag while composition continues.
+    /// </remarks>
+    internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
         #region Private
         private readonly List<IReadOnlyList<BlockOperation>> _layers = [];
@@ -35,6 +38,7 @@ namespace Pug.Composition
             /// <summary>
             /// Appends an ordinary token, separating it from the preceding block body when needed.
             /// </summary>
+            /// <param name="token">The token to append at its effective indentation.</param>
             public void Append(Token token)
             {
                 if (_boundary is not null && token is not (LayoutToken or EosToken) && _tokens[^1] is not LayoutToken)
@@ -53,6 +57,8 @@ namespace Pug.Composition
             /// <summary>
             /// Appends a rebased block body and retains its closing boundary if it emitted any tokens.
             /// </summary>
+            /// <param name="body">The effective block body to emit.</param>
+            /// <param name="indentationWidth">The absolute indentation at which to mount the body.</param>
             public void Append(Layout body, int indentationWidth)
             {
                 int firstTokenIndex = _tokens.Count;
@@ -68,6 +74,9 @@ namespace Pug.Composition
                 }
             }
 
+            /// <summary>
+            /// Gets the collected effective tokens.
+            /// </summary>
             public IReadOnlyList<Token> Tokens => _tokens;
         }
 
@@ -114,7 +123,7 @@ namespace Pug.Composition
             private readonly List<Layout> _bodies = [body];
 
             /// <summary>
-            /// Gets the effective bodies in source order.
+            /// Gets the effective bodies in emission order after replacement, prepending, and appending.
             /// </summary>
             public IReadOnlyList<Layout> Bodies => _bodies;
 
@@ -155,9 +164,10 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Stores the ordered content and named blocks at one source indentation.
-        /// Couples each recursive block-body layout with its consumed closing boundary.
+        /// Stores ordered content and named blocks relative to a base source indentation.
+        /// Retains the closing outdent consumed when parsing an indented block body.
         /// </summary>
+        /// <param name="indentationWidth">The base source indentation, also used when creating an empty layout.</param>
         /// <remarks>
         /// <para>
         /// A layout is a recursive container, while a <see cref="LayoutPart" /> is one ordered item in that
@@ -165,18 +175,18 @@ namespace Pug.Composition
         /// </para>
         /// <code>
         /// Layout                                        one template body or nested block body
-        /// `-- Parts : IReadOnlyList&lt;LayoutPart&gt;   top-level body, in source order
+        /// `-- Parts : IReadOnlyList&lt;LayoutPart&gt;   ordered body parts
         ///     |-- ContentPart : LayoutPart              contiguous ordinary tokens
         ///     `-- BlockPart : LayoutPart                named extension point
-        ///         `-- Bodies : List&lt;Layout&gt;       effective replace/prepend/append bodies
+        ///         `-- Bodies : IReadOnlyList&lt;Layout&gt;   effective bodies in emission order
         ///             `-- Layout                        recursive contents of one block body
         /// </code>
         /// <para>
         /// A <see cref="BlockOperation" /> is not part of this tree. It temporarily carries a derived template's
-        /// block declaration and body while <see cref="ApplyLayers" /> updates the matching <see cref="BlockPart" />.
+        /// block declaration and body while <see cref="InheritanceComposer.ApplyLayers" /> updates the matching <see cref="BlockPart" />.
         /// </para>
         /// </remarks>
-        private sealed class Layout
+        private sealed class Layout(int indentationWidth)
         {
             #region Private
             /// <summary>
@@ -184,9 +194,10 @@ namespace Pug.Composition
             /// </summary>
             /// <param name="tokens">The template body tokens.</param>
             /// <param name="currentIndentationWidth">The indentation at which the block declaration was read.</param>
+            /// <param name="diagnostics">The shared pipeline diagnostic bag.</param>
             /// <param name="position">The token position, advanced past the body and closing outdent when present.</param>
-            /// <returns>The parsed recursive body and its consumed closing boundary.</returns>
-            private static Layout ReadBlockBody(IReadOnlyList<Token> tokens, int currentIndentationWidth, ref int position)
+            /// <returns>The parsed recursive body with its closing boundary, or an empty layout when no indent follows.</returns>
+            private static Layout ReadBlockBody(IReadOnlyList<Token> tokens, int currentIndentationWidth, DiagnosticBag diagnostics, ref int position)
             {
                 if (tokens[position] is not IndentToken indent)
                 {
@@ -209,26 +220,17 @@ namespace Pug.Composition
                 //
                 // Return the layout containing "p body" and its consumed outdent boundary;
                 // "p sibling" remains as the next token.
-                return new Layout(tokens, indent.Width, ref position);
+                return new Layout(tokens, indent.Width, diagnostics, ref position);
             }
 
             /// <summary>
-            /// Creates an empty layout based at the supplied indentation.
-            /// </summary>
-            /// <param name="indentationWidth">The source indentation against which the empty layout is based.</param>
-            private Layout(int indentationWidth)
-            {
-                IndentationWidth = indentationWidth;
-                Parts = [];
-            }
-
-            /// <summary>
-            /// Parses a layout while advancing the supplied token memory.
+            /// Parses a layout while advancing the supplied token position.
             /// </summary>
             /// <param name="tokens">The template body tokens.</param>
             /// <param name="indentationWidth">The source indentation against which the layout is based.</param>
-            /// <param name="position">The token position, advanced to the first token outside this layout.</param>
-            private Layout(IReadOnlyList<Token> tokens, int indentationWidth, ref int position)
+            /// <param name="diagnostics">The shared pipeline diagnostic bag.</param>
+            /// <param name="position">The token position, advanced past the closing outdent or to the end of the token list.</param>
+            private Layout(IReadOnlyList<Token> tokens, int indentationWidth, DiagnosticBag diagnostics, ref int position) : this(indentationWidth)
             {
                 // For this Pug:
                 //
@@ -253,13 +255,11 @@ namespace Pug.Composition
                     contentCount = 0,
                     currentIndentationWidth = indentationWidth;
 
-                IndentationWidth = indentationWidth;
-
                 while (position < tokens.Count)
                 {
                     Token token = tokens[position];
 
-                    if (token is OutdentToken outdent && outdent.Width < IndentationWidth)
+                    if (token is OutdentToken outdent && outdent.Width < indentationWidth)
                     {
                         Boundary = outdent;
                         position++;
@@ -269,19 +269,37 @@ namespace Pug.Composition
                     position++;
 
                     if (token is ExtendsToken extends)
-                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
+                    {
+                        FlushContent();
+
+                        diagnostics.AddCompositionError
+                        (
+                            Resources.TemplateTokenReader_InvalidExtends,
+                            extends.SourceSpan.Start,
+                            extends.SourceSpan.Document
+                        );
+
+                        contentStart = position;
+                        continue;
+                    }
 
                     if (token is BlockToken block)
                     {
                         FlushContent();
 
-                        Layout body = ReadBlockBody(tokens, currentIndentationWidth, ref position);
+                        Layout body = ReadBlockBody(tokens, currentIndentationWidth, diagnostics, ref position);
 
-                        parts.Add(new BlockPart(block, currentIndentationWidth, body));
+                        parts.Add
+                        (
+                            new BlockPart(block, currentIndentationWidth, body)
+                        );
 
                         contentStart = position;
                         continue;
                     }
+
+                    if (token is ErrorToken)
+                        HasOpaqueContent = true;
 
                     contentCount++;
 
@@ -308,140 +326,35 @@ namespace Pug.Composition
             /// Parses one tokenized template body.
             /// </summary>
             /// <param name="tokens">The template body tokens to consume, tokenized at zero indentation.</param>
+            /// <param name="diagnostics">The shared pipeline diagnostic bag.</param>
             /// <returns>The parsed body layout.</returns>
-            public static Layout Parse(IReadOnlyList<Token> tokens)
+            /// <remarks>Body-level extends directives are reported and omitted; error tokens remain as opaque content.</remarks>
+            public static Layout Parse(IReadOnlyList<Token> tokens, DiagnosticBag diagnostics)
             {
                 int position = 0;
-                return new Layout(tokens, 0, ref position);
+                return new Layout(tokens, 0, diagnostics, ref position);
             }
 
             /// <summary>
-            /// Gets the outdent consumed after the body, or <see langword="null" /> for a root or empty body.
+            /// Gets the closing outdent consumed while parsing the body, or <see langword="null" /> if none was consumed.
             /// </summary>
             public OutdentToken? Boundary { get; }
 
             /// <summary>
             /// Gets the source indentation against which this layout is based.
             /// </summary>
-            public int IndentationWidth { get; }
+            public int IndentationWidth { get; } = indentationWidth;
+
+            /// <summary>
+            /// Gets whether this layout's ordinary content contains error tokens that could hide block declarations.
+            /// </summary>
+            /// <remarks>Nested block bodies track their own opaque content.</remarks>
+            public bool HasOpaqueContent { get; }
 
             /// <summary>
             /// Gets the ordered layout parts.
             /// </summary>
-            public IReadOnlyList<LayoutPart> Parts { get; }
-
-            /// <summary>
-            /// Adds every named block in this layout and its effective descendant bodies to an index.
-            /// </summary>
-            /// <param name="blocks">The block-name index to populate.</param>
-            /// <exception cref="SourceException">The effective layout contains duplicate block names.</exception>
-            public void AddBlocksTo(IDictionary<string, BlockPart> blocks)
-            {
-                for (int i = 0; i < Parts.Count; i++)
-                {
-                    if (Parts[i] is not BlockPart block)
-                        continue;
-
-                    string name = block.Declaration.Value;
-
-                    if (blocks.ContainsKey(name))
-                        throw new SourceException
-                        (
-                            SourceDiagnosticOrigin.Composition,
-                            string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, block.Declaration.Value),
-                            block.Declaration.SourceSpan.Start,
-                            block.Declaration.SourceSpan.Document
-                        );
-
-                    blocks.Add(name, block);
-
-                    for (int j = 0; j < block.Bodies.Count; j++)
-                        block.Bodies[j].AddBlocksTo(blocks);
-                }
-            }
-
-            /// <summary>
-            /// Applies inheritance layers from the root's direct child toward the requested template.
-            /// </summary>
-            /// <param name="layers">
-            /// The layers ordered from the requested template toward the root. The collection is not modified.
-            /// </param>
-            /// <exception cref="SourceException">
-            /// A layer targets an unknown block, or applying an operation creates duplicate active block names.
-            /// </exception>
-            public void ApplyLayers(IReadOnlyList<IReadOnlyList<BlockOperation>> layers)
-            {
-                Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
-                AddBlocksTo(activeBlocks);
-
-                for (int layerIndex = layers.Count - 1; layerIndex >= 0; layerIndex--)
-                {
-                    IReadOnlyList<BlockOperation> operations = layers[layerIndex];
-
-                    for (int i = 0; i < operations.Count; i++)
-                    {
-                        BlockToken declaration = operations[i].Declaration;
-
-                        if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
-                            throw new SourceException
-                            (
-                                SourceDiagnosticOrigin.Composition,
-                                string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
-                                declaration.SourceSpan.Start,
-                                declaration.SourceSpan.Document
-                            );
-
-                        block.Apply(declaration.Mode, operations[i].Body);
-
-                        activeBlocks.Clear();
-                        AddBlocksTo(activeBlocks);
-                    }
-                }
-            }
-
-            /// <summary>
-            /// Reads the block operations declared by one extending template.
-            /// </summary>
-            /// <returns>The top-level block operations in source order.</returns>
-            /// <exception cref="SourceException">The template declares multiple operations for one block name.</exception>
-            public IReadOnlyList<BlockOperation> ReadLayer()
-            {
-                KeyedList<string, BlockOperation> operations = new(static operation => operation.Declaration.Value, StringComparer.Ordinal);
-
-                for (int i = 0; i < Parts.Count; i++)
-                {
-                    // Layout recurses into block bodies, but not through ordinary Pug indentation. For example:
-                    //
-                    // extends Root.pug
-                    // div
-                    //   block nested
-                    //     p Ignored as a layer operation
-                    // block content
-                    //   p Applied as a layer operation
-                    //
-                    // The outer Layout has width 0 and contains both BlockParts: "nested" has width 2, while
-                    // "content" has width 0. Only blocks mounted at the Layout's base indentation are top-level
-                    // operations belonging to the current inheritance layer.
-                    if (Parts[i] is not BlockPart block || block.IndentationWidth != IndentationWidth)
-                        continue;
-
-                    if (operations.Contains(block.Declaration.Value))
-                        throw new SourceException
-                        (
-                            SourceDiagnosticOrigin.Composition,
-                            string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
-                            block.Declaration.SourceSpan.Start,
-                            block.Declaration.SourceSpan.Document
-                        );
-
-                    operations.Add
-                    (
-                        new BlockOperation(block.Declaration, block.Bodies[0])
-                    );
-                }
-
-                return operations;
-            }
+            public IReadOnlyList<LayoutPart> Parts { get; } = [];
 
             /// <summary>
             /// Appends this layout rebased to the supplied indentation, omitting block declarations.
@@ -463,26 +376,136 @@ namespace Pug.Composition
         /// <param name="Declaration">The block operation token.</param>
         /// <param name="Body">The operation body.</param>
         private sealed record BlockOperation(BlockToken Declaration, Layout Body);
+
+        /// <summary>
+        /// Applies inheritance layers from the root's direct child toward the requested template.
+        /// </summary>
+        /// <param name="root">The root layout to update.</param>
+        /// <remarks>
+        /// Missing targets are skipped and reported only when no effective layout contains opaque error content.
+        /// Duplicate active block names are reported once per duplicate declaration; the first indexed block is retained.
+        /// </remarks>
+        private void ApplyLayers(Layout root)
+        {
+            Dictionary<string, BlockPart> activeBlocks = new(StringComparer.Ordinal);
+            HashSet<BlockToken> reportedDuplicates = [];
+            bool isComplete = IndexBlocks(root);
+
+            for (int layerIndex = _layers.Count - 1; layerIndex >= 0; layerIndex--)
+            {
+                IReadOnlyList<BlockOperation> operations = _layers[layerIndex];
+
+                for (int i = 0; i < operations.Count; i++)
+                {
+                    BlockToken declaration = operations[i].Declaration;
+
+                    if (!activeBlocks.TryGetValue(declaration.Value, out BlockPart? block))
+                    {
+                        if (isComplete)
+                            diagnostics.AddCompositionError
+                            (
+                                string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
+                                declaration.SourceSpan.Start,
+                                declaration.SourceSpan.Document
+                            );
+
+                        continue;
+                    }
+
+                    block.Apply(declaration.Mode, operations[i].Body);
+
+                    // Rebuild from effective bodies because an operation can add or remove nested blocks
+                    // and replace opaque content that previously prevented unknown-target diagnostics.
+                    activeBlocks.Clear();
+                    isComplete = IndexBlocks(root);
+                }
+            }
+
+            bool IndexBlocks(Layout layout)
+            {
+                bool isComplete = !layout.HasOpaqueContent;
+
+                for (int i = 0; i < layout.Parts.Count; i++)
+                {
+                    if (layout.Parts[i] is not BlockPart block)
+                        continue;
+
+                    string name = block.Declaration.Value;
+
+                    if (activeBlocks.ContainsKey(name))
+                    {
+                        if (reportedDuplicates.Add(block.Declaration))
+                            diagnostics.AddCompositionError
+                            (
+                                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, name),
+                                block.Declaration.SourceSpan.Start,
+                                block.Declaration.SourceSpan.Document
+                            );
+                    }
+                    else
+                        activeBlocks.Add(name, block);
+
+                    for (int j = 0; j < block.Bodies.Count; j++)
+                        isComplete &= IndexBlocks(block.Bodies[j]);
+                }
+
+                return isComplete;
+            }
+        }
         #endregion
 
         /// <summary>
-        /// Adds the block operations declared by one extending template.
+        /// Adds the top-level block operations declared by one extending template in source order.
         /// </summary>
         /// <param name="tokens">The extending template's body tokens, tokenized at zero indentation.</param>
-        public void AddLayer(IReadOnlyList<Token> tokens) => _layers.Add
-        (
-            Layout.Parse(tokens).ReadLayer()
-        );
+        /// <remarks>
+        /// Add layers from the requested template toward the root; composition applies them in reverse order.
+        /// Repeated block names within a layer are reported and the first operation is retained.
+        /// Ordinary content and blocks inside ordinary indentation do not become layer operations.
+        /// </remarks>
+        public void AddLayer(IReadOnlyList<Token> tokens)
+        {
+            Layout layer = Layout.Parse(tokens, diagnostics);
+            KeyedList<string, BlockOperation> operations = new(static operation => operation.Declaration.Value, StringComparer.Ordinal);
+
+            for (int i = 0; i < layer.Parts.Count; i++)
+            {
+                // Layout recurses into block bodies, but not through ordinary Pug indentation.
+                // Only blocks mounted at the layer's base indentation are layer operations.
+                if (layer.Parts[i] is not BlockPart block || block.IndentationWidth != layer.IndentationWidth)
+                    continue;
+
+                if (operations.Contains(block.Declaration.Value))
+                {
+                    diagnostics.AddCompositionError
+                    (
+                        string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
+                        block.Declaration.SourceSpan.Start,
+                        block.Declaration.SourceSpan.Document
+                    );
+
+                    continue;
+                }
+
+                operations.Add
+                (
+                    new BlockOperation(block.Declaration, block.Bodies[0])
+                );
+            }
+
+            _layers.Add(operations);
+        }
 
         /// <summary>
         /// Applies the collected layers to a root template and returns its effective token stream.
         /// </summary>
         /// <param name="tokens">The root template's body tokens, tokenized at zero indentation.</param>
-        /// <returns>The effective root layout.</returns>
+        /// <returns>The effective root token stream with block declarations omitted and source locations preserved.</returns>
+        /// <remarks>Composition errors are appended to the diagnostic bag; recovered tokens are still returned.</remarks>
         public IReadOnlyList<Token> Compose(IReadOnlyList<Token> tokens)
         {
-            Layout root = Layout.Parse(tokens);
-            root.ApplyLayers(_layers);
+            Layout root = Layout.Parse(tokens, diagnostics);
+            ApplyLayers(root);
 
             TokenBuffer output = new();
             root.Emit(output, 0);
