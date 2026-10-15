@@ -22,7 +22,7 @@ namespace Pug.Composition
     /// <see cref="Usings"/> may contain duplicates. During composition, <see cref="TemplateComposer"/>
     /// removes duplicates.
     /// </remarks>
-    internal readonly struct TokenizedTemplate
+    internal sealed class TokenizedTemplate
     {
         #region Private
         private readonly ImmutableArray<Token> _tokens;
@@ -30,7 +30,7 @@ namespace Pug.Composition
         /// <summary>
         /// Derives composition slots and opaque-content state from the current token body.
         /// </summary>
-        private static (IReadOnlyList<IncludeSlot> Includes, IReadOnlyList<BlockSlot> Blocks, bool HasOpaqueContent) IndexBody(ImmutableArray<Token> tokens, CancellationToken cancellationToken)
+        private (IReadOnlyList<IncludeSlot> Includes, IReadOnlyList<BlockSlot> Blocks, bool HasOpaqueContent) IndexBody(ImmutableArray<Token> tokens, CancellationToken cancellationToken)
         {
             ImmutableArray<IncludeSlot>.Builder includes = ImmutableArray.CreateBuilder<IncludeSlot>();
             ImmutableArray<BlockSlot>.Builder blocks = ImmutableArray.CreateBuilder<BlockSlot>();
@@ -46,7 +46,16 @@ namespace Pug.Composition
 
                 if (pendingBlock >= 0 && token is IndentToken indent)
                 {
-                    blocks[pendingBlock] = blocks[pendingBlock] with { BodyIndentationWidth = indent.Width };
+                    BlockSlot slot = blocks[pendingBlock];
+                    blocks[pendingBlock] = new BlockSlot
+                    (
+                        this,
+                        slot.Declaration,
+                        slot.StartIndex,
+                        slot.EndIndex,
+                        slot.IndentationWidth,
+                        indent.Width
+                    );
                     openBlocks.Push(pendingBlock);
                 }
 
@@ -56,18 +65,33 @@ namespace Pug.Composition
                     while (openBlocks.Count > 0 && blocks[openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
                     {
                         int blockIndex = openBlocks.Pop();
-                        blocks[blockIndex] = blocks[blockIndex] with { EndIndex = index + 1 };
+                        BlockSlot slot = blocks[blockIndex];
+                        blocks[blockIndex] = new BlockSlot
+                        (
+                            this,
+                            slot.Declaration,
+                            slot.StartIndex,
+                            index + 1,
+                            slot.IndentationWidth,
+                            slot.BodyIndentationWidth
+                        );
                     }
 
                 switch (token)
                 {
                     case IncludeToken or IncludePathToken:
-                        includes.Add(new IncludeSlot((KeywordValueToken) token, index, indentationWidth));
+                        includes.Add
+                        (
+                            new IncludeSlot(this, (KeywordValueToken) token, index, indentationWidth)
+                        );
                         break;
 
                     case BlockToken block:
                         pendingBlock = blocks.Count;
-                        blocks.Add(new BlockSlot(block, index, index + 1, indentationWidth, indentationWidth));
+                        blocks.Add
+                        (
+                            new BlockSlot(this, block, index, index + 1, indentationWidth, indentationWidth)
+                        );
                         break;
 
                     case ErrorToken:
@@ -121,15 +145,26 @@ namespace Pug.Composition
             int length = _tokens.Length - (endIndex - startIndex) + contentEndIndex - contentStartIndex;
 
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>(length);
-            tokens.AddRange(_tokens.AsSpan(0, startIndex));
+
+            tokens.AddRange
+            (
+                _tokens.AsSpan(0, startIndex)
+            );
 
             for (int index = contentStartIndex; index < contentEndIndex; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                tokens.Add(content._tokens[index].Rebase(indentationOffset));
+
+                tokens.Add
+                (
+                    content._tokens[index].Rebase(indentationOffset)
+                );
             }
 
-            tokens.AddRange(_tokens.AsSpan(endIndex, _tokens.Length - endIndex));
+            tokens.AddRange
+            (
+                _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
+            );
 
             return new TokenizedTemplate
             (
@@ -146,10 +181,51 @@ namespace Pug.Composition
         /// <summary>
         /// Identifies an ordinary or filtered include directive in one template snapshot.
         /// </summary>
-        /// <param name="Declaration">The original include or literal-path token, including its source location.</param>
-        /// <param name="Index">The directive's index in <see cref="Body"/>.</param>
-        /// <param name="IndentationWidth">The absolute indentation at the insertion point.</param>
-        public readonly record struct IncludeSlot(KeywordValueToken Declaration, int Index, int IndentationWidth);
+        /// <param name="owner">The template snapshot containing the directive.</param>
+        /// <param name="declaration">The original include or literal-path token.</param>
+        /// <param name="index">The directive's index in the owning template's body.</param>
+        /// <param name="indentationWidth">The absolute indentation at the insertion point.</param>
+        public readonly struct IncludeSlot(TokenizedTemplate owner, KeywordValueToken declaration, int index, int indentationWidth)
+        {
+            private readonly TokenizedTemplate _owner = owner;
+
+            /// <summary>
+            /// Gets the original include or literal-path token, including its source location.
+            /// </summary>
+            public KeywordValueToken Declaration { get; } = declaration;
+
+            /// <summary>
+            /// Gets the directive's index in the owning template's body.
+            /// </summary>
+            public int Index { get; } = index;
+
+            /// <summary>
+            /// Gets the absolute indentation at the insertion point.
+            /// </summary>
+            public int IndentationWidth { get; } = indentationWidth;
+
+            /// <summary>
+            /// Replaces this include directive with a template body at the include's indentation.
+            /// </summary>
+            /// <remarks>
+            /// Returns a new template without changing the owning snapshot. Subsequent replacements must use
+            /// slots from the returned template. Content must have a zero-offset body and a terminal
+            /// end-of-source token, which is not inserted. Headers and source diagnostics are retained from
+            /// the owning template; the composer owns merging source metadata and resolving inserted directives.
+            /// </remarks>
+            /// <param name="content">The content to insert.</param>
+            /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
+            public TokenizedTemplate Replace(TokenizedTemplate content, CancellationToken cancellationToken = default) => _owner.ReplaceRange
+            (
+                Index,
+                Index + 1,
+                content,
+                0,
+                content._tokens.Length - 1,
+                IndentationWidth,
+                cancellationToken
+            );
+        }
 
         /// <summary>
         /// Identifies a block declaration, its body, and its indentation envelope in one template snapshot.
@@ -159,20 +235,49 @@ namespace Pug.Composition
         /// by an opening indent, body, and closing outdent. Body boundaries are derived from that envelope.
         /// Nested blocks remain separate slots in source order.
         /// </remarks>
-        /// <param name="Declaration">The original declaration, including its name, mode, and source location.</param>
-        /// <param name="StartIndex">The declaration's index in <see cref="Body"/>.</param>
-        /// <param name="EndIndex">The first index after the entire block, including its closing outdent.</param>
-        /// <param name="IndentationWidth">The absolute indentation of the declaration.</param>
-        /// <param name="BodyIndentationWidth">The absolute indentation at which the body starts.</param>
-        public readonly record struct BlockSlot
+        /// <param name="owner">The template snapshot containing the block.</param>
+        /// <param name="declaration">The original block declaration.</param>
+        /// <param name="startIndex">The declaration's index in the owning template's body.</param>
+        /// <param name="endIndex">The first index after the block, including its closing outdent.</param>
+        /// <param name="indentationWidth">The absolute indentation of the declaration.</param>
+        /// <param name="bodyIndentationWidth">The absolute indentation at which the body starts.</param>
+        public readonly struct BlockSlot
         (
-            BlockToken Declaration,
-            int StartIndex,
-            int EndIndex,
-            int IndentationWidth,
-            int BodyIndentationWidth
+            TokenizedTemplate owner,
+            BlockToken declaration,
+            int startIndex,
+            int endIndex,
+            int indentationWidth,
+            int bodyIndentationWidth
         )
         {
+            private readonly TokenizedTemplate _owner = owner;
+
+            /// <summary>
+            /// Gets the original declaration, including its name, mode, and source location.
+            /// </summary>
+            public BlockToken Declaration { get; } = declaration;
+
+            /// <summary>
+            /// Gets the declaration's index in the owning template's body.
+            /// </summary>
+            public int StartIndex { get; } = startIndex;
+
+            /// <summary>
+            /// Gets the first index after the entire block, including its closing outdent.
+            /// </summary>
+            public int EndIndex { get; } = endIndex;
+
+            /// <summary>
+            /// Gets the absolute indentation of the declaration.
+            /// </summary>
+            public int IndentationWidth { get; } = indentationWidth;
+
+            /// <summary>
+            /// Gets the absolute indentation at which the body starts.
+            /// </summary>
+            public int BodyIndentationWidth { get; } = bodyIndentationWidth;
+
             /// <summary>
             /// Gets the first token inside the indentation envelope, or <see cref="EndIndex"/> for a declaration-only block.
             /// </summary>
@@ -182,6 +287,30 @@ namespace Pug.Composition
             /// Gets the first index after the body, before the closing outdent when present.
             /// </summary>
             public int BodyEndIndex => EndIndex == StartIndex + 1 ? EndIndex : EndIndex - 1;
+
+            /// <summary>
+            /// Replaces this block's body with another block's body while retaining the target declaration.
+            /// </summary>
+            /// <remarks>
+            /// Each slot supplies its owning snapshot. The donor's indentation envelope and source spans
+            /// are transplanted at the target declaration's indentation. Returns a new template without
+            /// changing either snapshot; subsequent replacements must use slots from the returned template.
+            /// The target remains addressable in the returned template. This performs replacement regardless
+            /// of the donor declaration's mode; operation selection belongs to the composer.
+            /// Headers and source diagnostics are retained from the target's owning template.
+            /// </remarks>
+            /// <param name="content">The block whose body supplies the replacement.</param>
+            /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
+            public TokenizedTemplate Replace(BlockSlot content, CancellationToken cancellationToken = default) => _owner.ReplaceRange
+            (
+                StartIndex + 1,
+                EndIndex,
+                content._owner,
+                content.StartIndex + 1,
+                content.EndIndex,
+                IndentationWidth - content.IndentationWidth,
+                cancellationToken
+            );
         }
 
         /// <summary>
@@ -229,55 +358,6 @@ namespace Pug.Composition
         /// Unlike <see cref="IsValid"/>, this describes the effective body and changes when recovery tokens are replaced.
         /// </remarks>
         public bool HasOpaqueContent { get; }
-
-        /// <summary>
-        /// Replaces an include directive with a template body at the include's indentation.
-        /// </summary>
-        /// <remarks>
-        /// The slot must belong to this snapshot. Slots are rediscovered from the resulting body;
-        /// subsequent replacements must use slots from the returned snapshot.
-        /// Content must have a zero-offset body and a terminal end-of-source token, which is not inserted.
-        /// Headers and source diagnostics are retained from this template; the composer owns merging source metadata
-        /// and resolving any directives in the inserted content.
-        /// </remarks>
-        /// <param name="slot">The include slot to replace.</param>
-        /// <param name="content">The content to insert.</param>
-        /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate ReplaceInclude(IncludeSlot slot, TokenizedTemplate content, CancellationToken cancellationToken = default) => ReplaceRange
-        (
-            slot.Index,
-            slot.Index + 1,
-            content,
-            0,
-            content._tokens.Length - 1,
-            slot.IndentationWidth,
-            cancellationToken
-        );
-
-        /// <summary>
-        /// Replaces a block body with another block body while retaining the target declaration.
-        /// </summary>
-        /// <remarks>
-        /// Both slots must belong to their respective snapshots. The donor's indentation envelope and source spans
-        /// are transplanted at the target declaration's indentation. Slots are rediscovered from the resulting body,
-        /// and the target remains addressable in the returned snapshot.
-        /// This performs replacement regardless of the donor declaration's mode; operation selection belongs to the composer.
-        /// Headers and source diagnostics are retained from this template.
-        /// </remarks>
-        /// <param name="slot">The target block slot.</param>
-        /// <param name="content">The template containing the donor block.</param>
-        /// <param name="contentSlot">The block whose body supplies the replacement.</param>
-        /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-        public TokenizedTemplate ReplaceBlock(BlockSlot slot, TokenizedTemplate content, BlockSlot contentSlot, CancellationToken cancellationToken = default) => ReplaceRange
-        (
-            slot.StartIndex + 1,
-            slot.EndIndex,
-            content,
-            contentSlot.StartIndex + 1,
-            contentSlot.EndIndex,
-            slot.IndentationWidth - contentSlot.IndentationWidth,
-            cancellationToken
-        );
 
         /// <summary>
         /// Reports lexing diagnostics, extracts trustworthy headers, and indexes the recovered body.
