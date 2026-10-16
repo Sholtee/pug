@@ -41,11 +41,10 @@ namespace Pug.Composition
             CancellationToken cancellationToken
         )
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
             for (int index = start; index < end; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 output.Add
                 (
                     content._tokens[index].Rebase(indentationOffset)
@@ -208,8 +207,6 @@ namespace Pug.Composition
             CancellationToken cancellationToken
         )
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
             (
                 _tokens.Length - (endIndex - startIndex) + contentEndIndex - contentStartIndex
@@ -348,8 +345,6 @@ namespace Pug.Composition
 
             private TokenizedTemplate Combine(BlockSlot content, bool prepend, CancellationToken cancellationToken)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
                 int contentBodyLength = content.BodyEndIndex - content.BodyStartIndex;
                 if (contentBodyLength == 0)
                     return _owner;
@@ -364,10 +359,16 @@ namespace Pug.Composition
                     _owner._tokens.Length + contentBodyLength + (first.HasTrailingNewline ? 0 : 1) + (last.HasTrailingNewline ? 0 : 1)
                 );
 
-                tokens.AddRange(_owner._tokens.AsSpan(0, BodyStartIndex));
-                first.AppendBody(tokens, BodyIndentationWidth, cancellationToken);
-                last.AppendBody(tokens, BodyIndentationWidth, cancellationToken);
-                tokens.AddRange(_owner._tokens.AsSpan(BodyEndIndex, _owner._tokens.Length - BodyEndIndex));
+                tokens.AddRange
+                (
+                    _owner._tokens.AsSpan(0, BodyStartIndex)
+                );            
+                first.AppendBody(tokens, BodyIndentationWidth, cancellationToken);              
+                last.AppendBody(tokens, BodyIndentationWidth, cancellationToken);     
+                tokens.AddRange
+                (
+                    _owner._tokens.AsSpan(BodyEndIndex, _owner._tokens.Length - BodyEndIndex)
+                );
 
                 return _owner.WithTokens(tokens.MoveToImmutable(), cancellationToken);
             }
