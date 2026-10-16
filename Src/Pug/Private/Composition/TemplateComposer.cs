@@ -23,9 +23,18 @@ namespace Pug.Composition
     /// Referenced tokens and completed fragments share the source snapshot's lifetime.
     /// All referenced sources, including literal includes, must remain stable for that lifetime.
     /// </remarks>
-    internal sealed partial class TemplateComposer(Func<SourceDocument, TextReader> sourceFactory, TemplateCompositionCache compositionCache, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
+    internal sealed partial class TemplateComposer
+    (
+        Func<SourceDocument, TextReader> sourceFactory,
+        TemplateCompositionCache compositionCache,
+        CSharpParseOptions? parseOptions,
+        DiagnosticBag diagnostics,
+        CancellationToken cancellationToken
+    )
     {
         #region Private
+        private readonly ReferenceValidator _referenceValidator = new(diagnostics);
+
         /// <summary>
         /// Appends unique namespace imports while preserving their source order.
         /// </summary>
@@ -40,7 +49,6 @@ namespace Pug.Composition
         /// </summary>
         private TokenizedTemplate ComposeInheritance(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
         {
-            DiagnosticBag diagnostics = new();
             InheritanceComposer composer = new(diagnostics);
 
             while (template.Extends is { } extends)
@@ -51,7 +59,8 @@ namespace Pug.Composition
 
                 TemplateReference parent = ResolveSource(extends.Value, extends);
 
-                AddReference(parent, extends, dependencies);
+                if (!_referenceValidator.TryAddReference(parent, extends, dependencies))
+                    throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
 
                 template = TokenizeSource(parent, null, extends);
 
@@ -73,7 +82,7 @@ namespace Pug.Composition
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (compositionCache.FindFragment(source) is { } fragment && CanReuseFragment(fragment))
+            if (compositionCache.FindFragment(source) is { } fragment && _referenceValidator.CanReuseFragment(fragment))
             {
                 dependencies.UnionWith(fragment.Dependencies);
                 return fragment;
@@ -115,32 +124,26 @@ namespace Pug.Composition
                 StringComparer.Ordinal
             );
 
-            int referenceCheckpoint = _references.Count;
+            using ReferenceValidator.Scope referenceScope = _referenceValidator.BeginScope();
 
-            try
-            {
-                AddReference(source, reference, dependencies);
+            if (!_referenceValidator.TryAddReference(source, reference, dependencies))
+                throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
 
-                TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
+            TokenizedTemplate template = TokenizeSource(source, entryReader, reference);
 
-                AppendUsings(template.Usings, usings);
+            AppendUsings(template.Usings, usings);
 
-                // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
-                BlockToken? unexpectedBlock = template.Extends is null && template.Blocks.Count > 0
-                    ? template.Blocks[0].Declaration
-                    : null;
+            // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
+            BlockToken? unexpectedBlock = template.Extends is null && template.Blocks.Count > 0
+                ? template.Blocks[0].Declaration
+                : null;
 
-                if (template.Extends is not null)
-                    template = ComposeInheritance(template, usings, dependencies);
+            if (template.Extends is not null)
+                template = ComposeInheritance(template, usings, dependencies);
 
-                IReadOnlyList<Token> tokens = ComposeIncludes(template, usings, dependencies, unexpectedBlock);
+            IReadOnlyList<Token> tokens = ComposeIncludes(template, usings, dependencies, unexpectedBlock);
 
-                return new ComposedTemplate(tokens, usings);
-            }
-            finally
-            {
-                RestoreReferences(referenceCheckpoint);
-            }
+            return new ComposedTemplate(tokens, usings);
         }
 
         private CompositionResult Compose(TemplateReference source, TextReader? entryReader)
@@ -163,7 +166,7 @@ namespace Pug.Composition
         /// </summary>
         public static CompositionResult Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, new DiagnosticBag(), cancellationToken);
 
             return composer.Compose(ResolveSource(filePath), null);
         }
@@ -180,7 +183,7 @@ namespace Pug.Composition
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
 
             return composer.Compose(new TemplateReference(document), null);
         }
@@ -211,7 +214,7 @@ namespace Pug.Composition
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
 
             return composer.Compose(new TemplateReference(document), sourceReader);
         }
