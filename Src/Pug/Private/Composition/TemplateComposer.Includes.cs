@@ -19,7 +19,7 @@ namespace Pug.Composition
         /// <summary>
         /// Supplies filtered includes as literal pipeless text without interpreting their content as PUG.
         /// </summary>
-        private void AppendLiteralInclude(IncludePathToken include, IList<Token> output, ISet<TemplateReference> dependencies)
+        private IReadOnlyList<Token> ReadLiteralInclude(IncludePathToken include, ISet<TemplateReference> dependencies)
         {
             TemplateReference source = ResolveSource(include.Value, include);
 
@@ -31,18 +31,12 @@ namespace Pug.Composition
             SourceLocation start = reader.Location;
             string content = reader.ReadToEnd();
 
-            // Begin the filter's pipeless text body.
-            output.Add
-            (
+            return
+            [
                 new StartPipelessTextToken
                 {
                     SourceSpan = include.SourceSpan
-                }
-            );
-
-            // Pass the included content as a string literal without lexing it as PUG.
-            output.Add
-            (
+                },
                 new TextInterpolationToken
                 {
                     SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
@@ -56,21 +50,18 @@ namespace Pug.Composition
                         null
                     ),
                     MustEscape = true
+                },
+                new EosToken
+                {
+                    SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
                 }
-            );
+            ];
         }
 
         /// <summary>
-        /// Appends one completed include while preserving its source locations and namespace discovery order.
+        /// Composes one include while preserving its source locations and namespace discovery order.
         /// </summary>
-        private void AppendTemplateInclude
-        (
-            IncludeToken include,
-            int indentationWidth,
-            IList<Token> output,
-            ISet<NameSyntax> usings,
-            ISet<TemplateReference> dependencies
-        )
+        private IReadOnlyList<Token> ComposeTemplateInclude(IncludeToken include, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
         {
             CompositionResult fragment = ComposeFragment
             (
@@ -80,66 +71,41 @@ namespace Pug.Composition
             );
 
             AppendUsings(fragment.Template.Usings, usings);
-
-            // Skip the included template's end-of-source token so parsing continues after the include.
-            for (int tokenIndex = 0; tokenIndex < fragment.Template.Tokens.Count - 1; tokenIndex++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                // Adjust indentation for this include location without modifying the cached tokens.
-                output.Add
-                (
-                    fragment.Template.Tokens[tokenIndex].Rebase(indentationWidth)
-                );
-            }
+            return fragment.Template.Tokens;
         }
 
         /// <summary>
         /// Expands includes in an effective template body, retaining the enclosing stream's terminal token.
         /// </summary>
-        /// <param name="tokens">The zero-offset body after inheritance has been applied, if any.</param>
+        /// <param name="template">The template snapshot after inheritance has been applied, if any.</param>
         /// <param name="usings">Normalized imports accumulated so far; newly discovered imports are appended once.</param>
         /// <param name="dependencies">Sources encountered by this fragment, including cached transitive dependencies.</param>
         /// <remarks>
-        /// Indentation follows the input stream rather than inserted output.
+        /// Include slots retain the insertion indentation independently of inserted output.
         /// </remarks>
-        private IReadOnlyList<Token> ComposeIncludes(IReadOnlyList<Token> tokens, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
+        /// <param name="unexpectedBlock">The first standalone block to reject in source order, if any.</param>
+        private IReadOnlyList<Token> ComposeIncludes(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies, BlockToken? unexpectedBlock)
         {
-            List<Token> output = new(tokens.Count);
-
-            for (int tokenIndex = 0, currentIndentationWidth = 0; tokenIndex < tokens.Count; tokenIndex++)
+            while (template.Includes.Count > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                Token token = tokens[tokenIndex];
+                TokenizedTemplate.IncludeSlot include = template.Includes[0];
 
-                switch (token)
-                {
-                    // Header extraction and inheritance have already consumed valid extends and block
-                    // directives. Any that survive here are invalid body directives, as in a standalone block.
-                    case BlockToken block:
-                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
+                if (unexpectedBlock is not null && include.Declaration.SourceSpan.Start.Line >= unexpectedBlock.SourceSpan.Start.Line)
+                    throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_UnexpectedBlock, unexpectedBlock.SourceSpan.Start, unexpectedBlock.SourceSpan.Document);
 
-                    case ExtendsToken extends:
-                        throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_InvalidExtends, extends.SourceSpan.Start, extends.SourceSpan.Document);
+                IReadOnlyList<Token> content = include.Declaration is IncludePathToken includePath
+                    ? ReadLiteralInclude(includePath, dependencies)
+                    : ComposeTemplateInclude((IncludeToken) include.Declaration, usings, dependencies);
 
-                    case IncludePathToken includePath:
-                        AppendLiteralInclude(includePath, output, dependencies);
-                        continue;
-
-                    case IncludeToken include:
-                        AppendTemplateInclude(include, currentIndentationWidth, output, usings, dependencies);
-                        continue;
-
-                    case IndentationToken indentation:
-                        currentIndentationWidth = indentation.Width;
-                        break;
-                }
-
-                output.Add(token);
+                template = include.Replace(content, cancellationToken);
             }
 
-            return output;
+            if (unexpectedBlock is not null)
+                throw new SourceException(SourceDiagnosticOrigin.Composition, Resources.TemplateTokenReader_UnexpectedBlock, unexpectedBlock.SourceSpan.Start, unexpectedBlock.SourceSpan.Document);
+
+            return template.Body;
         }
     }
 }

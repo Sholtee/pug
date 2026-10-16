@@ -38,15 +38,16 @@ namespace Pug.Composition
         /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
-        private IReadOnlyList<Token> ComposeInheritance(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
+        private TokenizedTemplate ComposeInheritance(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies)
         {
-            InheritanceComposer composer = new();
+            DiagnosticBag diagnostics = new();
+            InheritanceComposer composer = new(diagnostics);
 
             while (template.Extends is { } extends)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                composer.AddLayer(template.Body);
+                composer.AddLayer(template, cancellationToken);
 
                 TemplateReference parent = ResolveSource(extends.Value, extends);
 
@@ -57,7 +58,12 @@ namespace Pug.Composition
                 AppendUsings(template.Usings, usings);
             }
 
-            return composer.Compose(template.Body);
+            TokenizedTemplate result = composer.Compose(template, cancellationToken);
+
+            if (diagnostics.HasErrors)
+                throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
+
+            return result;
         }
 
         /// <summary>
@@ -120,12 +126,14 @@ namespace Pug.Composition
                 AppendUsings(template.Usings, usings);
 
                 // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
-                IReadOnlyList<Token> tokens = template.Body;
+                BlockToken? unexpectedBlock = template.Extends is null && template.Blocks.Count > 0
+                    ? template.Blocks[0].Declaration
+                    : null;
 
                 if (template.Extends is not null)
-                    tokens = ComposeInheritance(template, usings, dependencies);
+                    template = ComposeInheritance(template, usings, dependencies);
 
-                tokens = ComposeIncludes(tokens, usings, dependencies);
+                IReadOnlyList<Token> tokens = ComposeIncludes(template, usings, dependencies, unexpectedBlock);
 
                 return new ComposedTemplate(tokens, usings);
             }

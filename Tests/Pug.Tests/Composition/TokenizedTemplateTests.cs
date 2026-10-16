@@ -12,17 +12,25 @@ using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Exceptions;
     using Lexer;
 
     [TestFixture]
     internal sealed class TokenizedTemplateTests
     {
+        #region Private
         private static TokenizedTemplate Create(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
-            return TokenizedTemplate.Create(source, null, CancellationToken.None);
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
         }
+
+        private static string Render(TokenizedTemplate template)
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+            new TokenWriter(output).Write(template.Body);
+            return output.ToString();
+        }
+        #endregion
 
         [TestCase("")]
         [TestCase("p Body")]
@@ -149,7 +157,7 @@ namespace Pug.Composition.Tests
             SourceDocument document = new("LogicalPage.pug", Path.GetFullPath("Page.pug"));
             using SourceReader source = new(new StringReader("using System.Text\nextends Layout.pug\np Body"), document);
 
-            TokenizedTemplate template = TokenizedTemplate.Create(source, null, CancellationToken.None);
+            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -171,18 +179,19 @@ namespace Pug.Composition.Tests
             CancellationToken cancellation = new(canceled: true);
             using SourceReader source = new(new StringReader("using System.Text\np Body"));
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, null, cancellation))!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => TokenizedTemplate.Create(source, new DiagnosticBag(), null, cancellation))!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
         [Test]
-        public static void Create_ShouldReportEachInvalidImportBeforeRejectingSource()
+        public static void Create_ShouldReportEachInvalidImport()
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader("using System..Text\nusing System.Linq\nusing\np Body"), document);
 
-            SourceException exception = Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None))!;
+            DiagnosticBag diagnostics = new();
+            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, null, CancellationToken.None);
 
             Assert.Multiple
             (
@@ -190,12 +199,12 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That
                     (
-                        exception.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                        template.Diagnostics.Select(static diagnostic => diagnostic.Location),
                         Is.EqualTo(new[] { new SourceLocation(1, 14), new SourceLocation(3, 6) })
                     );
                     Assert.That
                     (
-                        exception.Diagnostics.Select(static diagnostic => diagnostic.Message),
+                        template.Diagnostics.Select(static diagnostic => diagnostic.Message),
                         Is.EqualTo
                         (
                             new[]
@@ -205,9 +214,50 @@ namespace Pug.Composition.Tests
                             }
                         )
                     );
-                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(document));
-                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(template.IsValid, Is.False);
+                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics.ToReadOnlyList()));
+                    Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(document));
+                    Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Lexer));
                 }
+            );
+        }
+
+        [TestCase("extends Base.pug\nextends Other.pug", 2, 1)]
+        [TestCase("p Before\nextends Other.pug", 2, 1)]
+        [TestCase("block content\n  p Child\nextends Other.pug", 3, 1)]
+        public static void Create_ShouldReportMisplacedExtends(string input, int line, int column)
+        {
+            SourceDocument document = new("Invalid.pug");
+            using SourceReader source = new(new StringReader(input), document);
+            DiagnosticBag diagnostics = new();
+
+            TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, null, CancellationToken.None);
+            SourceDiagnostic diagnostic = template.Diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.IsValid, Is.False);
+                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics.ToReadOnlyList()));
+                    Assert.That(diagnostic.Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
+                }
+            );
+        }
+
+        [Test]
+        public static void Create_ShouldReportEveryMisplacedExtends()
+        {
+            TokenizedTemplate template = Create("extends Base.pug\nextends Other.pug\nextends Last.pug");
+
+            Assert.That
+            (
+                template.Diagnostics.Select(static diagnostic => diagnostic.Location),
+                Is.EqualTo(new[] { new SourceLocation(2, 1), new SourceLocation(3, 1) })
             );
         }
 
@@ -215,13 +265,14 @@ namespace Pug.Composition.Tests
         [TestCase("using", 1, 6)]
         [TestCase("using System.Text\np Valid\nif", 3, 3)]
         [TestCase("extends Base.pug\nif", 2, 3)]
-        public static void Create_ShouldThrowSourceExceptionWithLexerDiagnostics(string input, int line, int column)
+        [TestCase("extends Base.pug\nblock content\n  extends Other.pug", 3, 3)]
+        public static void Create_ShouldRetainLexerDiagnostics(string input, int line, int column)
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader(input), document);
 
-            SourceException exception = Assert.Throws<SourceException>(() => TokenizedTemplate.Create(source, null, CancellationToken.None))!;
-            SourceDiagnostic diagnostic = exception.Diagnostics.Single();
+            TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+            SourceDiagnostic diagnostic = template.Diagnostics.Single();
 
             using SourceReader expectedSource = new(new StringReader(input), document);
             DiagnosticBag expectedDiagnostics = new();
@@ -231,13 +282,208 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics, Is.EqualTo(expectedDiagnostics.ToReadOnlyList()));
+                    Assert.That(template.IsValid, Is.False);
+                    Assert.That(template.Diagnostics, Is.EqualTo(expectedDiagnostics.ToReadOnlyList()));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                     Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(document));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
                 }
             );
+        }
+
+        [TestCase("block content\n  main\n    p Body\nfooter", "main\n  p Body\nfooter\n")]
+        [TestCase("main\n  block outer\n    section\n      block inner\n        p Body\nfooter", "main\n  section\n    p Body\nfooter\n")]
+        [TestCase("block outer\n  block inner\np After", "p After\n")]
+        [TestCase("p Before\nblock content\np After", "p Before\n\np After\n")]
+        public static void Create_ShouldNormalizeBlockBodies(string source, string expected) =>
+            Assert.That(Render(Create(source)), Is.EqualTo(expected));
+
+        [Test]
+        public static void BlockSlot_ShouldPreservePreviouslyPublishedBody()
+        {
+            TokenizedTemplate
+                template = Create("main\n  block content\n    p Default\nfooter"),
+                replacement = Create("block content\n  p Child");
+            Token[] original = [.. template.Body];
+
+            TokenizedTemplate updated = template.Blocks.Single().Apply(replacement.Blocks.Single());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Body, Is.EqualTo(original));
+                    Assert.That(Render(updated), Is.EqualTo("main\n  p Child\nfooter\n"));
+                }
+            );
+        }
+
+        [TestCase("block", "main\n  section\n    p Child\nfooter\n")]
+        [TestCase("append", "main\n  p Root\n  section\n    p Child\nfooter\n")]
+        [TestCase("prepend", "main\n  section\n    p Child\n  p Root\nfooter\n")]
+        public static void BlockSlot_ShouldApplyOperationWithoutChangingSourceSnapshots(string directive, string expected)
+        {
+            TokenizedTemplate
+                template = Create("main\n  block content\n    p Root\nfooter"),
+                operation = Create($"{directive} content\n  section\n    p Child");
+
+            TokenizedTemplate updated = template.Blocks.Single().Apply(operation.Blocks.Single());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(updated), Is.EqualTo(expected));
+                    Assert.That(Render(template), Is.EqualTo("main\n  p Root\nfooter\n"));
+                    Assert.That(Render(operation), Is.EqualTo("section\n  p Child\n"));
+                }
+            );
+        }
+
+        [TestCase("append", "block", "p Child\n")]
+        [TestCase("prepend", "append", "p Root\np Child\n")]
+        [TestCase("append", "prepend", "p Child\np Root\n")]
+        public static void BlockSlot_ShouldUseOperationDeclarationMode(string targetDirective, string operationDirective, string expected)
+        {
+            TokenizedTemplate
+                template = Create($"{targetDirective} content\n  p Root"),
+                operation = Create($"{operationDirective} content\n  p Child");
+
+            Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo(expected));
+        }
+
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void BlockSlot_ShouldPreserveTargetDeclarationAndTemplateMetadata(string directive)
+        {
+            TokenizedTemplate
+                template = Create("using System.Text\nextends Layout.pug\nblock content\n  p Root"),
+                operation = Create($"{directive} content\n  p Child");
+
+            TokenizedTemplate updated = template.Blocks.Single().Apply(operation.Blocks.Single());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.Blocks.Single().Declaration, Is.SameAs(template.Blocks.Single().Declaration));
+                    Assert.That(updated.Usings, Is.EqualTo(template.Usings));
+                    Assert.That(updated.Extends, Is.SameAs(template.Extends));
+                    Assert.That(updated.Diagnostics, Is.EqualTo(template.Diagnostics));
+                    Assert.That(updated.IsValid, Is.EqualTo(template.IsValid));
+                }
+            );
+        }
+
+        [TestCase("block", "p Before\np After\n")]
+        [TestCase("append", "p Before\np Root\np After\n")]
+        [TestCase("prepend", "p Before\np Root\np After\n")]
+        public static void BlockSlot_ShouldApplyEmptyOperationBodies(string directive, string expected)
+        {
+            TokenizedTemplate
+                template = Create("p Before\nblock content\n  p Root\np After"),
+                operation = Create($"{directive} content");
+
+            Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo(expected));
+        }
+
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void BlockSlot_ShouldPopulateEmptyTargetBodies(string directive)
+        {
+            TokenizedTemplate
+                template = Create("main\n  block content\nfooter"),
+                operation = Create($"{directive} content\n  p Child");
+
+            Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo("main\n  p Child\nfooter\n"));
+        }
+
+        [TestCase("append", false, "p Root\np Child\n")]
+        [TestCase("prepend", false, "p Child\np Root\n")]
+        [TestCase("append", true, "p Child\np Root\n")]
+        [TestCase("prepend", true, "p Root\np Child\n")]
+        public static void BlockSlot_ShouldRetainEmptyNestedBlocksForLaterReplacement(string directive, bool nestedInTarget, string expected)
+        {
+            TokenizedTemplate
+                template = Create(nestedInTarget ? "block content\n  block nested" : "block content\n  p Root"),
+                operation = Create($"{directive} content\n  " + (nestedInTarget ? "p Root" : "block nested")),
+                replacement = Create("block nested\n  p Child");
+
+            TokenizedTemplate combined = template.Blocks[0].Apply(operation.Blocks[0]);
+            TokenizedTemplate updated = combined.Blocks.Single(static block => block.Declaration.Value == "nested").Apply(replacement.Blocks.Single());
+
+            Assert.That(Render(updated), Is.EqualTo(expected));
+        }
+
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void BlockSlot_ShouldPropagateCancellation(string directive)
+        {
+            TokenizedTemplate
+                template = Create("block content\n  p Root"),
+                operation = Create($"{directive} content\n  p Child");
+            CancellationToken cancellation = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => template.Blocks.Single().Apply(operation.Blocks.Single(), cancellation)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
+        }
+
+        [Test]
+        public static void IncludeSlot_ShouldReplaceIncludesUsingSlotsFromTheUpdatedSnapshot()
+        {
+            TokenizedTemplate
+                template = Create("using System\nextends Layout.pug\nblock content\n  section\n    include First.pug\n  include Second.pug\np After"),
+                first = Create("span First"),
+                second = Create("em Second");
+            string original = Render(template);
+
+            TokenizedTemplate result = template.Includes[0].Replace(first.Body);
+            result = result.Includes[0].Replace(second.Body);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(result), Is.EqualTo("section\n  span First\nem Second\np After\n"));
+                    Assert.That(result.Includes, Is.Empty);
+                    Assert.That(result.Usings, Is.SameAs(template.Usings));
+                    Assert.That(result.Extends, Is.SameAs(template.Extends));
+                    Assert.That(Render(template), Is.EqualTo(original));
+                    Assert.That(template.Includes, Has.Count.EqualTo(2));
+                }
+            );
+        }
+
+        [Test]
+        public static void IncludeSlot_ShouldIndexInsertedIncludesInTheNewSnapshot()
+        {
+            TokenizedTemplate
+                template = Create("include First.pug"),
+                content = Create("include Nested.pug");
+
+            TokenizedTemplate result = template.Includes[0].Replace(content.Body);
+
+            Assert.That(result.Includes.Select(include => ((IncludeToken) include.Declaration).Value), Is.EqualTo(new[] { "Nested.pug" }));
+        }
+
+        [Test]
+        public static void IncludeSlot_ShouldPropagateCancellation()
+        {
+            TokenizedTemplate
+                template = Create("include First.pug"),
+                content = Create("p Content");
+            using CancellationTokenSource cancellation = new();
+            cancellation.Cancel();
+
+            Assert.Throws<OperationCanceledException>(() => template.Includes[0].Replace(content.Body, cancellation.Token));
         }
     }
 }
