@@ -105,7 +105,7 @@ namespace Pug.Composition
         /// <param name="reference">The referring directive, or <see langword="null" /> for an entry template.</param>
         private TokenizedTemplate TokenizeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference)
         {
-            if (reference is not null && compositionCache.FindSource(source) is { } cached)
+            if (reference is not null && compositionCache.TryFindSource(source, out TokenizedTemplate? cached))
                 return cached;
 
             using SourceReader reader = entryReader is null

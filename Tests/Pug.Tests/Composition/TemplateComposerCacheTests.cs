@@ -339,7 +339,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(WriteTokens(result.Template), Is.EqualTo("main\n  div\n    span Cached\ndiv\n  span Cached"));
                     Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(Document("Entry.pug")), child, leaf }));
-                    Assert.That(cache.FindSource(child), Is.Null);
+                    Assert.That(cache.TryFindSource(child, out _), Is.False);
                     Assert.That(WriteTokens(cachedTemplate), Is.EqualTo("div\n  span Cached"));
                     Assert.That(result.Template.Tokens.OfType<EosToken>().Single().SourceSpan.Document, Is.EqualTo(Document("Entry.pug")));
                 }
@@ -361,7 +361,7 @@ namespace Pug.Composition.Tests
             Compose("main\n  include Child.pug", cache, document => new StringReader(sources[document.Name!]));
 
             TemplateReference child = new(Document("Child.pug"));
-            CompositionResult cached = cache.FindFragment(child)!.Value;
+            Assert.That(cache.TryFindFragment(child, out CompositionResult cached), Is.True);
 
             Assert.Multiple
             (
@@ -369,7 +369,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(WriteTokens(cached.Template), Is.EqualTo("article\n  span Shared"));
                     Assert.That(cached.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo((string[]) ["Child.pug", "Layout.pug", "Leaf.pug"]));
-                    Assert.That(cache.FindFragment(new TemplateReference(Document("Entry.pug"))), Is.Null);
+                    Assert.That(cache.TryFindFragment(new TemplateReference(Document("Entry.pug")), out _), Is.False);
                 }
             );
         }
@@ -383,7 +383,7 @@ namespace Pug.Composition.Tests
                 .Setup(factory => factory(Document("Child.pug")))
                 .Returns(() => new StringReader("p Cached"));
             Compose("include Child.pug", cache, sourceFactory.Object);
-            Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Not.Null);
+            Assert.That(cache.TryFindFragment(new TemplateReference(Document("Child.pug")), out _), Is.True);
 
             ComposedTemplate template = Compose("article Fresh", cache, sourceFactory.Object, "Child.pug");
 
@@ -403,7 +403,7 @@ namespace Pug.Composition.Tests
                 .Setup(factory => factory(Document("Leaf.pug")))
                 .Returns(() => new StringReader("using System.Text\nusing System.Collections.Generic\nspan Shared"));
             Compose("include Child.pug", cache, sourceFactory.Object);
-            Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Not.Null);
+            Assert.That(cache.TryFindFragment(new TemplateReference(Document("Child.pug")), out _), Is.True);
 
             ComposedTemplate template = Compose("using System.IO\ninclude Child.pug\ninclude Leaf.pug", cache, sourceFactory.Object);
 
@@ -451,8 +451,8 @@ namespace Pug.Composition.Tests
                             }
                         )
                     );
-                    Assert.That(cache.FindFragment(new TemplateReference(Document("Child.pug"))), Is.Null);
-                    Assert.That(cache.FindFragment(new TemplateReference(Document("Missing.pug"), isLiteral)), Is.Null);
+                    Assert.That(cache.TryFindFragment(new TemplateReference(Document("Child.pug")), out _), Is.False);
+                    Assert.That(cache.TryFindFragment(new TemplateReference(Document("Missing.pug"), isLiteral), out _), Is.False);
                     Assert.That(result.Exception!.Diagnostics[0].Document, Is.EqualTo(Document("Child.pug")));
                     Assert.That(result.Exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, isLiteral ? 13 : 1)));
                 }
@@ -480,8 +480,8 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(cache.FindFragment(new TemplateReference(Document("Parent.pug"))), Is.Null);
-                    Assert.That(cache.FindFragment(new TemplateReference(Document("Good.pug"))), Is.Not.Null);
+                    Assert.That(cache.TryFindFragment(new TemplateReference(Document("Parent.pug")), out _), Is.False);
+                    Assert.That(cache.TryFindFragment(new TemplateReference(Document("Good.pug")), out _), Is.True);
                 }
             );
 
@@ -519,8 +519,8 @@ namespace Pug.Composition.Tests
             (
                 () => TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, cancellation.Token)
             );
-            Assert.That(cache.FindFragment(new TemplateReference(Document("Parent.pug"))), Is.Null);
-            Assert.That(cache.FindFragment(new TemplateReference(Document("Leaf.pug"))), Is.Null);
+            Assert.That(cache.TryFindFragment(new TemplateReference(Document("Parent.pug")), out _), Is.False);
+            Assert.That(cache.TryFindFragment(new TemplateReference(Document("Leaf.pug")), out _), Is.False);
         }
 
         [Test]

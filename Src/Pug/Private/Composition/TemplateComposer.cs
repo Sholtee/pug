@@ -82,7 +82,7 @@ namespace Pug.Composition
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (compositionCache.FindFragment(source) is { } fragment && _referenceValidator.CanReuseFragment(fragment))
+            if (compositionCache.TryFindFragment(source, out CompositionResult fragment) && _referenceValidator.CanReuseFragment(fragment))
             {
                 dependencies.UnionWith(fragment.Dependencies);
                 return fragment;
