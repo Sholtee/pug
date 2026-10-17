@@ -45,7 +45,7 @@ namespace Pug.Parser
         Parser(ComposedTemplate source, CancellationToken cancellationToken = default)
         {
             _source = source;
-            _tokens = new(source.Tokens, cancellationToken);
+            _tokens = new(source.Tokens!, cancellationToken);
         }
 
         private Block ParseBlock()
@@ -253,12 +253,21 @@ namespace Pug.Parser
         }
 
         /// <summary>
-        /// Parses a composed token stream into the PUG document representation.
+        /// Rejects failed composition before parsing its complete token stream.
         /// </summary>
-        /// <param name="source">The composed token stream to parse.</param>
+        /// <param name="source">The composition result to validate and parse.</param>
         /// <param name="cancellationToken">A token that can cancel parsing.</param>
-        public static Document Parse(ComposedTemplate source, CancellationToken cancellationToken = default) =>
-            new Parser(source, cancellationToken).Parse();
+        /// <exception cref="SourceException">Composition or parsing reports source errors.</exception>
+        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+        public static Document Parse(ComposedTemplate source, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!source.IsValid)
+                throw SourceException.FromDiagnostics(source.Diagnostics);
+
+            return new Parser(source, cancellationToken).Parse();
+        }
 
         /// <summary>
         /// Parses the complete composed token stream.

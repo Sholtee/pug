@@ -85,7 +85,7 @@ namespace Pug.Compilation
                 codeGenerationOptions: options.CodeGeneration
             );
 
-            CompositionResult composition = TemplateComposer.Compose
+            ComposedTemplate composition = TemplateComposer.Compose
             (
                 document,
                 source,

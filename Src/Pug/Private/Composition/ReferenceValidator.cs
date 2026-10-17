@@ -129,7 +129,7 @@ namespace Pug.Composition
         /// would hide the cycle caused by D extending B. Rejecting reuse lets composition report it.
         /// </para>
         /// </example>
-        public bool CanReuseFragment(CompositionResult fragment)
+        public bool CanReuseFragment(ComposedTemplate fragment)
         {
             foreach (TemplateReference dependency in fragment.Dependencies)
                 // Literal sources are dependencies for invalidation, but cannot introduce a cycle.

@@ -4,7 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Threading;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -13,34 +13,36 @@ namespace Pug.Composition
     using Lexer;
 
     /// <summary>
-    /// Contains fully composed tokens and namespace imports, independent of the source readers.
+    /// Contains composition diagnostics and dependencies, with complete tokens and namespace imports on success.
     /// </summary>
-    internal readonly struct ComposedTemplate(IReadOnlyList<Token> tokens, IReadOnlyCollection<NameSyntax> usings)
+    internal readonly struct ComposedTemplate(IReadOnlyList<Token>? tokens, IReadOnlyCollection<NameSyntax> usings, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
     {
         /// <summary>
-        /// The effective tokens, ending with exactly one end-of-source token from the entry template.
+        /// Gets the complete effective tokens, or <see langword="null"/> when composition failed.
         /// </summary>
-        public IReadOnlyList<Token> Tokens { get; } = tokens;
+        /// <remarks>A complete stream ends with exactly one end-of-source token from the entry template.</remarks>
+        public IReadOnlyList<Token>? Tokens { get; } = tokens;
 
         /// <summary>
-        /// The distinct normalized namespaces.
+        /// Gets the distinct normalized namespaces collected during composition.
         /// </summary>
         public IReadOnlyCollection<NameSyntax> Usings { get; } = usings;
 
         /// <summary>
-        /// Appends this template's content at the requested indentation without its terminal end-of-source token.
+        /// Gets the diagnostics collected during this composition, in discovery order.
         /// </summary>
-        /// <remarks>
-        /// The stored tokens remain unchanged so the template can be reused at other insertion points.
-        /// </remarks>
-        public void AppendContentTo(IList<Token> output, int indentationWidth, CancellationToken cancellationToken)
-        {
-            for (int tokenIndex = 0; tokenIndex < Tokens.Count - 1; tokenIndex++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
+        public IReadOnlyList<SourceDiagnostic> Diagnostics { get; } = diagnostics;
 
-                output.Add(Tokens[tokenIndex].Rebase(indentationWidth));
-            }
-        }
+        /// <summary>
+        /// Gets the source references encountered during composition, including the entry source and any missing sources.
+        /// </summary>
+        /// <remarks>Dependencies remain available when composition fails.</remarks>
+        public IReadOnlyCollection<TemplateReference> Dependencies { get; } = dependencies;
+
+        /// <summary>
+        /// Gets whether composition produced complete tokens without errors. Warnings do not invalidate a template.
+        /// </summary>
+        [MemberNotNullWhen(true, nameof(Tokens))]
+        public bool IsValid => Tokens is not null;
     }
 }

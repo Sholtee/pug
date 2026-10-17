@@ -132,7 +132,7 @@ namespace Pug.SourceGeneration
                 generation = generation.ReportError(GeneratorDiagnostics.MissingInput, templatePath);
             else
             {
-                CompositionResult composition = TemplateComposer.Compose
+                ComposedTemplate composition = TemplateComposer.Compose
                 (
                     new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
                     templateFiles.Open,
@@ -148,7 +148,7 @@ namespace Pug.SourceGeneration
                     );
 
                 generation = composition.IsValid
-                    ? generation with { Template = composition.Template }
+                    ? generation with { Template = composition }
                     : generation.Report(composition.Diagnostics);
             }
 

@@ -40,9 +40,10 @@ namespace Pug
         {
             int count = Count - start;
 
-            return count is 0
-                ? []
-                : new ArraySegment<SourceDiagnostic>(_diagnostics, start, count);
+            if (count is 0)
+                return [];
+
+            return new ArraySegment<SourceDiagnostic>(_diagnostics, start, count);
         }
     }
 

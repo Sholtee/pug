@@ -56,12 +56,6 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Captures only the diagnostics belonging to this result.
-        /// </summary>
-        private CompositionResult CreateResult(ComposedTemplate? template, IReadOnlyCollection<TemplateReference> dependencies, int diagnosticCheckpoint = 0) =>
-            new(template, diagnostics.ToReadOnlyList(diagnosticCheckpoint), dependencies);
-
-        /// <summary>
         /// Reports source-access failures at the requesting directive, or at the start of an entry document.
         /// </summary>
         private void ReportSourceResolutionFailure(string filePath, SourceDocument? document, ValueToken<string>? reference)
@@ -249,33 +243,25 @@ namespace Pug.Composition
                         if (!TryResolveSource(i.Value, i, out TemplateReference source))
                             return false;
 
-                        ComposedTemplate composedTemplate;
-
-                        if (compositionCache.TryFindFragment(source, out CompositionResult fragment) && _referenceValidator.CanReuseFragment(fragment))
+                        if (compositionCache.TryFindFragment(source, out ComposedTemplate composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
                         {
-                            dependencies.UnionWith(fragment.Dependencies);
-                            AppendDiagnostics(fragment.Diagnostics);
-                            composedTemplate = fragment.Template!.Value;
+                            dependencies.UnionWith(composedTemplate.Dependencies);
+                            AppendDiagnostics(composedTemplate.Diagnostics);
                         }
                         else
                         {
                             // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                            HashSet<TemplateReference> fragmentDependencies = [];
-
-                            int diagnosticCheckpoint = diagnostics.Count;
-                            bool success = TryComposeSource(source, null, i, fragmentDependencies, out composedTemplate);
+                            composedTemplate = ComposeSource(source, null, i);
 
                             // Failed traversals must retain encountered dependencies, including missing sources.
-                            dependencies.UnionWith(fragmentDependencies);
+                            // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
+                            // to broken or missing dependencies invalidate previously cached generation failures.
+                            dependencies.UnionWith(composedTemplate.Dependencies);
 
-                            if (!success)
+                            if (!composedTemplate.IsValid)
                                 return false;
 
-                            compositionCache.StoreFragment
-                            (
-                                source,
-                                CreateResult(composedTemplate, fragmentDependencies, diagnosticCheckpoint)
-                            );
+                            compositionCache.StoreFragment(source, composedTemplate);
                         }
 
                         AppendUsings(composedTemplate.Usings, usings);
@@ -335,17 +321,10 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a source at zero indentation, retaining its active references through include expansion.
         /// </summary>
-        private bool TryComposeSource
-        (
-            TemplateReference source,
-            TextReader? entryReader,
-            KeywordValueToken? reference,
-            ISet<TemplateReference> dependencies,
-            out ComposedTemplate result
-        )
+        private ComposedTemplate ComposeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference)
         {
-            result = default;
-
+            int diagnosticCheckpoint = diagnostics.Count;
+            HashSet<TemplateReference> dependencies = [];
             HashSet<NameSyntax> usings = HashSet<NameSyntax>.Create
             (
                 static @using => @using.ToFullString(),
@@ -355,7 +334,7 @@ namespace Pug.Composition
             using ReferenceValidator.Scope referenceScope = _referenceValidator.BeginScope();
 
             if (!_referenceValidator.TryAddReference(source, reference, dependencies) || !TryTokenizeSource(source, entryReader, reference, out TokenizedTemplate? template))
-                return false;
+                return CreateResult();
 
             AppendUsings(template.Usings, usings);
 
@@ -363,7 +342,7 @@ namespace Pug.Composition
             if (template.Extends is not null)
             {
                 if (!TryComposeInheritance(template, usings, dependencies, out TokenizedTemplate? inherited))
-                    return false;
+                    return CreateResult();
 
                 template = inherited;
             }
@@ -371,23 +350,18 @@ namespace Pug.Composition
             {
                 BlockToken block = template.Blocks[0].Declaration;
                 diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
-                return false;
+                return CreateResult();
             }
 
-            if (!TryComposeIncludes(template, usings, dependencies, out IReadOnlyList<Token>? tokens))
-                return false;
+            return TryComposeIncludes(template, usings, dependencies, out IReadOnlyList<Token>? tokens)
+                ? CreateResult(tokens)
+                : CreateResult();
 
-            result = new ComposedTemplate(tokens, usings);
-            return true;
-        }
-
-        private CompositionResult Compose(TemplateReference source, TextReader? entryReader)
-        {
-            HashSet<TemplateReference> dependencies = [];
-
-            return CreateResult
+            ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
             (
-                TryComposeSource(source, entryReader, null, dependencies, out ComposedTemplate template) ? template : null,
+                tokens,
+                usings,
+                diagnostics.ToReadOnlyList(diagnosticCheckpoint),
                 dependencies
             );
         }
@@ -396,19 +370,20 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a physical entry template and closes all sources opened by the factory before returning.
         /// </summary>
-        public static CompositionResult Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
+        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
         {
-            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, new DiagnosticBag(), cancellationToken);
+            DiagnosticBag diagnostics = new();
+            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, diagnostics, cancellationToken);
 
             return composer.TryResolveSource(filePath, null, out TemplateReference source)
-                ? composer.Compose(source, null)
-                : composer.CreateResult(null, []);
+                ? composer.ComposeSource(source, null, null)
+                : new ComposedTemplate(null, [], diagnostics.ToReadOnlyList(), []);
         }
 
         /// <summary>
         /// Composes a registered source, retaining dependencies on both success and failure.
         /// </summary>
-        public static CompositionResult Compose
+        public static ComposedTemplate Compose
         (
             SourceDocument document,
             Func<SourceDocument, TextReader> sourceFactory,
@@ -419,13 +394,13 @@ namespace Pug.Composition
         {
             TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
 
-            return composer.Compose(new TemplateReference(document), null);
+            return composer.ComposeSource(new TemplateReference(document), null, null);
         }
 
         /// <summary>
         /// Composes caller-owned template text and closes all included and extended sources before returning.
         /// </summary>
-        public static CompositionResult Compose
+        public static ComposedTemplate Compose
         (
             SourceDocument? document,
             TextReader sourceReader,
@@ -438,7 +413,7 @@ namespace Pug.Composition
         /// <summary>
         /// Composes caller-owned template text while caching its referenced sources and completed fragments.
         /// </summary>
-        public static CompositionResult Compose
+        public static ComposedTemplate Compose
         (
             SourceDocument? document,
             TextReader sourceReader,
@@ -450,7 +425,7 @@ namespace Pug.Composition
         {
             TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
 
-            return composer.Compose(new TemplateReference(document), sourceReader);
+            return composer.ComposeSource(new TemplateReference(document), sourceReader, null);
         }
     }
 }
