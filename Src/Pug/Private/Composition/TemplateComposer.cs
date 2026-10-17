@@ -77,14 +77,29 @@ namespace Pug.Composition
                         return false;
                     }
 
-                    filePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(referringPath)), filePath);
+                    filePath = Path.Combine
+                    (
+                        Path.GetDirectoryName
+                        (
+                            Path.GetFullPath(referringPath)
+                        ),
+                        filePath
+                    );
                 }
 
-                SourceDocument document = new(Path.GetFileName(filePath), Path.GetFullPath(filePath));
-                source = new TemplateReference(document, reference is IncludePathToken);
+                source = new TemplateReference
+                (
+                    new SourceDocument
+                    (
+                        Path.GetFileName(filePath),
+                        Path.GetFullPath(filePath)
+                    ),
+                    reference is IncludePathToken
+                );
+
                 return true;
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (Exception)
             {
                 ReportSourceResolutionFailure(filePath, null, reference);
                 return false;
@@ -102,6 +117,8 @@ namespace Pug.Composition
                 reader = new SourceReader(sourceFactory(source.Document!), source.Document);
                 return true;
             }
+            // The factory may capture a cancellation token even though its signature has none.
+            // Propagate cancellation instead of reporting it as a source resolution failure.
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 ReportSourceResolutionFailure(source.Identity.FilePath!, source.Document, reference);
