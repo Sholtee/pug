@@ -3,78 +3,65 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Runtime.CompilerServices;
-
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class CompositionResultTests
     {
-        #region Private
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void ThrowCompositionError() => throw new SourceException("Composition failed", new SourceLocation(2, 3), new SourceDocument("Entry.pug"));
-
-        private static SourceException CaptureCompositionError() => Assert.Throws<SourceException>(ThrowCompositionError)!;
-        #endregion
-
         [Test]
         public static void Constructor_SuccessShouldExposeTemplateAndDependencies()
         {
             ComposedTemplate template = new([], []);
             TemplateReference[] dependencies = [new(new SourceDocument("Entry.pug", "Entry.pug"))];
 
-            CompositionResult result = new(template, null, dependencies);
+            CompositionResult result = new(template, [], dependencies);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.True);
-                    Assert.That(result.Exception, Is.Null);
-                    Assert.That(result.Template.Tokens, Is.SameAs(template.Tokens));
-                    Assert.That(result.Template.Usings, Is.SameAs(template.Usings));
+                    Assert.That(result.Diagnostics, Is.Empty);
+                    Assert.That(result.Template!.Value.Tokens, Is.SameAs(template.Tokens));
+                    Assert.That(result.Template!.Value.Usings, Is.SameAs(template.Usings));
                     Assert.That(result.Dependencies, Is.SameAs(dependencies));
                 }
             );
         }
 
         [Test]
-        public static void Constructor_FailureShouldRetainExceptionAndDependencies()
+        public static void Constructor_FailureShouldExposeDiagnosticsAndDependenciesWithoutThrowing()
         {
-            SourceException exception = CaptureCompositionError();
+            SourceDiagnostic[] diagnostics = [new("Composition failed", SourceDiagnosticSeverity.Error)];
             TemplateReference[] dependencies = [new(new SourceDocument("Missing.pug", "Missing.pug"))];
-
-            CompositionResult result = new(null, exception, dependencies);
+            CompositionResult result = new(null, diagnostics, dependencies);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Exception, Is.SameAs(exception));
+                    Assert.That(result.Template, Is.Null);
+                    Assert.That(result.Diagnostics, Is.SameAs(diagnostics));
                     Assert.That(result.Dependencies, Is.SameAs(dependencies));
                 }
             );
         }
 
         [Test]
-        public static void Template_FailureShouldRethrowOriginalExceptionAndPreserveThrowSite()
+        public static void Constructor_WarningShouldNotInvalidateCompletedTemplate()
         {
-            SourceException exception = CaptureCompositionError();
-            CompositionResult result = new(null, exception, []);
-
-            SourceException thrown = Assert.Throws<SourceException>(() => _ = result.Template)!;
+            SourceDiagnostic warning = new("Warning", SourceDiagnosticSeverity.Warning);
+            CompositionResult result = new(new ComposedTemplate([], []), [warning], []);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(thrown, Is.SameAs(exception));
-                    Assert.That(thrown.StackTrace, Does.Contain(nameof(ThrowCompositionError)));
+                    Assert.That(result.IsValid, Is.True);
+                    Assert.That(result.Diagnostics, Is.EqualTo(new[] { warning }));
                 }
             );
         }

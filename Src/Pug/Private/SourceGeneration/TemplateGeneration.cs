@@ -149,7 +149,7 @@ namespace Pug.SourceGeneration
 
                 generation = composition.IsValid
                     ? generation with { Template = composition.Template }
-                    : generation.Report(composition.Exception.Diagnostics);
+                    : generation.Report(composition.Diagnostics);
             }
 
             return generation with

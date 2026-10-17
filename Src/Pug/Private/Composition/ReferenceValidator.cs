@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace Pug.Composition
@@ -17,10 +16,6 @@ namespace Pug.Composition
     /// Validates template references and cached fragments against the active composition chain.
     /// </summary>
     /// <param name="diagnostics">The shared pipeline bag receiving reference errors.</param>
-    /// <remarks>
-    /// Each composition owns one validator. Includes and inheritance share its active chain;
-    /// callers track literal sources separately without adding them to the active chain.
-    /// </remarks>
     internal sealed class ReferenceValidator(DiagnosticBag diagnostics)
     {
         private readonly KeyedList<SourcePathIdentity, TemplateReference> _references = new(static source => source.Identity);
@@ -52,9 +47,6 @@ namespace Pug.Composition
         /// <summary>
         /// Records a dependency and adds it to the active reference chain after checking for cycles.
         /// </summary>
-        /// <param name="source">The resolved PUG source to enter.</param>
-        /// <param name="reference">The referring directive, or <see langword="null"/> for the entry source.</param>
-        /// <param name="dependencies">The current fragment's encountered sources, retained even when a cycle is detected.</param>
         /// <returns>Whether the source was added. A cycle is reported to the diagnostic bag without changing the chain.</returns>
         public bool TryAddReference(TemplateReference source, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
         {
@@ -103,14 +95,48 @@ namespace Pug.Composition
         /// Prevents cached fragments from bypassing circular dependency detection.
         /// </summary>
         /// <remarks>
+        /// <para>
+        /// Only completed fragments are cached, but inheritance can make a fragment succeed in one
+        /// context and close a cycle in another. Block overrides determine which includes survive,
+        /// so successful composition does not guarantee safe reuse under every active reference chain.
+        /// </para>
+        /// <para>
         /// Rejects reuse when a non-literal dependency is already in the active reference chain.
         /// Composition then traverses the fragment again so <see cref="TryAddReference"/> can report
         /// the cycle at the offending directive.
+        /// </para>
         /// </remarks>
-        public bool CanReuseFragment(CompositionResult fragment) => !fragment.Dependencies.Any
-        (
-            // Literal sources are dependencies for invalidation, but cannot introduce a cycle.
-            dep => !dep.IsLiteral && _references.Contains(dep.Identity)
-        );
+        /// <example>
+        /// <code>
+        /// // A.pug
+        /// block content
+        ///   p Default
+        ///
+        /// // B.pug
+        /// extends A.pug
+        /// block content
+        ///   include D.pug
+        ///
+        /// // D.pug
+        /// extends B.pug
+        /// block content
+        ///   p Safe
+        /// </code>
+        /// <para>
+        /// Including D first succeeds because its block override replaces B's include of D.
+        /// The cached fragment retains D, B, and A as dependencies. Including B afterward keeps
+        /// B's include of D, but B is already active when that include is reached. Reusing cached D
+        /// would hide the cycle caused by D extending B. Rejecting reuse lets composition report it.
+        /// </para>
+        /// </example>
+        public bool CanReuseFragment(CompositionResult fragment)
+        {
+            foreach (TemplateReference dependency in fragment.Dependencies)
+                // Literal sources are dependencies for invalidation, but cannot introduce a cycle.
+                if (!dependency.IsLiteral && _references.Contains(dependency.Identity))
+                    return false;
+
+            return true;
+        }
     }
 }

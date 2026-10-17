@@ -29,12 +29,12 @@ namespace Pug.Compilation.Tests
         {
             try
             {
-                ComposedTemplate reader = TemplateComposer.Compose
+                CompositionResult composition = TemplateComposer.Compose
                 (
                     Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
                     CompilationOptions.Default.SourceFactory
-                ).Template;
-                return Parser.Parse(reader);
+                );
+                return Parser.Parse(composition);
             }
             catch (SourceException exception)
             {

@@ -135,8 +135,6 @@ namespace Pug.Composition
         /// </summary>
         private IReadOnlyList<Token> NormalizeBody(CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
             if (Blocks.Count is 0)
                 return _tokens;
 
@@ -353,7 +351,13 @@ namespace Pug.Composition
                 );
 
                 if (!HasTrailingNewline)
-                    output.Add(new NewlineToken { SourceSpan = _owner._tokens[EndIndex - 1].SourceSpan });
+                    output.Add
+                    (
+                        new NewlineToken
+                        {
+                            SourceSpan = _owner._tokens[EndIndex - 1].SourceSpan
+                        }
+                    );
             }
 
             private TokenizedTemplate Combine(BlockSlot content, bool prepend, CancellationToken cancellationToken)

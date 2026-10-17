@@ -158,7 +158,7 @@ namespace Pug.Composition.Tests
             using (validator.BeginScope())
                 validator.TryAddReference(child, null, dependencies);
 
-            Assert.That(validator.CanReuseFragment(new CompositionResult(null, null, new[] { entry })), Is.False);
+            Assert.That(validator.CanReuseFragment(new CompositionResult(null, [], new[] { entry })), Is.False);
         }
 
         [Test]
@@ -183,7 +183,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(validator.CanReuseFragment(new CompositionResult(null, null, new[] { entry })), Is.True);
+                    Assert.That(validator.CanReuseFragment(new CompositionResult(null, [], new[] { entry })), Is.True);
                     Assert.That(dependencies, Is.EquivalentTo(new[] { entry }));
                 }
             );
@@ -203,7 +203,7 @@ namespace Pug.Composition.Tests
 
             validator.TryAddReference(new TemplateReference(entry), null, dependencies);
 
-            Assert.That(validator.CanReuseFragment(new CompositionResult(null, null, new[] { dependency })), Is.EqualTo(expected));
+            Assert.That(validator.CanReuseFragment(new CompositionResult(null, [], new[] { dependency })), Is.EqualTo(expected));
         }
     }
 }

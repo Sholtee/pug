@@ -107,6 +107,7 @@ namespace Pug.Composition
                 foreach (TokenizedTemplate.BlockSlot block in template.Blocks)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
                     string name = block.Declaration.Value;
 
                     if (activeBlocks.ContainsKey(name))

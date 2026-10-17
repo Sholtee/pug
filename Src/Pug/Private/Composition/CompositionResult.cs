@@ -4,53 +4,36 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Runtime.ExceptionServices;
 
 namespace Pug.Composition
 {
-    using Exceptions;
-
     /// <summary>
-    /// Contains a composed template or a source error, together with the dependencies encountered during composition.
+    /// Contains composition diagnostics, encountered dependencies, and a complete template only on success.
     /// </summary>
     /// <param name="template">The composed template on success; otherwise, <see langword="null"/>.</param>
-    /// <param name="exception">The source error on failure; otherwise, <see langword="null"/>.</param>
+    /// <param name="diagnostics">The diagnostics collected during this composition.</param>
     /// <param name="dependencies">The source references encountered during composition, including those encountered before a failure.</param>
-    internal readonly struct CompositionResult(ComposedTemplate? template, SourceException? exception, IReadOnlyCollection<TemplateReference> dependencies)
+    internal readonly struct CompositionResult(ComposedTemplate? template, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
     {
         /// <summary>
-        /// Gets the source error that prevented composition, or <see langword="null"/> when composition succeeded.
+        /// Gets the successfully composed template, or <see langword="null"/> when composition failed.
         /// </summary>
-        public SourceException? Exception { get; } = exception;
+        public ComposedTemplate? Template { get; } = template;
+
+        /// <summary>
+        /// Gets the diagnostics collected during this composition, in discovery order.
+        /// </summary>
+        public IReadOnlyList<SourceDiagnostic> Diagnostics { get; } = diagnostics;
 
         /// <summary>
         /// Gets the source references encountered during composition, including the entry source and any missing sources.
         /// </summary>
-        /// <remarks>
-        /// Dependencies remain available when composition fails.
-        /// </remarks>
+        /// <remarks>Dependencies remain available when composition fails.</remarks>
         public IReadOnlyCollection<TemplateReference> Dependencies { get; } = dependencies;
 
         /// <summary>
-        /// Gets whether composition succeeded without a source error.
+        /// Gets whether composition produced a complete template without errors.
         /// </summary>
-        [MemberNotNullWhen(false, nameof(Exception))]
-        public bool IsValid => Exception is null;
-
-        /// <summary>
-        /// Gets the successfully composed template.
-        /// </summary>
-        /// <exception cref="SourceException">Composition failed. The stored <see cref="Exception"/> is rethrown with its original stack trace preserved.</exception>
-        public ComposedTemplate Template
-        {
-            get
-            {
-                if (Exception is { } exception)
-                    ExceptionDispatchInfo.Capture(exception).Throw();
-
-                return template!.Value;
-            }
-        }
+        public bool IsValid => Template.HasValue;
     }
 }

@@ -85,7 +85,7 @@ namespace Pug.Compilation
                 codeGenerationOptions: options.CodeGeneration
             );
 
-            ComposedTemplate template = TemplateComposer.Compose
+            CompositionResult composition = TemplateComposer.Compose
             (
                 document,
                 source,
@@ -93,11 +93,11 @@ namespace Pug.Compilation
                 _compositionCache,
                 _parseOptions,
                 cancellationToken
-            ).Template;
+            );
 
             CompilationUnitSyntax unit = DocumentLowerer.Default.Lower
             (
-                Parser.Parse(template, cancellationToken),
+                Parser.Parse(composition, cancellationToken),
                 request,
                 dependencyCollector,
                 cancellationToken
@@ -143,7 +143,7 @@ namespace Pug.Compilation
         /// <returns>A reusable renderer that accepts non-generic render options.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
@@ -160,7 +160,7 @@ namespace Pug.Compilation
         /// <returns>A reusable renderer accepting <see cref="RenderingOptions{TModel}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">The source or an assembly reference cannot be read.</exception>
@@ -186,7 +186,7 @@ namespace Pug.Compilation
         /// <param name="cancellationToken">A token that can cancel compilation.</param>
         /// <returns>A reusable renderer that accepts non-generic render options.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
@@ -202,7 +202,7 @@ namespace Pug.Compilation
         /// <param name="cancellationToken">A token that can cancel compilation.</param>
         /// <returns>A reusable renderer accepting <see cref="RenderingOptions{TModel}"/>.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="IOException">An included source or an assembly reference cannot be read.</exception>
@@ -224,7 +224,7 @@ namespace Pug.Compilation
         /// <exception cref="NotSupportedException"><paramref name="path"/> has an unsupported format.</exception>
         /// <exception cref="IOException">The template or an assembly reference cannot be read, or the path is too long.</exception>
         /// <exception cref="UnauthorizedAccessException">Access to the template is denied.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
@@ -242,7 +242,7 @@ namespace Pug.Compilation
         /// <exception cref="NotSupportedException"><paramref name="path"/> has an unsupported format.</exception>
         /// <exception cref="IOException">The template or an assembly reference cannot be read, or the path is too long.</exception>
         /// <exception cref="UnauthorizedAccessException">Access to the template is denied.</exception>
-        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors.</exception>
+        /// <exception cref="SourceException">The template or one of its dependencies produces one or more source errors. Include and inheritance resolution failures are reported in diagnostics without retaining the underlying exception.</exception>
         /// <exception cref="CompilationException">Generated C# compilation fails without a mapped template source error.</exception>
         /// <exception cref="InvalidOperationException">An assembly reference is unsupported.</exception>
         /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
