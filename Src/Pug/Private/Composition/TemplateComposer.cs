@@ -38,23 +38,8 @@ namespace Pug.Composition
         private readonly ReferenceValidator _referenceValidator = new(diagnostics);
 
         /// <summary>
-        /// Appends unique namespace imports while preserving their source order.
+        /// Distinguishes source-provider read failures from exceptions in composition or tokenization.
         /// </summary>
-        private static void AppendUsings(IEnumerable<NameSyntax> source, ISet<NameSyntax> output)
-        {
-            foreach (NameSyntax @using in source)
-                output.Add(@using);
-        }
-
-        /// <summary>
-        /// Copies diagnostics from reusable source snapshots and completed fragments into this traversal.
-        /// </summary>
-        private void AppendDiagnostics(IReadOnlyCollection<SourceDiagnostic> source)
-        {
-            foreach (SourceDiagnostic diagnostic in source)
-                diagnostics.Add(diagnostic);
-        }
-
         /// <summary>
         /// Reports source-access failures at the requesting directive, or at the start of an entry document.
         /// </summary>
@@ -141,7 +126,7 @@ namespace Pug.Composition
 
             if (reference is not null && compositionCache.TryFindSource(source, out TokenizedTemplate? cached))
             {
-                AppendDiagnostics(cached.Diagnostics);
+                diagnostics.AddRange(cached.Diagnostics);
                 template = cached;
                 return true;
             }
@@ -195,7 +180,6 @@ namespace Pug.Composition
                 switch (include.Declaration)
                 {
                     case IncludePathToken ip:
-                    {
                         if (!TryResolveSource(ip.Value, ip, out TemplateReference source))
                             return false;
 
@@ -237,42 +221,37 @@ namespace Pug.Composition
                             ];
                         }
                         break;
-                    }
+
                     case IncludeToken i:
-                    {
-                        if (!TryResolveSource(i.Value, i, out TemplateReference source))
+                        if (!TryResolveSource(i.Value, i, out TemplateReference includedSource))
                             return false;
 
-                        if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
-                        {
-                            dependencies.UnionWith(composedTemplate.Dependencies);
-                            AppendDiagnostics(composedTemplate.Diagnostics);
-                        }
+                        if (compositionCache.TryFindFragment(includedSource, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
+                            diagnostics.AddRange(composedTemplate.Diagnostics);
                         else
                         {
                             // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                            composedTemplate = ComposeSource(source, null, i);
+                            composedTemplate = ComposeSource(includedSource, null, i);
 
-                            // Failed traversals must retain encountered dependencies, including missing sources.
-                            // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
-                            // to broken or missing dependencies invalidate previously cached generation failures.
-                            dependencies.UnionWith(composedTemplate.Dependencies);
-
-                            if (!composedTemplate.IsValid)
-                                return false;
-
-                            compositionCache.StoreFragment(source, composedTemplate);
+                            if (composedTemplate.IsValid)
+                                compositionCache.StoreFragment(includedSource, composedTemplate);
                         }
 
-                        AppendUsings(composedTemplate.Usings, usings);
+                        // Failed traversals must retain encountered dependencies, including missing sources.
+                        // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
+                        // to broken or missing dependencies invalidate previously cached generation failures.
+                        dependencies.UnionWith(composedTemplate.Dependencies);
+
+                        if (!composedTemplate.IsValid)
+                            return false;
+
+                        usings.UnionWith(composedTemplate.Usings);
                         content = composedTemplate.Tokens;
                         break;
-                    }
+
                     default:
-                    {
                         Debug.Fail($"Unknown include {include.GetType().Name}");
                         break;
-                    }
                 }
 
                 template = include.Replace(content!, cancellationToken);
@@ -306,7 +285,7 @@ namespace Pug.Composition
 
                 template = parentTemplate;
 
-                AppendUsings(template.Usings, usings);
+                usings.UnionWith(template.Usings);
             }
 
             TokenizedTemplate inherited = composer.Compose(template, cancellationToken);
@@ -336,7 +315,7 @@ namespace Pug.Composition
             if (!_referenceValidator.TryAddReference(source, reference, dependencies) || !TryTokenizeSource(source, entryReader, reference, out TokenizedTemplate? template))
                 return CreateResult();
 
-            AppendUsings(template.Usings, usings);
+            usings.UnionWith(template.Usings);
 
             // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
             if (template.Extends is not null)
