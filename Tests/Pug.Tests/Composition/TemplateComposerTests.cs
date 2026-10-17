@@ -381,12 +381,12 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(entryDocument)).Throws(innerException);
 
             ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
-            Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
@@ -404,18 +404,19 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
             ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object);
-            Assert.That(result.IsValid, Is.False);
-
+            
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.Null);
-                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
                 }
             );
+
+            sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
         }
 
         [TestCase("include Missing.pug", "Failed to resolve included template \"Missing.pug\".", 1)]
@@ -428,18 +429,19 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
             ComposedTemplate result = TemplateComposer.Compose(document, entry, sourceFactory.Object);
-            Assert.That(result.IsValid, Is.False);
-
+            
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(message));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(document));
-                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
                 }
             );
+
+            sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
         }
 
         [Test]
@@ -456,12 +458,12 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
             ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
-            Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple
             (
                 () =>
                 {
+                    Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
