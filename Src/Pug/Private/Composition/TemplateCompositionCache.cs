@@ -13,6 +13,13 @@ namespace Pug.Composition
     /// </summary>
     internal sealed class TemplateCompositionCache
     {
+        private readonly record struct TemplateCacheKey(SourcePathIdentity Identity, string? Name)
+        {
+            public TemplateCacheKey(TemplateReference source) : this(source.Identity, source.Document?.Name)
+            {
+            }
+        }
+
         private readonly ConcurrentDictionary<TemplateCacheKey, TokenizedTemplate> _sources = new();
 
         private readonly ConcurrentDictionary<TemplateCacheKey, ComposedTemplate> _fragments = new();
