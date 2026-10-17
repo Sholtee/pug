@@ -15,57 +15,54 @@ namespace Pug.Perf
 {
     using Composition;
 
-    [MemoryDiagnoser]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateComposerMixedTemplateBenchmarks
+    public abstract class TemplateComposerBenchmarksBase
     {
-        #region Private
-        private sealed class InMemorySourceFactory(params IEnumerable<string> resources)
+        private readonly Func<SourceDocument, TextReader> _sourceFactory;
+
+        private StringReader Open(SourceDocument document) => new(Sources[document.FilePath!]);
+
+        protected TemplateComposerBenchmarksBase(Dictionary<string, string> sources)
         {
-#pragma warning disable CA1859
-            private readonly IReadOnlyDictionary<string, string> _resources = resources.ToDictionary(x => x, LoadSource, StringComparer.Ordinal);
-#pragma warning restore CA1859
-
-            private static string LoadSource(string fileName)
-            {
-                using Stream resource = typeof(TemplateComposerMixedTemplateBenchmarks).Assembly.GetManifestResourceStream($"Pug.Perf.PugFiles.{fileName}")!;
-                using StreamReader reader = new(resource);
-
-                return reader.ReadToEnd();
-            }
-
-            public StringReader Open(SourceDocument document) => new(_resources[document.Name]);
+            Sources = sources.ToDictionary
+            (
+                source => Path.GetFullPath(source.Key),
+                source => source.Value,
+                Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal
+            );
+            _sourceFactory = Open;
         }
 
-        private InMemorySourceFactory _sourceFactory = null!;
-        #endregion
+        protected Dictionary<string, string> Sources { get; }
 
-        [GlobalSetup]
-        public void Setup() => _sourceFactory = new InMemorySourceFactory
-        (
-            "Mixed.Child.pug",
-            "Mixed.Entry.pug",
-            "Mixed.Layout.pug"
-        );
+        protected int Compose(string filePath) => TemplateComposer.Compose(filePath, _sourceFactory).Tokens!.Count;
 
+        // Entry templates are always retokenized; only dependencies reuse cached tokens.
+        private protected int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, _sourceFactory, cache).Tokens!.Count;
+    }
+
+    [MemoryDiagnoser]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class TemplateComposerMixedTemplateBenchmarks() : TemplateComposerBenchmarksBase
+    (
+        new()
+        {
+            ["Mixed.Child.pug"] = "ul\n  li Included navigation item\n  li Another included item\n",
+            ["Mixed.Entry.pug"] = "extends Mixed.Layout.pug\n\nblock content\n  article\n    h1 Mixed template benchmark\n    p This content overrides the root block.\n    include Mixed.Child.pug\n    footer Finished\n",
+            ["Mixed.Layout.pug"] = "doctype html\nhtml\n  head\n    title Template token reader benchmark\n  body\n    main\n      block content\n        p Default content\n"
+        }
+    )
+    {
         [Benchmark]
-        public int ComposeMixedTemplate() => TemplateComposer.Compose("Mixed.Entry.pug", _sourceFactory.Open).Template.Tokens.Count;
+        public int ComposeMixedTemplate() => Compose("Mixed.Entry.pug");
     }
 
     [MemoryDiagnoser]
     [ShortRunJob]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateComposerSharedDependencyCacheBenchmarks
+    public class TemplateComposerSharedDependencyCacheBenchmarks() : TemplateComposerBenchmarksBase([])
     {
-        #region Private
         private SourceDocument[] _documents = null!;
-
-        private Dictionary<string, string> _sources = null!;
-
-        private int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, Open, cache).Template.Tokens.Count;
-
-        private StringReader Open(SourceDocument document) => new(_sources[document.FilePath!]);
-        #endregion
 
         [Params(4, 16)]
         public int TemplateCount { get; set; }
@@ -79,25 +76,21 @@ namespace Pug.Perf
                 root = Path.GetFullPath(Path.Combine("BenchmarkTemplates", "TokenizationCache")),
                 shared = Path.Combine(root, "Shared");
 
-            Dictionary<string, string> sources = new(Path.DirectorySeparatorChar is '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
-            {
-                [Path.Combine(shared, "Badge.pug")] = "span.badge New",
-                [Path.Combine(shared, "Card.pug")] = "article.card\n  include Badge.pug",
-                [Path.Combine(shared, "Footer.pug")] = "footer Copyright",
-                [Path.Combine(shared, "Header.pug")] = "header\n  h1 Site",
-                [Path.Combine(shared, "Layout.pug")] = "doctype html\nhtml\n  body\n    include Header.pug\n    block content\n    include Footer.pug"
-            };
+            Sources.Clear();
+            Sources[Path.Combine(shared, "Badge.pug")] = "span.badge New";
+            Sources[Path.Combine(shared, "Card.pug")] = "article.card\n  include Badge.pug";
+            Sources[Path.Combine(shared, "Footer.pug")] = "footer Copyright";
+            Sources[Path.Combine(shared, "Header.pug")] = "header\n  h1 Site";
+            Sources[Path.Combine(shared, "Layout.pug")] = "doctype html\nhtml\n  body\n    include Header.pug\n    block content\n    include Footer.pug";
 
             _documents = new SourceDocument[TemplateCount];
 
             for (int index = 0; index < _documents.Length; index++)
             {
                 string path = Path.Combine(root, $"Page{index}.pug");
-                sources.Add(path, c_page);
+                Sources.Add(path, c_page);
                 _documents[index] = new SourceDocument(Path.GetFileName(path), path);
             }
-
-            _sources = sources;
         }
 
         [Benchmark(Baseline = true)]
@@ -128,24 +121,23 @@ namespace Pug.Perf
     [WarmupCount(3)]
     [IterationCount(3)]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
-    public class TemplateComposerLiteralFragmentCacheBenchmarks
+    public class TemplateComposerLiteralFragmentCacheBenchmarks() : TemplateComposerBenchmarksBase
+    (
+        new()
+        {
+            ["Entry.pug"] = "include Child.pug\ninclude Child.pug",
+            ["Child.pug"] = "include:raw payload.txt",
+            ["Leaf.pug"] = "include:raw payload.txt",
+            ["payload.txt"] = new('x', 4096)
+        }
+    )
     {
-        #region Private
         private readonly SourceDocument _entry = new("Entry.pug")
         {
             FilePath = Path.GetFullPath("Entry.pug")
         };
 
-        private readonly string _payload = new('x', 4096);
         private TemplateCompositionCache _cache = null!;
-        private Func<SourceDocument, TextReader> _sourceFactory = null!;
-
-        private int Compose(TemplateCompositionCache cache)
-        {
-            using StringReader reader = new("include Child.pug\ninclude Child.pug");
-            return TemplateComposer.Compose(_entry, reader, _sourceFactory, cache).Template.Tokens.Count;
-        }
-        #endregion
 
         [Params(false, true)]
         public bool Transitive { get; set; }
@@ -154,20 +146,54 @@ namespace Pug.Perf
         public void Setup()
         {
             _cache = new TemplateCompositionCache();
-            _sourceFactory = document => new StringReader(Path.GetFileName(document.FilePath!) switch
-            {
-                "Child.pug" => Transitive ? "include Leaf.pug" : "include:raw payload.txt",
-                "Leaf.pug" => "include:raw payload.txt",
-                "payload.txt" => _payload,
-                _ => throw new InvalidOperationException()
-            });
-            _ = Compose(_cache);
+            Sources[Path.GetFullPath("Child.pug")] = Transitive ? "include Leaf.pug" : "include:raw payload.txt";
+            _ = Compose(_entry, _cache);
         }
 
         [Benchmark(Baseline = true)]
-        public int ColdCache() => Compose(new TemplateCompositionCache());
+        public int ColdCache() => Compose(_entry, new TemplateCompositionCache());
 
         [Benchmark]
-        public int WarmCache() => Compose(_cache);
+        public int WarmCache() => Compose(_entry, _cache);
+    }
+
+    [MemoryDiagnoser]
+    [ShortRunJob]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
+    public class TemplateComposerIncludeSlotsBenchmarks() : TemplateComposerBenchmarksBase
+    (
+        new()
+        {
+            ["Layout.pug"] = "main\n  block content\n    p Default",
+            ["Card.pug"] = "article\n  p Card"
+        }
+    )
+    {
+        private readonly SourceDocument
+            _plain = new("Plain.pug", Path.GetFullPath("Plain.pug")),
+            _inherited = new("Inherited.pug", Path.GetFullPath("Inherited.pug"));
+
+        private readonly TemplateCompositionCache _cache = new();
+
+        [Params(1, 32)]
+        public int IncludeCount { get; set; }
+
+        [GlobalSetup]
+        public void Setup()
+        {
+            string includes = string.Join("\n", Enumerable.Repeat("  include Card.pug", IncludeCount));
+
+            Sources[_plain.FilePath!] = $"main\n{includes}";
+            Sources[_inherited.FilePath!] = $"extends Layout.pug\nblock content\n{includes}";
+            
+            _ = Compose(_plain, _cache);
+            _ = Compose(_inherited, _cache);
+        }
+
+        [Benchmark(Baseline = true)]
+        public int PlainTemplate() => Compose(_plain, _cache);
+
+        [Benchmark]
+        public int InheritedTemplate() => Compose(_inherited, _cache);
     }
 }
