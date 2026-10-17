@@ -52,8 +52,9 @@ namespace Pug.Composition.Tests
         }
         #endregion
 
-        [Test]
-        public static void Compose_ShouldReadRepeatedIncludeOnce()
+        [TestCase("include Shared.pug\ninclude Shared.pug")]
+        [TestCase("include Shared\ninclude Shared.pug")]
+        public static void Compose_ShouldReadRepeatedIncludeOnce(string source)
         {
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
@@ -62,7 +63,7 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate template = Compose
             (
-                "include Shared.pug\ninclude Shared.pug",
+                source,
                 new TemplateCompositionCache(),
                 sourceFactory.Object
             );

@@ -69,6 +69,10 @@ namespace Pug.Composition
 
             try
             {
+                // Normalize references before source identity and cache lookup; entry paths stay exact.
+                if (reference is not null && !Path.HasExtension(filePath))
+                    filePath += ".pug";
+
                 if (!Path.IsPathRooted(filePath) && reference is not null)
                 {
                     if (reference.SourceSpan.Document?.FilePath is not { } referringPath)

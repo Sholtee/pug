@@ -276,7 +276,9 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [TestCase("include Shared.pug")]
+        [TestCase("include Shared")]
         [TestCase("extends Shared.pug\nblock content\n  p page")]
+        [TestCase("extends Shared\nblock content\n  p page")]
         public static void Equals_ChangedIncludeOrLayoutShouldInvalidateGeneration(string source)
         {
             string body = source.StartsWith("extends", StringComparison.Ordinal) ? "\n  block content" : "\n  p shared";

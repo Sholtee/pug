@@ -156,6 +156,89 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [TestCase("include", "Child", "Child.pug", false)]
+        [TestCase("include", "../Shared.v1/Child", "../Shared.v1/Child.pug", false)]
+        [TestCase("include", "Child", "Child.pug", true)]
+        [TestCase("include", "Child.pug", "Child.pug", false)]
+        [TestCase("include", "Child.template", "Child.template", false)]
+        [TestCase("include", ".Child", ".Child", false)]
+        [TestCase("include", "Child.", "Child..pug", false)]
+        [TestCase("extends", "Child", "Child.pug", false)]
+        [TestCase("extends", "Child", "Child.pug", true)]
+        [TestCase("include:plain", "Child", "Child.pug", false)]
+        [TestCase("include:plain", "Child.txt", "Child.txt", false)]
+        public static void Compose_ShouldResolveReferenceExtensions(string directive, string referencePath, string expectedPath, bool absolute)
+        {
+            string
+                entryPath = Path.GetFullPath(Path.Combine("Views", "Entry.pug")),
+                referencedPath = Path.GetFullPath(Path.Combine("Views", expectedPath));
+            SourceDocument referencedDocument = new(Path.GetFileName(expectedPath), referencedPath);
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(referencedDocument)).Returns(() => new StringReader("p child"));
+
+            if (absolute)
+                referencePath = Path.GetFullPath(Path.Combine("Views", referencePath));
+
+            using StringReader entry = new($"{directive} {referencePath}");
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Entry.pug", entryPath), entry, sourceFactory.Object);
+
+            Assert.That(template.IsValid, Is.True);
+            Assert.That(template.Dependencies.Select(static dependency => dependency.Document), Does.Contain(referencedDocument));
+
+            sourceFactory.Verify(factory => factory(referencedDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_IncludeWithoutExtensionShouldFailWhenPugFileIsMissing()
+        {
+            string childPath = Path.GetFullPath("Child.pug");
+            using StringReader entry = new("include Child");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(new SourceDocument("Child.pug", childPath))).Throws<FileNotFoundException>();
+
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
+                entry,
+                sourceFactory.Object
+            );
+
+            Assert.That(template.IsValid, Is.False);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Failed to resolve included template \"Child\"."));
+                    Assert.That(template.Diagnostics.Single().Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(template.Dependencies.Select(static dependency => dependency.Document?.FilePath), Does.Contain(childPath));
+                }
+            );
+
+            sourceFactory.Verify(factory => factory(new SourceDocument("Child.pug", childPath)), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [TestCase("include Entry")]
+        [TestCase("extends Entry")]
+        public static void Compose_ExtensionlessSelfReferenceShouldReportCycle(string source)
+        {
+            using StringReader entry = new(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
+                entry,
+                sourceFactory.Object
+            );
+
+            Assert.That(template.IsValid, Is.False);
+            Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
         [Test]
         public static void Compose_ShouldReplaceFilteredIncludePathWithLiteralPipelessText()
         {
@@ -404,7 +487,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
             ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object);
-            
+
             Assert.Multiple
             (
                 () =>
@@ -429,7 +512,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
             ComposedTemplate result = TemplateComposer.Compose(document, entry, sourceFactory.Object);
-            
+
             Assert.Multiple
             (
                 () =>
@@ -929,7 +1012,7 @@ namespace Pug.Composition.Tests
 
             SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object);
-            
+
             Assert.Multiple
             (
                 () =>
@@ -969,7 +1052,7 @@ namespace Pug.Composition.Tests
                 Path.GetFullPath("Entry.pug"),
                 document => new StringReader(sources[document.Name])
             );
-            
+
             Assert.Multiple
             (
                 () =>

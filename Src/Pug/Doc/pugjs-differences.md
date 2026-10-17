@@ -14,7 +14,6 @@ the canonical descriptions of PUG behavior.
 | Each bindings | Bindings are parenthesized, explicitly typed C# declarations; `var` is not accepted. See [iteration](iteration.md). |
 | Unbuffered code | Code must contain complete C# statements and cannot own an indented PUG block. See [code](code.md#unbuffered-code). |
 | Filters | Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See [filters](filters.md). |
-| Includes | Paths are used as authored; PUG does not append a `.pug` extension. See [includes](includes.md). |
 | Tag interpolation | `#[...]` supports inline tags, but not indentation-based nesting, statements, mixins, or nested tag interpolation. See [tag interpolation](interpolation.md#tag-interpolation). |
 | Attribute spreads | Spreads appear inside the normal attribute list and distinguish escaped `{...value}` from trusted `{!...value}` expansion. See [attribute spreads](attributes.md#attribute-spreads). |
 | Inline tag content | Inline content completes the tag body; an indented body cannot follow it. See [tags](tags.md#inline-content-completes-the-body). |
