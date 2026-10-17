@@ -177,7 +177,7 @@ namespace Pug.SourceGeneration
             {
                 CompilationUnitSyntax implementation = DocumentLowerer.Default.Lower
                 (
-                    Parser.Parse(Template.Value, cancellationToken),
+                    Parser.Parse(Template, cancellationToken),
                     Request,
                     dependencyCollector: null,
                     cancellationToken

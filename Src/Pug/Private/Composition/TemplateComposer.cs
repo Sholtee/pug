@@ -243,7 +243,7 @@ namespace Pug.Composition
                         if (!TryResolveSource(i.Value, i, out TemplateReference source))
                             return false;
 
-                        if (compositionCache.TryFindFragment(source, out ComposedTemplate composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
+                        if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
                         {
                             dependencies.UnionWith(composedTemplate.Dependencies);
                             AppendDiagnostics(composedTemplate.Diagnostics);

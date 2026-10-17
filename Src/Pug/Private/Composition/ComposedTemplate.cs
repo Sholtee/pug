@@ -15,7 +15,7 @@ namespace Pug.Composition
     /// <summary>
     /// Contains composition diagnostics and dependencies, with complete tokens and namespace imports on success.
     /// </summary>
-    internal readonly struct ComposedTemplate(IReadOnlyList<Token>? tokens, IReadOnlyCollection<NameSyntax> usings, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
+    internal sealed class ComposedTemplate(IReadOnlyList<Token>? tokens, IReadOnlyCollection<NameSyntax> usings, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
     {
         /// <summary>
         /// Gets the complete effective tokens, or <see langword="null"/> when composition failed.

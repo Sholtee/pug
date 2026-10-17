@@ -21,7 +21,7 @@ namespace Pug.Composition
 
         public void StoreSource(TemplateReference source, TokenizedTemplate template) => _sources.TryAdd(new TemplateCacheKey(source), template);
 
-        public bool TryFindFragment(TemplateReference source, out ComposedTemplate result) => _fragments.TryGetValue(new TemplateCacheKey(source), out result);
+        public bool TryFindFragment(TemplateReference source, [NotNullWhen(true)] out ComposedTemplate? result) => _fragments.TryGetValue(new TemplateCacheKey(source), out result);
 
         // Concurrent misses may duplicate work; only successfully completed fragments are published.
         public void StoreFragment(TemplateReference source, ComposedTemplate result) => _fragments.TryAdd(new TemplateCacheKey(source), result);
