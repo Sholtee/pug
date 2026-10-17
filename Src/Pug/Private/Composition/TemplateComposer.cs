@@ -278,7 +278,7 @@ namespace Pug.Composition
                 template = include.Replace(content!, cancellationToken);
             }
 
-            tokens = template.Body;
+            tokens = template.GetBody(cancellationToken);
             return true;
         }
 

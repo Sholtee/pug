@@ -27,7 +27,7 @@ namespace Pug.Composition.Tests
         private static string Render(TokenizedTemplate template)
         {
             using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Body);
+            new TokenWriter(output).Write(template.GetBody());
             return output.ToString();
         }
         #endregion
@@ -47,7 +47,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Body, Is.EqualTo(expected));
+                    Assert.That(template.GetBody(), Is.EqualTo(expected));
                     Assert.That(template.Usings, Is.Empty);
                     Assert.That(template.Extends, Is.Null);
                 }
@@ -64,9 +64,9 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text", "global::System.IO", "System.Text"]));
-                    Assert.That(template.Body[0], Is.TypeOf<TagToken>());
-                    Assert.That(template.Body.OfType<UsingToken>(), Is.Empty);
-                    Assert.That(template.Body.OfType<SilentCommentToken>(), Is.Empty);
+                    Assert.That(template.GetBody()[0], Is.TypeOf<TagToken>());
+                    Assert.That(template.GetBody().OfType<UsingToken>(), Is.Empty);
+                    Assert.That(template.GetBody().OfType<SilentCommentToken>(), Is.Empty);
                     Assert.That(template.Extends, Is.Null);
                 }
             );
@@ -84,9 +84,9 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(template.Extends, Is.Not.Null);
                     Assert.That(template.Extends!.Value, Is.EqualTo("Layout.pug"));
-                    Assert.That(template.Body[0], Is.TypeOf<TagToken>());
-                    Assert.That(template.Body.OfType<ExtendsToken>(), Is.Empty);
-                    Assert.That(template.Body.OfType<SilentCommentToken>(), Is.Empty);
+                    Assert.That(template.GetBody()[0], Is.TypeOf<TagToken>());
+                    Assert.That(template.GetBody().OfType<ExtendsToken>(), Is.Empty);
+                    Assert.That(template.GetBody().OfType<SilentCommentToken>(), Is.Empty);
                 }
             );
         }
@@ -99,7 +99,7 @@ namespace Pug.Composition.Tests
         {
             TokenizedTemplate template = Create(text);
 
-            Assert.That(template.Body.Single(), Is.TypeOf<EosToken>());
+            Assert.That(template.GetBody().Single(), Is.TypeOf<EosToken>());
         }
 
         [TestCase("p Body\n")]
@@ -113,7 +113,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Extends, Is.Null);
-                    Assert.That(template.Body.OfType<ExtendsToken>().Single().Value, Is.EqualTo("Layout.pug"));
+                    Assert.That(template.GetBody().OfType<ExtendsToken>().Single().Value, Is.EqualTo("Layout.pug"));
                 }
             );
         }
@@ -129,7 +129,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Usings, Is.Empty);
-                    Assert.That(template.Body.OfType<TagToken>().Any(static tag => tag.Value == "using"), Is.True);
+                    Assert.That(template.GetBody().OfType<TagToken>().Any(static tag => tag.Value == "using"), Is.True);
                 }
             );
         }
@@ -146,7 +146,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(template.Extends!.Value, Is.EqualTo("Layout.pug"));
                     Assert.That(template.Usings, Is.Empty);
-                    Assert.That(template.Body[0], Is.TypeOf(tokenType));
+                    Assert.That(template.GetBody()[0], Is.TypeOf(tokenType));
                 }
             );
         }
@@ -165,10 +165,10 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(template.Extends!.SourceSpan.Document, Is.SameAs(document));
                     Assert.That(template.Extends.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(template.Body[0].SourceSpan.Document, Is.SameAs(document));
-                    Assert.That(template.Body[0].SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 1)));
-                    Assert.That(template.Body[0].SourceSpan.End, Is.EqualTo(new SourceLocation(3, 2)));
-                    Assert.That(template.Body[template.Body.Count - 1], Is.TypeOf<EosToken>());
+                    Assert.That(template.GetBody()[0].SourceSpan.Document, Is.SameAs(document));
+                    Assert.That(template.GetBody()[0].SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 1)));
+                    Assert.That(template.GetBody()[0].SourceSpan.End, Is.EqualTo(new SourceLocation(3, 2)));
+                    Assert.That(template.GetBody()[template.GetBody().Count - 1], Is.TypeOf<EosToken>());
                 }
             );
         }
@@ -296,8 +296,27 @@ namespace Pug.Composition.Tests
         [TestCase("main\n  block outer\n    section\n      block inner\n        p Body\nfooter", "main\n  section\n    p Body\nfooter\n")]
         [TestCase("block outer\n  block inner\np After", "p After\n")]
         [TestCase("p Before\nblock content\np After", "p Before\n\np After\n")]
-        public static void Create_ShouldNormalizeBlockBodies(string source, string expected) =>
+        public static void GetBody_ShouldNormalizeBlockBodies(string source, string expected) =>
             Assert.That(Render(Create(source)), Is.EqualTo(expected));
+
+        [TestCase("p Body", "p Body\n")]
+        [TestCase("block content\n  p Body", "p Body\n")]
+        public static void GetBody_AfterCancellationShouldRemainUsable(string source, string expected)
+        {
+            TokenizedTemplate template = Create(source);
+            CancellationToken cancellation = new(canceled: true);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => template.GetBody(cancellation))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
+                    Assert.That(Render(template), Is.EqualTo(expected));
+                }
+            );
+        }
 
         [Test]
         public static void BlockSlot_ShouldPreservePreviouslyPublishedBody()
@@ -305,7 +324,7 @@ namespace Pug.Composition.Tests
             TokenizedTemplate
                 template = Create("main\n  block content\n    p Default\nfooter"),
                 replacement = Create("block content\n  p Child");
-            Token[] original = [.. template.Body];
+            Token[] original = [.. template.GetBody()];
 
             TokenizedTemplate updated = template.Blocks.Single().Apply(replacement.Blocks.Single());
 
@@ -313,7 +332,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Body, Is.EqualTo(original));
+                    Assert.That(template.GetBody(), Is.EqualTo(original));
                     Assert.That(Render(updated), Is.EqualTo("main\n  p Child\nfooter\n"));
                 }
             );
@@ -445,8 +464,8 @@ namespace Pug.Composition.Tests
                 second = Create("em Second");
             string original = Render(template);
 
-            TokenizedTemplate result = template.Includes[0].Replace(first.Body);
-            result = result.Includes[0].Replace(second.Body);
+            TokenizedTemplate result = template.Includes[0].Replace(first.GetBody());
+            result = result.Includes[0].Replace(second.GetBody());
 
             Assert.Multiple
             (
@@ -469,7 +488,7 @@ namespace Pug.Composition.Tests
                 template = Create("include First.pug"),
                 content = Create("include Nested.pug");
 
-            TokenizedTemplate result = template.Includes[0].Replace(content.Body);
+            TokenizedTemplate result = template.Includes[0].Replace(content.GetBody());
 
             Assert.That(result.Includes.Select(include => ((IncludeToken) include.Declaration).Value), Is.EqualTo(new[] { "Nested.pug" }));
         }
@@ -483,7 +502,7 @@ namespace Pug.Composition.Tests
             using CancellationTokenSource cancellation = new();
             cancellation.Cancel();
 
-            Assert.Throws<OperationCanceledException>(() => template.Includes[0].Replace(content.Body, cancellation.Token));
+            Assert.Throws<OperationCanceledException>(() => template.Includes[0].Replace(content.GetBody(), cancellation.Token));
         }
     }
 }

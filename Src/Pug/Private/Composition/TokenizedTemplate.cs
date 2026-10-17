@@ -130,63 +130,6 @@ namespace Pug.Composition
             return (includes.ToImmutable(), blocks.ToImmutable(), hasOpaqueContent);
         }
 
-        /// <summary>
-        /// Normalizes the body before publishing a newly created or edited snapshot.
-        /// </summary>
-        private IReadOnlyList<Token> NormalizeBody(CancellationToken cancellationToken)
-        {
-            if (Blocks.Count is 0)
-                return _tokens;
-
-            List<Token> output = new(_tokens.Length);
-            Token? boundary = null;
-            int blockIndex = 0;
-
-            Emit(0, _tokens.Length, 0);
-            return output;
-
-            void Emit(int start, int end, int indentationOffset)
-            {
-                for (int index = start; index < end;)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    if (blockIndex < Blocks.Count && Blocks[blockIndex].StartIndex == index)
-                    {
-                        BlockSlot block = Blocks[blockIndex++];
-                        int firstToken = output.Count;
-
-                        Emit
-                        (
-                            block.BodyStartIndex,
-                            block.BodyEndIndex,
-                            indentationOffset + block.IndentationWidth - block.BodyIndentationWidth
-                        );
-
-                        if (output.Count > firstToken)
-                            boundary = _tokens[block.EndIndex - 1];
-
-                        index = block.EndIndex;
-                        continue;
-                    }
-
-                    Token token = _tokens[index++].Rebase(indentationOffset);
-
-                    if (boundary is not null && token is not (LayoutToken or EosToken) && output[^1] is not LayoutToken)
-                        output.Add
-                        (
-                            new NewlineToken
-                            {
-                                SourceSpan = boundary.SourceSpan
-                            }
-                        );
-
-                    boundary = null;
-                    output.Add(token);
-                }
-            }
-        }
-
         private TokenizedTemplate
         (
             ImmutableArray<Token> tokens,
@@ -203,7 +146,6 @@ namespace Pug.Composition
             Diagnostics = diagnostics;
             IsValid = isValid;
             (Includes, Blocks, HasOpaqueContent) = IndexBody(tokens, cancellationToken);
-            Body = NormalizeBody(cancellationToken);
         }
 
         /// <summary>
@@ -473,12 +415,6 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Gets the normalized body, prepared when this snapshot is created or edited.
-        /// Block declarations are omitted and indentation is rebased; slots remain available for later edits.
-        /// </summary>
-        public IReadOnlyList<Token> Body { get; }
-
-        /// <summary>
         /// Gets the normalized namespace imports extracted from the source preamble, retaining duplicates.
         /// </summary>
         public IReadOnlyCollection<NameSyntax> Usings { get; }
@@ -518,6 +454,74 @@ namespace Pug.Composition
         /// Unlike <see cref="IsValid"/>, this describes the effective body and changes when recovery tokens are replaced.
         /// </remarks>
         public bool HasOpaqueContent { get; }
+
+        /// <summary>
+        /// Gets the effective token body, normalizing block declarations on demand.
+        /// </summary>
+        /// <remarks>
+        /// Composition retains block declarations and their original indentation so later overrides can
+        /// still target nested blocks. Before parsing, these declarations must be removed, their contents
+        /// rebased, and line separation between contributing bodies preserved.
+        /// Normalization is deferred until this method is called to avoid creating normalized bodies for
+        /// intermediate include and inheritance snapshots. Call after the composition edits are complete.
+        /// Each call normalizes independently without changing this snapshot or previously returned bodies.
+        /// </remarks>
+        /// <param name="cancellationToken">Cancels body normalization.</param>
+        /// <returns>The normalized body, or the original tokens when there are no block declarations.</returns>
+        /// <exception cref="System.OperationCanceledException">The cancellation token was canceled.</exception>
+        public IReadOnlyList<Token> GetBody(CancellationToken cancellationToken = default)
+        {
+            if (Blocks.Count is 0)
+                return _tokens;
+
+            List<Token> output = new(_tokens.Length);
+            Token? boundary = null;
+            int blockIndex = 0;
+
+            Emit(0, _tokens.Length, 0);
+            return output;
+
+            void Emit(int start, int end, int indentationOffset)
+            {
+                for (int index = start; index < end;)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    if (blockIndex < Blocks.Count && Blocks[blockIndex].StartIndex == index)
+                    {
+                        BlockSlot block = Blocks[blockIndex++];
+                        int firstToken = output.Count;
+
+                        Emit
+                        (
+                            block.BodyStartIndex,
+                            block.BodyEndIndex,
+                            indentationOffset + block.IndentationWidth - block.BodyIndentationWidth
+                        );
+
+                        if (output.Count > firstToken)
+                            boundary = _tokens[block.EndIndex - 1];
+
+                        index = block.EndIndex;
+                        continue;
+                    }
+
+                    Token token = _tokens[index++].Rebase(indentationOffset);
+
+                    if (boundary is not null && token is not (LayoutToken or EosToken) && output[^1] is not LayoutToken)
+                        output.Add
+                        (
+                            new NewlineToken
+                            {
+                                SourceSpan = boundary.SourceSpan
+                            }
+                        );
+
+                    boundary = null;
+                    output.Add(token);
+                }
+            }
+        }
 
         /// <summary>
         /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
