@@ -29,7 +29,7 @@ namespace Pug.Compilation.Tests
         {
             try
             {
-                CompositionResult composition = TemplateComposer.Compose
+                ComposedTemplate composition = TemplateComposer.Compose
                 (
                     Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
                     CompilationOptions.Default.SourceFactory
