@@ -130,10 +130,6 @@ namespace Pug.Composition
         /// <summary>
         /// Eagerly tokenizes a source at zero indentation and extracts its preamble.
         /// </summary>
-        /// <param name="source">The resolved source identity and diagnostic document.</param>
-        /// <param name="entryReader">An optional caller-owned entry reader, which is left open even on failure.</param>
-        /// <param name="reference">The referring directive, or <see langword="null" /> for an entry template.</param>
-        /// <param name="template">The valid tokenized template on success; otherwise, <see langword="null"/>.</param>
         private bool TryTokenizeSource(TemplateReference source, TextReader? entryReader, KeywordValueToken? reference, [NotNullWhen(true)] out TokenizedTemplate? template)
         {
             template = null;
@@ -172,13 +168,6 @@ namespace Pug.Composition
         /// <summary>
         /// Expands includes in an effective template body, retaining the enclosing stream's terminal token.
         /// </summary>
-        /// <param name="template">The template snapshot after inheritance has been applied, if any.</param>
-        /// <param name="usings">Normalized imports accumulated so far; newly discovered imports are appended once.</param>
-        /// <param name="dependencies">Sources encountered by this fragment, including cached transitive dependencies.</param>
-        /// <remarks>
-        /// Include slots retain the insertion indentation independently of inserted output.
-        /// </remarks>
-        /// <param name="tokens">The complete token stream on success; otherwise, <see langword="null"/>.</param>
         private bool TryComposeIncludes(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies, [NotNullWhen(true)] out IReadOnlyList<Token>? tokens)
         {
             tokens = null;
