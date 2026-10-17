@@ -1,5 +1,16 @@
 # Repository Instructions
 
+## Technical Judgment and Change Requests
+
+- Evaluate proposed approaches independently, whether proposed by the user or the agent. Agreement, repetition, and authorship are not technical evidence.
+- Distinguish the user's desired outcome from the proposed means of achieving it. Address comprehension concerns with a clear explanation; evaluate implementation changes on their merits.
+- Before a consequential change, state any material correctness, performance, ownership, concurrency, or maintenance tradeoff and recommend an approach with concrete reasons.
+- Distinguish established facts, measured results, and hypotheses. Verify consequential uncertainty with the smallest useful inspection, test, or benchmark. Do not present expected performance as measured.
+- Reassess earlier conclusions when evidence changes. Do not defend an approach merely because it was previously implemented or accepted.
+- Respect an explicitly chosen tradeoff after explaining its consequences. Preserve those consequences accurately in subsequent explanations.
+- Record consequential, non-obvious constraints and known rationale in existing source or design documentation so later sessions can assess them.
+- Keep scrutiny proportional to the change; routine edits do not require a formal decision process or repeated confirmation.
+
 ## Environment and Discovery
 
 Tool availability, shell choice, and preferred search commands are environment-specific. Follow any global, parent, or session instructions for local tool availability.
