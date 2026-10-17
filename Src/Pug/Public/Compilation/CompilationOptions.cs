@@ -97,12 +97,16 @@ namespace Pug.Compilation
         /// for example, <c>include Partials/Header</c> opens <c>Partials/Header.pug</c>.
         /// This also applies to filtered includes. Extension detection follows .NET path rules.
         /// Explicit extensions and entry-file paths are preserved.
+        /// Ordinary includes with an extension other than <c>.pug</c> insert literal, unescaped text;
+        /// for example, <c>include styles.css</c> preserves the CSS without evaluating PUG interpolation.
+        /// The extension check is case-sensitive. Entry files and extends targets are parsed as PUG
+        /// regardless of their extension.
         /// The factory must return a fresh reader for each call. The compiler owns and disposes that reader.
         /// Filtered includes also use this factory; their complete text is captured during compilation
         /// and passed literally to the named filter during rendering, regardless of the file extension.
         /// This factory is not called for entry sources passed to <c>Compile</c> or <c>CompileText</c>.
         /// A custom factory must support concurrent calls if the compiler is used concurrently.
-        /// Referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime.
+        /// Referenced sources, including raw and filtered includes, must remain unchanged for the compiler's lifetime.
         /// The factory must return stable content for each resolved path; create a new compiler when that content changes.
         /// Included fragments and layouts are cached, and cache hits do not invoke the factory.
         /// </remarks>

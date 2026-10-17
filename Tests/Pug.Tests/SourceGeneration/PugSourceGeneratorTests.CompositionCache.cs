@@ -159,15 +159,16 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void PugSourceGenerator_SharedLiteralEditShouldInvalidateEveryDependentEntry()
+        [TestCase("include:identity")]
+        [TestCase("include")]
+        public static void PugSourceGenerator_SharedLiteralEditShouldInvalidateEveryDependentEntry(string directive)
         {
             AdditionalText original = CreateCountingFile("Message.txt", "LiteralBefore", out CountingSourceText originalText);
             ImmutableArray<AdditionalText> files =
             [
                 new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
                 new MemoryAdditionalText(VirtualPath("Other.pug"), "include Shared.pug"),
-                new MemoryAdditionalText(VirtualPath("Shared.pug"), "include:identity Message.txt"),
+                new MemoryAdditionalText(VirtualPath("Shared.pug"), $"{directive} Message.txt"),
                 original
             ];
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);

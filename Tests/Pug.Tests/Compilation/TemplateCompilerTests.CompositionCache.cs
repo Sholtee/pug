@@ -92,14 +92,15 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        [Test]
-        public static async Task CompileFile_CachedIncludeShouldReuseFilteredLiteral()
+        [TestCase("include:identity")]
+        [TestCase("include")]
+        public static async Task CompileFile_CachedIncludeShouldReuseLiteral(string directive)
         {
             Dictionary<string, string> sources = new()
             {
                 ["Entry.pug"] = "include Shared.pug\n",
                 ["Other.pug"] = "include Shared.pug\n",
-                ["Shared.pug"] = "include:identity Message.txt\n",
+                ["Shared.pug"] = $"{directive} Message.txt\n",
                 ["Message.txt"] = "Shared literal"
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));

@@ -98,7 +98,7 @@ namespace Pug.Composition
                         Path.GetFileName(filePath),
                         Path.GetFullPath(filePath)
                     ),
-                    reference is IncludePathToken
+                    reference is IncludePathToken || reference is IncludeToken && Path.GetExtension(filePath) is not ".pug"
                 );
 
                 return true;
@@ -182,31 +182,34 @@ namespace Pug.Composition
 
                 TokenizedTemplate.IncludeSlot include = template.Includes[0];
 
-                IReadOnlyList<Token>? content = null;
+                if (include.Declaration is not ValueToken<string> declaration || !TryResolveSource(declaration.Value, declaration, out TemplateReference source))
+                    return false;
 
-                switch (include.Declaration)
+                IReadOnlyList<Token>? content;
+
+                switch (declaration)
                 {
-                    case IncludePathToken ip:
-                        if (!TryResolveSource(ip.Value, ip, out TemplateReference source))
-                            return false;
-
+                    case IncludePathToken:
+                    case IncludeToken when source.IsLiteral:
                         // Record literal dependencies before opening, without adding them to the active reference chain.
                         dependencies.Add(source);
 
-                        if (!TryOpenSource(source, ip, out SourceReader? reader))
+                        if (!TryOpenSource(source, declaration, out SourceReader? reader))
                             return false;
 
                         using (reader)
                         {
                             SourceLocation start = reader.Location;
+                            // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
                             string text = reader.ReadToEnd();
+                            bool filtered = declaration is IncludePathToken;
 
+                            // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
                             content =
                             [
-                                new StartPipelessTextToken
-                                {
-                                    SourceSpan = ip.SourceSpan
-                                },
+                                filtered
+                                    ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
+                                    : new PipeToken { SourceSpan = declaration.SourceSpan },
                                 new TextInterpolationToken
                                 {
                                     SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
@@ -219,7 +222,7 @@ namespace Pug.Composition
                                         ),
                                         null
                                     ),
-                                    MustEscape = true
+                                    MustEscape = filtered
                                 },
                                 new EosToken
                                 {
@@ -230,18 +233,15 @@ namespace Pug.Composition
                         break;
 
                     case IncludeToken i:
-                        if (!TryResolveSource(i.Value, i, out TemplateReference includedSource))
-                            return false;
-
-                        if (compositionCache.TryFindFragment(includedSource, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
+                        if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
                             diagnostics.AddRange(composedTemplate.Diagnostics);
                         else
                         {
                             // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                            composedTemplate = ComposeSource(includedSource, null, i);
+                            composedTemplate = ComposeSource(source, null, i);
 
                             if (composedTemplate.IsValid)
-                                compositionCache.StoreFragment(includedSource, composedTemplate);
+                                compositionCache.StoreFragment(source, composedTemplate);
                         }
 
                         // Failed traversals must retain encountered dependencies, including missing sources.
@@ -258,7 +258,7 @@ namespace Pug.Composition
 
                     default:
                         Debug.Fail($"Unknown include {include.GetType().Name}");
-                        break;
+                        return false;
                 }
 
                 template = include.Replace(content!, cancellationToken);

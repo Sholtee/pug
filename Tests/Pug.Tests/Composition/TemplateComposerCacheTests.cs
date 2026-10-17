@@ -139,19 +139,21 @@ namespace Pug.Composition.Tests
                 sourceFactory.Verify(factory => factory(Document(name)), Times.Exactly(name == "Entry.pug" ? 2 : 1));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Compose_ShouldReuseLiteralIncludesAcrossEntries(bool transitive)
+        [TestCase(false, "include:raw")]
+        [TestCase(true, "include:raw")]
+        [TestCase(false, "include")]
+        [TestCase(true, "include")]
+        public static void Compose_ShouldReuseLiteralIncludesAcrossEntries(bool transitive, string directive)
         {
             TemplateCompositionCache cache = new();
 
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Child.pug")))
-                .Returns(() => new StringReader(transitive ? "include Leaf.pug" : "include:raw payload.txt"));
+                .Returns(() => new StringReader(transitive ? "include Leaf.pug" : $"{directive} payload.txt"));
             sourceFactory
                 .Setup(factory => factory(Document("Leaf.pug")))
-                .Returns(() => new StringReader("include:raw payload.txt"));
+                .Returns(() => new StringReader($"{directive} payload.txt"));
             sourceFactory
                 .Setup(factory => factory(Document("payload.txt")))
                 .Returns(() => new StringReader("Shared literal"));
@@ -574,22 +576,23 @@ namespace Pug.Composition.Tests
             Assert.That(cache.TryFindFragment(new TemplateReference(Document("Leaf.pug")), out _), Is.False);
         }
 
-        [Test]
-        public static void Compose_ShouldReuseFragmentsWithEntryLiteralIncludes()
+        [TestCase("include:raw", "Entry.pug")]
+        [TestCase("include", "Entry.txt")]
+        public static void Compose_ShouldReuseFragmentsWithEntryLiteralIncludes(string directive, string entryName)
         {
             TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory
                 .Setup(factory => factory(Document("Child.pug")))
-                .Returns(() => new StringReader("include:raw Entry.pug"));
+                .Returns(() => new StringReader($"{directive} {entryName}"));
             sourceFactory
-                .Setup(factory => factory(Document("Entry.pug")))
+                .Setup(factory => factory(Document(entryName)))
                 .Returns(() => new StringReader("Literal entry content"));
 
             for (int index = 0; index < 2; index++)
             {
                 using StringReader reader = new("include Child.pug\ninclude Child.pug");
-                ComposedTemplate result = TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, null, default);
+                ComposedTemplate result = TemplateComposer.Compose(Document(entryName), reader, sourceFactory.Object, cache, null, default);
 
                 Assert.Multiple
                 (
@@ -604,8 +607,8 @@ namespace Pug.Composition.Tests
                             (
                                 new[]
                                 {
-                                    new TemplateReference(Document("Entry.pug")),
-                                    new TemplateReference(Document("Entry.pug"), isLiteral: true),
+                                    new TemplateReference(Document(entryName)),
+                                    new TemplateReference(Document(entryName), isLiteral: true),
                                     new TemplateReference(Document("Child.pug"))
                                 }
                             )
@@ -613,7 +616,7 @@ namespace Pug.Composition.Tests
                     }
                 );
             }
-            sourceFactory.Verify(factory => factory(Document("Entry.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(Document(entryName)), Times.Once);
         }
     }
 }

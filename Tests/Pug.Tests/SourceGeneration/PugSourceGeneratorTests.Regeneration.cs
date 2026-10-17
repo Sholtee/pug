@@ -56,6 +56,9 @@ namespace Pug.SourceGeneration.Tests
                 case "include":
                     dependency = new(VirtualPath("Fragment.pug"), "p Before");
                     return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.pug"), dependency, other];
+                case "raw include":
+                    dependency = new(VirtualPath("Fragment.txt"), "p Before");
+                    return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.txt"), dependency, other];
                 case "nested include":
                     dependency = new(VirtualPath("Leaf.pug"), "p Before");
                     return
@@ -172,6 +175,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("include")]
         [TestCase("nested include")]
         [TestCase("layout")]
+        [TestCase("raw include")]
         public static void PugSourceGenerator_ReferencedFileEditShouldRegenerateOnlyDependentTemplate(string dependencyKind)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);

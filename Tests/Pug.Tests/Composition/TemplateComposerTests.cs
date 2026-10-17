@@ -273,7 +273,30 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldReportFilteredIncludeSourceResolutionFailures()
+        public static void Compose_RawIncludeShouldRetainLiteralSourceLocation()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
+            using StringReader entry = new("include Partial.txt");
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("<b>#{Missing}</b>\n"));
+            TextInterpolationToken content = result.Tokens!.OfType<TextInterpolationToken>().Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(content.SourceSpan.Document, Is.EqualTo(includedDocument));
+                    Assert.That(content.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(content.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
+                }
+            );
+        }
+
+        [TestCase("include:markdown(breaks=true)", 31)]
+        [TestCase("include", 1)]
+        public static void Compose_LiteralIncludeFailureShouldReportSourceAndDependency(string directive, int column)
         {
             string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
             SourceDocument
@@ -284,7 +307,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
-            using StringReader entry = new("include:markdown(breaks=true) article.md");
+            using StringReader entry = new($"{directive} article.md");
 
             ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
 
@@ -294,9 +317,10 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
-                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
                 }
             );
             sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
