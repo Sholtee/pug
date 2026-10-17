@@ -97,6 +97,8 @@ namespace Pug.Parser.Tests
                     new DoctypeToken { SourceSpan = Source(2, 1, 12), Value = "xml" },
                     new EosToken { SourceSpan = Source(2, 12, 12) }
                 ],
+                [],
+                [],
                 []
             );
 

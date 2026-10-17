@@ -110,8 +110,8 @@ namespace Pug.Parser.Tests
         {
             try
             {
-                ComposedTemplate template = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory).Template;
-                return JsonSerializer.SerializeToNode(Parser.Parse(template), s_serializerOptions);
+                ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
+                return JsonSerializer.SerializeToNode(Parser.Parse(composition), s_serializerOptions);
             }
 #pragma warning disable CA1031
             catch (Exception exception)

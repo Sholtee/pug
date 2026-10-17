@@ -92,7 +92,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(generation.Template!.Value.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
+                    Assert.That(generation.Template!.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
                     Assert.That(text.CharactersRead, Is.EqualTo(text.Length));
                 }
             );
@@ -111,7 +111,7 @@ namespace Pug.SourceGeneration.Tests
                     foreach (string entry in s_fragmentCacheEntries)
                     {
                         TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.New);
-                        Assert.That(generation.Template!.Value.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["main", "span"]), entry);
+                        Assert.That(generation.Template!.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["main", "span"]), entry);
                     }
 
                     Assert.That(fragmentText.CharactersRead, Is.EqualTo(fragmentText.Length), "Shared fragment");

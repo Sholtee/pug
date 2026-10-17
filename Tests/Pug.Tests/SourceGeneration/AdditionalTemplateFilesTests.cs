@@ -242,7 +242,7 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
 
             using TextReader reader = new SourceTextReader(entry.Text!);
-            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open).Template;
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open);
 
             Assert.Multiple
             (
@@ -251,7 +251,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(entry.FullPath, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Entry.pug")));
                     Assert.That
                     (
-                        template.Tokens.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
+                        template.Tokens!.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
                         Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Shared", "Nested", "Leaf.pug"))
                     );
                 }
