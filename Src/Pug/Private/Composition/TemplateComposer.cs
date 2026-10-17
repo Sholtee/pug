@@ -38,9 +38,6 @@ namespace Pug.Composition
         private readonly ReferenceValidator _referenceValidator = new(diagnostics);
 
         /// <summary>
-        /// Distinguishes source-provider read failures from exceptions in composition or tokenization.
-        /// </summary>
-        /// <summary>
         /// Reports source-access failures at the requesting directive, or at the start of an entry document.
         /// </summary>
         private void ReportSourceResolutionFailure(string filePath, SourceDocument? document, ValueToken<string>? reference)
