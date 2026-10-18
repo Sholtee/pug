@@ -178,12 +178,12 @@ namespace Pug.Composition
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                TokenizedTemplate.IncludeSlot include = template.Includes[0];
+                IncludeSlot include = template.Includes[0];
 
                 if (include.Declaration is not ValueToken<string> declaration || !TryResolveSource(declaration.Value, declaration, out TemplateReference source))
                     return false;
 
-                IReadOnlyList<Token>? content;
+                IReadOnlyList<Token> content;
 
                 switch (declaration)
                 {
@@ -254,11 +254,11 @@ namespace Pug.Composition
                         continue;
 
                     default:
-                        Debug.Fail($"Unknown include {include.GetType().Name}");
+                        Debug.Fail($"Unknown include {declaration.GetType().Name}");
                         return false;
                 }
 
-                template = include.Replace(content!, cancellationToken);
+                template = include.Replace(content, cancellationToken);
             }
 
             return true;

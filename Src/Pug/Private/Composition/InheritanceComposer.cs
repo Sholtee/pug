@@ -23,7 +23,7 @@ namespace Pug.Composition
     /// </remarks>
     internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
-        private readonly Stack<(TokenizedTemplate Template, IReadOnlyList<TokenizedTemplate.BlockSlot> Operations)> _layers = new();
+        private readonly Stack<(TokenizedTemplate Template, IReadOnlyList<BlockSlot> Operations)> _layers = new();
 
         /// <summary>
         /// Retains a descendant's imports and mixin slots and collects its top-level block operations in source order.
@@ -34,9 +34,9 @@ namespace Pug.Composition
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            KeyedList<string, TokenizedTemplate.BlockSlot> operations = new(static slot => slot.Declaration.Value, StringComparer.Ordinal);
+            KeyedList<string, BlockSlot> operations = new(static slot => slot.Declaration.Value, StringComparer.Ordinal);
 
-            foreach (TokenizedTemplate.BlockSlot block in template.Blocks)
+            foreach (BlockSlot block in template.Blocks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -68,16 +68,16 @@ namespace Pug.Composition
         /// <returns>The effective layout with merged imports and an editable body.</returns>
         public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
         {
-            Dictionary<string, TokenizedTemplate.BlockSlot> activeBlocks = new(template.Blocks.Count, StringComparer.Ordinal);
+            Dictionary<string, BlockSlot> activeBlocks = new(template.Blocks.Count, StringComparer.Ordinal);
             HashSet<BlockToken> reportedDuplicates = [];
 
             IndexBlocks();
 
-            foreach ((TokenizedTemplate layer, IReadOnlyList<TokenizedTemplate.BlockSlot> operations) in _layers)
+            foreach ((TokenizedTemplate layer, IReadOnlyList<BlockSlot> operations) in _layers)
             {
                 TokenizedTemplate previous = template;
                 template = layer.Inherit(template, cancellationToken);
-                IReadOnlyList<TokenizedTemplate.MixinSlot> mixins = layer.TopLevelMixins;
+                IReadOnlyList<MixinSlot> mixins = layer.TopLevelMixins;
                 // Prepending in reverse keeps declarations in their original source order.
                 for (int index = mixins.Count - 1; index >= 0; index--)
                 {
@@ -89,13 +89,13 @@ namespace Pug.Composition
                 if (!ReferenceEquals(previous, template))
                     IndexBlocks();
 
-                foreach (TokenizedTemplate.BlockSlot operation in operations)
+                foreach (BlockSlot operation in operations)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
                     BlockToken declaration = operation.Declaration;
 
-                    if (!activeBlocks.TryGetValue(declaration.Value, out TokenizedTemplate.BlockSlot block))
+                    if (!activeBlocks.TryGetValue(declaration.Value, out BlockSlot block))
                     {
                         diagnostics.AddCompositionError
                         (
@@ -119,7 +119,7 @@ namespace Pug.Composition
             {
                 activeBlocks.Clear();
 
-                foreach (TokenizedTemplate.BlockSlot block in template.Blocks)
+                foreach (BlockSlot block in template.Blocks)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 

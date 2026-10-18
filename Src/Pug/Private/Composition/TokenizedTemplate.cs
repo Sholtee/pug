@@ -23,146 +23,35 @@ namespace Pug.Composition
     /// <remarks>
     /// Imports are distinct normalized namespace names in first-discovery order. Slot edits merge incoming
     /// imports while retaining the receiving source's inheritance header and diagnostics.
+    /// Slot ranges and structural boundaries belong to this snapshot and remain unchanged after publication.
     /// </remarks>
     internal sealed class TokenizedTemplate
     {
         #region Private
         private readonly ImmutableArray<Token> _tokens;
+
         private readonly TemplateImports _imports;
 
-        /// <summary>
-        /// Copies a source range, rebasing only indentation tokens.
-        /// </summary>
-        private static void AppendRange
-        (
-            ImmutableArray<Token>.Builder output,
-            IReadOnlyList<Token> content,
-            int start,
-            int end,
-            int indentationOffset,
-            CancellationToken cancellationToken
-        )
-        {
-            for (int index = start; index < end; index++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
+        private readonly ImmutableArray<int> _indexBoundaries;
 
-                output.Add
-                (
-                    content[index].Rebase(indentationOffset)
-                );
-            }
+        private int FindBoundaryAtOrAfter(int index)
+        {
+            int boundaryIndex = _indexBoundaries.BinarySearch(index);
+            // BinarySearch encodes a miss as ~insertionIndex. For example, searching [0, 5, 10]
+            // for 7 returns ~2; decoding it selects the next boundary, 10.
+            if (boundaryIndex < 0)
+                boundaryIndex = ~boundaryIndex;
+
+            return boundaryIndex < _indexBoundaries.Length ? _indexBoundaries[boundaryIndex] : _tokens.Length;
         }
 
-        /// <summary>
-        /// Derives composition slots from the current token body.
-        /// </summary>
-        /// <remarks>
-        /// Construction-local mutable state shared by source tokenization and edited snapshots.
-        /// Slots reference the snapshot under construction, which is published only after completion.
-        /// </remarks>
-        private struct BodyIndexer(TokenizedTemplate owner)
+        private int FindBoundaryBeforeOrAt(int index)
         {
-            private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
+            int boundaryIndex = _indexBoundaries.BinarySearch(index);
+            if (boundaryIndex < 0)
+                boundaryIndex = ~boundaryIndex - 1;
 
-            private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
-
-            private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
-
-            private readonly Stack<int> _openBlocks = [];
-
-            private int
-                _indentationWidth = 0,
-                _openMixin = -1;
-
-            private bool _atTopLevel = true;
-
-            /// <summary>
-            /// Restores the initial layout state when source headers discard leading trivia.
-            /// </summary>
-            /// <remarks>
-            /// Only newlines and silent comments can have been indexed before this reset.
-            /// Token positions are supplied by the caller, and no slots have been opened.
-            /// </remarks>
-            public void ResetPreamble() => _atTopLevel = true;
-
-            /// <summary>
-            /// Indexes one retained token without publishing the owning snapshot.
-            /// </summary>
-            public void Add(Token token, int index)
-            {
-                if (token is IndentToken indent && _blocks.Count > 0 && _blocks[^1].StartIndex == index - 1)
-                {
-                    int blockIndex = _blocks.Count - 1;
-
-                    _blocks[blockIndex] = _blocks[blockIndex] with
-                    {
-                        BodyIndentationWidth = indent.Width
-                    };
-
-                    _openBlocks.Push(blockIndex);
-                }
-
-                if (token is OutdentToken outdent)
-                    while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
-                    {
-                        int blockIndex = _openBlocks.Pop();
-                        _blocks[blockIndex] = _blocks[blockIndex] with
-                        {
-                            EndIndex = index + 1
-                        };
-                    }
-
-                switch (token)
-                {
-                    case IncludeToken or IncludePathToken:
-                        _includes.Add
-                        (
-                            new IncludeSlot(owner, token, index, _indentationWidth)
-                        );
-                        break;
-
-                    case BlockToken block:
-                        _blocks.Add
-                        (
-                            new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
-                        );
-                        break;
-
-                    case MixinToken mixin when _atTopLevel:
-                        _openMixin = _mixins.Count;
-                        _mixins.Add
-                        (
-                            new MixinSlot(owner, mixin, index, index + 1)
-                        );
-                        break;
-
-                    case IndentationToken indentation:
-                        _indentationWidth = indentation.Width;
-                        break;
-                }
-
-                // Only top-level declarations need slots. The boundary before the next declaration
-                // closes the current range; nested declarations remain within its tokens.
-                // EOF also closes malformed declarations without bodies.
-                if (_openMixin >= 0 && (token is EosToken || token is LayoutToken && _indentationWidth is 0))
-                {
-                    _mixins[_openMixin] = _mixins[_openMixin] with
-                    {
-                        EndIndex = token is EosToken ? index : index + 1
-                    };
-                    _openMixin = -1;
-                }
-
-                // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
-                _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
-            }
-
-            /// <summary>
-            /// Freezes the completed index for publication with its owning snapshot.
-            /// </summary>
-            public readonly (IReadOnlyList<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, IReadOnlyList<MixinSlot> TopLevelMixins) Build() =>
-                (_includes.ToImmutable(), _blocks.ToImmutable(), _mixins.ToImmutable());
+            return _indexBoundaries[boundaryIndex];
         }
 
         private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
@@ -215,10 +104,11 @@ namespace Pug.Composition
 
             _tokens = tokens.ToImmutable();
             _imports = usings?.Build() ?? TemplateImports.Empty;
+
             Extends = extends;
             Diagnostics = diagnostics.ToReadOnlyList(diagnosticCheckpoint);
             IsValid = diagnostics.ErrorCount == errorCheckpoint;
-            (Includes, Blocks, TopLevelMixins) = indexer.Build();
+            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
 
             void Add(Token token)
             {
@@ -228,320 +118,133 @@ namespace Pug.Composition
             }
         }
 
-        private TokenizedTemplate(TokenizedTemplate source, ImmutableArray<Token> tokens, TemplateImports imports, CancellationToken cancellationToken)
+        private TokenizedTemplate
+        (
+            TokenizedTemplate source,
+            ImmutableArray<Token> tokens,
+            TemplateImports imports,
+            int startIndexInclusive,
+            int endIndexExclusive,
+            CancellationToken cancellationToken
+        )
         {
             _tokens = tokens;
             _imports = imports;
+
             Extends = source.Extends;
             Diagnostics = source.Diagnostics;
             IsValid = source.IsValid;
 
-            BodyIndexer indexer = new(this);
+            int
+                delta = tokens.Length - source._tokens.Length,
+                windowStart = source.FindBoundaryBeforeOrAt(startIndexInclusive),
+                sourceWindowEnd = source.FindBoundaryAtOrAfter(endIndexExclusive),
+                targetWindowEnd,
+                tokenIndex = windowStart;
 
-            for (int index = 0; index < tokens.Length; index++)
+            BodyIndexer indexer = new(this);
+            indexer.CopyPrefix(source, windowStart, cancellationToken);
+
+            while (true)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                indexer.Add(tokens[index], index);
+                targetWindowEnd = sourceWindowEnd + delta;
+
+                for (; tokenIndex < targetWindowEnd; tokenIndex++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    indexer.Add(tokens[tokenIndex], tokenIndex);
+                }
+
+                if (indexer.IsStable || sourceWindowEnd == source._tokens.Length)
+                    break;
+
+                sourceWindowEnd = source.FindBoundaryAtOrAfter(sourceWindowEnd + 1);
             }
 
-            (Includes, Blocks, TopLevelMixins) = indexer.Build();
+            indexer.CopySuffix(source, sourceWindowEnd, delta, cancellationToken);
+
+            (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
         }
 
         /// <summary>
-        /// Splices and rebases a token range, then indexes the resulting body.
+        /// Changes only the imports, retaining immutable tokens and rebuilding slot ownership when needed.
         /// </summary>
-        private TokenizedTemplate ReplaceRange
+        private TokenizedTemplate WithImports(TemplateImports imports, CancellationToken cancellationToken) => ReferenceEquals(imports, _imports) ? this : new TokenizedTemplate
+        (
+            this,
+            _tokens,
+            imports,
+            0,
+            0,
+            cancellationToken
+        );
+        #endregion
+
+        /// <summary>
+        /// Replaces a snapshot range with one slice and retains the source metadata.
+        /// </summary>
+        public TokenizedTemplate ReplaceRange
         (
             int startIndex,
             int endIndex,
-            IReadOnlyList<Token> content,
-            int contentStartIndex,
-            int contentEndIndex,
-            int indentationOffset,
+            TokenSlice content,
+            IReadOnlyCollection<NameSyntax> usings,
+            CancellationToken cancellationToken
+        ) => ReplaceRange(startIndex, endIndex, content, default, usings, cancellationToken);
+
+        /// <summary>
+        /// Replaces a snapshot range with two slices, preserving surrounding tokens and source metadata.
+        /// </summary>
+        /// <remarks>The replaced range also determines the region supplied to incremental indexing.</remarks>
+        public TokenizedTemplate ReplaceRange
+        (
+            int startIndex,
+            int endIndex,
+            TokenSlice first,
+            TokenSlice second,
             IReadOnlyCollection<NameSyntax> usings,
             CancellationToken cancellationToken
         )
         {
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
             (
-                _tokens.Length - (endIndex - startIndex) + contentEndIndex - contentStartIndex
+                _tokens.Length - (endIndex - startIndex) + first.Count + second.Count
             );
 
-            tokens.AddRange
+            tokens.AddRange(_tokens.AsSpan(0, startIndex));
+            first.AppendTo(tokens, cancellationToken);
+            second.AppendTo(tokens, cancellationToken);
+            tokens.AddRange(_tokens.AsSpan(endIndex, _tokens.Length - endIndex));
+
+            return new
             (
-                _tokens.AsSpan(0, startIndex)
-            );
-
-            AppendRange
-            (
-                tokens,
-                content,
-                contentStartIndex,
-                contentEndIndex,
-                indentationOffset,
-                cancellationToken
-            );
-
-            tokens.AddRange
-            (
-                _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
-            );
-
-            return WithTokens(tokens.MoveToImmutable(), usings, cancellationToken);
-        }
-
-        /// <summary>
-        /// Creates a snapshot with new tokens while retaining the source metadata.
-        /// </summary>
-        private TokenizedTemplate WithTokens(ImmutableArray<Token> tokens, IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) =>
-            new(this, tokens, _imports.Union(usings, cancellationToken), cancellationToken);
-
-        /// <summary>
-        /// Changes only the imports, retaining immutable tokens and rebuilding slot ownership when needed.
-        /// </summary>
-        private TokenizedTemplate WithImports(TemplateImports imports, CancellationToken cancellationToken) => ReferenceEquals(imports, _imports)
-            ? this
-            : new(this, _tokens, imports, cancellationToken);
-        #endregion
-
-        /// <summary>
-        /// Identifies a top-level mixin declaration and its complete body in one template snapshot.
-        /// </summary>
-        /// <remarks>
-        /// Ranges include the closing layout token when present, but never the end-of-source token.
-        /// Nested declarations remain within the enclosing declaration's range without separate slots.
-        /// </remarks>
-        /// <param name="Owner">The immutable snapshot containing the declaration and its body.</param>
-        /// <param name="Declaration">The original mixin declaration, retaining its source location.</param>
-        /// <param name="StartIndex">The declaration's index in the owning template's body.</param>
-        /// <param name="EndIndex">The first index after the declaration and its complete body.</param>
-        public readonly record struct MixinSlot(TokenizedTemplate Owner, MixinToken Declaration, int StartIndex, int EndIndex)
-        {
-            /// <summary>
-            /// Prepends this top-level declaration and its complete body to another template.
-            /// </summary>
-            /// <remarks>
-            /// The indexed range retains nested mixin declarations, caller-block
-            /// placeholders, includes, and original source locations. Returns a new snapshot whose slots
-            /// belong to that snapshot; both source templates remain unchanged.
-            /// </remarks>
-            /// <param name="target">The template receiving the declaration.</param>
-            /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-            public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default)
-            {
-                Token boundary = Owner._tokens[EndIndex - 1];
-
-                ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
-                (
-                    EndIndex - StartIndex + target._tokens.Length + (boundary is LayoutToken ? 0 : 1)
-                );
-
-                tokens.AddRange
-                (
-                    Owner._tokens.AsSpan(StartIndex, EndIndex - StartIndex)
-                );
-
-                // A malformed declaration without a body still needs a boundary before the layout.
-                if (boundary is not LayoutToken)
-                    tokens.Add
-                    (
-                        new NewlineToken
-                        {
-                            SourceSpan = boundary.SourceSpan
-                        }
-                    );
-
-                tokens.AddRange(target._tokens);
-                return target.WithTokens(tokens.MoveToImmutable(), Owner.Usings, cancellationToken);
-            }
-        }
-
-        /// <summary>
-        /// Identifies an ordinary or filtered include directive in one template snapshot.
-        /// </summary>
-        /// <param name="Owner">The template snapshot containing the directive.</param>
-        /// <param name="Declaration">The original include or literal-path token, retaining its source location.</param>
-        /// <param name="Index">The directive's index in the owning template's body.</param>
-        /// <param name="IndentationWidth">The absolute indentation at the insertion point.</param>
-        public readonly record struct IncludeSlot(TokenizedTemplate Owner, Token Declaration, int Index, int IndentationWidth)
-        {
-            /// <summary>
-            /// Replaces this include directive with a template body at the include's indentation.
-            /// </summary>
-            /// <remarks>
-            /// Returns a new template without changing the owning snapshot. Subsequent replacements must use
-            /// slots from the returned template. Content must have a zero-offset body and a terminal
-            /// end-of-source token, which is not inserted. Headers and source diagnostics are retained from
-            /// the owning template. This token-only overload is for content without additional imports.
-            /// </remarks>
-            /// <param name="content">The content to insert.</param>
-            /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-            public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-            (
-                Index,
-                Index + 1,
-                content,
-                0,
-                content.Count - 1,
-                IndentationWidth,
-                TemplateImports.Empty,
-                cancellationToken
-            );
-
-            /// <summary>
-            /// Replaces this include with a completed fragment, merging its imports into the returned snapshot.
-            /// </summary>
-            /// <remarks>The caller supplies a successful composition result. Both inputs remain unchanged.</remarks>
-            public TokenizedTemplate Replace(ComposedTemplate content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
-            (
-                Index,
-                Index + 1,
-                content.Tokens!,
-                0,
-                content.Tokens!.Count - 1,
-                IndentationWidth,
-                content.Usings,
+                this,
+                tokens.MoveToImmutable(),
+                _imports.Union(usings, cancellationToken),
+                startIndex,
+                endIndex,
                 cancellationToken
             );
         }
 
         /// <summary>
-        /// Identifies a block declaration, its body, and its indentation envelope in one template snapshot.
+        /// Gets the unnormalized tokens used by snapshot-owned slot ranges.
         /// </summary>
-        /// <remarks>
-        /// All end indexes are exclusive. A block consists of its declaration alone or a declaration followed
-        /// by an opening indent, body, and closing outdent. Body boundaries are derived from that envelope.
-        /// Nested blocks remain separate slots in source order.
-        /// </remarks>
-        /// <param name="Owner">The template snapshot containing the block.</param>
-        /// <param name="Declaration">The original block declaration, retaining its name, mode, and source location.</param>
-        /// <param name="StartIndex">The declaration's index in the owning template's body.</param>
-        /// <param name="EndIndex">The first index after the block, including its closing outdent.</param>
-        /// <param name="IndentationWidth">The absolute indentation of the declaration.</param>
-        /// <param name="BodyIndentationWidth">The absolute indentation at which the body starts.</param>
-        public readonly record struct BlockSlot
+        public IReadOnlyList<Token> Tokens => _tokens;
+
+        /// <summary>
+        /// Gets positions at which indexing can resume without open declarations or indentation state.
+        /// </summary>
+        public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
+
+        /// <summary>
+        /// Retains this body while merging imports from an empty slot operation.
+        /// </summary>
+        public TokenizedTemplate WithAdditionalImports(IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) => WithImports
         (
-            TokenizedTemplate Owner,
-            BlockToken Declaration,
-            int StartIndex,
-            int EndIndex,
-            int IndentationWidth,
-            int BodyIndentationWidth
-        )
-        {
-            #region Private
-            private bool HasTrailingNewline => Owner._tokens[BodyEndIndex - 1] is NewlineToken;
-
-            private void AppendBody(ImmutableArray<Token>.Builder output, int indentationWidth, CancellationToken cancellationToken)
-            {
-                AppendRange
-                (
-                    output,
-                    Owner._tokens,
-                    BodyStartIndex,
-                    BodyEndIndex,
-                    indentationWidth - BodyIndentationWidth,
-                    cancellationToken
-                );
-
-                if (!HasTrailingNewline)
-                    output.Add
-                    (
-                        new NewlineToken
-                        {
-                            SourceSpan = Owner._tokens[EndIndex - 1].SourceSpan
-                        }
-                    );
-            }
-
-            private TokenizedTemplate Combine(BlockSlot content, bool prepend, CancellationToken cancellationToken)
-            {
-                int contentBodyLength = content.BodyEndIndex - content.BodyStartIndex;
-                if (contentBodyLength == 0)
-                    return Owner.WithImports(Owner._imports.Union(content.Owner.Usings, cancellationToken), cancellationToken);
-
-                if (BodyStartIndex == BodyEndIndex)
-                    return Replace(content, cancellationToken);
-
-                (BlockSlot first, BlockSlot last) = prepend ? (content, this) : (this, content);
-
-                ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
-                (
-                    Owner._tokens.Length + contentBodyLength + (first.HasTrailingNewline ? 0 : 1) + (last.HasTrailingNewline ? 0 : 1)
-                );
-
-                tokens.AddRange
-                (
-                    Owner._tokens.AsSpan(0, BodyStartIndex)
-                );
-
-                first.AppendBody
-                (
-                    tokens,
-                    BodyIndentationWidth,
-                    cancellationToken
-                );
-
-                last.AppendBody
-                (
-                    tokens,
-                    BodyIndentationWidth,
-                    cancellationToken
-                );
-
-                tokens.AddRange
-                (
-                    Owner._tokens.AsSpan
-                    (
-                        BodyEndIndex,
-                        Owner._tokens.Length - BodyEndIndex
-                    )
-                );
-
-                return Owner.WithTokens
-                (
-                    tokens.MoveToImmutable(),
-                    content.Owner.Usings,
-                    cancellationToken
-                );
-            }
-
-            private TokenizedTemplate Replace(BlockSlot content, CancellationToken cancellationToken) => Owner.ReplaceRange
-            (
-                StartIndex + 1,
-                EndIndex,
-                content.Owner._tokens,
-                content.StartIndex + 1,
-                content.EndIndex,
-                IndentationWidth - content.IndentationWidth,
-                content.Owner.Usings,
-                cancellationToken
-            );
-            #endregion
-
-            /// <summary>
-            /// Gets the first token inside the indentation envelope, or <see cref="EndIndex"/> for a declaration-only block.
-            /// </summary>
-            public int BodyStartIndex => EndIndex == StartIndex + 1 ? EndIndex : StartIndex + 2;
-
-            /// <summary>
-            /// Gets the first index after the body, before the closing outdent when present.
-            /// </summary>
-            public int BodyEndIndex => EndIndex == StartIndex + 1 ? EndIndex : EndIndex - 1;
-
-            /// <summary>
-            /// Applies another block's declared operation while retaining the target declaration.
-            /// </summary>
-            /// <remarks>
-            /// Later edits may leave redundant newlines.
-            /// </remarks>
-            public TokenizedTemplate Apply(BlockSlot content, CancellationToken cancellationToken = default) => content.Declaration.Mode switch
-            {
-                BlockMode.Prepend => Combine(content, true, cancellationToken),
-                BlockMode.Append => Combine(content, false, cancellationToken),
-                _ => Replace(content, cancellationToken)
-            };
-        }
+            _imports.Union(usings, cancellationToken),
+            cancellationToken
+        );
 
         /// <summary>
         /// Gets the distinct normalized imports required by this snapshot, in first-discovery order.
@@ -588,8 +291,11 @@ namespace Pug.Composition
         /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
         /// diagnostics, and inheritance header; neither input snapshot is changed.
         /// </remarks>
-        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) =>
-            parent.WithImports(_imports.Union(parent.Usings, cancellationToken), cancellationToken);
+        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithImports
+        (
+            _imports.Union(parent.Usings, cancellationToken),
+            cancellationToken
+        );
 
         /// <summary>
         /// Gets the effective token body, normalizing block declarations on demand.
@@ -610,7 +316,7 @@ namespace Pug.Composition
         public IReadOnlyList<Token> GetBody(CancellationToken cancellationToken = default)
         {
             if (Blocks.Count is 0)
-                return _tokens;
+                return Tokens;
 
             List<Token> output = new(_tokens.Length);
             Token? boundary = null;
