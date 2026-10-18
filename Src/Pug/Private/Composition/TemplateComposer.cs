@@ -284,6 +284,7 @@ namespace Pug.Composition
                 if (!TryTokenizeSource(parent, null, extends, out TokenizedTemplate? parentTemplate))
                     return false;
 
+                // Accumulate imports during resolution so failed chains retain them too.
                 template = template.Inherit(parentTemplate, cancellationToken);
             }
 

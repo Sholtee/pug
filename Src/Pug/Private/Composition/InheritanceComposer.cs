@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace Pug.Composition
@@ -19,79 +20,74 @@ namespace Pug.Composition
     /// <remarks>
     /// Root and layer snapshots must be valid and tokenized at zero indentation, with directive placement already validated.
     /// Include insertion rebases the composed result.
+    /// TemplateComposer accumulates chain imports during parent resolution, including on failure.
     /// Invalid declarations and operations are reported to the diagnostic bag while composition continues.
     /// </remarks>
     internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
-        private readonly Stack<(TokenizedTemplate Template, IReadOnlyList<BlockSlot> Operations)> _layers = new();
+        private readonly Stack<TokenizedTemplate> _layers = new();
 
         /// <summary>
-        /// Retains a descendant's imports and mixin slots and collects its top-level block operations in source order.
+        /// Retains a descendant and reports duplicate operations before parent resolution can fail.
         /// </summary>
         /// <param name="template">The descendant snapshot, supplied before its parent.</param>
-        /// <param name="cancellationToken">Cancellation for operation collection.</param>
+        /// <param name="cancellationToken">Cancellation for operation validation.</param>
         public void AddLayer(TokenizedTemplate template, CancellationToken cancellationToken = default)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            KeyedList<string, BlockSlot> operations = new(static slot => slot.Declaration.Value, StringComparer.Ordinal);
+            HashSet<string> operations = new(StringComparer.Ordinal);
 
             foreach (BlockSlot block in template.Blocks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (block.IndentationWidth is not 0)
-                    continue;
-
-                if (operations.Contains(block.Declaration.Value))
-                {
+                if (block.IndentationWidth is 0 && !operations.Add(block.Declaration.Value))
                     diagnostics.AddCompositionError
                     (
                         string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
                         block.Declaration.SourceSpan.Start,
                         block.Declaration.SourceSpan.Document
                     );
-                    continue;
-                }
-
-                operations.Add(block);
             }
 
-            _layers.Push((template, operations));
+            _layers.Push(template);
         }
 
         /// <summary>
         /// Applies ancestors' operations before descendants' operations, retaining an immutable result.
         /// </summary>
-        /// <param name="template">The root layout snapshot.</param>
+        /// <param name="template">The root layout snapshot with the inheritance chain's imports already merged.</param>
         /// <param name="cancellationToken">Cancellation for slot edits.</param>
-        /// <returns>The effective layout with merged imports and an editable body.</returns>
+        /// <returns>The effective layout with an editable body.</returns>
         public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
         {
             Dictionary<string, BlockSlot> activeBlocks = new(template.Blocks.Count, StringComparer.Ordinal);
             HashSet<BlockToken> reportedDuplicates = [];
+            HashSet<string> operations = new(StringComparer.Ordinal);
 
             IndexBlocks();
 
-            foreach ((TokenizedTemplate layer, IReadOnlyList<BlockSlot> operations) in _layers)
+            foreach (TokenizedTemplate layer in _layers)
             {
-                TokenizedTemplate previous = template;
-                template = layer.Inherit(template, cancellationToken);
-                IReadOnlyList<MixinSlot> mixins = layer.TopLevelMixins;
                 // Prepending in reverse keeps declarations in their original source order.
-                for (int index = mixins.Count - 1; index >= 0; index--)
+                foreach (MixinSlot mixin in layer.TopLevelMixins.Reverse())
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    template = mixins[index].Prepend(template, cancellationToken);
+                    template = mixin.Prepend(template, cancellationToken);
                 }
 
-                if (!ReferenceEquals(previous, template))
+                if (layer.TopLevelMixins.Count > 0)
                     IndexBlocks();
 
-                foreach (BlockSlot operation in operations)
+                // Rescan the indexed slots instead of retaining a second collection per layer.
+                // Duplicate operations were already reported by AddLayer.
+                operations.Clear();
+                foreach (BlockSlot operation in layer.Blocks)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
+                    if (operation.IndentationWidth is not 0 || !operations.Add(operation.Declaration.Value))
+                        continue;
 
                     BlockToken declaration = operation.Declaration;
 

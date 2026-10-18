@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -28,10 +29,13 @@ namespace Pug.Composition
     internal sealed class TokenizedTemplate
     {
         #region Private
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<Token> _tokens;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableHashSet<NameSyntax> _imports;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<int> _indexBoundaries;
 
         private int FindBoundaryAtOrAfter(int index)
