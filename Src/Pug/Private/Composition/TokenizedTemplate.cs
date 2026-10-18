@@ -71,7 +71,7 @@ namespace Pug.Composition
             BodyIndexer indexer = new(this);
 
             ExtendsToken? extends = null;
-            
+
             bool inPreamble = true;
 
             foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellationToken))
@@ -115,13 +115,13 @@ namespace Pug.Composition
             Extends = extends;
             Diagnostics = diagnostics.ToReadOnlyList(diagnosticCheckpoint);
             IsValid = diagnostics.ErrorCount == errorCheckpoint;
+
             (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
 
             void Add(Token token)
             {
-                int index = tokens.Count;
                 tokens.Add(token);
-                indexer.Add(token, index);
+                indexer.Add(token, tokens.Count - 1);
             }
         }
 
@@ -146,22 +146,24 @@ namespace Pug.Composition
                 delta = tokens.Length - source._tokens.Length,
                 windowStart = source.FindBoundaryBeforeOrAt(startIndexInclusive),
                 sourceWindowEnd = source.FindBoundaryAtOrAfter(endIndexExclusive),
-                targetWindowEnd,
                 tokenIndex = windowStart;
 
             BodyIndexer indexer = new(this);
             indexer.CopyPrefix(source, windowStart, cancellationToken);
 
-            while (true)
+            // Reindex the edited region
+            for (int targetWindowEnd = sourceWindowEnd + delta; ; )
             {
-                targetWindowEnd = sourceWindowEnd + delta;
-
                 for (; tokenIndex < targetWindowEnd; tokenIndex++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
                     indexer.Add(tokens[tokenIndex], tokenIndex);
                 }
 
+                // At a stable boundary, the indexer is at top level with no open block or mixin,
+                // so the unchanged suffix indexes can be reused. At the end of the source, all
+                // remaining tokens have been reindexed and there is no suffix left to reuse.
                 if (indexer.IsStable || sourceWindowEnd == source._tokens.Length)
                     break;
 
@@ -172,7 +174,6 @@ namespace Pug.Composition
 
             (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
         }
-
         #endregion
 
         /// <summary>
@@ -322,7 +323,6 @@ namespace Pug.Composition
         /// <param name="cancellationToken">Cancels body normalization.</param>
         /// <returns>The normalized body, or the original tokens when there are no block declarations.</returns>
         /// <exception cref="OperationCanceledException">Body normalization was canceled.</exception>
-
         public IReadOnlyList<Token> GetBody(CancellationToken cancellationToken = default)
         {
             if (Blocks.Count is 0)

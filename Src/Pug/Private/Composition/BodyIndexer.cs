@@ -12,13 +12,11 @@ namespace Pug.Composition
     using Lexer;
 
     /// <summary>
-    /// Derives composition slots from the current token body.
+    /// Derives composition slots and stable indexing boundaries from a snapshot's token body.
     /// </summary>
     /// <remarks>
-    /// Construction-local mutable state shared by source tokenization and edited snapshots.
-    /// Slots reference the snapshot under construction, which is published only after completion.
-    /// Reference identity keeps the mutable builders and scanner state together instead of allowing
-    /// value copies with shared builders and independent scanner state.
+    /// Construction-local state; the owner must remain unpublished until indexing completes.
+    /// Reference identity keeps builders and scanner state together; value copies could diverge.
     /// </remarks>
     internal sealed class BodyIndexer
     {
@@ -53,7 +51,6 @@ namespace Pug.Composition
         /// </summary>
         /// <remarks>
         /// Only newlines and silent comments can have been indexed before this reset.
-        /// Token positions are supplied by the caller, and no slots have been opened.
         /// </remarks>
         public void ResetPreamble()
         {
@@ -63,7 +60,7 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Indexes one retained token without publishing the owning snapshot.
+        /// Indexes one retained token.
         /// </summary>
         public void Add(Token token, int index)
         {
@@ -139,8 +136,11 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Copies the unchanged prefix into a fresh indexer without changing its scanner state.
+        /// Copies index metadata for an unchanged prefix and rebinds its slots to the owner.
         /// </summary>
+        /// <remarks>
+        /// Requires a fresh indexer and a stable, exclusive end boundary in the source.
+        /// </remarks>
         public void CopyPrefix(TokenizedTemplate source, int endIndex, CancellationToken cancellationToken)
         {
             _includes.Capacity = source.Includes.Count;
@@ -184,8 +184,11 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Copies the unchanged suffix after scanning, shifting ranges into the new snapshot.
+        /// Copies index metadata for an unchanged suffix, rebinding and shifting its slots into the owner.
         /// </summary>
+        /// <remarks>
+        /// A nonempty suffix requires stable source and target boundaries at its start.
+        /// </remarks>
         public void CopySuffix(TokenizedTemplate source, int startIndex, int delta, CancellationToken cancellationToken)
         {
             foreach (IncludeSlot include in source.Includes)
@@ -243,9 +246,9 @@ namespace Pug.Composition
         public bool IsStable => _atTopLevel && _openBlocks.Count is 0 && _openMixin < 0;
 
         /// <summary>
-        /// Consumes the completed index builders for publication with their owning snapshot.
+        /// Consumes the completed indexes.
         /// </summary>
-        /// <remarks>Construction calls this once, allowing full slot buffers to be transferred without copying.</remarks>
+        /// <remarks>The indexer must not be reused afterward.</remarks>
         public
         (
             ImmutableArray<IncludeSlot> Includes,
