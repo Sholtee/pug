@@ -21,7 +21,7 @@ namespace Pug.Composition
     /// Retains an immutable template body, indexed composition slots, and the imports required by its contributors.
     /// </summary>
     /// <remarks>
-    /// Imports are distinct normalized namespace names in first-discovery order. Slot edits merge incoming
+    /// Imports are distinct normalized namespace names without ordering guarantees. Slot edits merge incoming
     /// imports while retaining the receiving source's inheritance header and diagnostics.
     /// Slot ranges and structural boundaries belong to this snapshot and remain unchanged after publication.
     /// </remarks>
@@ -30,7 +30,7 @@ namespace Pug.Composition
         #region Private
         private readonly ImmutableArray<Token> _tokens;
 
-        private readonly TemplateImports _imports;
+        private readonly ImmutableHashSet<NameSyntax> _imports;
 
         private readonly ImmutableArray<int> _indexBoundaries;
 
@@ -61,10 +61,17 @@ namespace Pug.Composition
                 errorCheckpoint = diagnostics.ErrorCount;
 
             ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>();
-            TemplateImports.Builder? usings = null;
+
+            ImmutableHashSet<NameSyntax>.Builder usings = ImmutableHashSet<NameSyntax>.CreateBuilder
+            (
+                static import => import.ToFullString(),
+                StringComparer.Ordinal
+            );
+
             BodyIndexer indexer = new(this);
 
             ExtendsToken? extends = null;
+            
             bool inPreamble = true;
 
             foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellationToken))
@@ -76,14 +83,14 @@ namespace Pug.Composition
                     switch (token)
                     {
                         case NewlineToken or SilentCommentToken:
-                            if (usings is null && extends is null)
+                            if (usings.Count is 0 && extends is null)
                                 Add(token);
                             continue;
 
                         case UsingToken @using when extends is null:
                             tokens.Clear();
                             indexer.ResetPreamble();
-                            (usings ??= new()).Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
+                            usings.Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
                             continue;
 
                         case ExtendsToken parent when extends is null:
@@ -103,7 +110,7 @@ namespace Pug.Composition
             }
 
             _tokens = tokens.ToImmutable();
-            _imports = usings?.Build() ?? TemplateImports.Empty;
+            _imports = usings.ToImmutable();
 
             Extends = extends;
             Diagnostics = diagnostics.ToReadOnlyList(diagnosticCheckpoint);
@@ -122,7 +129,7 @@ namespace Pug.Composition
         (
             TokenizedTemplate source,
             ImmutableArray<Token> tokens,
-            TemplateImports imports,
+            ImmutableHashSet<NameSyntax> imports,
             int startIndexInclusive,
             int endIndexExclusive,
             CancellationToken cancellationToken
@@ -166,18 +173,6 @@ namespace Pug.Composition
             (Includes, Blocks, TopLevelMixins, _indexBoundaries) = indexer.Build();
         }
 
-        /// <summary>
-        /// Changes only the imports, retaining immutable tokens and rebuilding slot ownership when needed.
-        /// </summary>
-        private TokenizedTemplate WithImports(TemplateImports imports, CancellationToken cancellationToken) => ReferenceEquals(imports, _imports) ? this : new TokenizedTemplate
-        (
-            this,
-            _tokens,
-            imports,
-            0,
-            0,
-            cancellationToken
-        );
         #endregion
 
         /// <summary>
@@ -211,16 +206,27 @@ namespace Pug.Composition
                 _tokens.Length - (endIndex - startIndex) + first.Count + second.Count
             );
 
-            tokens.AddRange(_tokens.AsSpan(0, startIndex));
+            tokens.AddRange
+            (
+                _tokens.AsSpan(0, startIndex)
+            );
+
             first.AppendTo(tokens, cancellationToken);
+
             second.AppendTo(tokens, cancellationToken);
-            tokens.AddRange(_tokens.AsSpan(endIndex, _tokens.Length - endIndex));
+
+            tokens.AddRange
+            (
+                _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
+            );
+
+            ImmutableHashSet<NameSyntax> imports = _imports.Union(usings);
 
             return new
             (
                 this,
                 tokens.MoveToImmutable(),
-                _imports.Union(usings, cancellationToken),
+                imports,
                 startIndex,
                 endIndex,
                 cancellationToken
@@ -238,16 +244,20 @@ namespace Pug.Composition
         public IReadOnlyList<int> IndexBoundaries => _indexBoundaries;
 
         /// <summary>
-        /// Retains this body while merging imports from an empty slot operation.
+        /// Retains this body while merging imports from another snapshot.
         /// </summary>
-        public TokenizedTemplate WithAdditionalImports(IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) => WithImports
+        public TokenizedTemplate WithAdditionalImports(IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) => new TokenizedTemplate
         (
-            _imports.Union(usings, cancellationToken),
+            this,
+            _tokens,
+            _imports.Union(usings),
+            0,
+            0,
             cancellationToken
         );
 
         /// <summary>
-        /// Gets the distinct normalized imports required by this snapshot, in first-discovery order.
+        /// Gets the distinct normalized imports required by this snapshot, without ordering guarantees.
         /// </summary>
         public IReadOnlyCollection<NameSyntax> Usings => _imports;
 
@@ -285,15 +295,15 @@ namespace Pug.Composition
         public IReadOnlyList<MixinSlot> TopLevelMixins { get; }
 
         /// <summary>
-        /// Selects a parent layout while retaining this descendant's imports ahead of the parent's imports.
+        /// Selects a parent layout while retaining both snapshots' imports.
         /// </summary>
         /// <remarks>
         /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
         /// diagnostics, and inheritance header; neither input snapshot is changed.
         /// </remarks>
-        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithImports
+        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) => parent.WithAdditionalImports
         (
-            _imports.Union(parent.Usings, cancellationToken),
+            _imports,
             cancellationToken
         );
 
@@ -370,7 +380,12 @@ namespace Pug.Composition
         /// <summary>
         /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
         /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation) =>
-            new(source, diagnostics, parseOptions, cancellation);
+        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation) => new
+        (
+            source,
+            diagnostics,
+            parseOptions,
+            cancellation
+        );
     }
 }

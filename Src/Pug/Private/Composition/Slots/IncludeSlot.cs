@@ -35,7 +35,7 @@ namespace Pug.Composition
             Index,
             Index + 1,
             new TokenSlice(content, 0, content.Count - 1, IndentationWidth),
-            TemplateImports.Empty,
+            [],
             cancellationToken
         );
 

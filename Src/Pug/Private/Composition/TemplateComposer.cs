@@ -325,7 +325,7 @@ namespace Pug.Composition
             ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
             (
                 tokens,
-                template?.Usings ?? TemplateImports.Empty,
+                template?.Usings ?? [],
                 diagnostics.ToReadOnlyList(diagnosticCheckpoint),
                 dependencies
             );

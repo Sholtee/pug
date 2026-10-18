@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Threading;
 
 namespace Pug.Composition
@@ -27,11 +26,6 @@ namespace Pug.Composition
         Token? trailingNewlineSource = null
     )
     {
-        // Retain immutable storage directly so snapshot slices do not keep a boxed collection view.
-        private readonly ImmutableArray<Token> _immutableTokens = tokens is ImmutableArray<Token> immutable ? immutable : default;
-
-        private readonly IReadOnlyList<Token>? _tokens = tokens is ImmutableArray<Token> ? null : tokens;
-
         /// <summary>
         /// Gets the exact number of contributed tokens, including the requested newline.
         /// </summary>
@@ -40,23 +34,17 @@ namespace Pug.Composition
         /// <summary>
         /// Appends the selected content and retains the originating source spans.
         /// </summary>
-        public void AppendTo(ImmutableArray<Token>.Builder output, CancellationToken cancellationToken)
+        public void AppendTo(IList<Token> output, CancellationToken cancellationToken)
         {
-            if (indentationOffset is 0 && !_immutableTokens.IsDefault)
-                output.AddRange
-                (
-                    _immutableTokens.AsSpan(startIndex, endIndex - startIndex)
-                );
-            else
-                for (int index = startIndex; index < endIndex; index++)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
+            for (int index = startIndex; index < endIndex; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
 
-                    output.Add
-                    (
-                        (_tokens is null ? _immutableTokens[index] : _tokens[index]).Rebase(indentationOffset)
-                    );
-                }
+                output.Add
+                (
+                    tokens[index].Rebase(indentationOffset)
+                );
+            }
 
             if (trailingNewlineSource is not null)
                 output.Add

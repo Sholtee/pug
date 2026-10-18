@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 
 namespace Pug
 {
@@ -23,6 +24,12 @@ namespace Pug
             (
                 new ByKeyComparer<T, TKey>(getKey, comparer)
             );
+        }
+
+        extension<T>(ImmutableHashSet<T>)
+        {
+            public static ImmutableHashSet<T>.Builder CreateBuilder<TKey>(Func<T, TKey> getKey, IEqualityComparer<TKey> comparer) =>
+                ImmutableHashSet.CreateBuilder<T>(new ByKeyComparer<T, TKey>(getKey, comparer));
         }
     }
 }
