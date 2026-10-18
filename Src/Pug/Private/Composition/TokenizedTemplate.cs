@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
@@ -55,13 +56,19 @@ namespace Pug.Composition
         /// <summary>
         /// Derives composition slots and opaque-content state from the current token body.
         /// </summary>
-        private (IReadOnlyList<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, bool HasOpaqueContent) IndexBody(ImmutableArray<Token> tokens, CancellationToken cancellationToken)
+        private (IReadOnlyList<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, IReadOnlyList<MixinSlot> Mixins, bool HasOpaqueContent) IndexBody(ImmutableArray<Token> tokens, CancellationToken cancellationToken)
         {
             ImmutableArray<IncludeSlot>.Builder includes = ImmutableArray.CreateBuilder<IncludeSlot>();
             ImmutableArray<BlockSlot>.Builder blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
-            Stack<int> openBlocks = [];
+            ImmutableArray<MixinSlot>.Builder mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
 
-            bool hasOpaqueContent = false;
+            Stack<int>
+                openBlocks = [],
+                openMixins = [];
+
+            bool
+                hasOpaqueContent = false,
+                atTopLevel = true;
 
             for (int index = 0, indentationWidth = 0; index < tokens.Length; index++)
             {
@@ -72,16 +79,12 @@ namespace Pug.Composition
                 if (token is IndentToken indent && blocks.Count > 0 && blocks[^1].StartIndex == index - 1)
                 {
                     int blockIndex = blocks.Count - 1;
-                    BlockSlot slot = blocks[blockIndex];
-                    blocks[blockIndex] = new BlockSlot
-                    (
-                        this,
-                        slot.Declaration,
-                        slot.StartIndex,
-                        slot.EndIndex,
-                        slot.IndentationWidth,
-                        indent.Width
-                    );
+
+                    blocks[blockIndex] = blocks[blockIndex] with
+                    {
+                        BodyIndentationWidth = indent.Width
+                    };
+
                     openBlocks.Push(blockIndex);
                 }
 
@@ -89,16 +92,10 @@ namespace Pug.Composition
                     while (openBlocks.Count > 0 && blocks[openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
                     {
                         int blockIndex = openBlocks.Pop();
-                        BlockSlot slot = blocks[blockIndex];
-                        blocks[blockIndex] = new BlockSlot
-                        (
-                            this,
-                            slot.Declaration,
-                            slot.StartIndex,
-                            index + 1,
-                            slot.IndentationWidth,
-                            slot.BodyIndentationWidth
-                        );
+                        blocks[blockIndex] = blocks[blockIndex] with
+                        {
+                            EndIndex = index + 1
+                        };
                     }
 
                 switch (token)
@@ -117,6 +114,14 @@ namespace Pug.Composition
                         );
                         break;
 
+                    case MixinToken mixin:
+                        openMixins.Push(mixins.Count);
+                        mixins.Add
+                        (
+                            new MixinSlot(this, mixin, index, index + 1, indentationWidth, atTopLevel)
+                        );
+                        break;
+
                     case ErrorToken:
                         hasOpaqueContent = true;
                         break;
@@ -125,9 +130,25 @@ namespace Pug.Composition
                         indentationWidth = indentation.Width;
                         break;
                 }
+
+                // Indented and colon-expanded bodies end at the first layout boundary at or above
+                // their declaration's indentation. EOF also closes malformed declarations without bodies.
+                if (token is LayoutToken or EosToken)
+                    while (openMixins.Count > 0 && (token is EosToken || mixins[openMixins.Peek()].IndentationWidth >= indentationWidth))
+                    {
+                        int mixinIndex = openMixins.Pop();
+
+                        mixins[mixinIndex] = mixins[mixinIndex] with
+                        {
+                            EndIndex = token is EosToken ? index : index + 1
+                        };
+                    }
+
+                // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
+                atTopLevel = indentationWidth is 0 && token is LayoutToken;
             }
 
-            return (includes.ToImmutable(), blocks.ToImmutable(), hasOpaqueContent);
+            return (includes.ToImmutable(), blocks.ToImmutable(), mixins.ToImmutable(), hasOpaqueContent);
         }
 
         private TokenizedTemplate
@@ -145,7 +166,7 @@ namespace Pug.Composition
             Extends = extends;
             Diagnostics = diagnostics;
             IsValid = isValid;
-            (Includes, Blocks, HasOpaqueContent) = IndexBody(tokens, cancellationToken);
+            (Includes, Blocks, Mixins, HasOpaqueContent) = IndexBody(tokens, cancellationToken);
         }
 
         /// <summary>
@@ -205,29 +226,73 @@ namespace Pug.Composition
         #endregion
 
         /// <summary>
-        /// Identifies an ordinary or filtered include directive in one template snapshot.
+        /// Identifies a mixin declaration and its complete body in one template snapshot.
         /// </summary>
-        /// <param name="owner">The template snapshot containing the directive.</param>
-        /// <param name="declaration">The original include or literal-path token.</param>
-        /// <param name="index">The directive's index in the owning template's body.</param>
-        /// <param name="indentationWidth">The absolute indentation at the insertion point.</param>
-        public readonly struct IncludeSlot(TokenizedTemplate owner, Token declaration, int index, int indentationWidth)
+        /// <remarks>
+        /// Ranges include the closing layout token when present, but never the end-of-source token.
+        /// Nested declarations have their own slots inside the enclosing declaration's range.
+        /// </remarks>
+        /// <param name="Owner">The immutable snapshot containing the declaration and its body.</param>
+        /// <param name="Declaration">The original mixin declaration, retaining its source location.</param>
+        /// <param name="StartIndex">The declaration's index in the owning template's body.</param>
+        /// <param name="EndIndex">The first index after the declaration and its complete body.</param>
+        /// <param name="IndentationWidth">The absolute indentation at the declaration.</param>
+        /// <param name="IsTopLevel">Whether the declaration begins a top-level statement, excluding colon expansion.</param>
+        public readonly record struct MixinSlot
+        (
+            TokenizedTemplate Owner,
+            MixinToken Declaration,
+            int StartIndex,
+            int EndIndex,
+            int IndentationWidth,
+            bool IsTopLevel
+        )
         {
             /// <summary>
-            /// Gets the original include or literal-path token, including its source location.
+            /// Prepends this top-level declaration and its complete body to another template.
             /// </summary>
-            public Token Declaration { get; } = declaration;
+            /// <remarks>
+            /// The caller selects slots with <see cref="IsTopLevel"/>. The indexed range retains caller-block
+            /// placeholders, includes, and original source locations. Returns a new snapshot whose slots
+            /// belong to that snapshot; both source templates remain unchanged.
+            /// </remarks>
+            /// <param name="target">The template receiving the declaration.</param>
+            /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
+            public TokenizedTemplate Prepend(TokenizedTemplate target, CancellationToken cancellationToken = default)
+            {
+                Token boundary = Owner._tokens[EndIndex - 1];
 
-            /// <summary>
-            /// Gets the directive's index in the owning template's body.
-            /// </summary>
-            public int Index { get; } = index;
+                ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
+                (
+                    EndIndex - StartIndex + target._tokens.Length + (boundary is LayoutToken ? 0 : 1)
+                );
 
-            /// <summary>
-            /// Gets the absolute indentation at the insertion point.
-            /// </summary>
-            public int IndentationWidth { get; } = indentationWidth;
+                tokens.AddRange
+                (
+                    Owner._tokens.AsSpan(StartIndex, EndIndex - StartIndex)
+                );
 
+                // A malformed declaration without a body still needs a boundary before the layout.
+                if (boundary is not LayoutToken)
+                    tokens.Add
+                    (
+                        new NewlineToken { SourceSpan = boundary.SourceSpan }
+                    );
+
+                tokens.AddRange(target._tokens);
+                return target.WithTokens(tokens.MoveToImmutable(), cancellationToken);
+            }
+        }
+
+        /// <summary>
+        /// Identifies an ordinary or filtered include directive in one template snapshot.
+        /// </summary>
+        /// <param name="Owner">The template snapshot containing the directive.</param>
+        /// <param name="Declaration">The original include or literal-path token, retaining its source location.</param>
+        /// <param name="Index">The directive's index in the owning template's body.</param>
+        /// <param name="IndentationWidth">The absolute indentation at the insertion point.</param>
+        public readonly record struct IncludeSlot(TokenizedTemplate Owner, Token Declaration, int Index, int IndentationWidth)
+        {
             /// <summary>
             /// Replaces this include directive with a template body at the include's indentation.
             /// </summary>
@@ -239,7 +304,7 @@ namespace Pug.Composition
             /// </remarks>
             /// <param name="content">The content to insert.</param>
             /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
-            public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) => owner.ReplaceRange
+            public TokenizedTemplate Replace(IReadOnlyList<Token> content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
             (
                 Index,
                 Index + 1,
@@ -259,33 +324,31 @@ namespace Pug.Composition
         /// by an opening indent, body, and closing outdent. Body boundaries are derived from that envelope.
         /// Nested blocks remain separate slots in source order.
         /// </remarks>
-        /// <param name="owner">The template snapshot containing the block.</param>
-        /// <param name="declaration">The original block declaration.</param>
-        /// <param name="startIndex">The declaration's index in the owning template's body.</param>
-        /// <param name="endIndex">The first index after the block, including its closing outdent.</param>
-        /// <param name="indentationWidth">The absolute indentation of the declaration.</param>
-        /// <param name="bodyIndentationWidth">The absolute indentation at which the body starts.</param>
-        public readonly struct BlockSlot
+        /// <param name="Owner">The template snapshot containing the block.</param>
+        /// <param name="Declaration">The original block declaration, retaining its name, mode, and source location.</param>
+        /// <param name="StartIndex">The declaration's index in the owning template's body.</param>
+        /// <param name="EndIndex">The first index after the block, including its closing outdent.</param>
+        /// <param name="IndentationWidth">The absolute indentation of the declaration.</param>
+        /// <param name="BodyIndentationWidth">The absolute indentation at which the body starts.</param>
+        public readonly record struct BlockSlot
         (
-            TokenizedTemplate owner,
-            BlockToken declaration,
-            int startIndex,
-            int endIndex,
-            int indentationWidth,
-            int bodyIndentationWidth
+            TokenizedTemplate Owner,
+            BlockToken Declaration,
+            int StartIndex,
+            int EndIndex,
+            int IndentationWidth,
+            int BodyIndentationWidth
         )
         {
             #region Private
-            private readonly TokenizedTemplate _owner = owner;
-
-            private bool HasTrailingNewline => _owner._tokens[BodyEndIndex - 1] is NewlineToken;
+            private bool HasTrailingNewline => Owner._tokens[BodyEndIndex - 1] is NewlineToken;
 
             private void AppendBody(ImmutableArray<Token>.Builder output, int indentationWidth, CancellationToken cancellationToken)
             {
                 AppendRange
                 (
                     output,
-                    _owner._tokens,
+                    Owner._tokens,
                     BodyStartIndex,
                     BodyEndIndex,
                     indentationWidth - BodyIndentationWidth,
@@ -297,7 +360,7 @@ namespace Pug.Composition
                     (
                         new NewlineToken
                         {
-                            SourceSpan = _owner._tokens[EndIndex - 1].SourceSpan
+                            SourceSpan = Owner._tokens[EndIndex - 1].SourceSpan
                         }
                     );
             }
@@ -306,7 +369,7 @@ namespace Pug.Composition
             {
                 int contentBodyLength = content.BodyEndIndex - content.BodyStartIndex;
                 if (contentBodyLength == 0)
-                    return _owner;
+                    return Owner;
 
                 if (BodyStartIndex == BodyEndIndex)
                     return Replace(content, cancellationToken);
@@ -315,12 +378,12 @@ namespace Pug.Composition
 
                 ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>
                 (
-                    _owner._tokens.Length + contentBodyLength + (first.HasTrailingNewline ? 0 : 1) + (last.HasTrailingNewline ? 0 : 1)
+                    Owner._tokens.Length + contentBodyLength + (first.HasTrailingNewline ? 0 : 1) + (last.HasTrailingNewline ? 0 : 1)
                 );
 
                 tokens.AddRange
                 (
-                    _owner._tokens.AsSpan(0, BodyStartIndex)
+                    Owner._tokens.AsSpan(0, BodyStartIndex)
                 );
 
                 first.AppendBody
@@ -339,56 +402,31 @@ namespace Pug.Composition
 
                 tokens.AddRange
                 (
-                    _owner._tokens.AsSpan
+                    Owner._tokens.AsSpan
                     (
                         BodyEndIndex,
-                        _owner._tokens.Length - BodyEndIndex
+                        Owner._tokens.Length - BodyEndIndex
                     )
                 );
 
-                return _owner.WithTokens
+                return Owner.WithTokens
                 (
                     tokens.MoveToImmutable(),
                     cancellationToken
                 );
             }
 
-            private TokenizedTemplate Replace(BlockSlot content, CancellationToken cancellationToken) => _owner.ReplaceRange
+            private TokenizedTemplate Replace(BlockSlot content, CancellationToken cancellationToken) => Owner.ReplaceRange
             (
                 StartIndex + 1,
                 EndIndex,
-                content._owner._tokens,
+                content.Owner._tokens,
                 content.StartIndex + 1,
                 content.EndIndex,
                 IndentationWidth - content.IndentationWidth,
                 cancellationToken
             );
             #endregion
-
-            /// <summary>
-            /// Gets the original declaration, including its name, mode, and source location.
-            /// </summary>
-            public BlockToken Declaration { get; } = declaration;
-
-            /// <summary>
-            /// Gets the declaration's index in the owning template's body.
-            /// </summary>
-            public int StartIndex { get; } = startIndex;
-
-            /// <summary>
-            /// Gets the first index after the entire block, including its closing outdent.
-            /// </summary>
-            public int EndIndex { get; } = endIndex;
-
-            /// <summary>
-            /// Gets the absolute indentation of the declaration.
-            /// </summary>
-            public int IndentationWidth { get; } = indentationWidth;
-
-            /// <summary>
-            /// Gets the absolute indentation at which the body starts.
-            /// </summary>
-            public int BodyIndentationWidth { get; } = bodyIndentationWidth;
 
             /// <summary>
             /// Gets the first token inside the indentation envelope, or <see cref="EndIndex"/> for a declaration-only block.
@@ -448,6 +486,11 @@ namespace Pug.Composition
         public IReadOnlyList<BlockSlot> Blocks { get; }
 
         /// <summary>
+        /// Gets all mixin declaration ranges, including nested declarations, in body order.
+        /// </summary>
+        public IReadOnlyList<MixinSlot> Mixins { get; }
+
+        /// <summary>
         /// Gets whether the current body contains opaque recovery content that may hide composition directives.
         /// </summary>
         /// <remarks>
@@ -465,10 +508,11 @@ namespace Pug.Composition
         /// Normalization is deferred until this method is called to avoid creating normalized bodies for
         /// intermediate include and inheritance snapshots. Call after the composition edits are complete.
         /// Each call normalizes independently without changing this snapshot or previously returned bodies.
+        /// When no block declarations require normalization, the original tokens are returned without checking cancellation.
         /// </remarks>
         /// <param name="cancellationToken">Cancels body normalization.</param>
         /// <returns>The normalized body, or the original tokens when there are no block declarations.</returns>
-        /// <exception cref="System.OperationCanceledException">The cancellation token was canceled.</exception>
+        /// <exception cref="OperationCanceledException">Body normalization was canceled.</exception>
         public IReadOnlyList<Token> GetBody(CancellationToken cancellationToken = default)
         {
             if (Blocks.Count is 0)
