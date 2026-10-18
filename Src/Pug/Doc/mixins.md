@@ -15,6 +15,11 @@ Call a mixin with `+` and ordinary C# arguments:
 +card(product, index)
 ```
 
+Templates using `extends` can declare mixins at the top level and call them from
+inherited blocks. See [mixins in child templates](inheritance.md#declare-mixins-in-a-child-template).
+Declarations in the same scope must have distinct names; inheritance does not
+override an existing mixin.
+
 An empty parameter or argument list may omit parentheses. Parameters must be
 ordinary, explicitly typed, by-value C# parameters. Attributes and modifiers
 such as `params`, `ref`, `out`, `in`, `this`, and `scoped` are rejected. Default

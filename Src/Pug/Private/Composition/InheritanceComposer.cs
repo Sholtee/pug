@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 
 namespace Pug.Composition
@@ -14,20 +13,20 @@ namespace Pug.Composition
     using Properties;
 
     /// <summary>
-    /// Applies the block operations from an inheritance chain to its root template.
+    /// Preserves top-level mixins and applies block operations from an inheritance chain to its root template.
     /// </summary>
     /// <param name="diagnostics">The shared pipeline bag receiving composition errors.</param>
     /// <remarks>
-    /// Root and layer tokens are tokenized at zero indentation, with directive placement already validated.
+    /// Root and layer snapshots must be valid and tokenized at zero indentation, with directive placement already validated.
     /// Include insertion rebases the composed result.
     /// Invalid declarations and operations are reported to the diagnostic bag while composition continues.
     /// </remarks>
     internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
-        private readonly Stack<IReadOnlyList<TokenizedTemplate.BlockSlot>> _layers = new();
+        private readonly Stack<(TokenizedTemplate Template, IReadOnlyList<TokenizedTemplate.BlockSlot> Operations)> _layers = new();
 
         /// <summary>
-        /// Collects a descendant's top-level operations in source order.
+        /// Retains a descendant's imports and mixin slots and collects its top-level block operations in source order.
         /// </summary>
         /// <param name="template">The descendant snapshot, supplied before its parent.</param>
         /// <param name="cancellationToken">Cancellation for operation collection.</param>
@@ -58,7 +57,7 @@ namespace Pug.Composition
                 operations.Add(block);
             }
 
-            _layers.Push(operations);
+            _layers.Push((template, operations));
         }
 
         /// <summary>
@@ -66,7 +65,7 @@ namespace Pug.Composition
         /// </summary>
         /// <param name="template">The root layout snapshot.</param>
         /// <param name="cancellationToken">Cancellation for slot edits.</param>
-        /// <returns>The effective layout with its body already normalized.</returns>
+        /// <returns>The effective layout with merged imports and an editable body.</returns>
         public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
         {
             Dictionary<string, TokenizedTemplate.BlockSlot> activeBlocks = new(template.Blocks.Count, StringComparer.Ordinal);
@@ -74,28 +73,44 @@ namespace Pug.Composition
 
             IndexBlocks();
 
-            foreach (TokenizedTemplate.BlockSlot operation in _layers.SelectMany(static layer => layer))
+            foreach ((TokenizedTemplate layer, IReadOnlyList<TokenizedTemplate.BlockSlot> operations) in _layers)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                BlockToken declaration = operation.Declaration;
-
-                if (!activeBlocks.TryGetValue(declaration.Value, out TokenizedTemplate.BlockSlot block))
+                TokenizedTemplate previous = template;
+                template = layer.Inherit(template, cancellationToken);
+                IReadOnlyList<TokenizedTemplate.MixinSlot> mixins = layer.TopLevelMixins;
+                // Prepending in reverse keeps declarations in their original source order.
+                for (int index = mixins.Count - 1; index >= 0; index--)
                 {
-                    if (!template.HasOpaqueContent)
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    template = mixins[index].Prepend(template, cancellationToken);
+                }
+
+                if (!ReferenceEquals(previous, template))
+                    IndexBlocks();
+
+                foreach (TokenizedTemplate.BlockSlot operation in operations)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    BlockToken declaration = operation.Declaration;
+
+                    if (!activeBlocks.TryGetValue(declaration.Value, out TokenizedTemplate.BlockSlot block))
+                    {
                         diagnostics.AddCompositionError
                         (
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
                             declaration.SourceSpan.Start,
                             declaration.SourceSpan.Document
                         );
-                    continue;
+                        continue;
+                    }
+
+                    template = block.Apply(operation, cancellationToken);
+
+                    // Each edit can introduce or remove nested targets.
+                    IndexBlocks();
                 }
-
-                template = block.Apply(operation, cancellationToken);
-
-                // Each edit can introduce or remove nested targets and opaque recovery content.
-                IndexBlocks();
             }
 
             return template;

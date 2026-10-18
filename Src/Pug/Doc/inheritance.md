@@ -24,7 +24,7 @@ A block may be empty or provide default content.
 ## Extend the layout
 
 Place any `using` directives at the top of the template, before `extends`.
-Follow `extends` with top-level block operations:
+Follow `extends` with top-level block operations and optional mixin declarations:
 
 ```pug
 using System.Linq
@@ -40,6 +40,25 @@ block content
 
 An `extends` path follows the same resolution rules as an
 [include](includes.md). Inheritance may span multiple layout levels.
+
+## Declare mixins in a child template
+
+An extending template can declare mixins outside its named blocks:
+
+```pug
+extends Layout.pug
+
+mixin greeting(string name)
+  p Hello #{name}
+
+block content
+  +greeting("World")
+```
+
+The layout must define `block content` for this example. Mixins declared at the
+top level remain available to the layout and its blocks throughout the inheritance
+chain. They may appear before or after the child's block operations, and their
+bodies can contain includes or accept [caller blocks](mixins.md#caller-blocks).
 
 ## Replace, prepend, and append
 

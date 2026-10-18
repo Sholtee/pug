@@ -172,10 +172,8 @@ namespace Pug.Composition
         /// <summary>
         /// Expands includes in an effective template body, retaining the enclosing stream's terminal token.
         /// </summary>
-        private bool TryComposeIncludes(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies, [NotNullWhen(true)] out IReadOnlyList<Token>? tokens)
+        private bool TryComposeIncludes(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
         {
-            tokens = null;
-
             while (template.Includes.Count > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -252,9 +250,8 @@ namespace Pug.Composition
                         if (!composedTemplate.IsValid)
                             return false;
 
-                        usings.UnionWith(composedTemplate.Usings);
-                        content = composedTemplate.Tokens;
-                        break;
+                        template = include.Replace(composedTemplate, cancellationToken);
+                        continue;
 
                     default:
                         Debug.Fail($"Unknown include {include.GetType().Name}");
@@ -264,17 +261,14 @@ namespace Pug.Composition
                 template = include.Replace(content!, cancellationToken);
             }
 
-            tokens = template.GetBody(cancellationToken);
             return true;
         }
 
         /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
-        private bool TryComposeInheritance(TokenizedTemplate template, ISet<NameSyntax> usings, ISet<TemplateReference> dependencies, [NotNullWhen(true)] out TokenizedTemplate? result)
+        private bool TryComposeInheritance(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
         {
-            result = null;
-
             int errorCheckpoint = diagnostics.ErrorCount;
             InheritanceComposer composer = new(diagnostics);
 
@@ -290,18 +284,11 @@ namespace Pug.Composition
                 if (!TryTokenizeSource(parent, null, extends, out TokenizedTemplate? parentTemplate))
                     return false;
 
-                template = parentTemplate;
-
-                usings.UnionWith(template.Usings);
+                template = template.Inherit(parentTemplate, cancellationToken);
             }
 
-            TokenizedTemplate inherited = composer.Compose(template, cancellationToken);
-
-            if (diagnostics.ErrorCount != errorCheckpoint)
-                return false;
-
-            result = inherited;
-            return true;
+            template = composer.Compose(template, cancellationToken);
+            return diagnostics.ErrorCount == errorCheckpoint;
         }
 
         /// <summary>
@@ -311,26 +298,18 @@ namespace Pug.Composition
         {
             int diagnosticCheckpoint = diagnostics.Count;
             HashSet<TemplateReference> dependencies = [];
-            HashSet<NameSyntax> usings = HashSet<NameSyntax>.Create
-            (
-                static @using => @using.ToFullString(),
-                StringComparer.Ordinal
-            );
+            TokenizedTemplate? template = null;
 
             using ReferenceValidator.Scope referenceScope = _referenceValidator.BeginScope();
 
-            if (!_referenceValidator.TryAddReference(source, reference, dependencies) || !TryTokenizeSource(source, entryReader, reference, out TokenizedTemplate? template))
+            if (!_referenceValidator.TryAddReference(source, reference, dependencies) || !TryTokenizeSource(source, entryReader, reference, out template))
                 return CreateResult();
-
-            usings.UnionWith(template.Usings);
 
             // Resolve inheritance before expanding includes, retaining ancestors in the active chain.
             if (template.Extends is not null)
             {
-                if (!TryComposeInheritance(template, usings, dependencies, out TokenizedTemplate? inherited))
+                if (!TryComposeInheritance(ref template, dependencies))
                     return CreateResult();
-
-                template = inherited;
             }
             else if (template.Blocks.Count > 0)
             {
@@ -339,14 +318,14 @@ namespace Pug.Composition
                 return CreateResult();
             }
 
-            return TryComposeIncludes(template, usings, dependencies, out IReadOnlyList<Token>? tokens)
-                ? CreateResult(tokens)
+            return TryComposeIncludes(ref template, dependencies)
+                ? CreateResult(template.GetBody(cancellationToken))
                 : CreateResult();
 
             ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
             (
                 tokens,
-                usings,
+                template?.Usings ?? TemplateImports.Empty,
                 diagnostics.ToReadOnlyList(diagnosticCheckpoint),
                 dependencies
             );

@@ -18,16 +18,17 @@ namespace Pug.Composition
     using Properties;
 
     /// <summary>
-    /// Retains an immutable template body, indexed composition slots, and extracted source headers.
+    /// Retains an immutable template body, indexed composition slots, and the imports required by its contributors.
     /// </summary>
     /// <remarks>
-    /// <see cref="Usings"/> may contain duplicates. During composition, <see cref="TemplateComposer"/>
-    /// removes duplicates.
+    /// Imports are distinct normalized namespace names in first-discovery order. Slot edits merge incoming
+    /// imports while retaining the receiving source's inheritance header and diagnostics.
     /// </remarks>
     internal sealed class TokenizedTemplate
     {
         #region Private
         private readonly ImmutableArray<Token> _tokens;
+        private readonly TemplateImports _imports;
 
         /// <summary>
         /// Copies a source range, rebasing only indentation tokens.
@@ -54,45 +55,59 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Derives composition slots and opaque-content state from the current token body.
+        /// Derives composition slots from the current token body.
         /// </summary>
-        private (IReadOnlyList<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, IReadOnlyList<MixinSlot> Mixins, bool HasOpaqueContent) IndexBody(ImmutableArray<Token> tokens, CancellationToken cancellationToken)
+        /// <remarks>
+        /// Construction-local mutable state shared by source tokenization and edited snapshots.
+        /// Slots reference the snapshot under construction, which is published only after completion.
+        /// </remarks>
+        private struct BodyIndexer(TokenizedTemplate owner)
         {
-            ImmutableArray<IncludeSlot>.Builder includes = ImmutableArray.CreateBuilder<IncludeSlot>();
-            ImmutableArray<BlockSlot>.Builder blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
-            ImmutableArray<MixinSlot>.Builder mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
+            private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
-            Stack<int>
-                openBlocks = [],
-                openMixins = [];
+            private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
 
-            bool
-                hasOpaqueContent = false,
-                atTopLevel = true;
+            private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
 
-            for (int index = 0, indentationWidth = 0; index < tokens.Length; index++)
+            private readonly Stack<int> _openBlocks = [];
+
+            private int
+                _indentationWidth = 0,
+                _openMixin = -1;
+
+            private bool _atTopLevel = true;
+
+            /// <summary>
+            /// Restores the initial layout state when source headers discard leading trivia.
+            /// </summary>
+            /// <remarks>
+            /// Only newlines and silent comments can have been indexed before this reset.
+            /// Token positions are supplied by the caller, and no slots have been opened.
+            /// </remarks>
+            public void ResetPreamble() => _atTopLevel = true;
+
+            /// <summary>
+            /// Indexes one retained token without publishing the owning snapshot.
+            /// </summary>
+            public void Add(Token token, int index)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                Token token = tokens[index];
-
-                if (token is IndentToken indent && blocks.Count > 0 && blocks[^1].StartIndex == index - 1)
+                if (token is IndentToken indent && _blocks.Count > 0 && _blocks[^1].StartIndex == index - 1)
                 {
-                    int blockIndex = blocks.Count - 1;
+                    int blockIndex = _blocks.Count - 1;
 
-                    blocks[blockIndex] = blocks[blockIndex] with
+                    _blocks[blockIndex] = _blocks[blockIndex] with
                     {
                         BodyIndentationWidth = indent.Width
                     };
 
-                    openBlocks.Push(blockIndex);
+                    _openBlocks.Push(blockIndex);
                 }
 
                 if (token is OutdentToken outdent)
-                    while (openBlocks.Count > 0 && blocks[openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
+                    while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
                     {
-                        int blockIndex = openBlocks.Pop();
-                        blocks[blockIndex] = blocks[blockIndex] with
+                        int blockIndex = _openBlocks.Pop();
+                        _blocks[blockIndex] = _blocks[blockIndex] with
                         {
                             EndIndex = index + 1
                         };
@@ -101,72 +116,135 @@ namespace Pug.Composition
                 switch (token)
                 {
                     case IncludeToken or IncludePathToken:
-                        includes.Add
+                        _includes.Add
                         (
-                            new IncludeSlot(this, token, index, indentationWidth)
+                            new IncludeSlot(owner, token, index, _indentationWidth)
                         );
                         break;
 
                     case BlockToken block:
-                        blocks.Add
+                        _blocks.Add
                         (
-                            new BlockSlot(this, block, index, index + 1, indentationWidth, indentationWidth)
+                            new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
                         );
                         break;
 
-                    case MixinToken mixin:
-                        openMixins.Push(mixins.Count);
-                        mixins.Add
+                    case MixinToken mixin when _atTopLevel:
+                        _openMixin = _mixins.Count;
+                        _mixins.Add
                         (
-                            new MixinSlot(this, mixin, index, index + 1, indentationWidth, atTopLevel)
+                            new MixinSlot(owner, mixin, index, index + 1)
                         );
-                        break;
-
-                    case ErrorToken:
-                        hasOpaqueContent = true;
                         break;
 
                     case IndentationToken indentation:
-                        indentationWidth = indentation.Width;
+                        _indentationWidth = indentation.Width;
                         break;
                 }
 
-                // Indented and colon-expanded bodies end at the first layout boundary at or above
-                // their declaration's indentation. EOF also closes malformed declarations without bodies.
-                if (token is LayoutToken or EosToken)
-                    while (openMixins.Count > 0 && (token is EosToken || mixins[openMixins.Peek()].IndentationWidth >= indentationWidth))
+                // Only top-level declarations need slots. The boundary before the next declaration
+                // closes the current range; nested declarations remain within its tokens.
+                // EOF also closes malformed declarations without bodies.
+                if (_openMixin >= 0 && (token is EosToken || token is LayoutToken && _indentationWidth is 0))
+                {
+                    _mixins[_openMixin] = _mixins[_openMixin] with
                     {
-                        int mixinIndex = openMixins.Pop();
-
-                        mixins[mixinIndex] = mixins[mixinIndex] with
-                        {
-                            EndIndex = token is EosToken ? index : index + 1
-                        };
-                    }
+                        EndIndex = token is EosToken ? index : index + 1
+                    };
+                    _openMixin = -1;
+                }
 
                 // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
-                atTopLevel = indentationWidth is 0 && token is LayoutToken;
+                _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
             }
 
-            return (includes.ToImmutable(), blocks.ToImmutable(), mixins.ToImmutable(), hasOpaqueContent);
+            /// <summary>
+            /// Freezes the completed index for publication with its owning snapshot.
+            /// </summary>
+            public readonly (IReadOnlyList<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, IReadOnlyList<MixinSlot> TopLevelMixins) Build() =>
+                (_includes.ToImmutable(), _blocks.ToImmutable(), _mixins.ToImmutable());
         }
 
-        private TokenizedTemplate
-        (
-            ImmutableArray<Token> tokens,
-            IReadOnlyCollection<NameSyntax> usings,
-            ExtendsToken? extends,
-            IReadOnlyCollection<SourceDiagnostic> diagnostics,
-            bool isValid,
-            CancellationToken cancellationToken
-        )
+        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
+        {
+            int
+                diagnosticCheckpoint = diagnostics.Count,
+                errorCheckpoint = diagnostics.ErrorCount;
+
+            ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>();
+            TemplateImports.Builder? usings = null;
+            BodyIndexer indexer = new(this);
+
+            ExtendsToken? extends = null;
+            bool inPreamble = true;
+
+            foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellationToken))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (inPreamble)
+                {
+                    switch (token)
+                    {
+                        case NewlineToken or SilentCommentToken:
+                            if (usings is null && extends is null)
+                                Add(token);
+                            continue;
+
+                        case UsingToken @using when extends is null:
+                            tokens.Clear();
+                            indexer.ResetPreamble();
+                            (usings ??= new()).Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
+                            continue;
+
+                        case ExtendsToken parent when extends is null:
+                            tokens.Clear();
+                            indexer.ResetPreamble();
+                            extends = parent;
+                            continue;
+                    }
+
+                    inPreamble = false;
+                }
+
+                if (token is ExtendsToken invalidExtends)
+                    diagnostics.AddCompositionError(Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
+
+                Add(token);
+            }
+
+            _tokens = tokens.ToImmutable();
+            _imports = usings?.Build() ?? TemplateImports.Empty;
+            Extends = extends;
+            Diagnostics = diagnostics.ToReadOnlyList(diagnosticCheckpoint);
+            IsValid = diagnostics.ErrorCount == errorCheckpoint;
+            (Includes, Blocks, TopLevelMixins) = indexer.Build();
+
+            void Add(Token token)
+            {
+                int index = tokens.Count;
+                tokens.Add(token);
+                indexer.Add(token, index);
+            }
+        }
+
+        private TokenizedTemplate(TokenizedTemplate source, ImmutableArray<Token> tokens, TemplateImports imports, CancellationToken cancellationToken)
         {
             _tokens = tokens;
-            Usings = usings;
-            Extends = extends;
-            Diagnostics = diagnostics;
-            IsValid = isValid;
-            (Includes, Blocks, Mixins, HasOpaqueContent) = IndexBody(tokens, cancellationToken);
+            _imports = imports;
+            Extends = source.Extends;
+            Diagnostics = source.Diagnostics;
+            IsValid = source.IsValid;
+
+            BodyIndexer indexer = new(this);
+
+            for (int index = 0; index < tokens.Length; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                indexer.Add(tokens[index], index);
+            }
+
+            (Includes, Blocks, TopLevelMixins) = indexer.Build();
         }
 
         /// <summary>
@@ -180,6 +258,7 @@ namespace Pug.Composition
             int contentStartIndex,
             int contentEndIndex,
             int indentationOffset,
+            IReadOnlyCollection<NameSyntax> usings,
             CancellationToken cancellationToken
         )
         {
@@ -208,51 +287,41 @@ namespace Pug.Composition
                 _tokens.AsSpan(endIndex, _tokens.Length - endIndex)
             );
 
-            return WithTokens(tokens.MoveToImmutable(), cancellationToken);
+            return WithTokens(tokens.MoveToImmutable(), usings, cancellationToken);
         }
 
         /// <summary>
         /// Creates a snapshot with new tokens while retaining the source metadata.
         /// </summary>
-        private TokenizedTemplate WithTokens(ImmutableArray<Token> tokens, CancellationToken cancellationToken) => new
-        (
-            tokens,
-            Usings,
-            Extends,
-            Diagnostics,
-            IsValid,
-            cancellationToken
-        );
+        private TokenizedTemplate WithTokens(ImmutableArray<Token> tokens, IReadOnlyCollection<NameSyntax> usings, CancellationToken cancellationToken) =>
+            new(this, tokens, _imports.Union(usings, cancellationToken), cancellationToken);
+
+        /// <summary>
+        /// Changes only the imports, retaining immutable tokens and rebuilding slot ownership when needed.
+        /// </summary>
+        private TokenizedTemplate WithImports(TemplateImports imports, CancellationToken cancellationToken) => ReferenceEquals(imports, _imports)
+            ? this
+            : new(this, _tokens, imports, cancellationToken);
         #endregion
 
         /// <summary>
-        /// Identifies a mixin declaration and its complete body in one template snapshot.
+        /// Identifies a top-level mixin declaration and its complete body in one template snapshot.
         /// </summary>
         /// <remarks>
         /// Ranges include the closing layout token when present, but never the end-of-source token.
-        /// Nested declarations have their own slots inside the enclosing declaration's range.
+        /// Nested declarations remain within the enclosing declaration's range without separate slots.
         /// </remarks>
         /// <param name="Owner">The immutable snapshot containing the declaration and its body.</param>
         /// <param name="Declaration">The original mixin declaration, retaining its source location.</param>
         /// <param name="StartIndex">The declaration's index in the owning template's body.</param>
         /// <param name="EndIndex">The first index after the declaration and its complete body.</param>
-        /// <param name="IndentationWidth">The absolute indentation at the declaration.</param>
-        /// <param name="IsTopLevel">Whether the declaration begins a top-level statement, excluding colon expansion.</param>
-        public readonly record struct MixinSlot
-        (
-            TokenizedTemplate Owner,
-            MixinToken Declaration,
-            int StartIndex,
-            int EndIndex,
-            int IndentationWidth,
-            bool IsTopLevel
-        )
+        public readonly record struct MixinSlot(TokenizedTemplate Owner, MixinToken Declaration, int StartIndex, int EndIndex)
         {
             /// <summary>
             /// Prepends this top-level declaration and its complete body to another template.
             /// </summary>
             /// <remarks>
-            /// The caller selects slots with <see cref="IsTopLevel"/>. The indexed range retains caller-block
+            /// The indexed range retains nested mixin declarations, caller-block
             /// placeholders, includes, and original source locations. Returns a new snapshot whose slots
             /// belong to that snapshot; both source templates remain unchanged.
             /// </remarks>
@@ -276,11 +345,14 @@ namespace Pug.Composition
                 if (boundary is not LayoutToken)
                     tokens.Add
                     (
-                        new NewlineToken { SourceSpan = boundary.SourceSpan }
+                        new NewlineToken
+                        {
+                            SourceSpan = boundary.SourceSpan
+                        }
                     );
 
                 tokens.AddRange(target._tokens);
-                return target.WithTokens(tokens.MoveToImmutable(), cancellationToken);
+                return target.WithTokens(tokens.MoveToImmutable(), Owner.Usings, cancellationToken);
             }
         }
 
@@ -300,7 +372,7 @@ namespace Pug.Composition
             /// Returns a new template without changing the owning snapshot. Subsequent replacements must use
             /// slots from the returned template. Content must have a zero-offset body and a terminal
             /// end-of-source token, which is not inserted. Headers and source diagnostics are retained from
-            /// the owning template; the composer owns merging source metadata and resolving inserted directives.
+            /// the owning template. This token-only overload is for content without additional imports.
             /// </remarks>
             /// <param name="content">The content to insert.</param>
             /// <param name="cancellationToken">Cancellation for copying tokens and indexing the resulting body.</param>
@@ -312,6 +384,23 @@ namespace Pug.Composition
                 0,
                 content.Count - 1,
                 IndentationWidth,
+                TemplateImports.Empty,
+                cancellationToken
+            );
+
+            /// <summary>
+            /// Replaces this include with a completed fragment, merging its imports into the returned snapshot.
+            /// </summary>
+            /// <remarks>The caller supplies a successful composition result. Both inputs remain unchanged.</remarks>
+            public TokenizedTemplate Replace(ComposedTemplate content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
+            (
+                Index,
+                Index + 1,
+                content.Tokens!,
+                0,
+                content.Tokens!.Count - 1,
+                IndentationWidth,
+                content.Usings,
                 cancellationToken
             );
         }
@@ -369,7 +458,7 @@ namespace Pug.Composition
             {
                 int contentBodyLength = content.BodyEndIndex - content.BodyStartIndex;
                 if (contentBodyLength == 0)
-                    return Owner;
+                    return Owner.WithImports(Owner._imports.Union(content.Owner.Usings, cancellationToken), cancellationToken);
 
                 if (BodyStartIndex == BodyEndIndex)
                     return Replace(content, cancellationToken);
@@ -412,6 +501,7 @@ namespace Pug.Composition
                 return Owner.WithTokens
                 (
                     tokens.MoveToImmutable(),
+                    content.Owner.Usings,
                     cancellationToken
                 );
             }
@@ -424,6 +514,7 @@ namespace Pug.Composition
                 content.StartIndex + 1,
                 content.EndIndex,
                 IndentationWidth - content.IndentationWidth,
+                content.Owner.Usings,
                 cancellationToken
             );
             #endregion
@@ -453,9 +544,9 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Gets the normalized namespace imports extracted from the source preamble, retaining duplicates.
+        /// Gets the distinct normalized imports required by this snapshot, in first-discovery order.
         /// </summary>
-        public IReadOnlyCollection<NameSyntax> Usings { get; }
+        public IReadOnlyCollection<NameSyntax> Usings => _imports;
 
         /// <summary>
         /// Gets the recognized inheritance directive from the source header, or <see langword="null"/> when none was extracted.
@@ -486,17 +577,19 @@ namespace Pug.Composition
         public IReadOnlyList<BlockSlot> Blocks { get; }
 
         /// <summary>
-        /// Gets all mixin declaration ranges, including nested declarations, in body order.
+        /// Gets top-level mixin declaration ranges in body order, excluding colon-expanded declarations.
         /// </summary>
-        public IReadOnlyList<MixinSlot> Mixins { get; }
+        public IReadOnlyList<MixinSlot> TopLevelMixins { get; }
 
         /// <summary>
-        /// Gets whether the current body contains opaque recovery content that may hide composition directives.
+        /// Selects a parent layout while retaining this descendant's imports ahead of the parent's imports.
         /// </summary>
         /// <remarks>
-        /// Unlike <see cref="IsValid"/>, this describes the effective body and changes when recovery tokens are replaced.
+        /// Imports contribute even when a descendant has no slots. The parent retains its tokens, source
+        /// diagnostics, and inheritance header; neither input snapshot is changed.
         /// </remarks>
-        public bool HasOpaqueContent { get; }
+        public TokenizedTemplate Inherit(TokenizedTemplate parent, CancellationToken cancellationToken = default) =>
+            parent.WithImports(_imports.Union(parent.Usings, cancellationToken), cancellationToken);
 
         /// <summary>
         /// Gets the effective token body, normalizing block declarations on demand.
@@ -513,6 +606,7 @@ namespace Pug.Composition
         /// <param name="cancellationToken">Cancels body normalization.</param>
         /// <returns>The normalized body, or the original tokens when there are no block declarations.</returns>
         /// <exception cref="OperationCanceledException">Body normalization was canceled.</exception>
+
         public IReadOnlyList<Token> GetBody(CancellationToken cancellationToken = default)
         {
             if (Blocks.Count is 0)
@@ -570,60 +664,7 @@ namespace Pug.Composition
         /// <summary>
         /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
         /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation)
-        {
-            int
-                diagnosticCheckpoint = diagnostics.Count,
-                errorCheckpoint = diagnostics.ErrorCount;
-
-            ImmutableArray<Token>.Builder tokens = ImmutableArray.CreateBuilder<Token>();
-            ImmutableArray<NameSyntax>.Builder usings = ImmutableArray.CreateBuilder<NameSyntax>();
-
-            ExtendsToken? extends = null;
-            bool inPreamble = true;
-
-            foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellation))
-            {
-                cancellation.ThrowIfCancellationRequested();
-
-                if (inPreamble)
-                {
-                    switch (token)
-                    {
-                        case NewlineToken or SilentCommentToken:
-                            if (usings.Count is 0 && extends is null)
-                                tokens.Add(token);
-                            continue;
-
-                        case UsingToken @using when extends is null:
-                            tokens.Clear();
-                            usings.Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
-                            continue;
-
-                        case ExtendsToken parent when extends is null:
-                            tokens.Clear();
-                            extends = parent;
-                            continue;
-                    }
-
-                    inPreamble = false;
-                }
-
-                if (token is ExtendsToken invalidExtends)
-                    diagnostics.AddCompositionError(Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
-
-                tokens.Add(token);
-            }
-
-            return new TokenizedTemplate
-            (
-                tokens.ToImmutable(),
-                usings.ToImmutable(),
-                extends,
-                diagnostics.ToReadOnlyList(diagnosticCheckpoint),
-                diagnostics.ErrorCount == errorCheckpoint,
-                cancellation
-            );
-        }
+        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation) =>
+            new(source, diagnostics, parseOptions, cancellation);
     }
 }
