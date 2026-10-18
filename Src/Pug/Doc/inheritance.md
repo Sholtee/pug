@@ -76,6 +76,37 @@ append content
 The longer `block prepend content` and `block append content` forms are also
 accepted.
 
-Block names are case-sensitive. PUG reports errors for duplicate active blocks,
-repeated changes to a block at the same inheritance level, unknown block names,
-and circular template references.
+Block names are case-sensitive. PUG reports errors for unknown block names and
+circular template references.
+
+## Repeated block names and operations
+
+A layout may repeat a block name. Each operation updates all current matches:
+
+```pug
+//- Layout.pug
+header
+  block notice
+    p Default notice
+main
+  block notice
+    p Default notice
+```
+
+```pug
+//- Page.pug
+extends Layout.pug
+block notice
+  p Welcome
+append notice
+  p Enjoy your visit
+```
+
+Both locations render “Welcome” followed by “Enjoy your visit.” Parents'
+operations run first, then each child's operations run in source order.
+A later replacement discards earlier content; successive prepends put the last
+addition first.
+
+Only top-level declarations act as operations. Newly introduced nested blocks
+become targets for later operations, including those in the same template.
+Replacing an outer block removes its previous nested targets.

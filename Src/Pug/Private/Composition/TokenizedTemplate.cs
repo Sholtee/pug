@@ -156,7 +156,7 @@ namespace Pug.Composition
             indexer.CopyPrefix(source, windowStart, cancellationToken);
 
             // Reindex the edited region
-            for (int targetWindowEnd = sourceWindowEnd + delta; ; )
+            for (int targetWindowEnd = sourceWindowEnd + delta; ; targetWindowEnd = sourceWindowEnd + delta)
             {
                 for (; tokenIndex < targetWindowEnd; tokenIndex++)
                 {

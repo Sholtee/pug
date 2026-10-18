@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -21,36 +20,17 @@ namespace Pug.Composition
     /// Root and layer snapshots must be valid and tokenized at zero indentation, with directive placement already validated.
     /// Include insertion rebases the composed result.
     /// TemplateComposer accumulates chain imports during parent resolution, including on failure.
-    /// Invalid declarations and operations are reported to the diagnostic bag while composition continues.
+    /// Operations with no active target are reported to the diagnostic bag while composition continues.
     /// </remarks>
     internal sealed class InheritanceComposer(DiagnosticBag diagnostics)
     {
         private readonly Stack<TokenizedTemplate> _layers = new();
 
         /// <summary>
-        /// Retains a descendant and reports duplicate operations before parent resolution can fail.
+        /// Retains a descendant for composition after its parent has been resolved.
         /// </summary>
         /// <param name="template">The descendant snapshot, supplied before its parent.</param>
-        /// <param name="cancellationToken">Cancellation for operation validation.</param>
-        public void AddLayer(TokenizedTemplate template, CancellationToken cancellationToken = default)
-        {
-            HashSet<string> operations = new(StringComparer.Ordinal);
-
-            foreach (BlockSlot block in template.Blocks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                if (block.IndentationWidth is 0 && !operations.Add(block.Declaration.Value))
-                    diagnostics.AddCompositionError
-                    (
-                        string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, block.Declaration.Value),
-                        block.Declaration.SourceSpan.Start,
-                        block.Declaration.SourceSpan.Document
-                    );
-            }
-
-            _layers.Push(template);
-        }
+        public void AddLayer(TokenizedTemplate template) => _layers.Push(template);
 
         /// <summary>
         /// Applies ancestors' operations before descendants' operations, retaining an immutable result.
@@ -60,11 +40,7 @@ namespace Pug.Composition
         /// <returns>The effective layout with an editable body.</returns>
         public TokenizedTemplate Compose(TokenizedTemplate template, CancellationToken cancellationToken = default)
         {
-            Dictionary<string, BlockSlot> activeBlocks = new(template.Blocks.Count, StringComparer.Ordinal);
-            HashSet<BlockToken> reportedDuplicates = [];
-            HashSet<string> operations = new(StringComparer.Ordinal);
-
-            IndexBlocks();
+            List<int> targets = [];
 
             foreach (TokenizedTemplate layer in _layers)
             {
@@ -76,22 +52,33 @@ namespace Pug.Composition
                     template = mixin.Prepend(template, cancellationToken);
                 }
 
-                if (layer.TopLevelMixins.Count > 0)
-                    IndexBlocks();
-
-                // Rescan the indexed slots instead of retaining a second collection per layer.
-                // Duplicate operations were already reported by AddLayer.
-                operations.Clear();
                 foreach (BlockSlot operation in layer.Blocks)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    if (operation.IndentationWidth is not 0 || !operations.Add(operation.Declaration.Value))
+                    if (operation.IndentationWidth is not 0)
                         continue;
 
                     BlockToken declaration = operation.Declaration;
+                    targets.Clear();
 
-                    if (!activeBlocks.TryGetValue(declaration.Value, out BlockSlot block))
+                    for (int index = 0, replacedEndIndex = 0; index < template.Blocks.Count; index++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+
+                        BlockSlot block = template.Blocks[index];
+
+                        if (block.StartIndex < replacedEndIndex || block.Declaration.Value != declaration.Value)
+                            continue;
+
+                        targets.Add(index);
+
+                        // Replacing an outer target removes its nested targets.
+                        if (declaration.Mode is BlockMode.Replace)
+                            replacedEndIndex = block.EndIndex;
+                    }
+
+                    if (targets.Count is 0)
                     {
                         diagnostics.AddCompositionError
                         (
@@ -102,39 +89,20 @@ namespace Pug.Composition
                         continue;
                     }
 
-                    template = block.Apply(operation, cancellationToken);
+                    // Freeze the target set before editing: inserted blocks are eligible only for later operations.
+                    // Slots are ordered by declaration position. Editing bodies from last to first preserves the
+                    // earlier slot indexes, including enclosing targets, whose updated bodies must be reacquired
+                    // from the current snapshot. Token identity cannot identify occurrences after duplication.
+                    for (int index = targets.Count - 1; index >= 0; index--)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
 
-                    // Each edit can introduce or remove nested targets.
-                    IndexBlocks();
+                        template = template.Blocks[targets[index]].Apply(operation, cancellationToken);
+                    }
                 }
             }
 
             return template;
-
-            void IndexBlocks()
-            {
-                activeBlocks.Clear();
-
-                foreach (BlockSlot block in template.Blocks)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    string name = block.Declaration.Value;
-
-                    if (activeBlocks.ContainsKey(name))
-                    {
-                        if (reportedDuplicates.Add(block.Declaration))
-                            diagnostics.AddCompositionError
-                            (
-                                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, name),
-                                block.Declaration.SourceSpan.Start,
-                                block.Declaration.SourceSpan.Document
-                            );
-                    }
-                    else
-                        activeBlocks.Add(name, block);
-                }
-            }
         }
     }
 }

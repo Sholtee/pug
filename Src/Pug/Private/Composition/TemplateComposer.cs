@@ -276,7 +276,7 @@ namespace Pug.Composition
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                composer.AddLayer(template, cancellationToken);
+                composer.AddLayer(template);
 
                 if (!TryResolveSource(extends.Value, extends, out TemplateReference parent) || !_referenceValidator.TryAddReference(parent, extends, dependencies))
                     return false;

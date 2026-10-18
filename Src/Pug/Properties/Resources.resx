@@ -129,12 +129,6 @@
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
   </data>
-  <data name="TemplateTokenReader_DuplicateBlock" xml:space="preserve">
-    <value>Duplicate active block "{0}".</value>
-  </data>
-  <data name="TemplateTokenReader_DuplicateOperation" xml:space="preserve">
-    <value>Duplicate block operation for "{0}".</value>
-  </data>
   <data name="TemplateTokenReader_ExtendsMustBeTopLevel" xml:space="preserve">
     <value>The "extends" directive must appear at the template's top level.</value>
   </data>

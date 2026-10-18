@@ -385,24 +385,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Duplicate active block &quot;{0}&quot;..
-        /// </summary>
-        internal static string TemplateTokenReader_DuplicateBlock {
-            get {
-                return ResourceManager.GetString("TemplateTokenReader_DuplicateBlock", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Duplicate block operation for &quot;{0}&quot;..
-        /// </summary>
-        internal static string TemplateTokenReader_DuplicateOperation {
-            get {
-                return ResourceManager.GetString("TemplateTokenReader_DuplicateOperation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The &quot;extends&quot; directive must appear at the template&apos;s top level..
         /// </summary>
         internal static string TemplateTokenReader_ExtendsMustBeTopLevel {
