@@ -64,6 +64,17 @@ namespace Pug.Perf
         }
 
         [Benchmark]
+        public int ComposeInheritanceChain()
+        {
+            InheritanceComposer composer = new(new DiagnosticBag());
+
+            for (int index = 0; index < Depth; index++)
+                composer.AddLayer(_layer);
+
+            return composer.Compose(_root).GetBody().Count;
+        }
+
+        [Benchmark]
         public int ComposeNestedBlocksWithEmptyReplacement()
         {
             InheritanceComposer composer = new(new DiagnosticBag());
