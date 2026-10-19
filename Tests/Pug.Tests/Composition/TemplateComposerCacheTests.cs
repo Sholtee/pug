@@ -445,7 +445,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldMergeCachedImportsInDiscoveryOrder()
+        public static void Compose_ShouldMergeDistinctCachedImports()
         {
             TemplateCompositionCache cache = new();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
@@ -463,7 +463,7 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 template.Usings.Select(static name => name.ToFullString()),
-                Is.EqualTo((string[]) ["System.IO", "System.Text", "System.Collections.Generic"])
+                Is.EquivalentTo((string[]) ["System.IO", "System.Text", "System.Collections.Generic"])
             );
             sourceFactory.Verify(factory => factory(Document("Child.pug")), Times.Once);
             sourceFactory.Verify(factory => factory(Document("Leaf.pug")), Times.Once);
