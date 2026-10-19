@@ -32,7 +32,8 @@ using Pug;
 The path is relative to the C# file containing the attribute. It must resolve
 inside the project directory and match a readable `AdditionalFiles` input.
 Relative includes and extensions are resolved from the template file that
-contains them. Paths are used as written; PUG does not add `.pug`.
+contains them. References without a file extension default to `.pug`. Ordinary
+includes with other extensions insert raw, unescaped text; see [includes](includes.md).
 
 The data type must be public and usable as a closed generic type argument.
 The export name must be a non-keyword C# identifier other than `Templates`,

@@ -71,10 +71,10 @@ files, includes, and inherited templates. Supplied source documents retain
 absolute paths so relative references resolve consistently.
 
 Each compiler caches included Pug fragments and inherited layouts for reuse
-across compilations, including filtered literal content within those fragments.
+across compilations, including raw and filtered content within those fragments.
 Entry templates are read afresh for each compilation.
 
-All referenced sources, including filtered literal includes and custom factory
+All referenced sources, including raw and filtered includes and custom factory
 results, must remain unchanged for the compiler's lifetime. Create a new
 `TemplateCompiler` after changing them.
 

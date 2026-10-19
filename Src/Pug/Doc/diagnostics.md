@@ -8,9 +8,11 @@ in template expressions or statements. Use its `Diagnostics` collection to
 find each error's message, severity, and location. Each `SourceDiagnostic` has a
 one-based `SourceLocation` and may include a `SourceDocument` and diagnostic code.
 
-When a source cannot be loaded, inspect `InnerException` for the underlying
-cause. For C# errors, the inner `CompilationException` provides the original
-Roslyn diagnostics.
+When an included or inherited source cannot be loaded, use the diagnostic's
+message and location to find the failing reference.
+
+If a template uses `block` outside template inheritance, PUG reports that error
+before trying its includes, even when an `include` appears earlier in the file.
 
 A C# error that cannot be traced to a template location raises
 `CompilationException` directly. Inspect its `Errors` property for the Roslyn
