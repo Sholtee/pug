@@ -75,7 +75,7 @@ syntax, so a reported error cannot fall through to another rule.
 | Result | Contract |
 | --- | --- |
 | `NoMatch` | The rule leaves input and token output unchanged and reports no error. Other rules remain eligible. |
-| `Matched` | The rule's output and registered next mode are trustworthy, even when the recognized token has errors. |
+| `Matched` | The rule's output and registered next mode are trustworthy, even when the recognized source contains errors. |
 | `Error` | The rule or one of its helpers has reported an error requiring recovery. No other rule is tried. |
 
 Only `Matched` rule output is accepted, including for composite rules. A failing
@@ -83,25 +83,20 @@ rule may have consumed input. If the entire mode returns `NoMatch`, the lexer
 reports the expected token names. Both failures produce an `ErrorToken` before
 tokenization resumes in `Statement` mode.
 
-## Recovery and token errors
+## Recovery and diagnostics
 
-`Token.Diagnostics` contains the diagnostics belonging to that token, excluding
-diagnostics from its children. `Token.HasErrors` is derived from the error
-severity of those diagnostics. The collection remains stable after the token is
-yielded; valid tokens share an empty collection. The global `DiagnosticBag` and
-token collections reference the same diagnostic objects, preserving their
-precise source locations without copying diagnostic details.
+`DiagnosticBag` is the complete diagnostic collection for the lexer run. Tokens
+carry source spans but do not own diagnostics or error flags.
 
 A recognized token with a trustworthy boundary retains its type and normal mode
-transition. Existing
-diagnostics do not mark later valid tokens erroneous. `DiagnosticBag` remains the
-complete diagnostic collection for the lexer run.
+transition even when its source contains an error. Existing diagnostics do not
+affect recognition of later valid tokens.
 
 `ErrorToken` represents input whose interpretation or boundary cannot be trusted.
 It preserves one source span covering the damaged remainder and its nested
-content, and contains the diagnostics that triggered recovery. Its `HasErrors`
-property is therefore true. That content is opaque: recovery does not
-guess its grammar mode or report separate errors for its descendants.
+content. The diagnostics that triggered recovery remain in `DiagnosticBag`.
+That content is opaque: recovery does not guess its grammar mode or report
+separate errors for its descendants.
 Skipped regions have no canonical PUG representation. `TokenWriter` emits an
 `__ERROR__` marker for each error token so malformed regions remain visible.
 

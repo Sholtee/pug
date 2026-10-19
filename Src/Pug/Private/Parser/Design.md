@@ -1,8 +1,10 @@
 # Parser Design
 
-The parser converts a complete `ComposedTemplate` into a PUG `Document` AST.
+The parser converts a valid `ComposedTemplate` into a PUG `Document` AST.
 It groups tokens into typed nodes and nested blocks, retaining embedded C# syntax
 and source spans for lowering. It has no source readers or file-resolution work.
+Its entry point rejects failed composition before consuming
+tokens, converting the collected diagnostics into `SourceException`.
 
 See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 [Composition/Design.md](../Composition/Design.md) for input composition, and
@@ -27,7 +29,7 @@ or document settings.
 
 ```mermaid
 flowchart TD
-    source["ComposedTemplate: tokens and imports"] --> parser["Parser: validate and organize template structure"]
+    source["ComposedTemplate: content and composition metadata"] --> parser["Parser: reject composition errors and organize template structure"]
     cursor["TokenCursor: token access and locations"] --> parser
     nodes["Node families: construct-specific grammar"] --- parser
     parser --> document["Document: nested blocks, imports, and effective doctype"]
@@ -89,3 +91,6 @@ diagnostics at the relevant source location. Nodes and embedded C# retain their
 originating document through parsing, including content inserted by composition.
 Parsing supports cancellation and stops on the first error; no partial AST is
 returned as a successful result.
+Composition diagnostics retain their order, severity, origin, and source locations
+at the parser boundary. Failed composition does not produce additional parser
+errors, and cancellation takes precedence over reporting composition errors.
