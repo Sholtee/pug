@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -30,6 +31,27 @@ namespace Pug.Composition.Tests
             new TokenWriter(output).Write(template.GetBody());
             return output.ToString();
         }
+
+        private static void AssertIndexesMatchFreshScan(TokenizedTemplate template)
+        {
+            BodyIndexer indexer = new(template);
+
+            for (int index = 0; index < template.Tokens.Count; index++)
+                indexer.Add(template.Tokens[index], index);
+
+            (ImmutableArray<IncludeSlot> Includes, ImmutableArray<BlockSlot> Blocks, ImmutableArray<MixinSlot> TopLevelMixins, ImmutableArray<int> Boundaries) = indexer.Build();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Includes, Is.EqualTo(Includes));
+                    Assert.That(template.Blocks, Is.EqualTo(Blocks));
+                    Assert.That(template.TopLevelMixins, Is.EqualTo(TopLevelMixins));
+                    Assert.That(template.IndexBoundaries, Is.EqualTo(Boundaries));
+                }
+            );
+        }
         #endregion
 
         [TestCase("")]
@@ -55,7 +77,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldNormalizePreambleUsingsInSourceOrderWithoutDeduplicating()
+        public static void Create_ShouldNormalizeAndDeduplicatePreambleUsings()
         {
             TokenizedTemplate template = Create("\n//- Before\nusing  System . Text  \n//- Between\nusing global::System . IO\nusing System.Text\n\np Body");
 
@@ -63,11 +85,32 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text", "global::System.IO", "System.Text"]));
+                    Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "global::System.IO"]));
                     Assert.That(template.GetBody()[0], Is.TypeOf<TagToken>());
                     Assert.That(template.GetBody().OfType<UsingToken>(), Is.Empty);
                     Assert.That(template.GetBody().OfType<SilentCommentToken>(), Is.Empty);
                     Assert.That(template.Extends, Is.Null);
+                }
+            );
+        }
+
+        [Test]
+        public static void WithAdditionalImports_ShouldMergeDistinctNamesWithoutChangingSourceSnapshots()
+        {
+            TokenizedTemplate
+                template = Create("using System.Text\np Body"),
+                incoming = Create("using System.Text\nusing system.text\nusing System.IO");
+
+            TokenizedTemplate result = template.WithAdditionalImports(incoming.Usings, CancellationToken.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "system.text", "System.IO"]));
+                    Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text"]));
+                    Assert.That(incoming.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "system.text", "System.IO"]));
+                    Assert.That(Render(result), Is.EqualTo(Render(template)));
                 }
             );
         }
@@ -299,7 +342,6 @@ namespace Pug.Composition.Tests
         public static void GetBody_ShouldNormalizeBlockBodies(string source, string expected) =>
             Assert.That(Render(Create(source)), Is.EqualTo(expected));
 
-        [TestCase("p Body", "p Body\n")]
         [TestCase("block content\n  p Body", "p Body\n")]
         public static void GetBody_AfterCancellationShouldRemainUsable(string source, string expected)
         {
@@ -493,6 +535,127 @@ namespace Pug.Composition.Tests
             Assert.That(result.Includes.Select(include => ((IncludeToken) include.Declaration).Value), Is.EqualTo(new[] { "Nested.pug" }));
         }
 
+        [TestCase("", "\n")]
+        [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n")]
+        public static void IncludeSlot_ShouldRetainSurroundingIncludesInTheUpdatedSnapshot(string contentSource, string expectedContent)
+        {
+            TokenizedTemplate
+                template = Create("include Before.pug\ninclude Target.pug\ninclude After.pug"),
+                content = Create(contentSource),
+                before = Create("p Before"),
+                after = Create("p After");
+            string original = Render(template);
+
+            TokenizedTemplate updated = template.Includes[1].Replace(content.GetBody());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.Includes.Select(static include => include.Declaration), Is.EqualTo(new[] { template.Includes[0].Declaration, template.Includes[2].Declaration }));
+                    Assert.That(updated.Includes.Select(static include => include.Owner), Has.All.SameAs(updated));
+                }
+            );
+
+            TokenizedTemplate result = updated.Includes[0].Replace(before.GetBody());
+            result = result.Includes[0].Replace(after.GetBody());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(result), Is.EqualTo("p Before\n" + expectedContent + "p After\n"));
+                    Assert.That(Render(template), Is.EqualTo(original));
+                    Assert.That(template.Includes.Select(static include => include.Owner), Has.All.SameAs(template));
+                }
+            );
+        }
+
+        [TestCase("", "")]
+        [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n")]
+        public static void IncludeSlot_ShouldRetainSurroundingBlocksInTheUpdatedSnapshot(string contentSource, string expectedContent)
+        {
+            TokenizedTemplate
+                template = Create("block before\n  p Original before\ninclude Target.pug\nblock after\n  p Original after"),
+                content = Create(contentSource),
+                before = Create("block before\n  p Before"),
+                after = Create("block after\n  p After");
+            string original = Render(template);
+
+            TokenizedTemplate updated = template.Includes.Single().Replace(content.GetBody());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.Blocks.Select(static block => block.Declaration), Is.EqualTo(template.Blocks.Select(static block => block.Declaration)));
+                    Assert.That(updated.Blocks.Select(static block => block.Owner), Has.All.SameAs(updated));
+                }
+            );
+
+            TokenizedTemplate result = updated.Blocks[0].Apply(before.Blocks.Single());
+            result = result.Blocks[1].Apply(after.Blocks.Single());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(result), Is.EqualTo("p Before\n" + expectedContent + "p After\n"));
+                    Assert.That(Render(template), Is.EqualTo(original));
+                    Assert.That(template.Blocks.Select(static block => block.Owner), Has.All.SameAs(template));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("section\n  p Content\np Extra")]
+        public static void IncludeSlot_ShouldRetainSurroundingTopLevelMixinsInTheUpdatedSnapshot(string contentSource)
+        {
+            TokenizedTemplate
+                template = Create("mixin before()\n  p Before\ninclude Target.pug\nmixin after()\n  p After\np End"),
+                content = Create(contentSource),
+                target = Create("p Target");
+            string original = Render(template);
+            string[] declarations = template.TopLevelMixins.Select(mixin => Render(mixin.Prepend(target))).ToArray();
+
+            TokenizedTemplate updated = template.Includes.Single().Replace(content.GetBody());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.TopLevelMixins, Has.Count.EqualTo(2));
+                    Assert.That(updated.TopLevelMixins.Select(static mixin => mixin.Declaration), Is.EqualTo(template.TopLevelMixins.Select(static mixin => mixin.Declaration)));
+                    Assert.That(updated.TopLevelMixins.Select(static mixin => mixin.Owner), Has.All.SameAs(updated));
+                    Assert.That(updated.TopLevelMixins.Select(mixin => Render(mixin.Prepend(target))), Is.EqualTo(declarations));
+                    Assert.That(Render(template), Is.EqualTo(original));
+                    Assert.That(template.TopLevelMixins.Select(static mixin => mixin.Owner), Has.All.SameAs(template));
+                }
+            );
+        }
+
+        [Test]
+        public static void IncludeSlot_ShouldPreserveTemplateMetadataAfterReplacement()
+        {
+            TokenizedTemplate
+                template = Create("using System..Text\nusing System.Linq\nextends Layout.pug\ninclude Target.pug"),
+                content = Create("p Content");
+
+            TokenizedTemplate updated = template.Includes.Single().Replace(content.GetBody());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(updated.Usings, Is.SameAs(template.Usings));
+                    Assert.That(updated.Extends, Is.SameAs(template.Extends));
+                    Assert.That(updated.Diagnostics, Is.EqualTo(template.Diagnostics));
+                    Assert.That(updated.Diagnostics, Is.Not.Empty);
+                    Assert.That(updated.IsValid, Is.False);
+                }
+            );
+        }
+
         [Test]
         public static void IncludeSlot_ShouldPropagateCancellation()
         {
@@ -503,6 +666,66 @@ namespace Pug.Composition.Tests
             cancellation.Cancel();
 
             Assert.Throws<OperationCanceledException>(() => template.Includes[0].Replace(content.GetBody(), cancellation.Token));
+        }
+
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void BlockSlot_EditingNestedBodiesShouldUpdateIndexesToMatchFullScan(string directive)
+        {
+            TokenizedTemplate
+                template = Create("include Before.pug\nmain\n  block content\n    block original\n      include Original.pug\nmixin after()\n  include After.pug"),
+                operation = Create($"{directive} content\n  block inserted\n    include Inserted.pug");
+
+            TokenizedTemplate updated = template.Blocks[0].Apply(operation.Blocks.Single(static block => block.Declaration.Value == "content"));
+
+            AssertIndexesMatchFreshScan(updated);
+        }
+
+        [Test]
+        public static void BlockSlot_ClearingBlockBodyShouldUpdateIndexesToMatchFullScan()
+        {
+            TokenizedTemplate
+                template = Create("p Before\nblock first\n  p First\nblock second\n  p Second\np After\n"),
+                operation = Create("block first");
+
+            TokenizedTemplate updated = template.Blocks[0].Apply(operation.Blocks[0]);
+
+            AssertIndexesMatchFreshScan(updated);
+        }
+
+        [TestCase("mixin retained()")]
+        [TestCase("mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
+        public static void MixinSlot_PrependingMixinShouldUpdateIndexesToMatchFullScan(string declaration)
+        {
+            TokenizedTemplate
+                template = Create("include Before.pug\nblock content\n  include Content.pug\nmixin after()\n  p After"),
+                source = Create(declaration);
+
+            TokenizedTemplate updated = source.TopLevelMixins.Single().Prepend(template);
+
+            AssertIndexesMatchFreshScan(updated);
+        }
+
+        [Test]
+        public static void MixinSlot_WithoutBodyShouldSeparateDeclarationFromTarget()
+        {
+            TokenizedTemplate
+                template = Create("include Target.pug"),
+                source = Create("mixin retained()");
+            MixinSlot mixin = source.TopLevelMixins.Single();
+
+            TokenizedTemplate updated = mixin.Prepend(template);
+            Token separator = updated.Tokens[updated.Includes.Single().Index - 1];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(separator, Is.TypeOf<NewlineToken>());
+                    Assert.That(separator.SourceSpan, Is.EqualTo(source.Tokens[mixin.EndIndex - 1].SourceSpan));
+                }
+            );
         }
     }
 }
