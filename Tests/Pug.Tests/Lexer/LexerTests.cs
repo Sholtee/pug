@@ -60,7 +60,7 @@ namespace Pug.Lexer.Tests
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
 
             _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
-            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic diagnostic = diagnostics.Single();
 
             Assert.Multiple
             (
@@ -130,7 +130,7 @@ namespace Pug.Lexer.Tests
             // Missing values point just after their keywords; unmatched input points at the bad character.
             Assert.That
             (
-                diagnostics.ToReadOnlyList().Select(static diagnostic => diagnostic.Location),
+                diagnostics.Select(static diagnostic => diagnostic.Location),
                 Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 8), new SourceLocation(3, 3) })
             );
         }
@@ -196,7 +196,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(tokens.Last(), Is.TypeOf<EosToken>());
-                    Assert.That(diagnostics.ToReadOnlyList(), Is.EqualTo(new[] { existing }));
+                    Assert.That(diagnostics, Is.EqualTo(new[] { existing }));
                 }
             );
         }
@@ -212,15 +212,14 @@ namespace Pug.Lexer.Tests
             diagnostics.Add(existing);
 
             _ = Lexer.Tokenize(source, diagnostics).ToArray();
-            IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(reported, Has.Count.EqualTo(2));
-                    Assert.That(reported[0], Is.SameAs(existing));
-                    Assert.That(reported[1].Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics, Has.Count.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(existing));
+                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                 }
             );
         }

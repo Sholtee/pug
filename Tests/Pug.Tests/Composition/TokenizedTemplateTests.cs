@@ -258,7 +258,7 @@ namespace Pug.Composition.Tests
                         )
                     );
                     Assert.That(template.IsValid, Is.False);
-                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics.ToReadOnlyList()));
+                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
                     Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(document));
                     Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Lexer));
                 }
@@ -282,7 +282,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.IsValid, Is.False);
-                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics.ToReadOnlyList()));
+                    Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
                     Assert.That(diagnostic.Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                     Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
@@ -326,7 +326,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.IsValid, Is.False);
-                    Assert.That(template.Diagnostics, Is.EqualTo(expectedDiagnostics.ToReadOnlyList()));
+                    Assert.That(template.Diagnostics, Is.EqualTo(expectedDiagnostics));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                     Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(document));

@@ -117,15 +117,14 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
 
             _ = Lexer.Tokenize(source, diagnostics).ToArray();
-            IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(reported.Select(diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2, 3 }));
-                    Assert.That(reported.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
-                    Assert.That(reported.All(diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(diagnostics.Select(diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2, 3 }));
+                    Assert.That(diagnostics.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
+                    Assert.That(diagnostics.All(diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(3));
                 }
             );

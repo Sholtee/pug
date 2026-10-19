@@ -215,7 +215,7 @@ namespace Pug.Lexer.Tests
 
             _ = Lexer.Tokenize(source, diagnostics).ToArray();
 
-            Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(lineEnd));
+            Assert.That(diagnostics.First().Location, Is.EqualTo(lineEnd));
         }
 
         [TestCase("p #[span\n]")]
@@ -235,7 +235,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(errors, Has.Length.EqualTo(2));
                     // Recovery left interpolation mode, so the later ] is a separate invalid statement.
-                    Assert.That(diagnostics.ToReadOnlyList()[^1].Location, Is.EqualTo(closerLocation));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(closerLocation));
                 }
             );
         }

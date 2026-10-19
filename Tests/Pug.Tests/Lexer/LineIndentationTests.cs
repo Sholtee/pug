@@ -112,7 +112,7 @@ namespace Pug.Lexer.Tests
             Assert.That(result, Is.EqualTo(TokenizationResult.Error));
             Assert.That(indentation, Is.EqualTo(default(LineIndentation)));
             Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
 
             Assert.Multiple
             (

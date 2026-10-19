@@ -101,7 +101,7 @@ namespace Pug.Lexer.Tests
                 }
             );
 
-            SourceDiagnostic diagnostic = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic diagnostic = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -139,7 +139,7 @@ namespace Pug.Lexer.Tests
             Assert.That(TryTokenize<TToken>(state), Is.EqualTo(TokenizationResult.Error));
             Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
 
-            SourceDiagnostic diagnostic = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic diagnostic = state.Diagnostics.Single();
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
             Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
@@ -170,7 +170,7 @@ namespace Pug.Lexer.Tests
                 }
             );
 
-            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic diagnostic = diagnostics.Single();
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
             Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(source.Document));

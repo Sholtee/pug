@@ -43,7 +43,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -95,7 +95,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             // Roslyn reports the valid expression's start; the lexer points at the first unexpected token.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
@@ -109,7 +109,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             // The invalid literal starts at offset zero; trailing whitespace is not an unexpected token.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
         }
@@ -144,7 +144,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
         }
 
@@ -211,7 +211,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -231,7 +231,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -275,7 +275,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
         }
 
@@ -311,7 +311,7 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.TryReadExpression(state, 2, '}', out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -507,7 +507,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -530,7 +530,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -561,7 +561,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -591,7 +591,7 @@ namespace Pug.Lexer.Tests
             else
                 ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _, out _);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -648,7 +648,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -831,7 +831,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -852,7 +852,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
@@ -876,7 +876,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            SourceDiagnostic error = state.Diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>

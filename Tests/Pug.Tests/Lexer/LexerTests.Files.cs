@@ -141,7 +141,7 @@ namespace Pug.Lexer.Tests
             {
                 JsonArray errors = [];
 
-                foreach (SourceDiagnostic diagnostic in diagnostics.ToReadOnlyList())
+                foreach (SourceDiagnostic diagnostic in diagnostics)
                 {
                     errors.Add(new JsonObject
                     {

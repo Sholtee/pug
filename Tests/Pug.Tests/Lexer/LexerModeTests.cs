@@ -200,7 +200,7 @@ namespace Pug.Lexer.Tests
 
             Assert.That
             (
-                diagnostics.ToReadOnlyList(),
+                diagnostics,
                 Is.EqualTo(new[] { prior, first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
             );
         }

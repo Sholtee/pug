@@ -53,7 +53,7 @@ namespace Pug.Composition.Tests
         private static void AssertSourceError(TestDelegate action, DiagnosticBag diagnostics, Token declaration, string message)
         {
             action();
-            SourceDiagnostic error = diagnostics.ToReadOnlyList().Single();
+            SourceDiagnostic error = diagnostics.Single();
 
             Assert.Multiple
             (

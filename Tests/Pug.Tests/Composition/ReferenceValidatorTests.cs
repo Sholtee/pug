@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using NUnit.Framework;
 
@@ -51,7 +52,7 @@ namespace Pug.Composition.Tests
             validator.TryAddReference(child, null, dependencies);
 
             bool accepted = validator.TryAddReference(repeated, directive, dependencies);
-            SourceDiagnostic diagnostic = diagnostics.ToReadOnlyList()[0];
+            SourceDiagnostic diagnostic = diagnostics.First();
 
             Assert.Multiple
             (
