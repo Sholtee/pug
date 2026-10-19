@@ -65,6 +65,35 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
+        public static async Task CompileFile_RepeatedBlockOverridesShouldLeaveCachedLayoutReusable()
+        {
+            Dictionary<string, string> sources = new()
+            {
+                ["Entry.pug"] = "extends Layout.pug\nblock content\n  p Child\nappend content\n  p Added",
+                ["Other.pug"] = "extends Layout.pug",
+                ["Layout.pug"] = "header\n  block content\n    p Header\nmain\n  block content\n    p Main"
+            };
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out Dictionary<string, int> openCounts)
+            );
+            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug"), second = compiler.CompileFile("Other.pug");
+            string
+                firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
+                secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(firstHtml, Is.EqualTo("<header><p>Child</p><p>Added</p></header><main><p>Child</p><p>Added</p></main>"));
+                    Assert.That(secondHtml, Is.EqualTo("<header><p>Header</p></header><main><p>Main</p></main>"));
+                    Assert.That(openCounts["Layout.pug"], Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
         public static async Task CompileFile_NewCompilerShouldReadChangedIncludedSource()
         {
             Dictionary<string, string> sources = new()
