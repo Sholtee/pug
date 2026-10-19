@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -73,6 +74,21 @@ namespace Pug.Tests
                     Assert.That(set.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.IO"]));
                 }
             );
+        }
+
+        [Test]
+        public static void CreateBuilder_ShouldUseSuppliedKeyComparer()
+        {
+            ImmutableHashSet<NameSyntax>.Builder builder = ImmutableHashSet<NameSyntax>.CreateBuilder
+            (
+                static name => name.ToFullString(),
+                StringComparer.OrdinalIgnoreCase
+            );
+            builder.Add(SyntaxFactory.ParseName("System.Text"));
+            builder.Add(SyntaxFactory.ParseName("system.text"));
+            builder.Add(SyntaxFactory.ParseName("System.IO"));
+
+            Assert.That(builder.ToImmutable().Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
         }
     }
 }
