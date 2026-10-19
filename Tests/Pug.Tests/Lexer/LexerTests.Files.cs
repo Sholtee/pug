@@ -75,8 +75,6 @@ namespace Pug.Lexer.Tests
                 if (typeof(Token).IsAssignableFrom(typeInfo.Type))
                 {
                     typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan)));
-                    typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.Diagnostics)));
-                    typeInfo.Properties.Remove(typeInfo.Properties.Single(static property => property.Name == nameof(Token.HasErrors)));
 
                     JsonPropertyInfo start = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.Start));
                     start.Get = static instance => ((Token) instance).SourceSpan.Start;

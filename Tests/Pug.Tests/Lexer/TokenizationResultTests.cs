@@ -26,7 +26,7 @@ namespace Pug.Lexer.Tests
                     SourceDiagnostic diagnostic = new("Composite error", SourceDiagnosticSeverity.Error, state.Source.Location, state.Source.Document);
                     state.Diagnostics.Add(diagnostic);
                     TextToken.TryTokenize(state, out TextToken token);
-                    output.Add(token with { Diagnostics = [diagnostic] });
+                    output.Add(token);
                     return result;
                 },
                 continuation
@@ -112,7 +112,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             SourceDiagnostic diagnostic = new("Composite error", SourceDiagnosticSeverity.Error);
             Token
-                first = new TextToken { Value = "x", SourceSpan = default, Diagnostics = [diagnostic] },
+                first = new TextToken { Value = "x", SourceSpan = default },
                 second = new EosToken { SourceSpan = default };
             LexerMode mode = new();
             mode.RegisterComposite
@@ -129,7 +129,7 @@ namespace Pug.Lexer.Tests
 
             Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
 
-            // Attached errors do not turn a matched composite into a recovery request.
+            // Reported errors do not turn a matched composite into a recovery request.
             Assert.Multiple
             (
                 () =>
@@ -183,15 +183,24 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Tokenize_CompositeErrorShouldAttachDiagnostics()
+        public static void Tokenize_CompositeErrorShouldPreserveReportedDiagnostics()
         {
             using SourceReader source = new(new StringReader("broken"));
             DiagnosticBag diagnostics = new();
             LexerMode mode = CreateCompositeMode(TokenizationResult.Error, new LexerMode());
 
-            ErrorToken recovered = Lexer.Tokenize(source, mode, diagnostics).OfType<ErrorToken>().Single();
+            _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
 
-            Assert.That(recovered.Diagnostics.Single(), Is.SameAs(diagnostics.ToReadOnlyList().Single()));
+            SourceDiagnostic diagnostic = diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Message, Is.EqualTo("Composite error"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

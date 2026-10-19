@@ -16,7 +16,7 @@ namespace Pug.Lexer
         NoMatch,
 
         /// <summary>
-        /// The rule matched and its output and registered next mode can be accepted, even when the token has errors.
+        /// The rule matched and its output and registered next mode can be accepted, even when the recognized source contains errors.
         /// </summary>
         Matched,
 

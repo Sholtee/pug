@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -92,9 +93,7 @@ namespace Pug.Lexer
                 tokens.Clear();
 
                 SourceLocation errorStart = source.Location;
-                int
-                    recoveryIndent = state.Indentation.CurrentIndent,
-                    diagnosticStart = diagnostics.Count;
+                int recoveryIndent = state.Indentation.CurrentIndent;
                 TokenizationResult result = mode.TryTokenize(state, tokens, out LexerMode nextMode);
 
                 switch (result)
@@ -119,7 +118,6 @@ namespace Pug.Lexer
                             state,
                             errorStart,
                             recoveryIndent,
-                            diagnosticStart,
                             cancellationToken
                         );
                         mode = LexerMode.Statement;
@@ -133,6 +131,10 @@ namespace Pug.Lexer
                             yield break;
 
                         mode = nextMode;
+                        break;
+
+                    default:
+                        Debug.Fail($"Unknown {nameof(TokenizationResult)}: {result}");
                         break;
                 }
             }

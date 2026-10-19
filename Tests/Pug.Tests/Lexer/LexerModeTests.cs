@@ -175,7 +175,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Register_ShouldAttachAttemptDiagnostics()
+        public static void Register_ShouldPreserveReportedDiagnostics()
         {
             using SourceReader source = new(new StringReader(".example"));
             DiagnosticBag diagnostics = new();
@@ -195,16 +195,13 @@ namespace Pug.Lexer.Tests
                     return result;
                 }
             );
-            List<Token> tokens = [];
 
-            mode.TryTokenize(new LexerState(source, diagnostics), tokens, out _);
+            mode.TryTokenize(new LexerState(source, diagnostics), [], out _);
 
-            Assert.That(tokens, Has.Count.EqualTo(1));
-            // The token owns this attempt's diagnostics in report order, without the earlier error.
             Assert.That
             (
-                tokens[0].Diagnostics,
-                Is.EqualTo(new[] { first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
+                diagnostics.ToReadOnlyList(),
+                Is.EqualTo(new[] { prior, first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
             );
         }
 

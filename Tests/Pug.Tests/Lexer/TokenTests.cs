@@ -167,7 +167,6 @@ namespace Pug.Lexer.Tests
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
-                    Assert.That(tokens.Any(static token => token.HasErrors), Is.True);
                 }
             );
 
@@ -175,7 +174,6 @@ namespace Pug.Lexer.Tests
             Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
             Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(source.Document));
-            Assert.That(tokens.Any(token => token.Diagnostics.Contains(diagnostic)), Is.True);
             return diagnostic;
         }
 

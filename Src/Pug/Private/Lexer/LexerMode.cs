@@ -139,22 +139,10 @@ namespace Pug.Lexer
                 (
                     (state, tokens) =>
                     {
-                        int diagnosticStart = state.Diagnostics.Count;
-
                         TokenizationResult result = tryTokenize(state, out TToken token);
 
                         if (result is TokenizationResult.Matched)
-                        {
-                            Token recognizedToken = token;
-
-                            if (state.Diagnostics.Count > diagnosticStart)
-                                recognizedToken = recognizedToken with
-                                {
-                                    Diagnostics = state.Diagnostics.ToReadOnlyList(diagnosticStart)
-                                };
-
-                            tokens.Add(recognizedToken);
-                        }
+                            tokens.Add(token);
 
                         return result;
                     },

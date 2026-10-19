@@ -19,20 +19,12 @@ namespace Pug.Lexer
         /// <param name="state">The active lexer state.</param>
         /// <param name="errorStart">The source location saved before the failed rule ran.</param>
         /// <param name="recoveryIndent">The indentation width saved before the failed rule ran.</param>
-        /// <param name="diagnosticStart">The diagnostic count saved before the failed rule ran.</param>
         /// <param name="cancellationToken">The token used to cancel recovery.</param>
         /// <remarks>
         /// A boundary's line break remains unread so the normal layout rules can handle it.
         /// Skipped text is consumed incrementally and is represented only by its source span.
         /// </remarks>
-        public static ErrorToken RecoverToStatementBoundary
-        (
-            LexerState state,
-            SourceLocation errorStart,
-            int recoveryIndent,
-            int diagnosticStart,
-            CancellationToken cancellationToken
-        )
+        public static ErrorToken RecoverToStatementBoundary(LexerState state, SourceLocation errorStart, int recoveryIndent, CancellationToken cancellationToken)
         {
             SourceReader source = state.Source;
 
@@ -80,7 +72,6 @@ namespace Pug.Lexer
 
             return new ErrorToken
             {
-                Diagnostics = state.Diagnostics.ToReadOnlyList(diagnosticStart),
                 SourceSpan = new(source.Document, errorStart, source.Location)
             };
 

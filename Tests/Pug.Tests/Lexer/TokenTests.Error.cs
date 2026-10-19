@@ -33,7 +33,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(4);
             state.Indentation.IndentCharacter = ' ';
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 4, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 4, default);
 
             SourceLocation expectedEnd = knownIndent ? new(1, 4) : new(2, candidate.Length + 1);
             string expectedRemaining = knownIndent ? $"{lineBreak}{candidate}{lineBreak}next" : $"{lineBreak}next";
@@ -64,7 +64,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(2);
             state.Indentation.IndentCharacter = indentCharacter;
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 2, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 2, default);
 
             SourceLocation expectedEnd = consistent ? new(1, 4) : new(2, candidate.Length + 1);
             string expectedRemaining = consistent ? $"\n{candidate}\nnext" : "\nnext";
@@ -86,7 +86,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"bad{lineBreak}{blankLine}{lineBreak}next"));
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, default);
 
             Assert.Multiple
             (
@@ -108,7 +108,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(4);
             state.Indentation.IndentCharacter = ' ';
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 2, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 2, default);
 
             Assert.Multiple
             (
@@ -131,7 +131,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(4);
             state.Indentation.IndentCharacter = indentCharacter;
 
-            ErrorToken.RecoverToStatementBoundary(state, source.Location, 4, 0, default);
+            ErrorToken.RecoverToStatementBoundary(state, source.Location, 4, default);
 
             Assert.Multiple
             (
@@ -154,7 +154,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"bad{suffix}{lineBreak}continued{lineBreak}next"));
             LexerState state = CreateStateFor(source);
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 0, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 0, default);
 
             SourceLocation expectedEnd = continued ? new(2, 10) : new(1, 4 + suffix.Length);
             string expectedRemaining = continued ? $"{lineBreak}next" : $"{lineBreak}continued{lineBreak}next";
@@ -174,7 +174,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader($"bad{carriageReturns}lost\nnext"));
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, default);
 
             Assert.Multiple
             (
@@ -196,7 +196,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), source.Location, 0, default);
 
             Assert.Multiple
             (
@@ -219,7 +219,7 @@ namespace Pug.Lexer.Tests
 
             OperationCanceledException error = Assert.Throws<OperationCanceledException>
             (
-                () => ErrorToken.RecoverToStatementBoundary(state, start, 0, 0, cancellation.Token)
+                () => ErrorToken.RecoverToStatementBoundary(state, start, 0, cancellation.Token)
             )!;
 
             Assert.Multiple
@@ -241,36 +241,10 @@ namespace Pug.Lexer.Tests
             SourceLocation errorStart = source.Location;
             source.Consume(2);
 
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), errorStart, 0, 0, default);
+            ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), errorStart, 0, default);
 
             // A failed tokenizer may already have consumed part of the damaged statement.
             Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 8), new SourceLocation(1, 11))));
-        }
-
-        [Test]
-        public static void Recover_ShouldSnapshotAttemptDiagnostics()
-        {
-            using SourceReader source = new(new StringReader("bad"));
-            LexerState state = CreateStateFor(source);
-            SourceDiagnostic
-                prior = new("Earlier diagnostic", SourceDiagnosticSeverity.Error),
-                first = new("Attempt warning", SourceDiagnosticSeverity.Warning),
-                second = new("Attempt error", SourceDiagnosticSeverity.Error),
-                later = new("Later diagnostic", SourceDiagnosticSeverity.Error);
-            state.Diagnostics.Add(prior);
-            int diagnosticStart = state.Diagnostics.Count;
-            state.Diagnostics.Add(first);
-            state.Diagnostics.Add(second);
-
-            ErrorToken token = ErrorToken.RecoverToStatementBoundary(state, source.Location, 0, diagnosticStart, default);
-            state.Diagnostics.Add(later);
-
-            // Earlier and later diagnostics must not leak into this attempt's ordered snapshot.
-            Assert.That
-            (
-                token.Diagnostics,
-                Is.EqualTo(new[] { first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
-            );
         }
 
         [Test]

@@ -235,7 +235,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(errors, Has.Length.EqualTo(2));
                     // Recovery left interpolation mode, so the later ] is a separate invalid statement.
-                    Assert.That(errors[1].Diagnostics.Single().Location, Is.EqualTo(closerLocation));
+                    Assert.That(diagnostics.ToReadOnlyList()[^1].Location, Is.EqualTo(closerLocation));
                 }
             );
         }

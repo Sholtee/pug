@@ -201,7 +201,6 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(imports, Has.Length.EqualTo(2));
                     Assert.That(imports.Last().Value.ToFullString(), Is.EqualTo("System.Linq"));
-                    Assert.That(imports.Last().HasErrors, Is.False);
                     Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "p" }));
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                 }
@@ -209,27 +208,17 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Tokenize_ShouldAssignInvalidImportDiagnosticsToTheirTokens()
+        public static void Tokenize_ShouldReportEachInvalidImport()
         {
             using SourceReader source = new(new StringReader("using System..Text\nusing\nusing System.Linq"));
             DiagnosticBag diagnostics = new();
 
-            UsingToken[] imports = Lexer.Tokenize(source, diagnostics).OfType<UsingToken>().ToArray();
-            SourceDiagnostic[] errors = diagnostics.ToReadOnlyList().ToArray();
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
 
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(imports, Has.Length.EqualTo(3));
-                    Assert.That(errors, Has.Length.EqualTo(2));
-                    Assert.That(imports[0].HasErrors, Is.True);
-                    Assert.That(imports[0].Diagnostics.Single(), Is.SameAs(errors[0]));
-                    Assert.That(imports[1].HasErrors, Is.True);
-                    Assert.That(imports[1].Diagnostics.Single(), Is.SameAs(errors[1]));
-                    Assert.That(imports[2].HasErrors, Is.False);
-                    Assert.That(imports[2].Diagnostics, Is.Empty);
-                }
+                diagnostics.Select(diagnostic => diagnostic.Location!.Value.Line),
+                Is.EqualTo(new[] { 1, 2 })
             );
         }
 

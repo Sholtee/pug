@@ -3,9 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
-using System.Linq;
-
 namespace Pug.Lexer
 {
     /// <summary>
@@ -26,17 +23,6 @@ namespace Pug.Lexer
         /// Gets the source range occupied by the token.
         /// </summary>
         public required SourceSpan SourceSpan { get; init; }
-
-        /// <summary>
-        /// Gets the diagnostics belonging to this token, excluding diagnostics from its children.
-        /// </summary>
-        /// <remarks>The collection remains stable after the token is yielded.</remarks>
-        public IReadOnlyList<SourceDiagnostic> Diagnostics { get; init; } = [];
-
-        /// <summary>
-        /// Gets whether this token contains an error diagnostic.
-        /// </summary>
-        public bool HasErrors => Diagnostics.Any(static diagnostic => diagnostic.Severity is SourceDiagnosticSeverity.Error);
 
         /// <summary>
         /// Writes this token to a canonical Pug template.

@@ -102,7 +102,7 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(tokens[0], Is.TypeOf(expectedType));
-                    Assert.That(tokens[0].HasErrors, Is.True);
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     // A recognizable statement keeps its typed token instead of becoming a recovery token.
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                 }
@@ -110,68 +110,23 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Tokenize_ShouldAssignDiagnosticsToTheirTokens()
+        public static void Tokenize_ShouldCollectDiagnosticsAcrossRecognizedAndRecoveredStatements()
         {
             SourceDocument document = new("Recovery.pug");
             using SourceReader source = new(new StringReader("if\n?\nif"), document);
             DiagnosticBag diagnostics = new();
 
-            Token[] errors = Lexer.Tokenize(source, diagnostics).Where(token => token.HasErrors).ToArray();
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
             IReadOnlyList<SourceDiagnostic> reported = diagnostics.ToReadOnlyList();
 
-            Assert.That(errors, Has.Length.EqualTo(3));
-            Assert.That(reported, Has.Count.EqualTo(3));
             Assert.Multiple
             (
                 () =>
                 {
-                    for (int index = 0; index < errors.Length; index++)
-                    {
-                        // Each failed statement owns exactly its corresponding globally reported diagnostic.
-                        Assert.That(errors[index].Diagnostics, Has.Count.EqualTo(1));
-                        Assert.That(errors[index].Diagnostics[0], Is.SameAs(reported[index]));
-                        Assert.That(errors[index].Diagnostics[0].Document, Is.SameAs(document));
-                    }
-                }
-            );
-        }
-
-        [Test]
-        public static void Tokenize_ValidTokensShouldHaveNoDiagnostics()
-        {
-            using SourceReader source = new(new StringReader("if\n?\np"));
-            DiagnosticBag diagnostics = new();
-
-            TagToken token = Lexer.Tokenize(source, diagnostics).OfType<TagToken>().Single();
-
-            Assert.That(token.Diagnostics, Is.Empty);
-        }
-
-        [TestCase("?", typeof(ErrorToken))]
-        [TestCase("if", typeof(IfToken))]
-        public static void Tokenize_YieldedDiagnosticsShouldRemainStable(string firstStatement, Type expectedType)
-        {
-            // Later errors force the shared diagnostic buffer to grow after the first token is yielded.
-            string input = firstStatement + "\n" + string.Join("\n", Enumerable.Repeat("?", 12)) + "\np Valid";
-            using SourceReader source = new(new StringReader(input));
-            DiagnosticBag diagnostics = new();
-            using IEnumerator<Token> tokens = Lexer.Tokenize(source, diagnostics).GetEnumerator();
-
-            Assert.That(tokens.MoveNext(), Is.True);
-            Token first = tokens.Current;
-            SourceDiagnostic[] snapshot = first.Diagnostics.ToArray();
-
-            Assert.That(first, Is.TypeOf(expectedType));
-            Assert.That(snapshot, Is.Not.Empty);
-
-            while (tokens.MoveNext()) { }
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostics.Count, Is.EqualTo(snapshot.Length + 12));
-                    Assert.That(first.Diagnostics, Is.EqualTo(snapshot).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected)));
+                    Assert.That(reported.Select(diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2, 3 }));
+                    Assert.That(reported.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
+                    Assert.That(reported.All(diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(3));
                 }
             );
         }
