@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -17,7 +18,7 @@ namespace Pug.Tests
         [TestCase(true)]
         public static void ToReadOnlyList_EmptySliceShouldSupportEnumeration(bool hasEarlierDiagnostic)
         {
-            DiagnosticBag diagnostics = new();
+            DiagnosticBag diagnostics = [];
 
             if (hasEarlierDiagnostic)
                 diagnostics.Add(new SourceDiagnostic("Earlier error", SourceDiagnosticSeverity.Error));
@@ -31,7 +32,7 @@ namespace Pug.Tests
         [TestCase(1, 8)]
         public static void ToReadOnlyList_PublishedSliceShouldRemainUnchangedAfterAppending(int start, int additionalCount)
         {
-            DiagnosticBag diagnostics = new();
+            DiagnosticBag diagnostics = [];
 
             SourceDiagnostic
                 first = new("First", SourceDiagnosticSeverity.Warning),
@@ -46,6 +47,23 @@ namespace Pug.Tests
                 diagnostics.Add(new SourceDiagnostic("Later", SourceDiagnosticSeverity.Error));
 
             Assert.That(snapshot, Is.EqualTo(expected));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(8)]
+        public static void GetEnumerator_ShouldReturnDiagnosticsInInsertionOrder(int count)
+        {
+            SourceDiagnostic
+                warning = new("Warning", SourceDiagnosticSeverity.Warning),
+                error = new("Error", SourceDiagnosticSeverity.Error);
+
+            SourceDiagnostic[] expected = Enumerable.Range(0, count).Select(index => index % 2 is 0 ? warning : error).ToArray();
+            DiagnosticBag diagnostics = [.. expected];
+
+            IEnumerable enumerable = diagnostics;
+            Assert.That(enumerable.Cast<SourceDiagnostic>(), Is.EquivalentTo(expected));
         }
     }
 }

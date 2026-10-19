@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Pug
 {
@@ -15,8 +17,9 @@ namespace Pug
     /// Storage is append-only: published entries must never be overwritten or cleared.
     /// Growing the buffer preserves ranges that still reference the previous array.
     /// </remarks>
-    internal sealed class DiagnosticBag
+    internal sealed class DiagnosticBag: IEnumerable<SourceDiagnostic>
     {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private SourceDiagnostic[] _diagnostics = new SourceDiagnostic[4];
 
         public int Count { get; private set; }
@@ -45,6 +48,10 @@ namespace Pug
 
             return new ArraySegment<SourceDiagnostic>(_diagnostics, start, count);
         }
+
+        public IEnumerator<SourceDiagnostic> GetEnumerator() => ToReadOnlyList().GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     internal static class DiagnosticBagExtensions
