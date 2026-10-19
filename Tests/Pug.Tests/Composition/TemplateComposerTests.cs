@@ -76,6 +76,7 @@ namespace Pug.Composition.Tests
         private static string Process(string category, string fixture, out string[] usings)
         {
             ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory);
+            Assert.That(template.IsValid, Is.True, string.Join("\n", template.Diagnostics.Select(static diagnostic => diagnostic.Message)));
             using StringWriter output = new() { NewLine = "\n" };
 
             new TokenWriter(output).Write(template.Tokens!);
@@ -338,7 +339,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(template.Usings.Select(static @using => @using.ToFullString()), Is.EqualTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
+                    Assert.That(template.Usings.Select(static @using => @using.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
                     Assert.That(tokens.Any(static token => token is UsingToken), Is.False);
                     Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "p"]));
                 }
@@ -650,7 +651,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldRetainInheritanceDiagnosticsWhenAReferenceClosesACycle()
+        public static void Compose_ShouldReportCycleWithRepeatedBlockOperations()
         {
             SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             using StringReader reader = new("extends Entry.pug\nblock content\n  p First\nblock content\n  p Second");
@@ -663,9 +664,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Duplicate block operation for \"content\"."));
-                    Assert.That(result.Diagnostics[1].Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
                 }
             );
             sourceFactory.VerifyNoOtherCalls();
@@ -673,7 +673,7 @@ namespace Pug.Composition.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public static void Compose_ShouldRetainInheritanceDiagnosticsWhenParentLoadingFails(bool lexingFailure)
+        public static void Compose_ShouldReportParentFailureWithRepeatedBlockOperations(bool lexingFailure)
         {
             SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             using StringReader reader = new("extends Parent.pug\nblock content\n  p First\nblock content\n  p Second");
@@ -691,10 +691,8 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens!, Is.Null);
-                    Assert.That(result.Diagnostics.Count, Is.GreaterThanOrEqualTo(2));
-                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Duplicate block operation for \"content\"."));
-                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
-                    Assert.That(result.Diagnostics[1].Origin, Is.EqualTo(lexingFailure ? SourceDiagnosticOrigin.Lexer : SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics.Count, Is.GreaterThanOrEqualTo(1));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(lexingFailure ? SourceDiagnosticOrigin.Lexer : SourceDiagnosticOrigin.Composition));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Parent.pug" }));
                 }
             );
@@ -714,12 +712,11 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Duplicate block operation for \"content\"."));
-                    Assert.That(result.Diagnostics[1].Message, Is.EqualTo("Failed to resolve extended template \"Parent.pug\"."));
-                    Assert.That(result.Diagnostics[1].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
-                    Assert.That(result.Diagnostics[1].Document, Is.SameAs(entry));
-                    Assert.That(result.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve extended template \"Parent.pug\"."));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
         }
@@ -1118,6 +1115,9 @@ namespace Pug.Composition.Tests
         }
 
         [TestCase("Extends", "PassThrough")]
+        [TestCase("Extends", "DuplicateRootBlock")]
+        [TestCase("Extends", "DuplicateOperation")]
+        [TestCase("Extends", "DuplicateIntroducedBlock")]
         [TestCase("Extends", "LayerOperations")]
         [TestCase("Extends", "IndentedReplacement")]
         [TestCase("Extends", "NestedReplacement")]
@@ -1143,7 +1143,7 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 usings,
-                Is.EqualTo(File.ReadAllLines(Path.Combine(FixtureDirectory(category, fixture), "Expected.Usings.txt")))
+                Is.EquivalentTo(File.ReadAllLines(Path.Combine(FixtureDirectory(category, fixture), "Expected.Usings.txt")))
             );
         }
 
@@ -1165,9 +1165,6 @@ namespace Pug.Composition.Tests
 
         [TestCase("Extends", "UnknownBlock", "Entry.pug")]
         [TestCase("Extends", "RemovedNestedBlock", "Entry.pug")]
-        [TestCase("Extends", "DuplicateRootBlock", "Root.pug")]
-        [TestCase("Extends", "DuplicateOperation", "Entry.pug")]
-        [TestCase("Extends", "DuplicateIntroducedBlock", "Entry.pug")]
         [TestCase("Extends", "InvalidExtendsHeader", "Entry.pug")]
         [TestCase("Extends", "NestedExtends", "Entry.pug")]
         [TestCase("Extends", "MissingParent", "Entry.pug")]
