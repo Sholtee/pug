@@ -95,7 +95,7 @@ every affected generation result even when composition reused a fragment.
 Reuse preserves diagnostic document identity and source locations. Composition
 caches publish only successful results; the incremental parsing and lowering
 cache may also retain failures under the dependency rules above.
-See the [composition caching contract](../Composition/Design.md#tokenization-and-fragment-caching)
+See the [composition caching contract](../Composition/Design.md#state-and-lifetime)
 for ownership and source-stability requirements.
 
 ## Design rules

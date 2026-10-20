@@ -95,7 +95,7 @@ All referenced sources, including filtered literal includes and content returned
 by a custom source factory, must remain stable for the compiler's lifetime. The
 cache does not check for source changes; create a new compiler after changing any
 referenced source.
-See [Composition/Design.md](../Composition/Design.md#tokenization-and-fragment-caching)
+See [Composition/Design.md](../Composition/Design.md#state-and-lifetime)
 for cache ownership and the behavior that reuse must preserve.
 
 ## Assembly loading

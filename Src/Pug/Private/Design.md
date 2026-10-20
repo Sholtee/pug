@@ -82,7 +82,7 @@ unchanged parsing and lowering results across updates. Composition caches retain
 referenced-template tokenization and completed include fragments, including their
 literal content, within a stable source snapshot. Reuse must preserve each
 entry's dependencies, source locations, and cycle diagnostics. See the
-[composition caching contract](Composition/Design.md#tokenization-and-fragment-caching)
+[composition caching contract](Composition/Design.md#state-and-lifetime)
 for source-stability and lifetime constraints.
 
 Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
