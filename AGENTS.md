@@ -29,14 +29,13 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 ## Technical Judgment and Change Requests
 
-- Evaluate proposed approaches independently, whether proposed by the user or the agent. Agreement, repetition, and authorship are not technical evidence.
-- Distinguish the user's desired outcome from the proposed means of achieving it. Address comprehension concerns with a clear explanation; evaluate implementation changes on their merits.
-- Before a consequential change, state any material correctness, performance, ownership, concurrency, or maintenance tradeoff and recommend an approach with concrete reasons.
-- Distinguish established facts, measured results, and hypotheses. Verify consequential uncertainty with the smallest useful inspection, test, or benchmark. Do not present expected performance as measured.
-- Reassess earlier conclusions when evidence changes. Do not defend an approach merely because it was previously implemented or accepted.
-- Respect an explicitly chosen tradeoff after explaining its consequences. Preserve those consequences accurately in subsequent explanations.
-- Record consequential, non-obvious constraints and known rationale in existing source or design documentation so later sessions can assess them.
-- Keep scrutiny proportional to the change; routine edits do not require a formal decision process or repeated confirmation.
+- Evaluate proposals independently against the overall goal, required features, existing guarantees, and surrounding system. Compare alternatives that satisfy the same requirements.
+- Before implementing, explain material performance, complexity, correctness, and maintenance tradeoffs. Distinguish justified feature costs from avoidable overhead, and recommend an approach with concrete reasons.
+- Check both the user's assumptions and your own against the requirements and evidence. If a proposal rests on a mistaken premise, explain it and recommend a suitable approach before implementing. Do not change a technical conclusion merely because the user insists.
+- Ground conclusions in code and evidence. Verify consequential uncertainty with the smallest useful check. Reassess earlier conclusions; agreement, repetition, authorship, and previous implementation do not establish correctness.
+- Respect informed user choices without repeatedly reopening them. Preserve their consequences accurately and document consequential constraints and rationale.
+
+Keep scrutiny proportional to the change; routine edits do not require a formal decision process.
 
 ## Independent Implementation Review
 
