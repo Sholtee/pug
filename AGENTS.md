@@ -1,16 +1,5 @@
 # Repository Instructions
 
-## Technical Judgment and Change Requests
-
-- Evaluate proposed approaches independently, whether proposed by the user or the agent. Agreement, repetition, and authorship are not technical evidence.
-- Distinguish the user's desired outcome from the proposed means of achieving it. Address comprehension concerns with a clear explanation; evaluate implementation changes on their merits.
-- Before a consequential change, state any material correctness, performance, ownership, concurrency, or maintenance tradeoff and recommend an approach with concrete reasons.
-- Distinguish established facts, measured results, and hypotheses. Verify consequential uncertainty with the smallest useful inspection, test, or benchmark. Do not present expected performance as measured.
-- Reassess earlier conclusions when evidence changes. Do not defend an approach merely because it was previously implemented or accepted.
-- Respect an explicitly chosen tradeoff after explaining its consequences. Preserve those consequences accurately in subsequent explanations.
-- Record consequential, non-obvious constraints and known rationale in existing source or design documentation so later sessions can assess them.
-- Keep scrutiny proportional to the change; routine edits do not require a formal decision process or repeated confirmation.
-
 ## Environment and Discovery
 
 Tool availability, shell choice, and preferred search commands are environment-specific. Follow any global, parent, or session instructions for local tool availability.
@@ -37,6 +26,31 @@ Treat Serena as unavailable only after checking the complete tool inventory, or 
 Use shell reads such as `Get-Content` only for narrow patch context, exact diffs, non-code files, or command-oriented verification.
 
 Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files.
+
+## Technical Judgment and Change Requests
+
+- Evaluate proposed approaches independently, whether proposed by the user or the agent. Agreement, repetition, and authorship are not technical evidence.
+- Distinguish the user's desired outcome from the proposed means of achieving it. Address comprehension concerns with a clear explanation; evaluate implementation changes on their merits.
+- Before a consequential change, state any material correctness, performance, ownership, concurrency, or maintenance tradeoff and recommend an approach with concrete reasons.
+- Distinguish established facts, measured results, and hypotheses. Verify consequential uncertainty with the smallest useful inspection, test, or benchmark. Do not present expected performance as measured.
+- Reassess earlier conclusions when evidence changes. Do not defend an approach merely because it was previously implemented or accepted.
+- Respect an explicitly chosen tradeoff after explaining its consequences. Preserve those consequences accurately in subsequent explanations.
+- Record consequential, non-obvious constraints and known rationale in existing source or design documentation so later sessions can assess them.
+- Keep scrutiny proportional to the change; routine edits do not require a formal decision process or repeated confirmation.
+
+## Independent Implementation Review
+
+After implementation and targeted checks, but before declaring substantive code changes complete, the coordinating agent must delegate a simplicity and performance review to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). Use a reviewer who did not implement the change or its tests. Documentation-only changes and mechanical naming or formatting edits do not require this review.
+
+Give the reviewer a compact brief: intended behavior, relevant contracts and constraints, explicitly accepted tradeoffs, repository and changed-file paths, the comparison baseline or exact change scope, and available test and benchmark results. Have it read applicable repository instructions. Do not pass the implementation conversation or steer it toward the author's preferred solution; let it inspect the final code and relevant callers independently.
+
+The reviewer must assess whether the design can satisfy the same requirements more simply and efficiently, including opportunities to remove unnecessary abstractions or state, duplicated logic, repeated work, avoidable allocations or copying, and unsuitable algorithms or data structures. Preserve correctness, ownership, concurrency, and compatibility guarantees. Fewer lines alone are not evidence of a better design.
+
+Require actionable findings with code locations, concrete alternatives, expected benefits, tradeoffs, and the smallest useful validation. Separate established facts from performance hypotheses; do not claim unmeasured speedups. A review with no worthwhile findings is valid. The reviewer reports findings without editing files or delegating further.
+
+The coordinating agent must evaluate each finding independently, implement justified improvements within the authorized scope, and briefly explain rejected or deferred material findings. Follow the existing test, benchmark, documentation, and formatting requirements for resulting changes. Have the reviewer check substantive revisions and the resolution of its findings; repeat only where new changes or unresolved concerns justify another pass. Do not pursue speculative optimization or unrelated refactoring to manufacture review findings.
+
+Include the review outcome and any remaining limitations in the completion report. If sub-agents are unavailable, perform an explicit local review and report that independent review could not be performed.
 
 ## Design Documentation
 
@@ -213,5 +227,6 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
 - After code modifications are otherwise complete, run `dotnet format`.
+- Substantive code changes have completed `Independent Implementation Review`, with findings resolved or explicitly justified and resulting changes verified.
 - Test additions and changes satisfy `Test Conventions`, including duplicate checks and fresh-agent authorship where required. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
 - Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.
