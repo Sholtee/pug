@@ -42,17 +42,28 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 Keep `Design.md` files concise and independent of implementation details. They must accurately describe the existing design and be understandable without reading the source code.
 
-Describe the aspects that matter for the component:
+The core content is:
 
-- Purpose: why it exists and which problem it solves.
-- Responsibilities and behavior: what it owns, guarantees, and expects from its collaborators.
-- Relationships: how classes and components cooperate, where responsibilities are divided, and which dependencies connect them.
-- Design decisions: why important boundaries or dependencies exist and which tradeoffs they reflect. Include rationale only when it is known; do not invent explanations from the current code.
-- Constraints: rules future changes must preserve, such as ownership, lifetime, concurrency guarantees, dependency direction, and invalidation behavior.
+1. **General module description:** the problem solved, purpose, scope, and place in the system.
+2. **Key components table:** component names and concise purposes. Include only components needed to understand the design.
+3. **Workflow diagram:** the main data flow, participating components, major stages, and significant branches.
+4. **Workflow explanation:** inputs and their meaning, operations performed on the data, outputs and their consumers, important ordering, and responsibility handoffs.
 
-Use diagrams, short class-description tables, and high-level workflows to explain these relationships and contracts. Include classes that help explain the design; do not turn documents into exhaustive class or member inventories. Method references may identify an important interaction or contract with a short description of its purpose or behavior.
+Add brief information from these general categories only where it materially explains the design:
 
-Do not narrate method bodies, branches, loops, local variables, helper-call sequences, or step-by-step algorithms. Keep implementation mechanics, internal representations, and generated-code details in source documentation. When a technical choice imposes an architectural constraint, document the constraint and its rationale at the design level. Link to source or related documentation for further detail.
+- **State, ownership, and lifetime:** per-operation and shared state, mutability, resource ownership, and how long resources and results remain valid.
+- **Contracts and constraints:** preconditions, guarantees, responsibility boundaries, and rules collaborators and future changes must preserve, including relevant concurrency, invalidation, failure, and cancellation guarantees.
+- **Design decisions and rationale:** known reasons for significant boundaries or approaches, accepted tradeoffs, and resulting limitations. Do not invent rationale from the current implementation.
+
+These categories do not require separate sections. Integrate relevant points into the core content and omit empty or repetitive sections. Module-specific subjects, such as caching or source mapping, belong under the relevant general category; they are not standard topics required in every document.
+
+Include detailed feature semantics only when necessary to explain the architecture. Keep full user-facing behavior and configuration reference in public documentation, and internal behavioral details in source documentation.
+
+Exclude reference catalogues, exhaustive class/member/node/rule inventories, option/default lists, diagnostic ID and exception catalogues, examples, and standalone supporting-reference or further-reading sections. Component names may link directly to their source.
+
+Keep implementation mechanics, internal representations, algorithms, helper-call sequences, optimization details, and generated-code details in source documentation. Describe the architectural guarantee and any known rationale without narrating how method bodies implement it.
+
+Keep each detailed contract with its owning module. Elsewhere, summarize the local responsibility without repeating the full contract. Do not repeat the same explanation in the component overview, workflow, and additional sections.
 
 ## Public Documentation
 
