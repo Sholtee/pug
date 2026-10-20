@@ -132,9 +132,15 @@ Place other member kinds, such as nested types and delegates, with the matching 
 
 ## Test Conventions
 
-Give tests descriptive names that identify the behavior under test and the expected outcome.
+Keep test names short and specific: identify the distinguishing condition and expected outcome, using the fixture name for shared context. Omit redundant subject names, setup details, and implementation steps; do not shorten names at the expense of clarity.
 
-Each test should verify one behavior. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics. Split assertions into separate tests when they verify independently meaningful behaviors.
+Each test case must verify one behavior. Treat `And` or `Or` in a test name as a prompt to check for independently meaningful behaviors and split those into separate cases. Keep a combined name only when the relationship itself is the behavior under test. Use parameterized cases when inputs vary but the behavior and assertion structure are the same. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics.
+
+Before adding a test, inspect the related fixtures, parameterized cases, and assertions for existing coverage of the intended behavior. Search by the exercised API, scenario, and expected outcome, not only by test name. Reuse or extend an existing case when it already owns the behavior; split an overly broad test when necessary. Add a separate test only for a distinct behavior, boundary, regression, or responsibility at another test level.
+
+When adding tests or materially changing their assertions, the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history. Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the current change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests. If sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
+
+Place tests in the fixtures responsible for the affected module or behavior. For each new or changed module, run its related fixture or fixture group in isolation and inspect production line and branch coverage for that module. New and changed behavior must be asserted by those fixtures; incidental execution by unrelated fixtures or high full-suite coverage is insufficient. Use uncovered paths to find missing cases, and inspect assertions because execution coverage alone does not establish correctness. Report remaining gaps and justify intentional exclusions; do not add assertion-free or implementation-mirroring tests merely to improve coverage numbers.
 
 ## Token and Context Discipline
 
@@ -207,4 +213,5 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
 - After code modifications are otherwise complete, run `dotnet format`.
+- Test additions and changes satisfy `Test Conventions`, including duplicate checks and fresh-agent authorship where required. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
 - Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.
