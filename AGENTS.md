@@ -37,9 +37,22 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 Keep scrutiny proportional to the change; routine edits do not require a formal decision process.
 
+## Small-Change Exception
+
+For small, localized, low-risk changes, the coordinating agent owns test design, test implementation, and simplification review. Do not spawn sub-agents solely for these activities when the change meets the following criteria:
+
+- **Scope:** one localized concern within one component, normally touching no more than two production files.
+- **Size:** roughly 25 changed lines of production logic or fewer, excluding formatting, comments, and mechanical edits. This is a guideline, not proof of simplicity.
+- **Design:** no new abstraction, shared state, dependency, or change to responsibilities between components.
+- **Risk:** no changes to public contracts, concurrency, ownership, lifetime, cancellation guarantees, cache invalidation, security, or established performance guarantees.
+
+Assess the complete change, including related test work. For test-only tasks, assess the tested behavior and assertion changes against the same scope, design, risk, and testing criteria; the absence of production changes does not establish eligibility.
+
+Apply the fresh-agent delegation requirements below when the change exceeds this scope, introduces consequential design choices, or leaves material uncertainty about correctness or test coverage. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
+
 ## Independent Implementation Review
 
-After implementation, required test writing, and targeted checks, but before declaring substantive code changes complete, the coordinating agent must delegate a code simplification review to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). Use a reviewer who did not implement the change or its tests. Documentation-only changes and mechanical naming or formatting edits do not require this review.
+For substantive code changes outside the [Small-Change Exception](#small-change-exception), after implementation, required test writing, and targeted checks, but before declaring the changes complete, the coordinating agent must delegate a code simplification review to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). Use a reviewer who did not implement the change or its tests. Documentation-only changes and mechanical naming or formatting edits do not require this review.
 
 Give the reviewer a compact brief: intended behavior, relevant contracts and constraints, explicitly accepted tradeoffs, repository and changed-file paths, the comparison baseline or exact change scope, and available test and benchmark results. Have it read applicable repository instructions. Do not pass the implementation conversation or steer it toward the author's preferred solution; let it inspect the final code and relevant callers independently.
 
@@ -51,7 +64,7 @@ Require actionable findings with code locations, concrete alternatives, expected
 
 The coordinating agent must evaluate each finding independently, implement justified improvements within the authorized scope, and briefly explain rejected or deferred material findings. Follow the existing test, benchmark, documentation, and formatting requirements for resulting changes. Have the reviewer check substantive revisions and the resolution of its findings; repeat only where new changes or unresolved concerns justify another pass. Do not pursue speculative optimization or unrelated refactoring to manufacture review findings.
 
-Include the review outcome and any remaining limitations in the completion report. If sub-agents are unavailable, perform an explicit local review and report that independent review could not be performed.
+Include the review outcome and any remaining limitations in the completion report. If required sub-agents are unavailable, perform an explicit local review and report that independent review could not be performed.
 
 ## Design Documentation
 
@@ -157,9 +170,9 @@ Use Moq for test doubles, including delegates and other mockable collaborators. 
 
 Before adding a test, inspect the related fixtures, parameterized cases, and assertions for existing coverage of the intended behavior. Search by the exercised API, scenario, and expected outcome, not only by test name. Reuse or extend an existing case when it already owns the behavior; split an overly broad test when necessary. Add a separate test only for a distinct behavior, boundary, regression, or responsibility at another test level.
 
-When adding tests or materially changing their assertions, the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks, delegate directly without a production-code prerequisite.
+When adding tests or materially changing their assertions outside the [Small-Change Exception](#small-change-exception), the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes requiring delegation, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks requiring delegation, delegate directly without a production-code prerequisite.
 
-Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the completed change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests, including fixing production defects they reveal. If sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
+Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the completed change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests, including fixing production defects they reveal. If required sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
 
 Place tests in the fixtures responsible for the affected module or behavior. For each new or changed module, run its related fixture or fixture group in isolation and inspect production line and branch coverage for that module. New and changed behavior must be asserted by those fixtures; incidental execution by unrelated fixtures or high full-suite coverage is insufficient. Use uncovered paths to find missing cases, and inspect assertions because execution coverage alone does not establish correctness. Report remaining gaps and justify intentional exclusions; do not add assertion-free or implementation-mirroring tests merely to improve coverage numbers.
 
@@ -234,6 +247,6 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
 - After code modifications are otherwise complete, run `dotnet format`.
-- Substantive code changes have completed `Independent Implementation Review`, with findings resolved or explicitly justified and resulting changes verified.
-- Test additions and changes satisfy `Test Conventions`, including duplicate checks and fresh-agent authorship where required. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
+- Substantive code changes have completed `Independent Implementation Review`, or an explicit local simplification review under the `Small-Change Exception`, with findings resolved or explicitly justified and resulting changes verified.
+- Test additions and changes satisfy `Test Conventions`, including duplicate checks and fresh-agent authorship where required. Local authorship is permitted under the `Small-Change Exception`. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
 - Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.
