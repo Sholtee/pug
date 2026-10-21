@@ -145,7 +145,7 @@ Place other member kinds, such as nested types and delegates, with the matching 
 
 ## Test Conventions
 
-Keep test names short and specific: identify the distinguishing condition and expected outcome, using the fixture name for shared context. Omit redundant subject names, setup details, and implementation steps; do not shorten names at the expense of clarity.
+Name test methods using `Condition_ShouldExpectedOutcome`. Keep `Should` as the explicit separator between the distinguishing condition and expected behavior, and use the fixture name for shared subject context. Omit redundant subject names, setup details, and implementation steps; do not shorten names at the expense of clarity.
 
 When a test's behavior is not straightforward from its name, add a concise comment directly above the test, before its attributes. Explain the scenario, expected behavior, and any non-obvious relationship between the setup and assertions so a reader can understand the test's purpose without tracing the implementation. Keep the name clear; use the comment for context that does not fit naturally in the name, and avoid merely restating the name or narrating the test code.
 
