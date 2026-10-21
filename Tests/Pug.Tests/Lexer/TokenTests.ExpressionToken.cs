@@ -18,6 +18,7 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class ExpressionTokenTests : TokenTest
     {
+        // Roslyn recovers malformed input with a missing node or final token instead of discarding it.
         [TestCase("")]
         [TestCase(" \t")]
         [TestCase("model.")]
@@ -28,7 +29,6 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
 
-            // Roslyn inserts a missing node or final token instead of discarding the malformed expression.
             Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
@@ -67,6 +67,7 @@ namespace Pug.Lexer.Tests
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
         }
 
+        // Unexpected trailing tokens survive as skipped trivia on the parsed expression.
         [TestCase("name extra")]
         [TestCase("name \t extra")]
         public static void ReadLineExpression_ShouldRetainTrailingTokens(string expressionText)
@@ -79,13 +80,13 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Unexpected trailing tokens survive as skipped trivia on the parsed expression.
                     Assert.That(expression.Syntax.ContainsSkippedText, Is.True);
                     Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
                 }
             );
         }
 
+        // Roslyn reports the valid prefix; the lexer must point at the first unexpected token instead.
         [TestCase("name extra", 12)]
         [TestCase("name \t extra", 14)]
         public static void ReadLineExpression_ShouldLocateTrailingToken(string expressionText, int expectedColumn)
@@ -96,10 +97,10 @@ namespace Pug.Lexer.Tests
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
             SourceDiagnostic error = state.Diagnostics.Single();
-            // Roslyn reports the valid expression's start; the lexer points at the first unexpected token.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
 
+        // An invalid literal starts at offset zero even when harmless whitespace follows it.
         [TestCase("'multiple characters'")]
         [TestCase("'multiple characters' \t")]
         public static void ReadLineExpression_ShouldKeepLeadingErrorLocation(string expressionText)
@@ -110,10 +111,10 @@ namespace Pug.Lexer.Tests
             ExpressionToken.ReadLineExpression(state, 6, out _, out _);
 
             SourceDiagnostic error = state.Diagnostics.Single();
-            // The invalid literal starts at offset zero; trailing whitespace is not an unexpected token.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
         }
 
+        // Replacing the continuation marker with one space must preserve all source offsets.
         [TestCase("\n")]
         [TestCase("\r\n")]
         public static void ReadLineExpression_ShouldPreserveContinuedSourceSpan(string lineBreak)
@@ -127,7 +128,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Replacing the continuation marker with one space preserves source offsets.
                     Assert.That(expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
                     Assert.That(expression.SourceSpan!.Value.Start, Is.EqualTo(new SourceLocation(1, 7)));
                     Assert.That(expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(2, 11)));
@@ -148,6 +148,7 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
         }
 
+        // Colons inside C# remain part of the expression; only the PUG expansion colon ends it.
         [TestCase("ready")]
         [TestCase("enabled ? first : second")]
         [TestCase("Select(\"a:b\")")]
@@ -165,13 +166,13 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
-                    // Colons belonging to C# stay inside the expression; only the expansion colon ends it.
                     Assert.That(tokenEnd, Is.EqualTo(c_prefix.Length + expressionText.Length + c_separator.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
         }
 
+        // An apparent expansion after malformed syntax or trailing text belongs to the malformed header.
         [TestCase("")]
         [TestCase("items[0")]
         [TestCase("model.: p content")]
@@ -184,10 +185,10 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
 
-            // An apparent expansion after malformed syntax or trailing text belongs to this header.
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
         }
 
+        // Missing C# tokens remain represented in the recovered block-header syntax.
         [TestCase("")]
         [TestCase("items[0")]
         [TestCase("model.: p content")]
@@ -197,7 +198,6 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
 
-            // Missing C# tokens remain represented in the recovered syntax.
             Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
@@ -242,6 +242,7 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Recovery consumes the malformed remainder but retains the successfully parsed prefix.
         [Test]
         public static void ReadBlockExpression_ShouldRetainValidPrefix()
         {
@@ -249,10 +250,10 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
 
-            // Block headers retain the parsed prefix even though recovery consumes the rest of the line.
             Assert.That(expression.ToFullString(), Is.EqualTo("ready"));
         }
 
+        // A malformed continuation consumes an apparent expansion but not the following statement.
         [TestCase("\n")]
         [TestCase("\r\n")]
         public static void ReadBlockExpression_ShouldStopAtMalformedContinuationEnd(string lineBreak)
@@ -262,7 +263,6 @@ namespace Pug.Lexer.Tests
 
             ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
 
-            // The malformed continuation includes the apparent expansion, but stops before the next statement.
             Assert.That(tokenEnd, Is.EqualTo(input.Length));
         }
 
@@ -279,6 +279,7 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
         }
 
+        // A recognized terminator makes malformed syntax recoverable as an expression token.
         [TestCase("")]
         [TestCase("model.")]
         [TestCase("items +")]
@@ -293,7 +294,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // A recognized terminator makes malformed syntax recoverable.
                     Assert.That(result, Is.True);
                     Assert.That(expression!.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
                     Assert.That(tokenEnd, Is.EqualTo(expressionText.Length + 3));
@@ -374,50 +374,24 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [Test]
-        public static void TryReadExpression_ShouldReadSimpleExpression()
+        [TestCase("model.Item, next", "model.Item", false)]
+        [TestCase("model.Value + other", "model.Value + other", true)]
+        public static void TryReadExpression_ShouldReadValidExpression(string input, string expectedExpression, bool consumeFullText)
         {
-            const string
-                c_expression = "model.Item",
-                c_input = c_expression + ", next";
-
-            using SourceReader source = new(new StringReader(c_input));
+            using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
 
             Assert.That
             (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
                 Is.True
             );
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
-                    Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
-                    Assert.That(state.Diagnostics.Count, Is.Zero);
-                }
-            );
-        }
-
-        [Test]
-        public static void TryReadExpression_ShouldReadComplexExpression()
-        {
-            const string c_expression = "model.Value + other";
-            using SourceReader source = new(new StringReader(c_expression));
-            LexerState state = CreateStateFor(source);
-
-            Assert.That
-            (
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
-                Is.True
-            );
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
-                    Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expectedExpression));
+                    Assert.That(tokenEnd, Is.EqualTo(expectedExpression.Length));
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
@@ -474,6 +448,7 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Both modes trim the syntax, while full-text parsing still consumes trailing whitespace.
         [TestCase(false, 7)]
         [TestCase(true, 9)]
         public static void TryReadExpression_ShouldTrimOuterWhitespace(bool consumeFullText, int expectedEnd)
@@ -554,7 +529,7 @@ namespace Pug.Lexer.Tests
         [TestCase("(items\nnext)", 0, 7)]
         [TestCase("value=model.", 6, 13)]
         [TestCase("value=return", 6, 7)]
-        public static void TryReadExpression_ShouldReportErrorForInvalidCSharp(string input, int start, int expectedColumn)
+        public static void TryReadExpression_ShouldRejectInvalidCSharp(string input, int start, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
@@ -576,11 +551,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Both overloads must map a continued-line diagnostic back to the original source.
         [TestCase("\n", false)]
         [TestCase("\r\n", false)]
         [TestCase("\n", true)]
         [TestCase("\r\n", true)]
-        public static void TryReadExpression_ShouldLocateErrorsAfterContinuation(string lineBreak, bool expectsTerminator)
+        public static void TryReadExpression_ShouldLocateContinuedError(string lineBreak, bool expectsTerminator)
         {
             string input = "value=items +`" + lineBreak + "    other." + (expectsTerminator ? "}" : "");
             using SourceReader source = new(new StringReader(input));
@@ -602,6 +578,7 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // The closer remains recognizable even after a malformed continued expression.
         [TestCase("\n")]
         [TestCase("\r\n")]
         public static void TryReadExpression_ShouldRecoverContinuedExpression(string lineBreak)
@@ -615,7 +592,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // The closer remains recognizable even after a malformed continued expression.
                     Assert.That(result, Is.True);
                     Assert.That(expression, Is.Not.Null);
                     Assert.That(tokenEnd, Is.EqualTo(input.Length));
@@ -641,7 +617,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryReadExpression_ShouldReportErrorForReservedKeywordBeforeTerminator()
+        public static void TryReadExpression_ShouldRejectReservedKeywordBeforeTerminator()
         {
             using SourceReader source = new(new StringReader("return}"));
             LexerState state = CreateStateFor(source);

@@ -31,7 +31,7 @@ namespace Pug.Parser.Tests
         };
 
         [Test]
-        public static void Consume_ShouldReportMissingTokenBeforeParsingStarts()
+        public static void Consume_ShouldReportMissingTokenDiagnosticBeforeParsingStarts()
         {
             using StringReader source = new("");
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
@@ -51,7 +51,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Expected_ShouldUseOwnerAtUnstartedEndOfStream()
+        public static void Expected_ShouldUseOwnerSourceBeforeCursorStarts()
         {
             SourceDocument document = new("Owner.pug");
             EosToken owner = CreateOwner(document);
@@ -71,15 +71,16 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // The previous end-of-stream token supplies the location, while its missing document falls back to the owner.
         [Test]
-        public static void Expected_ShouldPreferPreviousTokenAndFallBackToOwnerDocument()
+        public static void Expected_ShouldCombinePreviousLocationWithOwnerDocument()
         {
             SourceDocument ownerDocument = new("Owner.pug");
             EosToken owner = CreateOwner(ownerDocument);
             using StringReader source = new("");
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
             Parser parser = new(tokens);
-            Document document = parser.Parse();
+            parser.Parse();
 
             SourceException exception = Assert.Throws<SourceException>(() => parser.Expected<TagToken>(owner))!;
 
@@ -87,7 +88,6 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(document.Body, Is.SameAs(Block.Empty));
                     Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(exception.Diagnostics[0].Document, Is.SameAs(ownerDocument));
                 }
@@ -95,7 +95,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void RequiredBodyMethods_ShouldReportMissingIndentation()
+        public static void ParseRequiredBody_ShouldReportMissingIndentation()
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
@@ -103,6 +103,16 @@ namespace Pug.Parser.Tests
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => parser.ParseRequiredBody(owner));
+        }
+
+        [Test]
+        public static void ConsumeRequiredIndent_ShouldReportMissingIndentation()
+        {
+            EosToken owner = CreateOwner();
+            using StringReader source = new("");
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            Parser parser = new(tokens);
+
             Assert.Throws<SourceException>(() => parser.ConsumeRequiredIndent(owner));
         }
 
@@ -116,8 +126,9 @@ namespace Pug.Parser.Tests
             Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
         }
 
+        // Adjacent unindented text statements must remain sibling outputs rather than one combined text body.
         [Test]
-        public static void ParseTextBody_ShouldStopBeforeTheNextStatement()
+        public static void Parse_ShouldKeepAdjacentTextStatementsSeparate()
         {
             using StringReader source = new("| first\n| second");
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
@@ -129,12 +140,18 @@ namespace Pug.Parser.Tests
                 first = (OutputNode) document.Body.Nodes[0],
                 second = (OutputNode) document.Body.Nodes[1];
 
-            Assert.That(((TextNode) first.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"first\""));
-            Assert.That(((TextNode) second.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"second\""));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(((TextNode) first.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"first\""));
+                    Assert.That(((TextNode) second.Content.Nodes[0]).Expression.ToFullString(), Is.EqualTo("\"second\""));
+                }
+            );
         }
 
         [Test]
-        public static void ElementParsers_ShouldRejectMissingOrUnsupportedInterpolatedContent()
+        public static void ParseInterpolated_ShouldRejectEmptyElement()
         {
             SourceDocument document = new("Owner.pug");
             StartTagInterpolationToken start = new()
@@ -146,15 +163,26 @@ namespace Pug.Parser.Tests
                     new SourceLocation(1, 3)
                 )
             };
-            EosToken unsupported = CreateOwner(document);
             using StringReader source = new("");
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
             Parser parser = new(tokens);
 
             Assert.Throws<SourceException>(() => ElementNode.ParseInterpolated(parser, start));
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectUnsupportedElementToken()
+        {
+            SourceDocument document = new("Owner.pug");
+            EosToken unsupported = CreateOwner(document);
+            using StringReader source = new("");
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            Parser parser = new(tokens);
+
             Assert.Throws<SourceException>(() => ElementNode.Parse(parser, unsupported));
         }
 
+        // The lexer accepts a standalone else token, so the root parser owns rejecting it here.
         [Test]
         public static void Parse_ShouldRejectUnsupportedRootToken()
         {
@@ -166,7 +194,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_TokenAfterEndOfSourceShouldReportItsLocation()
+        public static void Parse_ShouldReportUnexpectedTokenDiagnosticAfterEndOfSource()
         {
             SourceDocument document = new("Trailing.pug");
             EosToken trailing = CreateOwner(document);
@@ -187,7 +215,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_AvailableErrorsShouldBeRejectedBeforeParsing()
+        public static void Parse_ShouldPreserveExistingErrorsWhenRejectedBeforeParsing()
         {
             SourceDocument document = new("Damaged.pug");
             SourceDiagnostic diagnostic = new("Already diagnosed", SourceDiagnosticSeverity.Error, new SourceLocation(2, 3), document) { Origin = SourceDiagnosticOrigin.Lexer };
@@ -205,7 +233,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_AvailableWarningsShouldPermitDocument()
+        public static void Parse_ShouldPermitSourceWithOnlyWarnings()
         {
             SourceDiagnostic warning = new("Warning", SourceDiagnosticSeverity.Warning);
             ComposedTemplate source = new([new EosToken { SourceSpan = default }], [], [warning], []);
@@ -214,7 +242,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_CanceledTokenShouldStopParsing()
+        public static void Parse_ShouldThrowOperationCanceledExceptionForPreCanceledToken()
         {
             using StringReader source = new("p Text");
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
@@ -226,7 +254,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_HtmlFirstContentTokenShouldInferHtmlDocType()
+        public static void Parse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode()
         {
             using StringReader source = new("\nusing System\n\nhtml");
 
@@ -236,7 +264,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_NonHtmlFirstContentTokenShouldNotInferDocType()
+        public static void Parse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode()
         {
             using StringReader source = new("div\nhtml");
 
@@ -246,7 +274,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_DynamicFirstContentTokenShouldNotInferDocType()
+        public static void Parse_ShouldNotInferDocTypeFromDynamicFirstContentNode()
         {
             using StringReader source = new("#{tagName}");
 
@@ -256,7 +284,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_DeclaredDocTypeShouldTakePrecedenceOverHtmlRoot()
+        public static void Parse_ShouldPreferDeclaredDocTypeOverHtmlRoot()
         {
             using StringReader source = new("doctype xml\nhtml");
 
@@ -266,7 +294,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void DocumentType_SetMoreThanOnceShouldThrowInvalidOperationException()
+        public static void DocumentType_ShouldThrowInvalidOperationExceptionWhenSetTwice()
         {
             using StringReader source = new(string.Empty);
             Parser parser = new(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory))

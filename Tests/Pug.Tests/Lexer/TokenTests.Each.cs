@@ -24,7 +24,7 @@ namespace Pug.Lexer.Tests
         [TestCase("for (Dictionary<string, Item> item, long index) in (await GetItems()) ", "Dictionary<string, Item> item", "long index", "(await GetItems())")]
         [TestCase("each ((int Id, string Name) item) in items", "(int Id, string Name) item", null, "items")]
         [TestCase("each (Item item, (int Row, int Column) key) in items", "Item item", "(int Row, int Column) key", "items")]
-        public static void TryTokenize_ShouldReturnEachToken(string input, string value, string? key, string code)
+        public static void TryTokenize_ShouldReturnToken(string input, string value, string? key, string code)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -46,7 +46,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReadNestedExpression()
+        public static void TryTokenize_ShouldReadNestedExpressionCompletely()
         {
             const string c_expression = "GetItems(Model[GetIndex(\"not ]\")], \"not )\")";
             string input = $"each (Item _item, int index0) in {c_expression}";
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
         [TestCase("", "\r\n")]
         [TestCase(" \t", "\n")]
         [TestCase(" \t", "\r\n")]
-        public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
+        public static void TryTokenize_ShouldLeaveLineBreakUnread(string trailingWhitespace, string lineBreak)
         {
             string tokenText = "each (Item item) in items" + trailingWhitespace;
 
@@ -85,7 +85,7 @@ namespace Pug.Lexer.Tests
         [TestCase("items", "")]
         [TestCase("items", " \t")]
         [TestCase("condition ? first : second", " ")]
-        public static void TryTokenize_ShouldStopBeforeBlockExpansion(string expression, string trailingWhitespace)
+        public static void TryTokenize_ShouldLeaveBlockExpansionUnread(string expression, string trailingWhitespace)
         {
             string tokenText = $"each (Item item) in {expression}{trailingWhitespace}";
 
@@ -106,13 +106,14 @@ namespace Pug.Lexer.Tests
         [TestCase("item in items")]
         [TestCase("eacher (Item item) in items")]
         [TestCase("EACH (Item item) in items")]
-        public static void TryTokenize_ShouldRejectNonEachToken(string input)
+        public static void TryTokenize_ShouldRejectNonMatchingInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<EachToken>(CreateStateFor(source));
         }
 
+        // A rejected prefix may fill through the delimiter, but lookahead must not read the following line.
         [Test]
         public static void TryTokenize_ShouldStopKeywordLookaheadAtLineBreak()
         {
@@ -142,7 +143,7 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item, var index) in items", 6)]
         [TestCase("each (Item item, ref int index) in items", 6)]
         [TestCase("each (Item item, int index = 0) in items", 6)]
-        public static void TryTokenize_ShouldReportInvalidDeclarations(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidDeclarationDiagnostic(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -163,7 +164,7 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item, int index) items", 29)]
         [TestCase("for (Item item) of items", 17)]
         [TestCase("for (Item item, int index) items", 28)]
-        public static void TryTokenize_ShouldReportMissingInKeyword(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportMissingInKeywordAtKeywordLocation(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -184,7 +185,7 @@ namespace Pug.Lexer.Tests
         [TestCase("each (Item item) in items[0", 28)]
         [TestCase("each (Item item) in (items\n)", 27)]
         [TestCase("each (Item item) in items trailing", 27)]
-        public static void TryTokenize_ShouldLocateInvalidIterable(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidIterableAtExpressionError(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -200,20 +201,20 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Roslyn inserts a missing closing bracket, and the recovered tree remains on the token.
         [Test]
-        public static void TryTokenize_ShouldRetainMalformedIterable()
+        public static void TryTokenize_ShouldRetainRecoveredMalformedIterable()
         {
             using SourceReader source = new(new StringReader("each (Item item) in items[0"));
 
             EachToken token = AssertTokenizesWithError<EachToken>(CreateStateFor(source), out _);
 
-            // Roslyn inserts the missing closing bracket into the retained expression.
             Assert.That(token.Expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
         [TestCase("each")]
         [TestCase("for")]
-        public static void TryTokenize_ShouldPreserveDeclarationsOnError(string keyword)
+        public static void TryTokenize_ShouldPreserveDeclarationsWhenIterableMissing(string keyword)
         {
             using SourceReader source = new(new StringReader($"{keyword} (Item item, int index) in "));
 
@@ -229,9 +230,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Once the iterable becomes invalid, an apparent expansion remains part of the damaged header until the line ends.
         [TestCase("items trailing: p= item")]
         [TestCase("items + : p= item")]
-        public static void TryTokenize_ShouldConsumeMalformedHeader(string iterable)
+        public static void TryTokenize_ShouldConsumeMalformedHeaderThroughLineEnd(string iterable)
         {
             string tokenText = $"each (Item item) in {iterable}";
             using SourceReader source = new(new StringReader(tokenText + "\np Next"));
@@ -242,7 +244,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // An apparent block expansion belongs to the malformed header until the line ends.
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, tokenText.Length + 1)));
                     Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
                     Assert.That(source.Peek(0), Is.EqualTo('\n'));
@@ -250,9 +251,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A continuation keeps the next physical line in the damaged header, but not the following statement.
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldConsumeMalformedContinuation(string lineBreak)
+        public static void TryTokenize_ShouldConsumeMalformedContinuationThroughLastLine(string lineBreak)
         {
             const string c_secondLine = "    0";
             string input = "each (Item item) in items[`" + lineBreak + c_secondLine + lineBreak + "p Next";
@@ -271,21 +273,22 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // The missing closing bracket is diagnosed after the final continued line rather than at the first line break.
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldLocateContinuedIterableError(string lineBreak)
+        public static void TryTokenize_ShouldLocateContinuedIterableErrorAfterFinalLine(string lineBreak)
         {
             using SourceReader source = new(new StringReader("each (Item item) in items[`" + lineBreak + "    0"));
 
             AssertTokenizesWithError<EachToken>(CreateStateFor(source), out SourceDiagnostic error);
 
-            // The missing closing bracket is reported after the final continued line.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 6)));
         }
 
+        // The expansion starts after the continued expression closes on the final line.
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldStopAtContinuedExpansion(string lineBreak)
+        public static void TryTokenize_ShouldLeaveContinuedBlockExpansionUnread(string lineBreak)
         {
             const string c_secondLine = "    item)";
             string
@@ -304,9 +307,10 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Peek(0), Is.EqualTo(':'));
         }
 
+        // Structural failures before iterable parsing leave the source at the original position for recovery.
         [TestCase("each (var item) in items")]
         [TestCase("each (Item item) of items")]
-        public static void TryTokenize_ShouldPreserveSourceOnError(string input)
+        public static void TryTokenize_ShouldLeaveSourceUnconsumedAfterEarlyHeaderError(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

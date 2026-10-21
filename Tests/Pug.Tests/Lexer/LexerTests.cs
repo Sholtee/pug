@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("")]
         [TestCase("p Valid")]
         [TestCase("using System.Text\np Valid")]
-        public static void Tokenize_ValidSourceShouldEmitEos(string input)
+        public static void Tokenize_ShouldEmitEosTokenWithoutErrorsForValidSource(string input)
         {
             using SourceReader source = new(new StringReader(input));
             DiagnosticBag diagnostics = new();
@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Tokenize_UnmatchedInputShouldReportExpectedToken()
+        public static void Tokenize_ShouldReportExpectedTokenDiagnosticForUnmatchedInput()
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader("?"), document);
@@ -74,8 +74,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A no-match result recovers into statement mode even when the initial custom mode only accepts IDs.
         [Test]
-        public static void Tokenize_NoMatchShouldResumeStatementMode()
+        public static void Tokenize_ShouldResumeStatementModeAfterNoMatch()
         {
             using SourceReader source = new(new StringReader("?\np Resumed"));
             DiagnosticBag diagnostics = new();
@@ -83,14 +84,14 @@ namespace Pug.Lexer.Tests
 
             Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
 
-            // The custom mode only accepts IDs; recognizing the tag requires statement mode.
             Assert.That(tokens.OfType<TagToken>().Single().Value, Is.EqualTo("p"));
         }
 
+        // Whether recovery retains the statement token type or emits an error token, both neighbors remain intact.
         [TestCase("if", typeof(IfToken))]
         [TestCase("include", typeof(ErrorToken))]
         [TestCase("?", typeof(ErrorToken))]
-        public static void Tokenize_ErrorShouldPreserveSurroundingStatements(string invalid, Type errorType)
+        public static void Tokenize_ShouldPreserveStatementsSurroundingInvalidInput(string invalid, Type errorType)
         {
             using SourceReader source = new(new StringReader($"p Before\n{invalid}\np After"));
             DiagnosticBag diagnostics = new();
@@ -119,15 +120,15 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Missing values point after their keywords, while unmatched input points at the bad character.
         [Test]
-        public static void Tokenize_ShouldAccumulateErrorsInOrder()
+        public static void Tokenize_ShouldReportInvalidStatementLocationsInSourceOrder()
         {
             using SourceReader source = new(new StringReader("?\ninclude\nif"));
             DiagnosticBag diagnostics = new();
 
             _ = Lexer.Tokenize(source, diagnostics).ToArray();
 
-            // Missing values point just after their keywords; unmatched input points at the bad character.
             Assert.That
             (
                 diagnostics.Select(static diagnostic => diagnostic.Location),
@@ -135,8 +136,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A recognized condition retains its block even when its expression is invalid.
         [Test]
-        public static void Tokenize_InvalidConditionShouldPreserveChildren()
+        public static void Tokenize_ShouldPreserveChildrenOfInvalidCondition()
         {
             using SourceReader source = new(new StringReader("if\n  p Child"));
             DiagnosticBag diagnostics = new();
@@ -147,7 +149,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // A recognized condition retains its block even when its expression is invalid.
                     Assert.That
                     (
                         tokens.Select(static token => token.GetType()),
@@ -158,8 +159,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // The invalid condition's child block must close before the following sibling is emitted.
         [Test]
-        public static void Tokenize_InvalidConditionShouldResumeAfterBlock()
+        public static void Tokenize_ShouldResumeAfterInvalidConditionBlock()
         {
             using SourceReader source = new(new StringReader("if\n  p\nstrong"));
 
@@ -169,7 +171,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // The child's block must close before the following sibling is emitted.
                     Assert.That
                     (
                         tokens.SkipWhile(static token => token is not OutdentToken).Select(static token => token.GetType()),
@@ -182,7 +183,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase(SourceDiagnosticSeverity.Warning)]
         [TestCase(SourceDiagnosticSeverity.Error)]
-        public static void Tokenize_ExistingDiagnosticsShouldAllowCompletion(SourceDiagnosticSeverity severity)
+        public static void Tokenize_ShouldCompleteWithoutChangingExistingDiagnostics(SourceDiagnosticSeverity severity)
         {
             using SourceReader source = new(new StringReader("p Valid"));
             SourceDiagnostic existing = new("Earlier diagnostic", severity);
@@ -204,7 +205,7 @@ namespace Pug.Lexer.Tests
         [TestCase("?")]
         [TestCase("include")]
         [TestCase("if")]
-        public static void Tokenize_ShouldAppendErrors(string input)
+        public static void Tokenize_ShouldAppendErrorToExistingDiagnostics(string input)
         {
             using SourceReader source = new(new StringReader(input));
             SourceDiagnostic existing = new("Earlier diagnostic", SourceDiagnosticSeverity.Warning);
@@ -224,8 +225,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Cancel after the first token to verify that the next iteration stops without reporting an error.
         [Test]
-        public static void Tokenize_CancellationShouldThrowWithoutDiagnostics()
+        public static void Tokenize_ShouldThrowOperationCanceledExceptionWithoutAddingDiagnosticsWhenCanceled()
         {
             using CancellationTokenSource cancellation = new();
             using SourceReader source = new(new StringReader("p Valid"));

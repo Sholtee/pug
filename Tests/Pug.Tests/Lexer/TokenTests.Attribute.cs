@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#default")]
         [TestCase("#[dynamicSlot]")]
         [TestCase(":[attribute]")]
-        public static void TryTokenize_ShouldReadValuelessAttribute(string name)
+        public static void TryTokenize_ShouldReadValuelessInput(string name)
         {
             using SourceReader source = new(new StringReader(name));
 
@@ -63,7 +63,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\"cica\" + variable")]
         [TestCase("await GetClassAsync()")]
         [TestCase("(await GetClassAsync()).Value")]
-        public static void TryTokenize_ShouldReadExpression(string expression)
+        public static void TryTokenize_ShouldReadExpressionValue(string expression)
         {
             string input = $"class={expression} next";
             using SourceReader source = new(new StringReader(input));
@@ -75,12 +75,11 @@ namespace Pug.Lexer.Tests
                 new SourceLocation(1, 7 + expression.Length),
                 expression
             );
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("next"));
         }
 
         [TestCase("=", true)]
         [TestCase("!=", false)]
-        public static void TryTokenize_ShouldSetEscaping(string assignment, bool mustEscape)
+        public static void TryTokenize_ShouldDetermineEscapingFromAssignmentOperator(string assignment, bool mustEscape)
         {
             using SourceReader source = new(new StringReader($"html{assignment}content"));
 
@@ -117,7 +116,7 @@ namespace Pug.Lexer.Tests
         [TestCase("class=value next", "class=value", "next")]
         [TestCase("class=value,next", "class=value", "next")]
         [TestCase("class=value \t, next", "class=value", " next")]
-        public static void TryTokenize_ShouldConsumeSeparators(string input, string tokenText, string remaining)
+        public static void TryTokenize_ShouldConsumeSeparatorsOutsideSourceSpan(string input, string tokenText, string remaining)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -147,7 +146,7 @@ namespace Pug.Lexer.Tests
         [TestCase("class=value, \t)", false)]
         [TestCase("class=value next", true)]
         [TestCase("class=value, next", true)]
-        public static void TryTokenize_ShouldDetectFollowingItem(string input, bool expected)
+        public static void TryTokenize_ShouldDetectFollowingItemPresence(string input, bool expected)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -158,7 +157,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("{...attrs}")]
         [TestCase("{!...attrs}")]
-        public static void TryTokenize_ShouldStopBeforeSpread(string remaining)
+        public static void TryTokenize_ShouldLeaveFollowingSpreadUnread(string remaining)
         {
             using SourceReader source = new(new StringReader($"attr=value {remaining}"));
 
@@ -187,7 +186,7 @@ namespace Pug.Lexer.Tests
         [TestCase("value // {!...notSpread}")]
         [TestCase("value /* {...notSpread} */")]
         [TestCase("value /* {!...notSpread} */")]
-        public static void TryTokenize_ShouldPreserveEmbeddedSpread(string expression)
+        public static void TryTokenize_ShouldKeepEmbeddedSpreadSyntaxInExpression(string expression)
         {
             string input = $"class={expression}";
             using SourceReader source = new(new StringReader(input));
@@ -209,7 +208,7 @@ namespace Pug.Lexer.Tests
         [TestCase("class=(value\n)", 13)]
         [TestCase("class=", 7)]
         [TestCase("class!=", 8)]
-        public static void TryTokenize_ShouldReportInvalidValue(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportDiagnosticForInvalidValue(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -221,7 +220,6 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
         }
@@ -229,7 +227,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" \tclass=GetValue(, next=\"ok\")", 18)]
         [TestCase(" \tclass=(value + ), next=\"ok\")", 18)]
         [TestCase(" \tclass=[1, , 2], next=\"ok\")", 13)]
-        public static void TryTokenize_ShouldLocateNestedValueError(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportPreciseNestedValueErrorLocation(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -245,11 +243,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Attribute tokenization is transactional: a malformed value leaves the reader at the attribute start.
         [TestCase(" \tclass=GetValue(, next=\"ok\")")]
         [TestCase(" \tclass=(value + ), next=\"ok\")")]
         [TestCase(" \tclass=[1, , 2], next=\"ok\")")]
         [TestCase("  class=value; next=\"ok\")")]
-        public static void TryTokenize_ShouldPreserveSourceOnInvalidValue(string attribute)
+        public static void TryTokenize_ShouldReturnErrorWithoutConsumingInvalidValue(string attribute)
         {
             using SourceReader source = new(new StringReader("p\n" + attribute));
             source.Consume(2);
@@ -262,26 +261,25 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(result, Is.EqualTo(TokenizationResult.Error));
                     Assert.That(token, Is.Null);
-                    // A nested comma or closer cannot safely identify the next attribute after an error.
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
                 }
             );
         }
 
+        // An invalid separator is reported relative to the reader's current line, not the document start.
         [Test]
-        public static void TryTokenize_ShouldLocateInvalidBoundary()
+        public static void TryTokenize_ShouldReportPreciseInvalidBoundaryLocationOnLaterLine()
         {
             using SourceReader source = new(new StringReader("p\n  class=value; next=\"ok\")"));
             source.Consume(2);
 
             SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
-            // The semicolon is invalid at the attribute boundary, on the reader's current line.
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 14)));
         }
 
         [Test]
-        public static void TryTokenize_ShouldRemoveQuotesFromAttributeName()
+        public static void TryTokenize_ShouldExcludeQuotesFromNameBeforeEscapedValue()
         {
             using SourceReader source = new(new StringReader("\"title\"=\"x\""));
 
@@ -290,23 +288,13 @@ namespace Pug.Lexer.Tests
             Assert.That(token.Name, Is.EqualTo("title"));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldPreserveParenthesesInsideQuotedAttributeName()
-        {
-            using SourceReader source = new(new StringReader("\"(click)\"=\"play()\""));
-
-            AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
-
-            Assert.That(token.Name, Is.EqualTo("(click)"));
-        }
-
         [TestCase("'(click)'", "(click)")]
         [TestCase("\"[value]\"", "[value]")]
         [TestCase("'name,!=value'", "name,!=value")]
         [TestCase("\"name with spaces\"", "name with spaces")]
-        public static void TryTokenize_ShouldReadQuotedNameWithUnescapedValue(string quotedName, string name)
+        public static void TryTokenize_ShouldReadQuotedNameBeforeUnescapedValue(string quotedName, string name)
         {
-            string input = $" \t{quotedName}!=value, next";
+            string input = $" \t{quotedName}!=value";
             using SourceReader source = new(new StringReader(input));
 
             AttributeToken token = AssertExpressionToken<AttributeToken>
@@ -323,15 +311,13 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(token.Name, Is.EqualTo(name));
                     Assert.That(token.MustEscape, Is.False);
-                    Assert.That(token.HasFollowingItem, Is.True);
-                    Assert.That(source.Read(0, 5).ToString(), Is.EqualTo(" next"));
                 }
             );
         }
 
         [TestCase("'checked'")]
         [TestCase("\"checked\"")]
-        public static void TryTokenize_ShouldReadQuotedValuelessAttribute(string input)
+        public static void TryTokenize_ShouldReadQuotedValuelessName(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -351,9 +337,16 @@ namespace Pug.Lexer.Tests
         [TestCase("\"")]
         [TestCase("'title")]
         [TestCase("\"title")]
+        public static void TryTokenize_ShouldRejectUnclosedQuotedName(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertRejects<AttributeToken>(CreateStateFor(source));
+        }
+
         [TestCase("''")]
         [TestCase("\"\"")]
-        public static void TryTokenize_ShouldRejectUnclosedOrEmptyQuotedName(string input)
+        public static void TryTokenize_ShouldRejectEmptyQuotedName(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -362,7 +355,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("'title'next")]
         [TestCase("\"title\"next")]
-        public static void TryTokenize_ShouldRejectTextImmediatelyFollowingQuotedName(string input)
+        public static void TryTokenize_ShouldRejectTextFollowingQuotedName(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

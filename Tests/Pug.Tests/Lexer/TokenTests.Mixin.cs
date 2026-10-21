@@ -25,7 +25,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(int count = 0)", "list", "int count = 0")]
         [TestCase("mixin list(Dictionary<string, object?> items)", "list", "Dictionary<string, object?> items")]
         [TestCase("mixin list(string label = \"not )\")", "list", "string label = \"not )\"")]
-        public static void TryTokenize_ShouldParseDeclaration(string input, string name, string? parameters)
+        public static void TryTokenize_ShouldProduceExpectedToken(string input, string name, string? parameters)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -45,7 +45,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list()")]
         [TestCase("mixin list(string[] items)")]
         [TestCase("mixin list \t(string[] items)")]
-        public static void TryTokenize_ShouldConsumeDeclaration(string input)
+        public static void TryTokenize_ShouldConsumeEntireDeclaration(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -66,7 +66,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(string[] items)  ", "text")]
         [TestCase("mixin list(string[] items)\t", "\r\ntext")]
         [TestCase("mixin list()", ": p")]
-        public static void TryTokenize_ShouldLeaveFollowingContent(string declaration, string remaining)
+        public static void TryTokenize_ShouldLeaveFollowingContentUnread(string declaration, string remaining)
         {
             using SourceReader source = new(new StringReader(declaration + remaining));
 
@@ -84,7 +84,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldCaptureSourceSpan()
+        public static void TryTokenize_ShouldPreserveSourceSpan()
         {
             SourceDocument document = new("template.pug");
             using SourceReader source = new(new StringReader("\n  mixin list()"), document);
@@ -97,7 +97,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("mixin list")]
         [TestCase("mixin list()")]
-        public static void TryTokenize_ShouldHaveNoDefaultsWithoutParameters(string input)
+        public static void TryTokenize_ShouldProduceNoDefaultsForParameterlessDeclaration(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -121,7 +121,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveDefaultSpans()
+        public static void TryTokenize_ShouldPreserveDefaultSourceSpans()
         {
             SourceDocument document = new("template.pug");
             using SourceReader source = new(new StringReader("\n  mixin list (string item, int count = 42, string label = \"x\")"), document);
@@ -147,7 +147,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\n")]
         [TestCase("\r")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldRejectMultilineParameters(string lineBreak)
+        public static void TryTokenize_ShouldReportInvalidExpressionForLineBreakInParameters(string lineBreak)
         {
             string input = $"mixin list(string[] items{lineBreak}string label)";
             using SourceReader source = new(new StringReader(input));
@@ -175,7 +175,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin @list")]
         [TestCase("Mixin list")]
         [TestCase("list")]
-        public static void TryTokenize_ShouldRejectNonMixin(string input)
+        public static void TryTokenize_ShouldNotMatchNonMixinInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -186,7 +186,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(items)", 17)]
         [TestCase("mixin list (items)", 18)]
         [TestCase("mixin list(items, count)", 17)]
-        public static void TryTokenize_ShouldReportInvalidParameters(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpressionForMalformedParameters(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -212,7 +212,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(in string item)")]
         [TestCase("mixin list(this string item)")]
         [TestCase("mixin list(scoped string item)")]
-        public static void TryTokenize_ShouldReportUnsupportedParameters(string input)
+        public static void TryTokenize_ShouldReportInvalidParametersForUnsupportedParameterSyntax(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -232,7 +232,7 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(string block)")]
         [TestCase("mixin list(string value, object block)")]
         [TestCase("mixin list(string @block)")]
-        public static void TryTokenize_ShouldRejectReservedParameter(string input)
+        public static void TryTokenize_ShouldReportInvalidParametersForBlockParameter(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

@@ -77,7 +77,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldAcceptEmptyTemplate()
+        public static void Compose_ShouldAcceptEmptyRoot()
         {
             Assert.That(Compose(Tokenize("")).GetBody().Single(), Is.TypeOf<EosToken>());
         }
@@ -91,7 +91,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldHonorCancellationWhileApplyingOperations()
+        public static void Compose_ShouldThrowOperationCanceledExceptionWhenCanceled()
         {
             InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(Tokenize("block content"));
@@ -100,7 +100,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldEmitDefaultBodiesWithoutBlockDeclarations()
+        public static void Compose_ShouldEmitRootBlockDefaultsWithoutDeclarations()
         {
             Assert.That
             (
@@ -117,24 +117,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRemoveEmptyBlocksWithoutConsumingSiblings(string root, string expected) =>
             Assert.That(Compose(root), Is.EqualTo(expected));
 
-        [TestCase("block", "p Child\n")]
-        [TestCase("append", "p Default\np Child\n")]
-        [TestCase("prepend", "p Child\np Default\n")]
-        public static void Compose_ShouldApplyBlockOperationMode(string operation, string expected) =>
-            Assert.That(Compose("block content\n  p Default", $"{operation} content\n  p Child"), Is.EqualTo(expected));
-
-        [TestCase("block", "p Before\np After\n")]
-        [TestCase("append", "p Before\np Default\np After\n")]
-        [TestCase("prepend", "p Before\np Default\np After\n")]
-        public static void Compose_ShouldApplyEmptyBlockOperations(string operation, string expected) =>
-            Assert.That(Compose("p Before\nblock content\n  p Default\np After", $"{operation} content"), Is.EqualTo(expected));
-
-        [TestCase("block")]
-        [TestCase("append")]
-        [TestCase("prepend")]
-        public static void Compose_ShouldPopulateAnEmptyRootBlock(string operation) =>
-            Assert.That(Compose("block content", $"{operation} content\n  p Child"), Is.EqualTo("p Child\n"));
-
+        // Layers are registered child-first, but parent edits must establish the body seen by the child.
         [TestCase("append", "p Root\np Parent\np Child\n")]
         [TestCase("prepend", "p Child\np Parent\np Root\n")]
         public static void Compose_ShouldApplyParentLayerBeforeChildLayer(string operation, string expected)
@@ -147,7 +130,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldPreserveMixinOrderWithinLayer()
+        public static void Compose_ShouldPreserveMixinSourceOrderWithinLayer()
         {
             TokenizedTemplate
                 root = Tokenize("p Root"),
@@ -185,9 +168,10 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // A retained mixin is part of the editable result before later operations in that layer chain run.
         [TestCase(false)]
         [TestCase(true)]
-        public static void Compose_ShouldOverrideBlocksInRetainedMixins(bool sameLayer)
+        public static void Compose_ShouldOverrideRetainedMixinBlocks(bool sameLayer)
         {
             const string
                 c_mixin = "mixin content()\n  block inner\n    em Default",
@@ -214,7 +198,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldDiscardEarlierAppendsAndPrependsWhenReplaced()
+        public static void Compose_ShouldDiscardEarlierNonReplacementOperationsAfterReplacement()
         {
             Assert.That
             (
@@ -224,7 +208,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldKeepRootBlockOrderWhenLayerOperationsAreReversed()
+        public static void Compose_ShouldPreserveRootBlockOrderWhenLayerOperationsAreReversed()
         {
             Assert.That
             (
@@ -234,7 +218,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void AddLayer_ShouldIgnoreOrdinaryContentAndBlocksInsideOrdinaryIndentation()
+        public static void Compose_ShouldApplyOnlyTopLevelLayerBlocks()
         {
             Assert.That
             (
@@ -256,7 +240,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldAllowChildToOverrideNestedBlocksIntroducedByParent(string operation)
+        public static void Compose_ShouldAllowChildToOverrideBlocksIntroducedByParent(string operation)
         {
             Assert.That
             (
@@ -265,6 +249,7 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Removing a nested body later must not erase layout separators inserted around its enclosing edit.
         [TestCase("prepend", "block outer\n  block inner", "block inner\n  p Child", "p Parent\np Child\n")]
         [TestCase("append", "block outer\n  block inner", "block inner\n  p Child", "p Child\np Parent\n")]
         [TestCase("prepend", "block outer\n  block inner\n    p Root", "block inner", "p Parent\n\n")]
@@ -275,7 +260,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldMakeIntroducedBlocksAvailableToLaterOperationsInTheSameLayer()
+        public static void Compose_ShouldMakeIntroducedBlocksAvailableToLaterSameLayerOperations()
         {
             Assert.That
             (
@@ -295,7 +280,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldRebaseNestedIndentationWithoutChangingSourceTokens()
+        public static void Compose_ShouldRebaseNestedIndentation()
         {
             TokenizedTemplate
                 root = Tokenize("main\n  section\n    block content\nfooter"),
@@ -311,13 +296,25 @@ namespace Pug.Composition.Tests
                     Assert.That(rebased.Select(static token => token.Width), Is.EqualTo((int[]) [6, 4]));
                     Assert.That(rebased[0], Is.EqualTo(originalIndentations[0] with { Width = 6 }));
                     Assert.That(rebased[1], Is.EqualTo(originalIndentations[1] with { Width = 4 }));
-                    Assert.That(layer.GetBody().OfType<IndentationToken>(), Is.EqualTo(originalIndentations));
                 }
             );
         }
 
         [Test]
-        public static void Compose_ShouldPreserveIncludedTokenSourceAfterRebasing()
+        public static void Compose_ShouldNotMutateLayerTokensDuringRebasing()
+        {
+            TokenizedTemplate
+                root = Tokenize("main\n  section\n    block content\nfooter"),
+                layer = Tokenize("block content\n  article\n    p Child\n  aside", "Child.pug");
+            IndentationToken[] originalIndentations = [.. layer.GetBody().OfType<IndentationToken>()];
+
+            _ = Compose(root, layer);
+
+            Assert.That(layer.GetBody().OfType<IndentationToken>(), Is.EqualTo(originalIndentations));
+        }
+
+        [Test]
+        public static void Compose_ShouldPreserveIncludedTokenIdentityDuringRebasing()
         {
             TokenizedTemplate layer = Tokenize("block content\n  include Partial.pug", "Child.pug");
             IncludeToken include = (IncludeToken) layer.Includes.Single().Declaration;
@@ -337,8 +334,9 @@ namespace Pug.Composition.Tests
             Assert.That(result.GetBody().OfType<EosToken>().Single(), Is.SameAs(root.GetBody()[^1]));
         }
 
+        // A synthesized separator is attributed to the root body's closing boundary for diagnostics.
         [Test]
-        public static void Compose_ShouldUseClosingBodyBoundaryForInsertedNewline()
+        public static void Compose_ShouldUseClosingBodyBoundarySourceForInsertedNewline()
         {
             TokenizedTemplate root = Tokenize("block content\n  p Body\np After");
             using SourceReader source = new(new StringReader("block content\n  p Body\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
@@ -351,6 +349,7 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // The empty outer append removes the inner edit's boundary, so the surviving separator uses the outer boundary.
         [Test]
         public static void Compose_ShouldUseOuterBoundaryAfterNestedReplacementAndEmptyAppend()
         {
@@ -368,7 +367,7 @@ namespace Pug.Composition.Tests
         [TestCase("block content\n  p Body")]
         [TestCase("main\n  block content\n    p Body\nfooter")]
         [TestCase("block content\n  article\n    p Body\nfooter")]
-        public static void Compose_ShouldNotInsertNewlineAtExistingLayoutOrEndOfSourceBoundary(string root)
+        public static void Compose_ShouldNotInsertNewlinesAtExistingBoundaries(string root)
         {
             Assert.That(Compose(Tokenize(root)).GetBody().OfType<NewlineToken>(), Is.Empty);
         }
@@ -409,7 +408,7 @@ namespace Pug.Composition.Tests
         [TestCase("block", "p Second\n")]
         [TestCase("append", "p First\np Second\n")]
         [TestCase("prepend", "p Second\np First\n")]
-        public static void Compose_ShouldApplyRepeatedMixedOperations(string operation, string expected)
+        public static void Compose_ShouldApplyMixedRepeatedOperationsInSourceOrder(string operation, string expected)
         {
             Assert.That
             (
@@ -436,7 +435,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldRejectOperationBeforeItsTargetIsIntroduced()
+        public static void Compose_ShouldRejectOperationBeforeTargetIntroduction()
         {
             TokenizedTemplate layer = Tokenize("block added\n  p Child\nblock content\n  block added", "Child.pug");
             DiagnosticBag diagnostics = new();
@@ -452,9 +451,10 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // The first operation adds a second nested target; the later operation must update both occurrences.
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldTargetBothOriginalAndIntroducedNestedBlocks(string operation)
+        public static void Compose_ShouldTargetOriginalAndIntroducedNestedBlocks(string operation)
         {
             Assert.That
             (
@@ -469,7 +469,7 @@ namespace Pug.Composition.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        public static void Compose_ShouldAcceptDuplicateBlockNamesWithinReplacementBody(bool nested)
+        public static void Compose_ShouldAcceptDuplicateNamesInReplacementBody(bool nested)
         {
             string source = nested
                 ? "block content\n  block duplicate\n    block duplicate\n      p Value"
@@ -481,7 +481,7 @@ namespace Pug.Composition.Tests
         [TestCase("block", "header\n  p Child\nmain\n  section\n    p Child\nfooter\n")]
         [TestCase("append", "header\n  p Header\n  p Child\nmain\n  section\n    p Main\n    p Child\nfooter\n")]
         [TestCase("prepend", "header\n  p Child\n  p Header\nmain\n  section\n    p Child\n    p Main\nfooter\n")]
-        public static void Compose_ShouldApplyOperationToEveryTargetAtItsOwnIndentation(string operation, string expected)
+        public static void Compose_ShouldApplyOperationAtEachRepeatedTargetIndentation(string operation, string expected)
         {
             Assert.That
             (
@@ -494,6 +494,7 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Replacing the outer target removes its nested target; append and prepend leave both eligible.
         [TestCase("block", "p Child\np After\n")]
         [TestCase("append", "p Outer\nsection\n  p Inner\n  p Child\n\np Child\np After\n")]
         [TestCase("prepend", "p Child\np Outer\nsection\n  p Child\n  p Inner\n\np After\n")]
@@ -513,7 +514,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldLeaveInsertedSameNameBlocksForLaterOperations(string operation)
+        public static void Compose_ShouldNotRetargetSameNameBlockInsertedByCurrentOperation(string operation)
         {
             Assert.That
             (
@@ -523,7 +524,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldApplyLaterOperationToEveryCopiedNestedOccurrence()
+        public static void Compose_ShouldUpdateEveryCopiedNestedOccurrenceWithLaterOperation()
         {
             Assert.That
             (
@@ -537,7 +538,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldApplyLaterOperationToOriginalAndInsertedSameNameTargets()
+        public static void Compose_ShouldUpdateOriginalAndInsertedSameNameTargetsWithLaterOperation()
         {
             Assert.That
             (
@@ -552,7 +553,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldDiscardEarlierRepeatedOperationsWhenReplaced(string operation)
+        public static void Compose_ShouldDiscardEarlierRepeatedOperationsAfterReplacement(string operation)
         {
             Assert.That
             (

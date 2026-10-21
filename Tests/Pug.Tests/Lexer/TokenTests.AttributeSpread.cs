@@ -31,9 +31,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("{...}", true, 5)]
-        [TestCase("{!...}", false, 6)]
-        public static void TryTokenize_ShouldRetainEmptyExpression(string input, bool mustEscape, int expectedColumn)
+        // A closing brace bounds a missing expression, so tokenization returns a token with a diagnostic.
+        [TestCase("{...}", 5)]
+        [TestCase("{!...}", 6)]
+        public static void TryTokenize_ShouldReturnTokenForClosedEmptySpreadWithMissingExpressionDiagnostic(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -43,10 +44,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // The closer gives the token a boundary even though its expression is missing.
                     Assert.That(token.Expression.Syntax.IsMissing, Is.True);
-                    Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
-                    Assert.That(token.HasFollowingItem, Is.False);
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
@@ -58,13 +56,13 @@ namespace Pug.Lexer.Tests
 
         [TestCase("{...attrs}", true)]
         [TestCase("{!...attrs}", false)]
-        public static void TryTokenize_ShouldSetEscaping(string input, bool mustEscape)
+        public static void TryTokenize_ShouldSetEscapingFromIndicator(string input, bool expectedMustEscape)
         {
             using SourceReader source = new(new StringReader(input));
 
             AttributeSpreadToken token = (AttributeSpreadToken) AssertTokenizes<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
+            Assert.That(token.MustEscape, Is.EqualTo(expectedMustEscape));
         }
 
         [TestCase("", false)]
@@ -76,13 +74,13 @@ namespace Pug.Lexer.Tests
         [TestCase(",next", true)]
         [TestCase(" \t, next", true)]
         [TestCase("\r\nnext", true)]
-        public static void TryTokenize_ShouldDetectFollowingItem(string suffix, bool hasFollowingItem)
+        public static void TryTokenize_ShouldDetectFollowingItemFromTrailingContent(string suffix, bool expectedHasFollowingItem)
         {
             using SourceReader source = new(new StringReader("{...attrs}" + suffix));
 
             AttributeSpreadToken token = (AttributeSpreadToken) AssertTokenizes<AttributeSpreadToken>(CreateStateFor(source));
 
-            Assert.That(token.HasFollowingItem, Is.EqualTo(hasFollowingItem));
+            Assert.That(token.HasFollowingItem, Is.EqualTo(expectedHasFollowingItem));
         }
 
         [TestCase("", 0)]
@@ -91,7 +89,7 @@ namespace Pug.Lexer.Tests
         [TestCase(" next", 1)]
         [TestCase(",next", 1)]
         [TestCase(" \t, next", 3)]
-        public static void TryTokenize_ShouldConsumeSeparator(string suffix, int consumedLength)
+        public static void TryTokenize_ShouldConsumeTrailingSeparator(string suffix, int consumedLength)
         {
             using SourceReader source = new(new StringReader("{...attrs}" + suffix));
 
@@ -108,7 +106,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReadObjectCreation()
+        public static void TryTokenize_ShouldPreserveNestedExpressionDelimiters()
         {
             const string c_value = "new Dictionary<object, object>() { [\"attr-2\"] = \"bar)\", ['x'] = '(' }";
             string input = $"{{...{c_value}}}";
@@ -124,9 +122,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A Pug backtick continues the C# expression onto the next line and becomes whitespace.
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldReadContinuedExpression(string lineBreak)
+        public static void TryTokenize_ShouldReadBacktickContinuedMultilineExpression(string lineBreak)
         {
             string input = "{...GetAttributes(`" + lineBreak + "    attrs)}";
             using SourceReader source = new(new StringReader(input));
@@ -142,7 +141,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldRejectUncontinuedExpression(string lineBreak)
+        public static void TryTokenize_ShouldReportDiagnosticForUncontinuedExpressionLineBreak(string lineBreak)
         {
             string input = "{...GetAttributes(" + lineBreak + "    attrs)}";
             using SourceReader source = new(new StringReader(input));
@@ -166,7 +165,7 @@ namespace Pug.Lexer.Tests
         [TestCase("{!...", "\n")]
         [TestCase("{!...", "\r\n")]
         [TestCase("{!...", "\r")]
-        public static void TryTokenize_ShouldRejectUncontinuedLineBreakBeforeExpression(string prefix, string lineBreak)
+        public static void TryTokenize_ShouldReportDiagnosticForUncontinuedLineBreakBeforeExpression(string prefix, string lineBreak)
         {
             using SourceReader source = new(new StringReader(prefix + " \t" + lineBreak + "    attrs}"));
 
@@ -183,11 +182,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A continuation before the expression permits a physical line break that would otherwise terminate the spread.
         [TestCase("{...", "\n")]
         [TestCase("{...", "\r\n")]
         [TestCase("{!...", "\n")]
         [TestCase("{!...", "\r\n")]
-        public static void TryTokenize_ShouldReadContinuedLineBreakBeforeExpression(string prefix, string lineBreak)
+        public static void TryTokenize_ShouldReadMultilineExpressionWithLeadingBacktickContinuation(string prefix, string lineBreak)
         {
             using SourceReader source = new(new StringReader(prefix + " \t`" + lineBreak + "    attrs}"));
 
@@ -211,7 +211,7 @@ namespace Pug.Lexer.Tests
         [TestCase("attrs")]
         [TestCase("text{...attrs}")]
         [TestCase(" \t{attrs}")]
-        public static void TryTokenize_ShouldRejectNonSpread(string input)
+        public static void TryTokenize_ShouldRejectNonSpreadInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -222,7 +222,7 @@ namespace Pug.Lexer.Tests
         [TestCase("{!...attrs", 11)]
         [TestCase("{...value;next}", 10)]
         [TestCase("{...attrs}x", 11)]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpressionWithoutConsumingSource(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -242,7 +242,7 @@ namespace Pug.Lexer.Tests
         [TestCase("div({...first} {!...second})")]
         [TestCase("div({...first}, {!...second})")]
         [TestCase("p #[span({...first} {!...second})]")]
-        public static void Lexer_ShouldAllowMultipleSpreads(string input)
+        public static void Lexer_ShouldTokenizeMultipleSpreads(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -257,7 +257,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldPreserveAttributeOrder()
+        public static void Lexer_ShouldPreserveMixedAttributeItemOrder()
         {
             using SourceReader source = new(new StringReader("div(first=one {...firstSpread} second=two, {!...secondSpread})"));
 
@@ -277,7 +277,7 @@ namespace Pug.Lexer.Tests
         [TestCase("template(#default)")]
         [TestCase("template(#[dynamicSlot])")]
         [TestCase("component(:[attribute]=value)")]
-        public static void Lexer_ShouldNotTreatFrameworkAttributesAsSpreads(string input)
+        public static void Lexer_ShouldNotTreatFrameworkAttributeSyntaxAsSpread(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

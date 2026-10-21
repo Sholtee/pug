@@ -58,7 +58,7 @@ namespace Pug.Composition.Tests
         [TestCase("p Body")]
         [TestCase("\n//- Comment\np Body")]
         [TestCase("\n//- Comment\n")]
-        public static void Create_WithoutPreambleShouldPreserveAllLexerTokens(string text)
+        public static void Create_ShouldPreserveLexerTokensWithoutPreamble(string text)
         {
             using SourceReader source = new(new StringReader(text), new SourceDocument("Page.pug"));
             Token[] expected = [.. Lexer.Tokenize(source, new DiagnosticBag())];
@@ -76,8 +76,9 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Header extraction records normalized distinct imports and removes their preamble trivia from the body.
         [Test]
-        public static void Create_ShouldNormalizeAndDeduplicatePreambleUsings()
+        public static void Create_ShouldCanonicalizePreambleImports()
         {
             TokenizedTemplate template = Create("\n//- Before\nusing  System . Text  \n//- Between\nusing global::System . IO\nusing System.Text\n\np Body");
 
@@ -94,8 +95,9 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Import merging creates a new snapshot while preserving both source snapshots and the body.
         [Test]
-        public static void WithAdditionalImports_ShouldMergeDistinctNamesWithoutChangingSourceSnapshots()
+        public static void WithAdditionalImports_ShouldProduceMergedSnapshot()
         {
             TokenizedTemplate
                 template = Create("using System.Text\np Body"),
@@ -115,9 +117,10 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Once extends is recognized as a header, adjacent preamble trivia is not part of the body.
         [TestCase("")]
         [TestCase("using System.Text\n")]
-        public static void Create_ShouldExtractExtendsAndRemoveSurroundingPreambleTrivia(string usings)
+        public static void Create_ShouldExtractExtendsPreamble(string usings)
         {
             TokenizedTemplate template = Create(usings + "\n//- Before\nextends Layout.pug\n//- After\n\np Body");
 
@@ -138,7 +141,7 @@ namespace Pug.Composition.Tests
         [TestCase("using System.Text\n//- Comment\n")]
         [TestCase("extends Layout.pug")]
         [TestCase("using System.Text\nextends Layout.pug\n//- Comment\n")]
-        public static void Create_WithPreambleOnlyShouldRetainOneEndOfSourceToken(string text)
+        public static void Create_ShouldRetainSingleEndTokenForPreambleOnly(string text)
         {
             TokenizedTemplate template = Create(text);
 
@@ -147,7 +150,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("p Body\n")]
         [TestCase("// Visible\n")]
-        public static void Create_AfterOrdinaryContentShouldLeaveExtendsInBody(string prefix)
+        public static void Create_ShouldLeaveLateExtendsInBody(string prefix)
         {
             TokenizedTemplate template = Create(prefix + "extends Layout.pug");
 
@@ -163,7 +166,7 @@ namespace Pug.Composition.Tests
 
         [TestCase("p Body\n")]
         [TestCase("// Visible\n")]
-        public static void Create_AfterOrdinaryContentShouldKeepUsingAsOrdinaryTag(string prefix)
+        public static void Create_ShouldKeepLateUsingAsTag(string prefix)
         {
             TokenizedTemplate template = Create(prefix + "using System.Text");
 
@@ -172,14 +175,15 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Usings, Is.Empty);
-                    Assert.That(template.GetBody().OfType<TagToken>().Any(static tag => tag.Value == "using"), Is.True);
+                    Assert.That(template.GetBody().OfType<TagToken>().Select(static tag => tag.Value), Does.Contain("using"));
                 }
             );
         }
 
+        // The inheritance header ends preamble recognition, so later directives are ordinary body content.
         [TestCase("using System.Text", typeof(TagToken))]
         [TestCase("extends Other.pug", typeof(ExtendsToken))]
-        public static void Create_AfterExtendsShouldKeepFollowingContentInBody(string text, Type tokenType)
+        public static void Create_ShouldKeepContentAfterExtendsInBody(string text, Type tokenType)
         {
             TokenizedTemplate template = Create("extends Layout.pug\n//- Comment\n" + text);
 
@@ -195,7 +199,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldPreserveDocumentAndLocationsAfterRemovingPreamble()
+        public static void Create_ShouldPreserveSourceSpansAfterPreambleRemoval()
         {
             SourceDocument document = new("LogicalPage.pug", Path.GetFullPath("Page.pug"));
             using SourceReader source = new(new StringReader("using System.Text\nextends Layout.pug\np Body"), document);
@@ -228,7 +232,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Create_ShouldReportEachInvalidImport()
+        public static void Create_ShouldReportAllInvalidImports()
         {
             SourceDocument document = new("Invalid.pug");
             using SourceReader source = new(new StringReader("using System..Text\nusing System.Linq\nusing\np Body"), document);
@@ -342,10 +346,12 @@ namespace Pug.Composition.Tests
         public static void GetBody_ShouldNormalizeBlockBodies(string source, string expected) =>
             Assert.That(Render(Create(source)), Is.EqualTo(expected));
 
-        [TestCase("block content\n  p Body", "p Body\n")]
-        public static void GetBody_AfterCancellationShouldRemainUsable(string source, string expected)
+        [Test]
+        public static void GetBody_ShouldRemainUsableAfterCanceledNormalization()
         {
-            TokenizedTemplate template = Create(source);
+            const string c_source = "block content\n  p Body";
+            const string c_expected = "p Body\n";
+            TokenizedTemplate template = Create(c_source);
             CancellationToken cancellation = new(canceled: true);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => template.GetBody(cancellation))!;
@@ -355,13 +361,13 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
-                    Assert.That(Render(template), Is.EqualTo(expected));
+                    Assert.That(Render(template), Is.EqualTo(c_expected));
                 }
             );
         }
 
         [Test]
-        public static void BlockSlot_ShouldPreservePreviouslyPublishedBody()
+        public static void Apply_ShouldPreservePublishedBody()
         {
             TokenizedTemplate
                 template = Create("main\n  block content\n    p Default\nfooter"),
@@ -380,10 +386,11 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Applying a block operation publishes a new snapshot without mutating either input snapshot.
         [TestCase("block", "main\n  section\n    p Child\nfooter\n")]
         [TestCase("append", "main\n  p Root\n  section\n    p Child\nfooter\n")]
         [TestCase("prepend", "main\n  section\n    p Child\n  p Root\nfooter\n")]
-        public static void BlockSlot_ShouldApplyOperationWithoutChangingSourceSnapshots(string directive, string expected)
+        public static void Apply_ShouldProduceIndependentSnapshot(string directive, string expected)
         {
             TokenizedTemplate
                 template = Create("main\n  block content\n    p Root\nfooter"),
@@ -402,10 +409,11 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // The incoming declaration selects replace, append, or prepend behavior regardless of the target declaration.
         [TestCase("append", "block", "p Child\n")]
         [TestCase("prepend", "append", "p Root\np Child\n")]
         [TestCase("append", "prepend", "p Child\np Root\n")]
-        public static void BlockSlot_ShouldUseOperationDeclarationMode(string targetDirective, string operationDirective, string expected)
+        public static void Apply_ShouldUseOperationMode(string targetDirective, string operationDirective, string expected)
         {
             TokenizedTemplate
                 template = Create($"{targetDirective} content\n  p Root"),
@@ -417,7 +425,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void BlockSlot_ShouldPreserveTargetDeclarationAndTemplateMetadata(string directive)
+        public static void Apply_ShouldPreserveTemplateMetadata(string directive)
         {
             TokenizedTemplate
                 template = Create("using System.Text\nextends Layout.pug\nblock content\n  p Root"),
@@ -441,7 +449,7 @@ namespace Pug.Composition.Tests
         [TestCase("block", "p Before\np After\n")]
         [TestCase("append", "p Before\np Root\np After\n")]
         [TestCase("prepend", "p Before\np Root\np After\n")]
-        public static void BlockSlot_ShouldApplyEmptyOperationBodies(string directive, string expected)
+        public static void Apply_ShouldRespectModeForEmptyOperation(string directive, string expected)
         {
             TokenizedTemplate
                 template = Create("p Before\nblock content\n  p Root\np After"),
@@ -453,7 +461,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void BlockSlot_ShouldPopulateEmptyTargetBodies(string directive)
+        public static void Apply_ShouldPopulateEmptyTarget(string directive)
         {
             TokenizedTemplate
                 template = Create("main\n  block content\nfooter"),
@@ -462,11 +470,12 @@ namespace Pug.Composition.Tests
             Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo("main\n  p Child\nfooter\n"));
         }
 
+        // Empty nested declarations must survive an outer edit so a later inheritance layer can target them.
         [TestCase("append", false, "p Root\np Child\n")]
         [TestCase("prepend", false, "p Child\np Root\n")]
         [TestCase("append", true, "p Child\np Root\n")]
         [TestCase("prepend", true, "p Root\np Child\n")]
-        public static void BlockSlot_ShouldRetainEmptyNestedBlocksForLaterReplacement(string directive, bool nestedInTarget, string expected)
+        public static void Apply_ShouldRetainReplaceableEmptyNestedBlock(string directive, bool nestedInTarget, string expected)
         {
             TokenizedTemplate
                 template = Create(nestedInTarget ? "block content\n  block nested" : "block content\n  p Root"),
@@ -482,7 +491,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void BlockSlot_ShouldPropagateCancellation(string directive)
+        public static void Apply_ShouldPropagateCancellation(string directive)
         {
             TokenizedTemplate
                 template = Create("block content\n  p Root"),
@@ -497,8 +506,9 @@ namespace Pug.Composition.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation));
         }
 
+        // Each replacement invalidates the old slot collection, so the next edit must use the new snapshot's slots.
         [Test]
-        public static void IncludeSlot_ShouldReplaceIncludesUsingSlotsFromTheUpdatedSnapshot()
+        public static void Replace_ShouldUseUpdatedSlotsForSequentialEdits()
         {
             TokenizedTemplate
                 template = Create("using System\nextends Layout.pug\nblock content\n  section\n    include First.pug\n  include Second.pug\np After"),
@@ -524,7 +534,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void IncludeSlot_ShouldIndexInsertedIncludesInTheNewSnapshot()
+        public static void Replace_ShouldIndexInsertedInclude()
         {
             TokenizedTemplate
                 template = Create("include First.pug"),
@@ -535,9 +545,10 @@ namespace Pug.Composition.Tests
             Assert.That(result.Includes.Select(include => ((IncludeToken) include.Declaration).Value), Is.EqualTo(new[] { "Nested.pug" }));
         }
 
+        // Reindexing must rebind shifted include slots and keep them usable for subsequent replacements.
         [TestCase("", "\n")]
         [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n")]
-        public static void IncludeSlot_ShouldRetainSurroundingIncludesInTheUpdatedSnapshot(string contentSource, string expectedContent)
+        public static void Replace_ShouldKeepSurroundingIncludesOperable(string contentSource, string expectedContent)
         {
             TokenizedTemplate
                 template = Create("include Before.pug\ninclude Target.pug\ninclude After.pug"),
@@ -571,9 +582,10 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Reindexing must rebind shifted block slots and keep them usable for subsequent operations.
         [TestCase("", "")]
         [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n")]
-        public static void IncludeSlot_ShouldRetainSurroundingBlocksInTheUpdatedSnapshot(string contentSource, string expectedContent)
+        public static void Replace_ShouldKeepSurroundingBlocksOperable(string contentSource, string expectedContent)
         {
             TokenizedTemplate
                 template = Create("block before\n  p Original before\ninclude Target.pug\nblock after\n  p Original after"),
@@ -607,9 +619,10 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Reindexing must rebind shifted mixin slots without changing the declarations they publish.
         [TestCase("")]
         [TestCase("section\n  p Content\np Extra")]
-        public static void IncludeSlot_ShouldRetainSurroundingTopLevelMixinsInTheUpdatedSnapshot(string contentSource)
+        public static void Replace_ShouldKeepSurroundingMixinsOperable(string contentSource)
         {
             TokenizedTemplate
                 template = Create("mixin before()\n  p Before\ninclude Target.pug\nmixin after()\n  p After\np End"),
@@ -635,7 +648,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void IncludeSlot_ShouldPreserveTemplateMetadataAfterReplacement()
+        public static void Replace_ShouldPreserveTemplateMetadata()
         {
             TokenizedTemplate
                 template = Create("using System..Text\nusing System.Linq\nextends Layout.pug\ninclude Target.pug"),
@@ -657,7 +670,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void IncludeSlot_ShouldPropagateCancellation()
+        public static void Replace_ShouldPropagateCancellation()
         {
             TokenizedTemplate
                 template = Create("include First.pug"),
@@ -665,13 +678,19 @@ namespace Pug.Composition.Tests
             using CancellationTokenSource cancellation = new();
             cancellation.Cancel();
 
-            Assert.Throws<OperationCanceledException>(() => template.Includes[0].Replace(content.GetBody(), cancellation.Token));
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
+            (
+                () => template.Includes[0].Replace(content.GetBody(), cancellation.Token)
+            )!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
         }
 
+        // Incremental reindexing across nested declarations must produce the same indexes as a full scan.
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void BlockSlot_EditingNestedBodiesShouldUpdateIndexesToMatchFullScan(string directive)
+        public static void Apply_ShouldMatchFreshIndexesAfterNestedEdit(string directive)
         {
             TokenizedTemplate
                 template = Create("include Before.pug\nmain\n  block content\n    block original\n      include Original.pug\nmixin after()\n  include After.pug"),
@@ -682,8 +701,9 @@ namespace Pug.Composition.Tests
             AssertIndexesMatchFreshScan(updated);
         }
 
+        // Removing a body changes later indexes but must not change their full-scan interpretation.
         [Test]
-        public static void BlockSlot_ClearingBlockBodyShouldUpdateIndexesToMatchFullScan()
+        public static void Apply_ShouldMatchFreshIndexesAfterClearingBody()
         {
             TokenizedTemplate
                 template = Create("p Before\nblock first\n  p First\nblock second\n  p Second\np After\n"),
@@ -694,9 +714,10 @@ namespace Pug.Composition.Tests
             AssertIndexesMatchFreshScan(updated);
         }
 
+        // Prefix insertion shifts every existing range; the optimized indexes must still match a full scan.
         [TestCase("mixin retained()")]
         [TestCase("mixin retained()\n  include Retained.pug\n  block nested\n    p Nested")]
-        public static void MixinSlot_PrependingMixinShouldUpdateIndexesToMatchFullScan(string declaration)
+        public static void Prepend_ShouldMatchFreshIndexes(string declaration)
         {
             TokenizedTemplate
                 template = Create("include Before.pug\nblock content\n  include Content.pug\nmixin after()\n  p After"),
@@ -707,8 +728,9 @@ namespace Pug.Composition.Tests
             AssertIndexesMatchFreshScan(updated);
         }
 
+        // A bodyless declaration contributes no trailing layout token, so insertion must synthesize a sourced separator.
         [Test]
-        public static void MixinSlot_WithoutBodyShouldSeparateDeclarationFromTarget()
+        public static void Prepend_ShouldSeparateBodylessDeclarationFromTarget()
         {
             TokenizedTemplate
                 template = Create("include Target.pug"),

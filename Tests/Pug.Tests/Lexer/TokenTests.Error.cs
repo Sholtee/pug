@@ -14,6 +14,7 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class ErrorTokenTests : TokenTest
     {
+        // A candidate line is a boundary only at an established sibling or ancestor indentation level.
         [TestCase("\n", 0, true)]
         [TestCase("\n", 2, true)]
         [TestCase("\n", 4, true)]
@@ -24,7 +25,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", 4, true)]
         [TestCase("\r\n", 1, false)]
         [TestCase("\r\n", 3, false)]
-        public static void Recover_ShouldResumeAtKnownLevels(string lineBreak, int candidateIndent, bool knownIndent)
+        public static void RecoverToStatementBoundary_ShouldStopOnlyAtKnownIndentationLevel(string lineBreak, int candidateIndent, bool knownIndent)
         {
             string candidate = new string(' ', candidateIndent) + "candidate";
             using SourceReader source = new(new StringReader($"bad{lineBreak}{candidate}{lineBreak}next"));
@@ -42,7 +43,6 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(1, 1), expectedEnd)));
-                    // Layout tokenization must receive the line break before the next statement.
                     Assert.That(source.ReadToEnd(), Is.EqualTo(expectedRemaining));
                 }
             );
@@ -56,7 +56,7 @@ namespace Pug.Lexer.Tests
         [TestCase(null, "\t ", false)]
         [TestCase(null, "  ", true)]
         [TestCase(null, "\t\t", true)]
-        public static void Recover_ShouldRequireConsistentIndentation(char? indentCharacter, string candidateIndentation, bool consistent)
+        public static void RecoverToStatementBoundary_ShouldStopOnlyWhenIndentationStyleIsConsistent(char? indentCharacter, string candidateIndentation, bool consistent)
         {
             string candidate = candidateIndentation + "candidate";
             using SourceReader source = new(new StringReader($"bad\n{candidate}\nnext"));
@@ -82,7 +82,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\n", "  ")]
         [TestCase("\r\n", "")]
         [TestCase("\r\n", "  ")]
-        public static void Recover_ShouldIncludeBlankLines(string lineBreak, string blankLine)
+        public static void RecoverToStatementBoundary_ShouldIncludeBlankLinesInRecoveredRegion(string lineBreak, string blankLine)
         {
             using SourceReader source = new(new StringReader($"bad{lineBreak}{blankLine}{lineBreak}next"));
 
@@ -98,9 +98,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // An established indentation level is still nested content when it exceeds the recovery level.
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void Recover_ShouldIncludeDeeperLines(string lineBreak)
+        public static void RecoverToStatementBoundary_ShouldIncludeDeeperKnownIndentationInRecoveredRegion(string lineBreak)
         {
             using SourceReader source = new(new StringReader($"bad{lineBreak}    nested{lineBreak}  next"));
             LexerState state = CreateStateFor(source);
@@ -114,16 +115,16 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Even a known indentation level is nested content when it exceeds the recovery level.
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 11)));
                     Assert.That(source.ReadToEnd(), Is.EqualTo($"{lineBreak}  next"));
                 }
             );
         }
 
+        // Recovery observes indentation state but leaves its mutation to subsequent layout tokenization.
         [TestCase(null)]
         [TestCase(' ')]
-        public static void Recover_ShouldPreserveIndentation(char? indentCharacter)
+        public static void RecoverToStatementBoundary_ShouldPreserveExistingIndentationState(char? indentCharacter)
         {
             using SourceReader source = new(new StringReader("bad\n  next"));
             LexerState state = CreateStateFor(source);
@@ -137,7 +138,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Recovery leaves stack updates and indentation-style selection to layout tokenization.
                     Assert.That(state.Indentation.CurrentIndent, Is.EqualTo(4));
                     Assert.That(state.Indentation.NextIndent, Is.EqualTo(2));
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(indentCharacter));
@@ -149,7 +149,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", "`", true)]
         [TestCase("\n", "` ", false)]
         [TestCase("\r\n", "` ", false)]
-        public static void Recover_ShouldHonorTrailingBackticks(string lineBreak, string suffix, bool continued)
+        public static void RecoverToStatementBoundary_ShouldContinueOnlyForTrailingBacktick(string lineBreak, string suffix, bool continued)
         {
             using SourceReader source = new(new StringReader($"bad{suffix}{lineBreak}continued{lineBreak}next"));
             LexerState state = CreateStateFor(source);
@@ -168,9 +168,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Unsupported lone carriage returns advance the source column without establishing a line boundary.
         [TestCase("\r")]
         [TestCase("\r\r")]
-        public static void Recover_ShouldSkipLoneCarriageReturns(string carriageReturns)
+        public static void RecoverToStatementBoundary_ShouldAdvanceColumnPastLoneCarriageReturns(string carriageReturns)
         {
             using SourceReader source = new(new StringReader($"bad{carriageReturns}lost\nnext"));
 
@@ -180,7 +181,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Unsupported lone carriage returns advance the column, not the line.
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 8 + carriageReturns.Length)));
                     Assert.That(source.ReadToEnd(), Is.EqualTo("\nnext"));
                 }
@@ -192,7 +192,7 @@ namespace Pug.Lexer.Tests
         [TestCase("bad\n", 2, 1)]
         [TestCase("bad\r\n\t", 2, 2)]
         [TestCase("bad\r", 1, 5)]
-        public static void Recover_ShouldReachEndOfSource(string input, int endLine, int endColumn)
+        public static void RecoverToStatementBoundary_ShouldEndRecoveredRegionAtEndOfSource(string input, int endLine, int endColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -209,7 +209,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Recover_ShouldCancelBeforeConsumingSource()
+        public static void RecoverToStatementBoundary_ShouldThrowForPreCanceledTokenBeforeConsumingSource()
         {
             using SourceReader source = new(new StringReader("bad\nnext"));
             using CancellationTokenSource cancellation = new();
@@ -232,8 +232,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A failed tokenizer may consume part of a damaged statement after saving the attempt start.
         [Test]
-        public static void Recover_ShouldPreserveAttemptStart()
+        public static void RecoverToStatementBoundary_ShouldPreserveOriginalAttemptStart()
         {
             SourceDocument document = new("template", "template.pug");
             using SourceReader source = new(new StringReader("prefix bad\nnext"), document);
@@ -243,7 +244,6 @@ namespace Pug.Lexer.Tests
 
             ErrorToken token = ErrorToken.RecoverToStatementBoundary(CreateStateFor(source), errorStart, 0, default);
 
-            // A failed tokenizer may already have consumed part of the damaged statement.
             Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 8), new SourceLocation(1, 11))));
         }
 

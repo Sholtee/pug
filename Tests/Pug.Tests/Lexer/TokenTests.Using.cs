@@ -19,7 +19,7 @@ namespace Pug.Lexer.Tests
         [TestCase("using  System.Collections.Generic  ", "System.Collections.Generic")]
         [TestCase("using\tSystem.Text", "System.Text")]
         [TestCase("using \tglobal::System.Text\t", "global::System.Text")]
-        public static void TryTokenize_ShouldReturnUsingToken(string input, string namespaceName)
+        public static void TryTokenize_ShouldReturnExpectedToken(string input, string namespaceName)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -62,11 +62,25 @@ namespace Pug.Lexer.Tests
         [TestCase("usingNamespace")]
         [TestCase(" using System")]
         [TestCase("-using System")]
-        public static void TryTokenize_ShouldRejectNonUsingToken(string input)
+        public static void TryTokenize_ShouldRejectNonMatchingInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<UsingToken>(CreateStateFor(source));
+        }
+
+        [TestCase("using System;", "System;")]
+        [TestCase("using   System  ;", "System  ;")]
+        [TestCase("using static System.Math", "static System.Math")]
+        [TestCase("using Alias = System.Text", "Alias = System.Text")]
+        [TestCase("using System..Text", "System..Text")]
+        public static void TryTokenize_ShouldRetainInvalidNamespaceForRecovery(string input, string namespaceName)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
+
+            Assert.That(token.Value.ToFullString(), Is.EqualTo(namespaceName));
         }
 
         [TestCase("using System;", 13)]
@@ -74,17 +88,16 @@ namespace Pug.Lexer.Tests
         [TestCase("using static System.Math", 7)]
         [TestCase("using Alias = System.Text", 13)]
         [TestCase("using System..Text", 14)]
-        public static void TryTokenize_ShouldRetainInvalidNamespace(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidNamespaceDiagnosticAtInvalidSyntax(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Value.ContainsDiagnostics, Is.True);
                     Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
@@ -93,7 +106,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("using System /* comment */ ;", 28)]
         [TestCase("using /* leading */ System /* first */ /* second */ ;", 53)]
-        public static void TryTokenize_ShouldReportTrailingTokenAfterComments(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportTrailingTokenLocationAfterComments(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -102,8 +115,9 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
 
+        // The source starts after pre-consumed text, so the diagnostic location must remain document-relative.
         [Test]
-        public static void TryTokenize_ShouldReportNamespaceErrorAtSourceLocation()
+        public static void TryTokenize_ShouldReportAbsoluteDiagnosticLocationAfterPriorLines()
         {
             using SourceReader source = new(new StringReader("p\n  using System;"));
             source.Consume(4);
@@ -113,16 +127,11 @@ namespace Pug.Lexer.Tests
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 15)));
         }
 
-        [TestCase("using System;", "")]
-        [TestCase("using System;", "\n")]
-        [TestCase("using System;", "\r\n")]
-        [TestCase("using ", "")]
-        [TestCase("using ", "\n")]
-        [TestCase("using ", "\r\n")]
-        public static void TryTokenize_ShouldConsumeInvalidImport(string input, string lineBreak)
+        [TestCase("using System;")]
+        [TestCase("using ")]
+        public static void TryTokenize_ShouldConsumeEntireInvalidStatementAtEndOfInput(string input)
         {
-            string suffix = lineBreak.Length is 0 ? string.Empty : lineBreak + "p Next";
-            using SourceReader source = new(new StringReader(input + suffix));
+            using SourceReader source = new(new StringReader(input));
 
             UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
 
@@ -133,9 +142,44 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                }
+            );
+        }
+
+        [TestCase("using System;", "\n")]
+        [TestCase("using System;", "\r\n")]
+        [TestCase("using ", "\n")]
+        [TestCase("using ", "\r\n")]
+        public static void TryTokenize_ShouldLeaveRemainderUnreadAfterInvalidStatement(string input, string lineBreak)
+        {
+            string suffix = lineBreak + "p Next";
+            using SourceReader source = new(new StringReader(input + suffix));
+
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(source.Read(0, suffix.Length).ToString(), Is.EqualTo(suffix));
                 }
             );
+        }
+
+        [TestCase("using")]
+        [TestCase("using ")]
+        [TestCase("using  ")]
+        [TestCase("using \t")]
+        [TestCase("using\n")]
+        [TestCase("using\r\n")]
+        public static void TryTokenize_ShouldRepresentMissingNamespaceWithMissingSyntax(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
+
+            Assert.That(token.Value.IsMissing, Is.True);
         }
 
         [TestCase("using", 6)]
@@ -144,50 +188,26 @@ namespace Pug.Lexer.Tests
         [TestCase("using \t", 8)]
         [TestCase("using\n", 6)]
         [TestCase("using\r\n", 6)]
-        public static void TryTokenize_ShouldRetainMissingNamespace(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportMissingNamespaceDiagnosticAtValueLocation(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(token.Value.IsMissing, Is.True);
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
         }
 
-        [Test]
-        public static void Tokenize_ShouldKeepImportsInPreamble()
-        {
-            const string c_input = """
-
-                using System
-
-                //- namespaces
-                using System.Linq
-                """;
-
-            using SourceReader source = new(new StringReader(c_input));
-
-            string[]
-                namespaces = Tokenize(source)
-                    .OfType<UsingToken>()
-                    .Select(static token => token.Value.ToFullString())
-                    .ToArray(),
-                expected = ["System", "System.Linq"];
-
-            Assert.That(namespaces, Is.EqualTo(expected));
-        }
-
         [TestCase("using System..Text")]
         [TestCase("using")]
         [TestCase("using /* comment */")]
-        public static void Tokenize_InvalidImportShouldKeepFollowingImportsInPreamble(string invalidImport)
+        public static void Tokenize_ShouldKeepFollowingImportInPreambleAfterInvalidImport(string invalidImport)
         {
             using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
             DiagnosticBag diagnostics = new();
@@ -201,14 +221,38 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(imports, Has.Length.EqualTo(2));
                     Assert.That(imports.Last().Value.ToFullString(), Is.EqualTo("System.Linq"));
-                    Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "p" }));
-                    Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                 }
             );
         }
 
+        [TestCase("using System..Text")]
+        [TestCase("using")]
+        [TestCase("using /* comment */")]
+        public static void Tokenize_ShouldAllowFollowingBodyStatementAfterInvalidPreambleImport(string invalidImport)
+        {
+            using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "p" }));
+        }
+
+        [TestCase("using System..Text")]
+        [TestCase("using")]
+        [TestCase("using /* comment */")]
+        public static void Tokenize_ShouldNotProduceRecoveryTokenForInvalidPreambleImport(string invalidImport)
+        {
+            using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
+        }
+
         [Test]
-        public static void Tokenize_ShouldReportEachInvalidImport()
+        public static void Tokenize_ShouldReportEachInvalidImportDiagnostic()
         {
             using SourceReader source = new(new StringReader("using System..Text\nusing\nusing System.Linq"));
             DiagnosticBag diagnostics = new();
@@ -224,7 +268,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("doctype html")]
         [TestCase("p Body")]
-        public static void Tokenize_ShouldTreatUsingAsTagAfterPreamble(string body)
+        public static void Tokenize_ShouldTreatStatementAsTagAfterPreamble(string body)
         {
             using SourceReader source = new(new StringReader(body + "\nusing System"));
 

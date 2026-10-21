@@ -44,7 +44,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldStripHolderIndent()
+        public static void TryTokenize_ShouldStripParentIndent()
         {
             using SourceReader source = new(new StringReader("\n    first\n      second\n  sibling"));
 
@@ -76,7 +76,7 @@ namespace Pug.Lexer.Tests
         [TestCase(0, "")]
         [TestCase(2, "  ")]
         [TestCase(2, "")]
-        public static void TryTokenize_ShouldStopAtDedent(int parentIndent, string siblingIndent)
+        public static void TryTokenize_ShouldLeaveDedentedSiblingUnread(int parentIndent, string siblingIndent)
         {
             string suffix = "\n" + siblingIndent + "sibling";
             using SourceReader source = new(new StringReader("\n    text" + suffix));
@@ -89,7 +89,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#{name}")]
         [TestCase("!{name}")]
         [TestCase("#[strong name]")]
-        public static void TryTokenize_ShouldStopBeforeInterpolation(string interpolation)
+        public static void TryTokenize_ShouldLeaveInterpolationStartUnread(string interpolation)
         {
             using SourceReader source = new(new StringReader("\n  Hello " + interpolation));
 
@@ -126,7 +126,7 @@ namespace Pug.Lexer.Tests
         [TestCase(@"\#{name}", "#{name}")]
         [TestCase(@"\!{name}", "!{name}")]
         [TestCase(@"\#[strong name]", "#[strong name]")]
-        public static void TryTokenize_ShouldUnescapeInterpolation(string input, string expected)
+        public static void TryTokenize_ShouldUnescapeInterpolationStart(string input, string expected)
         {
             using SourceReader source = new(new StringReader("\n  " + input));
 
@@ -137,7 +137,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldNormalizeLineBreaks(string lineBreak)
+        public static void TryTokenize_ShouldNormalizeSupportedLineBreaks(string lineBreak)
         {
             using SourceReader source = new(new StringReader(lineBreak + "  first" + lineBreak + "  second"));
 
@@ -147,7 +147,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReadToEndOfSource()
+        public static void TryTokenize_ShouldReadTextAtEndOfSource()
         {
             using SourceReader source = new(new StringReader("\n  text"));
 
@@ -163,6 +163,7 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Pipeless text indentation is content; it must not establish the structural indentation character.
         [Test]
         public static void TryTokenize_ShouldLeaveIndentCharacterUnset()
         {
@@ -174,6 +175,7 @@ namespace Pug.Lexer.Tests
             Assert.That(state.Indentation.IndentCharacter, Is.Null);
         }
 
+        // After interpolation, a sibling-level line belongs to layout rather than the current pipeless-text block.
         [Test]
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
@@ -187,7 +189,7 @@ namespace Pug.Lexer.Tests
         [TestCase("#{name}")]
         [TestCase("!{name}")]
         [TestCase("#[strong name]")]
-        public static void TryTokenize_ShouldRejectInterpolation(string input)
+        public static void TryTokenize_ShouldRejectInterpolationAtCurrentPosition(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -195,7 +197,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldRejectEndOfSource()
+        public static void TryTokenize_ShouldRejectEndOfSourceAtCurrentPosition()
         {
             using SourceReader source = new(new StringReader(string.Empty));
 
@@ -203,7 +205,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportUnsupportedLineEnding()
+        public static void TryTokenize_ShouldReportUnsupportedLineEndingForBareCarriageReturn()
         {
             using SourceReader source = new(new StringReader("\n  text\rnext"));
 

@@ -163,12 +163,12 @@ namespace Pug.Lexer.Tests
             get
             {
                 foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
-                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize_ShouldMatchSnapshot) + $"({Path.GetFileName(pugFile)})");
+                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize_ShouldMatchPugFileSnapshot) + $"({Path.GetFileName(pugFile)})");
             }
         }
 
         [TestCaseSource(nameof(FileCases))]
-        public void Tokenize_ShouldMatchSnapshot(string pugFile)
+        public void Tokenize_ShouldMatchPugFileSnapshot(string pugFile)
         {
             JsonNode?
                 actual = CreateSnapshot(pugFile),

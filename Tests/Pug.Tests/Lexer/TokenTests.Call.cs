@@ -52,7 +52,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+ list(items)", "list", "items")]
         [TestCase("+list  ", "list", null)]
         [TestCase("+list(items)\t ", "list", "items")]
-        public static void TryTokenize_ShouldReturnCallToken(string input, string name, string? arguments)
+        public static void TryTokenize_ShouldProduceExpectedTokenForSupportedSyntax(string input, string name, string? arguments)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -62,7 +62,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldLeaveTextAfterName()
+        public static void TryTokenize_ShouldLeaveTextAfterNameUnread()
         {
             const string c_input = "+list text";
             int tokenEnd = c_input.IndexOf(" text", StringComparison.Ordinal);
@@ -76,7 +76,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("  ")]
         [TestCase("\t")]
-        public static void TryTokenize_ShouldAllowWhitespaceBeforeArguments(string whitespace)
+        public static void TryTokenize_ShouldAcceptWhitespaceBeforeArguments(string whitespace)
         {
             string input = $"+list{whitespace}(items)";
 
@@ -86,7 +86,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldHandleNestedArguments()
+        public static void TryTokenize_ShouldNotEndArgumentListAtNestedDelimiters()
         {
             const string c_arguments = "items[GetIndex(\"not ]\")], \"not )\"";
             string input = $"+list({c_arguments}) next";
@@ -100,7 +100,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveArgumentsContainingNestedCommas()
+        public static void TryTokenize_ShouldKeepNestedCommasWithinArgumentExpressions()
         {
             const string c_arguments = "first: (1, 2), second: new[] { 3, 4 }, item => (item, 5)";
             string[] expected = ["(1, 2)", "new[] { 3, 4 }", "item => (item, 5)"];
@@ -123,7 +123,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("+list")]
         [TestCase("+list()")]
-        public static void TryTokenize_ShouldHaveNoArgumentExpressions(string input)
+        public static void TryTokenize_ShouldProduceNoArgumentExpressionsForZeroArguments(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -133,7 +133,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldPreserveArgumentSpans()
+        public static void TryTokenize_ShouldPreserveArgumentExpressionSourceSpans()
         {
             using SourceReader source = new(new StringReader("\n  + list ( first: items, count + 1 )"));
             source.Consume(3);
@@ -168,7 +168,7 @@ namespace Pug.Lexer.Tests
 
         [Test]
         [Combinatorial]
-        public static void TryTokenize_ShouldConsumeWhitespaceBeforeLineEnd([Values("", "(items)")] string arguments, [Values("\n", "\r\n")] string lineBreak)
+        public static void TryTokenize_ShouldConsumeTrailingWhitespaceBeforeLineEnd([Values("", "(items)")] string arguments, [Values("\n", "\r\n")] string lineBreak)
         {
             string call = $"+list{arguments}\t ";
             using SourceReader source = new(new StringReader(call + lineBreak + "p next"));
@@ -186,9 +186,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A lone carriage return is not a line boundary, so preceding whitespace remains unread.
         [TestCase("")]
         [TestCase("(items)")]
-        public static void TryTokenize_ShouldLeaveWhitespaceBeforeCarriageReturn(string arguments)
+        public static void TryTokenize_ShouldLeaveTrailingWhitespaceBeforeBareCarriageReturnUnread(string arguments)
         {
             string call = $"+list{arguments}";
             const string c_remaining = "\t \rnext";
@@ -206,9 +207,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInArguments_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInArguments_WithCrLf")]
-        public static void TryTokenize_ShouldRejectLineBreaksInArguments(string lineBreak)
+        // Line breaks invalidate the argument list; the reported error leaves the source untouched.
+        [TestCase("\n", TestName = "TryTokenize_ShouldReportInvalidExpressionForLfInArguments")]
+        [TestCase("\r\n", TestName = "TryTokenize_ShouldReportInvalidExpressionForCrLfInArguments")]
+        public static void TryTokenize_ShouldReportInvalidExpressionForLineBreakInArguments(string lineBreak)
         {
             string arguments = "items" + lineBreak + "next";
             string input = $"+list({arguments})";
@@ -229,13 +231,14 @@ namespace Pug.Lexer.Tests
         [TestCase("+\nlist")]
         [TestCase("+@list")]
         [TestCase("list")]
-        public static void TryTokenize_ShouldRejectNonCallToken(string input)
+        public static void TryTokenize_ShouldNotMatchNonCallInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<CallToken>(CreateStateFor(source));
         }
 
+        // Tag-style continuations are invalid after a mixin call; recovery consumes the rejected remainder.
         [TestCase("+button(\"Save\")(class='primary large' id='save-btn' data-action='save')", "(class")]
         [TestCase("+button().primary", ".primary")]
         [TestCase("+button.primary", ".primary")]
@@ -246,7 +249,7 @@ namespace Pug.Lexer.Tests
         [TestCase("+button text", " text")]
         [TestCase("+button= value", "= value")]
         [TestCase("+button.\n  text", ".\n  text")]
-        public static void Lexer_ShouldRejectContinuationsAfterMixinCall(string input, string remaining)
+        public static void Tokenize_ShouldReportLayoutErrorForTagStyleContinuation(string input, string remaining)
         {
             int remainingStart = input.IndexOf(remaining, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
@@ -272,7 +275,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldParseMultipleArguments()
+        public static void Tokenize_ShouldPreserveInputListForMultipleArguments()
         {
             const string c_arguments = "\"Save\", \"primary large\", \"save-btn\", \"save\"";
             const string c_input = "+button(" + c_arguments + ")";
@@ -284,7 +287,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldAllowIndentedCallerBlock()
+        public static void Tokenize_ShouldAcceptIndentedCallerBlock()
         {
             const string c_input = "+button()\n  p text";
             using SourceReader source = new(new StringReader(c_input));
@@ -311,7 +314,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldRejectUnclosedArguments()
+        public static void TryTokenize_ShouldReportInvalidExpressionForUnclosedArguments()
         {
             using SourceReader source = new(new StringReader("+list("));
 
@@ -323,7 +326,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldRejectInvalidArguments()
+        public static void TryTokenize_ShouldReportInvalidExpressionForMalformedArguments()
         {
             using SourceReader source = new(new StringReader("+list(items,, count)"));
 

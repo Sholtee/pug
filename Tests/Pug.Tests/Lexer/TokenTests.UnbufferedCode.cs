@@ -41,8 +41,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // A trailing C# line comment must not consume the statement terminator for the Pug code line.
         [Test]
-        public static void TryTokenize_ShouldTerminateAfterLineComment()
+        public static void TryTokenize_ShouldKeepStatementTerminatedAfterTrailingLineComment()
         {
             using SourceReader source = new(new StringReader("- Foo() // comment"));
 
@@ -55,7 +56,7 @@ namespace Pug.Lexer.Tests
         [TestCase("", "\r\n")]
         [TestCase(" \t", "\n")]
         [TestCase(" \t", "\r\n")]
-        public static void TryTokenize_ShouldStopInlineBeforeLineBreak(string trailingWhitespace, string lineBreak)
+        public static void TryTokenize_ShouldStopInlineStatementBeforeFollowingPugLine(string trailingWhitespace, string lineBreak)
         {
             string line = "- var x = 10" + trailingWhitespace;
             using SourceReader source = new(new StringReader(line + lineBreak + "p= x"));
@@ -73,9 +74,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Roslyn represents the missing body of these otherwise valid embedded statements as an empty statement.
         [TestCase("- if (condition)", typeof(IfStatementSyntax))]
         [TestCase("- while (condition)", typeof(WhileStatementSyntax))]
-        public static void TryTokenize_ShouldAllowEmptyEmbeddedStatement(string input, Type statementType)
+        public static void TryTokenize_ShouldUseEmptyStatementForMissingEmbeddedBody(string input, Type statementType)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -92,7 +94,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldRetainInlineStatements()
+        public static void TryTokenize_ShouldRetainMultipleInlineStatements()
         {
             using SourceReader source = new(new StringReader("- Foo(); Bar()"));
 
@@ -111,7 +113,7 @@ namespace Pug.Lexer.Tests
         [TestCase("- ;", 1)]
         [TestCase("- ;;", 2)]
         [TestCase("- Foo(); ;", 2)]
-        public static void TryTokenize_ShouldPreserveExplicitEmptyStatements(string input, int expectedCount)
+        public static void TryTokenize_ShouldRetainExplicitEmptyStatements(string input, int expectedCount)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -121,7 +123,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldMapInlineStatementSpans()
+        public static void TryTokenize_ShouldRetainIndividualInlineStatementSourceSpans()
         {
             using SourceReader source = new(new StringReader("- Foo(); Bar()"));
 
@@ -139,7 +141,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldParseBlockStatements(string lineBreak)
+        public static void TryTokenize_ShouldParseMultipleBlockStatements(string lineBreak)
         {
             string input = "-" + lineBreak + "  var title = \"Pug\";" + lineBreak + "  Render(title);";
             using SourceReader source = new(new StringReader(input));
@@ -160,7 +162,7 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n", 0)]
         [TestCase("\n", 2)]
         [TestCase("\r\n", 2)]
-        public static void TryTokenize_ShouldStopBlockAtCurrentIndentation(string lineBreak, int currentIndent)
+        public static void TryTokenize_ShouldLeaveFollowingLineAtCurrentIndentationUnconsumed(string lineBreak, int currentIndent)
         {
             string remainder = lineBreak + new string(' ', currentIndent) + "p";
             using SourceReader source = new(new StringReader("-" + lineBreak + "    Foo();" + remainder));
@@ -181,7 +183,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldAllowBlankBlockLines()
+        public static void TryTokenize_ShouldIgnoreBlankBlockLines()
         {
             using SourceReader source = new(new StringReader("-\n  Foo();\n\n \t\n  Bar();"));
 
@@ -197,8 +199,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // Code-block indentation is content-local and must not select the lexer's indentation character.
         [Test]
-        public static void TryTokenize_ShouldNotEstablishIndentCharacter()
+        public static void TryTokenize_ShouldNotEstablishIndentCharacterFromBlock()
         {
             using SourceReader source = new(new StringReader("-\n\tRender();"));
             LexerState state = CreateStateFor(source);
@@ -210,7 +213,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldPreserveBlockFormatting(string lineBreak)
+        public static void TryTokenize_ShouldPreserveNestedBlockFormatting(string lineBreak)
         {
             using SourceReader source = new(new StringReader("-" + lineBreak + "      if (enabled)" + lineBreak + "        Render(title);"));
 
@@ -221,7 +224,7 @@ namespace Pug.Lexer.Tests
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldMapBlockStatementSpans(string lineBreak)
+        public static void TryTokenize_ShouldRetainIndividualBlockStatementSourceSpans(string lineBreak)
         {
             using SourceReader source = new(new StringReader("-" + lineBreak + "  Foo();" + lineBreak + "    Bar();"));
 
@@ -245,21 +248,6 @@ namespace Pug.Lexer.Tests
         [TestCase("-\n  // comment", 2, 13)]
         [TestCase("- using System;", 1, 15)]
         [TestCase("- class C {}", 1, 3)]
-        public static void TryTokenize_ShouldReportInvalidCSharp(string input, int expectedLine, int expectedColumn)
-        {
-            using SourceReader source = new(new StringReader(input));
-
-            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(error.Message, Is.EqualTo(Resources.UnbufferedCodeToken_InvalidCode));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
-                }
-            );
-        }
-
         [TestCase("-", 1, 2)]
         [TestCase("- ", 1, 3)]
         [TestCase("-\t", 1, 3)]
@@ -267,7 +255,7 @@ namespace Pug.Lexer.Tests
         [TestCase("-\n  \n", 3, 1)]
         [TestCase("-\n  \n  \n", 4, 1)]
         [TestCase("-\ntext", 1, 2)]
-        public static void TryTokenize_ShouldReportEmptyCode(string input, int expectedLine, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidCodeDiagnosticAtFailureLocation(string input, int expectedLine, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -283,7 +271,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void TryTokenize_ShouldReportMixedBlockIndentation()
+        public static void TryTokenize_ShouldReportFirstInvalidBlockIndentationCharacter()
         {
             using SourceReader source = new(new StringReader("-\n \tFoo();"));
 
@@ -308,7 +296,7 @@ namespace Pug.Lexer.Tests
         [TestCase("=")]
         [TestCase("!= html")]
         [TestCase("text")]
-        public static void TryTokenize_ShouldRejectOtherTokens(string input)
+        public static void TryTokenize_ShouldRejectInputWithoutUnbufferedCodePrefix(string input)
         {
             using SourceReader source = new(new StringReader(input));
 

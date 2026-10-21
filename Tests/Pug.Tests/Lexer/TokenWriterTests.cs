@@ -72,24 +72,36 @@ namespace Pug.Lexer.Tests
         [TestCase("p !{html}")]
         [TestCase("p(title!=html)")]
         [TestCase("div({...attrs} id=\"value\")")]
-        public static void Write_ShouldSerializeCanonicalStatements(string source) =>
+        public static void Write_ShouldSerializeCanonicalStatementWithFinalLineBreak(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 
         [Test]
-        public static void TextOutput_ShouldNormalizeEmbeddedLineBreaks()
+        public static void Write_ShouldNormalizeEmbeddedLineBreaksToConfiguredNewLine()
         {
             using StringWriter output = new() { NewLine = "\n" };
             ITextOutput writer = new TokenWriter(output);
 
-            writer.Write("");
             writer.Write("first\r\n\rsecond\nthird");
-            writer.Write("");
 
             Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird"));
         }
 
+        [TestCase("")]
+        [TestCase("content")]
+        public static void Write_ShouldLeaveExistingOutputUnchangedForEmptyValue(string existingOutput)
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+            ITextOutput writer = new TokenWriter(output);
+
+            writer.Write(existingOutput);
+            writer.Write("");
+
+            Assert.That(output.ToString(), Is.EqualTo(existingOutput));
+        }
+
+        // Structural markers emit no text when written directly, leaving only the following visible token in the output.
         [Test]
-        public static void TokenWriteTo_ShouldHandleStructuralTokens()
+        public static void WriteTo_ShouldEmitOnlyContentWhenStructuralMarkersPrecedeContent()
         {
             using StringWriter output = new() { NewLine = "\n" };
             ITextOutput writer = new TokenWriter(output);
@@ -134,7 +146,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldEscapeLiteralInterpolationMarkers() =>
+        public static void Write_ShouldKeepLiteralInterpolationMarkersEscaped() =>
             Assert.That(Serialize(@"p \#{name} \!{html}"), Is.EqualTo("p \\#{name} \\!{html}\n"));
 
         [Test]
@@ -142,16 +154,23 @@ namespace Pug.Lexer.Tests
             Assert.That(Serialize("p #!"), Is.EqualTo("p #!\n"));
 
         [Test]
-        public static void Write_ShouldSeparateAttributesWithoutCommas()
+        public static void Write_ShouldPreserveSpaceSeparatedAttributes()
         {
             string result = Serialize("p(class=\"a\" disabled id=\"b\")");
 
             Assert.That(result, Is.EqualTo("p(class=\"a\" disabled id=\"b\")\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldSerializeSpaceSeparatedAttributesIdempotently()
+        {
+            string result = Serialize("p(class=\"a\" disabled id=\"b\")");
+
             Assert.That(Serialize(result), Is.EqualTo(result));
         }
 
         [Test]
-        public static void Write_ShouldPreservePipelessTextBoundaries()
+        public static void Write_ShouldPreserveNestedPipelessTextBoundaries()
         {
             const string c_source = "div\n  script.\n    hello\n    #{name}";
 
@@ -166,8 +185,9 @@ namespace Pug.Lexer.Tests
             Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
         }
 
+        // The pipeless-start marker changes writer state so the first interpolation receives one nested indentation level.
         [Test]
-        public static void Write_ShouldIndentPipelessInterpolationToken()
+        public static void Write_ShouldAddNestedIndentationAfterPipelessStart()
         {
             using StringWriter output = new() { NewLine = "\n" };
             SourceLocation location = new(1, 1);
@@ -201,7 +221,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldPreserveMultilineComments()
+        public static void Write_ShouldPreserveNestedContentInMultilineComments()
         {
             const string c_source = "main\n  // Rendered\n    first\n      second\n  //- Silent\n    ignored\n  p Outside";
 
@@ -217,7 +237,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldNormalizeUnbufferedCodeInsideNestedBlock()
+        public static void Write_ShouldNormalizeNestedInlineUnbufferedCode()
         {
             const string c_source = "div\n  - Foo(); Bar()";
             const string c_expected = "div\n  -\n    Foo();\n    Bar();\n";
@@ -226,7 +246,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldNormalizeMultilineUnbufferedCodeWithCrLf()
+        public static void Write_ShouldNormalizeMultilineUnbufferedCodeIndentationWithCrLf()
         {
             const string c_source = "-\r\n      if (enabled)\r\n        Render(title);";
             const string c_expected = "-\r\n  if (enabled)\r\n    Render(title);\r\n";
