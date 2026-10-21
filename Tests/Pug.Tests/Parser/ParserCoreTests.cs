@@ -187,6 +187,33 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_AvailableErrorsShouldBeRejectedBeforeParsing()
+        {
+            SourceDocument document = new("Damaged.pug");
+            SourceDiagnostic diagnostic = new("Already diagnosed", SourceDiagnosticSeverity.Error, new SourceLocation(2, 3), document) { Origin = SourceDiagnosticOrigin.Lexer };
+            ComposedTemplate source = new
+            (
+                [new ErrorToken { SourceSpan = new(document, new(2, 3), new(2, 4)) }, CreateOwner(document)],
+                [],
+                [diagnostic],
+                []
+            );
+
+            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source))!;
+
+            Assert.That(exception.Diagnostics, Is.EqualTo(new[] { diagnostic }));
+        }
+
+        [Test]
+        public static void Parse_AvailableWarningsShouldPermitDocument()
+        {
+            SourceDiagnostic warning = new("Warning", SourceDiagnosticSeverity.Warning);
+            ComposedTemplate source = new([new EosToken { SourceSpan = default }], [], [warning], []);
+
+            Assert.That(Parser.Parse(source), Is.Not.Null);
+        }
+
+        [Test]
         public static void Parse_CanceledTokenShouldStopParsing()
         {
             using StringReader source = new("p Text");

@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -13,19 +14,24 @@ namespace Pug.Composition
     using Lexer;
 
     /// <summary>
-    /// Contains composition diagnostics and dependencies, with complete tokens and namespace imports on success.
+    /// Contains composition diagnostics, imports, and dependencies, with tokens whenever content is available.
     /// </summary>
     internal sealed class ComposedTemplate(IReadOnlyList<Token>? tokens, IReadOnlyCollection<NameSyntax> usings, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
     {
         /// <summary>
-        /// Gets the complete effective tokens, or <see langword="null"/> when composition failed.
+        /// Gets the effective tokens, or <see langword="null"/> when composition cannot produce usable parser input.
         /// </summary>
-        /// <remarks>A complete stream ends with exactly one end-of-source token from the entry template.</remarks>
+        /// <remarks>
+        /// Unresolved composition directives are not exposed as parser input. When tokens are unavailable,
+        /// <see cref="Diagnostics"/> and <see cref="Dependencies"/> still retain the collected failure information.
+        /// Non-null tokens may contain diagnosed lexer damage, so availability does not imply <see cref="IsValid"/>.
+        /// </remarks>
         public IReadOnlyList<Token>? Tokens { get; } = tokens;
 
         /// <summary>
         /// Gets the distinct normalized namespaces collected during composition.
         /// </summary>
+        /// <remarks>Imports are not guaranteed when <see cref="Tokens"/> is <see langword="null"/>.</remarks>
         public IReadOnlyCollection<NameSyntax> Usings { get; } = usings;
 
         /// <summary>
@@ -43,6 +49,6 @@ namespace Pug.Composition
         /// Gets whether composition produced complete tokens without errors. Warnings do not invalidate a template.
         /// </summary>
         [MemberNotNullWhen(true, nameof(Tokens))]
-        public bool IsValid => Tokens is not null;
+        public bool IsValid { get; } = tokens is not null && !diagnostics.Any(static diagnostic => diagnostic.Severity is SourceDiagnosticSeverity.Error);
     }
 }

@@ -40,9 +40,9 @@ namespace Pug.Composition
         );
 
         /// <summary>
-        /// Replaces this include with a completed fragment, merging its imports into the returned snapshot.
+        /// Replaces this include with an available fragment, merging its imports into the returned snapshot.
         /// </summary>
-        /// <remarks>The caller supplies a successful composition result. Both inputs remain unchanged.</remarks>
+        /// <remarks>The caller supplies non-null tokens, which may contain diagnosed damage. Both inputs remain unchanged.</remarks>
         public TokenizedTemplate Replace(ComposedTemplate content, CancellationToken cancellationToken = default) => Owner.ReplaceRange
         (
             Index,

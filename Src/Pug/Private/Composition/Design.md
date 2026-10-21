@@ -15,7 +15,7 @@ generation share this behavior through caller-supplied source access.
 | [IncludeSlot](Slots/IncludeSlot.cs), [BlockSlot](Slots/BlockSlot.cs), [MixinSlot](Slots/MixinSlot.cs) | Connect template content to include, block, and mixin composition operations. |
 | [InheritanceComposer](InheritanceComposer.cs) | Combines a root layout with descendant block operations and retained mixins. |
 | [ReferenceValidator](ReferenceValidator.cs) | Owns the active reference chain and validates references and fragment reuse against it. |
-| [ComposedTemplate](ComposedTemplate.cs) | Carries the completed content or failure metadata to downstream consumers. |
+| [ComposedTemplate](ComposedTemplate.cs) | Carries available content, diagnostics, imports, and dependencies to downstream consumers. |
 | [TemplateCompositionCache](TemplateCompositionCache.cs) | Reuses tokenized sources and completed include fragments within a stable source snapshot. |
 
 ## Workflow
@@ -133,12 +133,14 @@ identities and contributes distinct imports and transitive dependencies to each
 entry. Dependency reporting distinguishes PUG and literal uses of a source and
 retains encountered missing sources.
 
-Diagnostics are separate from content validity. Warnings permit a complete result;
-source, tokenization, or composition errors prevent completion. Composition does
-not pass lexer recovery content into inheritance or parsing. Failed results expose
-no tokens but retain the imports, diagnostics, and dependencies collected before
-composition stopped.
+Token availability and validity are distinct. A result with tokens and no errors
+is valid; warnings permit success. Lexer errors can accompany available content:
+bounded expression errors retain their ordinary tokens, while opaque damage stays
+marked as already diagnosed. Inheritance and include expansion preserve this
+content, its balanced structure, and one terminal end-of-source token. Neither
+erroneous source snapshots nor erroneous composed fragments enter the cache.
 
-Each cached result owns its subtree's diagnostics; reuse contributes them once
-per traversal in discovery order. The parser rejects failed composition before
-consuming tokens, while source generation reports its diagnostics directly.
+Source resolution and composition failures still make content unavailable.
+Diagnostics and encountered dependencies remain available on failure. Imports
+accompany available content; unavailable fragments need not retain or propagate
+imports because they cannot reach lowering or compilation.

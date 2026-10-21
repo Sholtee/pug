@@ -160,6 +160,28 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
+        [TestCase("?")]
+        [TestCase("if")]
+        public static void Create_LexerRecoveryShouldPreventLowering(string damaged)
+        {
+            TemplateGeneration generation = CreateGeneration("p Before\n" + damaged + "\np After");
+            Diagnostic diagnostic = generation.Diagnostics!.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(generation.IsValid, Is.False);
+                    Assert.That(generation.IsLowered, Is.False);
+                    Assert.That(generation.Lower(CancellationToken.None), Is.SameAs(generation));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                }
+            );
+        }
+
         [Test]
         public static void Equals_NullShouldBeUnequal() => Assert.That(CreateGeneration("p content").Equals(null), Is.False);
 

@@ -15,11 +15,13 @@ namespace Pug.Composition.Tests
     [TestFixture]
     internal sealed class ComposedTemplateTests
     {
-        [Test]
-        public static void Tokens_ShouldRetainCompletedStream()
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Tokens_ShouldRetainAvailableStream(bool hasErrors)
         {
             Token[] tokens = [new EosToken { SourceSpan = default }];
-            ComposedTemplate result = new(tokens, [], [], []);
+            SourceDiagnostic[] diagnostics = hasErrors ? [new("Lexing failed", SourceDiagnosticSeverity.Error)] : [];
+            ComposedTemplate result = new(tokens, [], diagnostics, []);
 
             Assert.That(result.Tokens, Is.SameAs(tokens));
         }
@@ -95,6 +97,14 @@ namespace Pug.Composition.Tests
             ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new SourceDiagnostic("Warning", SourceDiagnosticSeverity.Warning)], []);
 
             Assert.That(result.IsValid, Is.True);
+        }
+
+        [Test]
+        public static void IsValid_AvailableTemplateWithErrorsShouldBeFalse()
+        {
+            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new SourceDiagnostic("Lexing failed", SourceDiagnosticSeverity.Error)], []);
+
+            Assert.That(result.IsValid, Is.False);
         }
 
         [TestCase(false)]

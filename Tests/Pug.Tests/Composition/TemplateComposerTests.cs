@@ -859,27 +859,97 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Compose_ShouldReportBodyLexingErrorsBeforeReturning(bool included)
+        [TestCase(false, "?", typeof(ErrorToken))]
+        [TestCase(true, "?", typeof(ErrorToken))]
+        [TestCase(false, "if", typeof(IfToken))]
+        [TestCase(true, "if", typeof(IfToken))]
+        public static void Compose_ShouldRetainBodyLexingErrors(bool included, string damaged, Type expectedType)
         {
             using StringReader
-                source = new("p valid\np(\n"),
+                source = new("p Before\n" + damaged + "\np After"),
                 entry = new("include Child.pug");
 
             ComposedTemplate result = included
                 ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, _ => source)
                 : TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            Assert.That(result.Tokens, Is.Not.Null);
+            IReadOnlyList<Token> tokens = result.Tokens!;
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Tokens!, Is.Null);
-                    Assert.That(result.Diagnostics, Is.Not.Empty);
+                    Assert.That(tokens.Count(token => token.GetType() == expectedType), Is.EqualTo(1));
+                    Assert.That(tokens.OfType<TagToken>().Count(), Is.EqualTo(2));
+                    Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
+                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(result.Diagnostics[0].Location!.Value.Line, Is.EqualTo(2));
                 }
             );
+        }
+
+        [Test]
+        public static void Compose_InheritanceShouldRetainLexerDiagnostics()
+        {
+            SourceDocument entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            Dictionary<string, string> sources = new(StringComparer.Ordinal)
+            {
+                ["Middle.pug"] = "extends Layout.pug\nappend content\n  if\n    p Middle",
+                ["Layout.pug"] = "main\n  if\n    p Layout\n  block content\n    p Replaced"
+            };
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+            using StringReader entry = new("extends Middle.pug\nappend content\n  if\n    p Entry");
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            Assert.That(result.Tokens, Is.Not.Null);
+            IReadOnlyList<Token> tokens = result.Tokens!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(tokens.OfType<IfToken>().Select(static token => token.SourceSpan.Document!.Name), Is.EqualTo(new[] { "Layout.pug", "Middle.pug", "Entry.pug" }));
+                    Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
+                    Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document!.Name), Is.EqualTo(new[] { "Entry.pug", "Middle.pug", "Layout.pug" }));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 5), new(3, 5), new(2, 5) }));
+                    Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer && diagnostic.Severity is SourceDiagnosticSeverity.Error), Is.True);
+                }
+            );
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Compose_UnknownBlockShouldLeaveTokensUnavailable(bool lexingFailure)
+        {
+            SourceDocument entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            using StringReader entry = new("extends Layout.pug\nblock unknown\n  include Hidden.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => document.Name == "Layout.pug")))
+                .Returns(() => new StringReader((lexingFailure ? "?\n" : "") + "block content\n  p Default"));
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Composition), Is.EqualTo(1));
+                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
+                    Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Layout.pug" }));
+                }
+            );
+            sourceFactory.Verify(factory => factory(It.Is<SourceDocument>(document => document.Name == "Hidden.pug")), Times.Never);
         }
 
         [Test]
@@ -998,6 +1068,7 @@ namespace Pug.Composition.Tests
         }
 
         [TestCase("p Before\nextends Base.pug\nblock content\n  p Default", 2, 1)]
+        [TestCase("extends Base.pug\nextends Other.pug", 2, 1)]
         [TestCase("extends Base.pug\np Ignored\nextends Other.pug", 3, 1)]
         public static void Compose_ShouldReportMisplacedExtendsBeforeOpeningReferencedSources(string input, int line, int column)
         {
@@ -1013,6 +1084,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));

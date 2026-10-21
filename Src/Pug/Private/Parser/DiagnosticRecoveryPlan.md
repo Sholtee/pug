@@ -1,6 +1,6 @@
 # Parser Diagnostic Accumulation and Recovery Plan
 
-Status: contract design complete; implementation pending. This document records
+Status: task 1 implemented and validated; tasks 2–5 pending. This document records
 the agreed contracts and remaining work. [Design.md](Design.md) describes the
 existing parser.
 
@@ -20,8 +20,8 @@ successful compilation.
 - **Preserve usable composition content.** Lexer errors should not discard the
   whole template. A local composition failure should allow diagnosis of
   independent surrounding content and subsequent references where their meaning
-  remains reliable. Preserve diagnostics, source locations, imports, and
-  encountered dependencies, including missing sources.
+  remains reliable. Preserve diagnostics, source locations, and encountered
+  dependencies, including missing sources. Preserve imports with available content.
 - **Accumulate parser diagnostics.** Record source errors in `DiagnosticBag` and
   resume at trustworthy structural boundaries. Recovery must make progress,
   respect nesting, and honor cancellation.
@@ -91,8 +91,10 @@ implemented; current module design documents must describe existing behavior.
 
 These states derive from availability and diagnostics; a separate enum is not
 required. An empty template is available. Valid composition does not guarantee
-valid parser grammar. Every outcome retains collected imports and encountered
-dependencies, including missing sources.
+valid parser grammar. Every outcome retains diagnostics and encountered
+dependencies, including missing sources. Imports accompany available content;
+unavailable fragments need not preserve or propagate their imports because they
+cannot reach lowering or compilation.
 
 Available streams preserve source identities and spans, balanced structural
 indentation, and exactly one terminal end-of-source token. No unresolved
@@ -175,12 +177,10 @@ The lexer already supplies the recovery representation needed by composition:
 - Token indexing continues through subsequent tokens. Token copying preserves
   error tokens, and indentation rebasing only changes indentation tokens.
 
-The relevant obstacle is the composer's failure policy. Tokenization can produce
-a snapshot that is subsequently rejected because it has errors. Inheritance
-checks whether the error count increased, and include expansion rejects invalid
-composed results. These decisions must distinguish content availability from
-error-free validity, while admission to the composition cache still requires
-success.
+Task 1 separates the composer's continuation policy from validity. Lexer recovery
+snapshots can participate in inheritance and include expansion; admission to the
+composition cache still requires success. Composition failures remain unavailable
+until their recovery policies are implemented in task 3.
 
 There is no identified need for separate error-token indexing, copying, or lexer
 recovery machinery in the composer. Verify the existing structural behavior with

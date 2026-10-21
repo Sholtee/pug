@@ -3,8 +3,9 @@
 The parser converts a valid `ComposedTemplate` into a PUG `Document` AST.
 It groups tokens into typed nodes and nested blocks, retaining embedded C# syntax
 and source spans for lowering. It has no source readers or file-resolution work.
-Its entry point rejects failed composition before consuming
-tokens, converting the collected diagnostics into `SourceException`.
+Its entry point rejects composition errors before consuming tokens, even when
+recovery content is available, converting the collected diagnostics into
+`SourceException`.
 
 See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 [Composition/Design.md](../Composition/Design.md) for input composition, and

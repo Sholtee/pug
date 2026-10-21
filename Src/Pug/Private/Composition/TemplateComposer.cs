@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -158,10 +159,12 @@ namespace Pug.Composition
             {
                 TokenizedTemplate result = TokenizedTemplate.Create(reader, diagnostics, parseOptions, cancellationToken);
 
-                if (!result.IsValid)
+                // Lexer damage is structurally bounded. Invalid inheritance declarations are not:
+                // never choose a parent or reinterpret the fragment after a composition error.
+                if (!result.IsValid && result.Diagnostics.Any(static diagnostic => diagnostic is { Origin: SourceDiagnosticOrigin.Composition, Severity: SourceDiagnosticSeverity.Error }))
                     return false;
 
-                if (reference is not null)
+                if (reference is not null && result.IsValid)
                     compositionCache.StoreSource(source, result);
 
                 template = result;
@@ -247,7 +250,7 @@ namespace Pug.Composition
                         // to broken or missing dependencies invalidate previously cached generation failures.
                         dependencies.UnionWith(composedTemplate.Dependencies);
 
-                        if (!composedTemplate.IsValid)
+                        if (composedTemplate.Tokens is null)
                             return false;
 
                         template = include.Replace(composedTemplate, cancellationToken);
@@ -269,7 +272,6 @@ namespace Pug.Composition
         /// </summary>
         private bool TryComposeInheritance(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
         {
-            int errorCheckpoint = diagnostics.ErrorCount;
             InheritanceComposer composer = new(diagnostics);
 
             while (template.Extends is { } extends)
@@ -284,10 +286,13 @@ namespace Pug.Composition
                 if (!TryTokenizeSource(parent, null, extends, out TokenizedTemplate? parentTemplate))
                     return false;
 
-                // Accumulate imports during resolution so failed chains retain them too.
+                // Merge the parent's imports while resolving the inheritance chain.
                 template = template.Inherit(parentTemplate, cancellationToken);
             }
 
+            // Parent lexer diagnostics do not make the layout unavailable. Only failures
+            // applying inheritance operations invalidate this composition boundary.
+            int errorCheckpoint = diagnostics.ErrorCount;
             template = composer.Compose(template, cancellationToken);
             return diagnostics.ErrorCount == errorCheckpoint;
         }

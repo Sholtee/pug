@@ -11,6 +11,11 @@ one-based `SourceLocation` and may include a `SourceDocument` and diagnostic cod
 When an included or inherited source cannot be loaded, use the diagnostic's
 message and location to find the failing reference.
 
+After a syntax error found while reading a template, PUG can continue checking
+its includes and inherited layout when their structure remains usable. One
+compilation can therefore report errors from several sources. Any error still
+prevents compilation.
+
 If a template uses `block` outside template inheritance, PUG reports that error
 before trying its includes, even when an `include` appears earlier in the file.
 
