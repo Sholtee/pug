@@ -1,8 +1,8 @@
 # Parser Diagnostic Accumulation and Recovery Plan
 
-Status: agreed scope and implementation breakdown; detailed recovery contracts
-remain to be designed. This document describes proposed work, not the current
-implementation. [Design.md](Design.md) describes the existing parser.
+Status: contract design complete; implementation pending. This document records
+the agreed contracts and remaining work. [Design.md](Design.md) describes the
+existing parser.
 
 ## Objective
 
@@ -31,8 +31,8 @@ successful compilation.
   Continue finding independent errors without routinely cascading from known
   damage.
 - **Provide one combined diagnostic outcome.** Preserve diagnostic origins,
-  severity, and locations, with deterministic ordering. A single shared bag and
-  merging stage results are implementation alternatives to settle later.
+  severity, and locations, with deterministic ordering. Diagnostic ownership and
+  ordering are described below.
 - **Stop before lowering when errors exist.** Recovered content is diagnostic
   input. It must not become a successful compilation through omitted or repaired
   content. Warnings continue to permit success.
@@ -63,8 +63,8 @@ provide meaningful tokens.
 
 Providing tokens after errors therefore means providing a structurally bounded
 recovery stream when meaningful content exists. It does not require a complete
-effective document after every failure. Detailed policies for these cases belong
-to the first implementation task.
+effective document after every failure. The contracts below define the recovery
+boundaries for the remaining implementation tasks.
 
 Invalid inputs will intentionally do more work because processing continues to
 find additional diagnostics. Conservative recovery should bound that work and
@@ -75,6 +75,93 @@ than claiming unmeasured performance improvements.
 The central acceptance scenario is a template with a failed include and a
 separate parser error later: both errors are reported in one run, the failed
 include does not produce redundant parser complaints, and lowering does not run.
+
+## Recovery contracts
+
+These contracts govern the remaining implementation tasks. Keep them here until
+implemented; current module design documents must describe existing behavior.
+
+### Availability and structure
+
+| Composition state | Tokens | Diagnostics | Next step |
+| --- | --- | --- | --- |
+| Valid | Available | No errors; warnings allowed | Normal parsing |
+| Recoverable | Available | Errors present | Diagnostic parsing |
+| Unavailable | Absent | Errors present | Report collected diagnostics |
+
+These states derive from availability and diagnostics; a separate enum is not
+required. An empty template is available. Valid composition does not guarantee
+valid parser grammar. Every outcome retains collected imports and encountered
+dependencies, including missing sources.
+
+Available streams preserve source identities and spans, balanced structural
+indentation, and exactly one terminal end-of-source token. No unresolved
+composition directives reach the parser. Bounded expression errors retain their
+ordinary tokens; opaque damage uses `ErrorToken`, including bounded composition
+failures. A marker identifies already-diagnosed damage and produces no additional
+diagnostic by itself. A damaged required body must remain distinguishable from
+an absent body.
+
+### Composition boundaries
+
+Failed PUG, literal, or filtered includes mark the affected include construct as
+damaged and allow independent surrounding content and later includes to continue.
+Included recovery streams remain usable. An include cycle is diagnosed at the
+reference closing the cycle and recovered at that include boundary.
+
+A named block where inheritance is not allowed is diagnosed and its bounded
+construct marked as damaged; independent siblings remain available. Never expand
+includes in discarded bodies or discover dependencies by traversing those bodies.
+
+### Unavailable inheritance
+
+An invalid inheritance declaration, including a misplaced or duplicate `extends`,
+makes the affected template fragment unavailable. Do not choose between parent
+declarations or retain an earlier valid declaration as a recovery interpretation.
+An unavailable parent layout or an inheritance cycle has the same outcome.
+
+An unknown block target also makes the fragment unavailable. The composer reports
+the missing-block diagnostic; it does not produce a recovery stream by skipping
+the failed operation. This sacrifices further parser diagnostics within the
+fragment to keep recovery simple and avoid follow-on errors from a changed layout.
+
+Do not reinterpret the child as a standalone template or expand includes from an
+unavailable fragment.
+
+This boundary applies to the affected fragment. If it is the entry template,
+diagnostic parsing cannot proceed. If it was requested by an include, the caller
+can mark that include as damaged and continue through independent surrounding
+content without reporting the same inheritance failure again.
+
+### Parser recovery
+
+Recover within a known body when its owner remains trustworthy; otherwise abandon
+the affected construct. Dependent branches such as `else` and `when` must not be
+reinterpreted as independent statements after their owner fails. Leave enclosing
+block boundaries for their owner to consume. Recovery must advance, unwind to an
+enclosing boundary, or finish, while honoring cancellation.
+
+Suppress complaints caused by known damage, without blanket suppression of later
+independent errors. Rejected doctypes must not change document state, and skipping
+damaged root content must not make a later `html` element the original first node
+for doctype inference.
+
+### Diagnostics and parser outcome
+
+Keep published composition diagnostics unchanged. Initialize a parser-owned
+`DiagnosticBag` from them once, then append parser diagnostics in effective-token
+traversal order. Preserve upstream discovery order, origin, severity, and location.
+Each stage owns its errors; cache reuse preserves per-traversal reporting without
+duplicate merging or global deduplication.
+
+The internal parse outcome contains a nullable `Document` and the combined
+diagnostics. A document is available only after complete parsing with no errors
+from any stage; warnings permit success. Runtime compilation translates failure
+into `SourceException`; source generation reports the same diagnostics directly.
+No erroneous outcome reaches lowering or successful-result composition caches.
+
+Cancellation and internal invariant failures propagate; recovery handles recognized
+source failures rather than broadly catching arbitrary exceptions.
 
 ## Existing lexer recovery and composition
 
@@ -108,27 +195,7 @@ Each task is intended for a fresh agent with a compact brief and the completed
 dependency work available. The tasks define outcomes and ownership without
 prescribing helper classes or recovery algorithms.
 
-### 1. Define the recovery and diagnostic contracts
-
-Design task; no production implementation yet.
-
-Specify the states for valid content, recoverable content with errors, and
-unavailable content. Define the structural guarantees of recovery streams, the
-representation of composition failures, diagnostic ownership and ordering, and
-the parser's result contract. Decide when recovery stops at an affected boundary.
-
-Settle policies for failed includes, reference cycles, invalid composition
-directives and inheritance operations, and unavailable parent layouts. Keep the
-agreed exclusions and the distinction between source errors, cancellation, and
-internal programming failures explicit.
-
-**Deliverable:** a concise contract sufficient for independent implementation of
-the following tasks. Record proposed contracts here until implemented; current
-module design documents must continue to describe existing behavior.
-
-**Dependencies:** none.
-
-### 2. Separate token availability from validity and allow recovery streams through composition
+### 1. Separate token availability from validity and allow recovery streams through composition
 
 Own [ComposedTemplate](../Composition/ComposedTemplate.cs), the relevant
 [TemplateComposer](../Composition/TemplateComposer.cs) continuation checks, and
@@ -143,16 +210,16 @@ keep downstream consumers conservative until their recovery support is ready.
 Reuse existing indexing, token copying, and indentation handling. Verify their
 behavior with recoverable input rather than introducing new machinery without
 evidence of a missing guarantee. Recovery from composition's own failures belongs
-to task 4.
+to task 3.
 
 **Acceptance:** the agreed result states are representable; lexer errors can
 coexist with useful composed output; source locations and diagnostic origins
 survive; erroneous results cannot enter successful-result composition caches or
 reach lowering; warnings retain their existing behavior.
 
-**Dependencies:** task 1.
+**Dependencies:** none; uses the recovery contracts above.
 
-### 3. Integrate DiagnosticBag and conservative recovery into the parser
+### 2. Integrate DiagnosticBag and conservative recovery into the parser
 
 Own [Parser](Parser.cs), [TokenCursor](TokenCursor.cs), and construct-specific
 parsing and validation in this module.
@@ -171,9 +238,9 @@ damage does not routinely cause cascades; parsing terminates and honors
 cancellation; valid-input AST behavior remains unchanged; erroneous input cannot
 produce a document accepted for lowering.
 
-**Dependencies:** tasks 1 and 2.
+**Dependencies:** task 1.
 
-### 4. Recover from composition failures
+### 3. Recover from composition failures
 
 Own recovery behavior in [TemplateComposer](../Composition/TemplateComposer.cs)
 and its composition collaborators.
@@ -193,10 +260,10 @@ usable content or prevent later independent diagnostics; ambiguous inheritance
 stops at the agreed boundary; encountered missing sources remain dependencies;
 erroneous composition results are not cached as successful sources or fragments.
 
-**Dependencies:** tasks 1 and 2. Can proceed alongside task 3 with file ownership
+**Dependencies:** task 1. Can proceed alongside task 2 with file ownership
 coordinated between agents.
 
-### 5. Integrate runtime compilation and source generation
+### 4. Integrate runtime compilation and source generation
 
 Own [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) and
 [TemplateGeneration](../SourceGeneration/TemplateGeneration.cs), including the
@@ -213,9 +280,9 @@ diagnostics; neither lowers erroneous content; warning and cancellation behavior
 remain correct; dependency changes can invalidate and repair previously failed
 source-generation results.
 
-**Dependencies:** tasks 3 and 4.
+**Dependencies:** tasks 2 and 3.
 
-### 6. Validate the complete feature and finish documentation
+### 5. Validate the complete feature and finish documentation
 
 Have a fresh agent inspect integrated behavior and identify remaining gaps across
 module boundaries. Verify the central acceptance scenario through both runtime
@@ -230,18 +297,17 @@ against the baseline.
 diagnostic blind spots and intentional coverage exclusions are documented;
 performance conclusions are supported by measurements.
 
-**Dependencies:** task 5.
+**Dependencies:** task 4.
 
 ## Execution order and handoff requirements
 
 ```mermaid
 flowchart TD
-    contracts["1. Recovery contracts"] --> composition["2. Availability and continuation"]
-    composition --> parser["3. Parser diagnostics and recovery"]
-    composition --> recovery["4. Composition failure recovery"]
-    parser --> integration["5. Runtime and source generation"]
+    composition["1. Availability and continuation"] --> parser["2. Parser diagnostics and recovery"]
+    composition --> recovery["3. Composition failure recovery"]
+    parser --> integration["4. Runtime and source generation"]
     recovery --> integration
-    integration --> validation["6. Integrated validation and documentation"]
+    integration --> validation["5. Integrated validation and documentation"]
 ```
 
 Each brief must include the task scope, accepted contracts, dependency commits or
@@ -251,7 +317,7 @@ contract changes, but changes affecting another task must be coordinated rather
 than silently assumed.
 
 Every substantive implementation task includes its own tests, documentation,
-formatting, and review; task 6 is not a deferred testing phase. Follow `AGENTS.md`,
+formatting, and review; task 5 is not a deferred testing phase. Follow `AGENTS.md`,
 including fresh-agent test design and implementation, isolated owning-fixture
 coverage, and a separate fresh-agent simplicity and performance review without
 inherited implementation history. Resolve justified findings and verify resulting
