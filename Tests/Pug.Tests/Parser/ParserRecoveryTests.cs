@@ -45,6 +45,8 @@ namespace Pug.Parser.Tests
 
         #endregion
 
+        // Internal helper contract: successful parsing passes its result through unchanged.
+        // The mocked callback result does not represent a separate Pug recovery scenario.
         [Test]
         public static void ParseWithRecovery_ShouldReturnCallbackResult()
         {
@@ -61,6 +63,8 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
         }
 
+        // A host can cancel compilation while a construct is being parsed.
+        // This helper-level test injects cancellation and expects the same exception, with no syntax diagnostic.
         [Test]
         public static void ParseWithRecovery_ShouldPropagateCallbackCancellation()
         {
@@ -78,6 +82,8 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
         }
 
+        // Internal failure contract: a bug in a construct parser must escape recovery unchanged.
+        // No Pug fragment should cause this injected implementation failure.
         [Test]
         public static void ParseWithRecovery_ShouldPropagateCallbackInvariantFailure()
         {
@@ -93,6 +99,12 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
         }
 
+        // else
+        // p Valid
+        // else
+        //
+        // After an author removes the matching if statements, report both orphaned else lines in order.
+        // The nested variant also checks that recovery visits errors inside div before returning to the root.
         [TestCase("else\np Valid\nelse", new[] { 1, 3 })]
         [TestCase("div\n  else\n  p Valid\n  else\nelse", new[] { 2, 4, 5 })]
         public static void Parse_ShouldCollectIndependentErrorsInTraversalOrder(string input, int[] lines)
@@ -117,6 +129,11 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // p #[div#first#second]
+        // div#third#fourth
+        //
+        // An edit leaves two IDs on each element. Report the extra ID on both lines, even when the
+        // first element is inside text interpolation. The other cases use a plain tag or a colon expansion.
         [TestCase("div#first#second\ndiv#third#fourth")]
         [TestCase("p: div#first#second\np: div#third#fourth")]
         [TestCase("p #[div#first#second]\ndiv#third#fourth")]
@@ -139,7 +156,12 @@ namespace Pug.Parser.Tests
         }
 
 
-        // Unlike conditionals and each loops, these statements do not own a following else branch.
+        // while ready
+        // else
+        //   p Body
+        //
+        // An author writes an else after an unfinished while or mixin declaration. Report both the
+        // missing indented body and the misplaced else: neither statement supports an else branch.
         [TestCase("while ready")]
         [TestCase("mixin panel")]
         public static void Parse_ShouldDiagnoseUnownedBranchAfterMissingStatementBody(string statement)
@@ -164,7 +186,11 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // The lexer diagnoses the absent expansion; recovery must retain that error and leave the next root statement independent.
+        // p:
+        // p#first#second
+        //
+        // An author starts a colon expansion but leaves its child blank. Keep the lexer's error and
+        // report the next paragraph's extra ID, including when the unfinished expansion was inside a div.
         [TestCase("p: ", 2)]
         [TestCase("div\n  p: ", 3)]
         public static void Parse_ShouldContinueAfterLexicallyIncompleteExpansion(string prefix, int laterLine)
@@ -189,7 +215,14 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // The missing body invalidates the if owner, so its else branch and nested content are dependent damage.
+        // if ready
+        // else
+        //   else
+        // p Valid
+        // else
+        //
+        // Deleting the if body leaves a broken conditional. Report its missing body once and skip its
+        // remaining branches; after p Valid, the final else is independent and must still be reported.
         [Test]
         public static void Parse_ShouldSkipDependentBranchesAfterMissingConditionalBody()
         {
@@ -209,7 +242,14 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // The established case body retains ownership of later when/default sections after an invalid section.
+        // case value
+        //   p Invalid
+        //   when 1: p One
+        //   default: p Other
+        // else
+        //
+        // A paragraph was pasted directly into a case body instead of under a section. Report it,
+        // continue recognizing the valid when/default sections, and report the orphaned else after the case.
         [Test]
         public static void Parse_ShouldRecoverFromInvalidCaseSection()
         {
@@ -228,7 +268,14 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // Without a case body, same-level sections have no trustworthy owner and their bodies are discarded.
+        // case value
+        // when 1: div#first#second
+        // default: div#third#fourth
+        // p Valid
+        // else
+        //
+        // An author forgets to indent the case sections. Report the missing case body and skip those
+        // sections, including their duplicate IDs; resume at p Valid and report the final orphaned else.
         [Test]
         public static void Parse_ShouldSkipDependentSectionsAfterMissingCaseBody()
         {
@@ -248,6 +295,15 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // case value
+        //   default: p First
+        //   default: p Duplicate
+        //   when 1
+        //     div#first#second
+        // else
+        //
+        // A copied default section is invalid, but the later when still belongs to this case.
+        // Report the duplicate default, the extra ID in the when body, and the orphaned else after the case.
         [Test]
         public static void Parse_ShouldContinueIndependentCaseSectionsAfterDuplicateDefault()
         {
@@ -271,6 +327,14 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // case value
+        //   ?
+        //   when 1: div#first#second
+        //   default: div#third#fourth
+        // else
+        //
+        // A stray character damages one line inside an otherwise recognizable case body. Keep its
+        // lexical error, then report each later section's extra ID and the orphaned else after the case.
         [Test]
         public static void Parse_ShouldContinueIndependentCaseSectionsAfterOpaqueDamage()
         {
@@ -292,7 +356,14 @@ namespace Pug.Parser.Tests
         }
 
 
-        // Opaque damage may hide an owner, so alternatives and their nested content cannot be diagnosed independently.
+        // ?
+        // else
+        //   div#first#second
+        // p#third#fourth
+        //
+        // An author damages a statement beyond recognition while leaving a following branch in place.
+        // Conservatively skip that branch and its contents; keep the lexical error and report the later
+        // paragraph's extra ID. The same policy is tested for else if, when, and default.
         [TestCase("else")]
         [TestCase("else if ready")]
         [TestCase("when 1")]
@@ -318,6 +389,12 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // p #[span text
+        // p#first#second
+        //
+        // An author leaves an inline tag's closing bracket unfinished. Keep the lexical error without
+        // adding a parser complaint for that line, then report the next paragraph's extra ID.
+        // The other cases leave a bare inline tag, an unfinished ID, or a damaged colon expansion.
         [TestCase("p #[span")]
         [TestCase("p #[span text")]
         [TestCase("p#")]
@@ -343,7 +420,15 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // Recovery inside the first branch leaves the outdent for the conditional to attach its else branch.
+        // if ready
+        //   else
+        // else
+        //   else
+        // p Valid
+        // else
+        //
+        // Stray else lines were pasted into both branch bodies. Report those inner errors while
+        // preserving the outer else on line 3; also report the independent orphaned else after p Valid.
         [Test]
         public static void Parse_ShouldRecoverWithinTrustworthyConditionalBodies()
         {
@@ -355,6 +440,13 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 4, 6 }));
         }
 
+        // if ready
+        //   ?
+        // when 42
+        //
+        // The only body line is a stray character, but its indentation still establishes a body.
+        // Keep that lexical error without claiming the body is missing, then report the unrelated when.
+        // The same rule applies to unless, while, each, mixin, and case bodies.
         [TestCase("if ready")]
         [TestCase("unless ready")]
         [TestCase("while ready")]
@@ -382,6 +474,13 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // if
+        //   p Body
+        // when 42
+        //
+        // An author deletes the condition while leaving the statement and its body recognizable.
+        // Keep the expression diagnostic and still report the orphaned when; the earlier error must
+        // not suppress structural checks. Variants omit an unless/while condition, each source, or case value.
         [TestCase("if", "p Body")]
         [TestCase("unless", "p Body")]
         [TestCase("while", "p Body")]
@@ -414,6 +513,15 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // Entry.pug:
+        //   include Child.pug
+        //   div#first#second
+        // Child.pug:
+        //   ?
+        //   div#first#second
+        //
+        // A broken partial and its including page both contain errors. Report the stray character
+        // and extra ID against Child.pug, then the page's extra ID against Entry.pug, at their original locations.
         [Test]
         public static void Parse_ShouldPreserveIncludedSourceLocationsAcrossRecovery()
         {
@@ -447,7 +555,14 @@ namespace Pug.Parser.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
-        // Composition-failure recovery is a later task; this is its agreed bounded recovery-stream contract.
+        // include Missing.pug
+        // ?
+        // div#first#second
+        //
+        // Intended scenario: an unavailable partial leaves later page content available for diagnosis.
+        // Preserve existing warnings and lexical/composition errors, then append the extra-ID error.
+        // This test supplies a synthetic composed stream; it does not exercise include-failure recovery
+        // in the composer, which is a later task.
         [Test]
         public static void Parse_ShouldAppendIndependentErrorAfterCompositionDamage()
         {
@@ -489,6 +604,8 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // No Pug fragment is available when the entry template cannot be opened.
+        // Return no document and preserve the upstream error, even if cancellation was also requested.
         [TestCase(false)]
         [TestCase(true)]
         public static void Parse_ShouldReturnNoDocumentForUnavailableSource(bool canceled)
@@ -509,6 +626,8 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // No Pug fragment is available when the entry template cannot be opened.
+        // The throwing overload must surface that upstream error, even if cancellation was also requested.
         [TestCase(false)]
         [TestCase(true)]
         public static void Parse_ShouldThrowUpstreamDiagnosticForUnavailableSource(bool canceled)
@@ -521,6 +640,10 @@ namespace Pug.Parser.Tests
             Assert.That(exception.Diagnostics, Is.EqualTo(new[] { failure }));
         }
 
+        // p Valid
+        //
+        // A valid fragment does not make a compilation successful when the caller already has an error.
+        // This test injects that earlier error and expects no document, with the diagnostic preserved.
         [Test]
         public static void Parse_ShouldReturnNoDocumentWhenCallerBagAlreadyHasErrors()
         {
@@ -533,6 +656,14 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics, Is.EqualTo(new[] { failure }));
         }
 
+        // using System.Text
+        // html
+        //   body
+        //     p Content
+        //
+        // An upstream warning should not prevent this valid page from producing a complete document.
+        // Preserve the warning and import, retain the html root, and infer the HTML doctype.
+        // The warning is injected here rather than produced by this fragment.
         [Test]
         public static void Parse_ShouldPreserveWarningsWhileReturningCompleteDocument()
         {
@@ -556,6 +687,13 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // ?
+        // div#first#second
+        // p Valid
+        // else
+        //
+        // A page has a stray character, an extra ID, and a leftover else. The throwing overload must
+        // report all three in one exception, preserving the lexical diagnostic and adding the parser errors.
         [Test]
         public static void Parse_ShouldThrowCombinedDiagnosticsFromCompatibilityOverload()
         {
@@ -575,6 +713,11 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // html
+        // else
+        //
+        // A page starts with html but also contains an orphaned else. Return no document and leave
+        // doctype inference unset. Variants put lexical or parser errors before or after the html root.
         [TestCase("?\nhtml")]
         [TestCase("else\nhtml")]
         [TestCase("html\n?")]
@@ -589,6 +732,10 @@ namespace Pug.Parser.Tests
             Assert.That(parser.DocumentType, Is.Null);
         }
 
+        // else
+        //
+        // A host cancels compilation while recovery is skipping this orphaned branch.
+        // Stop with the caller's cancellation token; the mocked token list makes the timing deterministic.
         [Test]
         public static void Parse_ShouldHonorCancellationDuringRecovery()
         {
@@ -606,6 +753,8 @@ namespace Pug.Parser.Tests
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
         }
 
+        // Internal failure contract: token storage fails while recovery is skipping an orphaned else.
+        // No Pug fragment should cause this injected storage failure; propagate the original exception.
         [Test]
         public static void Parse_ShouldPropagateInvariantFailureDuringRecovery()
         {
