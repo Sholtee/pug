@@ -982,6 +982,101 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Compose_ShouldResolveFollowingIncludeAfterBodyLexingError(bool included)
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                childDocument = new("Child.pug", Path.GetFullPath("Child.pug")),
+                leafDocument = new("Leaf.pug", Path.GetFullPath("Leaf.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(leafDocument)).Returns(() => new StringReader("em Leaf"));
+
+            if (included)
+                sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("section\n  ?\n  include Leaf.pug\n  p After"));
+
+            using StringReader entry = new
+            (
+                included
+                    ? "main\n  include Child.pug\n  footer End"
+                    : "main\n  section\n    ?\n    include Leaf.pug\n    p After\n  footer End"
+            );
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            Assert.That(result.Tokens, Is.Not.Null);
+            IReadOnlyList<Token> tokens = result.Tokens!;
+            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            using StringWriter output = new() { NewLine = "\n" };
+            new TokenWriter(output).Write(tokens);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(output.ToString(), Is.EqualTo("main\n  section\n    __ERROR__\n    em Leaf\n    p After\n  footer End\n"));
+                    Assert.That(tokens.OfType<IncludeToken>(), Is.Empty);
+                    Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
+                    Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
+                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(diagnostic.Document, Is.EqualTo(included ? childDocument : entryDocument));
+                    Assert.That(diagnostic.Location, Is.EqualTo(included ? new SourceLocation(2, 3) : new SourceLocation(3, 5)));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                }
+            );
+            sourceFactory.Verify(factory => factory(leafDocument), Times.Once);
+
+            if (included)
+                sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // Both layout targets receive the same damaged layer body; copying tokens must not duplicate its source diagnostic.
+        [TestCase("block", "header\n  article\n    __ERROR__\n    em Recovered\nmain\n  section\n    article\n      __ERROR__\n      em Recovered\nfooter\n")]
+        [TestCase("append", "header\n  p Header\n  article\n    __ERROR__\n    em Recovered\nmain\n  section\n    p Main\n    article\n      __ERROR__\n      em Recovered\nfooter\n")]
+        [TestCase("prepend", "header\n  article\n    __ERROR__\n    em Recovered\n  p Header\nmain\n  section\n    article\n      __ERROR__\n      em Recovered\n    p Main\nfooter\n")]
+        public static void Compose_ShouldReportSingleLexerDiagnosticForRepeatedInheritanceTargets(string operation, string expected)
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                layoutDocument = new("Layout.pug", Path.GetFullPath("Layout.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(layoutDocument))
+                .Returns(() => new StringReader("header\n  block content\n    p Header\nmain\n  section\n    block content\n      p Main\nfooter"));
+            using StringReader entry = new($"extends Layout.pug\n{operation} content\n  article\n    ?\n    em Recovered");
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            Assert.That(result.Tokens, Is.Not.Null);
+            IReadOnlyList<Token> tokens = result.Tokens!;
+            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            using StringWriter output = new() { NewLine = "\n" };
+            new TokenWriter(output).Write(tokens);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(output.ToString(), Is.EqualTo(expected));
+                    Assert.That(tokens.OfType<ErrorToken>().Select(static token => token.SourceSpan.Document), Is.EqualTo(new[] { entryDocument, entryDocument }));
+                    Assert.That(tokens.OfType<ErrorToken>().Select(static token => token.SourceSpan.Start), Is.EqualTo(new[] { new SourceLocation(4, 5), new SourceLocation(4, 5) }));
+                    Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
+                    Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
+                    Assert.That(tokens[^1], Is.TypeOf<EosToken>());
+                    Assert.That(diagnostic.Document, Is.EqualTo(entryDocument));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(4, 5)));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                }
+            );
+            sourceFactory.Verify(factory => factory(layoutDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
         // Failing to apply the unknown block invalidates the boundary before the include in that block can be resolved.
         [TestCase(false)]
         [TestCase(true)]

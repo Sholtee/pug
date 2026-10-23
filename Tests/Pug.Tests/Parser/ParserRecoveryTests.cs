@@ -420,6 +420,39 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // An unfinished element ID still leaves the enclosing branch or loop trustworthy. Diagnose
+        // the alternative's extra ID for inline bodies just as for their indented equivalents.
+        [TestCase("if ready: p#", 3)]
+        [TestCase("if ready\n  p#", 4)]
+        [TestCase("if ready: p/#", 3)]
+        [TestCase("if ready\n  p/#", 4)]
+        [TestCase("each (Item item) in items: p#", 3)]
+        [TestCase("each (Item item) in items\n  p#", 4)]
+        [TestCase("if ready: p Valid\nelse if pending: p#", 4)]
+        [TestCase("if ready: p Valid\nelse if pending\n  p#", 5)]
+        public static void Parse_ShouldDiagnoseAlternativeAfterLexicallyDamagedElementBody(string prefix, int diagnosticLine)
+        {
+            ComposedTemplate source = Compose(prefix + "\nelse\n  div#first#second");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.Parse(source, diagnostics), Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(diagnosticLine, 12)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.EqualTo(s_document));
+                }
+            );
+        }
+
         // if ready
         //   else
         // else

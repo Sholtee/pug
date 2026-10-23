@@ -254,6 +254,10 @@ namespace Pug.Parser
             }
 
         Parsed:
+            // Keep trailing lexer damage in the recognized element's recovery scope.
+            if (parser.Current is ErrorToken error)
+                parser.Unexpected(error);
+
             return new ElementNode
             (
                 token.SourceSpan,

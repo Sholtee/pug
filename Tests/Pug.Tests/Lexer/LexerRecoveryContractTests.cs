@@ -105,6 +105,12 @@ namespace Pug.Lexer.Tests
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     // A recognizable statement keeps its typed token instead of becoming a recovery token.
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
+                    Assert.That
+                    (
+                        tokens.Skip(1).Select(static token => token.GetType()),
+                        Is.EqualTo(new[] { typeof(NewlineToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken) })
+                    );
+                    Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Valid"));
                 }
             );
         }
@@ -126,6 +132,65 @@ namespace Pug.Lexer.Tests
                     Assert.That(diagnostics.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
                     Assert.That(diagnostics.All(diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(3));
+                }
+            );
+        }
+
+        // Pipeless text has consumed its first content line when indentation fails; comments and code
+        // discover the same failure through lookahead. Recovery must preserve the following sibling.
+        [TestCase("p.", 3)]
+        [TestCase("// comment", 2)]
+        [TestCase("//- comment", 2)]
+        [TestCase("-", 2)]
+        public static void Tokenize_ShouldResumeAfterInvalidMultilineIndentation(string statement, int errorLine)
+        {
+            SourceDocument document = new("Recovery.pug");
+            using SourceReader source = new(new StringReader($"section\n  {statement}\n    first\n   \tbroken\n  p After\n?\np Tail"), document);
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        tokens.OfType<ErrorToken>().Select(static token => token.SourceSpan),
+                        Is.EqualTo
+                        (
+                            new[]
+                            {
+                                new SourceSpan(document, new SourceLocation(errorLine, 3), new SourceLocation(4, 11)),
+                                new SourceSpan(document, new SourceLocation(6, 1), new SourceLocation(6, 2))
+                            }
+                        )
+                    );
+                    Assert.That
+                    (
+                        tokens.SkipWhile(static token => token is not ErrorToken).Select(static token => token.GetType()),
+                        Is.EqualTo
+                        (
+                            new[]
+                            {
+                                typeof(ErrorToken), typeof(NewlineToken),
+                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken),
+                                typeof(ErrorToken), typeof(NewlineToken),
+                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken)
+                            }
+                        )
+                    );
+                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(new[] { "After", "Tail" }));
+                    Assert.That(tokens.OfType<IndentToken>().Select(static token => token.Width), Is.EqualTo(new[] { 2 }));
+                    Assert.That(tokens.OfType<OutdentToken>().Select(static token => token.Width), Is.EqualTo(new[] { 0 }));
+                    Assert.That
+                    (
+                        diagnostics.Select(static diagnostic => diagnostic.Location),
+                        Is.EqualTo(new[] { new SourceLocation(4, 4), new SourceLocation(6, 1) })
+                    );
+                    Assert.That(diagnostics.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
+                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(2));
                 }
             );
         }
