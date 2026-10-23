@@ -203,6 +203,20 @@ Notify the developer that the draft is ready and wait for explicit acceptance be
 
 After acceptance, create the issue with `Scripts/New-GitHubIssue.ps1`, passing the issue title and draft file path. Pass labels or assignees only when requested. Do not perform token setup or extra GitHub tasks; return the issue link printed by the script.
 
+## Build Workspace Isolation and Session Cleanup
+
+Use the repository's ignored `.dotnet` directory for temporary agent build workspaces. Each independent build, test, performance, packaging, or documentation run must use a fresh, uniquely identified directory under `.dotnet/<workflow>/<run-id>`. Prefer the repository scripts and their `-RunId` support. Keep build outputs, intermediate files, restored package caches, and any temporary CLI state or helper files isolated within the owned workspace. For direct commands, configure equivalent isolation rather than writing into shared build directories.
+
+Record the run IDs, absolute workspace paths, and related process IDs created by the session. Never reuse or overwrite another run's workspace. Isolation prevents concurrent sessions from interfering with each other's builds and makes cleanup ownership explicit.
+
+Before finishing a task or ending a session, clean up the temporary workspaces and helper files created by that session, including those from failed or cancelled runs:
+
+- First ensure the run's processes have exited. For leftover processes, follow the ownership and termination rules in [Build, Test, and .NET Process Cleanup](#build-test-and-net-process-cleanup); never terminate unrelated processes to release files.
+- Preserve useful test, coverage, benchmark, diagnostic, package, and documentation results under the appropriate `Artifacts` location. Copy any evidence needed for the completion report out of the temporary workspace before removing it.
+- Before recursive removal, resolve and verify every absolute target path is within the repository and belongs to a workspace or temporary path recorded for this session. Use PowerShell-native operations with `-LiteralPath`. Never recursively delete the entire `.dotnet` directory, shared caches, or other sessions' workspaces.
+- Preserve a workspace when the user explicitly requests it or an ongoing workflow or handoff still needs it. Pass ownership and cleanup responsibility along with the handoff; context compaction is not a session end.
+- Verify cleanup succeeded. If files must remain because they are still needed, locked, or ownership is uncertain, report their paths and the reason in the completion report instead of broadening the cleanup.
+
 ## Build, Test, and .NET Process Cleanup
 
 Before running any build, test, or performance workflow, capture the existing `dotnet` process list with process ID, parent process ID, command line, executable path, and start time.
@@ -239,6 +253,7 @@ Before considering a change complete, verify the items that apply:
 
 - Every new file has the repository-standard header for its file type.
 - Documentation is still accurate after every code or project-structure modification.
+- Session-owned temporary build workspaces and helper files have been cleaned up according to [Build Workspace Isolation and Session Cleanup](#build-workspace-isolation-and-session-cleanup), or retained paths and reasons are reported.
 - The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
 - Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
 - Public API additions or behavior changes include XML documentation updates on the affected public API, with useful examples and current `<exception>` entries for every exception the API can throw directly.
