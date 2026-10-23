@@ -132,12 +132,18 @@ namespace Pug.Parser
                     break;
 
                 case ClassToken @class:
-                    attributes.Add(ElementAttribute.Parse(@class));
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(@class)
+                    );
                     name = CreateStaticName(c_divTag);
                     break;
 
                 case IdToken id:
-                    attributes.Add(ElementAttribute.Parse(id));
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(id)
+                    );
                     name = CreateStaticName(c_divTag);
                     hasId = true;
                     break;
@@ -156,7 +162,10 @@ namespace Pug.Parser
                 {
                     case ClassToken @class:
                         parser.Consume<ClassToken>();
-                        attributes.Add(ElementAttribute.Parse(@class));
+                        attributes.Add
+                        (
+                            ElementAttribute.Parse(@class)
+                        );
                         break;
 
                     case IdToken id:
@@ -164,7 +173,10 @@ namespace Pug.Parser
                             parser.Unexpected(id);
 
                         parser.Consume<IdToken>();
-                        attributes.Add(ElementAttribute.Parse(id));
+                        attributes.Add
+                        (
+                            ElementAttribute.Parse(id)
+                        );
                         hasId = true;
                         break;
 
@@ -184,12 +196,18 @@ namespace Pug.Parser
                                     }
 
                                     parser.Consume<AttributeToken>();
-                                    attributes.Add(ElementAttribute.Parse(attribute));
+                                    attributes.Add
+                                    (
+                                        ElementAttribute.Parse(attribute)
+                                    );
                                     break;
 
                                 case AttributeSpreadToken spread:
                                     parser.Consume<AttributeSpreadToken>();
-                                    attributes.Add(ElementAttributeSpread.Parse(spread));
+                                    attributes.Add
+                                    (
+                                        ElementAttributeSpread.Parse(spread)
+                                    );
                                     break;
                             }
                         }
@@ -203,7 +221,10 @@ namespace Pug.Parser
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new Block(TextNode.Parse(expression));
+                        inlineBody = new Block
+                        (
+                            TextNode.Parse(expression)
+                        );
                         goto Parsed;
 
                     case StartTextToken:
@@ -221,7 +242,10 @@ namespace Pug.Parser
                     case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
                         Token child = parser.Consume<Token>();
-                        inlineBody = new Block(Parse(parser, child, true));
+                        inlineBody = new Block
+                        (
+                            Parse(parser, child, true)
+                        );
                         goto Parsed;
 
                     default:

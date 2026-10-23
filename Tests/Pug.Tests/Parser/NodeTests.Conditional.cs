@@ -81,5 +81,52 @@ namespace Pug.Parser.Tests
                 }
             );
         }
+
+        // Later alternatives depend on the incomplete else-if, while a following root statement is independent.
+        [Test]
+        public static void Parse_ShouldSkipDependentBranchesAfterMissingElseIfBody()
+        {
+            SourceException error = AssertParseThrows
+            (
+                "if ready\n  p Ready\nelse if pending\nelse if other\n  else\nelse\n  else\np Valid\nelse"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Diagnostics, Has.Count.EqualTo(2));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(9, 1)));
+                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
+
+        // Abandoning the inner conditional must leave the outer else available, including diagnostics in its body.
+        [TestCase("if inner")]
+        [TestCase("unless inner")]
+        public static void Parse_ShouldPreserveEnclosingBranchAfterMissingNestedBody(string owner)
+        {
+            SourceException error = AssertParseThrows
+            (
+                "if outer\n  " + owner + "\n  else\n    else\nelse\n  else\np Valid\nelse"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Diagnostics, Has.Count.EqualTo(3));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(6, 3)));
+                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(error.Diagnostics[2].Location, Is.EqualTo(new SourceLocation(8, 1)));
+                    Assert.That(error.Diagnostics[2].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
     }
 }

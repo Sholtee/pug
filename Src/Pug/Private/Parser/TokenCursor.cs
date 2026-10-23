@@ -20,6 +20,15 @@ namespace Pug.Parser
     {
         private int _nextIndex;
 
+        /// <summary>Gets the current token index for recovery checkpoints.</summary>
+        public int Position => _nextIndex - 1;
+
+        /// <summary>Gets the structural depth before the current token.</summary>
+        public int Depth { get; private set; }
+
+        /// <summary>Gets whether the previous token established a statement boundary.</summary>
+        public bool AtStatementStart => Previous is null or NewlineToken or IndentToken or OutdentToken;
+
         /// <summary>
         /// Gets the token at the current position, or <see langword="null"/> when the cursor is not positioned on a token.
         /// </summary>
@@ -61,7 +70,13 @@ namespace Pug.Parser
             cancellationToken.ThrowIfCancellationRequested();
 
             if (Current is not null)
+            {
                 Previous = Current;
+                if (Current is IndentToken)
+                    Depth++;
+                else if (Current is OutdentToken)
+                    Depth--;
+            }
 
             if (_nextIndex == source.Count)
             {

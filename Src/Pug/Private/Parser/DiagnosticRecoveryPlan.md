@@ -1,6 +1,6 @@
 # Parser Diagnostic Accumulation and Recovery Plan
 
-Status: task 1 implemented and validated; tasks 2–5 pending. This document records
+Status: tasks 1 and 2 implemented and validated; tasks 3–5 pending. This document records
 the agreed contracts and remaining work. [Design.md](Design.md) describes the
 existing parser.
 
@@ -150,14 +150,15 @@ for doctype inference.
 
 ### Diagnostics and parser outcome
 
-Keep published composition diagnostics unchanged. Initialize a parser-owned
-`DiagnosticBag` from them once, then append parser diagnostics in effective-token
-traversal order. Preserve upstream discovery order, origin, severity, and location.
+Keep published composition diagnostics unchanged. The caller supplies a
+`DiagnosticBag` containing upstream diagnostics exactly once; the parser appends
+only its own diagnostics in effective-token traversal order. Preserve upstream
+discovery order, origin, severity, and location.
 Each stage owns its errors; cache reuse preserves per-traversal reporting without
 duplicate merging or global deduplication.
 
-The internal parse outcome contains a nullable `Document` and the combined
-diagnostics. A document is available only after complete parsing with no errors
+The internal parse outcome is a nullable `Document` with combined diagnostics in
+the caller's bag. A document is available only after complete parsing with no errors
 from any stage; warnings permit success. Runtime compilation translates failure
 into `SourceException`; source generation reports the same diagnostics directly.
 No erroneous outcome reaches lowering or successful-result composition caches.
@@ -186,8 +187,8 @@ There is no identified need for separate error-token indexing, copying, or lexer
 recovery machinery in the composer. Verify the existing structural behavior with
 focused tests. Supporting lexer recovery content is part of changing composition
 result and continuation contracts below; it is not a separate implementation
-task. New recovery behavior is needed in the parser and for the composer's own
-failures.
+task. Task 2 supplies parser recovery; recovery from the composer's own failures
+remains task 3.
 
 ## Implementation tasks
 
@@ -239,6 +240,14 @@ cancellation; valid-input AST behavior remains unchanged; erroneous input cannot
 produce a document accepted for lowering.
 
 **Dependencies:** task 1.
+
+**Implemented:** the parser accepts a caller-supplied diagnostic bag and returns a
+nullable document. Its compatibility entry point copies composition diagnostics
+once and throws the combined result on failure. Source failures unwind through a
+parser-private exception to structural recovery boundaries. Node parsers own
+construct-specific recovery policies and use shared parser synchronization. Owning parser fixtures
+cover mixed diagnostic origins using real lexer output and constructed composition
+recovery content; actual composition-failure continuation remains task 3.
 
 ### 3. Recover from composition failures
 

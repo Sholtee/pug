@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
@@ -35,6 +36,8 @@ namespace Pug.Parser
         #region Private
         private readonly ComposedTemplate _source;
 
+        private readonly DiagnosticBag _diagnostics;
+
         private readonly TokenCursor _tokens;
 
 #if DEBUG
@@ -42,9 +45,10 @@ namespace Pug.Parser
 #else
         private
 #endif
-        Parser(ComposedTemplate source, CancellationToken cancellationToken = default)
+        Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
             _source = source;
+            _diagnostics = diagnostics;
             _tokens = new(source.Tokens!, cancellationToken);
         }
 
@@ -56,51 +60,82 @@ namespace Pug.Parser
 
             while (_tokens.HasCurrent && _tokens.Current is not (OutdentToken or EosToken))
             {
-                nodes.Add(ParseNode());
+                if (ParseNode() is { } node)
+                    nodes.Add(node);
+
                 SkipNewlines();
             }
 
             return nodes.Count is 0 ? Block.Empty : new Block(nodes);
         }
 
-        private Node ParseNode()
+        private Node? ParseNode() => Current switch
         {
-            Token token = _tokens.Consume();
+            ConditionToken => ConditionalNode.Parse(this),
+            EachToken => EachNode.Parse(this),
+            CaseToken => CaseNode.Parse(this),
+            // Opaque statement damage may have hidden an owner of dependent branches.
+            ErrorToken => ParseWithRecovery<Node>
+            (
+                static parser =>
+                {
+                    parser.Unexpected
+                    (
+                        parser.Consume<Token>()
+                    );
+                    return null!;
+                },
+                static token => ConditionalNode.IsDependentBranch(token) || CaseNode.IsDependentSection(token)
+            ),
+            _ => ParseWithRecovery<Node>
+            (
+                static parser =>
+                {
+                    switch (parser.Consume<Token>())
+                    {
+                        case (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element:
+                            return ElementNode.Parse(parser, element);
+                        case PipeToken pipe:
+                            return OutputNode.Parse(parser, pipe);
+                        case DoctypeToken doctype:
+                            return DoctypeNode.Parse(parser, doctype);
+                        case RenderedCommentToken comment:
+                            return CommentNode.Parse(comment);
+                        case SilentCommentToken comment:
+                            return CommentNode.Parse(comment);
+                        case UnbufferedCodeToken code:
+                            return CodeNode.Parse(code);
+                        case WhileToken @while:
+                            return WhileNode.Parse(parser, @while);
+                        case MixinToken mixin:
+                            return MixinDeclarationNode.Parse(parser, mixin);
+                        case CallToken call:
+                            return MixinCallNode.Parse(parser, call);
+                        case MixinBlockToken block:
+                            return MixinBlockNode.Parse(block);
+                        case FilterToken filter:
+                            return FilterNode.Parse(parser, filter);
+                        case var token:
+                            parser.Unexpected(token);
+                            return null!;
+                    }
+                }
+            )
+        };
 
-            Node? result = token switch
-            {
-                TagToken or DynamicTagToken or ClassToken or IdToken => ElementNode.Parse(this, token),
-                PipeToken pipe => OutputNode.Parse(this, pipe),
-                DoctypeToken doctype => DoctypeNode.Parse(this, doctype),
-                RenderedCommentToken comment => CommentNode.Parse(comment),
-                SilentCommentToken comment => CommentNode.Parse(comment),
-                UnbufferedCodeToken code => CodeNode.Parse(code),
-                ConditionToken condition => ConditionalNode.Parse(this, condition),
-                EachToken each => EachNode.Parse(this, each),
-                WhileToken @while => WhileNode.Parse(this, @while),
-                CaseToken @case => CaseNode.Parse(this, @case),
-                MixinToken mixin => MixinDeclarationNode.Parse(this, mixin),
-                CallToken call => MixinCallNode.Parse(this, call),
-                MixinBlockToken block => MixinBlockNode.Parse(block),
-                FilterToken filter => FilterNode.Parse(this, filter),
-                _ => null
-            };
-
-            if (result is null)
-                Unexpected(token);
-
-            return result;
-        }
-
-        private bool TryParseBlockExpansion(out Block result)
+        private bool TryParseBlockExpansion([NotNullWhen(true)] out Block? result)
         {
             if (!_tokens.TryConsume<ColonToken>(out _))
             {
-                result = default!;
+                result = null;
                 return false;
             }
 
-            result = new Block(ParseNode());
+            // A missing expansion must leave an enclosing block's terminator untouched.
+            if (Current is null or NewlineToken or OutdentToken or EosToken)
+                Expected<Token>();
+
+            result = ParseNode() is { } node ? new Block(node) : Block.Empty;
             return true;
         }
 
@@ -110,11 +145,11 @@ namespace Pug.Parser
             return _tokens.TryConsume<IndentToken>(out _);
         }
 
-        private bool TryParseIndentedBlock(out Block result)
+        private bool TryParseIndentedBlock([NotNullWhen(true)] out Block? result)
         {
             if (!TryConsumeIndent())
             {
-                result = default!;
+                result = null;
                 return false;
             }
 
@@ -122,7 +157,61 @@ namespace Pug.Parser
             Consume<OutdentToken>();
             return true;
         }
+
+        // Source failures unwind only to grammar-owned boundaries. No cancellation or
+        // invariant exception is caught by recovery.
+        private sealed class RecoveryException : Exception;
         #endregion
+
+        /// <summary>
+        /// Parses one construct, returning its result or null after a recognized source
+        /// failure. Recovery preserves the enclosing boundary and follows the selected grammar.
+        /// Cancellation and internal invariant failures propagate.
+        /// </summary>
+        /// <remarks>
+        /// Callbacks keep the recovery signal and checkpoint private to the parser.
+        /// The parsing callback runs before the construct's first token is consumed.
+        /// The optional predicate identifies dependent siblings to skip at the same depth;
+        /// it is consulted only during recovery, never at an enclosing block boundary.
+        /// </remarks>
+        public T? ParseWithRecovery<T>(Func<Parser, T> parse, Func<Token, bool>? skipDependentSibling = null) where T : class
+        {
+            int
+                position = _tokens.Position,
+                depth = _tokens.Depth;
+
+            try
+            {
+                return parse(this);
+            }
+            catch (RecoveryException)
+            {
+                // The cursor tracks consumed layout across composed documents; source spans do not.
+                while (Current is not (null or EosToken))
+                {
+                    // Stop before leaving the failed construct's enclosing block. The caller
+                    // must handle the boundary token, including an unconsumed outdent.
+                    if (_tokens.Depth < depth || (_tokens.Depth == depth && Current is OutdentToken))
+                        break;
+
+                    // After making progress, resume at an independent statement at the original
+                    // depth. Skip layout, nested content, and branches owned by the failed construct.
+                    if
+                    (
+                        _tokens.Position > position &&
+                        _tokens.Depth == depth &&
+                        _tokens.AtStatementStart &&
+                        Current is not (NewlineToken or IndentToken) &&
+                        skipDependentSibling?.Invoke(Current) is not true
+                    )
+                        break;
+
+                    _tokens.Consume();
+                }
+
+                return null;
+            }
+        }
 
         /// <summary>
         /// Gets the token at the current parser position, or <see langword="null"/> when the parser is not positioned on a token.
@@ -193,31 +282,53 @@ namespace Pug.Parser
             {
                 switch (Current)
                 {
+                    // Abort the statement instead of returning a partial text body.
+                    // Unexpected throws into statement recovery, which discards the
+                    // partial node and resumes at a safe boundary.
+                    case ErrorToken error:
+                        Unexpected(error);
+                        break;
+
                     case PipelessTextToken text when mode is TextMode.Pipeless:
                         Consume<PipelessTextToken>();
-                        content.Add(TextNode.Parse(text));
+                        content.Add
+                        (
+                            TextNode.Parse(text)
+                        );
                         break;
 
                     case TagInterpolationTextToken text when mode is TextMode.InterpolatedTag:
                         Consume<TagInterpolationTextToken>();
-                        content.Add(TextNode.Parse(text));
+                        content.Add
+                        (
+                            TextNode.Parse(text)
+                        );
                         break;
 
                     // Mode-specific text tokens derive from TextToken. Exclude them so a
                     // failed mode guard above cannot consume them as inline text.
                     case TextToken text when mode is TextMode.Inline && text is not (PipelessTextToken or TagInterpolationTextToken):
                         Consume<TextToken>();
-                        content.Add(TextNode.Parse(text));
+                        content.Add
+                        (
+                            TextNode.Parse(text)
+                        );
                         break;
 
                     case TextInterpolationToken expression:
                         Consume<TextInterpolationToken>();
-                        content.Add(TextNode.Parse(expression));
+                        content.Add
+                        (
+                            TextNode.Parse(expression)
+                        );
                         break;
 
                     case StartTagInterpolationToken start when mode is not TextMode.InterpolatedTag:
                         Consume<StartTagInterpolationToken>();
-                        content.Add(ElementNode.ParseInterpolated(this, start));
+                        content.Add
+                        (
+                            ElementNode.ParseInterpolated(this, start)
+                        );
                         break;
 
                     default:
@@ -232,58 +343,73 @@ namespace Pug.Parser
         /// <summary>
         /// Tries to parse an inline block expansion or an indented body.
         /// </summary>
-        public bool TryParseOptionalBody(out Block body) =>
+        public bool TryParseOptionalBody([NotNullWhen(true)] out Block? body) =>
             TryParseBlockExpansion(out body) || TryParseIndentedBlock(out body);
 
         /// <summary>
         /// Parses an optional inline block expansion or indented body.
         /// </summary>
         public Block ParseOptionalBody() =>
-            TryParseOptionalBody(out Block block) ? block : Block.Empty;
+            TryParseOptionalBody(out Block? block) ? block : Block.Empty;
 
         /// <summary>
         /// Parses a required inline block expansion or indented body.
         /// </summary>
         public Block ParseRequiredBody(Token owner)
         {
-            if (!TryParseOptionalBody(out Block result))
+            if (!TryParseOptionalBody(out Block? result))
                 Expected<IndentationToken>(owner);
 
             return result;
         }
 
         /// <summary>
-        /// Rejects failed composition before parsing its complete token stream.
+        /// Parses available content and translates accumulated source errors into an exception.
         /// </summary>
         /// <param name="source">The composition result to validate and parse.</param>
         /// <param name="cancellationToken">A token that can cancel parsing.</param>
         /// <exception cref="SourceException">Composition or parsing reports source errors.</exception>
-        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+        /// <exception cref="OperationCanceledException">Parsing available content observes cancellation.</exception>
         public static Document Parse(ComposedTemplate source, CancellationToken cancellationToken = default)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!source.IsValid)
-                throw SourceException.FromDiagnostics(source.Diagnostics);
-
-            return new Parser(source, cancellationToken).Parse();
+            DiagnosticBag diagnostics = [.. source.Diagnostics];
+            return Parse(source, diagnostics, cancellationToken) ?? throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
         }
+
+        /// <summary>
+        /// Parses available composition content, appending parser diagnostics to the caller's bag.
+        /// The caller must have added upstream diagnostics exactly once before this call.
+        /// </summary>
+        /// <returns>A complete document only when no stage reported errors.</returns>
+        public static Document? Parse(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default) => source.Tokens is null
+            ? null
+            : new Parser(source, diagnostics, cancellationToken).Parse();
 
         /// <summary>
         /// Parses the complete composed token stream.
         /// </summary>
-        public Document Parse()
+        public Document? Parse()
         {
             _tokens.MoveNext();
 
+            // Construct parsers recover locally and continue diagnosing later statements.
+            // The terminal catch must not turn an escaping recovery signal into a silent block abort.
             Block body = ParseBlock();
-            Consume<EosToken>();
 
-            if (_tokens.Current is Token token)
-                Unexpected(token);
+            try
+            {
+                Consume<EosToken>();
+                if (Current is Token token)
+                    Unexpected(token);
+            }
+            catch (RecoveryException)
+            {
+                Debug.Assert(_diagnostics.HasErrors, "No error has been recorded");
+            }
 
-            // Match PugJS by inferring HTML mode only from a static root tag. Dynamic tag values are deliberately
-            // ignored when selecting the rendering mode.
+            if (_diagnostics.HasErrors)
+                return null;
+
             if
             (
                 DocumentType is null &&
@@ -298,44 +424,55 @@ namespace Pug.Parser
         }
 
         /// <summary>
-        /// Creates an exception when an expected token is missing.
+        /// Reports a missing token and unwinds to the nearest recovery boundary.
         /// </summary>
         [DoesNotReturn]
         public void Expected<TToken>(Token? owner = null) where TToken : Token
         {
-            Token? token;
-            SourceLocation location;
-
-            if (_tokens.Current is Token current)
+            // The lexer has already reported ErrorToken, so recovery must not
+            // add a duplicate diagnostic.
+            if (Current is not ErrorToken)
             {
-                token = current;
-                location = current.SourceSpan.Start;
-            }
-            else
-            {
-                token = _tokens.Previous ?? owner;
-                location = token?.SourceSpan.End ?? default;
+                Token? token = Current ?? _tokens.Previous ?? owner;
+
+                _diagnostics.AddParserError
+                (
+                    string.Format
+                    (
+                        Resources.Culture,
+                        Resources.Token_Expected,
+                        typeof(TToken).Name
+                    ),
+                    Current?.SourceSpan.Start ?? token?.SourceSpan.End,
+                    token?.SourceSpan.Document ?? owner?.SourceSpan.Document
+                );
             }
 
-            throw new SourceException
-            (
-                SourceDiagnosticOrigin.Parser,
-                string.Format(Resources.Culture, Resources.Token_Expected, typeof(TToken).Name),
-                location,
-                token?.SourceSpan.Document ?? owner?.SourceSpan.Document
-            );
+            throw new RecoveryException();
         }
 
         /// <summary>
-        /// Creates an exception for an unexpected token.
+        /// Reports an unexpected token, or recognizes upstream damage, and unwinds for recovery.
         /// </summary>
         [DoesNotReturn]
-        public void Unexpected(Token token) => throw new SourceException
-        (
-            SourceDiagnosticOrigin.Parser,
-            string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, token.GetType().Name),
-            token.SourceSpan.Start,
-            token.SourceSpan.Document
-        );
+        public void Unexpected(Token token)
+        {
+            // The lexer has already reported ErrorToken, so recovery must not
+            // add a duplicate diagnostic.
+            if (token is not ErrorToken)
+                _diagnostics.AddParserError
+                (
+                    string.Format
+                    (
+                        Resources.Culture,
+                        Resources.Parser_UnexpectedToken,
+                        token.GetType().Name
+                    ),
+                    token.SourceSpan.Start,
+                    token.SourceSpan.Document
+                );
+
+            throw new RecoveryException();
+        }
     }
 }

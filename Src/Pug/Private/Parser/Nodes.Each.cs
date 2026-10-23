@@ -22,13 +22,13 @@ namespace Pug.Parser
         Block? ElseBody
     ) : Node(Source)
     {
-        /// <summary>
-        /// Parses an <c>each</c> loop after its introducing token has been consumed.
-        /// </summary>
-        public static EachNode Parse(Parser parser, EachToken token)
+        #region Private
+        private static EachNode ParseCore(Parser parser)
         {
-            Block body = parser.ParseRequiredBody(token);
-            Block? elseBody = null;
+            EachToken token = parser.Consume<EachToken>();
+            Block
+                body = parser.ParseRequiredBody(token),
+                elseBody = null!;
 
             parser.SkipNewlines();
 
@@ -45,5 +45,13 @@ namespace Pug.Parser
                 elseBody
             );
         }
+        #endregion
+
+        /// <summary>
+        /// Parses an iteration, recovering from failure at its opening token.
+        /// </summary>
+        public static EachNode? Parse(Parser parser) =>
+            // Discard malformed else-if continuations too when abandoning the loop.
+            parser.ParseWithRecovery(ParseCore, static token => token is ElseToken or ElseIfToken);
     }
 }

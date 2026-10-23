@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -21,15 +22,15 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record CaseNode(SourceSpan Source, CSharpSyntax<ExpressionSyntax> Value, IReadOnlyList<CaseSection> Sections) : Node(Source)
     {
-        /// <summary>
-        /// Parses a case statement after its introducing token has been consumed.
-        /// </summary>
-        public static CaseNode Parse(Parser parser, CaseToken token)
+        #region Private
+        private static CaseNode ParseCore(Parser parser)
         {
+            CaseToken token = parser.Consume<CaseToken>();
             parser.ConsumeRequiredIndent(token);
 
             List<CaseSection> sections = [];
             bool hasDefault = false;
+            Func<Parser, CaseSection> parseSection = ParseSection;
 
             while (true)
             {
@@ -38,37 +39,50 @@ namespace Pug.Parser
                 if (parser.TryConsume<OutdentToken>(out _))
                     return new CaseNode(token.SourceSpan, token.Expression, sections);
 
-                switch (parser.Current)
-                {
-                    case WhenToken branch:
-                        parser.Consume<WhenToken>();
-                        sections.Add
-                        (
-                            new CaseSection(branch.SourceSpan, branch.Expression, ParseSectionBody(parser))
-                        );
-                        break;
+                if (parser.Current is null or EosToken)
+                    parser.Expected<OutdentToken>(token);
 
-                    case DefaultToken @default when !hasDefault:
-                        parser.Consume<DefaultToken>();
-                        hasDefault = true;
-                        sections.Add
-                        (
-                            new CaseSection
-                            (
-                                @default.SourceSpan,
-                                null,
-                                ParseSectionBody(parser)
-                            )
-                        );
-                        break;
-
-                    default:
-                        parser.Unexpected(parser.Current!);
-                        break;
-                }
+                CaseSection? section = parser.ParseWithRecovery
+                (
+                    parseSection,
+                    // A rejected owner or opaque damage may have alternatives, but later case sections remain independent.
+                    parser.Current is ConditionToken or EachToken or ErrorToken ? ConditionalNode.IsDependentBranch : null
+                );
+                if (section is not null)
+                    sections.Add(section);
             }
 
-            static Block? ParseSectionBody(Parser parser) => parser.TryParseOptionalBody(out Block body) ? body : null;
+            static Block? ParseSectionBody(Parser parser) => parser.TryParseOptionalBody(out Block? body) ? body : null;
+
+            CaseSection ParseSection(Parser p)
+            {
+                switch (p.Current)
+                {
+                    case WhenToken branch:
+                        p.Consume<WhenToken>();
+                        return new CaseSection(branch.SourceSpan, branch.Expression, ParseSectionBody(p));
+
+                    case DefaultToken @default when !hasDefault:
+                        p.Consume<DefaultToken>();
+                        hasDefault = true;
+                        return new CaseSection(@default.SourceSpan, null, ParseSectionBody(p));
+
+                    default:
+                        p.Unexpected(p.Current!);
+                        return null!;
+                }
+            }
         }
+        #endregion
+
+        /// <summary>
+        /// Identifies sections belonging to an abandoned case.
+        /// </summary>
+        public static bool IsDependentSection(Token token) => token is WhenToken or DefaultToken;
+
+        /// <summary>
+        /// Parses a case statement, recovering from failure at its opening token.
+        /// </summary>
+        public static CaseNode? Parse(Parser parser) => parser.ParseWithRecovery(ParseCore, IsDependentSection);
     }
 }

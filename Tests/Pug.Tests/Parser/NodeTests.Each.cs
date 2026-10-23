@@ -67,5 +67,50 @@ namespace Pug.Parser.Tests
                 }
             );
         }
+
+        // Both alternative forms are dependent during recovery, even though a complete loop only accepts else.
+        [TestCase("else")]
+        [TestCase("else if ready")]
+        public static void Parse_ShouldSkipDependentBranchesAfterMissingLoopBody(string alternative)
+        {
+            SourceException error = AssertParseThrows
+            (
+                "each (Item item) in items\n" + alternative + "\n  else\np Valid\nelse"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Diagnostics, Has.Count.EqualTo(2));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(5, 1)));
+                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
+
+        // A malformed statement inside an established loop body does not abandon the loop's else body.
+        [Test]
+        public static void Parse_ShouldRecoverWithinTrustworthyBodies()
+        {
+            SourceException error = AssertParseThrows
+            (
+                "each (Item item) in items\n  else\nelse\n  else\np Valid\nelse"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Diagnostics, Has.Count.EqualTo(3));
+                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(4, 3)));
+                    Assert.That(error.Diagnostics[2].Location, Is.EqualTo(new SourceLocation(6, 1)));
+                    Assert.That(error.Diagnostics, Has.All.Property(nameof(SourceDiagnostic.Message)).EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
     }
 }

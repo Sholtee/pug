@@ -102,14 +102,19 @@ namespace Pug.Parser.Tests
                 []
             );
 
-            SourceException error = Assert.Throws<SourceException>(() => Parser.Parse(template))!;
+            DiagnosticBag diagnostics = new();
+            Parser parser = new(template, diagnostics);
+
+            Assert.That(parser.Parse(), Is.Null);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DoctypeToken))));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(diagnostics.ToReadOnlyList()[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DoctypeToken))));
+                    Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(parser.DocumentType, Is.SameAs(DocType.Html));
                 }
             );
         }
