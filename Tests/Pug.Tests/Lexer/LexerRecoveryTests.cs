@@ -1,5 +1,5 @@
 /********************************************************************************
-* LexerRecoveryContractTests.cs                                                 *
+* LexerRecoveryTests.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -14,7 +14,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     [TestFixture]
-    internal sealed class LexerRecoveryContractTests
+    internal sealed class LexerRecoveryTests
     {
         #region Private
         private sealed class CancellingTextReader(string input, int cancellationOffset, CancellationTokenSource cancellation) : StringReader(input)
@@ -34,6 +34,12 @@ namespace Pug.Lexer.Tests
         }
         #endregion
 
+        // ?
+        //   ?
+        // ?
+        //
+        // Advancing once processes the first damaged statement and its indented content. Leave the
+        // final statement unread and defer its diagnostic until enumeration advances again.
         [Test]
         public static void Tokenize_RecoveryShouldDeferNextStatement()
         {
@@ -47,7 +53,6 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    // Only the damaged first statement is processed before its token is yielded.
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 4)));
                     Assert.That(source.Peek(0), Is.EqualTo('\n'));
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
@@ -55,6 +60,15 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // ?
+        //   if (
+        //     each invalid
+        //   #{broken
+        //
+        // p Valid
+        //
+        // A stray character makes the outer statement unreadable. Treat its indented contents as
+        // one damaged region, without separate tokens or diagnostics for the broken nested statements.
         [Test]
         public static void Tokenize_RecoveryShouldKeepNestedContentOpaque()
         {
@@ -69,13 +83,18 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(tokens.OfType<ErrorToken>().Single().SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(1, 1), new SourceLocation(5, 1))));
-                    // Invalid nested statements belong to the outer error, without their own tokens or diagnostics.
                     Assert.That(tokens.Where(token => token.SourceSpan.Start.Line is >= 2 and <= 4), Is.Empty);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                 }
             );
         }
 
+        // if items[0
+        // p Valid
+        //
+        // An unfinished expression still identifies an if statement. Keep its typed token and
+        // expression diagnostic, then tokenize p Valid normally. Variants omit the expression or
+        // use unless, else if, case, when, while, or each.
         [TestCase("if", typeof(IfToken))]
         [TestCase("if items[0", typeof(IfToken))]
         [TestCase("unless", typeof(UnlessToken))]
@@ -103,7 +122,6 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(tokens[0], Is.TypeOf(expectedType));
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-                    // A recognizable statement keeps its typed token instead of becoming a recovery token.
                     Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
                     Assert.That
                     (
@@ -115,6 +133,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // if
+        // ?
+        // if
+        //
+        // Two recognizable statements lack conditions, with an unreadable statement between them.
+        // Report all three lexer errors in source order against the same document.
         [Test]
         public static void Tokenize_ShouldCollectDiagnosticsAcrossRecognizedAndRecoveredStatements()
         {
@@ -136,8 +160,17 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        // Pipeless text has consumed its first content line when indentation fails; comments and code
-        // discover the same failure through lookahead. Recovery must preserve the following sibling.
+        // section
+        //   p.
+        //     first
+        //    <tab>broken
+        //   p After
+        // ?
+        // p Tail
+        //
+        // Here <tab> follows three spaces, creating mixed indentation. Recover through the damaged
+        // block without swallowing p After; also diagnose ? and keep p Tail. Pipeless text has consumed
+        // its first content line when indentation fails; comment and code variants use lookahead.
         [TestCase("p.", 3)]
         [TestCase("// comment", 2)]
         [TestCase("//- comment", 2)]
@@ -195,6 +228,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        // ?
+        //   damaged
+        // p Valid
+        //
+        // The reader injects cancellation while recovery inspects the nested line's indentation.
+        // Propagate the caller's token before yielding anything or consuming the nested content.
         [Test]
         public static void Tokenize_CancelledRecoveryShouldThrowBeforeYielding()
         {
@@ -210,7 +249,6 @@ namespace Pug.Lexer.Tests
                 () =>
                 {
                     Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
-                    // Cancellation occurs while inspecting indentation; the damaged nested line remains unread.
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(2, 1)));
                 }
             );
