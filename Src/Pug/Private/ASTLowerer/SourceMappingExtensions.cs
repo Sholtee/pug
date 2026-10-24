@@ -54,7 +54,7 @@ namespace Pug.ASTLowerer
 
             // Start at column zero and preserve the original interior trivia,
             // including indentation on subsequent source lines.
-            return (TSyntax) syntax
+            return syntax
                 .WithLeadingTrivia
                 (
                     syntax.GetLeadingTrivia().Insert(0, LineFeed).Add(LineFeed).Add
