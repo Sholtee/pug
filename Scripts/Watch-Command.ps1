@@ -13,6 +13,23 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$reportChildren = {
+  param([int] $RootId)
+  try {
+    $ids = @(Get-Process | ForEach-Object {
+      $parent = $null
+      try {
+        $parent = $_.Parent
+        if ($parent -and $parent.Id -eq $RootId) { $_.Id }
+      } finally {
+        if ($parent) { $parent.Dispose() }
+        $_.Dispose()
+      }
+    })
+    [Console]::Out.WriteLine("`nChild process IDs: $($ids -join ', ')")
+  } catch { Write-Warning "Could not list child processes: $_" }
+}
+
 $startInfo = [Diagnostics.ProcessStartInfo]@{
   FileName = Join-Path $PSHOME $(if ($IsWindows) { "pwsh.exe" } else { "pwsh" })
   WorkingDirectory = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -22,7 +39,9 @@ $startInfo = [Diagnostics.ProcessStartInfo]@{
   RedirectStandardError = $true
 }
 
-foreach ($argument in @("-NoProfile", "-NonInteractive", "-OutputFormat", "Text", "-Command", '$ErrorActionPreference = "Stop"; $LASTEXITCODE = 0; & {' + $Command + "`n" + '}; exit $LASTEXITCODE')) {
+# Report while the wrapper is still alive, before its descendants can lose their parent.
+$commandText = '$ErrorActionPreference = "Stop"; $LASTEXITCODE = 0; try { & {' + $Command + "`n" + '}; exit $LASTEXITCODE } finally { & {' + $reportChildren + '} $PID }'
+foreach ($argument in @("-NoProfile", "-NonInteractive", "-OutputFormat", "Text", "-Command", $commandText)) {
   $startInfo.ArgumentList.Add($argument)
 }
 
@@ -42,12 +61,6 @@ try {
 
   $idle = [Diagnostics.Stopwatch]::StartNew()
 
-  # Forward stdout and stderr as their reads complete, resetting the idle timer
-  # whenever data arrives. Stop when both streams reach EOF or the idle timeout expires.
-  # Remove a stream permanently on a zero-byte read (EOF). Otherwise, schedule its
-  # next read and move it to the end so WaitAny does not repeatedly favor the same
-  # stream when both reads are ready.
-
   while ($streams.Count) {
     $remaining = [int][Math]::Max(0, $IdleSeconds * 1000 - $idle.ElapsedMilliseconds)
     $index = [Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]$streams.Read, $remaining)
@@ -55,25 +68,34 @@ try {
 
     $stream = $streams[$index]
     $count = $stream.Read.GetAwaiter().GetResult()
+    # Leave the stream removed when a zero-byte read indicates EOF.
     $streams.RemoveAt($index)
     if (!$count) { continue }
 
+    # Forward completed reads to their original stream and reset the idle timer.
     $stream.Output.Write($stream.Buffer, 0, $count)
     $stream.Output.Flush()
     $idle.Restart()
+
+    # Schedule the next read at the end so WaitAny does not repeatedly favor
+    # the same stream when both reads are ready.
     $stream.Read = $stream.Input.ReadAsync($stream.Buffer, 0, $stream.Buffer.Length)
     $streams.Add($stream)
   }
 
   $remaining = [int][Math]::Max(0, $IdleSeconds * 1000 - $idle.ElapsedMilliseconds)
-  if (!$streams.Count -and $process.WaitForExit($remaining)) { $exitCode = $process.ExitCode }
+  if ($process.HasExited -or (!$streams.Count -and $process.WaitForExit($remaining))) { $exitCode = $process.ExitCode }
   else { Write-Warning "No output for $IdleSeconds seconds: $Command" }
 } finally {
-  if (!$process.HasExited) {
-    Write-Host "Terminating process tree rooted at $($process.Id)"
-    $process.Kill($true)
-    if (!$process.WaitForExit(5000)) { Write-Error "Failed to terminate the process $($process.Id)" }
+  try {
+    if (!$process.HasExited) {
+      Write-Host "Terminating process tree rooted at $($process.Id)"
+      & $reportChildren $process.Id
+      $process.Kill($true)
+      if (!$process.WaitForExit(5000)) { Write-Error "Failed to terminate the process $($process.Id)" }
+    }
+  } finally {
+    $process.Dispose()
   }
-  $process.Dispose()
 }
 exit $exitCode

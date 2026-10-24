@@ -207,11 +207,11 @@ After acceptance, create the issue with `Scripts/New-GitHubIssue.ps1`, passing t
 
 Use the repository's ignored `.dotnet` directory for temporary agent build workspaces. Each independent build, test, performance, packaging, or documentation run must use a fresh, uniquely identified directory under `.dotnet/<workflow>/<run-id>`. Prefer the repository scripts and their `-RunId` support. Keep build outputs, intermediate files, restored package caches, and any temporary CLI state or helper files isolated within the owned workspace. For direct commands, configure equivalent isolation rather than writing into shared build directories.
 
-Record the run IDs, absolute workspace paths, and related process IDs created by the session. Never reuse or overwrite another run's workspace. Isolation prevents concurrent sessions from interfering with each other's builds and makes cleanup ownership explicit.
+Record the run IDs, absolute workspace paths, and process diagnostics reported by the monitor. Never reuse or overwrite another run's workspace. Isolation prevents concurrent sessions from interfering with each other's builds and makes cleanup ownership explicit.
 
 Before finishing a task or ending a session, clean up the temporary workspaces and helper files created by that session, including those from failed or cancelled runs:
 
-- First ensure the run's processes have exited. For leftover processes, follow the ownership and termination rules in [Build, Test, and .NET Process Cleanup](#build-test-and-net-process-cleanup); never terminate unrelated processes to release files.
+- Wait for the monitored command to finish and check its reported child PIDs under [Build, Test, and .NET Process Cleanup](#build-test-and-net-process-cleanup) before removing its workspace; never terminate unrelated processes to release files.
 - Preserve useful test, coverage, benchmark, diagnostic, package, and documentation results under the appropriate `Artifacts` location. Copy any evidence needed for the completion report out of the temporary workspace before removing it.
 - Before recursive removal, resolve and verify every absolute target path is within the repository and belongs to a workspace or temporary path recorded for this session. Use PowerShell-native operations with `-LiteralPath`. Never recursively delete the entire `.dotnet` directory, shared caches, or other sessions' workspaces.
 - Preserve a workspace when the user explicitly requests it or an ongoing workflow or handoff still needs it. Pass ownership and cleanup responsibility along with the handoff; context compaction is not a session end.
@@ -219,13 +219,9 @@ Before finishing a task or ending a session, clean up the temporary workspaces a
 
 ## Build, Test, and .NET Process Cleanup
 
-Before running any build, test, or performance workflow, capture the existing `dotnet` process list with process ID, parent process ID, command line, executable path, and start time.
+Run finite build, test, and performance commands through `Scripts/Watch-Command.ps1` to monitor output and terminate frozen sessions after 90 seconds of silence. For example: `./Scripts/Watch-Command.ps1 { ./Scripts/Run-Tests.ps1 }`. The command runs in a separate PowerShell process at the repository root; define any required variables inside the script block. Do not use the monitor for interactive commands or long-lived preview servers.
 
-When running repository PowerShell scripts for build, test, or performance workflows, launch the script in a separate process. Record the script process ID and any related child `dotnet` process IDs you can identify.
-
-Watch the process output. If the console output is not updated for 90 seconds (`90000` milliseconds), treat the script as frozen.
-
-When a watched script appears frozen, inspect the process tree, terminate only the session-owned script process and descendants, verify termination, and report the command plus terminated process IDs before retrying or stopping. Ask before terminating any unrelated or ambiguous `dotnet` process.
+After each run, check the monitor's `Child process IDs:` list. If it contains any children still running, confirm they belong to the run, terminate them and their descendants with `Kill($true)`, and verify they exited before removing the run's workspace. An empty list requires no child cleanup. Report any processes terminated manually or cleanup failures.
 
 ## Performance Testing Workflow
 
