@@ -186,7 +186,7 @@ namespace Pug.Composition
                 if (!TryResolveSource(declaration.Value, declaration, out TemplateReference source))
                     return false;
 
-                IncludeToken? ordinaryInclude = include.Declaration.Value as IncludeToken;
+                IncludeToken? ordinaryInclude = declaration as IncludeToken;
 
                 if (ordinaryInclude is null || source.IsLiteral)
                 {
@@ -202,12 +202,11 @@ namespace Pug.Composition
                         SourceLocation start = reader.Location;
                         // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
                         string text = reader.ReadToEnd();
-                        bool filtered = ordinaryInclude is null;
-
+                        
                         // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
                         content =
                         [
-                            filtered
+                            ordinaryInclude is null
                                 ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
                                 : new PipeToken { SourceSpan = declaration.SourceSpan },
                             new TextInterpolationToken
@@ -222,7 +221,7 @@ namespace Pug.Composition
                                     ),
                                     null
                                 ),
-                                MustEscape = filtered
+                                MustEscape = ordinaryInclude is null
                             },
                             new EosToken
                             {

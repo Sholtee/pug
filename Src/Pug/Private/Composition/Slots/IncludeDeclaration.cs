@@ -16,10 +16,6 @@ namespace Pug.Composition
         /// <summary>
         /// Gets the directive's shared path and source information.
         /// </summary>
-        public ValueToken<string> Token => this switch
-        {
-            IncludeToken token => token,
-            IncludePathToken token => token
-        };
+        public readonly ValueToken<string> Token => (ValueToken<string>) Value;
     }
 }

@@ -158,7 +158,7 @@ namespace Pug.Parser
             bool selfClosing = false;
             Block? inlineBody = null;
 
-        elementModifiers: while (parser.HasCurrent)
+            elementModifiers: while (parser.HasCurrent)
             {
                 switch (parser.Current)
                 {
@@ -243,10 +243,9 @@ namespace Pug.Parser
                     // nesting and never enters the normal statement grammar.
                     case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
-                        Token child = parser.Consume<Token>();
                         inlineBody = new Block
                         (
-                            Parse(parser, child, true)
+                            Parse(parser, parser.Consume<Token>(), true)
                         );
                         break elementModifiers;
 
