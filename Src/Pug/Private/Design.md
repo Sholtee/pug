@@ -49,6 +49,7 @@ Neither path needs to read or parse templates while rendering.
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
 | [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
+| [Polyfills](Polyfills/Design.md) | Supply internal compiler compatibility types missing from the library's target framework. |
 
 ## Compilation and rendering
 

@@ -32,6 +32,7 @@ pug/
 |       |   |   `-- Slots/                 Snapshot ranges and composition operations
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
+|       |   |-- Polyfills/                 Internal compiler compatibility types for .NET Standard
 |       |   |-- Runtime/                   Runtime helper implementations
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
@@ -62,6 +63,7 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        |-- Polyfills/                     Internal language compatibility tests
         |-- Pug/                           End-to-end compilation and rendering tests
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
@@ -74,7 +76,7 @@ pug/
 
 ## Projects
 
-- `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
+- `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
