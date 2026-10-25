@@ -270,6 +270,40 @@ namespace Pug.Composition.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
+        // A failed later include must preserve imports already merged from a successful sibling.
+        [TestCase("include Missing.pug", "Missing.pug")]
+        [TestCase("include Missing.txt", "Missing.txt")]
+        [TestCase("include:plain Missing.pug", "Missing.pug")]
+        public static void Compose_ShouldRetainUsingsAfterFollowingIncludeFailure(string directive, string missingPath)
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                childDocument = new("Child.pug", Path.GetFullPath("Child.pug")),
+                missingDocument = new(missingPath, Path.GetFullPath(missingPath));
+            using StringReader entry = new("using System.IO\ninclude Child.pug\n" + directive);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("using System.Text\np Child"));
+            sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That
+                    (
+                        result.Usings.Select(static name => name.ToFullString()),
+                        Is.EquivalentTo((string[]) ["System.IO", "System.Text"])
+                    );
+                }
+            );
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(missingDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
         [Test]
         public static void Compose_ShouldRetainKnownDoctypeAfterIncludeFailure([Values(false, true)] bool inherited)
         {
