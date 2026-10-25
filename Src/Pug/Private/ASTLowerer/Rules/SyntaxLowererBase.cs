@@ -39,13 +39,12 @@ namespace Pug.ASTLowerer
             SyntaxFactoryHelpers.CreateType(context.DependencyCollector, type, typeArguments);
 
         /// <summary>
-        /// Converts an object representing a supported constant to a C# literal expression.
+        /// Converts a supported constant to a C# literal expression.
         /// </summary>
-        /// <exception cref="ArgumentException"><paramref name="value"/> is not a supported literal value.</exception>
 #if DEBUG
         internal
 #endif
-        protected static ExpressionSyntax CreateLiteral(LoweringContext context, object? value) => SyntaxFactoryHelpers.CreateLiteral(context.DependencyCollector, value);
+        protected static ExpressionSyntax CreateLiteral(LoweringContext context, LiteralValue value) => SyntaxFactoryHelpers.CreateLiteral(context.DependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions.
@@ -55,15 +54,6 @@ namespace Pug.ASTLowerer
 #endif
         protected static ArrayCreationExpressionSyntax CreateArray(LoweringContext context, Type elementType, IEnumerable<ExpressionSyntax> elements) =>
             SyntaxFactoryHelpers.CreateArray(context.DependencyCollector, elementType, elements);
-
-        /// <summary>
-        /// Creates an attribute with named initializers and constructor arguments converted to literals.
-        /// </summary>
-#if DEBUG
-        internal
-#endif
-        protected static AttributeSyntax CreateAttribute(LoweringContext context, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            SyntaxFactoryHelpers.CreateAttribute(context.DependencyCollector, type, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer.

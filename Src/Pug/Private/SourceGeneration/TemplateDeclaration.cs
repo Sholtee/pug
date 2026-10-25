@@ -32,7 +32,7 @@ namespace Pug.SourceGeneration
         {
             return Fingerprint.Create(GetComponents());
 
-            IEnumerable<string?> GetComponents()
+            IEnumerable<FingerprintComponent> GetComponents()
             {
                 yield return templatePath;
                 yield return dataType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);

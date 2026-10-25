@@ -17,7 +17,7 @@ namespace Pug.Composition
     /// <param name="Declaration">The original include or literal-path token, retaining its source location.</param>
     /// <param name="Index">The directive's index in the owning template's body.</param>
     /// <param name="IndentationWidth">The absolute indentation at the insertion point.</param>
-    internal readonly record struct IncludeSlot(TokenizedTemplate Owner, Token Declaration, int Index, int IndentationWidth)
+    internal readonly record struct IncludeSlot(TokenizedTemplate Owner, IncludeDeclaration Declaration, int Index, int IndentationWidth)
     {
         /// <summary>
         /// Replaces this include directive with a template body at the include's indentation.

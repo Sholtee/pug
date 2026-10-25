@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,6 +13,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using Lexer;
     using Parser;
     using Runtime;
 
@@ -82,42 +82,24 @@ namespace Pug.ASTLowerer
                 {
                     arguments.Clear();
 
-                    switch (attribute)
+                    (string? attributeName, CSharpSyntax<ExpressionSyntax>? expression, bool mustEscape) = attribute switch
                     {
-                        case ElementAttribute item:
-                            arguments.Add
-                            (
-                                CreateLiteral(context, item.Name)
-                            );
+                        ElementAttribute item => (item.Name, item.Expression, item.MustEscape),
+                        ElementAttributeSpread spread => (null, spread.Expression, spread.MustEscape)
+                    };
 
-                            if (item.Expression is { } expression)
-                            {
-                                arguments.Add(context.SetSourceMapping(expression));
+                    if (attributeName is not null)
+                        arguments.Add(CreateLiteral(context, attributeName));
 
-                                if (!item.MustEscape)
-                                    arguments.Add(CreateLiteral(context, false));
-                            }
+                    if (expression is not null)
+                    {
+                        arguments.Add(context.SetSourceMapping(expression));
 
-                            break;
-
-                        case ElementAttributeSpread spread:
-                            // Spreads pass their dictionary expression and append false only for trusted values.
-                            arguments.Add(context.SetSourceMapping(spread.Expression));
-
-                            if (!spread.MustEscape)
-                                arguments.Add(CreateLiteral(context, false));
-
-                            break;
-
-                        default:
-                            Debug.Fail($"Unknown attribute type: {attribute.GetType().Name}");
-                            break;
+                        if (!mustEscape)
+                            arguments.Add(CreateLiteral(context, false));
                     }
 
-                    attributes.Add
-                    (
-                        CreateObject(context, typeof(AttributeItem), arguments)
-                    );
+                    attributes.Add(CreateObject(context, typeof(AttributeItem), arguments));
                 }
 
                 // Call the extension as a fully qualified static method because generated documents do not import

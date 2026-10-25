@@ -106,15 +106,6 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Unsupported fingerprint component type..
-        /// </summary>
-        internal static string Fingerprint_UnsupportedComponentType {
-            get {
-                return ResourceManager.GetString("Fingerprint_UnsupportedComponentType", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
         /// </summary>
         internal static string EachToken_InvalidVariableDeclarations {
@@ -336,15 +327,6 @@ namespace Pug.Properties {
         internal static string SourceGenerator_MissingInput {
             get {
                 return ResourceManager.GetString("SourceGenerator_MissingInput", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The value is not a supported literal..
-        /// </summary>
-        internal static string SyntaxFactoryHelpers_UnsupportedLiteral {
-            get {
-                return ResourceManager.GetString("SyntaxFactoryHelpers_UnsupportedLiteral", resourceCulture);
             }
         }
         

@@ -15,6 +15,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Compilation;
 
     using static CodeAnalysis.SyntaxFactoryHelpers;
@@ -27,7 +28,7 @@ namespace Pug.ASTLowerer
         #region Private
         private static readonly string s_generatorVersion = typeof(GeneratedAttributes).Assembly.GetName().Version!.ToString();
 
-        private static AttributeListSyntax CreateAttributeList(DependencyCollector? dependencyCollector, Type attributeType, params object?[] arguments) => AttributeList
+        private static AttributeListSyntax CreateAttributeList(DependencyCollector? dependencyCollector, Type attributeType, params LiteralValue[] arguments) => AttributeList
         (
             SingletonSeparatedList
             (

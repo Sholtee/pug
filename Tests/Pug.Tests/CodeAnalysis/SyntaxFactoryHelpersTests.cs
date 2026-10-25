@@ -18,7 +18,6 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.CodeAnalysis.Tests
 {
     using Compilation;
-    using Properties;
 
     [TestFixture]
     internal sealed class SyntaxFactoryHelpersTests
@@ -38,6 +37,23 @@ namespace Pug.CodeAnalysis.Tests
 
         private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace(eol: Environment.NewLine).ToFullString();
         #endregion
+
+        public static IEnumerable<TestCaseData> CreateLiteralTestCases
+        {
+            get
+            {
+                yield return new((LiteralValue) (string?) null, "null");
+                yield return new(default(LiteralValue), "null");
+                yield return new((LiteralValue) 1986, "1986");
+                yield return new((LiteralValue) 1986.1, "1986.1");
+                yield return new((LiteralValue) true, "true");
+                yield return new((LiteralValue) false, "false");
+                yield return new((LiteralValue) "pug", "\"pug\"");
+                yield return new((LiteralValue) (BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance), "(global::System.Reflection.BindingFlags)22");
+                yield return new((LiteralValue) (byte) 42, "42");
+                yield return new((LiteralValue) 1.5F, "1.5");
+            }
+        }
 
         public static IEnumerable<object[]> CreateTypeTestCases
         {
@@ -114,22 +130,16 @@ namespace Pug.CodeAnalysis.Tests
             Assert.That(Normalize(actual), Is.EqualTo("System.Collections.Generic"));
         }
 
-        [TestCase(null, "null")]
-        [TestCase(1986, "1986")]
-        [TestCase(1986.1, "1986.1")]
-        [TestCase(true, "true")]
-        [TestCase(false, "false")]
-        [TestCase("pug", "\"pug\"")]
-        [TestCase(BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance, "(global::System.Reflection.BindingFlags)22")]
-        public void CreateLiteral_ShouldCreateEquivalentSyntax(object? literal, string expected) =>
+        [TestCaseSource(nameof(CreateLiteralTestCases))]
+        public void CreateLiteral_ShouldCreateEquivalentSyntax(LiteralValue literal, string expected) =>
             Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, literal)), Is.EqualTo(expected));
 
         [Test]
-        public void CreateLiteral_ShouldRejectUnsupportedValues()
+        public void CreateLiteral_ShouldRegisterEnumType()
         {
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, typeof(string)))!;
+            _ = SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, BindingFlags.Public);
 
-            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryHelpers_UnsupportedLiteral, "value").Message));
+            Assert.That(_dependencyCollector.Types, Does.Contain(typeof(BindingFlags)));
         }
 
         [Test]

@@ -17,7 +17,7 @@ namespace Pug.Parser
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal abstract record ElementAttributeItem(SourceSpan Source);
+    internal closed record ElementAttributeItem(SourceSpan Source);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
@@ -158,7 +158,7 @@ namespace Pug.Parser
             bool selfClosing = false;
             Block? inlineBody = null;
 
-            elementModifiers: while (parser.HasCurrent)
+        elementModifiers: while (parser.HasCurrent)
             {
                 switch (parser.Current)
                 {

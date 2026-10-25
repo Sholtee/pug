@@ -22,10 +22,11 @@ namespace Pug.Composition.Tests
             return TokenizedTemplate.Create(source, new DiagnosticBag(), null, default);
         }
 
-        [Test]
-        public static void Add_ShouldIndexIncludesAtTheirEnclosingIndentation()
+        [TestCase("include")]
+        [TestCase("include:markdown")]
+        public static void Add_ShouldIndexIncludesAtTheirEnclosingIndentation(string directive)
         {
-            TokenizedTemplate owner = CreateTemplate("include First.pug\nsection\n  include Second.pug\n  div\n    include Third.pug");
+            TokenizedTemplate owner = CreateTemplate($"{directive} First.pug\nsection\n  {directive} Second.pug\n  div\n    {directive} Third.pug");
             BodyIndexer indexer = new(owner);
             for (int index = 0; index < owner.Tokens.Count; index++)
                 indexer.Add(owner.Tokens[index], index);
@@ -38,7 +39,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(includes.Select(static slot => slot.IndentationWidth), Is.EqualTo(new[] { 0, 2, 4 }));
                     Assert.That(includes.Select(static slot => slot.Owner), Has.All.SameAs(owner));
-                    Assert.That(includes.Select(slot => owner.Tokens[slot.Index]), Is.EqualTo(includes.Select(static slot => slot.Declaration)));
+                    Assert.That(includes.Select(slot => owner.Tokens[slot.Index]), Is.EqualTo(includes.Select(static slot => slot.Declaration.Token)));
                 }
             );
         }

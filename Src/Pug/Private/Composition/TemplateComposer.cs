@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -182,92 +181,87 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 IncludeSlot include = template.Includes[0];
+                ValueToken<string> declaration = include.Declaration.Token;
 
-                if (include.Declaration is not ValueToken<string> declaration || !TryResolveSource(declaration.Value, declaration, out TemplateReference source))
+                if (!TryResolveSource(declaration.Value, declaration, out TemplateReference source))
                     return false;
 
-                IReadOnlyList<Token> content;
+                IncludeToken? ordinaryInclude = include.Declaration.Value as IncludeToken;
 
-                switch (declaration)
+                if (ordinaryInclude is null || source.IsLiteral)
                 {
-                    case IncludePathToken:
-                    case IncludeToken when source.IsLiteral:
-                        // Record literal dependencies before opening, without adding them to the active reference chain.
-                        dependencies.Add(source);
+                    // Record literal dependencies before opening, without adding them to the active reference chain.
+                    dependencies.Add(source);
 
-                        if (!TryOpenSource(source, declaration, out SourceReader? reader))
-                            return false;
-
-                        using (reader)
-                        {
-                            SourceLocation start = reader.Location;
-                            // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
-                            string text = reader.ReadToEnd();
-                            bool filtered = declaration is IncludePathToken;
-
-                            // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
-                            content =
-                            [
-                                filtered
-                                    ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
-                                    : new PipeToken { SourceSpan = declaration.SourceSpan },
-                                new TextInterpolationToken
-                                {
-                                    SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
-                                    Expression = new CSharpSyntax<ExpressionSyntax>
-                                    (
-                                        SyntaxFactory.LiteralExpression
-                                        (
-                                            SyntaxKind.StringLiteralExpression,
-                                            SyntaxFactory.Literal(text)
-                                        ),
-                                        null
-                                    ),
-                                    MustEscape = filtered
-                                },
-                                new EosToken
-                                {
-                                    SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
-                                }
-                            ];
-                        }
-                        break;
-
-                    case IncludeToken i:
-                        if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
-                            diagnostics.AddRange(composedTemplate.Diagnostics);
-                        else
-                        {
-                            // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                            composedTemplate = ComposeSource(source, null, i);
-
-                            if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
-                                compositionCache.StoreFragment(source, composedTemplate);
-                        }
-
-                        // Failed traversals must retain encountered dependencies, including missing sources.
-                        // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
-                        // to broken or missing dependencies invalidate previously cached generation failures.
-                        dependencies.UnionWith(composedTemplate.Dependencies);
-
-                        if (composedTemplate.DeclaredDoctype is { } doctype)
-                        {
-                            diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedIncludedDoctype, doctype.SourceSpan.Start, doctype.SourceSpan.Document);
-                            return false;
-                        }
-
-                        if (composedTemplate.Tokens is null)
-                            return false;
-
-                        template = include.Replace(composedTemplate, cancellationToken);
-                        continue;
-
-                    default:
-                        Debug.Fail($"Unknown include {declaration.GetType().Name}");
+                    if (!TryOpenSource(source, declaration, out SourceReader? reader))
                         return false;
-                }
 
-                template = include.Replace(content, cancellationToken);
+                    IReadOnlyList<Token> content;
+                    using (reader)
+                    {
+                        SourceLocation start = reader.Location;
+                        // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
+                        string text = reader.ReadToEnd();
+                        bool filtered = ordinaryInclude is null;
+
+                        // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
+                        content =
+                        [
+                            filtered
+                                ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
+                                : new PipeToken { SourceSpan = declaration.SourceSpan },
+                            new TextInterpolationToken
+                            {
+                                SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
+                                Expression = new CSharpSyntax<ExpressionSyntax>
+                                (
+                                    SyntaxFactory.LiteralExpression
+                                    (
+                                        SyntaxKind.StringLiteralExpression,
+                                        SyntaxFactory.Literal(text)
+                                    ),
+                                    null
+                                ),
+                                MustEscape = filtered
+                            },
+                            new EosToken
+                            {
+                                SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
+                            }
+                        ];
+                    }
+
+                    template = include.Replace(content, cancellationToken);
+                }
+                else
+                {
+                    if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
+                        diagnostics.AddRange(composedTemplate.Diagnostics);
+                    else
+                    {
+                        // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
+                        composedTemplate = ComposeSource(source, null, ordinaryInclude);
+
+                        if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
+                            compositionCache.StoreFragment(source, composedTemplate);
+                    }
+
+                    // Failed traversals must retain encountered dependencies, including missing sources.
+                    // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
+                    // to broken or missing dependencies invalidate previously cached generation failures.
+                    dependencies.UnionWith(composedTemplate.Dependencies);
+
+                    if (composedTemplate.DeclaredDoctype is { } doctype)
+                    {
+                        diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedIncludedDoctype, doctype.SourceSpan.Start, doctype.SourceSpan.Document);
+                        return false;
+                    }
+
+                    if (composedTemplate.Tokens is null)
+                        return false;
+
+                    template = include.Replace(composedTemplate, cancellationToken);
+                }
             }
 
             return true;

@@ -66,6 +66,9 @@ its placement; `TokenizedTemplate` creates the changed snapshot, preserves
 surrounding content, and merges namespace imports. Further edits use the resulting
 snapshot's slots.
 
+Include slots accept only ordinary and filtered include directives. Composition
+handles both forms explicitly before replacing their insertion points.
+
 Published snapshots remain unchanged, so applying one entry's overrides cannot
 alter inputs reused by another entry. This isolation accepts copying costs.
 Source access and dependency reporting remain the composer's responsibility.

@@ -317,7 +317,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldPreserveIncludedTokenIdentityDuringRebasing()
         {
             TokenizedTemplate layer = Tokenize("block content\n  include Partial.pug", "Child.pug");
-            IncludeToken include = (IncludeToken) layer.Includes.Single().Declaration;
+            IncludeToken include = (IncludeToken) layer.Includes.Single().Declaration.Token;
 
             Assert.That(Compose(Tokenize("main\n  block content"), layer).GetBody().OfType<IncludeToken>().Single(), Is.SameAs(include));
         }

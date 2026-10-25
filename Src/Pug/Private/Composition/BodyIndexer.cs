@@ -38,6 +38,11 @@ namespace Pug.Composition
             _openMixin = -1;
 
         private bool _atTopLevel = true;
+
+        private void AddInclude(IncludeDeclaration declaration, int index) => _includes.Add
+        (
+            new IncludeSlot(_owner, declaration, index, _indentationWidth)
+        );
         #endregion
 
         public BodyIndexer(TokenizedTemplate owner)
@@ -88,11 +93,12 @@ namespace Pug.Composition
 
             switch (token)
             {
-                case IncludeToken or IncludePathToken:
-                    _includes.Add
-                    (
-                        new IncludeSlot(_owner, token, index, _indentationWidth)
-                    );
+                case IncludeToken include:
+                    AddInclude(include, index);
+                    break;
+
+                case IncludePathToken include:
+                    AddInclude(include, index);
                     break;
 
                 case BlockToken block:

@@ -562,7 +562,7 @@ namespace Pug.Composition.Tests
 
             TokenizedTemplate result = template.Includes[0].Replace(content.GetBody());
 
-            Assert.That(result.Includes.Select(include => ((IncludeToken) include.Declaration).Value), Is.EqualTo(new[] { "Nested.pug" }));
+            Assert.That(result.Includes.Select(include => include.Declaration.Token.Value), Is.EqualTo(new[] { "Nested.pug" }));
         }
 
         // Reindexing must rebind shifted include slots and keep them usable for subsequent replacements.

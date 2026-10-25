@@ -72,7 +72,7 @@ namespace Pug.ASTLowerer
                     CreateLiteral(context, node.Type.Name),
                     CreateLiteral(context, node.Type.PublicId),
                     CreateLiteral(context, node.Type.SystemId),
-                    CreateLiteral(context, null)
+                    CreateLiteral(context, default)
                 )
             );
         }
