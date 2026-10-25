@@ -2,9 +2,10 @@
 
 Composition resolves PUG includes and inheritance before parsing. A successful
 composition supplies a complete token stream together with namespace imports,
-diagnostics, and dependencies. Eager composition lets the parser and AST lowerer
-work independently of source readers and file I/O. Runtime compilation and source
-generation share this behavior through caller-supplied source access.
+the explicit document declaration, diagnostics, and dependencies. Eager composition
+lets the parser and AST lowerer work independently of source readers and file I/O.
+Runtime compilation and source generation share this behavior through caller-supplied
+source access.
 
 ## Key components
 
@@ -53,6 +54,11 @@ the includes, named blocks, and top-level mixins that composition can act on.
 Keeping this structure available allows later inheritance layers to target blocks
 in the evolving layout.
 
+The explicit doctype remains both a token for rendering and document metadata.
+Snapshot edits preserve the receiving document's declaration; inheritance selects
+the root layout's declaration. Composition does not infer a document mode from
+content. The parser owns that interpretation when no declaration exists.
+
 Each slot belongs to a particular snapshot. Include slots replace insertion points,
 block slots apply replacement or prepend/append operations, and mixin slots retain
 declarations in the inherited layout. Slots select the contributing content and
@@ -80,7 +86,10 @@ can see; introduced blocks become eligible for subsequent operations.
 Inheritance precedes include expansion, so includes inside replaced bodies are
 never opened. Templates without inheritance proceed directly to their includes.
 Included PUG templates follow the same workflow recursively and contribute their
-composed content at the include's indentation.
+composed content at the include's indentation. They cannot declare a doctype,
+including through their root layout: document mode belongs to the including
+document. This restriction is checked when inserting either a fresh or cached
+fragment, and a rejected fragment never becomes parser input.
 
 Literal and filtered includes contribute captured text without PUG composition.
 Filtering itself belongs to rendering; composition captures the filter's source
@@ -144,3 +153,6 @@ Source resolution and composition failures still make content unavailable.
 Diagnostics and encountered dependencies remain available on failure. Imports
 accompany available content; unavailable fragments need not retain or propagate
 imports because they cannot reach lowering or compilation.
+Known explicit declaration metadata remains available after a failure; otherwise
+its absence can mean that no declaration was found or that the source could not
+be resolved far enough to determine it.

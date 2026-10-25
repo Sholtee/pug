@@ -129,6 +129,111 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // Nested and sibling void-content errors remain available alongside lexical and grammar
+        // errors. The upstream diagnostic stays first; each parser error retains its own location.
+        [Test]
+        public static void Parse_ShouldAccumulateVoidContentErrorsAlongsideOtherDiagnostics()
+        {
+            ComposedTemplate source = Compose("?\nimg\n  input Bad\nbr Bad\ndiv#first#second\np After");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.Parse(source, diagnostics), Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(5));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Document), Has.All.SameAs(s_document));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => (diagnostic.Location!.Value, diagnostic.Message)), Is.EquivalentTo(new[]
+                    {
+                        (new SourceLocation(2, 1), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img")),
+                        (new SourceLocation(3, 3), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "input")),
+                        (new SourceLocation(4, 1), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")),
+                        (new SourceLocation(5, 10), string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken)))
+                    }));
+                }
+            );
+        }
+
+        // Included physical coordinates do not determine traversal order in the effective document.
+        [Test]
+        public static void Parse_ShouldRetainIncludedVoidContentDiagnosticLocations()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                childDocument = new("Child.pug", Path.GetFullPath("Child.pug"));
+            using StringReader entry = new("include Child.pug\nbr After");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("\n\nimg Body"));
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.Parse(source, diagnostics), Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { childDocument, entryDocument }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 1), new(2, 1) }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[]
+                    {
+                        string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"),
+                        string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")
+                    }));
+                }
+            );
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+        }
+
+        [Test]
+        public static void Parse_ShouldNotValidateUnfinishedVoidElement()
+        {
+            ComposedTemplate source = Compose("img#first#second\n  span Body\nbr Good");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.Parse(source, diagnostics), Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
+                }
+            );
+        }
+
+        // The first branch completes its void element, then a later branch has no required body.
+        // Abandoning the conditional must not erase the already established content error.
+        [Test]
+        public static void Parse_ShouldRetainCompletedVoidErrorAfterEnclosingConditionalFailure()
+        {
+            ComposedTemplate source = Compose("if ready\n  img Bad\nelse if next\np After");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.Parse(source, diagnostics), Is.Null);
+
+            SourceDiagnostic contentError = diagnostics.Single(diagnostic => diagnostic.Message == string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(contentError.Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(contentError.Document, Is.EqualTo(s_document));
+                    Assert.That(contentError.Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(contentError.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                }
+            );
+        }
+
         // p #[div#first#second]
         // div#third#fourth
         //

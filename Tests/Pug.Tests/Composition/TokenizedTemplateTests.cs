@@ -76,6 +76,24 @@ namespace Pug.Composition.Tests
             );
         }
 
+        [TestCase("doctype", "")]
+        [TestCase("using System\n\ndoctype xml\np Body", "xml")]
+        public static void Create_ShouldRetainDeclaredDoctypeInTokenStream(string input, string value)
+        {
+            TokenizedTemplate template = Create(input);
+            DoctypeToken declaration = template.Tokens.OfType<DoctypeToken>().Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.DeclaredDoctype, Is.SameAs(declaration));
+                    Assert.That(template.DeclaredDoctype!.Value, Is.EqualTo(value));
+                    Assert.That(template.GetBody().OfType<DoctypeToken>().Single(), Is.SameAs(declaration));
+                }
+            );
+        }
+
         // Header extraction records normalized distinct imports and removes their preamble trivia from the body.
         [Test]
         public static void Create_ShouldCanonicalizePreambleImports()
@@ -100,7 +118,7 @@ namespace Pug.Composition.Tests
         public static void WithAdditionalImports_ShouldProduceMergedSnapshot()
         {
             TokenizedTemplate
-                template = Create("using System.Text\np Body"),
+                template = Create("using System.Text\ndoctype xml\np Body"),
                 incoming = Create("using System.Text\nusing system.text\nusing System.IO");
 
             TokenizedTemplate result = template.WithAdditionalImports(incoming.Usings, CancellationToken.None);
@@ -113,6 +131,8 @@ namespace Pug.Composition.Tests
                     Assert.That(template.Usings.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.Text"]));
                     Assert.That(incoming.Usings.Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "system.text", "System.IO"]));
                     Assert.That(Render(result), Is.EqualTo(Render(template)));
+                    Assert.That(template.DeclaredDoctype, Is.Not.Null);
+                    Assert.That(result.DeclaredDoctype, Is.SameAs(template.DeclaredDoctype));
                 }
             );
         }
@@ -422,13 +442,11 @@ namespace Pug.Composition.Tests
             Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo(expected));
         }
 
-        [TestCase("block")]
-        [TestCase("append")]
-        [TestCase("prepend")]
-        public static void Apply_ShouldPreserveTemplateMetadata(string directive)
+        [Test]
+        public static void Apply_ShouldPreserveTemplateMetadata([Values("block", "append", "prepend")] string directive, [Values(false, true)] bool declared)
         {
             TokenizedTemplate
-                template = Create("using System.Text\nextends Layout.pug\nblock content\n  p Root"),
+                template = Create("using System.Text\n" + (declared ? "doctype xml" : "extends Layout.pug") + "\nblock content\n  p Root"),
                 operation = Create($"{directive} content\n  p Child");
 
             TokenizedTemplate updated = template.Blocks.Single().Apply(operation.Blocks.Single());
@@ -437,9 +455,11 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
+                    Assert.That(template.DeclaredDoctype is not null, Is.EqualTo(declared));
                     Assert.That(updated.Blocks.Single().Declaration, Is.SameAs(template.Blocks.Single().Declaration));
                     Assert.That(updated.Usings, Is.EqualTo(template.Usings));
                     Assert.That(updated.Extends, Is.SameAs(template.Extends));
+                    Assert.That(updated.DeclaredDoctype, Is.SameAs(template.DeclaredDoctype));
                     Assert.That(updated.Diagnostics, Is.EqualTo(template.Diagnostics));
                     Assert.That(updated.IsValid, Is.EqualTo(template.IsValid));
                 }
@@ -648,10 +668,10 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Replace_ShouldPreserveTemplateMetadata()
+        public static void Replace_ShouldPreserveTemplateMetadata([Values(false, true)] bool declared)
         {
             TokenizedTemplate
-                template = Create("using System..Text\nusing System.Linq\nextends Layout.pug\ninclude Target.pug"),
+                template = Create("using System..Text\nusing System.Linq\n" + (declared ? "doctype xml" : "extends Layout.pug") + "\ninclude Target.pug"),
                 content = Create("p Content");
 
             TokenizedTemplate updated = template.Includes.Single().Replace(content.GetBody());
@@ -660,8 +680,10 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
+                    Assert.That(template.DeclaredDoctype is not null, Is.EqualTo(declared));
                     Assert.That(updated.Usings, Is.SameAs(template.Usings));
                     Assert.That(updated.Extends, Is.SameAs(template.Extends));
+                    Assert.That(updated.DeclaredDoctype, Is.SameAs(template.DeclaredDoctype));
                     Assert.That(updated.Diagnostics, Is.EqualTo(template.Diagnostics));
                     Assert.That(updated.Diagnostics, Is.Not.Empty);
                     Assert.That(updated.IsValid, Is.False);

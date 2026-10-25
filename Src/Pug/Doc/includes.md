@@ -25,6 +25,10 @@ See [runtime compilation](compilation.md#template-source-loading) and
 Includes may be nested. PUG detects circular file references and reports the
 reference chain as a source diagnostic.
 
+Included PUG templates must not declare a doctype, including through an inherited
+layout. Put the declaration in the entry template or its root layout instead.
+PUG reports the error at the included declaration. See [doctypes](doctype.md).
+
 ## Raw includes
 
 An ordinary include with an extension other than `.pug` inserts the file's text

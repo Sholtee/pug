@@ -82,6 +82,9 @@ namespace Pug.Composition
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
+                if (token is DoctypeToken doctype)
+                    DeclaredDoctype ??= doctype;
+
                 if (inPreamble)
                 {
                     switch (token)
@@ -143,6 +146,7 @@ namespace Pug.Composition
             _imports = imports;
 
             Extends = source.Extends;
+            DeclaredDoctype = source.DeclaredDoctype;
             Diagnostics = source.Diagnostics;
             IsValid = source.IsValid;
 
@@ -270,6 +274,12 @@ namespace Pug.Composition
         /// Gets the recognized inheritance directive from the source header, or <see langword="null"/> when none was extracted.
         /// </summary>
         public ExtendsToken? Extends { get; }
+
+        /// <summary>
+        /// Gets the first explicit doctype from this source, or the root layout after inheritance.
+        /// </summary>
+        /// <remarks>Snapshot edits preserve the declaration without inferring a document mode from body content.</remarks>
+        public DoctypeToken? DeclaredDoctype { get; }
 
         /// <summary>
         /// Gets a read-only snapshot of the lexing and directive-placement diagnostics belonging only to this source.

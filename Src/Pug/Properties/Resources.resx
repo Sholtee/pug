@@ -147,6 +147,9 @@
   <data name="TemplateTokenReader_UnexpectedBlock" xml:space="preserve">
     <value>The "block" directive requires template inheritance.</value>
   </data>
+  <data name="TemplateTokenReader_UnexpectedIncludedDoctype" xml:space="preserve">
+    <value>Included templates cannot declare a doctype.</value>
+  </data>
   <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
   </data>
@@ -192,9 +195,6 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
-  <data name="Parser_DocumentTypeAlreadySet" xml:space="preserve">
-    <value>Document type can only be set once.</value>
-  </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>
@@ -210,7 +210,7 @@
   <data name="SourceException_Message" xml:space="preserve">
     <value>Source contains errors.</value>
   </data>
-  <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
+  <data name="Parser_VoidElementContent" xml:space="preserve">
     <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>
   <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">

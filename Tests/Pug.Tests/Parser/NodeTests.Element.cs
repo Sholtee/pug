@@ -329,6 +329,47 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldRejectMeaningfulVoidElementContent([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values("", "doctype html\n", "doctype custom\n")] string preamble)
+        {
+            SourceException exception = AssertParseThrows(preamble + name + "\n  span Body");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, name)));
+                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(TestDocument));
+                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(preamble.Length is 0 ? 1 : 2, 1)));
+                }
+            );
+        }
+
+        [TestCase("img Inline")]
+        [TestCase("img= value")]
+        [TestCase("img: span Body")]
+        [TestCase("img.\n  Body")]
+        [TestCase("p #[img Inline]")]
+        public static void Parse_ShouldRejectVoidContentAcrossBodyForms(string input)
+        {
+            SourceException exception = AssertParseThrows(input);
+
+            Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img")));
+        }
+
+        [TestCase("doctype xml\nimg\n  span Body")]
+        [TestCase("#{name}\n  span Body")]
+        [TestCase("#{42}\n  span Body")]
+        [TestCase("img")]
+        [TestCase("img/")]
+        [TestCase("img.\n  ")]
+        public static void Parse_ShouldPermitElementContentAllowedByDocumentMode(string input)
+        {
+            Assert.DoesNotThrow(() => ParseDocument(input));
+        }
+
+        [Test]
         public static void Parse_ShouldParseBlockExpansion()
         {
             ElementNode

@@ -241,7 +241,7 @@ namespace Pug.Composition
                             // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
                             composedTemplate = ComposeSource(source, null, i);
 
-                            if (composedTemplate.IsValid)
+                            if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
                                 compositionCache.StoreFragment(source, composedTemplate);
                         }
 
@@ -249,6 +249,12 @@ namespace Pug.Composition
                         // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
                         // to broken or missing dependencies invalidate previously cached generation failures.
                         dependencies.UnionWith(composedTemplate.Dependencies);
+
+                        if (composedTemplate.DeclaredDoctype is { } doctype)
+                        {
+                            diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedIncludedDoctype, doctype.SourceSpan.Start, doctype.SourceSpan.Document);
+                            return false;
+                        }
 
                         if (composedTemplate.Tokens is null)
                             return false;
@@ -333,7 +339,8 @@ namespace Pug.Composition
                 tokens,
                 template?.Usings ?? [],
                 diagnostics.ToReadOnlyList(diagnosticCheckpoint),
-                dependencies
+                dependencies,
+                template?.DeclaredDoctype
             );
         }
         #endregion

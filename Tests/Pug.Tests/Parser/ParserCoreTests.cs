@@ -344,13 +344,25 @@ namespace Pug.Parser.Tests
 
             Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
 
-            Assert.That(document.DocType, Is.SameAs(DocType.Html));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(document.DocType, Is.SameAs(DocType.Html));
+                    Assert.That(document.Body.Nodes, Has.Count.EqualTo(1));
+                    Assert.That(document.Body.Nodes[0], Is.TypeOf<ElementNode>());
+                }
+            );
         }
 
-        [Test]
-        public static void Parse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode()
+        [TestCase("div")]
+        [TestCase("// Visible")]
+        [TestCase("//- Silent")]
+        [TestCase("| text")]
+        [TestCase("- var value = 1;")]
+        public static void Parse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode(string first)
         {
-            using StringReader source = new("div\nhtml");
+            using StringReader source = new(first + "\nhtml");
 
             Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
 
@@ -378,19 +390,42 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void DocumentType_ShouldThrowInvalidOperationExceptionWhenSetTwice()
+        public static void DocumentType_ShouldBeInitializedBeforeParsing()
         {
-            using StringReader source = new(string.Empty);
-            Parser parser = new(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory), new DiagnosticBag())
-            {
-                DocumentType = DocType.Html
-            };
+            using StringReader source = new("doctype xml\nimg Body");
+            ComposedTemplate template = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            Parser parser = new(template, new DiagnosticBag());
 
-            Assert.That
-            (
-                () => parser.DocumentType = DocType.Xml,
-                Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(Resources.Parser_DocumentTypeAlreadySet)
-            );
+            Assert.That(parser.DocumentType, Is.SameAs(DocType.Xml));
         }
+
+        // Inheritance prepends descendant mixins ahead of the root declaration token. XML mode
+        // must already apply when their bodies are parsed, including HTML void names with content.
+        [Test]
+        public static void Parse_ShouldAllowHtmlVoidElementContentInMixinBeforeXmlDoctype()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                layoutDocument = new("Layout.pug", Path.GetFullPath("Layout.pug"));
+            using StringReader entry = new("extends Layout.pug\nmixin image()\n  img Body");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\nhtml"));
+            ComposedTemplate template = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+
+            Document document = Parser.Parse(template);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(document.DocType, Is.SameAs(DocType.Xml));
+                    Assert.That(document.Body.Nodes[0], Is.TypeOf<MixinDeclarationNode>());
+                    Assert.That(document.Body.Nodes[1], Is.TypeOf<DoctypeNode>());
+                }
+            );
+            sourceFactory.Verify(factory => factory(layoutDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
     }
 }

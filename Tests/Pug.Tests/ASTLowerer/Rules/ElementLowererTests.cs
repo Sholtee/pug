@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,9 +13,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
-    using Exceptions;
     using Parser;
-    using Properties;
 
     [TestFixture]
     internal sealed class ElementLowererTests : LowererTestsBase
@@ -44,6 +41,26 @@ namespace Pug.ASTLowerer.Tests
             );
 
             AssertCode(nameof(Lower_StaticElementShouldWriteFullElement), output);
+        }
+
+        [TestCase(DocumentMode.Html, "__pug_htmlWriter.WriteEmptyElement(true);")]
+        [TestCase(DocumentMode.NonTerse, "__pug_htmlWriter.WriteEmptyElement(false);")]
+        [TestCase(DocumentMode.Xml, "__pug_htmlWriter.WriteFullEndElement();")]
+        public void Lower_ShouldRespectDocumentModeForVoidTagNames(DocumentMode documentMode, string expected)
+        {
+            LoweringRuleSet rules = LoweringRuleSet.CreateDefault();
+            LoweringContext context = new
+            (
+                rules,
+                LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug"),
+                null,
+                documentMode
+            );
+            List<StatementSyntax> output = [];
+
+            rules.Lower(CreateElement(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("img"))), context, output);
+
+            Assert.That(output[output.Count - 1].ToString(), Is.EqualTo(expected));
         }
 
         [Test]
@@ -191,35 +208,6 @@ namespace Pug.ASTLowerer.Tests
             );
 
             AssertCode(nameof(Lower_CodeBodyShouldBeScopedToElement), output);
-        }
-
-        [Test]
-        public void Lower_VoidElementWithContentShouldThrowSourceException()
-        {
-            SourceException exception = Assert.Throws<SourceException>
-            (
-                () => Lower
-                (
-                    CreateElement
-                    (
-                        LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("img")),
-                        body: new Block
-                        (
-                            CreateElement(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("span")))
-                        )
-                    )
-                )
-            )!;
-
-            Assert.Multiple(() =>
-            {
-                Assert.That
-                (
-                    exception.Diagnostics[0].Message,
-                    Is.EqualTo(string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, "img"))
-                );
-                Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lowering));
-            });
         }
     }
 }

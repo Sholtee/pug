@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Parser
 {
     using Lexer;
+    using Properties;
 
     /// <summary>
     /// Base type for an item in an element attribute list.
@@ -258,7 +260,7 @@ namespace Pug.Parser
             if (parser.Current is ErrorToken error)
                 parser.Unexpected(error);
 
-            return new ElementNode
+            ElementNode result = new
             (
                 token.SourceSpan,
                 name,
@@ -269,8 +271,43 @@ namespace Pug.Parser
                 // body unless it becomes part of the official language.
                 inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody())
             );
+            if
+            (
+                parser.DocumentType?.Mode is not DocumentMode.Xml &&
+                result.IsHtmlVoidElement &&
+                result.Body.HasMeaningfulContent
+            )
+                parser.Diagnostics.AddParserError
+                (
+                    string.Format(CultureInfo.InvariantCulture, Resources.Parser_VoidElementContent, ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText),
+                    result.Source.Start,
+                    result.Source.Document
+                );
+            return result;
         }
         #endregion
+
+        /// <summary>
+        /// Gets whether this element has a static HTML void tag name, independently of document mode or body content.
+        /// </summary>
+        public bool IsHtmlVoidElement =>
+            Name.Syntax is LiteralExpressionSyntax literal &&
+            literal.Kind() is SyntaxKind.StringLiteralExpression &&
+            literal.Token.ValueText is
+                "area" or
+                "base" or
+                "br" or
+                "col" or
+                "embed" or
+                "hr" or
+                "img" or
+                "input" or
+                "link" or
+                "meta" or
+                "param" or
+                "source" or
+                "track" or
+                "wbr";
 
         /// <summary>
         /// Parses a regular element after its introducing token has been consumed.

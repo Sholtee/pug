@@ -270,5 +270,37 @@ namespace Pug.Composition.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
+        [Test]
+        public static void Compose_ShouldRetainKnownDoctypeAfterIncludeFailure([Values(false, true)] bool inherited)
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                layoutDocument = new("Layout.pug", Path.GetFullPath("Layout.pug")),
+                missingDocument = new("Missing.pug", Path.GetFullPath("Missing.pug"));
+            using StringReader entry = new(inherited ? "extends Layout.pug" : "doctype xml\ninclude Missing.pug");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            if (inherited)
+                sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\ninclude Missing.pug"));
+            sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.DeclaredDoctype, Is.Not.Null);
+                    Assert.That(result.DeclaredDoctype!.Value, Is.EqualTo("xml"));
+                    Assert.That(result.DeclaredDoctype.SourceSpan.Document, Is.EqualTo(inherited ? layoutDocument : entryDocument));
+                    Assert.That(result.DeclaredDoctype.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Dependencies.Select(static dependency => dependency.Document), Does.Contain(missingDocument));
+                }
+            );
+            sourceFactory.Verify(factory => factory(missingDocument), Times.Once);
+        }
+
     }
 }

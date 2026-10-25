@@ -152,8 +152,12 @@ for doctype inference.
 
 Keep published composition diagnostics unchanged. The caller supplies a
 `DiagnosticBag` containing upstream diagnostics exactly once; the parser appends
-only its own diagnostics in effective-token traversal order. Preserve upstream
-discovery order, origin, severity, and location.
+grammar and construct-specific diagnostics as they are discovered. Preserve
+upstream discovery order, origin, severity, and location.
+Composition supplies the effective root declaration before element parsing;
+void-content checks therefore use the declared mode regardless of the output
+declaration's position. Completed elements remain diagnosable when recovery later
+abandons their enclosing construct. Lowering consumes only validated documents.
 Each stage owns its errors; cache reuse preserves per-traversal reporting without
 duplicate merging or global deduplication.
 

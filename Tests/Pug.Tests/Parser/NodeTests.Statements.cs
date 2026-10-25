@@ -86,20 +86,62 @@ namespace Pug.Parser.Tests
             );
         }
 
+        // Equal token values do not identify the declaration. Synthetic streams must retain the
+        // exact token supplied as composition metadata.
         [Test]
-        public static void Parse_DuplicateDoctypeShouldBeRejected()
+        public static void Parse_ShouldRejectDoctypeNotIdentifiedByMetadata([Values(false, true)] bool missingMetadata)
         {
+            DoctypeToken
+                token = new() { SourceSpan = Source(1, 1, 12), Value = "xml" },
+                equalToken = new() { SourceSpan = token.SourceSpan, Value = token.Value };
+            ComposedTemplate template = new
+            (
+                [token, new EosToken { SourceSpan = Source(1, 12, 12) }],
+                [],
+                [],
+                [],
+                missingMetadata ? null : equalToken
+            );
+            DiagnosticBag diagnostics = new();
+
+            Assert.That(Parser.Parse(template, diagnostics), Is.Null);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(diagnostics.ToReadOnlyList()[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DoctypeToken))));
+                    Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(token.SourceSpan.Start));
+                }
+            );
+        }
+
+        [Test]
+        public static void AcceptDoctype_ShouldConsumeDeclarationOnlyOnce()
+        {
+            DoctypeToken token = new() { SourceSpan = Source(1, 1, 12), Value = "xml" };
+            Parser parser = new(new ComposedTemplate([token], [], [], [], token), new DiagnosticBag());
+
+            Assert.That(parser.AcceptDoctype(token), Is.SameAs(DocType.Xml));
+            Assert.That(parser.ParseWithRecovery(owner => owner.AcceptDoctype(token)), Is.Null);
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectDuplicateDoctype()
+        {
+            DoctypeToken declaration = new() { SourceSpan = Source(1, 1, 13), Value = "html" };
             ComposedTemplate template = new
             (
                 [
-                    new DoctypeToken { SourceSpan = Source(1, 1, 13), Value = "html" },
+                    declaration,
                     new NewlineToken { SourceSpan = Source(2, 1, 1) },
                     new DoctypeToken { SourceSpan = Source(2, 1, 12), Value = "xml" },
                     new EosToken { SourceSpan = Source(2, 12, 12) }
                 ],
                 [],
                 [],
-                []
+                [],
+                declaration
             );
 
             DiagnosticBag diagnostics = new();

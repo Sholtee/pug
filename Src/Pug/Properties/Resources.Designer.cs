@@ -133,15 +133,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
-        /// </summary>
-        internal static string ElementLowerer_SelfClosingContent {
-            get {
-                return ResourceManager.GetString("ElementLowerer_SelfClosingContent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Filter &quot;{0}&quot; is not registered..
         /// </summary>
         internal static string FilterHelpers_FilterNotFound {
@@ -232,20 +223,20 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Document type can only be set once..
-        /// </summary>
-        internal static string Parser_DocumentTypeAlreadySet {
-            get {
-                return ResourceManager.GetString("Parser_DocumentTypeAlreadySet", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Unexpected token: {0}.
         /// </summary>
         internal static string Parser_UnexpectedToken {
             get {
                 return ResourceManager.GetString("Parser_UnexpectedToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
+        /// </summary>
+        internal static string Parser_VoidElementContent {
+            get {
+                return ResourceManager.GetString("Parser_VoidElementContent", resourceCulture);
             }
         }
         
@@ -435,6 +426,15 @@ namespace Pug.Properties {
         internal static string TemplateTokenReader_UnexpectedBlock {
             get {
                 return ResourceManager.GetString("TemplateTokenReader_UnexpectedBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Included templates cannot declare a doctype..
+        /// </summary>
+        internal static string TemplateTokenReader_UnexpectedIncludedDoctype {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_UnexpectedIncludedDoctype", resourceCulture);
             }
         }
         

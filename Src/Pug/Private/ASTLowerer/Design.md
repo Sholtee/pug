@@ -46,6 +46,9 @@ PUG constructs, using `LoweringContext` for nested content, names, source mappin
 and dependency reporting. The runtime compiler and source generator remain
 responsible for compilation and publication.
 
+The input document has already passed parser validation. Lowering translates
+that valid structure without repeating source validation.
+
 ## Node lowerers
 
 | Lowerer | Responsibility |

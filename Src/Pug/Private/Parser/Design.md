@@ -1,11 +1,15 @@
 # Parser Design
 
-The parser converts a valid `ComposedTemplate` into a PUG `Document` AST.
+The parser converts available `ComposedTemplate` content into a PUG `Document` AST
+when no stage has reported errors, and otherwise continues collecting diagnostics.
 It groups tokens into typed nodes and nested blocks, retaining embedded C# syntax
 and source spans for lowering. It has no source readers or file-resolution work.
-Its entry point rejects composition errors before consuming tokens, even when
-recovery content is available, converting the collected diagnostics into
-`SourceException`.
+It accepts a caller-supplied diagnostic bag containing upstream diagnostics and
+appends parser diagnostics without changing the published composition result.
+Unavailable content cannot be parsed. The compatibility entry point initializes
+the bag from the composition result and translates failure into `SourceException`.
+Cancellation is observed while parsing available content; unavailable content
+returns its failure outcome without checking cancellation.
 
 See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 [Composition/Design.md](../Composition/Design.md) for input composition, and
@@ -13,14 +17,15 @@ See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 
 ## Key classes
 
-`Parser.Parse` produces a complete document with read-only node collections.
+`Parser.Parse` produces a complete document with read-only node collections only
+after successful parsing with no errors in the supplied bag. Warnings permit success.
 Each call owns its parsing state, so independent parses do not share progress
 or document settings.
 
 | Class | Purpose |
 | --- | --- |
 | [Parser](Parser.cs) | Coordinates construct parsing, shared body grammar, and the document's effective doctype. |
-| [TokenCursor](TokenCursor.cs) | Provides token navigation, diagnostic locations, and cancellation support. |
+| [TokenCursor](TokenCursor.cs) | Provides token navigation, structural position, diagnostic locations, and cancellation support. |
 | [Document](Document.cs) | Holds namespace imports in ordinal order, the root block, and the declared or inferred doctype. |
 | [Block](Block.cs) | Groups nodes into an ordered body. |
 | [Node](Nodes.cs) | Represents a PUG construct with its source location. |
@@ -30,12 +35,12 @@ or document settings.
 
 ```mermaid
 flowchart TD
-    source["ComposedTemplate: content and composition metadata"] --> parser["Parser: reject composition errors and organize template structure"]
+    source["Available composed content and upstream diagnostics"] --> parser["Parser: organize structure and diagnose independent content"]
     cursor["TokenCursor: token access and locations"] --> parser
     nodes["Node families: construct-specific grammar"] --- parser
-    parser --> document["Document: nested blocks, imports, and effective doctype"]
+    parser -->|Complete, no errors| document["Document: nested blocks, imports, and effective doctype"]
     document --> lowerer["AST lowerer: translate template behavior into C#"]
-    parser --> errors["Source diagnostics"]
+    parser --> errors["Caller diagnostic bag: upstream then parser diagnostics"]
 ```
 
 The parser owns grammar shared across constructs, including nested bodies and
@@ -76,22 +81,49 @@ the `Document` separately from its body.
   general statement grammar.
 
 Structural validation covers duplicate explicit element IDs, required branch
-bodies, and duplicate case defaults. The lexer supplies parsed embedded C#;
+bodies, and duplicate case defaults. Element parsing also rejects meaningful
+content in statically named void elements outside XML mode, reporting diagnostics
+as each element finishes parsing.
+This check uses the declared document mode supplied by composition, including a
+declaration whose output appears after the element. Dynamic element names are not
+evaluated by the parser.
+The lexer supplies parsed embedded C#;
 the parser preserves it for lowering without taking responsibility for C# type
 checking or name resolution.
 
 ## Document type and diagnostics
 
-A declared doctype sets the document's rendering mode. Without one, the parser
-infers HTML mode only when the first root node is an element with the static name
-`html`; dynamic names do not participate in inference. The inferred mode does not
-insert a doctype node into the output.
+Composition supplies the effective root template's explicit declaration before
+parsing starts, so its rendering mode applies to all elements. Consuming that
+declaration creates its output node without changing the selected mode. Without
+an explicit declaration, an error-free parse infers HTML mode only when the first
+root node is an element with the static name `html`; dynamic names do not
+participate in inference. The inferred mode does not insert a doctype node into
+the output.
 
 Unexpected tokens and missing required tokens produce `SourceException`
-diagnostics at the relevant source location. Nodes and embedded C# retain their
-originating document through parsing, including content inserted by composition.
-Parsing supports cancellation and stops on the first error; no partial AST is
-returned as a successful result.
-Composition diagnostics retain their order, severity, origin, and source locations
-at the parser boundary. Failed composition does not produce additional parser
-errors, and cancellation takes precedence over reporting composition errors.
+through the compatibility entry point, after diagnosis of independent content.
+Nodes and embedded C# retain their originating document, including content
+inserted by composition. Upstream diagnostics keep their order, severity, origin,
+and locations; parser diagnostics follow in discovery order. Node parsers report
+construct-specific errors directly, so completed elements remain diagnosed even
+when recovery discards an enclosing construct. These errors are collected even
+when earlier stages or grammar checks reported errors.
+The caller supplies upstream diagnostics exactly once. No partial document is
+returned when any stage reports errors.
+
+Recovery continues inside a known body when its owner remains trustworthy.
+Otherwise the affected construct and its dependent branches are abandoned;
+enclosing block boundaries remain the owning construct's responsibility. Case
+sections retain their case grammar during recovery. Already-diagnosed opaque
+damage produces no new diagnostic merely by being encountered. A damaged body
+does not count as an absent required body. Bounded expression errors retain their
+ordinary tokens and remain available for structural parsing.
+
+Node parsers own construct-specific recovery boundaries and dependent-branch
+rules. The parser supplies shared synchronization, preserving enclosing boundaries
+and handling the recovery signal. The enclosing grammar supplies recovery rules
+for opaque damage whose original construct is unknown.
+Recovery makes progress or returns to an enclosing boundary. Cancellation remains
+active throughout, and internal invariant failures propagate. Rejected doctypes
+do not change document state.

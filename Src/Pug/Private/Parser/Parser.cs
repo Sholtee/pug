@@ -36,9 +36,9 @@ namespace Pug.Parser
         #region Private
         private readonly ComposedTemplate _source;
 
-        private readonly DiagnosticBag _diagnostics;
-
         private readonly TokenCursor _tokens;
+
+        private DoctypeToken? _declaredDoctype;
 
 #if DEBUG
         internal
@@ -48,8 +48,11 @@ namespace Pug.Parser
         Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
             _source = source;
-            _diagnostics = diagnostics;
+            Diagnostics = diagnostics;
             _tokens = new(source.Tokens!, cancellationToken);
+            _declaredDoctype = source.DeclaredDoctype;
+            if (_declaredDoctype is not null)
+                DocumentType = DocType.Parse(_declaredDoctype.Value);
         }
 
         private Block ParseBlock()
@@ -224,19 +227,26 @@ namespace Pug.Parser
         public bool HasCurrent => _tokens.HasCurrent;
 
         /// <summary>
-        /// Gets or sets the effective document type encountered during parsing.
+        /// Gets the declared or inferred effective document type.
         /// </summary>
-        public DocType? DocumentType
-        {
-            get;
-            set
-            {
-                if (field is not null)
-                    throw new InvalidOperationException(Resources.Parser_DocumentTypeAlreadySet);
+        public DocType? DocumentType { get; private set; }
 
-                field = value;
-            }
+        /// <summary>
+        /// Accepts the declared token without changing the document mode selected before parsing.
+        /// </summary>
+        public DocType AcceptDoctype(DoctypeToken token)
+        {
+            if (!ReferenceEquals(token, _declaredDoctype))
+                Unexpected(token);
+
+            _declaredDoctype = null;
+            return DocumentType!;
         }
+
+        /// <summary>
+        /// Gets the shared diagnostics for reporting construct-specific errors without interrupting parsing.
+        /// </summary>
+        public DiagnosticBag Diagnostics { get; }
 
         /// <summary>
         /// Consumes the current token when it has the requested type.
@@ -404,10 +414,10 @@ namespace Pug.Parser
             }
             catch (RecoveryException)
             {
-                Debug.Assert(_diagnostics.HasErrors, "No error has been recorded");
+                Debug.Assert(Diagnostics.HasErrors, "No error has been recorded");
             }
 
-            if (_diagnostics.HasErrors)
+            if (Diagnostics.HasErrors)
                 return null;
 
             if
@@ -435,7 +445,7 @@ namespace Pug.Parser
             {
                 Token? token = Current ?? _tokens.Previous ?? owner;
 
-                _diagnostics.AddParserError
+                Diagnostics.AddParserError
                 (
                     string.Format
                     (
@@ -460,7 +470,7 @@ namespace Pug.Parser
             // The lexer has already reported ErrorToken, so recovery must not
             // add a duplicate diagnostic.
             if (token is not ErrorToken)
-                _diagnostics.AddParserError
+                Diagnostics.AddParserError
                 (
                     string.Format
                     (

@@ -16,7 +16,14 @@ namespace Pug.Composition
     /// <summary>
     /// Contains composition diagnostics, imports, and dependencies, with tokens whenever content is available.
     /// </summary>
-    internal sealed class ComposedTemplate(IReadOnlyList<Token>? tokens, IReadOnlyCollection<NameSyntax> usings, IReadOnlyList<SourceDiagnostic> diagnostics, IReadOnlyCollection<TemplateReference> dependencies)
+    internal sealed class ComposedTemplate
+    (
+        IReadOnlyList<Token>? tokens,
+        IReadOnlyCollection<NameSyntax> usings,
+        IReadOnlyList<SourceDiagnostic> diagnostics,
+        IReadOnlyCollection<TemplateReference> dependencies,
+        DoctypeToken? declaredDoctype = null
+    )
     {
         /// <summary>
         /// Gets the effective tokens, or <see langword="null"/> when composition cannot produce usable parser input.
@@ -27,6 +34,14 @@ namespace Pug.Composition
         /// Non-null tokens may contain diagnosed lexer damage, so availability does not imply <see cref="IsValid"/>.
         /// </remarks>
         public IReadOnlyList<Token>? Tokens { get; } = tokens;
+
+        /// <summary>
+        /// Gets the effective document's explicit doctype, or <see langword="null"/> when none is known.
+        /// </summary>
+        /// <remarks>
+        /// A known declaration remains available when composition fails. Absence does not imply a document mode.
+        /// </remarks>
+        public DoctypeToken? DeclaredDoctype { get; } = declaredDoctype;
 
         /// <summary>
         /// Gets the distinct normalized namespaces collected during composition.

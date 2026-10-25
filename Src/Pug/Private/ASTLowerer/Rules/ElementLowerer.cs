@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -15,9 +14,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
-    using Exceptions;
     using Parser;
-    using Properties;
     using Runtime;
 
     /// <summary>
@@ -46,41 +43,12 @@ namespace Pug.ASTLowerer
             )
         );
 
-        private static bool IsVoidElement(string? name) => name is
-            "area" or
-            "base" or
-            "br" or
-            "col" or
-            "embed" or
-            "hr" or
-            "img" or
-            "input" or
-            "link" or
-            "meta" or
-            "param" or
-            "source" or
-            "track" or
-            "wbr";
-
         private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
         {
-            string? staticName = node.Name.Syntax is LiteralExpressionSyntax literal && literal.Kind() is SyntaxKind.StringLiteralExpression
-                ? literal.Token.ValueText
-                : null;
-
             bool
-                implicitVoid = context.DocumentMode is not DocumentMode.Xml && IsVoidElement(staticName),
+                implicitVoid = context.DocumentMode is not DocumentMode.Xml && node.IsHtmlVoidElement,
                 empty = node.IsSelfClosing || implicitVoid,
                 terse = context.DocumentMode is DocumentMode.Html;
-
-            if (implicitVoid && node.Body.HasMeaningfulContent)
-                throw new SourceException
-                (
-                    SourceDiagnosticOrigin.Lowering,
-                    string.Format(CultureInfo.InvariantCulture, Resources.ElementLowerer_SelfClosingContent, staticName),
-                    node.Source.Start,
-                    node.Source.Document
-                );
 
             // __pug_htmlWriter.WriteStartElement("div"); or
             // __pug_htmlWriter.WriteStartElement((elementName).ToString());

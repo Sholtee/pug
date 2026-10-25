@@ -264,6 +264,125 @@ namespace Pug.Composition.Tests
             sourceFactory.Verify(factory => factory(Document("Layout.pug")), Times.Once);
         }
 
+        // A successful entry warms tokenized layouts without treating their declarations as include fragments.
+        [Test]
+        public static void Compose_ShouldRetainRootLayoutDoctypeAcrossCachedEntries()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(Document("Layout.pug"))).Returns(() => new StringReader("\nusing System\ndoctype xml\nblock content\n  p Default"));
+
+            ComposedTemplate
+                first = Compose("extends Layout.pug\nblock content\n  p First", cache, sourceFactory.Object, "First.pug"),
+                second = Compose("extends Layout.pug\nblock content\n  p Second", cache, sourceFactory.Object, "Second.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first.DeclaredDoctype, Is.Not.Null);
+                    Assert.That(second.DeclaredDoctype, Is.SameAs(first.DeclaredDoctype));
+                    Assert.That(second.DeclaredDoctype!.Value, Is.EqualTo("xml"));
+                    Assert.That(second.DeclaredDoctype.SourceSpan.Document, Is.EqualTo(Document("Layout.pug")));
+                    Assert.That(second.DeclaredDoctype.SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 1)));
+                    Assert.That(second.Tokens!.OfType<DoctypeToken>().Single(), Is.SameAs(second.DeclaredDoctype));
+                    Assert.That(WriteTokens(second), Does.Contain("p Second"));
+                }
+            );
+            sourceFactory.Verify(factory => factory(Document("Layout.pug")), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // The declaring source can be the partial itself or its root layout. Warmed tokenization must
+        // reject the declaration at the same insertion boundary and preserve its physical location.
+        [Test]
+        public static void Compose_ShouldRejectIncludedDeclaredDoctype([Values(false, true)] bool inherited, [Values(false, true)] bool warm)
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(Document("Partial.pug")))
+                .Returns(() => new StringReader(inherited ? "extends Layout.pug" : "\ndoctype xml\np Partial"));
+            if (inherited)
+                sourceFactory.Setup(factory => factory(Document("Layout.pug"))).Returns(() => new StringReader("\ndoctype xml\np Layout"));
+            if (warm)
+                _ = Compose("extends Partial.pug", cache, sourceFactory.Object, "Warm.pug");
+
+            ComposedTemplate result = ComposeResult("include Partial.pug", cache, sourceFactory.Object);
+            SourceDocument declaringDocument = Document(inherited ? "Layout.pug" : "Partial.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.DeclaredDoctype, Is.Null);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(declaringDocument));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(result.Dependencies.Select(static dependency => dependency.Document), Does.Contain(declaringDocument));
+                }
+            );
+            sourceFactory.Verify(factory => factory(Document("Partial.pug")), Times.Once);
+            if (inherited)
+                sourceFactory.Verify(factory => factory(Document("Layout.pug")), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // Seed the fragment cache directly because normal include composition never publishes a
+        // declaring document as a reusable fragment. The insertion boundary must still reject it.
+        [Test]
+        public static void Compose_ShouldRejectDeclaredDoctypeInCachedFragment()
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            TemplateReference child = new(Document("Child.pug"));
+            ComposedTemplate fragment = Compose("doctype xml\np Cached", new TemplateCompositionCache(), sourceFactory.Object, "Child.pug");
+            Assert.That(fragment.DeclaredDoctype, Is.Not.Null);
+            cache.StoreFragment(child, fragment);
+
+            ComposedTemplate result = ComposeResult("include Child.pug", cache, sourceFactory.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(child.Document));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Dependencies, Does.Contain(child));
+                }
+            );
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [TestCase("include Partial.txt")]
+        [TestCase("include:plain Partial.pug")]
+        public static void Compose_ShouldKeepDoctypeTextInLiteralInclude(string directive)
+        {
+            TemplateCompositionCache cache = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(It.IsAny<SourceDocument>())).Returns(() => new StringReader("doctype xml\nimg Body"));
+
+            ComposedTemplate result = Compose(directive, cache, sourceFactory.Object);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.DeclaredDoctype, Is.Null);
+                    Assert.That(result.Tokens!.OfType<DoctypeToken>(), Is.Empty);
+                    Assert.That(((LiteralExpressionSyntax) result.Tokens!.OfType<TextInterpolationToken>().Single().Expression.Syntax).Token.ValueText, Is.EqualTo("doctype xml\nimg Body"));
+                }
+            );
+            sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Once);
+        }
+
         [Test]
         public static void Compose_ShouldRetainOverrideSourceDocumentsAcrossCachedLayoutEntries()
         {

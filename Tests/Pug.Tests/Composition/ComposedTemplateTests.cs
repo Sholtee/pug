@@ -26,6 +26,24 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.SameAs(tokens));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void DeclaredDoctype_ShouldRetainSuppliedDeclaration(bool available)
+        {
+            DoctypeToken declaration = new() { SourceSpan = default, Value = "xml" };
+            ComposedTemplate result = new(available ? [declaration] : null, [], [], [], declaration);
+
+            Assert.That(result.DeclaredDoctype, Is.SameAs(declaration));
+        }
+
+        [Test]
+        public static void DeclaredDoctype_ShouldDefaultToUnknown()
+        {
+            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [], []);
+
+            Assert.That(result.DeclaredDoctype, Is.Null);
+        }
+
         [Test]
         public static void Tokens_FailedCompositionShouldBeNull()
         {
