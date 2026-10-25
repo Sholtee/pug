@@ -1,7 +1,7 @@
 <Project>
 
   <PropertyGroup>
-    <LangVersion>14</LangVersion>
+    <LangVersion>preview</LangVersion>
     <Authors>Denes Solti</Authors>
     <PugVersion>0.1.0-alpha.1</PugVersion>
     <Nullable>enable</Nullable>

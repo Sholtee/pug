@@ -288,7 +288,7 @@ namespace Pug.Parser
         {
             List<Node> content = [];
 
-            while (HasCurrent)
+            textBody: while (HasCurrent)
             {
                 switch (Current)
                 {
@@ -342,11 +342,10 @@ namespace Pug.Parser
                         break;
 
                     default:
-                        goto Return;
+                        break textBody;
                 }
             }
 
-        Return:
             return content.Count is 0 ? Block.Empty : new Block(content);
         }
 

@@ -158,7 +158,7 @@ namespace Pug.Parser
             bool selfClosing = false;
             Block? inlineBody = null;
 
-            while (parser.HasCurrent)
+            elementModifiers: while (parser.HasCurrent)
             {
                 switch (parser.Current)
                 {
@@ -219,7 +219,7 @@ namespace Pug.Parser
                     case SlashToken:
                         parser.Consume<SlashToken>();
                         selfClosing = true;
-                        goto Parsed;
+                        break elementModifiers;
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
@@ -227,17 +227,17 @@ namespace Pug.Parser
                         (
                             TextNode.Parse(expression)
                         );
-                        goto Parsed;
+                        break elementModifiers;
 
                     case StartTextToken:
                         parser.Consume<StartTextToken>();
                         inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
-                        goto Parsed;
+                        break elementModifiers;
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
                         inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
-                        goto Parsed;
+                        break elementModifiers;
 
                     // Tag interpolation deliberately supports only element-to-element
                     // nesting and never enters the normal statement grammar.
@@ -248,14 +248,13 @@ namespace Pug.Parser
                         (
                             Parse(parser, child, true)
                         );
-                        goto Parsed;
+                        break elementModifiers;
 
                     default:
-                        goto Parsed;
+                        break elementModifiers;
                 }
             }
 
-        Parsed:
             // Keep trailing lexer damage in the recognized element's recovery scope.
             if (parser.Current is ErrorToken error)
                 parser.Unexpected(error);
