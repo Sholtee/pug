@@ -85,7 +85,7 @@ pug/
 
 ## Tests
 
-Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; artifact publishing waits for both to pass.
+Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; GitHub Pages publishing waits for unit tests, integration tests, and documentation to pass.
 
 Unit test builds and package caches are isolated under `.dotnet/tests/<run-id>`, with separate intermediate directories for each project. Unit JUnit results are retained per project and framework under `Artifacts/Tests/<run-id>`, alongside coverage and `CoverageReport`. The report uses only the current run's unit coverage.
 
