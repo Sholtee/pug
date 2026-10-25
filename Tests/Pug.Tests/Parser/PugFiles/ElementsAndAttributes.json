@@ -64,6 +64,7 @@
               "Source": "ElementsAndAttributes.pug@2:19-2:32"
             }
           ],
+          "IsHtmlVoidElement": false,
           "Source": "ElementsAndAttributes.pug@2:3-2:4"
         },
         {
@@ -80,9 +81,11 @@
           ],
           "IsSelfClosing": true,
           "Body": [],
+          "IsHtmlVoidElement": true,
           "Source": "ElementsAndAttributes.pug@3:3-3:6"
         }
       ],
+      "IsHtmlVoidElement": false,
       "Source": "ElementsAndAttributes.pug@1:1-1:8"
     },
     {
@@ -99,6 +102,7 @@
       ],
       "IsSelfClosing": true,
       "Body": [],
+      "IsHtmlVoidElement": false,
       "Source": "ElementsAndAttributes.pug@4:1-4:16"
     }
   ]

@@ -23,6 +23,7 @@
                   "Source": "CaseBranchAfterDefault.pug@3:7-3:14"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "CaseBranchAfterDefault.pug@3:5-3:6"
             }
           ]
@@ -44,6 +45,7 @@
                   "Source": "CaseBranchAfterDefault.pug@5:7-5:12"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "CaseBranchAfterDefault.pug@5:5-5:6"
             }
           ]

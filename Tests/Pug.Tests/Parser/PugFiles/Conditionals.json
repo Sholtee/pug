@@ -23,6 +23,7 @@
                   "Source": "Conditionals.pug@2:5-2:12"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "Conditionals.pug@2:3-2:4"
             }
           ]
@@ -70,6 +71,7 @@
                   "Source": "Conditionals.pug@6:5-6:11"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "Conditionals.pug@6:3-6:4"
             }
           ]

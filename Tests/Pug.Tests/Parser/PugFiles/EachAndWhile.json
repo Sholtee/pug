@@ -29,6 +29,7 @@
               "Source": "EachAndWhile.pug@2:22-2:33"
             }
           ],
+          "IsHtmlVoidElement": false,
           "Source": "EachAndWhile.pug@2:3-2:4"
         }
       ],
@@ -46,6 +47,7 @@
               "Source": "EachAndWhile.pug@4:5-4:10"
             }
           ],
+          "IsHtmlVoidElement": false,
           "Source": "EachAndWhile.pug@4:3-4:4"
         }
       ],
@@ -68,6 +70,7 @@
               "Source": "EachAndWhile.pug@6:4-6:24"
             }
           ],
+          "IsHtmlVoidElement": false,
           "Source": "EachAndWhile.pug@6:3-6:4"
         }
       ],
