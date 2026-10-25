@@ -170,11 +170,25 @@ Use Moq for test doubles, including delegates and other mockable collaborators. 
 
 Before adding a test, inspect the related fixtures, parameterized cases, and assertions for existing coverage of the intended behavior. Search by the exercised API, scenario, and expected outcome, not only by test name. Reuse or extend an existing case when it already owns the behavior; split an overly broad test when necessary. Add a separate test only for a distinct behavior, boundary, regression, or responsibility at another test level.
 
+Establish expected behavior from the relevant contracts and existing tests before spreading a scenario across parameterized cases or test levels. Resolve uncertain premises with the smallest focused check. Observed output is evidence to investigate, not automatically the expected result; do not weaken assertions merely to match the implementation.
+
 When adding tests or materially changing their assertions outside the [Small-Change Exception](#small-change-exception), the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes requiring delegation, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks requiring delegation, delegate directly without a production-code prerequisite.
 
 Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the completed change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests, including fixing production defects they reveal. If required sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
 
+The agent responsible for test implementation must compile and run the new or changed tests before handing them back. Resolve compilation errors and incorrect assertions in the tests locally; report suspected production defects without changing the expected contract. Include the exact commands, results, code state tested, and workspace ownership and cleanup status in the handoff. If execution is blocked, report the blocker and explicitly mark the tests unverified. The coordinating agent may rely on passing results when the relevant code and environment have not changed, while still completing any additional coverage, framework, or final-suite checks required by the task.
+
 Place tests in the fixtures responsible for the affected module or behavior. For each new or changed module, run its related fixture or fixture group in isolation and inspect production line and branch coverage for that module. New and changed behavior must be asserted by those fixtures; incidental execution by unrelated fixtures or high full-suite coverage is insufficient. Use uncovered paths to find missing cases, and inspect assertions because execution coverage alone does not establish correctness. Report remaining gaps and justify intentional exclusions; do not add assertion-free or implementation-mirroring tests merely to improve coverage numbers.
+
+## Validation Execution
+
+Use this order for code changes: complete implementation and test migration, run focused checks, resolve independent review findings, run formatting, then perform required final validation. Do not start the full suite while implementation or review changes are still expected. After a revision, repeat only checks affected by that revision; repeat broader validation when its results could have been invalidated.
+
+Before an expensive validation workflow, check the prerequisites it actually needs with cheap commands. Verify executable resolution and required environment settings in the same child-process environment used by the runner; locating an executable in the parent shell alone is insufficient. Keep setup changes local to the process or owned workspace and avoid modifying persistent user settings.
+
+Classify failures as environment/setup, compilation, assertions, or timeout failures. Before retrying, identify the cause and verify the proposed correction with the smallest useful check. Do not repeat an unchanged command after a deterministic failure. When a build succeeds, collect failures from independent targeted groups before starting another correction cycle, unless an earlier failure makes later results unreliable. Once checks pass, do not repeat them without a relevant change or unresolved concern.
+
+Prefer repository scripts and documented runner options. Create temporary orchestration only when a required capability is missing, and keep it limited to that capability. Do not shadow executables or rewrite command forwarding to adjust logging. Follow [Build Workspace Isolation and Session Cleanup](#build-workspace-isolation-and-session-cleanup) when reusing or handing off a validation workspace.
 
 ## Token and Context Discipline
 
@@ -205,9 +219,11 @@ After acceptance, create the issue with `Scripts/New-GitHubIssue.ps1`, passing t
 
 ## Build Workspace Isolation and Session Cleanup
 
-Use the repository's ignored `.dotnet` directory for temporary agent build workspaces. Each independent build, test, performance, packaging, or documentation run must use a fresh, uniquely identified directory under `.dotnet/<workflow>/<run-id>`. Prefer the repository scripts and their `-RunId` support. Keep build outputs, intermediate files, restored package caches, and any temporary CLI state or helper files isolated within the owned workspace. For direct commands, configure equivalent isolation rather than writing into shared build directories.
+Use the repository's ignored `.dotnet` directory for temporary agent build workspaces. Allocate a fresh, uniquely identified directory under `.dotnet/<workflow>/<run-id>` for each independent build, test, performance, packaging, or documentation workflow. A workflow may include sequential build, fix, and test iterations in the same exclusively owned workspace; a new command or retry does not by itself require a new workspace. Parallel workflows, incompatible build configurations, and clean baseline comparisons require separate workspaces. Keep build outputs, intermediate files, restored package caches, and any temporary CLI state or helper files isolated within the owned workspace. For direct commands, configure equivalent isolation rather than writing into shared build directories.
 
-Record the run IDs, absolute workspace paths, and process diagnostics reported by the monitor. Never reuse or overwrite another run's workspace. Isolation prevents concurrent sessions from interfering with each other's builds and makes cleanup ownership explicit.
+Prefer repository scripts and their supported reuse mechanisms. If a runner rejects existing run IDs, continue using fresh IDs until reuse is explicitly supported; do not bypass its check. Within a reusable workflow, retain results separately for each attempt, rebuild changed code, and use no-build or no-restore options only while their prerequisites remain current.
+
+Record the run IDs, attempt identifiers, absolute workspace paths, and process diagnostics reported by the monitor. Never reuse or overwrite another workflow's workspace. Transfer ownership of the same workflow between agents only after its monitored commands and child processes have exited; include the paths, validation evidence, and cleanup responsibility in the handoff. Isolation prevents concurrent sessions from interfering with each other's builds and makes cleanup ownership explicit.
 
 Before finishing a task or ending a session, clean up the temporary workspaces and helper files created by that session, including those from failed or cancelled runs:
 
@@ -220,6 +236,8 @@ Before finishing a task or ending a session, clean up the temporary workspaces a
 ## Build, Test, and .NET Process Cleanup
 
 Run finite build, test, and performance commands through `Scripts/Watch-Command.ps1` to monitor output and terminate frozen sessions after 90 seconds of silence. For example: `./Scripts/Watch-Command.ps1 { ./Scripts/Run-Tests.ps1 }`. The command runs in a separate PowerShell process at the repository root; define any required variables inside the script block. Do not use the monitor for interactive commands or long-lived preview servers.
+
+Configure genuine progress output through supported runner options when a long-running command may otherwise remain silent. Verify logging changes with a cheap invocation before a full run. Do not generate artificial heartbeat output to keep the watchdog alive. After a silence timeout, distinguish a stalled process from a quiet operation before choosing a retry; do not blindly rerun the same command.
 
 After each run, check the monitor's `Child process IDs:` list. If it contains any children still running, confirm they belong to the run, terminate them and their descendants with `Kill($true)`, and verify they exited before removing the run's workspace. An empty list requires no child cleanup. Report any processes terminated manually or cleanup failures.
 
@@ -257,7 +275,7 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/Doc/index.md`
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
-- After code modifications are otherwise complete, run `dotnet format`.
+- After implementation and review changes are resolved, run `dotnet format` before final validation, following [Validation Execution](#validation-execution).
 - Substantive code changes have completed `Independent Implementation Review`, or an explicit local simplification review under the `Small-Change Exception`, with findings resolved or explicitly justified and resulting changes verified.
 - Test additions and changes satisfy `Test Conventions`, including duplicate checks and fresh-agent authorship where required. Local authorship is permitted under the `Small-Change Exception`. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
 - Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.
