@@ -22,7 +22,7 @@ namespace System
                 start = Start.GetOffset(length),
                 end = End.GetOffset(length);
 
-            if (end > length || start > end)
+            if (start < 0 || end > length || start > end)
                 throw new ArgumentOutOfRangeException(nameof(length));
 
             return (start, end - start);
