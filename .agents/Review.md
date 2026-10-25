@@ -1,8 +1,8 @@
 # Independent Implementation Review
 
-This guide supplements the [repository instructions](../../AGENTS.md).
+This guide supplements the [repository instructions](../AGENTS.md).
 
-For substantive code changes outside the [Small-Change Exception](../../AGENTS.md#small-change-exception), after implementation, required test writing, and targeted checks, but before declaring the changes complete, the coordinating agent must delegate a code simplification review to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). Use a reviewer who did not implement the change or its tests. Documentation-only changes and mechanical naming or formatting edits do not require this review.
+For substantive code changes outside the [Small-Change Exception](../AGENTS.md#small-change-exception), after implementation, required test writing, and targeted checks, but before declaring the changes complete, the coordinating agent must delegate a code simplification review to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). Use a reviewer who did not implement the change or its tests. Documentation-only changes and mechanical naming or formatting edits do not require this review.
 
 Give the reviewer a compact brief: intended behavior, relevant contracts and constraints, explicitly accepted tradeoffs, repository and changed-file paths, the comparison baseline or exact change scope, and available test and benchmark results. Have it read applicable repository instructions. Do not pass the implementation conversation or steer it toward the author's preferred solution; let it inspect the final code and relevant callers independently.
 

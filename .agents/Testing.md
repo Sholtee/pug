@@ -1,6 +1,6 @@
 # Test Conventions
 
-This guide supplements the [repository instructions](../../AGENTS.md).
+This guide supplements the [repository instructions](../AGENTS.md).
 
 Prefer `TestedMethod_ShouldExpectedBehavior` for test method names so the exercised API and expected result are explicit. When the behavior is not owned by one method, use `Feature_ShouldExpectedBehavior` instead. Keep exactly one `Should` as the separator, use the fixture name for shared subject context, and omit redundant setup details and implementation steps; do not shorten names at the expense of clarity.
 
@@ -14,7 +14,7 @@ Before adding a test, inspect the related fixtures, parameterized cases, and ass
 
 Establish expected behavior from the relevant contracts and existing tests before spreading a scenario across parameterized cases or test levels. Resolve uncertain premises with the smallest focused check. Observed output is evidence to investigate, not automatically the expected result; do not weaken assertions merely to match the implementation.
 
-When adding tests or materially changing their assertions outside the [Small-Change Exception](../../AGENTS.md#small-change-exception), the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes requiring delegation, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks requiring delegation, delegate directly without a production-code prerequisite.
+When adding tests or materially changing their assertions outside the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes requiring delegation, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks requiring delegation, delegate directly without a production-code prerequisite.
 
 Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the completed change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests, including fixing production defects they reveal. If required sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
 

@@ -4,6 +4,7 @@
 
 ```text
 pug/
+|-- .agents/                               Task-specific repository instructions for agents
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local build and test workspaces
@@ -18,8 +19,6 @@ pug/
 |   |-- BenchmarkDotNet/                   Performance logs and reports by run ID
 |   |-- NuGet/                             NuGet and symbol packages by run ID
 |   `-- docs/                              Documentation sites by run ID
-|-- Docs/                                  Contributor documentation
-|   `-- Agents/                            Task-specific repository instructions for agents
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
 |-- Src/                                   Main source code
 |   `-- Pug/                               Library project

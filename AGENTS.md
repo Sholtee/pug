@@ -6,11 +6,11 @@ The linked guides are part of these repository instructions. Read each applicabl
 
 | Read before | Required guide |
 | --- | --- |
-| Editing production code, tests, benchmarks, or scripts | [Coding conventions](Docs/Agents/Coding.md) |
-| Writing or editing internal design documents, public/package documentation, or public API documentation | [Documentation conventions](Docs/Agents/Documentation.md) |
-| Planning test coverage for code changes, adding or changing tests, or assessing module coverage, including test-only tasks | [Test conventions](Docs/Agents/Testing.md) |
-| Implementing a substantive code change outside the [Small-Change Exception](#small-change-exception), or conducting its independent review | [Independent implementation review](Docs/Agents/Review.md) |
-| Planning or running build, test, performance, packaging, documentation-build, formatting, or workspace-cleanup workflows | [Validation and workspace management](Docs/Agents/Validation.md) |
+| Editing production code, tests, benchmarks, or scripts | [Coding conventions](.agents/Coding.md) |
+| Writing or editing internal design documents, public/package documentation, or public API documentation | [Documentation conventions](.agents/Documentation.md) |
+| Planning test coverage for code changes, adding or changing tests, or assessing module coverage, including test-only tasks | [Test conventions](.agents/Testing.md) |
+| Implementing a substantive code change outside the [Small-Change Exception](#small-change-exception), or conducting its independent review | [Independent implementation review](.agents/Review.md) |
+| Planning or running build, test, performance, packaging, documentation-build, formatting, or workspace-cleanup workflows | [Validation and workspace management](.agents/Validation.md) |
 
 For substantive code changes, read the testing and review guides before implementation so delegation and validation are planned in the required order.
 
@@ -62,7 +62,7 @@ For small, localized, low-risk changes, the coordinating agent owns test design,
 
 Assess the complete change, including related test work. For test-only tasks, assess the tested behavior and assertion changes against the same scope, design, risk, and testing criteria; the absence of production changes does not establish eligibility.
 
-Apply the fresh-agent delegation requirements in the [testing](Docs/Agents/Testing.md) and [review](Docs/Agents/Review.md) guides when the change exceeds this scope, introduces consequential design choices, or leaves material uncertainty about correctness or test coverage. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
+Apply the fresh-agent delegation requirements in the [testing](.agents/Testing.md) and [review](.agents/Review.md) guides when the change exceeds this scope, introduces consequential design choices, or leaves material uncertainty about correctness or test coverage. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
 
 ## File Headers
 
@@ -109,7 +109,7 @@ Before considering a change complete, verify the items that apply:
 
 - Every new file has the repository-standard header for its file type.
 - Documentation is still accurate after every code or project-structure modification.
-- Session-owned temporary build workspaces and helper files have been cleaned up according to [Build Workspace Isolation and Session Cleanup](Docs/Agents/Validation.md#build-workspace-isolation-and-session-cleanup), or retained paths and reasons are reported.
+- Session-owned temporary build workspaces and helper files have been cleaned up according to [Build Workspace Isolation and Session Cleanup](.agents/Validation.md#build-workspace-isolation-and-session-cleanup), or retained paths and reasons are reported.
 - The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
 - Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
 - Public API additions or behavior changes include XML documentation updates on the affected public API, with useful examples and current `<exception>` entries for every exception the API can throw directly.
@@ -117,7 +117,7 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/Doc/index.md`
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
-- After implementation and review changes are resolved, run `dotnet format` before final validation, following [Validation Execution](Docs/Agents/Validation.md#validation-execution).
-- Substantive code changes have completed [Independent Implementation Review](Docs/Agents/Review.md), or an explicit local simplification review under the `Small-Change Exception`, with findings resolved or explicitly justified and resulting changes verified.
-- Test additions and changes satisfy [Test Conventions](Docs/Agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is permitted under the `Small-Change Exception`. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
+- After implementation and review changes are resolved, run `dotnet format` before final validation, following [Validation Execution](.agents/Validation.md#validation-execution).
+- Substantive code changes have completed [Independent Implementation Review](.agents/Review.md), or an explicit local simplification review under the `Small-Change Exception`, with findings resolved or explicitly justified and resulting changes verified.
+- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is permitted under the `Small-Change Exception`. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
 - Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.

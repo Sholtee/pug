@@ -1,6 +1,6 @@
 # Internal Code Conventions
 
-This guide supplements the [repository instructions](../../AGENTS.md).
+This guide supplements the [repository instructions](../AGENTS.md).
 
 For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
 

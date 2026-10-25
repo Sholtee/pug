@@ -1,6 +1,6 @@
 # Validation and Workspace Management
 
-This guide supplements the [repository instructions](../../AGENTS.md).
+This guide supplements the [repository instructions](../AGENTS.md).
 
 ## Validation Execution
 
