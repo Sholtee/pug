@@ -37,6 +37,7 @@ namespace Pug.Parser
         /// <summary>
         /// Gets a value indicating whether the cursor is positioned on a token.
         /// </summary>
+        [MemberNotNullWhen(true, nameof(Current))]
         public bool HasCurrent => Current is not null;
 
         /// <summary>
