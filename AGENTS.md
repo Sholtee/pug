@@ -53,16 +53,18 @@ Keep scrutiny proportional to the change; routine edits do not require a formal 
 
 ## Small-Change Exception
 
-For small, localized, low-risk changes, the coordinating agent owns test design, test implementation, and simplification review. Do not spawn sub-agents solely for these activities when the change meets the following criteria:
+For small, localized, low-risk changes, the coordinating agent must design and implement tests locally. Do not delegate these activities. Simplification review is not required; do not add a separate local or delegated simplification-review step. Apply this exception when the change meets the following criteria:
 
-- **Scope:** one localized concern within one component, normally touching no more than two production files.
+- **Scope:** one localized concern within a component and its immediate callers, normally touching no more than two production logic files.
 - **Size:** roughly 25 changed lines of production logic or fewer, excluding formatting, comments, and mechanical edits. This is a guideline, not proof of simplicity.
-- **Design:** no new abstraction, shared state, dependency, or change to responsibilities between components.
+- **Design:** no new abstraction, shared state, dependency, or architectural redistribution of responsibilities between components.
 - **Risk:** no changes to public contracts, concurrency, ownership, lifetime, cancellation guarantees, cache invalidation, security, or established performance guarantees.
+
+Relocating an existing guard, updating its immediate callers, or changing failure handling for invalid internal input does not by itself constitute an architectural responsibility change. Supporting resource, generated-accessor, documentation, and localized test updates do not by themselves make the change substantive. The scope, design, and risk criteria still apply.
 
 Assess the complete change, including related test work. For test-only tasks, assess the tested behavior and assertion changes against the same scope, design, risk, and testing criteria; the absence of production changes does not establish eligibility.
 
-Apply the fresh-agent delegation requirements in the [testing](.agents/Testing.md) and [review](.agents/Review.md) guides when the change exceeds this scope, introduces consequential design choices, or leaves material uncertainty about correctness or test coverage. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
+Before escalating beyond this exception, identify the concrete risk, design change, or unresolved correctness or coverage concern that warrants escalation. File count or a changed internal contract alone is insufficient. Apply the fresh-agent delegation requirements in the [testing](.agents/Testing.md) and [review](.agents/Review.md) guides only when that assessment places the change outside this exception. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
 
 ## File Headers
 
@@ -81,7 +83,7 @@ Do not re-read files that have already been summarized unless the previous summa
 - Commands already run and important results
 - Remaining unknowns
 
-Avoid large command outputs. Use focused commands, filters, and output limits. Prefer targeted tests over full test suites until the change is ready for final verification. When command output is long, keep only the relevant error, failure, summary, or final 100-150 lines.
+Avoid large command outputs. Use focused commands, filters, and output limits. Prefer targeted tests; broaden validation only for a concrete concern under [Validation Execution](.agents/Validation.md#validation-execution). When command output is long, keep only the relevant error, failure, summary, or final 100-150 lines.
 
 Do not inspect generated, build, coverage, benchmark-output, IDE, or local environment files unless they are directly relevant to the task. Avoid paths such as `bin/`, `obj/`, `TestResults/`, `BenchmarkDotNet.Artifacts/`, `.vs/`, `.idea/`, `.vscode/`, and generated coverage reports. Use `.gitignore` and the repository README directory structure as the first guide for paths to avoid.
 
@@ -117,7 +119,7 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/Doc/index.md`
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
-- After implementation and review changes are resolved, run `dotnet format` before final validation, following [Validation Execution](.agents/Validation.md#validation-execution).
-- Substantive code changes have completed [Independent Implementation Review](.agents/Review.md), or an explicit local simplification review under the `Small-Change Exception`, with findings resolved or explicitly justified and resulting changes verified.
-- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is permitted under the `Small-Change Exception`. Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
-- Code changes have relevant tests run. Use the narrowest useful test command during development. Before final completion, use `Scripts/Run-Tests.ps1` for the normal test and coverage measurement flow when the change is broad enough to affect package behavior, public API behavior, or coverage expectations.
+- For C# changes, run `dotnet format` after implementation and any required review changes are resolved, before final validation. Use formatting applicable to other changed file types, following [Validation Execution](.agents/Validation.md#validation-execution).
+- Substantive code changes outside the [Small-Change Exception](#small-change-exception) have completed [Independent Implementation Review](.agents/Review.md), with findings resolved or explicitly justified and resulting changes verified. Small changes do not require simplification review.
+- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is required under the [Small-Change Exception](#small-change-exception). Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
+- Code changes have relevant tests run. Use `Scripts/Run-Tests.ps1` for unit tests and coverage, selecting affected fixtures and a suitable framework with `-Filter` and `-Framework`. Follow [Validation Execution](.agents/Validation.md#validation-execution) to decide whether broader validation is warranted; final completion does not automatically require a full-suite or all-framework run.
