@@ -6,8 +6,8 @@ It groups tokens into typed nodes and nested blocks, retaining embedded C# synta
 and source spans for lowering. It has no source readers or file-resolution work.
 It accepts a caller-supplied diagnostic bag containing upstream diagnostics and
 appends parser diagnostics without changing the published composition result.
-Unavailable content cannot be parsed. The compatibility entry point initializes
-the bag from the composition result and translates failure into `SourceException`.
+Unavailable content cannot be parsed. Callers consume the document and diagnostic
+bag according to their own reporting contract.
 Cancellation is observed while parsing available content; unavailable content
 returns its failure outcome without checking cancellation.
 
@@ -104,8 +104,8 @@ root node is an element with the static name `html`; dynamic names do not
 participate in inference. The inferred mode does not insert a doctype node into
 the output.
 
-Unexpected tokens and missing required tokens produce `SourceException`
-through the compatibility entry point, after diagnosis of independent content.
+Unexpected tokens and missing required tokens add diagnostics while parsing
+continues through independent content.
 Nodes and embedded C# retain their originating document, including content
 inserted by composition. Upstream diagnostics keep their order, severity, origin,
 and locations; parser diagnostics follow in discovery order. Node parsers report

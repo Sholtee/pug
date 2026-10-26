@@ -17,7 +17,6 @@ namespace Pug.Compilation.Tests
 {
     using ASTLowerer;
     using Composition;
-    using Exceptions;
     using Parser;
     using TestUtilities;
 
@@ -27,21 +26,17 @@ namespace Pug.Compilation.Tests
         #region Private
         private static Document ParseTemplate(string name)
         {
-            try
-            {
-                ComposedTemplate composition = TemplateComposer.Compose
-                (
-                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
-                    CompilationOptions.Default.SourceFactory
-                );
-                return Parser.Parse(composition);
-            }
-            catch (SourceException exception)
-            {
-                SourceDiagnostic diagnostic = exception.Diagnostics[0];
-                TestContext.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
-                throw;
-            }
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
+                CompilationOptions.Default.SourceFactory
+            );
+            DiagnosticBag diagnostics = [.. composition.Diagnostics];
+            Document? document = Parser.Parse(composition, diagnostics);
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
+            return document!;
         }
 
         private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => DocumentLowerer.Default.Lower

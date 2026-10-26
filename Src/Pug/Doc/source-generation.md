@@ -57,7 +57,12 @@ coverage.
 
 ## Build diagnostics
 
-The generator reports errors in the build output:
+The generator reports template errors and warnings in the build output. When
+recovery is possible, it continues checking the template for independent errors
+so you can fix several problems in one edit. A template with errors produces no
+renderer; warnings alone do not prevent generation.
+
+Use the diagnostic ID to identify the problem:
 
 | ID | What to check |
 | --- | --- |

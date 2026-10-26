@@ -7,7 +7,6 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -56,14 +55,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireLoopBody()
         {
-            SourceException error = AssertParseThrows("each (Item item) in items");
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("each (Item item) in items");
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
@@ -73,7 +72,7 @@ namespace Pug.Parser.Tests
         [TestCase("else if ready")]
         public static void Parse_ShouldSkipDependentBranchesAfterMissingLoopBody(string alternative)
         {
-            SourceException error = AssertParseThrows
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "each (Item item) in items\n" + alternative + "\n  else\np Valid\nelse"
             );
@@ -82,11 +81,11 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(5, 1)));
-                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(5, 1)));
+                    Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
         }
@@ -95,7 +94,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRecoverWithinTrustworthyBodies()
         {
-            SourceException error = AssertParseThrows
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "each (Item item) in items\n  else\nelse\n  else\np Valid\nelse"
             );
@@ -104,11 +103,11 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics, Has.Count.EqualTo(3));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(4, 3)));
-                    Assert.That(error.Diagnostics[2].Location, Is.EqualTo(new SourceLocation(6, 1)));
-                    Assert.That(error.Diagnostics, Has.All.Property(nameof(SourceDiagnostic.Message)).EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics, Has.Length.EqualTo(3));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(4, 3)));
+                    Assert.That(diagnostics[2].Location, Is.EqualTo(new SourceLocation(6, 1)));
+                    Assert.That(diagnostics, Has.All.Property(nameof(SourceDiagnostic.Message)).EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
         }

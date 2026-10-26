@@ -7,7 +7,6 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -69,15 +68,15 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBranchBody()
         {
-            SourceException error = AssertParseThrows("if condition");
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("if condition");
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
@@ -86,7 +85,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldSkipDependentBranchesAfterMissingElseIfBody()
         {
-            SourceException error = AssertParseThrows
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "if ready\n  p Ready\nelse if pending\nelse if other\n  else\nelse\n  else\np Valid\nelse"
             );
@@ -95,11 +94,11 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(4, 1)));
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(9, 1)));
-                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(9, 1)));
+                    Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
         }
@@ -109,7 +108,7 @@ namespace Pug.Parser.Tests
         [TestCase("unless inner")]
         public static void Parse_ShouldPreserveEnclosingBranchAfterMissingNestedBody(string owner)
         {
-            SourceException error = AssertParseThrows
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "if outer\n  " + owner + "\n  else\n    else\nelse\n  else\np Valid\nelse"
             );
@@ -118,13 +117,13 @@ namespace Pug.Parser.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics, Has.Count.EqualTo(3));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[1].Location, Is.EqualTo(new SourceLocation(6, 3)));
-                    Assert.That(error.Diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
-                    Assert.That(error.Diagnostics[2].Location, Is.EqualTo(new SourceLocation(8, 1)));
-                    Assert.That(error.Diagnostics[2].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics, Has.Length.EqualTo(3));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(6, 3)));
+                    Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics[2].Location, Is.EqualTo(new SourceLocation(8, 1)));
+                    Assert.That(diagnostics[2].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
         }

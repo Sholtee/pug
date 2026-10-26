@@ -16,8 +16,9 @@ parse options, and registered sources. Cached inputs and results must remain
 unchanged when a new snapshot arrives from the build host.
 
 Every generation retains its source snapshot, C# parse options, lowering request,
-and generation identity, including on failure. A composed template and lowered
-implementation become available only after their respective stages succeed.
+and generation identity, including on failure. Composition results retain their
+diagnostics and any available content. A lowered implementation becomes available
+only after composition and parsing complete without errors.
 
 | Class | Purpose |
 | --- | --- |
@@ -125,5 +126,9 @@ for ownership and source-stability requirements.
 | `PUG004` | Invalid generator configuration | No source location |
 | `PUG005` | Duplicate export name | Later attribute declaration |
 
-Template diagnostics retain their severity. A declaration error does not prevent
-other declarations from being processed.
+Template diagnostics retain their severity. Available composed content is parsed
+even when earlier stages reported errors, so independent parser errors can be
+reported in the same generation. Upstream diagnostics precede parser diagnostics;
+warnings are reported even when generation succeeds. Unavailable content cannot
+be parsed, and any source error prevents lowering. A declaration error does not
+prevent other declarations from being processed.

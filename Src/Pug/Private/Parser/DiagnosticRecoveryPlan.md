@@ -246,8 +246,9 @@ produce a document accepted for lowering.
 **Dependencies:** task 1.
 
 **Implemented:** the parser accepts a caller-supplied diagnostic bag and returns a
-nullable document. Its compatibility entry point copies composition diagnostics
-once and throws the combined result on failure. Source failures unwind through a
+nullable document. Callers seed composition diagnostics once; runtime compilation
+translates a failed parse into `SourceException`, while source generation reports
+the combined diagnostics directly. Source failures unwind through a
 parser-private exception to structural recovery boundaries. Node parsers own
 construct-specific recovery policies and use shared parser synchronization. Owning parser fixtures
 cover mixed diagnostic origins using real lexer output and constructed composition

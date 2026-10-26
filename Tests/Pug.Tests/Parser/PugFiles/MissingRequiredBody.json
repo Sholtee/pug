@@ -1,9 +1,12 @@
-{
-  "$type": "Pug.Exceptions.SourceException",
-  "Message": "Expected token: IndentationToken",
-  "Location": {
-    "Line": 2,
-    "Column": 1
-  },
-  "Document": "MissingRequiredBody.pug"
-}
+[
+  {
+    "Message": "Expected token: IndentationToken",
+    "Severity": "Error",
+    "Origin": "Parser",
+    "Location": {
+      "Line": 2,
+      "Column": 1
+    },
+    "Document": "MissingRequiredBody.pug"
+  }
+]

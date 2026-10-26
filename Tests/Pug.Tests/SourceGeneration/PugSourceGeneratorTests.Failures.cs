@@ -123,6 +123,56 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
+        [TestCase("?", 3)]
+        [TestCase("if\n  p Body", 4)]
+        public static void PugSourceGenerator_ShouldReportParserErrorsAfterCompositionDiagnostics(string damaged, int lastErrorLine)
+        {
+            const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
+            string path = VirtualPath("Entry.pug");
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "div#first#second\n" + damaged + "\np Valid\nelse"));
+
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(3));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG003"));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.All.EqualTo(path));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
+                    Assert.That(GeneratedSources(driver), Is.Empty);
+                }
+            );
+        }
+
+        // A missing include makes composition unavailable, so other parser-invalid source
+        // cannot be diagnosed until the include is repaired.
+        [Test]
+        public static void PugSourceGenerator_ShouldReportUnavailableCompositionWithoutParserErrors()
+        {
+            const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
+            string path = VirtualPath("Entry.pug");
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "div#first#second\ninclude Missing.pug\np Valid\nelse"));
+
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+
+            Diagnostic diagnostic = diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(path));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(GeneratedSources(driver), Is.Empty);
+                }
+            );
+        }
+
         [TestCaseSource(nameof(InvalidCases))]
         public static void PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile(string expectedFile)
         {

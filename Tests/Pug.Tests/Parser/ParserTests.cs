@@ -22,7 +22,6 @@ namespace Pug.Parser.Tests
 {
     using Compilation;
     using Composition;
-    using Exceptions;
     using Lexer;
 
     [TestFixture]
@@ -108,31 +107,32 @@ namespace Pug.Parser.Tests
 
         private static JsonNode? CreateSnapshot(string pugFile)
         {
-            try
-            {
-                ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
-                return JsonSerializer.SerializeToNode(Parser.Parse(composition), s_serializerOptions);
-            }
-#pragma warning disable CA1031
-            catch (Exception exception)
-#pragma warning restore CA1031
-            {
-                JsonObject result = new()
-                {
-                    [c_typeName] = exception.GetType().FullName,
-                    [nameof(Exception.Message)] = exception.Message
-                };
+            ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
+            DiagnosticBag diagnostics = [.. composition.Diagnostics];
+            Document? document = Parser.Parse(composition, diagnostics);
 
-                if (exception is SourceException sourceException)
-                {
-                    SourceDiagnostic diagnostic = sourceException.Diagnostics[0];
-                    result[nameof(Exception.Message)] = diagnostic.Message;
-                    result[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions);
-                    result[nameof(SourceDiagnostic.Document)] = JsonSerializer.SerializeToNode(diagnostic.Document, s_serializerOptions);
-                }
-
-                return result;
+            if (document is null)
+            {
+                Assert.That(diagnostics.HasErrors, Is.True);
+                return JsonSerializer.SerializeToNode
+                (
+                    diagnostics.Select
+                    (
+                        static diagnostic => new
+                        {
+                            diagnostic.Message,
+                            Severity = diagnostic.Severity.ToString(),
+                            Origin = diagnostic.Origin.ToString(),
+                            diagnostic.Location,
+                            diagnostic.Document
+                        }
+                    ),
+                    s_serializerOptions
+                );
             }
+
+            Assert.That(diagnostics.HasErrors, Is.False);
+            return JsonSerializer.SerializeToNode(document, s_serializerOptions);
         }
 
         private static string Serialize(JsonNode? snapshot) => snapshot?.ToJsonString(s_serializerOptions) ?? "null";

@@ -36,11 +36,19 @@ namespace Pug.Perf
             using StreamReader reader = new(resource);
             using StringReader source = new(reader.ReadToEnd());
 
-            _document = Parser.Parse
+            ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            DiagnosticBag diagnostics = [.. composition.Diagnostics];
+            _document = Parser.Parse(composition, diagnostics)!;
+            _request = LoweringRequest.CreateForRuntime
             (
-                TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory)
+                typeof(object),
+                Input,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                ),
+                RequireSerializableOutput
             );
-            _request = LoweringRequest.CreateForRuntime(typeof(object), Input, new DependencyCollector(new AssemblyReferenceProvider()), requiresSerializableOutput: RequireSerializableOutput);
         }
 
         [Benchmark]

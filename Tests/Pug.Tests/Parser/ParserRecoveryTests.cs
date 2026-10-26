@@ -16,7 +16,6 @@ namespace Pug.Parser.Tests
 {
     using Compilation;
     using Composition;
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -764,20 +763,6 @@ namespace Pug.Parser.Tests
             );
         }
 
-        // No Pug fragment is available when the entry template cannot be opened.
-        // The throwing overload must surface that upstream error, even if cancellation was also requested.
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Parse_ShouldThrowUpstreamDiagnosticForUnavailableSource(bool canceled)
-        {
-            SourceDiagnostic failure = new("Unavailable", SourceDiagnosticSeverity.Error) { Origin = SourceDiagnosticOrigin.Composition };
-            ComposedTemplate source = new(null, [], [failure], []);
-
-            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source, new CancellationToken(canceled)))!;
-
-            Assert.That(exception.Diagnostics, Is.EqualTo(new[] { failure }));
-        }
-
         // p Valid
         //
         // A valid fragment does not make a compilation successful when the caller already has an error.
@@ -821,32 +806,6 @@ namespace Pug.Parser.Tests
                     Assert.That(document.Body.Nodes, Has.Count.EqualTo(1));
                     Assert.That(document.Usings.Select(static name => name.ToString()), Is.EqualTo(new[] { "System.Text" }));
                     Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
-                }
-            );
-        }
-
-        // ?
-        // div#first#second
-        // p Valid
-        // else
-        //
-        // A page has a stray character, an extra ID, and a leftover else. The throwing overload must
-        // report all three in one exception, preserving the lexical diagnostic and adding the parser errors.
-        [Test]
-        public static void Parse_ShouldThrowCombinedDiagnosticsFromCompatibilityOverload()
-        {
-            ComposedTemplate source = Compose("?\ndiv#first#second\np Valid\nelse");
-
-            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source))!;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(exception.Diagnostics, Has.Count.EqualTo(3));
-                    Assert.That(exception.Diagnostics[0], Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2, 4 }));
-                    Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
                 }
             );
         }

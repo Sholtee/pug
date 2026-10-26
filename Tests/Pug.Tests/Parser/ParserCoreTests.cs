@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 using Moq;
@@ -15,13 +16,14 @@ namespace Pug.Parser.Tests
 {
     using Compilation;
     using Composition;
-    using Exceptions;
     using Lexer;
     using Properties;
 
     [TestFixture]
     internal sealed class ParserCoreTests
     {
+        #region Private
+
         private static EosToken CreateOwner(SourceDocument? document = null) => new()
         {
             SourceSpan = new
@@ -31,6 +33,20 @@ namespace Pug.Parser.Tests
                 new SourceLocation(2, 7)
             )
         };
+
+        private static Document? Parse(string template, out DiagnosticBag diagnostics)
+        {
+            using StringReader source = new(template);
+            return Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory), out diagnostics);
+        }
+
+        private static Document? Parse(ComposedTemplate template, out DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
+        {
+            diagnostics = [.. template.Diagnostics];
+            return Parser.Parse(template, diagnostics, cancellationToken);
+        }
+
+        #endregion
 
         [Test]
         public static void Consume_ShouldReportMissingTokenDiagnosticBeforeParsingStarts()
@@ -165,11 +181,11 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldKeepAdjacentTextStatementsSeparate()
         {
-            using StringReader source = new("| first\n| second");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            Document? document = Parse("| first\n| second", out DiagnosticBag diagnostics);
 
-            Document document = Parser.Parse(tokens);
-            Assert.That(document.Body.Nodes, Has.Count.EqualTo(2));
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(2));
 
             OutputNode
                 first = (OutputNode) document.Body.Nodes[0],
@@ -231,7 +247,9 @@ namespace Pug.Parser.Tests
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
             Assert.That(tokens.IsValid, Is.True);
 
-            Assert.Throws<SourceException>(() => Parser.Parse(tokens));
+            Assert.That(Parse(tokens, out DiagnosticBag diagnostics), Is.Null);
+            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
+            Assert.That(diagnostics.Single().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
         }
 
         [Test]
@@ -241,16 +259,18 @@ namespace Pug.Parser.Tests
             EosToken trailing = CreateOwner(document);
             ComposedTemplate source = new([new EosToken { SourceSpan = new(null, new(1, 1), new(1, 1)) }, trailing], [], [], []);
 
-            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source))!;
+            Assert.That(Parse(source, out DiagnosticBag diagnostics), Is.Null);
+            SourceDiagnostic diagnostic = diagnostics.Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(EosToken))));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(trailing.SourceSpan.Start));
-                    Assert.That(exception.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
-                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
+                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(EosToken))));
+                    Assert.That(diagnostic.Location, Is.EqualTo(trailing.SourceSpan.Start));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
                 }
             );
         }
@@ -269,9 +289,8 @@ namespace Pug.Parser.Tests
                 tokens.Setup(value => value[1]).Returns(CreateOwner());
             tokens.Setup(value => value[unreadIndex]).Throws(new InvalidOperationException("Token storage failed"));
             ComposedTemplate source = new(tokens.Object, [], [], []);
-            DiagnosticBag diagnostics = new();
 
-            Document? document = Parser.Parse(source, diagnostics);
+            Document? document = Parse(source, out DiagnosticBag diagnostics);
 
             Assert.Multiple
             (
@@ -297,9 +316,8 @@ namespace Pug.Parser.Tests
                 []
             );
 
-            SourceException exception = Assert.Throws<SourceException>(() => Parser.Parse(source))!;
-
-            Assert.That(exception.Diagnostics, Is.EqualTo(new[] { diagnostic }));
+            Assert.That(Parse(source, out DiagnosticBag diagnostics), Is.Null);
+            Assert.That(diagnostics, Is.EqualTo(new[] { diagnostic }));
         }
 
         [Test]
@@ -308,29 +326,22 @@ namespace Pug.Parser.Tests
             SourceDiagnostic warning = new("Warning", SourceDiagnosticSeverity.Warning);
             ComposedTemplate source = new([new EosToken { SourceSpan = default }], [], [warning], []);
 
-            Assert.That(Parser.Parse(source), Is.Not.Null);
+            Assert.That(Parse(source, out DiagnosticBag diagnostics), Is.Not.Null);
+            Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Parse_ShouldThrowOperationCanceledExceptionForPreCanceledToken(bool useCallerDiagnostics)
+        [Test]
+        public static void Parse_ShouldThrowOperationCanceledExceptionForPreCanceledToken()
         {
             Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
             tokens.SetupGet(value => value.Count).Returns(1);
             tokens.Setup(value => value[0]).Returns(new EosToken { SourceSpan = default });
             ComposedTemplate source = new(tokens.Object, [], [], []);
-            DiagnosticBag diagnostics = new();
             CancellationToken cancellationToken = new(canceled: true);
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () =>
-                {
-                    if (useCallerDiagnostics)
-                        Parser.Parse(source, diagnostics, cancellationToken);
-                    else
-                        Parser.Parse(source, cancellationToken);
-                }
+                () => Parse(source, out _, cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
@@ -340,15 +351,16 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldInferHtmlDocTypeFromStaticHtmlFirstContentNode()
         {
-            using StringReader source = new("\nusing System\n\nhtml");
+            Document? document = Parse("\nusing System\n\nhtml", out DiagnosticBag diagnostics);
 
-            Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(document.DocType, Is.SameAs(DocType.Html));
+                    Assert.That(document!.DocType, Is.SameAs(DocType.Html));
                     Assert.That(document.Body.Nodes, Has.Count.EqualTo(1));
                     Assert.That(document.Body.Nodes[0], Is.TypeOf<ElementNode>());
                 }
@@ -362,31 +374,34 @@ namespace Pug.Parser.Tests
         [TestCase("- var value = 1;")]
         public static void Parse_ShouldNotInferDocTypeFromNonHtmlFirstContentNode(string first)
         {
-            using StringReader source = new(first + "\nhtml");
+            Document? document = Parse(first + "\nhtml", out DiagnosticBag diagnostics);
 
-            Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
 
-            Assert.That(document.DocType, Is.Null);
+            Assert.That(document!.DocType, Is.Null);
         }
 
         [Test]
         public static void Parse_ShouldNotInferDocTypeFromDynamicFirstContentNode()
         {
-            using StringReader source = new("#{tagName}");
+            Document? document = Parse("#{tagName}", out DiagnosticBag diagnostics);
 
-            Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
 
-            Assert.That(document.DocType, Is.Null);
+            Assert.That(document!.DocType, Is.Null);
         }
 
         [Test]
         public static void Parse_ShouldPreferDeclaredDocTypeOverHtmlRoot()
         {
-            using StringReader source = new("doctype xml\nhtml");
+            Document? document = Parse("doctype xml\nhtml", out DiagnosticBag diagnostics);
 
-            Document document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory));
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
 
-            Assert.That(document.DocType, Is.SameAs(DocType.Xml));
+            Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
         }
 
         [Test]
@@ -412,13 +427,16 @@ namespace Pug.Parser.Tests
             sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\nhtml"));
             ComposedTemplate template = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
 
-            Document document = Parser.Parse(template);
+            Document? document = Parse(template, out DiagnosticBag diagnostics);
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(document.DocType, Is.SameAs(DocType.Xml));
+                    Assert.That(document!.DocType, Is.SameAs(DocType.Xml));
                     Assert.That(document.Body.Nodes[0], Is.TypeOf<MixinDeclarationNode>());
                     Assert.That(document.Body.Nodes[1], Is.TypeOf<DoctypeNode>());
                 }

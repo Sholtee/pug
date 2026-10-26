@@ -117,7 +117,8 @@ or provide an unloading mechanism.
 The compiler uses the selected C# language version and produces a release
 assembly image for the loader.
 
-Emission failures retain all Roslyn diagnostics in `CompilationException`. Mapped
+Emission failures retain Roslyn errors in `CompilationException`. Mapped
 errors produce a wrapping `SourceException` with diagnostic IDs and one-based PUG
 locations; otherwise the compilation exception is thrown directly. Composition
-and parsing failures propagate with their own source diagnostics.
+and parsing collect source diagnostics; `TemplateCompiler` translates a failed
+parse into `SourceException` at the runtime API boundary.

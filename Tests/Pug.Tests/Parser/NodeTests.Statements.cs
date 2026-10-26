@@ -12,7 +12,6 @@ using NUnit.Framework;
 namespace Pug.Parser.Tests
 {
     using Composition;
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -233,10 +232,10 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBody()
         {
-            SourceException error = AssertParseThrows("while condition");
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("while condition");
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-            Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+            Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+            Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
         }
     }
 

@@ -20,7 +20,6 @@ namespace Pug.SourceGeneration
 {
     using ASTLowerer;
     using Composition;
-    using Exceptions;
     using Parser;
 
     /// <summary>
@@ -33,14 +32,9 @@ namespace Pug.SourceGeneration
     internal sealed record TemplateGeneration(AdditionalTemplateFiles TemplateFiles, CSharpParseOptions ParseOptions, LoweringRequest Request, string GenerationKey) : IHasDiagnostics
     {
         #region Private
-        private TemplateGeneration Report(params IEnumerable<Diagnostic> diagnostics) => this with
-        {
-            Diagnostics = [.. diagnostics]
-        };
-
-        private TemplateGeneration Report(IEnumerable<SourceDiagnostic> diagnostics) => Report
-        (
-            diagnostics.Select
+        private IReadOnlyCollection<Diagnostic> MapDiagnostics(IEnumerable<SourceDiagnostic> diagnostics) =>
+        [
+            .. diagnostics.Select
             (
                 diagnostic => Diagnostic.Create
                 (
@@ -52,12 +46,12 @@ namespace Pug.SourceGeneration
                     diagnostic.Message
                 )
             )
-        );
+        ];
 
-        private TemplateGeneration ReportError(DiagnosticDescriptor descriptor, string message) => Report
-        (
-            Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)
-        );
+        private TemplateGeneration ReportError(DiagnosticDescriptor descriptor, string message) => this with
+        {
+            Diagnostics = [Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)]
+        };
 
         // Preserve the generation state without copying the lazy equality key.
         // This constructor is used by the "with" operator.
@@ -147,9 +141,11 @@ namespace Pug.SourceGeneration
                         TemplatePath.Normalize(options.ProjectDirectory!, dependency.Identity.FilePath!)
                     );
 
-                generation = composition.IsValid
-                    ? generation with { Template = composition }
-                    : generation.Report(composition.Diagnostics);
+                generation = generation with
+                {
+                    Template = composition,
+                    Diagnostics = generation.MapDiagnostics(composition.Diagnostics)
+                };
             }
 
             return generation with
@@ -159,7 +155,7 @@ namespace Pug.SourceGeneration
         }
 
         /// <summary>
-        /// Parses and lowers a successfully composed template, preserving its input fingerprints on failure.
+        /// Parses available composed content and lowers it only without errors, preserving input fingerprints on failure.
         /// </summary>
         /// <param name="cancellationToken">The token used to cancel parsing and lowering.</param>
         /// <returns>The generation result containing an implementation or source diagnostics.</returns>
@@ -170,30 +166,30 @@ namespace Pug.SourceGeneration
 #endif
         TemplateGeneration Lower(CancellationToken cancellationToken)
         {
-            if (!IsValid)
+            if (Template?.Tokens is null)
                 return this;
 
-            try
+            // Template.Diagnostics is the published, read-only composition result; the parser needs a mutable bag to append its diagnostics.
+            // A fresh bag keeps parsing from changing that result.
+            DiagnosticBag diagnostics = [.. Template.Diagnostics];
+            Document? document = Parser.Parse(Template, diagnostics, cancellationToken);
+
+            return this with
             {
-                CompilationUnitSyntax implementation = DocumentLowerer.Default.Lower
+                Diagnostics = MapDiagnostics(diagnostics),
+                Implementation = document is null ? null : DocumentLowerer.Default.Lower
                 (
-                    Parser.Parse(Template, cancellationToken),
+                    document,
                     Request,
                     dependencyCollector: null,
                     cancellationToken
-                );
-
-                return this with { Implementation = implementation };
-            }
-            catch (SourceException exception)
-            {
-                return Report(exception.Diagnostics);
-            }
+                )
+            };
         }
         #endregion
 
         /// <summary>
-        /// Gets the composition or lowering diagnostics, if any. Diagnostics without a source
+        /// Gets the composition and parsing diagnostics, if any. Diagnostics without a source
         /// location are attached to each export declaration during source output.
         /// </summary>
         public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
@@ -204,7 +200,7 @@ namespace Pug.SourceGeneration
         public CompilationUnitSyntax? Implementation { get; init; }
 
         /// <summary>
-        /// Gets the composed template, if composition succeeded.
+        /// Gets the composition result, including diagnostics and any available content.
         /// </summary>
         public ComposedTemplate? Template { get; init; }
 
@@ -214,7 +210,7 @@ namespace Pug.SourceGeneration
         public IReadOnlyList<string> FileFingerprints { get; init; } = [];
 
         /// <summary>
-        /// Indicates whether the template has composed successfully and has no composition or lowering error.
+        /// Indicates whether composition is available and no source errors have been reported.
         /// </summary>
         [MemberNotNullWhen(true, nameof(Template))]
         public bool IsValid =>

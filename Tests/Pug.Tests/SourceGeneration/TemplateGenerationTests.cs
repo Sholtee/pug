@@ -155,29 +155,163 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(failed.Request, Is.SameAs(original.Request));
                     Assert.That(failed, Is.EqualTo(original));
                     Assert.That(failed.GetHashCode(), Is.EqualTo(original.GetHashCode()));
-                    Assert.That(original.Diagnostics, Is.Null);
+                    Assert.That(original.Diagnostics, Is.Empty);
                 }
             );
         }
 
         [TestCase("?")]
-        [TestCase("if")]
-        public static void Create_LexerRecoveryShouldPreventLowering(string damaged)
+        [TestCase("if\n  p Body")]
+        public static void Lower_ShouldPreserveLexicalErrorsWithoutProducingImplementation(string damaged)
         {
-            TemplateGeneration generation = CreateGeneration("p Before\n" + damaged + "\np After");
-            Diagnostic diagnostic = generation.Diagnostics!.Single();
+            TemplateGeneration
+                generation = CreateGeneration("p Before\n" + damaged + "\np After"),
+                lowered = generation.Lower(CancellationToken.None);
+            Diagnostic diagnostic = lowered.Diagnostics!.Single();
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(generation.IsValid, Is.False);
-                    Assert.That(generation.IsLowered, Is.False);
-                    Assert.That(generation.Lower(CancellationToken.None), Is.SameAs(generation));
+                    Assert.That(generation.Template!.Tokens, Is.Not.Null);
+                    Assert.That(lowered.Template, Is.SameAs(generation.Template));
+                    Assert.That(lowered.IsLowered, Is.False);
+                    Assert.That(lowered.Implementation, Is.Null);
                     Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(lowered.Diagnostics!.Select(static item => item.ToString()), Is.EqualTo(generation.Diagnostics!.Select(static item => item.ToString())));
+                }
+            );
+        }
+
+        // Composition diagnostics precede independently discovered parser errors, even when their
+        // source locations are later in the template. A valid sibling makes the trailing else
+        // independent of the damaged statement. The original composition remains reusable.
+        [TestCase("?", 0, 3)]
+        [TestCase("if\n  p Body", 2, 4)]
+        public static void Lower_ShouldAppendParserErrorsToUpstreamDiagnostics(string damaged, int upstreamErrorColumn, int lastErrorLine)
+        {
+            TemplateGeneration
+                generation = CreateGeneration("div#first#second\n" + damaged + "\np Valid\nelse"),
+                lowered = generation.Lower(CancellationToken.None),
+                repeated = generation.Lower(CancellationToken.None);
+            Diagnostic[] diagnostics = [.. lowered.Diagnostics!];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(generation.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(generation.Template!.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(generation.Template.Tokens, Is.Not.Null);
+                    Assert.That(lowered.Template, Is.SameAs(generation.Template));
+                    Assert.That(lowered.FileFingerprints, Is.SameAs(generation.FileFingerprints));
+                    Assert.That(lowered.Implementation, Is.Null);
+                    Assert.That(lowered.IsValid, Is.False);
+                    Assert.That(diagnostics, Has.Length.EqualTo(3));
+                    Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
+                    Assert.That(diagnostics.Select(static item => item.Id), Is.All.EqualTo("PUG003"));
+                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
+                    Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { upstreamErrorColumn, 9, 0 }));
+                    Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().Path), Is.All.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
+                    Assert.That(diagnostics[1].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics[2].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(repeated.Diagnostics!.Select(static item => item.ToString()), Is.EqualTo(diagnostics.Select(static item => item.ToString())));
+                }
+            );
+        }
+
+        // A missing condition leaves the if token available, so the parser must also
+        // diagnose its missing indentation before the unindented sibling.
+        [Test]
+        public static void Lower_ShouldDiagnoseMissingBodyAfterMissingCondition()
+        {
+            TemplateGeneration
+                generation = CreateGeneration("p Before\nif\np After"),
+                lowered = generation.Lower(CancellationToken.None);
+            Diagnostic[] diagnostics = [.. lowered.Diagnostics!];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
+                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics[1].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[1].Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(2));
+                    Assert.That(diagnostics[1].Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(0));
+                    Assert.That(lowered.Implementation, Is.Null);
+                }
+            );
+        }
+
+        // Current source producers emit errors; inject an upstream warning to exercise the
+        // generation boundary's severity and source-location contract on a successful template.
+        [Test]
+        public static void Lower_ShouldPreserveWarningsWhileProducingImplementation()
+        {
+            TemplateGeneration generation = CreateGeneration("p content");
+            SourceDiagnostic warning = new
+            (
+                "Earlier warning",
+                SourceDiagnosticSeverity.Warning,
+                new SourceLocation(1, 3),
+                new SourceDocument("Views/Page.pug", Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug"))
+            )
+            {
+                Origin = SourceDiagnosticOrigin.Composition
+            };
+            generation = generation with
+            {
+                Template = new(generation.Template!.Tokens, generation.Template.Usings, [warning], generation.Template.Dependencies)
+            };
+
+            TemplateGeneration lowered = generation.Lower(CancellationToken.None);
+            Diagnostic diagnostic = lowered.Diagnostics!.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(lowered.IsLowered, Is.True);
+                    Assert.That(lowered.Implementation, Is.Not.Null);
+                    Assert.That(lowered.Template, Is.SameAs(generation.Template));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Warning));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(warning.Message));
+                    Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(warning.Document!.FilePath));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(2));
+                }
+            );
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Lower_ShouldPreserveUnavailableCompositionWithoutParsing(bool canceled)
+        {
+            TemplateGeneration generation = CreateGeneration("div#first#second\ninclude Missing.pug\np Valid\nelse");
+            Assert.That(generation.Template!.Tokens, Is.Null);
+
+            TemplateGeneration lowered = generation.Lower(new CancellationToken(canceled));
+            Diagnostic diagnostic = lowered.Diagnostics!.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(lowered, Is.SameAs(generation));
+                    Assert.That(lowered.Implementation, Is.Null);
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(0));
                 }
             );
         }
@@ -288,6 +422,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Shared", "Child.pug")));
                     Assert.That(failed.FileFingerprints, Has.Count.EqualTo(3));
                     Assert.That(failed.FileFingerprints, Does.Contain(files.GetFingerprint("Views/Shared/Leaf.pug")));
+                    Assert.That(failed.Template!.Tokens, Is.Null);
                     Assert.That(failed.Lower(CancellationToken.None), Is.SameAs(failed));
                     Assert.That(repaired.IsValid, Is.True);
                     Assert.That(repaired.GenerationKey, Is.EqualTo(failed.GenerationKey));
@@ -393,12 +528,16 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(CreateGeneration(inputs), Is.Not.EqualTo(CreateGeneration(inputs, templatePath: "Views/Other.pug")));
         }
 
-        [Test]
-        public static void Lower_CancellationShouldPropagate()
+        [TestCase("p content")]
+        [TestCase("?\np content")]
+        public static void Lower_ShouldPropagateCancellationWhenContentIsAvailable(string source)
         {
-            TemplateGeneration generation = CreateGeneration("p content");
+            TemplateGeneration generation = CreateGeneration(source);
+            CancellationToken cancellationToken = new(canceled: true);
 
-            Assert.Throws<OperationCanceledException>(() => generation.Lower(new CancellationToken(true)));
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => generation.Lower(cancellationToken))!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]
@@ -582,6 +721,8 @@ namespace Pug.SourceGeneration.Tests
 
         [TestCase("p content")]
         [TestCase("else\n  p orphan")]
+        [TestCase("?\np Valid\nelse")]
+        [TestCase("include Missing.pug\nelse")]
         public static void CreateProvider_UnrelatedEditShouldReuseSuccessfulOrFailedLowering(string source)
         {
             CollectingGenerator<TemplateGeneration> collector = CreateCollector([CreateDeclaration("Views/Page.pug")]);

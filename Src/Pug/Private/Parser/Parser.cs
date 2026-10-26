@@ -14,7 +14,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Parser
 {
     using Composition;
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -370,19 +369,6 @@ namespace Pug.Parser
                 Expected<IndentationToken>(owner);
 
             return result;
-        }
-
-        /// <summary>
-        /// Parses available content and translates accumulated source errors into an exception.
-        /// </summary>
-        /// <param name="source">The composition result to validate and parse.</param>
-        /// <param name="cancellationToken">A token that can cancel parsing.</param>
-        /// <exception cref="SourceException">Composition or parsing reports source errors.</exception>
-        /// <exception cref="OperationCanceledException">Parsing available content observes cancellation.</exception>
-        public static Document Parse(ComposedTemplate source, CancellationToken cancellationToken = default)
-        {
-            DiagnosticBag diagnostics = [.. source.Diagnostics];
-            return Parse(source, diagnostics, cancellationToken) ?? throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
         }
 
         /// <summary>

@@ -7,7 +7,6 @@ using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -46,15 +45,15 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRejectReservedBlockParameter()
         {
-            SourceException error = AssertParseThrows("mixin panel(string block)\n  div");
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("mixin panel(string block)\n  div");
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
@@ -62,14 +61,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBody()
         {
-            SourceException error = AssertParseThrows("mixin panel");
+            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("mixin panel");
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
