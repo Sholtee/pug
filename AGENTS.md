@@ -1,5 +1,24 @@
 # Repository Instructions
 
+## Global Computer State: Changes Prohibited
+
+**Agents MUST NOT modify global computer state, including any user-wide or machine-wide settings, files, resources, or services.** Only an explicit user request for a specific global change overrides this prohibition for that change. Authorization to implement, build, test, format, install project dependencies, or troubleshoot does not authorize global changes.
+
+This prohibition includes environment variables such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
+
+The prohibition also applies to indirect changes caused by invoked tools, SDK first-run initialization, installers, and child processes. Configure tools to prevent those side effects before running them. If a required operation cannot stay within the authorized scope, stop and request explicit authorization for the specific global change.
+
+Keep setup changes local to the task process and its children, and keep mutable tool state inside the repository's owned workspace or another explicitly authorized task workspace. Do not use `setx`, persistent `User`/`Machine` environment writes, registry edits, or global configuration commands for routine setup.
+
+Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:
+
+```powershell
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
+```
+
+Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. The safeguards prevent automatic persistent `PATH` updates and development-certificate generation; they do not replace checking for other global side effects. `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` is not a substitute for these safeguards.
+
 ## Required Guides
 
 The linked guides are part of these repository instructions. Read each applicable guide before the activity it governs; read all that apply, but do not preload unrelated guides. Plain file paths in these instructions and guides are relative to the repository root; Markdown links are relative to their containing file.
