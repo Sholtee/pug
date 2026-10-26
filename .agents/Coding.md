@@ -12,6 +12,10 @@ Place `CancellationToken` parameters last in method, constructor, and delegate d
 
 Place all `out` parameters after other input parameters, except that a `CancellationToken` parameter must still be last.
 
+Use the `bool TryXxx(..., out TResult result)` pattern for methods that attempt to produce a value and may normally fail or find no usable value. Return `true` only when the result is usable; return `false` for the expected failure or absence, assigning every output on both paths. Do not encode success or failure solely in a nullable return value or an invalid sentinel. For reference results that are non-null on success, use `[NotNullWhen(true)] out TResult? result` and assign `null` on failure. Callers must check the Boolean result before using success outputs. Follow the parameter-ordering rules above.
+
+A method that always produces a valid value under its internal preconditions should return that value directly. A legitimate optional value or empty collection is not itself a failure, and Boolean predicates do not need a `Try` prefix.
+
 Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
 
 Keep short method invocations on one line. When an invocation's argument list is split across multiple lines, place the opening parenthesis on its own line immediately after the invoked expression, place each argument on its own line indented one level, and place the closing parenthesis on its own line aligned with the opening parenthesis.
