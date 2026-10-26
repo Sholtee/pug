@@ -214,6 +214,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Template tokens are unavailable..
+        /// </summary>
+        internal static string Parser_TokensUnavailable {
+            get {
+                return ResourceManager.GetString("Parser_TokensUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unexpected token: {0}.
         /// </summary>
         internal static string Parser_UnexpectedToken {

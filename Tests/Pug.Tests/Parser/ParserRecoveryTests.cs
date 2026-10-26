@@ -742,22 +742,22 @@ namespace Pug.Parser.Tests
         }
 
         // No Pug fragment is available when the entry template cannot be opened.
-        // Return no document and preserve the upstream error, even if cancellation was also requested.
+        // Reject the invalid parser input before observing cancellation or changing diagnostics.
         [TestCase(false)]
         [TestCase(true)]
-        public static void Parse_ShouldReturnNoDocumentForUnavailableSource(bool canceled)
+        public static void Parse_ShouldRejectUnavailableSource(bool canceled)
         {
             SourceDiagnostic failure = new("Unavailable", SourceDiagnosticSeverity.Error) { Origin = SourceDiagnosticOrigin.Composition };
             ComposedTemplate source = new(null, [], [failure], []);
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
-            Document? document = Parser.Parse(source, diagnostics, new CancellationToken(canceled));
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => Parser.Parse(source, diagnostics, new CancellationToken(canceled)))!;
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(document, Is.Null);
+                    Assert.That(exception.ParamName, Is.EqualTo("source"));
                     Assert.That(diagnostics, Is.EqualTo(new[] { failure }));
                 }
             );

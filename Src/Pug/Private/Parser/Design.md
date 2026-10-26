@@ -6,10 +6,12 @@ It groups tokens into typed nodes and nested blocks, retaining embedded C# synta
 and source spans for lowering. It has no source readers or file-resolution work.
 It accepts a caller-supplied diagnostic bag containing upstream diagnostics and
 appends parser diagnostics without changing the published composition result.
-Unavailable content cannot be parsed. Callers consume the document and diagnostic
-bag according to their own reporting contract.
-Cancellation is observed while parsing available content; unavailable content
-returns its failure outcome without checking cancellation.
+Callers must handle unavailable content before invoking the parser; passing it
+violates the parser's input contract and throws an argument exception. Available
+content is parsed even when upstream errors exist, so independent parser
+diagnostics can still be collected. Callers consume the document and diagnostic
+bag according to their own reporting contract. Cancellation is observed while
+parsing available content.
 
 See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 [Composition/Design.md](../Composition/Design.md) for input composition, and

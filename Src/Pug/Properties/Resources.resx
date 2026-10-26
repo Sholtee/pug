@@ -195,6 +195,9 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
+  <data name="Parser_TokensUnavailable" xml:space="preserve">
+    <value>Template tokens are unavailable.</value>
+  </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
   </data>

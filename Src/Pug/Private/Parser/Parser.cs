@@ -376,8 +376,9 @@ namespace Pug.Parser
         /// The caller must have added upstream diagnostics exactly once before this call.
         /// </summary>
         /// <returns>A complete document only when no stage reported errors.</returns>
+        /// <exception cref="ArgumentException">The source has no available tokens.</exception>
         public static Document? Parse(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default) => source.Tokens is null
-            ? null
+            ? throw new ArgumentException(Resources.Parser_TokensUnavailable, nameof(source))
             : new Parser(source, diagnostics, cancellationToken).Parse();
 
         /// <summary>

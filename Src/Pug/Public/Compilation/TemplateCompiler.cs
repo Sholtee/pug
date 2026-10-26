@@ -95,6 +95,9 @@ namespace Pug.Compilation
                 cancellationToken
             );
 
+            if (composition.Tokens is null)
+                throw SourceException.FromDiagnostics(composition.Diagnostics);
+
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
             Document? parsed = Parser.Parse(composition, diagnostics, cancellationToken);
 
