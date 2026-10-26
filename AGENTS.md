@@ -4,7 +4,7 @@
 
 **Agents MUST NOT modify global computer state, including any user-wide or machine-wide settings, files, resources, or services.** Only an explicit user request for a specific global change overrides this prohibition for that change. Authorization to implement, build, test, format, install project dependencies, or troubleshoot does not authorize global changes.
 
-This prohibition includes environment variables such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
+This prohibition includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
 
 The prohibition also applies to indirect changes caused by invoked tools, SDK first-run initialization, installers, and child processes. Configure tools to prevent those side effects before running them. If a required operation cannot stay within the authorized scope, stop and request explicit authorization for the specific global change.
 
@@ -21,7 +21,7 @@ Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. Th
 
 ## Required Guides
 
-The linked guides are part of these repository instructions. Read each applicable guide before the activity it governs; read all that apply, but do not preload unrelated guides. Plain file paths in these instructions and guides are relative to the repository root; Markdown links are relative to their containing file.
+The linked guides are part of these repository instructions. Read each applicable guide before the activity it governs. Reuse instructions already read in the current session unless they changed or the retained context is insufficient; do not preload unrelated guides. Plain file paths in these instructions and guides are relative to the repository root; Markdown links are relative to their containing file.
 
 | Read before | Required guide |
 | --- | --- |
@@ -37,7 +37,7 @@ For substantive code changes, read the testing and review guides before implemen
 
 Tool availability, shell choice, and preferred search commands are environment-specific. Follow any global, parent, or session instructions for local tool availability.
 
-Do not begin by recursively scanning the whole workspace. Use the root `README.md` "Directory Structure" section and a root directory listing as the repository map, then inspect only paths relevant to the task.
+For initial discovery, use the root `README.md` "Directory Structure" section and a root directory listing as the repository map, then inspect only paths relevant to the task. Reuse that map on follow-up turns; do not restart discovery or recursively scan the whole workspace.
 
 Use `.gitignore` as the baseline for generated and local environment paths to avoid. If a broad search is necessary, scope it explicitly and exclude generated, build, coverage, benchmark-output, IDE, and local environment paths unless directly relevant.
 
@@ -49,9 +49,9 @@ At the start of every user turn, determine whether the request introduces code-r
 
 Before searching, reading, diagnosing, or editing source code:
 
-1. Inspect the complete tool inventory for Serena, including deferred or lazy-loaded tools. Do not conclude that Serena is unavailable merely because it is absent from the initially displayed tool definitions.
+1. Discover Serena in the complete tool inventory, including deferred or lazy-loaded tools, if its availability is not already established in this environment. Reuse known tools; rediscover when availability changes. Do not print the complete tool schemas merely to establish availability.
 2. If Serena is available and its instructions have not been read in the current session, call `initial_instructions`.
-3. Activate the repository root as the Serena project.
+3. Activate the repository root if it is not already the confirmed active Serena project.
 4. Use Serena for focused code navigation, symbol overviews, symbol reads, reference lookup, bug diagnosis, and symbol edits when it can answer cleanly.
 
 Treat Serena as unavailable only after checking the complete tool inventory, or when its initialization or activation fails. In that case, continue with the approved environment-specific alternatives and mention the fallback.
@@ -95,7 +95,9 @@ Keep repository context small and task-focused.
 
 Before inspecting files for a code-related task, state the smallest useful discovery plan: the symbols, files, or directories expected to matter, and the cheapest way to inspect them.
 
-Do not re-read files that have already been summarized unless the previous summary is insufficient for the next edit or verification step. Maintain a brief working context when useful:
+Continue an approved implementation from the established analysis; do not repeat discovery or reopen settled decisions without new evidence. Batch independent reads and checks, request only the needed symbols or patch context, and stop investigating once the next action is sufficiently supported.
+
+Do not re-read files that have already been summarized unless they changed or the previous summary is insufficient for the next edit or verification step. Maintain a brief working context when useful:
 
 - Relevant files and symbols
 - Decisions already made
@@ -138,7 +140,7 @@ Before considering a change complete, verify the items that apply:
   - `Src/Pug/Doc/index.md`
   - `Src/Pug/HISTORY.md`
   - `Src/Pug/README.md`
-- For C# changes, run `dotnet format` after implementation and any required review changes are resolved, before final validation. Use formatting applicable to other changed file types, following [Validation Execution](.agents/Validation.md#validation-execution).
+- For C# changes, apply `dotnet format` to changed files after implementation and any required review changes are resolved. Choose its order relative to tests under [Validation Execution](.agents/Validation.md#validation-execution); a no-op or whitespace-only formatting pass does not invalidate passing tests. Use applicable formatting for other changed file types.
 - Substantive code changes outside the [Small-Change Exception](#small-change-exception) have completed [Independent Implementation Review](.agents/Review.md), with findings resolved or explicitly justified and resulting changes verified. Small changes do not require simplification review.
-- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is required under the [Small-Change Exception](#small-change-exception). Verify affected modules through their owning fixtures and report isolated coverage results and remaining gaps.
-- Code changes have relevant tests run. Use `Scripts/Run-Tests.ps1` for unit tests and coverage, selecting affected fixtures and a suitable framework with `-Filter` and `-Framework`. Follow [Validation Execution](.agents/Validation.md#validation-execution) to decide whether broader validation is warranted; final completion does not automatically require a full-suite or all-framework run.
+- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is required under the [Small-Change Exception](#small-change-exception).
+- Code changes have relevant tests and coverage collected with `Scripts/Run-Tests.ps1`, following [Validation Execution](.agents/Validation.md#validation-execution) and the coverage scope in [Test Conventions](.agents/Testing.md). Report results and relevant remaining gaps. Completion does not require repeating passing checks or automatically running the full suite or every framework.
