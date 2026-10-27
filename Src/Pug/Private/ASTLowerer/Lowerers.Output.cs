@@ -1,5 +1,5 @@
 /********************************************************************************
-* OutputLowerer.cs                                                              *
+* Lowerers.Output.cs                                                            *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,7 +19,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers text and output containers.
     /// </summary>
-    internal sealed class OutputLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class OutputLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private static readonly SyntaxAnnotation

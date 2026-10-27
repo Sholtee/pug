@@ -1,5 +1,5 @@
 /********************************************************************************
-* CaseLowerer.cs                                                                *
+* Lowerers.Case.cs                                                              *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -16,7 +16,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers case sections while preserving explicit fall-through labels.
     /// </summary>
-    internal sealed class CaseLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class CaseLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private void Lower(CaseNode node, LoweringContext context, IList<StatementSyntax> output)

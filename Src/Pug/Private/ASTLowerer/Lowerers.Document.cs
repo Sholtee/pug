@@ -1,5 +1,5 @@
 /********************************************************************************
-* DocumentLowerer.cs                                                            *
+* Lowerers.Document.cs                                                          *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -27,7 +27,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers a parser document into its generated C# container and render method.
     /// </summary>
-    internal sealed class DocumentLowerer(LoweringRuleSet rules) : SyntaxLowererBase
+    internal sealed class DocumentLowerer(LoweringRuleSet rules) : LowererBase
     {
         #region Private
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();

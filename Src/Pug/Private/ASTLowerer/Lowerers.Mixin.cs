@@ -1,5 +1,5 @@
 /********************************************************************************
-* MixinLowerer.cs                                                               *
+* Lowerers.Mixin.cs                                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,7 +20,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers mixin declarations, calls, and caller-block output.
     /// </summary>
-    internal sealed class MixinLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class MixinLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private const string c_block = "block";

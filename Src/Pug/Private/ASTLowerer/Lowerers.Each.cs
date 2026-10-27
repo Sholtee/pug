@@ -1,5 +1,5 @@
 /********************************************************************************
-* EachLowerer.cs                                                                *
+* Lowerers.Each.cs                                                              *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers value-only and key/value iteration with an optional empty-source body.
     /// </summary>
-    internal sealed class EachLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class EachLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private static InvocationExpressionSyntax CreateEachCall(EachNode node, LoweringContext context, params TypeSyntax[] typeArguments) => InvocationExpression

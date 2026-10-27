@@ -1,5 +1,5 @@
 /********************************************************************************
-* SyntaxLowererBase.cs                                                          *
+* Lowerers.cs                                                                   *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,7 +15,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Provides shared Roslyn construction operations for syntax lowerers.
     /// </summary>
-    internal abstract class SyntaxLowererBase
+    internal abstract class LowererBase
     {
         /// <summary>
         /// Converts a <see cref="Type"/> to Roslyn's <see cref="TypeSyntax"/>.

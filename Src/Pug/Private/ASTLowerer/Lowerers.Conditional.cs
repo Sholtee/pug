@@ -1,5 +1,5 @@
 /********************************************************************************
-* ConditionalLowerer.cs                                                         *
+* Lowerers.Conditional.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -18,7 +18,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers complete conditional chains.
     /// </summary>
-    internal sealed class ConditionalLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class ConditionalLowerer : LowererBase, ILoweringRuleRegistrar
     {
         private void Lower(ConditionalNode node, LoweringContext context, IList<StatementSyntax> output)
         {

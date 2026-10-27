@@ -1,5 +1,5 @@
 /********************************************************************************
-* FilterLowerer.cs                                                              *
+* Lowerers.Filter.cs                                                            *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,7 +19,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers named filter invocations and their evaluated body segments and arguments.
     /// </summary>
-    internal sealed class FilterLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class FilterLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private void Lower(FilterNode node, LoweringContext context, IList<StatementSyntax> output)

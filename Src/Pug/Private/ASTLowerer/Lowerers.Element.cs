@@ -1,5 +1,5 @@
 /********************************************************************************
-* ElementLowerer.cs                                                             *
+* Lowerers.Element.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -20,7 +20,7 @@ namespace Pug.ASTLowerer
     /// <summary>
     /// Lowers elements and their ordered attribute items.
     /// </summary>
-    internal sealed class ElementLowerer : SyntaxLowererBase, ILoweringRuleRegistrar
+    internal sealed class ElementLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
         private static ExpressionStatementSyntax CreateCall(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) => ExpressionStatement

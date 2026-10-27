@@ -36,6 +36,9 @@
   </Target>
 
   <ItemGroup>
+    <Compile Update="Private\ASTLowerer\Lowerers.*.cs">
+      <DependentUpon>Lowerers.cs</DependentUpon>
+    </Compile>
     <Compile Update="Private\Lexer\Tokens.*.cs">
       <DependentUpon>Tokens.cs</DependentUpon>
     </Compile>
