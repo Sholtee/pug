@@ -34,7 +34,7 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
     "--results-directory", $resultsDirectory
     "--logger", "console;verbosity=$Verbosity"
     "--logger", "junit;LogFilePath=$resultsDirectory/$shortName.{framework}.Results.xml"
-    "-p:PugTestRunDirectory=$runDirectory"
+    "-p:PugBuildRoot=$runDirectory"
     "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
     "-p:UseSharedCompilation=false"
   )
