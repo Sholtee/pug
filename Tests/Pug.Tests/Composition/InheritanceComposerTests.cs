@@ -44,10 +44,7 @@ namespace Pug.Composition.Tests
         private static string Compose(string root, params string[] layers)
         {
             TokenizedTemplate result = Compose(Tokenize(root), [.. layers.Select(static layer => Tokenize(layer, "Child.pug"))]);
-            using StringWriter output = new() { NewLine = "\n" };
-
-            new TokenWriter(output).Write(result.GetBody());
-            return output.ToString();
+            return TokenWriter.Stringify(result.GetBody());
         }
 
         private static void AssertSourceError(TestDelegate action, DiagnosticBag diagnostics, Token declaration, string message)

@@ -369,12 +369,9 @@ namespace Pug.Lexer.Tests
         public static void WriteTo_ShouldPreserveQuotedName(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            using StringWriter output = new();
             AttributeToken token = (AttributeToken) AssertTokenizes<AttributeToken>(CreateStateFor(source));
 
-            token.WriteTo(new TokenWriter(output));
-
-            Assert.That(output.ToString(), Is.EqualTo(input));
+            Assert.That(TokenWriter.Stringify(token), Is.EqualTo(input + "\n"));
         }
     }
 }

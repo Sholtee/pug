@@ -74,12 +74,10 @@ namespace Pug.Composition.Tests
         {
             ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory);
             Assert.That(template.IsValid, Is.True, string.Join("\n", template.Diagnostics.Select(static diagnostic => diagnostic.Message)));
-            using StringWriter output = new() { NewLine = "\n" };
-
-            new TokenWriter(output).Write(template.Tokens!);
+            string output = TokenWriter.Stringify(template.Tokens!);
             usings = [.. template.Usings.Select(static @using => @using.ToFullString())];
 
-            return output.ToString();
+            return output;
         }
 
         private static string Process(string category, string fixture) => Process(category, fixture, out _);
@@ -144,10 +142,9 @@ namespace Pug.Composition.Tests
 
             IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
 
-            Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
+            Assert.That(output, Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
         }
 
         [Test]
@@ -405,10 +402,9 @@ namespace Pug.Composition.Tests
                 document => new StringReader(sources[document.Name])
             );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens!);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
-            Assert.That(output.ToString().TrimEnd('\n'), Is.EqualTo("main\n  section\n    p Nested\n  p After"));
+            Assert.That(output.TrimEnd('\n'), Is.EqualTo("main\n  section\n    p Nested\n  p After"));
         }
 
         // The same composed child is inserted at several parent depths, so every insertion must rebase from the child's original indentation.
@@ -431,12 +427,11 @@ namespace Pug.Composition.Tests
                 document => new StringReader(sources[document.Name])
             );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens!);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
             Assert.That
             (
-                output.ToString().TrimEnd('\n'),
+                output.TrimEnd('\n'),
                 Is.EqualTo("main\n  article\n    div\n      p Nested\n  section\n    article\n      div\n        p Nested\n  article\n    div\n      p Nested\narticle\n  div\n    p Nested\np After")
             );
         }
@@ -458,10 +453,9 @@ namespace Pug.Composition.Tests
                 _ => new StringReader(root)
             );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens!);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
-            Assert.That(output.ToString().TrimEnd('\n'), Is.EqualTo(expected));
+            Assert.That(output.TrimEnd('\n'), Is.EqualTo(expected));
         }
 
         // The separator after nested replacement belongs to the outer layout boundary rather than to the replacement source.
@@ -1071,15 +1065,14 @@ namespace Pug.Composition.Tests
 
             ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object);
             Assert.That(result.Tokens, Is.Not.Null);
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(result.Tokens!);
+            string output = TokenWriter.Stringify(result.Tokens!);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo(expected));
+                    Assert.That(output, Is.EqualTo(expected));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(blockLine, 1)));
@@ -1149,12 +1142,11 @@ namespace Pug.Composition.Tests
                 document => new StringReader(sources[document.Name])
             );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens!);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
             Assert.That
             (
-                output.ToString().TrimEnd('\n'),
+                output.TrimEnd('\n'),
                 Is.EqualTo("main\n  article\n    h1 Child heading\n    p Child content\n    footer Default footer\n  p After")
             );
         }

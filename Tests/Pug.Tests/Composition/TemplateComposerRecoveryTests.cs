@@ -133,15 +133,14 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo("main\n  section\n    __ERROR__\n    em Leaf\n    p After\n  footer End\n"));
+                    Assert.That(output, Is.EqualTo("main\n  section\n    __ERROR__\n    em Leaf\n    p After\n  footer End\n"));
                     Assert.That(tokens.OfType<IncludeToken>(), Is.Empty);
                     Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
@@ -181,15 +180,14 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo(expected));
+                    Assert.That(output, Is.EqualTo(expected));
                     Assert.That(tokens.OfType<ErrorToken>().Select(static token => token.SourceSpan.Document), Is.EqualTo(new[] { entryDocument, entryDocument }));
                     Assert.That(tokens.OfType<ErrorToken>().Select(static token => token.SourceSpan.Start), Is.EqualTo(new[] { new SourceLocation(4, 5), new SourceLocation(4, 5) }));
                     Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
@@ -255,15 +253,14 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             ErrorToken failedInclude = tokens.OfType<ErrorToken>().Last();
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo("main\n  __ERROR__\n  __ERROR__\n  em Leaf\n  p After\nfooter End\n"));
+                    Assert.That(output, Is.EqualTo("main\n  __ERROR__\n  __ERROR__\n  em Leaf\n  p After\nfooter End\n"));
                     Assert.That(tokens.OfType<ErrorToken>().Count(), Is.EqualTo(2));
                     Assert.That(tokens.Any(static token => token is IncludeToken or FilteredIncludeToken or IncludePathToken or AttributeToken), Is.False);
                     Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
@@ -369,15 +366,14 @@ namespace Pug.Composition.Tests
             IReadOnlyList<Token> tokens = result.Tokens!;
             ErrorToken error = tokens.OfType<ErrorToken>().Single();
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo("main\n  section\n    __ERROR__\n    em Leaf\n  p ChildAfter\n  footer End\n"));
+                    Assert.That(output, Is.EqualTo("main\n  section\n    __ERROR__\n    em Leaf\n  p ChildAfter\n  footer End\n"));
                     Assert.That(error.SourceSpan.Document, Is.EqualTo(childDocument));
                     Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 20)));
@@ -424,8 +420,7 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+            string output = TokenWriter.Stringify(tokens);
             IEnumerable<SourceDocument> expectedDependencies = new[] { entryDocument, childDocument, leafDocument };
             if (parentPath is not null)
                 expectedDependencies = expectedDependencies.Append(parentPath == "Layout.pug" ? layoutDocument : missingDocument);
@@ -435,7 +430,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(output.ToString(), Is.EqualTo("main\n  p Before\n  __ERROR__\n  em Leaf\nfooter End\n"));
+                    Assert.That(output, Is.EqualTo("main\n  p Before\n  __ERROR__\n  em Leaf\nfooter End\n"));
                     Assert.That(tokens.OfType<ErrorToken>().Single().SourceSpan.Document, Is.EqualTo(entryDocument));
                     Assert.That(tokens.OfType<ErrorToken>().Single().SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(diagnostic.Document, Is.EqualTo(childDocument));

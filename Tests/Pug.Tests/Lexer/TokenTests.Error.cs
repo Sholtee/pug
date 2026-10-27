@@ -250,11 +250,7 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void WriteTo_ShouldWriteVisibleErrorMarker()
         {
-            using StringWriter output = new();
-
-            new ErrorToken { SourceSpan = default }.WriteTo(new TokenWriter(output));
-
-            Assert.That(output.ToString(), Is.EqualTo("__ERROR__"));
+            Assert.That(TokenWriter.Stringify(new ErrorToken { SourceSpan = default }), Is.EqualTo("__ERROR__\n"));
         }
     }
 }

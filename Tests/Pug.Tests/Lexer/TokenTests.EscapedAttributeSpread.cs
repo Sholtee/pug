@@ -107,11 +107,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
             EscapedAttributeSpreadToken token = (EscapedAttributeSpreadToken) AssertTokenizes<EscapedAttributeSpreadToken>(CreateStateFor(source));
-            using StringWriter output = new();
-
-            token.WriteTo(new TokenWriter(output));
-
-            Assert.That(output.ToString(), Is.EqualTo(expected));
+            Assert.That(TokenWriter.Stringify(token), Is.EqualTo(expected + "\n"));
         }
 
         [TestCase("")]

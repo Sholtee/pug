@@ -25,12 +25,7 @@ namespace Pug.Composition.Tests
             return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
         }
 
-        private static string Render(TokenizedTemplate template)
-        {
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.GetBody());
-            return output.ToString();
-        }
+        private static string Render(TokenizedTemplate template) => TokenWriter.Stringify(template.GetBody());
 
         private static void AssertIndexesMatchFreshScan(TokenizedTemplate template)
         {

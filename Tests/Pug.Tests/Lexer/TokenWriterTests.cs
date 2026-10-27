@@ -7,6 +7,7 @@ using System.IO;
 
 using Microsoft.CodeAnalysis.CSharp;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -22,7 +23,7 @@ namespace Pug.Lexer.Tests
             using StringWriter output = new() { NewLine = newLine };
 
             DiagnosticBag diagnostics = new();
-            new TokenWriter(output).Write(Lexer.Tokenize(source, diagnostics));
+            TokenWriter.Write(output, Lexer.Tokenize(source, diagnostics));
             Assert.That(diagnostics.Count, Is.Zero);
             return output.ToString();
         }
@@ -79,32 +80,35 @@ namespace Pug.Lexer.Tests
         public static void Write_ShouldNormalizeEmbeddedLineBreaksToConfiguredNewLine()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TokenWriter(output);
 
-            writer.Write("first\r\n\rsecond\nthird");
+            TokenWriter.Write(output, new TextToken { SourceSpan = default, Value = "first\r\n\rsecond\nthird" });
 
-            Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird"));
+            Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird\n"));
         }
 
-        [TestCase("")]
-        [TestCase("content")]
-        public static void Write_ShouldLeaveExistingOutputUnchangedForEmptyValue(string existingOutput)
+        // Even empty text starts a line, which is terminated when stream serialization completes.
+        [TestCase("", "\n")]
+        [TestCase("content", "content\n")]
+        public static void Write_ShouldPreserveContentBeforeEmptyValue(string content, string expected)
         {
             using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TokenWriter(output);
 
-            writer.Write(existingOutput);
-            writer.Write("");
+            TokenWriter.Write
+            (
+                output,
+                new TextToken { SourceSpan = default, Value = content },
+                new TextToken { SourceSpan = default, Value = "" }
+            );
 
-            Assert.That(output.ToString(), Is.EqualTo(existingOutput));
+            Assert.That(output.ToString(), Is.EqualTo(expected));
         }
 
         // Structural markers emit no text when written directly, leaving only the following visible token in the output.
         [Test]
         public static void WriteTo_ShouldEmitOnlyContentWhenStructuralMarkersPrecedeContent()
         {
-            using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TokenWriter(output);
+            Mock<ITextOutput> writer = new(MockBehavior.Strict);
+            writer.Setup(output => output.Write("block"));
             SourceLocation location = new(1, 1);
 
             Token[] tokens =
@@ -140,9 +144,10 @@ namespace Pug.Lexer.Tests
             ];
 
             foreach (Token token in tokens)
-                token.WriteTo(writer);
+                token.WriteTo(writer.Object);
 
-            Assert.That(output.ToString(), Is.EqualTo("block"));
+            writer.Verify(output => output.Write("block"), Times.Once);
+            writer.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -215,7 +220,7 @@ namespace Pug.Lexer.Tests
                 }
             ];
 
-            new TokenWriter(output).Write(tokens);
+            TokenWriter.Write(output, tokens);
 
             Assert.That(output.ToString(), Is.EqualTo("  #{name}\n"));
         }
@@ -252,6 +257,34 @@ namespace Pug.Lexer.Tests
             const string c_expected = "-\r\n  if (enabled)\r\n    Render(title);\r\n";
 
             Assert.That(Serialize(c_source, "\r\n"), Is.EqualTo(c_expected));
+        }
+
+        [Test]
+        public static void Stringify_ShouldReturnEmptyStringForEmptyStream() =>
+            Assert.That(TokenWriter.Stringify(), Is.Empty);
+
+        [Test]
+        public static void Stringify_ShouldNormalizeLineBreaksToLineFeed()
+        {
+            string result = TokenWriter.Stringify(new TextToken { SourceSpan = default, Value = "first\r\nsecond\rthird\n" });
+
+            Assert.That(result, Is.EqualTo("first\nsecond\nthird\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldStartEachCallWithFreshIndentation()
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+
+            TokenWriter.Write
+            (
+                output,
+                new IndentToken { SourceSpan = default, Width = 2 },
+                new TextToken { SourceSpan = default, Value = "first" }
+            );
+            TokenWriter.Write(output, new TextToken { SourceSpan = default, Value = "second" });
+
+            Assert.That(output.ToString(), Is.EqualTo("  first\nsecond\n"));
         }
     }
 }

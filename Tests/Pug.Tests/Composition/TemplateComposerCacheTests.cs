@@ -44,12 +44,7 @@ namespace Pug.Composition.Tests
             return TemplateComposer.Compose(Document(name), reader, sourceFactory, cache);
         }
 
-        private static string WriteTokens(ComposedTemplate template)
-        {
-            using StringWriter writer = new() { NewLine = "\n" };
-            new TokenWriter(writer).Write(template.Tokens!);
-            return writer.ToString().TrimEnd('\n');
-        }
+        private static string WriteTokens(ComposedTemplate template) => TokenWriter.Stringify(template.Tokens!).TrimEnd('\n');
         #endregion
 
         [TestCase("include Shared.pug\ninclude Shared.pug")]

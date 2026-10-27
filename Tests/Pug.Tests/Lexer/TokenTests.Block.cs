@@ -6,6 +6,7 @@
 using System;
 using System.IO;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -137,7 +138,6 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void WriteTo_ShouldRejectUnsupportedMode()
         {
-            using StringWriter output = new();
             SourceLocation location = new(1, 1);
             BlockToken token = new()
             {
@@ -151,7 +151,7 @@ namespace Pug.Lexer.Tests
                 Mode = (BlockMode) int.MaxValue
             };
 
-            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TokenWriter(output)));
+            Assert.Throws<NotSupportedException>(() => token.WriteTo(Mock.Of<ITextOutput>()));
         }
     }
 }
