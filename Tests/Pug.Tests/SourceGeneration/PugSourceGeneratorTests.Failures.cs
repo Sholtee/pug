@@ -147,14 +147,48 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        // A missing include makes composition unavailable, so other parser-invalid source
-        // cannot be diagnosed until the include is repaired.
+        // Diagnostic discovery order spans both source documents, while recovery never
+        // produces an implementation, export catalog, or metadata for the failed template.
+        [Test]
+        public static void PugSourceGenerator_ShouldCombineDiagnosticsAcrossIncludeRecovery()
+        {
+            const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
+            string
+                entryPath = VirtualPath("Entry.pug"),
+                fragmentPath = VirtualPath("Fragment.pug");
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText(entryPath, "include Missing.pug\ninclude Fragment.pug\nelse"),
+                new MemoryAdditionalText(fragmentPath, "?\ndiv#first#second")
+            );
+
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(4));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG003"));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.EqualTo(new[] { entryPath, fragmentPath, fragmentPath, entryPath }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 0, 0, 1, 2 }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { 0, 0, 9, 0 }));
+                    Assert.That(diagnostics[0].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostics[2].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, "IdToken")));
+                    Assert.That(diagnostics[3].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, "ElseToken")));
+                    Assert.That(GeneratedSources(driver), Is.Empty);
+                }
+            );
+        }
+
+        // An unavailable parent layout hides dependent grammar and includes from diagnosis.
         [Test]
         public static void PugSourceGenerator_ShouldReportUnavailableCompositionWithoutParserErrors()
         {
             const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
             string path = VirtualPath("Entry.pug");
-            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "div#first#second\ninclude Missing.pug\np Valid\nelse"));
+            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else"));
 
             driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
 
@@ -165,9 +199,9 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
-                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(path));
-                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
                     Assert.That(GeneratedSources(driver), Is.Empty);
                 }
             );

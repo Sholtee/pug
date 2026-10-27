@@ -68,8 +68,50 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        // Include resolution failure leaves no composed token stream. The runtime boundary
-        // must preserve that error without parsing the surrounding invalid fragments.
+        // A failed include and an included lexer error stay ahead of parser diagnostics,
+        // whose locations remain attached to their original source documents.
+        [Test]
+        public static void CompileText_ShouldCombineDiagnosticsAcrossIncludeRecovery()
+        {
+            SourceDocument
+                document = new("Diagnostics.pug", Path.GetFullPath("Diagnostics.pug")),
+                fragment = new("Fragment.pug", Path.GetFullPath("Fragment.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(source => source.Name == "Missing.pug")))
+                .Throws(new FileNotFoundException());
+            sourceFactory.Setup(factory => factory(fragment)).Returns(() => new StringReader("?\ndiv#first#second"));
+            TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
+
+            SourceException exception = Assert.Throws<SourceException>(() => compiler.CompileText("include Missing.pug\ninclude Fragment.pug\nelse", document))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.InnerException, Is.Null);
+                    Assert.That(exception.Diagnostics, Has.Count.EqualTo(4));
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[]
+                    {
+                        SourceDiagnosticOrigin.Composition,
+                        SourceDiagnosticOrigin.Lexer,
+                        SourceDiagnosticOrigin.Parser,
+                        SourceDiagnosticOrigin.Parser
+                    }));
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { document, fragment, fragment, document }));
+                    Assert.That(exception.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(1, 1), new SourceLocation(2, 10), new SourceLocation(3, 1) }));
+                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(exception.Diagnostics[2].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(exception.Diagnostics[3].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+            sourceFactory.Verify(factory => factory(It.Is<SourceDocument>(source => source.Name == "Missing.pug")), Times.Once);
+            sourceFactory.Verify(factory => factory(fragment), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // An unavailable parent layout hides dependent grammar and includes from diagnosis.
         [Test]
         public static void CompileText_ShouldReportUnavailableCompositionWithoutParserErrors()
         {
@@ -79,7 +121,7 @@ namespace Pug.Compilation.Tests
                 .Setup(factory => factory(It.Is<SourceDocument>(source => source.Name == "Missing.pug")))
                 .Throws(new FileNotFoundException());
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
-            const string c_source = "div#first#second\ninclude Missing.pug\np Valid\nelse";
+            const string c_source = "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else";
 
             SourceException exception = Assert.Throws<SourceException>(() => compiler.CompileText(c_source, document))!;
             SourceDiagnostic diagnostic = exception.Diagnostics.Single();
@@ -89,10 +131,10 @@ namespace Pug.Compilation.Tests
                 () =>
                 {
                     Assert.That(exception.InnerException, Is.Null);
-                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
                     Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(diagnostic.Document, Is.EqualTo(document));
                 }
             );

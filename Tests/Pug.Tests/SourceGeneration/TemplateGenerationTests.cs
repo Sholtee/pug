@@ -192,6 +192,7 @@ namespace Pug.SourceGeneration.Tests
         // independent of the damaged statement. The original composition remains reusable.
         [TestCase("?", 0, 3)]
         [TestCase("if\n  p Body", 2, 4)]
+        [TestCase("include Missing.pug", 0, 3)]
         public static void Lower_ShouldAppendParserErrorsToUpstreamDiagnostics(string damaged, int upstreamErrorColumn, int lastErrorLine)
         {
             TemplateGeneration
@@ -295,7 +296,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase(true)]
         public static void Lower_ShouldPreserveUnavailableCompositionWithoutParsing(bool canceled)
         {
-            TemplateGeneration generation = CreateGeneration("div#first#second\ninclude Missing.pug\np Valid\nelse");
+            TemplateGeneration generation = CreateGeneration("extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else");
             Assert.That(generation.Template!.Tokens, Is.Null);
 
             TemplateGeneration lowered = generation.Lower(new CancellationToken(canceled));
@@ -309,8 +310,8 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.Implementation, Is.Null);
                     Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
-                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
-                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
+                    Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
+                    Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(0));
                 }
             );
@@ -406,6 +407,7 @@ namespace Pug.SourceGeneration.Tests
 
             TemplateGeneration
                 failed = CreateGeneration(inputs),
+                lowered = failed.Lower(CancellationToken.None),
                 repaired = CreateGeneration(inputs.Add(new MemoryAdditionalText("Views/Shared/Leaf.pug", "p recovered")));
 
             Diagnostic diagnostic = AssertDiagnostic
@@ -422,8 +424,10 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Shared", "Child.pug")));
                     Assert.That(failed.FileFingerprints, Has.Count.EqualTo(3));
                     Assert.That(failed.FileFingerprints, Does.Contain(files.GetFingerprint("Views/Shared/Leaf.pug")));
-                    Assert.That(failed.Template!.Tokens, Is.Null);
-                    Assert.That(failed.Lower(CancellationToken.None), Is.SameAs(failed));
+                    Assert.That(failed.Template!.Tokens, Is.Not.Null);
+                    Assert.That(lowered.Implementation, Is.Null);
+                    Assert.That(lowered.Template, Is.SameAs(failed.Template));
+                    Assert.That(lowered.Diagnostics!.Select(static item => item.ToString()), Is.EqualTo(failed.Diagnostics!.Select(static item => item.ToString())));
                     Assert.That(repaired.IsValid, Is.True);
                     Assert.That(repaired.GenerationKey, Is.EqualTo(failed.GenerationKey));
                     Assert.That(repaired, Is.Not.EqualTo(failed));
