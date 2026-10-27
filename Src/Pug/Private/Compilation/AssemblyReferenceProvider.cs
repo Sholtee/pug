@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -58,39 +59,47 @@ namespace Pug.Compilation
         }
 
         /// <summary>
-        /// Gets installed framework reference assembly paths, or <see langword="null"/> when none can be located.
+        /// Tries to locate installed framework reference assembly paths.
         /// </summary>
+        /// <param name="frameworkDescription">The runtime framework name and version.</param>
+        /// <param name="referencePaths">The reference assembly paths on success, or null when unavailable.</param>
+        /// <returns>Whether framework reference assemblies could be located.</returns>
 #if DEBUG
         internal
 #else
         private
 #endif
-        static IEnumerable<string>? GetFrameworkReferencePaths(string frameworkDescription)
+        static bool TryGetFrameworkReferencePaths(string frameworkDescription, [NotNullWhen(true)] out IEnumerable<string>? referencePaths)
         {
+            referencePaths = null;
             int separator = frameworkDescription.LastIndexOf(' ');
             if (separator < 0 || !Version.TryParse(frameworkDescription[(separator + 1)..], out Version? version))
-                return null;
+                return false;
 
             return frameworkDescription[..separator] switch
             {
-                ".NET" => GetDotNetReferencePackPaths("net", version),
-                ".NET Core" => GetDotNetReferencePackPaths("netcoreapp", version),
-                ".NET Framework" => GetNetFrameworkReferencePaths(version),
-                _ => null
+                ".NET" => TryGetDotNetReferencePackPaths("net", version, out referencePaths),
+                ".NET Core" => TryGetDotNetReferencePackPaths("netcoreapp", version, out referencePaths),
+                ".NET Framework" => TryGetNetFrameworkReferencePaths(version, out referencePaths),
+                _ => false
             };
         }
 
         /// <summary>
         /// Gets assembly paths from the highest installed reference pack matching the runtime's major and minor version.
         /// </summary>
+        /// <param name="targetFrameworkPrefix">The framework prefix used by the reference pack.</param>
+        /// <param name="runtimeVersion">The runtime version whose major and minor version must match.</param>
+        /// <param name="referencePaths">The reference assembly paths on success, or null when unavailable.</param>
+        /// <returns>Whether a matching reference pack could be located.</returns>
 #if DEBUG
         internal
 #else
         private
 #endif
-        static IEnumerable<string>? GetDotNetReferencePackPaths(string targetFrameworkPrefix, Version runtimeVersion)
+        static bool TryGetDotNetReferencePackPaths(string targetFrameworkPrefix, Version runtimeVersion, [NotNullWhen(true)] out IEnumerable<string>? referencePaths)
         {
-            IEnumerable<string>? result = null;
+            referencePaths = null;
 
             for (DirectoryInfo? directory = new(RuntimeEnvironment.GetRuntimeDirectory()); directory is not null; directory = directory.Parent)
             {
@@ -127,25 +136,27 @@ namespace Pug.Compilation
                     $"{targetFrameworkPrefix}{runtimeVersion.Major}.{runtimeVersion.Minor}"
                 );
 
-                result = Directory.Exists(referenceDirectory)
-                    ? Directory.EnumerateFiles(referenceDirectory, c_dllSearchPattern, SearchOption.TopDirectoryOnly)
-                    : null;
+                if (Directory.Exists(referenceDirectory))
+                    referencePaths = Directory.EnumerateFiles(referenceDirectory, c_dllSearchPattern, SearchOption.TopDirectoryOnly);
 
                 break;
             }
 
-            return result;
+            return referencePaths is not null;
         }
 
         /// <summary>
         /// Gets installed .NET Framework reference assembly paths, including the .NET Standard facade when present.
         /// </summary>
+        /// <param name="version">The .NET Framework version to locate.</param>
+        /// <param name="referencePaths">The reference assembly paths on success, or null when unavailable.</param>
+        /// <returns>Whether the reference assembly directory could be located.</returns>
 #if DEBUG
         internal
 #else
         private
 #endif
-        static IEnumerable<string>? GetNetFrameworkReferencePaths(Version version)
+        static bool TryGetNetFrameworkReferencePaths(Version version, [NotNullWhen(true)] out IEnumerable<string>? referencePaths)
         {
             string referenceDirectory = Path.Combine
             (
@@ -158,14 +169,18 @@ namespace Pug.Compilation
             );
 
             if (!Directory.Exists(referenceDirectory))
-                return null;
+            {
+                referencePaths = null;
+                return false;
+            }
 
-            IEnumerable<string> referencePaths = Directory.EnumerateFiles(referenceDirectory, c_dllSearchPattern, SearchOption.TopDirectoryOnly);
+            IEnumerable<string> paths = Directory.EnumerateFiles(referenceDirectory, c_dllSearchPattern, SearchOption.TopDirectoryOnly);
             string netStandardFacade = Path.Combine(referenceDirectory, "Facades", "netstandard.dll");
 
-            return File.Exists(netStandardFacade)
-                ? [.. referencePaths, netStandardFacade]
-                : referencePaths;
+            referencePaths = File.Exists(netStandardFacade)
+                ? [.. paths, netStandardFacade]
+                : paths;
+            return true;
         }
 
         /// <summary>
@@ -213,7 +228,7 @@ namespace Pug.Compilation
         /// </summary>
         public IReadOnlyDictionary<string, AssemblyReferenceEntry>? FrameworkReferences { get; } =
             // Reference packs are SDK assets and may be absent from runtime-only deployments.
-            GetFrameworkReferencePaths(RuntimeInformation.FrameworkDescription) is { } referencePaths ? CreateReferenceEntries(referencePaths) : null;
+            TryGetFrameworkReferencePaths(RuntimeInformation.FrameworkDescription, out IEnumerable<string>? referencePaths) ? CreateReferenceEntries(referencePaths) : null;
 
         /// <summary>
         /// Gets deferred entries for managed assemblies in the active runtime directory, keyed by simple name.

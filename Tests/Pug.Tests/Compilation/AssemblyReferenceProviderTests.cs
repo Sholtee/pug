@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 #if NETCOREAPP
 using System.Runtime.Loader;
 #endif
@@ -28,6 +29,10 @@ namespace Pug.Compilation.Tests
             if (provider.FrameworkReferences is null)
                 Assert.Ignore("Framework reference assemblies are not installed.");
 
+            Assert.That(AssemblyReferenceProvider.TryGetFrameworkReferencePaths(RuntimeInformation.FrameworkDescription, out IEnumerable<string>? paths), Is.True);
+            Assert.That(paths, Is.Not.Null);
+            Assert.That(paths, Is.Not.Empty);
+            Assert.That(paths, Has.All.Matches<string>(File.Exists));
             Assert.That(provider.FrameworkReferences, Is.Not.Empty);
             Assert.That(provider.FrameworkReferences!.Values, Has.All.Matches<AssemblyReferenceEntry>(entry => File.Exists(entry.Reference.FilePath)));
         }
@@ -252,15 +257,55 @@ namespace Pug.Compilation.Tests
         [TestCase(".NET")]
         [TestCase(".NET invalid")]
         [TestCase("Unknown 1.0")]
-        public static void GetFrameworkReferencePaths_UnsupportedDescriptionShouldReturnNull(string description) =>
-            Assert.That(AssemblyReferenceProvider.GetFrameworkReferencePaths(description), Is.Null);
+        [TestCase(".NET 99.99")]
+        [TestCase(".NET Core 99.99")]
+        [TestCase(".NET Framework 99.99")]
+        public static void TryGetFrameworkReferencePaths_ShouldReturnFalseWhenReferencesAreUnavailable(string description)
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetFrameworkReferencePaths(description, out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
 
         [Test]
-        public static void GetDotNetReferencePackPaths_NoMatchingPackShouldReturnNull() =>
-            Assert.That(AssemblyReferenceProvider.GetDotNetReferencePackPaths("net", new Version(99, 99)), Is.Null);
+        public static void TryGetDotNetReferencePackPaths_ShouldReturnFalseWhenNoPackMatches()
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetDotNetReferencePackPaths("net", new Version(99, 99), out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
 
         [Test]
-        public static void GetNetFrameworkReferencePaths_MissingVersionShouldReturnNull() =>
-            Assert.That(AssemblyReferenceProvider.GetNetFrameworkReferencePaths(new Version(99, 99)), Is.Null);
+        public static void TryGetNetFrameworkReferencePaths_ShouldReturnFalseWhenVersionIsMissing()
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetNetFrameworkReferencePaths(new Version(99, 99), out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
+
+        // Reference assemblies are optional machine prerequisites. A directory alone may be
+        // left by an SDK without the actual assemblies, so require its core assembly before testing.
+        [Test]
+        public static void TryGetNetFrameworkReferencePaths_ShouldReturnInstalledAssemblies()
+        {
+            string referenceDirectory = Path.Combine
+            (
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                "Reference Assemblies",
+                "Microsoft",
+                "Framework",
+                ".NETFramework",
+                "v4.8"
+            );
+            string coreAssembly = Path.Combine(referenceDirectory, "mscorlib.dll");
+            if (!File.Exists(coreAssembly))
+                Assert.Ignore("Framework reference assemblies are not installed.");
+
+            Assert.That(AssemblyReferenceProvider.TryGetNetFrameworkReferencePaths(new Version(4, 8), out IEnumerable<string>? paths), Is.True);
+            Assert.That(paths, Is.Not.Null);
+            Assert.That(paths, Does.Contain(coreAssembly));
+            Assert.That(paths, Has.All.Matches<string>(File.Exists));
+
+            string facade = Path.Combine(referenceDirectory, "Facades", "netstandard.dll");
+            if (File.Exists(facade))
+                Assert.That(paths, Does.Contain(facade));
+        }
     }
 }

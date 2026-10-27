@@ -103,7 +103,8 @@ namespace Pug.Parser.Tests
             );
             DiagnosticBag diagnostics = new();
 
-            Assert.That(Parser.Parse(template, diagnostics), Is.Null);
+            Assert.That(Parser.TryParse(template, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
             Assert.Multiple
             (
                 () =>
@@ -122,7 +123,8 @@ namespace Pug.Parser.Tests
             Parser parser = new(new ComposedTemplate([token], [], [], [], token), new DiagnosticBag());
 
             Assert.That(parser.AcceptDoctype(token), Is.SameAs(DocType.Xml));
-            Assert.That(parser.ParseWithRecovery(owner => owner.AcceptDoctype(token)), Is.Null);
+            Assert.That(parser.TryParseWithRecovery(owner => owner.AcceptDoctype(token), null, out DocType? result), Is.False);
+            Assert.That(result, Is.Null);
         }
 
         [Test]
@@ -146,7 +148,8 @@ namespace Pug.Parser.Tests
             DiagnosticBag diagnostics = new();
             Parser parser = new(template, diagnostics);
 
-            Assert.That(parser.Parse(), Is.Null);
+            Assert.That(parser.TryParse(out Document? document), Is.False);
+            Assert.That(document, Is.Null);
 
             Assert.Multiple
             (

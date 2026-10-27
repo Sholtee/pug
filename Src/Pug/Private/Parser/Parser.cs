@@ -47,9 +47,11 @@ namespace Pug.Parser
         Parser(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default)
         {
             _source = source;
-            Diagnostics = diagnostics;
-            _tokens = new(source.Tokens!, cancellationToken);
+            _tokens = new TokenCursor(source.Tokens!, cancellationToken);
             _declaredDoctype = source.DeclaredDoctype;
+
+            Diagnostics = diagnostics;
+
             if (_declaredDoctype is not null)
                 DocumentType = DocType.Parse(_declaredDoctype.Value);
         }
@@ -62,7 +64,7 @@ namespace Pug.Parser
 
             while (_tokens.HasCurrent && _tokens.Current is not (OutdentToken or EosToken))
             {
-                if (ParseNode() is { } node)
+                if (TryParseNode(out Node? node))
                     nodes.Add(node);
 
                 SkipNewlines();
@@ -71,59 +73,88 @@ namespace Pug.Parser
             return nodes.Count is 0 ? Block.Empty : new Block(nodes);
         }
 
-        private Node? ParseNode() => Current switch
+        private bool TryParseNode([NotNullWhen(true)] out Node? result)
         {
-            ConditionToken => ConditionalNode.Parse(this),
-            EachToken => EachNode.Parse(this),
-            CaseToken => CaseNode.Parse(this),
-            // Opaque statement damage may have hidden an owner of dependent branches.
-            ErrorToken => ParseWithRecovery<Node>
-            (
-                static parser =>
-                {
-                    parser.Unexpected
-                    (
-                        parser.Consume<Token>()
-                    );
-                    return null!;
-                },
-                static token => ConditionalNode.IsDependentBranch(token) || CaseNode.IsDependentSection(token)
-            ),
-            _ => ParseWithRecovery<Node>
-            (
-                static parser =>
-                {
-                    switch (parser.Consume<Token>())
+            switch (Current)
+            {
+                case ConditionToken:
+                    if (ConditionalNode.TryParse(this, out ConditionalNode? conditional))
                     {
-                        case (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element:
-                            return ElementNode.Parse(parser, element);
-                        case PipeToken pipe:
-                            return OutputNode.Parse(parser, pipe);
-                        case DoctypeToken doctype:
-                            return DoctypeNode.Parse(parser, doctype);
-                        case RenderedCommentToken comment:
-                            return CommentNode.Parse(comment);
-                        case SilentCommentToken comment:
-                            return CommentNode.Parse(comment);
-                        case UnbufferedCodeToken code:
-                            return CodeNode.Parse(code);
-                        case WhileToken @while:
-                            return WhileNode.Parse(parser, @while);
-                        case MixinToken mixin:
-                            return MixinDeclarationNode.Parse(parser, mixin);
-                        case CallToken call:
-                            return MixinCallNode.Parse(parser, call);
-                        case MixinBlockToken block:
-                            return MixinBlockNode.Parse(block);
-                        case FilterToken filter:
-                            return FilterNode.Parse(parser, filter);
-                        case var token:
-                            parser.Unexpected(token);
-                            return null!;
+                        result = conditional;
+                        return true;
                     }
-                }
-            )
-        };
+                    break;
+                case EachToken:
+                    if (EachNode.TryParse(this, out EachNode? each))
+                    {
+                        result = each;
+                        return true;
+                    }
+                    break;
+                case CaseToken:
+                    if (CaseNode.TryParse(this, out CaseNode? @case))
+                    {
+                        result = @case;
+                        return true;
+                    }
+                    break;
+                // Opaque statement damage may have hidden an owner of dependent branches.
+                case ErrorToken:
+                    return TryParseWithRecovery
+                    (
+                        static parser =>
+                        {
+                            parser.Unexpected
+                            (
+                                parser.Consume<Token>()
+                            );
+                            return null!;
+                        },
+                        static token => ConditionalNode.IsDependentBranch(token) || CaseNode.IsDependentSection(token),
+                        out result
+                    );
+                default:
+                    return TryParseWithRecovery
+                    (
+                        static parser =>
+                        {
+                            switch (parser.Consume<Token>())
+                            {
+                                case (TagToken or DynamicTagToken or ClassToken or IdToken) and Token element:
+                                    return ElementNode.Parse(parser, element);
+                                case PipeToken pipe:
+                                    return OutputNode.Parse(parser, pipe);
+                                case DoctypeToken doctype:
+                                    return DoctypeNode.Parse(parser, doctype);
+                                case RenderedCommentToken comment:
+                                    return CommentNode.Parse(comment);
+                                case SilentCommentToken comment:
+                                    return CommentNode.Parse(comment);
+                                case UnbufferedCodeToken code:
+                                    return CodeNode.Parse(code);
+                                case WhileToken @while:
+                                    return WhileNode.Parse(parser, @while);
+                                case MixinToken mixin:
+                                    return MixinDeclarationNode.Parse(parser, mixin);
+                                case CallToken call:
+                                    return MixinCallNode.Parse(parser, call);
+                                case MixinBlockToken block:
+                                    return MixinBlockNode.Parse(block);
+                                case FilterToken filter:
+                                    return FilterNode.Parse(parser, filter);
+                                case var token:
+                                    parser.Unexpected(token);
+                                    return null!;
+                            }
+                        },
+                        null,
+                        out result
+                    );
+            }
+
+            result = null;
+            return false;
+        }
 
         private bool TryParseBlockExpansion([NotNullWhen(true)] out Block? result)
         {
@@ -137,7 +168,7 @@ namespace Pug.Parser
             if (Current is null or NewlineToken or OutdentToken or EosToken)
                 Expected<Token>();
 
-            result = ParseNode() is { } node ? new Block(node) : Block.Empty;
+            result = TryParseNode(out Node? node) ? new Block(node) : Block.Empty;
             return true;
         }
 
@@ -166,8 +197,8 @@ namespace Pug.Parser
         #endregion
 
         /// <summary>
-        /// Parses one construct, returning its result or null after a recognized source
-        /// failure. Recovery preserves the enclosing boundary and follows the selected grammar.
+        /// Tries to parse one construct, returning false after a recognized source failure.
+        /// Recovery preserves the enclosing boundary and follows the selected grammar.
         /// Cancellation and internal invariant failures propagate.
         /// </summary>
         /// <remarks>
@@ -176,7 +207,11 @@ namespace Pug.Parser
         /// The optional predicate identifies dependent siblings to skip at the same depth;
         /// it is consulted only during recovery, never at an enclosing block boundary.
         /// </remarks>
-        public T? ParseWithRecovery<T>(Func<Parser, T> parse, Func<Token, bool>? skipDependentSibling = null) where T : class
+        /// <param name="parse">Parses a construct and returns its non-null result.</param>
+        /// <param name="skipDependentSibling">Identifies dependent siblings to skip during recovery, or null.</param>
+        /// <param name="result">The parsed construct on success, or null after recovery.</param>
+        /// <returns>Whether the construct was parsed successfully.</returns>
+        public bool TryParseWithRecovery<T>(Func<Parser, T> parse, Func<Token, bool>? skipDependentSibling, [NotNullWhen(true)] out T? result) where T : class
         {
             int
                 position = _tokens.Position,
@@ -184,7 +219,8 @@ namespace Pug.Parser
 
             try
             {
-                return parse(this);
+                result = parse(this);
+                return true;
             }
             catch (RecoveryException)
             {
@@ -211,7 +247,8 @@ namespace Pug.Parser
                     _tokens.Consume();
                 }
 
-                return null;
+                result = null;
+                return false;
             }
         }
 
@@ -375,16 +412,24 @@ namespace Pug.Parser
         /// Parses available composition content, appending parser diagnostics to the caller's bag.
         /// The caller must have added upstream diagnostics exactly once before this call.
         /// </summary>
-        /// <returns>A complete document only when no stage reported errors.</returns>
+        /// <param name="source">The composition content to parse.</param>
+        /// <param name="diagnostics">The upstream diagnostics to extend with parser diagnostics.</param>
+        /// <param name="result">The complete document on success, or null when any stage reported errors.</param>
+        /// <param name="cancellationToken">The cancellation token to observe while parsing.</param>
+        /// <returns>Whether parsing completed with no errors in the supplied diagnostic bag.</returns>
         /// <exception cref="ArgumentException">The source has no available tokens.</exception>
-        public static Document? Parse(ComposedTemplate source, DiagnosticBag diagnostics, CancellationToken cancellationToken = default) => source.Tokens is null
+        /// <exception cref="OperationCanceledException">Parsing was cancelled.</exception>
+        public static bool TryParse(ComposedTemplate source, DiagnosticBag diagnostics, [NotNullWhen(true)] out Document? result, CancellationToken cancellationToken = default) => source.Tokens is null
             ? throw new ArgumentException(Resources.Parser_TokensUnavailable, nameof(source))
-            : new Parser(source, diagnostics, cancellationToken).Parse();
+            : new Parser(source, diagnostics, cancellationToken).TryParse(out result);
 
         /// <summary>
         /// Parses the complete composed token stream.
         /// </summary>
-        public Document? Parse()
+        /// <param name="result">The complete document on success, or null when any stage reported errors.</param>
+        /// <returns>Whether parsing completed with no errors in the supplied diagnostic bag.</returns>
+        /// <exception cref="OperationCanceledException">Parsing was cancelled.</exception>
+        public bool TryParse([NotNullWhen(true)] out Document? result)
         {
             _tokens.MoveNext();
 
@@ -404,7 +449,10 @@ namespace Pug.Parser
             }
 
             if (Diagnostics.HasErrors)
-                return null;
+            {
+                result = null;
+                return false;
+            }
 
             if
             (
@@ -416,7 +464,8 @@ namespace Pug.Parser
             )
                 DocumentType = DocType.Html;
 
-            return new Document(_source.Usings, body, DocumentType);
+            result = new Document(_source.Usings, body, DocumentType);
+            return true;
         }
 
         /// <summary>

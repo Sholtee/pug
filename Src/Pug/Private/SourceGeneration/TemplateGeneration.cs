@@ -172,18 +172,17 @@ namespace Pug.SourceGeneration
             // Template.Diagnostics is the published, read-only composition result; the parser needs a mutable bag to append its diagnostics.
             // A fresh bag keeps parsing from changing that result.
             DiagnosticBag diagnostics = [.. Template.Diagnostics];
-            Document? document = Parser.Parse(Template, diagnostics, cancellationToken);
 
             return this with
             {
-                Diagnostics = MapDiagnostics(diagnostics),
-                Implementation = document is null ? null : DocumentLowerer.Default.Lower
+                Implementation = Parser.TryParse(Template, diagnostics, out Document? document, cancellationToken) ? DocumentLowerer.Default.Lower
                 (
                     document,
                     Request,
                     dependencyCollector: null,
                     cancellationToken
-                )
+                ) : null,
+                Diagnostics = MapDiagnostics(diagnostics)
             };
         }
         #endregion

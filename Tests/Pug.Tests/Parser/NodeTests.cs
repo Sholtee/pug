@@ -30,7 +30,7 @@ namespace Pug.Parser.Tests
             using StringReader source = new(input);
             ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory);
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
-            Document? document = Parser.Parse(composition, diagnostics);
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);
             Assert.That(document, Is.Not.Null);
@@ -61,7 +61,8 @@ namespace Pug.Parser.Tests
             ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory);
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
 
-            Assert.That(Parser.Parse(composition, diagnostics), Is.Null);
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
             Assert.That(diagnostics.HasErrors, Is.True);
             return [.. diagnostics];
         }

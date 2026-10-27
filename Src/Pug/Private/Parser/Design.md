@@ -19,8 +19,9 @@ See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
 
 ## Key classes
 
-`Parser.Parse` produces a complete document with read-only node collections only
-after successful parsing with no errors in the supplied bag. Warnings permit success.
+`Parser.TryParse` reports success and supplies a complete document with read-only
+node collections only after parsing with no errors in the supplied bag. Failure
+leaves the document output null. Warnings permit success.
 Each call owns its parsing state, so independent parses do not share progress
 or document settings.
 

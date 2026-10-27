@@ -32,7 +32,7 @@ namespace Pug.Compilation.Tests
                 CompilationOptions.Default.SourceFactory
             );
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
-            Document? document = Parser.Parse(composition, diagnostics);
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);
             Assert.That(document, Is.Not.Null);

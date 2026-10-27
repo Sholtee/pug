@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -80,6 +81,9 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a conditional chain, recovering from failure at its opening token.
         /// </summary>
-        public static ConditionalNode? Parse(Parser parser) => parser.ParseWithRecovery(ParseCore, IsDependentBranch);
+        /// <param name="parser">The parser positioned at the conditional construct.</param>
+        /// <param name="result">The parsed conditional on success, or null after recovery.</param>
+        /// <returns>Whether the conditional was parsed successfully.</returns>
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentBranch, out result);
     }
 }

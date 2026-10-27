@@ -3,8 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -30,7 +30,6 @@ namespace Pug.Parser
 
             List<CaseSection> sections = [];
             bool hasDefault = false;
-            Func<Parser, CaseSection> parseSection = ParseSection;
 
             while (true)
             {
@@ -42,36 +41,37 @@ namespace Pug.Parser
                 if (parser.Current is null or EosToken)
                     parser.Expected<OutdentToken>(token);
 
-                CaseSection? section = parser.ParseWithRecovery
+                if 
                 (
-                    parseSection,
-                    // A rejected owner or opaque damage may have alternatives, but later case sections remain independent.
-                    parser.Current is ConditionToken or EachToken or ErrorToken ? ConditionalNode.IsDependentBranch : null
-                );
-                if (section is not null)
+                    parser.TryParseWithRecovery
+                    (
+                        p =>
+                        {
+                            switch (p.Current)
+                            {
+                                case WhenToken branch:
+                                    p.Consume<WhenToken>();
+                                    return new CaseSection(branch.SourceSpan, branch.Expression, ParseSectionBody(p));
+
+                                case DefaultToken @default when !hasDefault:
+                                    p.Consume<DefaultToken>();
+                                    hasDefault = true;
+                                    return new CaseSection(@default.SourceSpan, null, ParseSectionBody(p));
+
+                                default:
+                                    p.Unexpected(p.Current!);
+                                    return null!;
+                            }
+                        },
+                        // A rejected owner or opaque damage may have alternatives, but later case sections remain independent.
+                        parser.Current is ConditionToken or EachToken or ErrorToken ? ConditionalNode.IsDependentBranch : null,
+                        out CaseSection? section
+                    )
+                )
                     sections.Add(section);
             }
 
             static Block? ParseSectionBody(Parser parser) => parser.TryParseOptionalBody(out Block? body) ? body : null;
-
-            CaseSection ParseSection(Parser p)
-            {
-                switch (p.Current)
-                {
-                    case WhenToken branch:
-                        p.Consume<WhenToken>();
-                        return new CaseSection(branch.SourceSpan, branch.Expression, ParseSectionBody(p));
-
-                    case DefaultToken @default when !hasDefault:
-                        p.Consume<DefaultToken>();
-                        hasDefault = true;
-                        return new CaseSection(@default.SourceSpan, null, ParseSectionBody(p));
-
-                    default:
-                        p.Unexpected(p.Current!);
-                        return null!;
-                }
-            }
         }
         #endregion
 
@@ -83,6 +83,9 @@ namespace Pug.Parser
         /// <summary>
         /// Parses a case statement, recovering from failure at its opening token.
         /// </summary>
-        public static CaseNode? Parse(Parser parser) => parser.ParseWithRecovery(ParseCore, IsDependentSection);
+        /// <param name="parser">The parser positioned at the case construct.</param>
+        /// <param name="result">The parsed case on success, or null after recovery.</param>
+        /// <returns>Whether the case was parsed successfully.</returns>
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out CaseNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentSection, out result);
     }
 }

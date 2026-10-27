@@ -33,13 +33,13 @@ namespace Pug.Perf
         }
 
         [Benchmark]
-        public object? Parse()
+        public bool TryParse()
         {
             using StringReader source = new(_source);
             ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
             DiagnosticBag diagnostics = [.. tokens.Diagnostics];
 
-            return Parser.Parse(tokens, diagnostics);
+            return Parser.TryParse(tokens, diagnostics, out _);
         }
     }
 }

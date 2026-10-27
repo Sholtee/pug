@@ -99,9 +99,7 @@ namespace Pug.Compilation
                 throw SourceException.FromDiagnostics(composition.Diagnostics);
 
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
-            Document? parsed = Parser.Parse(composition, diagnostics, cancellationToken);
-
-            if (parsed is null)
+            if (!Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
                 throw SourceException.FromDiagnostics(diagnostics.ToReadOnlyList());
 
             CompilationUnitSyntax unit = DocumentLowerer.Default.Lower

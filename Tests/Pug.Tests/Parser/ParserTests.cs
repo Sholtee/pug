@@ -109,10 +109,9 @@ namespace Pug.Parser.Tests
         {
             ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
-            Document? document = Parser.Parse(composition, diagnostics);
-
-            if (document is null)
+            if (!Parser.TryParse(composition, diagnostics, out Document? document))
             {
+                Assert.That(document, Is.Null);
                 Assert.That(diagnostics.HasErrors, Is.True);
                 return JsonSerializer.SerializeToNode
                 (
@@ -131,6 +130,7 @@ namespace Pug.Parser.Tests
                 );
             }
 
+            Assert.That(document, Is.Not.Null);
             Assert.That(diagnostics.HasErrors, Is.False);
             return JsonSerializer.SerializeToNode(document, s_serializerOptions);
         }

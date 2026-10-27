@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
@@ -38,7 +39,10 @@ namespace Pug.Perf
 
             ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
             DiagnosticBag diagnostics = [.. composition.Diagnostics];
-            _document = Parser.Parse(composition, diagnostics)!;
+            if (!Parser.TryParse(composition, diagnostics, out Document? document))
+                throw new InvalidOperationException();
+
+            _document = document;
             _request = LoweringRequest.CreateForRuntime
             (
                 typeof(object),
