@@ -41,14 +41,14 @@ namespace Pug.CodeAnalysis
         }
 
         /// <summary>
-        /// Gets the enclosing type of <paramref name="type"/>, preserving constructed generic arguments.
+        /// Gets the enclosing type of the nested <paramref name="type"/>, preserving constructed generic arguments.
         /// </summary>
-        /// <returns>The enclosing type, or <see langword="null"/> when <paramref name="type"/> is not nested.</returns>
-        private static Type? GetEnclosingType(Type type)
+        /// <returns>The enclosing type.</returns>
+        private static Type GetEnclosingType(Type type)
         {
-            Type? enclosingType = type.DeclaringType;
+            Type enclosingType = type.DeclaringType;
 
-            if (enclosingType is not null && type is { IsGenericParameter: false, IsGenericTypeDefinition: false })
+            if (!type.IsGenericTypeDefinition)
             {
                 int genericArgumentCount = enclosingType.GetGenericArguments().Length;
 
@@ -108,7 +108,7 @@ namespace Pug.CodeAnalysis
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type)!, null)
+                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type), null)
                 );
 
             string[] parts = GetDelimitedName(type);
