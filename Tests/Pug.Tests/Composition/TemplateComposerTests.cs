@@ -1054,29 +1054,40 @@ namespace Pug.Composition.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
-        [TestCase("include Missing.pug\nblock content\n  p Default", 2)]
-        [TestCase("block content\n  p Default\ninclude Missing.pug", 1)]
-        public static void Compose_ShouldRejectStandaloneBlockBeforeResolvingIncludes(string template, int blockLine)
+        // Standalone block bodies are discarded before include expansion, while sibling
+        // includes on either side remain independent and must still be opened.
+        [TestCase("include Good.pug\nblock content\n  include Hidden.pug\np After", 2, "em Good\n__ERROR__\np After\n")]
+        [TestCase("block content\n  include Hidden.pug\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        [TestCase("block content\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        [TestCase("block outer\n  block inner\n    include Hidden.pug\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        public static void Compose_ShouldDiscardStandaloneBlockBeforeExpandingIncludes(string template, int blockLine, string expected)
         {
             using StringReader source = new(template);
-
+            SourceDocument
+                entry = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                good = new("Good.pug", Path.GetFullPath("Good.pug"));
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(good)).Returns(() => new StringReader("em Good"));
 
-            SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object);
+            Assert.That(result.Tokens, Is.Not.Null);
+            using StringWriter output = new() { NewLine = "\n" };
+            new TokenWriter(output).Write(result.Tokens!);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
+                    Assert.That(output.ToString(), Is.EqualTo(expected));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(blockLine, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
-                    Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(entry) }));
+                    Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(entry), new TemplateReference(good) }));
                 }
             );
+            sourceFactory.Verify(factory => factory(good), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
         }
 
@@ -1111,7 +1122,9 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Tokens, Is.Not.Null);
+                    Assert.That(result.Tokens!.OfType<ErrorToken>().Count(), Is.EqualTo(multipleBlocks ? 2 : 1));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(multipleBlocks ? 2 : 1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath("Partial.pug")));
