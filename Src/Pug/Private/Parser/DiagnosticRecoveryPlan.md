@@ -1,6 +1,6 @@
 # Parser Diagnostic Accumulation and Recovery Plan
 
-Status: tasks 1 and 2 implemented and validated; tasks 3–5 pending. This document records
+Status: tasks 1–3 implemented and validated; tasks 4 and 5 pending. This document records
 the agreed contracts and remaining work. [Design.md](Design.md) describes the
 existing parser.
 
@@ -184,15 +184,15 @@ The lexer already supplies the recovery representation needed by composition:
 
 Task 1 separates the composer's continuation policy from validity. Lexer recovery
 snapshots can participate in inheritance and include expansion; admission to the
-composition cache still requires success. Composition failures remain unavailable
-until their recovery policies are implemented in task 3.
+composition cache still requires success. Task 3 adds recovery for bounded
+composition failures while preserving the unavailable inheritance boundaries.
 
 There is no identified need for separate error-token indexing, copying, or lexer
 recovery machinery in the composer. Verify the existing structural behavior with
 focused tests. Supporting lexer recovery content is part of changing composition
 result and continuation contracts below; it is not a separate implementation
-task. Task 2 supplies parser recovery; recovery from the composer's own failures
-remains task 3.
+task. Task 2 supplies parser recovery; task 3 supplies recovery from the composer's
+own bounded failures.
 
 ## Implementation tasks
 
@@ -252,7 +252,7 @@ the combined diagnostics directly. Source failures unwind through a
 parser-private exception to structural recovery boundaries. Node parsers own
 construct-specific recovery policies and use shared parser synchronization. Owning parser fixtures
 cover mixed diagnostic origins using real lexer output and constructed composition
-recovery content; actual composition-failure continuation remains task 3.
+recovery content; task 3 adds actual composition-failure continuation.
 
 ### 3. Recover from composition failures
 
@@ -276,6 +276,13 @@ erroneous composition results are not cached as successful sources or fragments.
 
 **Dependencies:** task 1. Can proceed alongside task 2 with file ownership
 coordinated between agents.
+
+**Implemented:** failed includes become damage markers and composition continues
+through independent content. Filtered includes discard their headers and arguments
+with their paths. Forbidden standalone blocks discard their bounded bodies before
+include expansion. Unavailable inheritance remains local to the affected fragment;
+an including caller marks its include as damaged. Source spans, encountered
+dependencies, and successful-cache admission rules are preserved.
 
 ### 4. Integrate runtime compilation and source generation
 

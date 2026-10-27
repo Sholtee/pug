@@ -31,7 +31,7 @@ namespace Pug.Composition
         /// <remarks>
         /// Unresolved composition directives are not exposed as parser input. When tokens are unavailable,
         /// <see cref="Diagnostics"/> and <see cref="Dependencies"/> still retain the collected failure information.
-        /// Non-null tokens may contain diagnosed lexer damage, so availability does not imply <see cref="IsValid"/>.
+        /// Non-null tokens may contain diagnosed lexer or composition damage, so availability does not imply <see cref="IsValid"/>.
         /// </remarks>
         public IReadOnlyList<Token>? Tokens { get; } = tokens;
 

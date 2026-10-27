@@ -85,6 +85,28 @@ namespace Pug.Composition
         public int BodyEndIndex => EndIndex == StartIndex + 1 ? EndIndex : EndIndex - 1;
 
         /// <summary>
+        /// Replaces this already-diagnosed declaration and its body with a damage marker.
+        /// </summary>
+        public TokenizedTemplate Error(CancellationToken cancellationToken = default) => Owner.ReplaceRange
+        (
+            StartIndex,
+            EndIndex,
+            TokenSlice.Error
+            (
+                new SourceSpan
+                (
+                    Declaration.SourceSpan.Document,
+                    Declaration.SourceSpan.Start,
+                    Owner.Tokens[EndIndex - 1].SourceSpan.End
+                ),
+                // The removed closing outdent also separated the block from its next sibling.
+                EndIndex == StartIndex + 1 ? null : Owner.Tokens[EndIndex - 1]
+            ),
+            [],
+            cancellationToken
+        );
+
+        /// <summary>
         /// Applies another block's declared operation while retaining the target declaration.
         /// </summary>
         /// <remarks>

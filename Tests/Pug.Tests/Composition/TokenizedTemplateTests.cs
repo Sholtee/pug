@@ -771,5 +771,60 @@ namespace Pug.Composition.Tests
                 }
             );
         }
+        // Replacing an earlier include shifts a filtered sibling's complete header.
+        // Reusing both snapshots must retain that header range without mutating either.
+        [TestCase("include")]
+        [TestCase("include:plain(enabled=true)")]
+        public static void Error_ShouldPreserveIncludeSnapshots(string directive)
+        {
+            TokenizedTemplate original = Create($"p Before\n{directive} Target.pug\ninclude:plain(enabled=true) After.pug\np After");
+            string originalOutput = Render(original);
+            TokenizedTemplate first = original.Includes[0].Error();
+            string firstOutput = Render(first);
+            TokenizedTemplate second = first.Includes[0].Error();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(second), Is.EqualTo("p Before\n__ERROR__\n__ERROR__\np After\n"));
+                    Assert.That(second.Tokens.OfType<ErrorToken>().Count(), Is.EqualTo(2));
+                    Assert.That(second.Includes, Is.Empty);
+                    Assert.That(Render(original), Is.EqualTo(originalOutput));
+                    Assert.That(original.Includes, Has.Count.EqualTo(2));
+                    Assert.That(original.Includes.Select(static include => include.Owner), Has.All.SameAs(original));
+                    Assert.That(Render(first), Is.EqualTo(firstOutput));
+                    Assert.That(first.Includes.Single().Owner, Is.SameAs(first));
+                    Assert.That(first.Tokens[first.Includes.Single().StartIndex], Is.TypeOf<FilteredIncludeToken>());
+                }
+            );
+            AssertIndexesMatchFreshScan(second);
+        }
+
+        // The closing outdent marks indentation four before it is popped, ending at column five.
+        [Test]
+        public static void Error_ShouldPreserveBlockSnapshot()
+        {
+            TokenizedTemplate original = Create("section\n  block content\n    include Hidden.pug\n  p After\nfooter End");
+            string originalOutput = Render(original);
+            TokenizedTemplate recovered = original.Blocks[0].Error();
+            ErrorToken error = recovered.Tokens.OfType<ErrorToken>().Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(Render(recovered), Is.EqualTo("section\n  __ERROR__\n  p After\nfooter End\n"));
+                    Assert.That(recovered.Includes, Is.Empty);
+                    Assert.That(recovered.Blocks, Is.Empty);
+                    Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(4, 5)));
+                    Assert.That(Render(original), Is.EqualTo(originalOutput));
+                    Assert.That(original.Blocks.Single().Owner, Is.SameAs(original));
+                    Assert.That(original.Includes.Single().Owner, Is.SameAs(original));
+                }
+            );
+            AssertIndexesMatchFreshScan(recovered);
+        }
     }
 }

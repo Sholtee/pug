@@ -27,10 +27,38 @@ namespace Pug.Composition
     /// </summary>
     /// <param name="Owner">The template snapshot containing the directive.</param>
     /// <param name="Declaration">The original include or literal-path token, retaining its source location.</param>
+    /// <param name="StartIndex">The beginning of the construct, including a filtered include's header and arguments.</param>
     /// <param name="Index">The directive's index in the owning template's body.</param>
     /// <param name="IndentationWidth">The absolute indentation at the insertion point.</param>
-    internal readonly record struct IncludeSlot(TokenizedTemplate Owner, IncludeDeclaration Declaration, int Index, int IndentationWidth)
+    internal readonly record struct IncludeSlot
+    (
+        TokenizedTemplate Owner,
+        IncludeDeclaration Declaration,
+        int StartIndex,
+        int Index,
+        int IndentationWidth
+    )
     {
+        /// <summary>
+        /// Replaces this already-diagnosed include construct with a damage marker, retaining independent content.
+        /// </summary>
+        public TokenizedTemplate Error(CancellationToken cancellationToken = default) => Owner.ReplaceRange
+        (
+            StartIndex,
+            Index + 1,
+            TokenSlice.Error
+            (
+                new SourceSpan
+                (
+                    Declaration.Token.SourceSpan.Document,
+                    Owner.Tokens[StartIndex].SourceSpan.Start,
+                    Declaration.Token.SourceSpan.End
+                )
+            ),
+            [],
+            cancellationToken
+        );
+
         /// <summary>
         /// Replaces this include directive with a template body at the include's indentation.
         /// </summary>

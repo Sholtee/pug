@@ -35,13 +35,23 @@ namespace Pug.Composition
 
         private int
             _indentationWidth,
+            // Retains the filter header's start so recovery removes its header and arguments with the path.
+            _filteredIncludeStartIndex = -1,
+            // Index in _mixins of the top-level mixin awaiting its end boundary; -1 means none is open.
             _openMixin = -1;
 
         private bool _atTopLevel = true;
 
         private void AddInclude(IncludeDeclaration declaration, int index) => _includes.Add
         (
-            new IncludeSlot(_owner, declaration, index, _indentationWidth)
+            new IncludeSlot
+            (
+                _owner,
+                declaration,
+                declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
+                index,
+                _indentationWidth
+            )
         );
         #endregion
 
@@ -93,6 +103,10 @@ namespace Pug.Composition
 
             switch (token)
             {
+                case FilteredIncludeToken:
+                    _filteredIncludeStartIndex = index;
+                    break;
+
                 case IncludeToken include:
                     AddInclude(include, index);
                     break;
@@ -124,6 +138,10 @@ namespace Pug.Composition
             // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
             // The switch above uses the preceding token's scope when opening a mixin slot.
             _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
+
+            // The saved header belongs only to the current statement; a layout boundary ends that scope.
+            if (token is LayoutToken)
+                _filteredIncludeStartIndex = -1;
 
             // Only top-level declarations need slots. The boundary before the next declaration
             // closes the current range; nested declarations remain within its tokens.
@@ -202,7 +220,15 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (include.Index >= startIndex)
-                    _includes.Add(include with { Owner = _owner, Index = include.Index + delta });
+                    _includes.Add
+                    (
+                        include with
+                        {
+                            Owner = _owner,
+                            StartIndex = include.StartIndex + delta,
+                            Index = include.Index + delta
+                        }
+                    );
             }
 
             foreach (BlockSlot block in source.Blocks)

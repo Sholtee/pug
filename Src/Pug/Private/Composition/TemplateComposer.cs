@@ -172,9 +172,9 @@ namespace Pug.Composition
         }
 
         /// <summary>
-        /// Expands includes in an effective template body, retaining the enclosing stream's terminal token.
+        /// Expands includes or marks their diagnosed failures, retaining independent content and the terminal token.
         /// </summary>
-        private bool TryComposeIncludes(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
+        private void ComposeIncludes(ref TokenizedTemplate template, ISet<TemplateReference> dependencies)
         {
             while (template.Includes.Count > 0)
             {
@@ -184,7 +184,10 @@ namespace Pug.Composition
                 ValueToken<string> declaration = include.Declaration.Token;
 
                 if (!TryResolveSource(declaration.Value, declaration, out TemplateReference source))
-                    return false;
+                {
+                    template = include.Error(cancellationToken);
+                    continue;
+                }
 
                 IncludeToken? ordinaryInclude = declaration as IncludeToken;
 
@@ -194,7 +197,10 @@ namespace Pug.Composition
                     dependencies.Add(source);
 
                     if (!TryOpenSource(source, declaration, out SourceReader? reader))
-                        return false;
+                    {
+                        template = include.Error(cancellationToken);
+                        continue;
+                    }
 
                     IReadOnlyList<Token> content;
                     using (reader)
@@ -202,7 +208,7 @@ namespace Pug.Composition
                         SourceLocation start = reader.Location;
                         // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
                         string text = reader.ReadToEnd();
-                        
+
                         // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
                         content =
                         [
@@ -253,17 +259,19 @@ namespace Pug.Composition
                     if (composedTemplate.DeclaredDoctype is { } doctype)
                     {
                         diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedIncludedDoctype, doctype.SourceSpan.Start, doctype.SourceSpan.Document);
-                        return false;
+                        template = include.Error(cancellationToken);
+                        continue;
                     }
 
                     if (composedTemplate.Tokens is null)
-                        return false;
+                    {
+                        template = include.Error(cancellationToken);
+                        continue;
+                    }
 
                     template = include.Replace(composedTemplate, cancellationToken);
                 }
             }
-
-            return true;
         }
 
         /// <summary>
@@ -316,16 +324,19 @@ namespace Pug.Composition
                 if (!TryComposeInheritance(ref template, dependencies))
                     return CreateResult();
             }
-            else if (template.Blocks.Count > 0)
-            {
-                BlockToken block = template.Blocks[0].Declaration;
-                diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedBlock, block.SourceSpan.Start, block.SourceSpan.Document);
-                return CreateResult();
-            }
+            else
+                while (template.Blocks.Count > 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
 
-            return TryComposeIncludes(ref template, dependencies)
-                ? CreateResult(template.GetBody(cancellationToken))
-                : CreateResult();
+                    BlockSlot block = template.Blocks[0];
+                    diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedBlock, block.Declaration.SourceSpan.Start, block.Declaration.SourceSpan.Document);
+                    template = block.Error(cancellationToken);
+                }
+
+            ComposeIncludes(ref template, dependencies);
+
+            return CreateResult(template.GetBody(cancellationToken));
 
             ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
             (

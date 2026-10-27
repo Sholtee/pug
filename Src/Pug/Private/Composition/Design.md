@@ -67,7 +67,10 @@ surrounding content, and merges namespace imports. Further edits use the resulti
 snapshot's slots.
 
 Include slots accept only ordinary and filtered include directives. Composition
-handles both forms explicitly before replacing their insertion points.
+handles both forms explicitly before replacing their insertion points. A failed
+include replaces its whole construct, including a filter header, with diagnosed
+damage. A forbidden standalone block similarly discards its bounded body before
+includes are expanded, leaving independent siblings available.
 
 Published snapshots remain unchanged, so applying one entry's overrides cannot
 alter inputs reused by another entry. This isolation accepts copying costs.
@@ -152,10 +155,19 @@ marked as already diagnosed. Inheritance and include expansion preserve this
 content, its balanced structure, and one terminal end-of-source token. Neither
 erroneous source snapshots nor erroneous composed fragments enter the cache.
 
-Source resolution and composition failures still make content unavailable.
-Diagnostics and encountered dependencies remain available on failure. Imports
-accompany available content; unavailable fragments need not retain or propagate
-imports because they cannot reach lowering or compilation.
+Failed includes retain independent surrounding content and allow later includes
+to be expanded. Include cycles recover at the reference closing the cycle.
+Available included recovery streams contribute their usable content and damage
+markers without repeating their diagnostics. Erroneous composed fragments are
+not cached.
+
+Invalid inheritance declarations, unavailable parent layouts, inheritance cycles,
+and unknown block targets make that fragment unavailable. An including caller
+marks its include as damaged and continues; the failed fragment is never
+reinterpreted as standalone content. Diagnostics and encountered dependencies
+remain available on failure. Imports accompany available content; unavailable
+fragments need not retain or propagate imports because they cannot reach lowering
+or compilation.
 Known explicit declaration metadata remains available after a failure; otherwise
 its absence can mean that no declaration was found or that the source could not
 be resolved far enough to determine it.

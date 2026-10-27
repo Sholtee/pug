@@ -32,6 +32,17 @@ namespace Pug.Composition
         public int Count => endIndex - startIndex + (trailingNewlineSource is null ? 0 : 1);
 
         /// <summary>
+        /// Creates a slice marking already-diagnosed damage, optionally retaining a following statement boundary.
+        /// </summary>
+        public static TokenSlice Error(SourceSpan sourceSpan, Token? trailingNewlineSource = null) => new
+        (
+            [new ErrorToken { SourceSpan = sourceSpan }],
+            0,
+            1,
+            trailingNewlineSource: trailingNewlineSource
+        );
+
+        /// <summary>
         /// Appends the selected content and retains the originating source spans.
         /// </summary>
         public void AppendTo(IList<Token> output, CancellationToken cancellationToken)

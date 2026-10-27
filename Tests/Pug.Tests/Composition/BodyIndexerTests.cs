@@ -37,6 +37,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
+                    Assert.That(includes.Select(slot => owner.Tokens[slot.StartIndex].GetType()), Has.All.EqualTo(directive == "include" ? typeof(IncludeToken) : typeof(FilteredIncludeToken)));
                     Assert.That(includes.Select(static slot => slot.IndentationWidth), Is.EqualTo(new[] { 0, 2, 4 }));
                     Assert.That(includes.Select(static slot => slot.Owner), Has.All.SameAs(owner));
                     Assert.That(includes.Select(slot => owner.Tokens[slot.Index]), Is.EqualTo(includes.Select(static slot => slot.Declaration.Token)));
@@ -146,7 +147,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(Includes.Select(static slot => slot.Index), Is.EqualTo(owner.Includes.Select(static slot => slot.Index)));
+                    Assert.That(Includes.Select(static slot => (slot.StartIndex, slot.Index)), Is.EqualTo(owner.Includes.Select(static slot => (slot.StartIndex, slot.Index))));
                     Assert.That(Blocks.Select(static slot => slot.Declaration.Value), Is.EqualTo(new[] { "first" }));
                     Assert.That(TopLevelMixins.Select(static slot => slot.Declaration.Name), Is.EqualTo(new[] { "first" }));
                     Assert.That(Includes.Select(static slot => slot.Owner), Has.All.SameAs(owner));
@@ -176,7 +177,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(Includes.Select(static slot => slot.Index), Is.EqualTo(owner.Includes.Select(static slot => slot.Index)));
+                    Assert.That(Includes.Select(static slot => (slot.StartIndex, slot.Index)), Is.EqualTo(owner.Includes.Select(static slot => (slot.StartIndex, slot.Index))));
                     Assert.That(Blocks.Select(static slot => (slot.StartIndex, slot.EndIndex)), Is.EqualTo(owner.Blocks.Select(static slot => (slot.StartIndex, slot.EndIndex))));
                     Assert.That(TopLevelMixins.Select(static slot => (slot.StartIndex, slot.EndIndex)), Is.EqualTo(owner.TopLevelMixins.Select(static slot => (slot.StartIndex, slot.EndIndex))));
                     Assert.That(Includes.Select(static slot => slot.Owner), Has.All.SameAs(owner));

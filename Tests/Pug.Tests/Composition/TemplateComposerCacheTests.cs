@@ -316,7 +316,8 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
-                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Tokens, Is.Not.Null);
+                    Assert.That(result.Tokens!.OfType<ErrorToken>().Count(), Is.EqualTo(1));
                     Assert.That(result.DeclaredDoctype, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
@@ -350,7 +351,8 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Tokens, Is.Not.Null);
+                    Assert.That(result.Tokens!.OfType<ErrorToken>().Count(), Is.EqualTo(1));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(child.Document));
@@ -702,7 +704,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(failed.IsValid, Is.False);
-                    Assert.That(failed.Tokens is not null, Is.EqualTo(lexingFailure));
+                    Assert.That(failed.Tokens, Is.Not.Null);
                     Assert.That(cache.TryFindFragment(new TemplateReference(Document("Parent.pug")), out _), Is.False);
                     Assert.That(cache.TryFindFragment(new TemplateReference(Document("Missing.pug")), out _), Is.False);
                     Assert.That(cache.TryFindFragment(new TemplateReference(Document("Good.pug")), out _), Is.True);
