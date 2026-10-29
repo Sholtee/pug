@@ -242,7 +242,7 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
 
             using TextReader reader = new SourceTextReader(entry.Text!);
-            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open);
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open, new DiagnosticBag());
 
             Assert.Multiple
             (

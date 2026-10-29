@@ -131,6 +131,7 @@ namespace Pug.SourceGeneration
                     new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
                     templateFiles.Open,
                     compositionCache,
+                    new DiagnosticBag(),
                     parseOptions,
                     cancellationToken
                 );

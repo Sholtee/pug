@@ -107,8 +107,8 @@ namespace Pug.Parser.Tests
 
         private static JsonNode? CreateSnapshot(string pugFile)
         {
-            ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory);
-            DiagnosticBag diagnostics = [.. composition.Diagnostics];
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory, diagnostics);
             if (!Parser.TryParse(composition, diagnostics, out Document? document))
             {
                 Assert.That(document, Is.Null);

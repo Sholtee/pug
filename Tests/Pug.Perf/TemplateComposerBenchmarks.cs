@@ -35,10 +35,10 @@ namespace Pug.Perf
 
         protected Dictionary<string, string> Sources { get; }
 
-        protected int Compose(string filePath) => TemplateComposer.Compose(filePath, _sourceFactory).Tokens!.Count;
+        protected int Compose(string filePath) => TemplateComposer.Compose(filePath, _sourceFactory, new DiagnosticBag()).Tokens!.Count;
 
         // Entry templates are always retokenized; only dependencies reuse cached tokens.
-        private protected int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, _sourceFactory, cache).Tokens!.Count;
+        private protected int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, _sourceFactory, cache, new DiagnosticBag()).Tokens!.Count;
     }
 
     [MemoryDiagnoser]
@@ -185,7 +185,7 @@ namespace Pug.Perf
 
             Sources[_plain.FilePath!] = $"main\n{includes}";
             Sources[_inherited.FilePath!] = $"extends Layout.pug\nblock content\n{includes}";
-            
+
             _ = Compose(_plain, _cache);
             _ = Compose(_inherited, _cache);
         }

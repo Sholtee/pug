@@ -118,8 +118,9 @@ cannot introduce template cycles.
 
 ## State and lifetime
 
-Each composition owns its diagnostics and dependency reporting as well as its
-reference-validation state. It finishes reading required sources before returning,
+Callers supply the diagnostic bag shared with the surrounding pipeline. Each
+composition result retains its own diagnostics and dependencies, and each composer
+owns its reference-validation state. It finishes reading required sources before returning,
 disposes factory-opened readers even on failure, and leaves a caller-supplied entry
 reader open.
 

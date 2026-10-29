@@ -26,12 +26,13 @@ namespace Pug.Compilation.Tests
         #region Private
         private static Document ParseTemplate(string name)
         {
+            DiagnosticBag diagnostics = new();
             ComposedTemplate composition = TemplateComposer.Compose
             (
                 Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
-                CompilationOptions.Default.SourceFactory
+                CompilationOptions.Default.SourceFactory,
+                diagnostics
             );
-            DiagnosticBag diagnostics = [.. composition.Diagnostics];
             Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
             Assert.That(diagnostics, Is.Empty);

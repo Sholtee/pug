@@ -36,8 +36,8 @@ namespace Pug.Perf
         public bool TryParse()
         {
             using StringReader source = new(_source);
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
-            DiagnosticBag diagnostics = [.. tokens.Diagnostics];
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, diagnostics);
 
             return Parser.TryParse(tokens, diagnostics, out _);
         }

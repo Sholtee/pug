@@ -62,7 +62,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(included)).Throws<IOException>();
             using StringReader entry = new($"{directive} article.md");
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             sourceFactory.Verify(factory => factory(included), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
 
@@ -71,7 +71,7 @@ namespace Pug.Composition.Tests
 
         private static string Process(string category, string fixture, out string[] usings)
         {
-            ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory);
+            ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             Assert.That(template.IsValid, Is.True, string.Join("\n", template.Diagnostics.Select(static diagnostic => diagnostic.Message)));
             string output = TokenWriter.Stringify(template.Tokens!);
             usings = [.. template.Usings.Select(static @using => @using.ToFullString())];
@@ -86,10 +86,42 @@ namespace Pug.Composition.Tests
         #endregion
 
         [Test]
+        public static void Compose_ShouldScopeDiagnosticsToCurrentCall([Values] bool useReader, [Values] bool useCache, [Values] bool invalidSource)
+        {
+            SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            SourceDiagnostic previous = new("Previous error", SourceDiagnosticSeverity.Error);
+            DiagnosticBag diagnostics = [previous];
+            string source = invalidSource ? "block content\n  p Content" : "p Content";
+            using StringReader reader = new(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(document)).Returns(() => new StringReader(source));
+
+            ComposedTemplate result = (useReader, useCache) switch
+            {
+                (false, false) => TemplateComposer.Compose(document.FilePath!, sourceFactory.Object, diagnostics),
+                (false, true) => TemplateComposer.Compose(document, sourceFactory.Object, new TemplateCompositionCache(), diagnostics),
+                (true, false) => TemplateComposer.Compose(document, reader, sourceFactory.Object, diagnostics),
+                (true, true) => TemplateComposer.Compose(document, reader, sourceFactory.Object, new TemplateCompositionCache(), diagnostics)
+            };
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.EqualTo(!invalidSource));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(invalidSource ? 1 : 0));
+                    Assert.That(diagnostics, Is.EqualTo(new[] { previous }.Concat(result.Diagnostics)));
+                }
+            );
+            sourceFactory.Verify(factory => factory(document), useReader ? Times.Never() : Times.Once());
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
         public static void Compose_ShouldEndWithSingleEndOfSourceToken()
         {
             string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
-            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -105,7 +137,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRetainPhysicalEntryDocumentOnAllTokens()
         {
             string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
             SourceDocument? document = tokens[0].SourceSpan.Document;
 
             Assert.Multiple
@@ -126,7 +158,7 @@ namespace Pug.Composition.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () => _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, cancellationToken: cancellationToken)
+                () => _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag(), cancellationToken: cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
@@ -139,7 +171,7 @@ namespace Pug.Composition.Tests
                 entryFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
                 expectedFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
 
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
 
             string output = TokenWriter.Stringify(tokens);
 
@@ -156,7 +188,7 @@ namespace Pug.Composition.Tests
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
                 childDocument = new(Path.GetFileName(childFilePath), Path.GetFullPath(childFilePath));
 
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
 
             Assert.That
             (
@@ -190,7 +222,7 @@ namespace Pug.Composition.Tests
                 referencePath = Path.GetFullPath(Path.Combine("Views", referencePath));
 
             using StringReader entry = new($"{directive} {referencePath}");
-            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Entry.pug", entryPath), entry, sourceFactory.Object);
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Entry.pug", entryPath), entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.That(template.IsValid, Is.True);
             Assert.That(template.Dependencies.Select(static dependency => dependency.Document), Does.Contain(referencedDocument));
@@ -212,7 +244,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 entry,
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.That(template.IsValid, Is.False);
@@ -240,7 +273,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 entry,
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.That(template.IsValid, Is.False);
@@ -255,7 +289,7 @@ namespace Pug.Composition.Tests
                 entryFilePath = FixtureFile("Includes", "FilteredInclude", "Entry.pug"),
                 includedFilePath = Path.GetFullPath(FixtureFile("Includes", "FilteredInclude", "article.md"));
 
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
             TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
             LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression.Syntax;
 
@@ -283,7 +317,7 @@ namespace Pug.Composition.Tests
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
                 includedDocument = new(Path.GetFileName(includedFilePath), includedFilePath);
 
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
             StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
             TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
 
@@ -308,7 +342,7 @@ namespace Pug.Composition.Tests
                 entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
                 includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
             using StringReader entry = new("include Partial.txt");
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("<b>#{Missing}</b>\n"));
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("<b>#{Missing}</b>\n"), new DiagnosticBag());
             TextInterpolationToken content = result.Tokens!.OfType<TextInterpolationToken>().Single();
 
             Assert.Multiple
@@ -330,7 +364,7 @@ namespace Pug.Composition.Tests
                 includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
             using StringReader entry = new("include Partial.txt");
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("content"));
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("content"), new DiagnosticBag());
 
             Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
         }
@@ -366,7 +400,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_ShouldNormalizeUsingsWithoutDuplicates()
         {
-            ComposedTemplate template = TemplateComposer.Compose(FixtureFile("Includes", "DistinctUsings", "Entry.pug"), CompilationOptions.Default.SourceFactory);
+            ComposedTemplate template = TemplateComposer.Compose(FixtureFile("Includes", "DistinctUsings", "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
 
             IReadOnlyList<Token> tokens = template.Tokens!;
 
@@ -398,7 +432,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
+                document => new StringReader(sources[document.Name]),
+                new DiagnosticBag()
             );
 
             string output = TokenWriter.Stringify(template.Tokens!);
@@ -423,7 +458,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
+                document => new StringReader(sources[document.Name]),
+                new DiagnosticBag()
             );
 
             string output = TokenWriter.Stringify(template.Tokens!);
@@ -449,7 +485,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader(root)
+                _ => new StringReader(root),
+                new DiagnosticBag()
             );
 
             string output = TokenWriter.Stringify(template.Tokens!);
@@ -467,7 +504,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader("block outer\n  block inner\n    p Default\np After")
+                _ => new StringReader("block outer\n  block inner\n    p Default\np After"),
+                new DiagnosticBag()
             );
 
             NewlineToken boundary = template.Tokens!.OfType<NewlineToken>().Single();
@@ -492,7 +530,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(entryDocument)).Throws(innerException);
 
-            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -514,17 +552,21 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldReportEmptyEntryPathResolutionFailure()
         {
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            SourceDiagnostic previous = new("Previous error", SourceDiagnosticSeverity.Error);
+            DiagnosticBag diagnostics = [previous];
 
-            ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object, diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.Null);
+                    Assert.That(diagnostics, Is.EqualTo(new[] { previous }.Concat(result.Diagnostics)));
                 }
             );
 
@@ -540,7 +582,7 @@ namespace Pug.Composition.Tests
             using StringReader entry = new(input);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            ComposedTemplate result = TemplateComposer.Compose(document, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(document, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -569,7 +611,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
-            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -603,7 +645,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(cancellationException);
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object))!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag()))!;
 
             Assert.Multiple
             (
@@ -632,7 +674,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
             sourceFactory.Setup(factory => factory(childDocument)).Returns(() => File.OpenText(childFilePath));
 
-            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple
@@ -658,7 +700,7 @@ namespace Pug.Composition.Tests
             using StringReader reader = new("extends Entry.pug\nblock content\n  p First\nblock content\n  p Second");
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            ComposedTemplate result = TemplateComposer.Compose(document, reader, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(document, reader, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -691,7 +733,8 @@ namespace Pug.Composition.Tests
             (
                 entry,
                 reader,
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.Multiple
@@ -719,7 +762,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(parent)).Throws(providerError);
 
-            ComposedTemplate result = TemplateComposer.Compose(entry, reader, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entry, reader, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -754,7 +797,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", entryFilePath),
                 entryReader,
-                document => new StringReader(sources[document.FilePath!])
+                document => new StringReader(sources[document.FilePath!]),
+                new DiagnosticBag()
             );
 
             Assert.Multiple
@@ -788,7 +832,8 @@ namespace Pug.Composition.Tests
             ComposedTemplate template = TemplateComposer.Compose
             (
                 Path.Combine(directory, "D.pug"),
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.That(template.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["p"]));
@@ -819,8 +864,8 @@ namespace Pug.Composition.Tests
                 sourceFactory.Setup(factory => factory(childDocument)).Returns(sourceReader.Object);
 
             ComposedTemplate template = included
-                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, sourceFactory.Object)
-                : TemplateComposer.Compose(null, sourceReader.Object, sourceFactory.Object);
+                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, sourceFactory.Object, new DiagnosticBag())
+                : TemplateComposer.Compose(null, sourceReader.Object, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -863,7 +908,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 entry.Object,
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.Multiple
@@ -888,7 +934,7 @@ namespace Pug.Composition.Tests
         {
             using StringReader source = new(text);
 
-            IReadOnlyList<Token> tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Tokens!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
 
             Assert.Multiple
             (
@@ -919,7 +965,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(entryReader.Object);
             sourceFactory.Setup(factory => factory(childDocument)).Returns(childReader.Object);
 
-            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, sourceFactory.Object);
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
             Assert.That(template.IsValid, Is.True);
 
             entryReader.Protected().Verify("Dispose", Times.Once(), true, true);
@@ -935,7 +981,7 @@ namespace Pug.Composition.Tests
             Mock<TextReader> reader = CreateReaderMock(source);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            ComposedTemplate template = TemplateComposer.Compose(null, reader.Object, sourceFactory.Object);
+            ComposedTemplate template = TemplateComposer.Compose(null, reader.Object, sourceFactory.Object, new DiagnosticBag());
 
             Assert.That(template.IsValid, Is.True);
             reader.Protected().Verify("Dispose", Times.Never(), true, true);
@@ -965,7 +1011,7 @@ namespace Pug.Composition.Tests
                 )
                 .Verifiable();
 
-            Assert.That(TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), sourceFactory.Object).IsValid, Is.False);
+            Assert.That(TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), sourceFactory.Object, new DiagnosticBag()).IsValid, Is.False);
             mocks.Verify();
         }
 
@@ -976,7 +1022,7 @@ namespace Pug.Composition.Tests
             Mock<TextReader> reader = CreateReaderMock(source);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            Assert.That(TemplateComposer.Compose(null, reader.Object, sourceFactory.Object).IsValid, Is.False);
+            Assert.That(TemplateComposer.Compose(null, reader.Object, sourceFactory.Object, new DiagnosticBag()).IsValid, Is.False);
             reader.Protected().Verify("Dispose", Times.Never(), true, true);
         }
 
@@ -993,7 +1039,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                sourceFactory.Object
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
 
             Assert.That(template.IsValid, Is.True);
@@ -1005,7 +1052,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRejectStandaloneBlock()
         {
             string entryFilePath = FixtureFile("Extends", "RootBlocks", "Entry.pug");
-            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -1029,7 +1076,7 @@ namespace Pug.Composition.Tests
             using StringReader source = new(input);
 
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
-            ComposedTemplate result = TemplateComposer.Compose(document, source, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(document, source, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -1062,7 +1109,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(good)).Returns(() => new StringReader("em Good"));
 
-            ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             string output = TokenWriter.Stringify(result.Tokens!);
 
@@ -1106,7 +1153,8 @@ namespace Pug.Composition.Tests
             ComposedTemplate result = TemplateComposer.Compose
             (
                 Path.GetFullPath("Entry.pug"),
-                document => new StringReader(sources[document.Name])
+                document => new StringReader(sources[document.Name]),
+                new DiagnosticBag()
             );
 
             Assert.Multiple
@@ -1138,7 +1186,8 @@ namespace Pug.Composition.Tests
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
+                document => new StringReader(sources[document.Name]),
+                new DiagnosticBag()
             );
 
             string output = TokenWriter.Stringify(template.Tokens!);
@@ -1210,7 +1259,7 @@ namespace Pug.Composition.Tests
         [TestCase("Mixed", "ExtendsIncludeCycle", "Root.pug")]
         public static void Compose_ShouldReportExpectedInvalidPhysicalCompositionDiagnostic(string category, string fixture, string expectedDocument)
         {
-            ComposedTemplate result = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory);
+            ComposedTemplate result = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple

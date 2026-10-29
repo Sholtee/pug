@@ -37,7 +37,7 @@ namespace Pug.Parser.Tests
         private static bool TryParse(string template, out DiagnosticBag diagnostics, out Document? document)
         {
             using StringReader source = new(template);
-            return TryParse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory), out diagnostics, out document);
+            return TryParse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag()), out diagnostics, out document);
         }
 
         private static bool TryParse(ComposedTemplate template, out DiagnosticBag diagnostics, out Document? document, CancellationToken cancellationToken = default)
@@ -52,7 +52,7 @@ namespace Pug.Parser.Tests
         public static void Consume_ShouldReportMissingTokenDiagnosticBeforeParsingStarts()
         {
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -76,7 +76,7 @@ namespace Pug.Parser.Tests
             SourceDocument document = new("Owner.pug");
             EosToken owner = CreateOwner(document);
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -110,7 +110,7 @@ namespace Pug.Parser.Tests
             SourceDocument ownerDocument = new("Owner.pug");
             EosToken owner = CreateOwner(ownerDocument);
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
             Assert.That(parser.TryParse(out Document? document), Is.True);
@@ -144,7 +144,7 @@ namespace Pug.Parser.Tests
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -159,7 +159,7 @@ namespace Pug.Parser.Tests
         {
             EosToken owner = CreateOwner();
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -183,7 +183,7 @@ namespace Pug.Parser.Tests
         public static void ParseTextBody_ShouldReturnEmptyBlockBeforeParsingStarts()
         {
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             Parser parser = new(tokens, new DiagnosticBag());
 
             Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
@@ -227,7 +227,7 @@ namespace Pug.Parser.Tests
                 )
             };
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -243,7 +243,7 @@ namespace Pug.Parser.Tests
             SourceDocument document = new("Owner.pug");
             EosToken unsupported = CreateOwner(document);
             using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             DiagnosticBag diagnostics = new();
             Parser parser = new(tokens, diagnostics);
 
@@ -258,7 +258,7 @@ namespace Pug.Parser.Tests
         public static void TryParse_ShouldRejectUnsupportedRootToken()
         {
             using StringReader source = new("else");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             Assert.That(tokens.IsValid, Is.True);
 
             Assert.That(TryParse(tokens, out DiagnosticBag diagnostics, out Document? result), Is.False);
@@ -426,7 +426,7 @@ namespace Pug.Parser.Tests
         public static void DocumentType_ShouldBeInitializedBeforeParsing()
         {
             using StringReader source = new("doctype xml\nimg Body");
-            ComposedTemplate template = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
+            ComposedTemplate template = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
             Parser parser = new(template, new DiagnosticBag());
 
             Assert.That(parser.DocumentType, Is.SameAs(DocType.Xml));
@@ -443,7 +443,7 @@ namespace Pug.Parser.Tests
             using StringReader entry = new("extends Layout.pug\nmixin image()\n  img Body");
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\nhtml"));
-            ComposedTemplate template = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate template = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.That(TryParse(template, out DiagnosticBag diagnostics, out Document? document), Is.True);
 

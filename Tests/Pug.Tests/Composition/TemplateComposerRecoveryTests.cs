@@ -40,8 +40,8 @@ namespace Pug.Composition.Tests
                 sourceFactory.Setup(factory => factory(childDocument)).Returns(source);
 
             ComposedTemplate result = included
-                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, sourceFactory.Object)
-                : TemplateComposer.Compose(null, source, sourceFactory.Object);
+                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, sourceFactory.Object, new DiagnosticBag())
+                : TemplateComposer.Compose(null, source, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
 
@@ -82,7 +82,7 @@ namespace Pug.Composition.Tests
                 .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
             using StringReader entry = new("extends Middle.pug\nappend content\n  if\n    p Entry");
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
 
@@ -129,7 +129,7 @@ namespace Pug.Composition.Tests
                     : "main\n  section\n    ?\n    include Leaf.pug\n    p After\n  footer End"
             );
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
@@ -176,7 +176,7 @@ namespace Pug.Composition.Tests
                 .Returns(() => new StringReader("header\n  block content\n    p Header\nmain\n  section\n    block content\n      p Main\nfooter"));
             using StringReader entry = new($"extends Layout.pug\n{operation} content\n  article\n    ?\n    em Recovered");
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();
@@ -217,7 +217,7 @@ namespace Pug.Composition.Tests
                 .Setup(factory => factory(It.Is<SourceDocument>(document => document.Name == "Layout.pug")))
                 .Returns(() => new StringReader((lexingFailure ? "?\n" : "") + "block content\n  p Default"));
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -249,7 +249,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
             sourceFactory.Setup(factory => factory(leafDocument)).Returns(() => new StringReader("em Leaf"));
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             ErrorToken failedInclude = tokens.OfType<ErrorToken>().Last();
@@ -296,7 +296,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("using System.Text\np Child"));
             sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -328,7 +328,7 @@ namespace Pug.Composition.Tests
                 sourceFactory.Setup(factory => factory(layoutDocument)).Returns(() => new StringReader("doctype xml\ninclude Missing.pug"));
             sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -361,7 +361,7 @@ namespace Pug.Composition.Tests
             sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("section\n  include Entry.pug\n  include Leaf.pug\np ChildAfter"));
             sourceFactory.Setup(factory => factory(leafDocument)).Returns(() => new StringReader("em Leaf"));
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             ErrorToken error = tokens.OfType<ErrorToken>().Single();
@@ -416,7 +416,7 @@ namespace Pug.Composition.Tests
             if (parentPath == "Missing.pug")
                 sourceFactory.Setup(factory => factory(missingDocument)).Throws<IOException>();
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             SourceDiagnostic diagnostic = result.Diagnostics.Single();

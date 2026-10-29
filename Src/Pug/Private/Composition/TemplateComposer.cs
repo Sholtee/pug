@@ -258,7 +258,12 @@ namespace Pug.Composition
 
                     if (composedTemplate.DeclaredDoctype is { } doctype)
                     {
-                        diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedIncludedDoctype, doctype.SourceSpan.Start, doctype.SourceSpan.Document);
+                        diagnostics.AddCompositionError
+                        (
+                            Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
+                            doctype.SourceSpan.Start,
+                            doctype.SourceSpan.Document
+                        );
                         template = include.Error(cancellationToken);
                         continue;
                     }
@@ -330,13 +335,22 @@ namespace Pug.Composition
                     cancellationToken.ThrowIfCancellationRequested();
 
                     BlockSlot block = template.Blocks[0];
-                    diagnostics.AddCompositionError(Resources.TemplateTokenReader_UnexpectedBlock, block.Declaration.SourceSpan.Start, block.Declaration.SourceSpan.Document);
+                    diagnostics.AddCompositionError
+                    (
+                        Resources.TemplateTokenReader_UnexpectedBlock,
+                        block.Declaration.SourceSpan.Start,
+                        block.Declaration.SourceSpan.Document
+                    );
+
                     template = block.Error(cancellationToken);
                 }
 
             ComposeIncludes(ref template, dependencies);
 
-            return CreateResult(template.GetBody(cancellationToken));
+            return CreateResult
+            (
+                template.GetBody(cancellationToken)
+            );
 
             ComposedTemplate CreateResult(IReadOnlyList<Token>? tokens = null) => new
             (
@@ -352,14 +366,35 @@ namespace Pug.Composition
         /// <summary>
         /// Composes a physical entry template and closes all sources opened by the factory before returning.
         /// </summary>
-        public static ComposedTemplate Compose(string filePath, Func<SourceDocument, TextReader> sourceFactory, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
+        public static ComposedTemplate Compose
+        (
+            string filePath,
+            Func<SourceDocument, TextReader> sourceFactory,
+            DiagnosticBag diagnostics,
+            CSharpParseOptions? parseOptions = null,
+            CancellationToken cancellationToken = default
+        )
         {
-            DiagnosticBag diagnostics = new();
-            TemplateComposer composer = new(sourceFactory, new TemplateCompositionCache(), parseOptions, diagnostics, cancellationToken);
+            int diagnosticCheckpoint = diagnostics.Count;
+
+            TemplateComposer composer = new
+            (
+                sourceFactory,
+                new TemplateCompositionCache(),
+                parseOptions,
+                diagnostics,
+                cancellationToken
+            );
 
             return composer.TryResolveSource(filePath, null, out TemplateReference source)
                 ? composer.ComposeSource(source, null, null)
-                : new ComposedTemplate(null, [], diagnostics.ToReadOnlyList(), []);
+                : new ComposedTemplate
+                (
+                    null,
+                    [],
+                    diagnostics.ToReadOnlyList(diagnosticCheckpoint),
+                    []
+                );
         }
 
         /// <summary>
@@ -370,13 +405,19 @@ namespace Pug.Composition
             SourceDocument document,
             Func<SourceDocument, TextReader> sourceFactory,
             TemplateCompositionCache compositionCache,
+            DiagnosticBag diagnostics,
             CSharpParseOptions? parseOptions = null,
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
 
-            return composer.ComposeSource(new TemplateReference(document), null, null);
+            return composer.ComposeSource
+            (
+                new TemplateReference(document),
+                null,
+                null
+            );
         }
 
         /// <summary>
@@ -387,10 +428,19 @@ namespace Pug.Composition
             SourceDocument? document,
             TextReader sourceReader,
             Func<SourceDocument, TextReader> sourceFactory,
+            DiagnosticBag diagnostics,
             CSharpParseOptions? parseOptions = null,
             CancellationToken cancellationToken = default
-        ) =>
-            Compose(document, sourceReader, sourceFactory, new TemplateCompositionCache(), parseOptions, cancellationToken);
+        ) => Compose
+        (
+            document,
+            sourceReader,
+            sourceFactory,
+            new TemplateCompositionCache(),
+            diagnostics,
+            parseOptions,
+            cancellationToken
+        );
 
         /// <summary>
         /// Composes caller-owned template text while caching its referenced sources and completed fragments.
@@ -401,13 +451,19 @@ namespace Pug.Composition
             TextReader sourceReader,
             Func<SourceDocument, TextReader> sourceFactory,
             TemplateCompositionCache compositionCache,
+            DiagnosticBag diagnostics,
             CSharpParseOptions? parseOptions = null,
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, new DiagnosticBag(), cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
 
-            return composer.ComposeSource(new TemplateReference(document), sourceReader, null);
+            return composer.ComposeSource
+            (
+                new TemplateReference(document),
+                sourceReader,
+                null
+            );
         }
     }
 }

@@ -29,7 +29,7 @@ namespace Pug.Parser.Tests
         private static ComposedTemplate Compose(string input)
         {
             using StringReader source = new(input);
-            return TemplateComposer.Compose(s_document, source, CompilationOptions.Default.SourceFactory);
+            return TemplateComposer.Compose(s_document, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
         }
 
         private static DiagnosticBag CreateDiagnostics(ComposedTemplate source)
@@ -170,7 +170,7 @@ namespace Pug.Parser.Tests
             using StringReader entry = new("include Child.pug\nbr After");
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("\n\nimg Body"));
-            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
@@ -689,7 +689,7 @@ namespace Pug.Parser.Tests
                 child = new("?\ndiv#first#second");
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(childDocument)).Returns(child);
-            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object);
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 

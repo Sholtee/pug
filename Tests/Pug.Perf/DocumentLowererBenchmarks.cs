@@ -37,8 +37,8 @@ namespace Pug.Perf
             using StreamReader reader = new(resource);
             using StringReader source = new(reader.ReadToEnd());
 
-            ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory);
-            DiagnosticBag diagnostics = [.. composition.Diagnostics];
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, diagnostics);
             if (!Parser.TryParse(composition, diagnostics, out Document? document))
                 throw new InvalidOperationException();
 

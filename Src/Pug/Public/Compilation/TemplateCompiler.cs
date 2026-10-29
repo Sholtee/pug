@@ -83,12 +83,10 @@ namespace Pug.Compilation
                 source,
                 Options.SourceFactory,
                 _compositionCache,
+                diagnostics,
                 _parseOptions,
                 cancellationToken
             );
-
-            foreach (SourceDiagnostic diagnostic in composition.Diagnostics)
-                diagnostics.Add(diagnostic);
 
             if (composition.Tokens is null || !Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
                 return false;
@@ -117,7 +115,6 @@ namespace Pug.Compilation
             );
             return true;
         }
-
         #endregion
 
         /// <summary>
