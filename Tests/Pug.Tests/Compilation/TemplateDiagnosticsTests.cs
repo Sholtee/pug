@@ -18,8 +18,8 @@ namespace Pug.Compilation.Tests
         {
             SourceDiagnostic[] expected =
             [
-                new("Later warning", SourceDiagnosticSeverity.Warning, new SourceLocation(5, 1)),
-                new("Earlier information", SourceDiagnosticSeverity.Information, new SourceLocation(1, 1))
+                new SourceDiagnostic("Later warning", SourceDiagnosticSeverity.Warning, new SourceLocation(5, 1)),
+                new SourceDiagnostic("Earlier information", SourceDiagnosticSeverity.Information, new SourceLocation(1, 1))
             ];
             DiagnosticBag bag = [.. expected];
 
@@ -45,8 +45,7 @@ namespace Pug.Compilation.Tests
         [TestCase(SourceDiagnosticSeverity.Error, false)]
         public static void IsSuccess_ShouldDependOnErrorSeverity(SourceDiagnosticSeverity severity, bool expected)
         {
-            DiagnosticBag bag = new();
-            bag.Add(new SourceDiagnostic("Diagnostic", severity));
+            DiagnosticBag bag = [new SourceDiagnostic("Diagnostic", severity)];
 
             TemplateDiagnostics result = new(bag);
 
@@ -56,7 +55,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void IsSuccess_ShouldAcceptEmptyDiagnostics()
         {
-            TemplateDiagnostics result = new(new DiagnosticBag());
+            TemplateDiagnostics result = new([]);
 
             Assert.Multiple(() =>
             {
