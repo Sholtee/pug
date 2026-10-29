@@ -1,27 +1,48 @@
 # Runtime compilation
 
 The public runtime compilation API is in `Pug.Compilation`.
-`TemplateCompiler` compiles files, UTF-8 streams, and template text into
-reusable delegates. Model properties are bound when the template is compiled,
-so the model type is part of the compilation call:
+`TemplateCompiler` exposes `Compile<TModel>` and `GetDiagnostics<TModel>` for
+`TextReader` inputs, which remain open after the call. `TemplateCompilerTypedExtensions`
+adds typed UTF-8 stream, text, and file overloads, and
+`TemplateCompilerUntypedExtensions` adds model-free overloads for readers,
+streams, text, and files. Importing `Pug.Compilation` makes these extension
+methods available with the same `compiler.CompileText(...)` call syntax.
+
+Compilation returns results containing diagnostics and reusable delegates.
+Model properties are bound when the template is compiled, so the model type
+is part of the compilation call:
 
 ```csharp
 using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-AsyncRenderDelegate<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
+CompilationResult<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
-await page(output, new RenderingOptions<PageData> { Model = data });
+if (page.IsSuccess)
+    await page.RenderDelegate(output, new RenderingOptions<PageData> { Model = data });
 ```
+
+Pass an existing reader directly when your application already owns the source:
+
+```csharp
+using System.IO;
+
+using StringReader source = new("h1= Title");
+CompilationResult<PageData> page = compiler.Compile<PageData>(source);
+```
+
+The compiler reads from the reader's current position and leaves it open.
+The stream extensions also leave caller-supplied streams open.
 
 A template that does not use model data can be compiled without a type
 argument. Its renderer accepts non-generic `RenderingOptions` containing the filter
 registry:
 
 ```csharp
-AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
-await greeting(output, new RenderingOptions());
+CompilationResult greeting = compiler.CompileText("h1 Hello");
+if (greeting.IsSuccess)
+    await greeting.RenderDelegate(output, new RenderingOptions());
 ```
 
 Every `TemplateCompiler` compilation method accepts an optional cancellation
@@ -30,11 +51,24 @@ token. Cancelling compilation throws `OperationCanceledException`:
 ```csharp
 using System.Threading;
 
-AsyncRenderDelegate<PageData> page = compiler.CompileFile<PageData>
+CompilationResult<PageData> page = compiler.CompileFile<PageData>
 (
     "Views/Page.pug",
     cancellationToken
 );
+```
+
+Template errors return a failed result with a null `RenderDelegate` and `IsSuccess`
+set to false.
+You may check `Diagnostics` on either success or failure. Warnings do not prevent
+compilation.
+
+Use `GetDiagnostics`, `GetDiagnosticsText`, or `GetDiagnosticsFile` to check a
+stream, text, or file without producing a renderer. Generic overloads check
+against the supplied model type, including C# member and type errors:
+
+```csharp
+TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText<PageData>("h1= Title");
 ```
 
 ## Configure compilation
@@ -134,7 +168,7 @@ from that compilation; later source changes do not affect it. Reuse the delegate
 for subsequent renders. You can invoke it concurrently when its output streams,
 model objects, and filters are safe for concurrent use.
 
-Every compilation loads a new assembly, even for the same template name. PUG
+Every successful compilation loads a new assembly, even for the same template name. PUG
 does not cache compiled renderers, reload templates automatically, or unload
 compiled assemblies.
 
@@ -144,4 +178,4 @@ dynamic code generation is unavailable.
 
 Compiler diagnostics from embedded C# expressions and unbuffered statements
 are mapped back to their original Pug locations. See
-[diagnostics](diagnostics.md) for the exception and diagnostic model.
+[diagnostics](diagnostics.md) for the result and diagnostic model.

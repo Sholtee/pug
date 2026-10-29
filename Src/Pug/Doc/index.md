@@ -17,18 +17,22 @@ Studio Package Manager Console, and project-file instructions.
 
 ### Compile and render a template
 
-`TemplateCompiler` can compile template text, files, and UTF-8 streams into
-reusable asynchronous render delegates:
+`TemplateCompiler` and its typed and untyped extension methods compile template
+text, files, and UTF-8 streams into results containing diagnostics and reusable
+asynchronous render delegates:
 
 ```csharp
 using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-AsyncRenderDelegate greeting = compiler.CompileText("h1 Hello");
+CompilationResult greeting = compiler.CompileText("h1 Hello");
 
-string html = await greeting.RenderStringAsync(new RenderingOptions());
-// html is "<h1>Hello</h1>".
+if (greeting.IsSuccess)
+{
+    string html = await greeting.RenderDelegate.RenderStringAsync(new RenderingOptions());
+    // html is "<h1>Hello</h1>".
+}
 ```
 
 `RenderStringAsync` returns the complete rendered markup as a string. To write
@@ -51,10 +55,13 @@ properties are available directly in template expressions:
 public sealed record PageData(string Title);
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-AsyncRenderDelegate<PageData> page = compiler.CompileText<PageData>("h1= Title");
+CompilationResult<PageData> page = compiler.CompileText<PageData>("h1= Title");
 
-string html = await page.RenderStringAsync(new RenderingOptions<PageData> { Model = new PageData("Welcome") });
-// html is "<h1>Welcome</h1>".
+if (page.IsSuccess)
+{
+    string html = await page.RenderDelegate.RenderStringAsync(new RenderingOptions<PageData> { Model = new PageData("Welcome") });
+    // html is "<h1>Welcome</h1>".
+}
 ```
 
 Expressions are C#, not JavaScript. See [template data and C#](data-and-csharp.md)

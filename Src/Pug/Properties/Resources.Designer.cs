@@ -97,15 +97,6 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Compilation failed..
-        /// </summary>
-        internal static string Compiler_CompilationFailed {
-            get {
-                return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
         /// </summary>
         internal static string EachToken_InvalidVariableDeclarations {
@@ -246,15 +237,6 @@ namespace Pug.Properties {
         internal static string PugTemplateAttribute_InvalidMemberName {
             get {
                 return ResourceManager.GetString("PugTemplateAttribute_InvalidMemberName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Source contains errors..
-        /// </summary>
-        internal static string SourceException_Message {
-            get {
-                return ResourceManager.GetString("SourceException_Message", resourceCulture);
             }
         }
         

@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -74,7 +75,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(options);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
 
-            AsyncRenderDelegate render = compiler.Compile(source);
+            AsyncRenderDelegate render = compiler.Compile(source).RenderDelegate!;
 
             Assert.Multiple
             (
@@ -91,7 +92,7 @@ namespace Pug.Compilation.Tests
         {
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p= ElementName"));
 
-            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source);
+            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source).RenderDelegate!;
 
             Assert.Multiple
             (
@@ -106,20 +107,35 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_ShouldCompile()
         {
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text");
+            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text").RenderDelegate!;
 
             Assert.That(render, Is.Not.Null);
         }
 
         [Test]
-        public static void CompileText_CanceledTokenShouldStopCompilation()
+        public static void Compile_ShouldPropagateCancellation([Values] EntryPoint entryPoint, [Values] bool generic)
         {
             CancellationToken cancellationToken = new(canceled: true);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(It.IsAny<SourceDocument>())).Returns(() => new StringReader("p Text"));
+            TemplateCompiler compiler = new(TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
+            using MemoryStream source = new(Encoding.UTF8.GetBytes("p Text"));
+            using StringReader reader = new("p Text");
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
-            (
-                () => new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text", cancellationToken: cancellationToken)
-            )!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() =>
+            {
+                _ = (entryPoint, generic) switch
+                {
+                    (EntryPoint.Stream, true) => (TemplateDiagnostics) compiler.Compile<TemplateData>(source, cancellationToken: cancellationToken),
+                    (EntryPoint.Stream, false) => compiler.Compile(source, cancellationToken: cancellationToken),
+                    (EntryPoint.File, true) => compiler.CompileFile<TemplateData>("Entry.pug", cancellationToken),
+                    (EntryPoint.File, false) => compiler.CompileFile("Entry.pug", cancellationToken),
+                    (EntryPoint.Reader, true) => compiler.Compile<TemplateData>(reader, cancellationToken: cancellationToken),
+                    (EntryPoint.Reader, false) => compiler.Compile(reader, cancellationToken: cancellationToken),
+                    (_, true) => compiler.CompileText<TemplateData>("p Text", cancellationToken: cancellationToken),
+                    _ => compiler.CompileText("p Text", cancellationToken: cancellationToken)
+                };
+            })!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
@@ -127,7 +143,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_GenericShouldCompile()
         {
-            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
+            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName").RenderDelegate!;
 
             Assert.That(render, Is.Not.Null);
         }
@@ -140,7 +156,7 @@ namespace Pug.Compilation.Tests
 
             _ = compiler.CompileText("p First", document);
 
-            AsyncRenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document);
+            AsyncRenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document).RenderDelegate!;
 
             string actual = await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
@@ -211,7 +227,7 @@ namespace Pug.Compilation.Tests
                 "p File",
                 path =>
                 {
-                    AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path);
+                    AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path).RenderDelegate!;
 
                     Assert.That(render, Is.Not.Null);
                 }
@@ -226,7 +242,7 @@ namespace Pug.Compilation.Tests
                 "p= ElementName",
                 path =>
                 {
-                    AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path);
+                    AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path).RenderDelegate!;
 
                     Assert.That(render, Is.Not.Null);
                 }
@@ -244,8 +260,8 @@ namespace Pug.Compilation.Tests
                     TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
                     AsyncRenderDelegate<TemplateData>
-                        first = compiler.CompileFile<TemplateData>(path),
-                        second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path);
+                        first = compiler.CompileFile<TemplateData>(path).RenderDelegate!,
+                        second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path).RenderDelegate!;
 
                     Assert.That(second.Method.DeclaringType!.Assembly, Is.Not.SameAs(first.Method.DeclaringType!.Assembly));
                 }

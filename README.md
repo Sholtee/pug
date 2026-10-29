@@ -38,8 +38,7 @@ pug/
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
-|           |-- Compilation/               Runtime compilation API
-|           `-- Exceptions/                Public exception types
+|           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   `-- PugFiles/                      Templates compiled by the source generator during the build

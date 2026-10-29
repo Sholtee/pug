@@ -12,7 +12,6 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-    using Exceptions;
     using TestUtilities;
 
     internal static partial class TemplateCompilerTests
@@ -20,11 +19,12 @@ namespace Pug.Compilation.Tests
         #region Private
         private const string c_statementTemplate = "- string text = new('x', 3);\np= text";
 
-        private enum EntryPoint
+        internal enum EntryPoint
         {
             Text,
             Stream,
-            File
+            File,
+            Reader
         }
 
         private static async Task<string> CompileAndRender(TemplateCompiler compiler, string source, EntryPoint entryPoint)
@@ -32,14 +32,15 @@ namespace Pug.Compilation.Tests
             SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             using MemoryStream input = new(Encoding.UTF8.GetBytes(source));
 
-            AsyncRenderDelegate render = entryPoint switch
+            CompilationResult result = entryPoint switch
             {
                 EntryPoint.Stream => compiler.Compile(input, document),
                 EntryPoint.File => compiler.CompileFile(document.FilePath!),
                 _ => compiler.CompileText(source, document)
             };
 
-            return await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            return await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
         }
         #endregion
 
@@ -52,7 +53,7 @@ namespace Pug.Compilation.Tests
                 older = new(TestCompilationOptions.Default with { LanguageVersion = olderVersion }),
                 supported = new(TestCompilationOptions.Default with { LanguageVersion = requiredVersion });
 
-            Assert.ThrowsAsync<SourceException>(() => CompileAndRender(older, source, EntryPoint.Text));
+            Assert.That(older.CompileText(source).IsSuccess, Is.False);
 
             string html = await CompileAndRender(supported, source, EntryPoint.Text).ConfigureAwait(false);
 
@@ -82,7 +83,7 @@ namespace Pug.Compilation.Tests
                 SourceFactory = document => new StringReader(sources[Path.GetFileName(document.FilePath!)])
             };
 
-            Assert.ThrowsAsync<SourceException>(() => CompileAndRender(new TemplateCompiler(options), entry, EntryPoint.File));
+            Assert.That(new TemplateCompiler(options).CompileFile("Entry.pug").IsSuccess, Is.False);
 
             string html = await CompileAndRender(new TemplateCompiler(options with { LanguageVersion = "9.0" }), entry, EntryPoint.File).ConfigureAwait(false);
 

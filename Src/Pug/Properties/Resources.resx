@@ -207,12 +207,6 @@
   <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>
-  <data name="Compiler_CompilationFailed" xml:space="preserve">
-    <value>Compilation failed.</value>
-  </data>
-  <data name="SourceException_Message" xml:space="preserve">
-    <value>Source contains errors.</value>
-  </data>
   <data name="Parser_VoidElementContent" xml:space="preserve">
     <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>

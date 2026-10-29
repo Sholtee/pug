@@ -1,6 +1,12 @@
 {
   "Diagnostics": [
     {
+      "Code": "CS1503",
+      "Document": null,
+      "Line": null,
+      "Column": null
+    },
+    {
       "Code": "CS0103",
       "Document": "Elements.pug",
       "Line": 1,

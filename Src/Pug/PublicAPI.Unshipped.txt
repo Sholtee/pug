@@ -44,17 +44,11 @@ Pug.Compilation.IAssemblyLoader
 Pug.Compilation.IAssemblyLoader.Load(System.Reflection.Assembly! contextAssembly, System.IO.Stream! assemblyImage) -> System.Reflection.Assembly!
 Pug.Compilation.IAssemblyLoader.Resolve(System.Reflection.Assembly! contextAssembly, System.Reflection.AssemblyName! assemblyName) -> System.Reflection.Assembly!
 Pug.Compilation.TemplateCompiler
-Pug.Compilation.TemplateCompiler.Compile(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate!
-Pug.Compilation.TemplateCompiler.Compile<TModel>(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate<TModel>!
-Pug.Compilation.TemplateCompiler.CompileFile(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate!
-Pug.Compilation.TemplateCompiler.CompileFile<TModel>(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate<TModel>!
-Pug.Compilation.TemplateCompiler.CompileText(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate!
-Pug.Compilation.TemplateCompiler.CompileText<TModel>(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.AsyncRenderDelegate<TModel>!
+Pug.Compilation.TemplateCompiler.Options.get -> Pug.Compilation.CompilationOptions!
+Pug.Compilation.TemplateCompilerTypedExtensions
+Pug.Compilation.TemplateCompilerUntypedExtensions
+Pug.Compilation.TemplateCompiler.Compile<TModel>(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
 Pug.Compilation.TemplateCompiler.TemplateCompiler(Pug.Compilation.CompilationOptions! options) -> void
-Pug.Exceptions.CompilationException
-Pug.Exceptions.CompilationException.Errors.get -> System.Collections.Generic.IReadOnlyList<Microsoft.CodeAnalysis.Diagnostic!>!
-Pug.Exceptions.SourceException
-Pug.Exceptions.SourceException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
 Pug.AsyncRenderDelegateExtensions
 Pug.RenderingOptions.RenderingOptions() -> void
 Pug.RenderingOptions.RenderingOptions(Pug.RenderingOptions! original) -> void
@@ -87,7 +81,6 @@ static Pug.CodeGenerationOptions.Default.get -> Pug.CodeGenerationOptions!
 static Pug.CodeGenerationOptions.operator !=(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.CodeGenerationOptions.operator ==(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.Default.get -> Pug.Compilation.CompilationOptions!
-Pug.Exceptions.SourceException.SourceException(string! message, Pug.SourceLocation location, Pug.SourceDocument? document, System.Exception? innerException = null) -> void
 Pug.AsyncFilterDelegate
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.DataType.get -> System.Type!
@@ -123,7 +116,6 @@ Pug.TemplateSourceAttribute.Path.get -> string!
 Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
 static Pug.Compilation.CompilationOptions.operator !=(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.operator ==(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
-static Pug.Exceptions.SourceException.FromDiagnostics(System.Collections.Generic.IEnumerable<Pug.SourceDiagnostic!>! diagnostics, System.Exception? innerException = null) -> Pug.Exceptions.SourceException!
 static Pug.AsyncRenderDelegateExtensions.RenderStringAsync(this Pug.AsyncRenderDelegate! self, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask<string!>
 static Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(this Pug.AsyncRenderDelegate<TModel>! self, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask<string!>
 static Pug.RenderingOptions.operator !=(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
@@ -151,3 +143,43 @@ virtual Pug.RenderingOptions.Equals(Pug.RenderingOptions? other) -> bool
 virtual Pug.RenderingOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Pug.SourceLocation.Equals(object obj) -> bool
 ~override Pug.SourceLocation.ToString() -> string
+Pug.Compilation.TemplateCompiler.GetDiagnostics<TModel>(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateDiagnostics
+Pug.Compilation.TemplateDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
+virtual Pug.Compilation.TemplateDiagnostics.IsSuccess.get -> bool
+Pug.Compilation.CompilationResult
+Pug.Compilation.CompilationResult.RenderDelegate.get -> Pug.AsyncRenderDelegate?
+override Pug.Compilation.CompilationResult.IsSuccess.get -> bool
+Pug.Compilation.CompilationResult<TModel>
+Pug.Compilation.CompilationResult<TModel>.RenderDelegate.get -> Pug.AsyncRenderDelegate<TModel>?
+override Pug.Compilation.CompilationResult<TModel>.IsSuccess.get -> bool
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!)
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).Compile<TModel>(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+static Pug.Compilation.TemplateCompilerTypedExtensions.Compile<TModel>(this Pug.Compilation.TemplateCompiler! compiler, System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).CompileText<TModel>(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+static Pug.Compilation.TemplateCompilerTypedExtensions.CompileText<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).CompileFile<TModel>(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+static Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult<TModel>!
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnostics<TModel>(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics<TModel>(this Pug.Compilation.TemplateCompiler! compiler, System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnosticsText<TModel>(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerTypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnosticsFile<TModel>(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!)
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).Compile(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(this Pug.Compilation.TemplateCompiler! compiler, System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).Compile(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(this Pug.Compilation.TemplateCompiler! compiler, System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).CompileText(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText(this Pug.Compilation.TemplateCompiler! compiler, string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).CompileFile(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile(this Pug.Compilation.TemplateCompiler! compiler, string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.CompilationResult!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnostics(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(this Pug.Compilation.TemplateCompiler! compiler, System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnostics(System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(this Pug.Compilation.TemplateCompiler! compiler, System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnosticsText(string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText(this Pug.Compilation.TemplateCompiler! compiler, string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+Pug.Compilation.TemplateCompilerUntypedExtensions.extension(Pug.Compilation.TemplateCompiler!).GetDiagnosticsFile(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile(this Pug.Compilation.TemplateCompiler! compiler, string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!

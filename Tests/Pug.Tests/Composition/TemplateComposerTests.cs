@@ -18,7 +18,6 @@ using NUnit.Framework;
 namespace Pug.Composition.Tests
 {
     using Compilation;
-    using Exceptions;
     using Lexer;
     using TestUtilities;
 
@@ -715,7 +714,7 @@ namespace Pug.Composition.Tests
         {
             SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
             using StringReader reader = new("extends Parent.pug\nblock content\n  p First\nblock content\n  p Second");
-            SourceException providerError = new("Provider failed", new SourceLocation(2, 3), new SourceDocument("Parent.pug"));
+            IOException providerError = new("Provider failed");
             SourceDocument parent = new("Parent.pug", Path.GetFullPath("Parent.pug"));
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(parent)).Throws(providerError);

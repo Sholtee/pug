@@ -22,16 +22,14 @@ namespace Pug.Compilation.Tests
         private static MemoryStream CompileAssembly()
         {
             MemoryStream image = new();
-
-            Compiler.Emit
+            CSharpCompilation compilation = Compiler.CreateCompilation
             (
                 CSharpSyntaxTree.ParseText("public sealed class GeneratedType { }").GetCompilationUnitRoot(),
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
-                null,
-                image
+                null
             );
-
+            Assert.That(Compiler.TryEmit(compilation, image, new DiagnosticBag()), Is.True);
             return image;
         }
         #endregion

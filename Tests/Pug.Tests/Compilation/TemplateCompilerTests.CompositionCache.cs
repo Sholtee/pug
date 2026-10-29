@@ -44,10 +44,10 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));
 
-            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug");
+            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug").RenderDelegate!;
             sources["Entry.pug"] = "article\n  include Shared.pug\n";
             sources["Shared.pug"] = "p Changed\n";
-            AsyncRenderDelegate second = compiler.CompileFile("Entry.pug");
+            AsyncRenderDelegate second = compiler.CompileFile("Entry.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
                 secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
@@ -77,7 +77,7 @@ namespace Pug.Compilation.Tests
             (
                 CreateOptions(sources, out Dictionary<string, int> openCounts)
             );
-            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug"), second = compiler.CompileFile("Other.pug");
+            AsyncRenderDelegate first = compiler.CompileFile("Entry.pug").RenderDelegate!, second = compiler.CompileFile("Other.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
                 secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
@@ -103,9 +103,9 @@ namespace Pug.Compilation.Tests
             };
             CompilationOptions options = CreateOptions(sources, out Dictionary<string, int> openCounts);
 
-            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;
             sources["Shared.pug"] = "p Changed\n";
-            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
                 secondHtml = await second.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
@@ -140,8 +140,8 @@ namespace Pug.Compilation.Tests
             );
 
             AsyncRenderDelegate
-                first = compiler.CompileFile("Entry.pug"),
-                second = compiler.CompileFile("Other.pug");
+                first = compiler.CompileFile("Entry.pug").RenderDelegate!,
+                second = compiler.CompileFile("Other.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(renderingOptions).ConfigureAwait(false),
                 secondHtml = await second.RenderStringAsync(renderingOptions).ConfigureAwait(false);
@@ -174,9 +174,9 @@ namespace Pug.Compilation.Tests
                 static (content, _) => new ValueTask<string>(content)
             );
 
-            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;
             sources["Message.txt"] = "Changed literal";
-            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug");
+            AsyncRenderDelegate second = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(renderingOptions).ConfigureAwait(false),
                 secondHtml = await second.RenderStringAsync(renderingOptions).ConfigureAwait(false);
