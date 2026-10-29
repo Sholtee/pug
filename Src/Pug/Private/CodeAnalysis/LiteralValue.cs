@@ -14,5 +14,5 @@ namespace Pug.CodeAnalysis
     /// The default value represents null. Standard implicit conversions apply before a value enters
     /// its selected case, so narrower numeric values use the corresponding supported numeric type.
     /// </remarks>
-    internal union LiteralValue(int, double, bool, string?, Enum);
+    internal readonly union LiteralValue(int, double, bool, string?, Enum);
 }
