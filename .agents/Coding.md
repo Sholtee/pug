@@ -8,7 +8,25 @@ Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-s
 
 Use UTF-8, CRLF line endings, spaces for indentation, and four spaces per C# indentation level, as configured in `.editorconfig`.
 
-Use block-scoped namespaces. Place `using` directives outside the namespace, ordered alphabetically within groups: `System` namespaces first, then other namespaces, with a blank line between groups. Keep `using static` directives in a separate group after ordinary imports.
+Use block-scoped namespaces. Arrange namespace imports in this order:
+
+1. Outside the namespace declaration, place `System` and `System.*` imports first, in alphabetical order.
+2. After one empty line, place third-party namespace imports in alphabetical order, also outside the namespace declaration.
+3. Inside the current namespace declaration, place library namespace imports without the library prefix, indented one level and before type declarations. For example, inside `namespace Pug`, write `using Properties;` rather than `using Pug.Properties;`.
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+using Microsoft.CodeAnalysis;
+
+namespace Pug
+{
+    using Properties;
+}
+```
+
+Apply the same placement rules to `using static` directives, keeping them in a separate group after ordinary imports at the same scope.
 
 Place opening and closing braces for multiline blocks on their own lines, aligned with the declaration or control statement. Indent block contents one level. Keep simple auto-properties on one line.
 
