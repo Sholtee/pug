@@ -74,7 +74,9 @@ Keep parameter lists in method and constructor declarations on one line when the
 
 For a multiline declaration, use the same parenthesis layout as multiline invocations: opening parenthesis on the line after the name, one parameter per line indented one level, and closing parenthesis aligned with the opening parenthesis.
 
-Keep short method invocations on one line. When an invocation's argument list is split across multiple lines, place the opening parenthesis on its own line immediately after the invoked expression, place each argument on its own line indented one level, and place the closing parenthesis on its own line aligned with the opening parenthesis.
+Use a multiline argument list for any method or constructor invocation whose arguments contain another invocation, including calls inside lambda arguments. Also use a multiline argument list when an argument contains an object, collection, or `with` initializer, and expand that initializer across multiple lines. Apply these rules even when the expression would fit on one line. Keep short, simple invocations on one line when none of these rules apply.
+
+For a multiline argument list, place the opening parenthesis on its own line immediately after the invoked expression, place each argument on its own line indented one level, and place the closing parenthesis on its own line aligned with the opening parenthesis.
 
 For example:
 
@@ -86,23 +88,28 @@ Assert.That
 );
 ```
 
-Apply the same argument layout to multiline constructor calls and target-typed `new` expressions. Format nested calls recursively; each nested argument list adds one indentation level. Do not flatten a nested expression solely to reduce its line count.
+Apply the same argument layout to multiline constructor calls and target-typed `new` expressions. Format nested calls recursively; each nested multiline argument list adds one indentation level. A short expression-bodied lambda may keep its body on one line, while the enclosing invocation still follows the multiline argument rules. Do not flatten other nested expressions solely to reduce their line count.
 
-When a fluent call chain spans lines, put each continued `.Method` on its own line and align sibling calls at the same level. A chain continuing an inline initializer is indented one level beyond the declaration; a call following a multiline invocation aligns with that invocation's closing parenthesis. Keep the closing parenthesis and the semicolon together at the end of the chain.
+Always break fluent call chains across multiple lines, even when the entire chain would fit on one line. Put the receiver or initial call on the first line, then put each continued `.Method` on its own line and align sibling calls at the same level. A chain continuing an inline initializer is indented one level beyond the declaration; a call following a multiline invocation aligns with that invocation's closing parenthesis. Format each call's arguments according to the rules above; a short, simple call such as `.Throws(expected)` may keep its arguments on the method's line. Keep the closing parenthesis and the semicolon together at the end of the chain.
 
 ```csharp
-CompilationUnitSyntax unit = CompilationUnit()
-    .WithUsings
+sourceFactory
+    .Setup
     (
-        List(document.Usings.Select(UsingDirective))
+        factory => factory(It.IsAny<SourceDocument>())
     )
-    .WithMembers
-    (
-        SingletonList<MemberDeclarationSyntax>(declaration)
-    );
+    .Throws(expected);
+
+TemplateCompiler compiler = new
+(
+    TestCompilationOptions.Default with
+    {
+        SourceFactory = sourceFactory.Object
+    }
+);
 ```
 
-Keep short initializers and collection expressions on one line. For multiline object or collection initializers, place braces or brackets on their own lines, indent entries one level, and put each member assignment or element on its own line. Format nested calls and initializers at their corresponding indentation levels.
+Keep short initializers and collection expressions on one line unless the invocation-argument rules above require multiline layout. For multiline object, collection, or `with` initializers, place braces or brackets on their own lines, indent entries one level, and put each member assignment or element on its own line. Format nested calls and initializers at their corresponding indentation levels.
 
 ## Naming and Member Organization
 
