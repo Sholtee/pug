@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Text;
 
 using NUnit.Framework;
 
@@ -56,21 +57,28 @@ namespace Pug.Compilation.Tests
             });
         }
 
-        // The caller consumes the invalid "?" line before passing the reader to the compiler.
+        // The caller skips the invalid "?" line before passing the stream or reader to the compiler.
         // Success proves that only the remaining valid template is read.
         [Test]
-        public static void TemplateChecking_ShouldReadFromCurrentReaderPosition([Values] bool diagnosticsOnly, [Values] bool generic)
+        public static void TemplateChecking_ShouldReadFromCurrentSourcePosition([Values] bool diagnosticsOnly, [Values] bool generic, [Values] bool streamSource)
         {
-            using StringReader source = new("?\np Text");
-            source.ReadLine();
+            const string c_template = "?\np Text";
+            using MemoryStream stream = new(Encoding.UTF8.GetBytes(c_template));
+            using StringReader reader = new(c_template);
+            stream.Position = 2;
+            reader.ReadLine();
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
-            TemplateDiagnostics result = (diagnosticsOnly, generic) switch
+            TemplateDiagnostics result = (diagnosticsOnly, generic, streamSource) switch
             {
-                (true, true) => compiler.GetDiagnostics<TemplateData>(source),
-                (true, false) => compiler.GetDiagnostics(source),
-                (false, true) => compiler.Compile<TemplateData>(source),
-                _ => compiler.Compile(source)
+                (true, true, true) => compiler.GetDiagnostics<TemplateData>(stream),
+                (true, false, true) => compiler.GetDiagnostics(stream),
+                (false, true, true) => compiler.Compile<TemplateData>(stream),
+                (false, false, true) => compiler.Compile(stream),
+                (true, true, false) => compiler.GetDiagnostics<TemplateData>(reader),
+                (true, false, false) => compiler.GetDiagnostics(reader),
+                (false, true, false) => compiler.Compile<TemplateData>(reader),
+                _ => compiler.Compile(reader)
             };
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));

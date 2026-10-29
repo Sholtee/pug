@@ -141,11 +141,13 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileText_GenericShouldCompile()
+        public static async Task CompileText_GenericShouldCompile()
         {
-            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName").RenderDelegate!;
+            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
 
-            Assert.That(render, Is.Not.Null);
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That(result.RenderDelegate, Is.Not.Null);
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions<TemplateData> { Model = new TemplateData() }).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
         }
 
         [Test]
@@ -217,6 +219,21 @@ namespace Pug.Compilation.Tests
                     );
                 }
             );
+        }
+
+        // Emission succeeds before the configured loader throws, so the original loading exception
+        // must reach the caller rather than being converted into template diagnostics.
+        [Test]
+        public static void CompileText_ShouldPropagateAssemblyLoadFailure()
+        {
+            FileLoadException expected = new("Image unavailable");
+            Mock<IAssemblyLoader> loader = CreateLoaderMock();
+            loader.Setup(instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>())).Throws(expected);
+            TemplateCompiler compiler = new(TestCompilationOptions.Default with { AssemblyLoader = loader.Object });
+
+            FileLoadException actual = Assert.Throws<FileLoadException>(() => compiler.CompileText("p Text"))!;
+
+            Assert.That(actual, Is.SameAs(expected));
         }
 
         [Test]
