@@ -52,7 +52,7 @@ namespace Pug.Composition.Tests
             validator.TryAddReference(child, null, dependencies);
 
             bool accepted = validator.TryAddReference(repeated, directive, dependencies);
-            SourceDiagnostic diagnostic = diagnostics.First();
+            Diagnostic diagnostic = diagnostics.First();
 
             Assert.Multiple
             (
@@ -61,7 +61,8 @@ namespace Pug.Composition.Tests
                     Assert.That(accepted, Is.False);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(diagnostic.Message, Is.EqualTo("Circular template reference: Parent.pug -> Child.pug -> ParentAlias.pug"));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG020"));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(diagnostic.Location, Is.EqualTo(span.Start));
                     Assert.That(diagnostic.Document, Is.SameAs(child.Document));
                 }

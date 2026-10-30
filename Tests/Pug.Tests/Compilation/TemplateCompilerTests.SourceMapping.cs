@@ -37,7 +37,7 @@ namespace Pug.Compilation.Tests
         // Upstream diagnostics are reported before parser diagnostics, without sorting by location.
         // The result retains the complete diagnostic sequence.
         [Test]
-        public static void TemplateChecking_ShouldPreserveCollectedSourceDiagnostics([Values] bool diagnosticsOnly)
+        public static void TemplateChecking_ShouldPreserveCollectedDiagnostics([Values] bool diagnosticsOnly)
         {
             SourceDocument document = new("Diagnostics.pug", Path.GetFullPath("Diagnostics.pug"));
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default);
@@ -53,12 +53,12 @@ namespace Pug.Compilation.Tests
                     if (result is CompilationResult compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(3));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[]
                     {
-                        SourceDiagnosticOrigin.Lexer,
-                        SourceDiagnosticOrigin.Parser,
-                        SourceDiagnosticOrigin.Parser
+                        DiagnosticOrigin.Lexer,
+                        DiagnosticOrigin.Parser,
+                        DiagnosticOrigin.Parser
                     }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 1, 4 }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location?.Column), Is.EqualTo(new[] { 1, 10, 1 }));
@@ -95,13 +95,13 @@ namespace Pug.Compilation.Tests
                     if (result is CompilationResult compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(4));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[]
                     {
-                        SourceDiagnosticOrigin.Composition,
-                        SourceDiagnosticOrigin.Lexer,
-                        SourceDiagnosticOrigin.Parser,
-                        SourceDiagnosticOrigin.Parser
+                        DiagnosticOrigin.Composition,
+                        DiagnosticOrigin.Lexer,
+                        DiagnosticOrigin.Parser,
+                        DiagnosticOrigin.Parser
                     }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { document, fragment, fragment, document }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(1, 1), new SourceLocation(2, 10), new SourceLocation(3, 1) }));
@@ -128,7 +128,7 @@ namespace Pug.Compilation.Tests
             const string c_source = "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else";
 
             TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText(c_source, document) : compiler.CompileText(c_source, document);
-            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            Diagnostic diagnostic = result.Diagnostics.Single();
 
             Assert.Multiple
             (
@@ -138,8 +138,8 @@ namespace Pug.Compilation.Tests
                     if (result is CompilationResult compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(diagnostic.Document, Is.EqualTo(document));
                 }
@@ -176,7 +176,7 @@ namespace Pug.Compilation.Tests
 
             ExpectedDiagnostic[] actual = Order
             (
-                result.Diagnostics.Where(diagnostic => diagnostic.Severity == SourceDiagnosticSeverity.Error).Select
+                result.Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Select
                 (
                     static diagnostic => new ExpectedDiagnostic
                     (
@@ -194,7 +194,7 @@ namespace Pug.Compilation.Tests
                 if (result is CompilationResult compilation)
                     Assert.That(compilation.RenderDelegate, Is.Null);
 
-                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsParserError ? SourceDiagnosticOrigin.Lexer : SourceDiagnosticOrigin.Compilation));
+                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsParserError ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Compilation));
                 Assert.That(actual, Is.EqualTo(Order(expected.Diagnostics)), string.Join("\n", result.Diagnostics));
             });
         }

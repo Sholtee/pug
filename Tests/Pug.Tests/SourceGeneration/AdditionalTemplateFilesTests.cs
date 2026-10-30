@@ -192,7 +192,7 @@ namespace Pug.SourceGeneration.Tests
         )
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 
@@ -214,7 +214,7 @@ namespace Pug.SourceGeneration.Tests
         {
             AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
             Location fallback = Location.Create("declaration.cs", new TextSpan(0, 0), new LinePositionSpan());
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
 
             Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
         }
@@ -223,7 +223,7 @@ namespace Pug.SourceGeneration.Tests
         public static void GetLocation_UnavailableTextShouldUseFallback()
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", null)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
 
             Assert.That(files.GetLocation(diagnostic, Location.None), Is.SameAs(Location.None));
         }
@@ -308,10 +308,11 @@ namespace Pug.SourceGeneration.Tests
         {
             AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
             Location fallback = Location.Create("declaration.cs", new TextSpan(3, 2), new LinePositionSpan());
-            SourceDiagnostic diagnostic = new
+            Diagnostic diagnostic = new
             (
+                "TEST001",
                 "error",
-                SourceDiagnosticSeverity.Error,
+                DiagnosticSeverity.Error,
                 new SourceLocation(1, 1),
                 hasDocument ? new SourceDocument("In-memory") : null
             );
@@ -323,7 +324,7 @@ namespace Pug.SourceGeneration.Tests
         public static void GetLocation_EmptyTextShouldReturnStartOfFile()
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", string.Empty)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 
@@ -353,7 +354,7 @@ namespace Pug.SourceGeneration.Tests
         )
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 

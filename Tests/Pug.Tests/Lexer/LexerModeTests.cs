@@ -215,10 +215,10 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(".example"));
             DiagnosticBag diagnostics = new();
-            SourceDiagnostic
-                prior = new("Earlier error", SourceDiagnosticSeverity.Error),
-                first = new("Attempt warning", SourceDiagnosticSeverity.Warning),
-                second = new("Attempt error", SourceDiagnosticSeverity.Error);
+            Diagnostic
+                prior = new("TEST001", "Earlier error", DiagnosticSeverity.Error),
+                first = new("TEST001", "Attempt warning", DiagnosticSeverity.Warning),
+                second = new("TEST001", "Attempt error", DiagnosticSeverity.Error);
 
             diagnostics.Add(prior);
             Mock<TryTokenizeDelegate<ClassToken>> tryTokenize = new(MockBehavior.Strict);
@@ -241,7 +241,7 @@ namespace Pug.Lexer.Tests
             Assert.That
             (
                 diagnostics,
-                Is.EqualTo(new[] { prior, first, second }).Using<SourceDiagnostic>((actual, expected) => ReferenceEquals(actual, expected))
+                Is.EqualTo(new[] { prior, first, second }).Using<Diagnostic>((actual, expected) => ReferenceEquals(actual, expected))
             );
             tryTokenize.Verify
             (

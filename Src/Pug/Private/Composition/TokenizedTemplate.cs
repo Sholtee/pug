@@ -111,7 +111,7 @@ namespace Pug.Composition
                 }
 
                 if (token is ExtendsToken invalidExtends)
-                    diagnostics.AddCompositionError(Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
+                    diagnostics.AddCompositionError(DiagnosticCode.InvalidExtends, Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
 
                 Add(token);
             }
@@ -287,7 +287,7 @@ namespace Pug.Composition
         /// <remarks>
         /// Replacement preserves this snapshot; the composer owns merging diagnostics from referenced sources.
         /// </remarks>
-        public IReadOnlyCollection<SourceDiagnostic> Diagnostics { get; }
+        public IReadOnlyCollection<Diagnostic> Diagnostics { get; }
 
         /// <summary>
         /// Gets whether this source's diagnostics contain no errors, regardless of errors from other sources.

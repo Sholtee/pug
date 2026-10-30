@@ -10,6 +10,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.CodeAnalysis.Tests
 {
     [TestFixture]
@@ -23,13 +26,13 @@ namespace Pug.CodeAnalysis.Tests
                 replacementLocation = Location.Create("replacement.cs", new TextSpan(), new LinePositionSpan()),
                 additionalLocation = Location.Create("additional.cs", new TextSpan(), new LinePositionSpan());
             ImmutableDictionary<string, string?> properties = ImmutableDictionary<string, string?>.Empty.Add("Key", "Value");
-            Diagnostic original = Diagnostic.Create
+            RoslynDiagnostic original = RoslynDiagnostic.Create
             (
                 "TEST001",
                 "Tests",
                 "Message",
-                DiagnosticSeverity.Warning,
-                DiagnosticSeverity.Info,
+                RoslynDiagnosticSeverity.Warning,
+                RoslynDiagnosticSeverity.Info,
                 true,
                 2,
                 true,
@@ -42,7 +45,7 @@ namespace Pug.CodeAnalysis.Tests
                 properties
             );
 
-            Diagnostic actual = original.WithLocation(replacementLocation);
+            RoslynDiagnostic actual = original.WithLocation(replacementLocation);
 
             Assert.Multiple
             (

@@ -482,6 +482,7 @@ namespace Pug.Parser
 
                 Diagnostics.AddParserError
                 (
+                    DiagnosticCode.ExpectedToken,
                     string.Format
                     (
                         Resources.Culture,
@@ -507,6 +508,7 @@ namespace Pug.Parser
             if (token is not ErrorToken)
                 Diagnostics.AddParserError
                 (
+                    DiagnosticCode.UnexpectedToken,
                     string.Format
                     (
                         Resources.Culture,

@@ -17,6 +17,9 @@ using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Compilation;
@@ -73,9 +76,9 @@ namespace Pug.SourceGeneration.Tests
 
         private static GeneratorDriver Run(GeneratorDriver driver, CSharpCompilation compilation)
         {
-            driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
+            driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
-            Assert.That(diagnostics.Concat(augmented.GetDiagnostics()).Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty);
+            Assert.That(diagnostics.Concat(augmented.GetDiagnostics()).Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty);
 
             return driver;
         }
@@ -85,7 +88,7 @@ namespace Pug.SourceGeneration.Tests
             DependencyCollector dependencies = new(new AssemblyReferenceProvider());
             dependencies.AddType(typeof(PugTemplateAttribute));
             dependencies.AddType(typeof(PugTestData));
-            return [..dependencies.MetadataReferences];
+            return [.. dependencies.MetadataReferences];
         }
         #endregion
 
@@ -141,7 +144,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 compilation,
                 out Microsoft.CodeAnalysis.Compilation? augmented,
-                out ImmutableArray<Diagnostic> generatorDiagnostics
+                out ImmutableArray<RoslynDiagnostic> generatorDiagnostics
             );
 
             using MemoryStream output = new();
@@ -150,7 +153,7 @@ namespace Pug.SourceGeneration.Tests
             string errors = string.Join
             (
                 Environment.NewLine,
-                generatorDiagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                generatorDiagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
             );
 
             Assert.Multiple
@@ -158,7 +161,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty, errors);
-                    Assert.That(generatorDiagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty, errors);
+                    Assert.That(generatorDiagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty, errors);
                     Assert.That(emit.Success, Is.True, errors);
                 }
             );

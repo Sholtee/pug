@@ -92,13 +92,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
+                    Assert.That(error.Code, Is.EqualTo("PUG014"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -110,7 +111,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
         }
@@ -122,7 +123,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("p\n  using System;"));
             source.Consume(4);
 
-            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 15)));
         }
@@ -192,13 +193,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out SourceDiagnostic error);
+            _ = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "using")));
+                    Assert.That(error.Code, Is.EqualTo("PUG007"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

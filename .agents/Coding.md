@@ -99,10 +99,9 @@ For a multiline argument list, place the opening parenthesis on its own line imm
 For example:
 
 ```csharp
-Assert.That
+results.Add
 (
-    actual,
-    Is.EqualTo(expected)
+    CreateResult(value)
 );
 ```
 
@@ -125,6 +124,14 @@ TemplateCompiler compiler = new
         SourceFactory = sourceFactory.Object
     }
 );
+```
+
+NUnit constraint assertions are an exception to the nested-invocation and fluent-chain layout rules above. Keep short, readable `Assert.That(actual, constraint)` assertions on one line, including simple calls in the actual value and fluent NUnit constraints. Keep long or complex assertions, block lambdas, and initializer arguments expanded; `Assert.Multiple` blocks retain their normal multiline layout.
+
+```csharp
+Assert.That(error.Code, Is.EqualTo("PUG005"));
+Assert.That(code.ToCode(), Is.EqualTo(expected));
+Assert.That(actual, Is.GreaterThan(0).And.LessThan(10));
 ```
 
 Keep short initializers and collection expressions on one line unless the invocation-argument rules above require multiline layout. For multiline object, collection, or `with` initializers, place braces or brackets on their own lines, indent entries one level, and put each member assignment or element on its own line. Format nested calls and initializers at their corresponding indentation levels.

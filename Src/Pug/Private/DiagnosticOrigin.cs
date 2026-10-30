@@ -1,5 +1,5 @@
 /********************************************************************************
-* SourceDiagnosticOrigin.cs                                                     *
+* DiagnosticOrigin.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -8,7 +8,7 @@ namespace Pug
     /// <summary>
     /// Identifies the pipeline stage that produced a source diagnostic.
     /// </summary>
-    internal enum SourceDiagnosticOrigin : byte
+    internal enum DiagnosticOrigin : byte
     {
         /// <summary>The diagnostic was created without an explicit origin.</summary>
         Unknown = 0,

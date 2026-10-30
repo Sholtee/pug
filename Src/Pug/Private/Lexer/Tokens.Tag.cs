@@ -45,6 +45,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.MultipleTagNamespaceSeparators,
                     Resources.TagToken_MultipleNamespaceSeparators,
                     source.GetLocation(additionalNamespaceSeparator),
                     source.Document

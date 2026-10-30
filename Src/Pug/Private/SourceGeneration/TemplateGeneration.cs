@@ -16,6 +16,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration
 {
     using ASTLowerer;
@@ -32,15 +35,15 @@ namespace Pug.SourceGeneration
     internal sealed record TemplateGeneration(AdditionalTemplateFiles TemplateFiles, CSharpParseOptions ParseOptions, LoweringRequest Request, string GenerationKey) : IHasDiagnostics
     {
         #region Private
-        private IReadOnlyCollection<Diagnostic> MapDiagnostics(IEnumerable<SourceDiagnostic> diagnostics) =>
+        private IReadOnlyCollection<RoslynDiagnostic> MapDiagnostics(IEnumerable<Diagnostic> diagnostics) =>
         [
             .. diagnostics.Select
             (
-                diagnostic => Diagnostic.Create
+                diagnostic => RoslynDiagnostic.Create
                 (
                     GeneratorDiagnostics.TemplateFailure,
                     TemplateFiles.GetLocation(diagnostic, Location.None),
-                    (DiagnosticSeverity) diagnostic.Severity,
+                    (RoslynDiagnosticSeverity) diagnostic.Severity,
                     null,
                     null,
                     diagnostic.Message
@@ -50,7 +53,7 @@ namespace Pug.SourceGeneration
 
         private TemplateGeneration ReportError(DiagnosticDescriptor descriptor, string message) => this with
         {
-            Diagnostics = [Diagnostic.Create(descriptor, Location.None, DiagnosticSeverity.Error, null, null, message)]
+            Diagnostics = [RoslynDiagnostic.Create(descriptor, Location.None, RoslynDiagnosticSeverity.Error, null, null, message)]
         };
 
         // Preserve the generation state without copying the lazy equality key.
@@ -192,7 +195,7 @@ namespace Pug.SourceGeneration
         /// Gets the composition and parsing diagnostics, if any. Diagnostics without a source
         /// location are attached to each export declaration during source output.
         /// </summary>
-        public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
+        public IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; init; }
 
         /// <summary>
         /// Gets the lowered template implementation, if available.
@@ -215,7 +218,7 @@ namespace Pug.SourceGeneration
         [MemberNotNullWhen(true, nameof(Template))]
         public bool IsValid =>
             Template is not null &&
-            Diagnostics?.Any(static d => d.Severity is DiagnosticSeverity.Error) is not true;
+            Diagnostics?.Any(static d => d.Severity is RoslynDiagnosticSeverity.Error) is not true;
 
         /// <summary>
         /// Indicates whether the template has lowered successfully without error.

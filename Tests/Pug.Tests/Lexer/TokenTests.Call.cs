@@ -217,9 +217,10 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+            Assert.That(error.Code, Is.EqualTo("PUG005"));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 12)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
@@ -257,7 +258,7 @@ namespace Pug.Lexer.Tests
                 errorLocation = source.GetLocation(remainingStart),
                 endLocation = source.GetLocation(input.Length);
 
-            SourceDiagnostic error = AssertLexingError(source);
+            Diagnostic error = AssertLexingError(source);
 
             Assert.That(error.Message, Does.Contain(nameof(EosToken)));
             foreach (string expectedTokenName in LayoutToken.ExpectedTokenNames)
@@ -318,7 +319,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("+list("));
 
-            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
@@ -330,7 +331,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("+list(items,, count)"));
 
-            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
             Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 13)));

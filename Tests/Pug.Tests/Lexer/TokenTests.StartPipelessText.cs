@@ -126,13 +126,14 @@ namespace Pug.Lexer.Tests
             LexerState state = CreateStateFor(source);
             state.Indentation.IndentCharacter = indentCharacter;
 
-            SourceDiagnostic error = AssertReportsError<StartPipelessTextToken>(state);
+            Diagnostic error = AssertReportsError<StartPipelessTextToken>(state);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, errorColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

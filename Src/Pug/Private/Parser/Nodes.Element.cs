@@ -277,6 +277,7 @@ namespace Pug.Parser
             )
                 parser.Diagnostics.AddParserError
                 (
+                    DiagnosticCode.VoidElementContent,
                     string.Format(CultureInfo.InvariantCulture, Resources.Parser_VoidElementContent, ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText),
                     result.Source.Start,
                     result.Source.Document

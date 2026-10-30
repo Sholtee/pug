@@ -9,8 +9,8 @@ namespace Pug.Parser
     {
         extension(DiagnosticBag self)
         {
-            public void AddParserError(string message, SourceLocation? location = null, SourceDocument? document = null) =>
-                self.AddError(SourceDiagnosticOrigin.Parser, message, location, document);
+            public void AddParserError(DiagnosticCode code, string message, SourceLocation? location = null, SourceDocument? document = null) =>
+                self.AddError(DiagnosticOrigin.Parser, code, message, location, document);
         }
     }
 }

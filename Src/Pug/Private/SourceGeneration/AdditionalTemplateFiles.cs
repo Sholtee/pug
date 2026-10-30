@@ -111,7 +111,7 @@ namespace Pug.SourceGeneration
         /// is unknown or unavailable. The generator supplies the template declaration location as the fallback.
         /// </returns>
         /// <remarks>The diagnostic's line and column are clamped to the source file's bounds.</remarks>
-        public Location GetLocation(SourceDiagnostic diagnostic, Location fallback)
+        public Location GetLocation(Diagnostic diagnostic, Location fallback)
         {
             if (diagnostic.Location is not { } location || diagnostic.Document?.FilePath is not { } path || !TryGet(path, out AdditionalTemplateFile file) || file.Text is not { } text)
                 return fallback;

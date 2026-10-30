@@ -147,13 +147,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<EachToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<EachToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.EachToken_InvalidVariableDeclarations));
+                    Assert.That(error.Code, Is.EqualTo("PUG009"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -168,13 +169,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<EachToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<EachToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.EachToken_MissingInKeyword));
+                    Assert.That(error.Code, Is.EqualTo("PUG010"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -189,13 +191,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -280,7 +283,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("each (Item item) in items[`" + lineBreak + "    0"));
 
-            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AssertTokenizesWithError<EachToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 6)));
         }

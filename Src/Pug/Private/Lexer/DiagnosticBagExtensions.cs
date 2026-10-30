@@ -9,8 +9,8 @@ namespace Pug.Lexer
     {
         extension(DiagnosticBag self)
         {
-            public void AddLexerError(string message, SourceLocation? location = null, SourceDocument? document = null) =>
-                self.AddError(SourceDiagnosticOrigin.Lexer, message, location, document);
+            public void AddLexerError(DiagnosticCode code, string message, SourceLocation? location = null, SourceDocument? document = null) =>
+                self.AddError(DiagnosticOrigin.Lexer, code, message, location, document);
         }
     }
 }

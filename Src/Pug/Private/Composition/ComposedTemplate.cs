@@ -20,7 +20,7 @@ namespace Pug.Composition
     (
         IReadOnlyList<Token>? tokens,
         IReadOnlyCollection<NameSyntax> usings,
-        IReadOnlyList<SourceDiagnostic> diagnostics,
+        IReadOnlyList<Diagnostic> diagnostics,
         IReadOnlyCollection<TemplateReference> dependencies,
         DoctypeToken? declaredDoctype = null
     )
@@ -52,7 +52,7 @@ namespace Pug.Composition
         /// <summary>
         /// Gets the diagnostics collected during this composition, in discovery order.
         /// </summary>
-        public IReadOnlyList<SourceDiagnostic> Diagnostics { get; } = diagnostics;
+        public IReadOnlyList<Diagnostic> Diagnostics { get; } = diagnostics;
 
         /// <summary>
         /// Gets the source references encountered during composition, including the entry source and any missing sources.
@@ -64,6 +64,6 @@ namespace Pug.Composition
         /// Gets whether composition produced complete tokens without errors. Warnings do not invalidate a template.
         /// </summary>
         [MemberNotNullWhen(true, nameof(Tokens))]
-        public bool IsValid { get; } = tokens is not null && !diagnostics.Any(static diagnostic => diagnostic.Severity is SourceDiagnosticSeverity.Error);
+        public bool IsValid { get; } = tokens is not null && !diagnostics.Any(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error);
     }
 }

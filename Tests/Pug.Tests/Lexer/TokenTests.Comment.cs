@@ -156,13 +156,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("// comment\n" + content));
 
-            SourceDiagnostic error = AssertReportsError<RenderedCommentToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<RenderedCommentToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(line, 2)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -347,7 +348,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("//- comment\n" + content));
 
-            SourceDiagnostic error = AssertReportsError<SilentCommentToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<SilentCommentToken>(CreateStateFor(source));
 
             Assert.Multiple
             (

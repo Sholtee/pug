@@ -141,13 +141,13 @@ namespace Pug.Lexer.Tests
             {
                 JsonArray errors = [];
 
-                foreach (SourceDiagnostic diagnostic in diagnostics)
+                foreach (Diagnostic diagnostic in diagnostics)
                 {
                     errors.Add(new JsonObject
                     {
-                        [nameof(SourceDiagnostic.Severity)] = diagnostic.Severity.ToString(),
-                        [nameof(SourceDiagnostic.Message)] = diagnostic.Message,
-                        [nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions)
+                        [nameof(Diagnostic.Severity)] = diagnostic.Severity.ToString(),
+                        [nameof(Diagnostic.Message)] = diagnostic.Message,
+                        [nameof(Diagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions)
                     });
                 }
 

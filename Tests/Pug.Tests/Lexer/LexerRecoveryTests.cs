@@ -154,7 +154,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(diagnostics.Select(diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2, 3 }));
                     Assert.That(diagnostics.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
-                    Assert.That(diagnostics.All(diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(diagnostics.All(diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.True);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(3));
                 }
             );
@@ -222,7 +222,7 @@ namespace Pug.Lexer.Tests
                         Is.EqualTo(new[] { new SourceLocation(4, 4), new SourceLocation(6, 1) })
                     );
                     Assert.That(diagnostics.All(diagnostic => ReferenceEquals(diagnostic.Document, document)), Is.True);
-                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.True);
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(2));
                 }
             );

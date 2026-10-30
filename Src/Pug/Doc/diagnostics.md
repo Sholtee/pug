@@ -5,14 +5,14 @@ Check `IsSuccess` before using `RenderDelegate`. Template and C# errors produce
 a failed result with a null renderer; warnings do not prevent success.
 
 Every result contains an immutable `Diagnostics` list in reporting order.
-Each `SourceDiagnostic` includes its message, severity, and optional diagnostic
-code, document, and one-based template location. C# diagnostics that cannot be
+Each `Diagnostic` includes a code, message, and severity, plus an
+optional document and one-based template location. C# diagnostics that cannot be
 mapped to a template remain in the list with a null location and document.
 
 ```csharp
 CompilationResult result = compiler.CompileText("p= MissingValue");
 
-foreach (SourceDiagnostic diagnostic in result.Diagnostics)
+foreach (Diagnostic diagnostic in result.Diagnostics)
     Console.WriteLine($"{diagnostic.Code}: {diagnostic.Message}");
 
 if (result.IsSuccess)
@@ -54,3 +54,61 @@ loading or other infrastructure failures still throw ordinary exceptions.
 
 Source documents from C# compiler diagnostics include the template's logical
 name, but their physical `FilePath` is not available.
+
+## Diagnostic codes
+
+Use `Code` to identify a diagnostic without depending on its message text. PUG
+codes have stable meanings: `PUG0xx` identifies regular template diagnostics, and
+`PUG9xx` identifies diagnostics reported by the source generator. C# compilation
+diagnostics keep their original Roslyn codes, such as `CS0103`.
+
+```csharp
+if (diagnostic.Code == "PUG019")
+    Console.WriteLine("Check the included file's path.");
+```
+
+### Source-generator codes
+
+These codes appear in build diagnostics from source generation. Template-processing
+failures use `PUG903`; see [source generation](source-generation.md#build-diagnostics)
+for the surrounding build behavior.
+
+| Code | Meaning | Example |
+| --- | --- | --- |
+| `PUG901` | A source-generator declaration or its resolved template path is invalid. | An export name of `class` is a C# keyword. |
+| `PUG902` | The source generator cannot read an entry template from AdditionalFiles. | `Page.pug` is declared as an export but omitted from `AdditionalFiles`. |
+| `PUG903` | Template processing fails during source generation. | `include Missing.pug` references an unavailable dependency. |
+| `PUG904` | Source-generator configuration is invalid. | `MSBuildProjectDirectory` is missing or is not an absolute path. |
+| `PUG905` | Multiple generated templates use the same export name. | Two template declarations both export `Page`. |
+
+### Runtime template codes
+
+These codes appear in `Diagnostic.Code` from runtime compilation and
+diagnostic queries.
+
+| Code | Meaning | Example |
+| --- | --- | --- |
+| `PUG001` | A required template token is missing or cannot be read. | `?` appears at the start of a template line. |
+| `PUG002` | Indentation mixes spaces and tabs. | A line's indentation contains a space followed by a tab. |
+| `PUG003` | An outdent does not match an earlier indentation level. | A line outdents from four spaces to two without an enclosing two-space level. |
+| `PUG004` | The unsupported `&attributes` syntax is used. | `div&attributes(attrs)`. |
+| `PUG005` | Embedded C# expression syntax is invalid. | `p= 1 +`. |
+| `PUG006` | An extends declaration is indented beneath another construct. | `extends Base.pug` is indented beneath `div`. |
+| `PUG007` | A keyword is missing its required value. | `if` appears without a condition. |
+| `PUG008` | Mixin parameters contain unsupported declarations. | `mixin list(ref string item)`. |
+| `PUG009` | An each loop has invalid variable declarations. | `each () in items`. |
+| `PUG010` | An each loop is missing the in keyword after its variable declarations. | `each (Item item) of items`. |
+| `PUG011` | A tag name contains more than one namespace separator. | `svg:path:extra`. |
+| `PUG012` | Text contains a lone carriage return. | A text line ends with `\r` instead of `\n` or `\r\n`. |
+| `PUG013` | Unbuffered code does not contain valid C# statements. | `- var value =;`. |
+| `PUG014` | A using directive contains an invalid C# namespace name. | `using Foo..Bar`. |
+| `PUG015` | A token is not valid at its position in the template. | `div#first#second` declares two element IDs. |
+| `PUG016` | A void element declares content. | `br Text`. |
+| `PUG017` | The requested entry template cannot be resolved. | `Missing.pug` is requested as the entry template but is unavailable. |
+| `PUG018` | The parent template named by extends cannot be resolved. | `extends Missing.pug` references an unavailable parent. |
+| `PUG019` | An included source cannot be resolved. | `include Missing.pug` references an unavailable source. |
+| `PUG020` | Template includes or inheritance form a reference cycle. | `A.pug` includes `B.pug`, which includes `A.pug`. |
+| `PUG021` | An inherited block declaration names a block absent from the parent. | `block sidebar` targets a name the parent template does not declare. |
+| `PUG022` | A block declaration appears where template inheritance is not available. | A standalone template declares `block content` without `extends`. |
+| `PUG023` | An included template declares a doctype. | An included template contains `doctype html`. |
+| `PUG024` | An extends declaration is repeated or appears outside the template preamble. | `extends Base.pug` appears after `p Hello`. |

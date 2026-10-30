@@ -28,7 +28,7 @@ namespace Pug.Compilation
         /// <summary>
         /// Gets an immutable snapshot of the diagnostics in reporting order, including warnings on success.
         /// </summary>
-        public IReadOnlyList<SourceDiagnostic> Diagnostics { get; }
+        public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
         /// <summary>
         /// Gets whether checking completed without error diagnostics. Warnings do not prevent success.

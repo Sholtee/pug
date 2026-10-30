@@ -42,17 +42,20 @@ namespace Pug.Composition
         /// </summary>
         private void ReportSourceResolutionFailure(string filePath, SourceDocument? document, ValueToken<string>? reference)
         {
+            (DiagnosticCode code, string messageFormat) = reference switch
+            {
+                null => (DiagnosticCode.SourceResolutionFailed, Resources.TemplateComposer_SourceResolutionFailed),
+                ExtendsToken => (DiagnosticCode.ExtendsSourceResolutionFailed, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed),
+                _ => (DiagnosticCode.IncludeSourceResolutionFailed, Resources.TemplateTokenReader_IncludeSourceResolutionFailed)
+            };
+
             diagnostics.AddCompositionError
             (
+                code,
                 string.Format
                 (
                     Resources.Culture,
-                    reference switch
-                    {
-                        null => Resources.TemplateComposer_SourceResolutionFailed,
-                        ExtendsToken => Resources.TemplateTokenReader_ExtendsSourceResolutionFailed,
-                        _ => Resources.TemplateTokenReader_IncludeSourceResolutionFailed
-                    },
+                    messageFormat,
                     reference?.Value ?? Path.GetFileName(filePath)
                 ),
                 reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
@@ -160,7 +163,7 @@ namespace Pug.Composition
 
                 // Lexer damage is structurally bounded. Invalid inheritance declarations are not:
                 // never choose a parent or reinterpret the fragment after a composition error.
-                if (!result.IsValid && result.Diagnostics.Any(static diagnostic => diagnostic is { Origin: SourceDiagnosticOrigin.Composition, Severity: SourceDiagnosticSeverity.Error }))
+                if (!result.IsValid && result.Diagnostics.Any(static diagnostic => diagnostic is { Origin: DiagnosticOrigin.Composition, Severity: DiagnosticSeverity.Error }))
                     return false;
 
                 if (reference is not null && result.IsValid)
@@ -260,6 +263,7 @@ namespace Pug.Composition
                     {
                         diagnostics.AddCompositionError
                         (
+                            DiagnosticCode.UnexpectedIncludedDoctype,
                             Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
                             doctype.SourceSpan.Start,
                             doctype.SourceSpan.Document
@@ -337,6 +341,7 @@ namespace Pug.Composition
                     BlockSlot block = template.Blocks[0];
                     diagnostics.AddCompositionError
                     (
+                        DiagnosticCode.UnexpectedBlock,
                         Resources.TemplateTokenReader_UnexpectedBlock,
                         block.Declaration.SourceSpan.Start,
                         block.Declaration.SourceSpan.Document

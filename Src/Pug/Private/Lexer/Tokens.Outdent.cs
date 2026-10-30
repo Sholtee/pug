@@ -30,6 +30,7 @@ namespace Pug.Lexer
 
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InconsistentIndentation,
                     string.Format
                     (
                         Resources.Culture,

@@ -111,6 +111,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
                     Assert.That(diagnostics.ToReadOnlyList()[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DoctypeToken))));
+                    Assert.That(diagnostics.ToReadOnlyList()[0].Code, Is.EqualTo("PUG015"));
                     Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(token.SourceSpan.Start));
                 }
             );
@@ -235,9 +236,10 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBody()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("while condition");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("while condition");
 
             Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+            Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
             Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
         }
     }

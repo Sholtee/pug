@@ -68,7 +68,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("AndAttributesToken_Unsupported", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Dynamic assemblies cannot be used as compilation references..
         /// </summary>

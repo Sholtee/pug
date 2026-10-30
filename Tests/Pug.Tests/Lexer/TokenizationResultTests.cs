@@ -23,7 +23,7 @@ namespace Pug.Lexer.Tests
             (
                 (state, output) =>
                 {
-                    SourceDiagnostic diagnostic = new("Composite error", SourceDiagnosticSeverity.Error, state.Source.Location, state.Source.Document);
+                    Diagnostic diagnostic = new("TEST001", "Composite error", DiagnosticSeverity.Error, state.Source.Location, state.Source.Document);
                     state.Diagnostics.Add(diagnostic);
                     TextToken.TryTokenize(state, out TextToken token);
                     output.Add(token);
@@ -110,7 +110,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(""));
             DiagnosticBag diagnostics = new();
-            SourceDiagnostic diagnostic = new("Composite error", SourceDiagnosticSeverity.Error);
+            Diagnostic diagnostic = new("TEST001", "Composite error", DiagnosticSeverity.Error);
             Token
                 first = new TextToken { Value = "x", SourceSpan = default },
                 second = new EosToken { SourceSpan = default };
@@ -191,13 +191,13 @@ namespace Pug.Lexer.Tests
 
             _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
 
-            SourceDiagnostic diagnostic = diagnostics.Single();
+            Diagnostic diagnostic = diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostic.Message, Is.EqualTo("Composite error"));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

@@ -108,13 +108,14 @@ namespace Pug.Lexer.Tests
 
             SourceLocation tokenEnd = GetLineEndLocation(source, input);
 
-            UnlessToken token = AssertTokenizesWithError<UnlessToken>(CreateStateFor(source), out SourceDiagnostic error);
+            UnlessToken token = AssertTokenizesWithError<UnlessToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(tokenEnd));
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
                     // A malformed expression still consumes its complete logical line.
@@ -131,7 +132,7 @@ namespace Pug.Lexer.Tests
 
             SourceLocation tokenEnd = GetLineEndLocation(source, input);
 
-            UnlessToken token = AssertTokenizesWithError<UnlessToken>(CreateStateFor(source), out SourceDiagnostic error);
+            UnlessToken token = AssertTokenizesWithError<UnlessToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (

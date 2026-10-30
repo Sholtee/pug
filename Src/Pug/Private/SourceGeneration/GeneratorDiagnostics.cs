@@ -5,6 +5,8 @@
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration
 {
     using Properties;
@@ -14,24 +16,24 @@ namespace Pug.SourceGeneration
     /// </summary>
     internal static class GeneratorDiagnostics
     {
-        private static DiagnosticDescriptor CreateDescriptor(string id, string messageResourceName) => new
+        private static DiagnosticDescriptor CreateDescriptor(DiagnosticCode code, string messageResourceName) => new
         (
-            id,
+            code.ToCode(),
             new LocalizableResourceString(nameof(Resources.SourceGenerator_DiagnosticTitle), Resources.ResourceManager, typeof(Resources)),
             new LocalizableResourceString(messageResourceName, Resources.ResourceManager, typeof(Resources)),
             "Pug.SourceGeneration",
-            DiagnosticSeverity.Error,
+            RoslynDiagnosticSeverity.Error,
             isEnabledByDefault: true
         );
 
-        public static DiagnosticDescriptor InvalidDeclaration { get; } = CreateDescriptor("PUG001", nameof(Resources.SourceGenerator_DiagnosticMessage));
+        public static DiagnosticDescriptor InvalidDeclaration { get; } = CreateDescriptor(DiagnosticCode.InvalidDeclaration, nameof(Resources.SourceGenerator_DiagnosticMessage));
 
-        public static DiagnosticDescriptor MissingInput { get; } = CreateDescriptor("PUG002", nameof(Resources.SourceGenerator_MissingInput));
+        public static DiagnosticDescriptor MissingInput { get; } = CreateDescriptor(DiagnosticCode.MissingInput, nameof(Resources.SourceGenerator_MissingInput));
 
-        public static DiagnosticDescriptor TemplateFailure { get; } = CreateDescriptor("PUG003", nameof(Resources.SourceGenerator_DiagnosticMessage));
+        public static DiagnosticDescriptor TemplateFailure { get; } = CreateDescriptor(DiagnosticCode.TemplateFailure, nameof(Resources.SourceGenerator_DiagnosticMessage));
 
-        public static DiagnosticDescriptor InvalidConfiguration { get; } = CreateDescriptor("PUG004", nameof(Resources.SourceGenerator_DiagnosticMessage));
+        public static DiagnosticDescriptor InvalidConfiguration { get; } = CreateDescriptor(DiagnosticCode.InvalidConfiguration, nameof(Resources.SourceGenerator_DiagnosticMessage));
 
-        public static DiagnosticDescriptor DuplicateExport { get; } = CreateDescriptor("PUG005", nameof(Resources.SourceGenerator_DuplicateExport));
+        public static DiagnosticDescriptor DuplicateExport { get; } = CreateDescriptor(DiagnosticCode.DuplicateExport, nameof(Resources.SourceGenerator_DuplicateExport));
     }
 }

@@ -89,7 +89,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldScopeDiagnosticsToCurrentCall([Values] bool useReader, [Values] bool useCache, [Values] bool invalidSource)
         {
             SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
-            SourceDiagnostic previous = new("Previous error", SourceDiagnosticSeverity.Error);
+            Diagnostic previous = new("TEST001", "Previous error", DiagnosticSeverity.Error);
             DiagnosticBag diagnostics = [previous];
             string source = invalidSource ? "block content\n  p Content" : "p Content";
             using StringReader reader = new(source);
@@ -254,6 +254,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Failed to resolve included template \"Child\"."));
+                    Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG019"));
                     Assert.That(template.Diagnostics.Single().Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(template.Dependencies.Select(static dependency => dependency.Document?.FilePath), Does.Contain(childPath));
                 }
@@ -279,6 +280,7 @@ namespace Pug.Composition.Tests
 
             Assert.That(template.IsValid, Is.False);
             Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
+            Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG020"));
             sourceFactory.VerifyNoOtherCalls();
         }
 
@@ -383,7 +385,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                 }
             );
         }
@@ -538,9 +540,10 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG017"));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                 }
             );
 
@@ -552,7 +555,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldReportEmptyEntryPathResolutionFailure()
         {
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
-            SourceDiagnostic previous = new("Previous error", SourceDiagnosticSeverity.Error);
+            Diagnostic previous = new("TEST001", "Previous error", DiagnosticSeverity.Error);
             DiagnosticBag diagnostics = [previous];
 
             ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object, diagnostics);
@@ -621,7 +624,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                 }
             );
 
@@ -744,7 +747,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens!, Is.Null);
                     Assert.That(result.Diagnostics.Count, Is.GreaterThanOrEqualTo(1));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(lexingFailure ? SourceDiagnosticOrigin.Lexer : SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(lexingFailure ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Composition));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Parent.pug" }));
                 }
             );
@@ -771,7 +774,8 @@ namespace Pug.Composition.Tests
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve extended template \"Parent.pug\"."));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG018"));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -1060,6 +1064,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG022"));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
                     Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
@@ -1086,7 +1091,8 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Tokens, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG024"));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(document));
                 }
@@ -1228,7 +1234,17 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 usings,
-                Is.EquivalentTo(File.ReadAllLines(Path.Combine(FixtureDirectory(category, fixture), "Expected.Usings.txt")))
+                Is.EquivalentTo
+                (
+                    File.ReadAllLines
+                    (
+                        Path.Combine
+                        (
+                            FixtureDirectory(category, fixture),
+                            "Expected.Usings.txt"
+                        )
+                    )
+                )
             );
         }
 

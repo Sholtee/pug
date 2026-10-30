@@ -62,15 +62,19 @@ recovery is possible, it continues checking the template for independent errors
 so you can fix several problems in one edit. A template with errors produces no
 renderer; warnings alone do not prevent generation.
 
-Use the diagnostic ID to identify the problem:
+Source-generator diagnostics use the `PUG9xx` range. Use the diagnostic ID to
+identify the problem:
 
 | ID | What to check |
 | --- | --- |
-| `PUG001` | Attribute path, data type, or export name is invalid. |
-| `PUG002` | The entry template is missing from `AdditionalFiles` or cannot be read. |
-| `PUG003` | A template, include, or extension failed to compile. The diagnostic points to the PUG file when its location is available. |
-| `PUG004` | Generator configuration is invalid, including a missing absolute project directory. |
-| `PUG005` | An export name is declared more than once. |
+| `PUG901` | Attribute path, data type, or export name is invalid. |
+| `PUG902` | The entry template is missing from `AdditionalFiles` or cannot be read. |
+| `PUG903` | A template, include, or extension failed to compile. The diagnostic points to the PUG file when its location is available. |
+| `PUG904` | Generator configuration is invalid, including a missing absolute project directory. |
+| `PUG905` | An export name is declared more than once. |
+
+See the [diagnostic code reference](diagnostics.md#source-generator-codes) for
+examples of each build diagnostic.
 
 ## Reference multiple template assemblies
 

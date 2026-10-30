@@ -212,13 +212,14 @@ namespace Pug.Parser.Tests
         [TestCase("div(id=\"first\" id=\"second\")", nameof(AttributeToken), 16)]
         public static void Parse_ShouldRejectMultipleIds(string input, string tokenName, int column)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics(input);
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -330,7 +331,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRejectMeaningfulVoidElementContent([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values("", "doctype html\n", "doctype custom\n")] string preamble)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics(preamble + name + "\n  span Body");
+            Diagnostic[] diagnostics = AssertParseDiagnostics(preamble + name + "\n  span Body");
 
             Assert.Multiple
             (
@@ -338,7 +339,8 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(1));
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, name)));
-                    Assert.That(diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG016"));
+                    Assert.That(diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics[0].Document, Is.EqualTo(TestDocument));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(preamble.Length is 0 ? 1 : 2, 1)));
                 }
@@ -352,7 +354,7 @@ namespace Pug.Parser.Tests
         [TestCase("p #[img Inline]")]
         public static void Parse_ShouldRejectVoidContentAcrossBodyForms(string input)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics(input);
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
             Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img")));
         }

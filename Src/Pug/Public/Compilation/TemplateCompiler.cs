@@ -47,7 +47,7 @@ namespace Pug.Compilation
     ///     await greeting.RenderDelegate(output, new RenderingOptions());
     ///
     /// TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText&lt;PageData&gt;("h1= Title");
-    /// foreach (SourceDiagnostic diagnostic in diagnostics.Diagnostics)
+    /// foreach (Diagnostic diagnostic in diagnostics.Diagnostics)
     ///     Console.WriteLine(diagnostic.Message);
     /// </code>
     /// </example>

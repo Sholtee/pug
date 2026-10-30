@@ -48,6 +48,7 @@ namespace Pug.Lexer
                 {
                     state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.UnsupportedLineEnding,
                         Resources.TextToken_UnsupportedLineEnding,
                         source.GetLocation(textEnd),
                         source.Document

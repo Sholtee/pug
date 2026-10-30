@@ -95,6 +95,7 @@ namespace Pug.Lexer
                 {
                     state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.MixedIndentation,
                         Resources.IndentToken_MixedIndentation,
                         source.GetLocation(offset + lineBreakLength + matchingIndents),
                         source.Document

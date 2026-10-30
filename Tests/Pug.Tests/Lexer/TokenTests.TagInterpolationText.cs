@@ -101,13 +101,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("text\rnext]"));
 
-            SourceDiagnostic error = AssertReportsError<TagInterpolationTextToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<TagInterpolationTextToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+                    Assert.That(error.Code, Is.EqualTo("PUG012"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 5)));
                 }
             );

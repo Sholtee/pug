@@ -21,13 +21,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<AndAttributesToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AndAttributesToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.AndAttributesToken_Unsupported));
+                    Assert.That(error.Code, Is.EqualTo("PUG004"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
@@ -80,7 +81,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertLexingError(source);
+            Diagnostic error = AssertLexingError(source);
 
             Assert.Multiple
             (

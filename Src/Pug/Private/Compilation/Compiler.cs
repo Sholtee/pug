@@ -12,6 +12,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.Compilation
 {
     using CodeAnalysis;
@@ -22,9 +24,9 @@ namespace Pug.Compilation
     /// </summary>
     internal static class Compiler
     {
-        private static void AddDiagnostics(IEnumerable<Diagnostic> source, DiagnosticBag diagnostics)
+        private static void AddDiagnostics(IEnumerable<RoslynDiagnostic> source, DiagnosticBag diagnostics)
         {
-            foreach (Diagnostic diagnostic in source)
+            foreach (RoslynDiagnostic diagnostic in source)
             {
                 SourceLocation? location = null;
                 SourceDocument? document = null;
@@ -37,10 +39,16 @@ namespace Pug.Compilation
 
                 diagnostics.Add
                 (
-                    new SourceDiagnostic(diagnostic.GetMessage(Resources.Culture), (SourceDiagnosticSeverity) diagnostic.Severity, location, document)
+                    new Diagnostic
+                    (
+                        diagnostic.Id,
+                        diagnostic.GetMessage(Resources.Culture),
+                        (DiagnosticSeverity) diagnostic.Severity,
+                        location,
+                        document
+                    )
                     {
-                        Code = diagnostic.Id,
-                        Origin = SourceDiagnosticOrigin.Compilation
+                        Origin = DiagnosticOrigin.Compilation
                     }
                 );
             }

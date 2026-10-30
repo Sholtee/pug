@@ -13,9 +13,9 @@ override Pug.RenderingOptions<TModel>.<Clone>$() -> Pug.RenderingOptions!
 override Pug.RenderingOptions<TModel>.Equals(object? obj) -> bool
 override Pug.RenderingOptions<TModel>.GetHashCode() -> int
 override Pug.RenderingOptions<TModel>.ToString() -> string!
-override Pug.SourceDiagnostic.Equals(object? obj) -> bool
-override Pug.SourceDiagnostic.GetHashCode() -> int
-override Pug.SourceDiagnostic.ToString() -> string!
+override Pug.Diagnostic.Equals(object? obj) -> bool
+override Pug.Diagnostic.GetHashCode() -> int
+override Pug.Diagnostic.ToString() -> string!
 override Pug.SourceDocument.Equals(object? obj) -> bool
 override Pug.SourceDocument.GetHashCode() -> int
 override Pug.SourceDocument.ToString() -> string!
@@ -57,21 +57,19 @@ Pug.RenderingOptions<TModel>.RenderingOptions() -> void
 Pug.RenderingOptionsExtensions
 Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!)
 Pug.RenderingOptionsExtensions.extension<TOptions>(TOptions!).WithFilter(string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> TOptions!
-Pug.SourceDiagnostic
-Pug.SourceDiagnostic.<Clone>$() -> Pug.SourceDiagnostic!
-Pug.SourceDiagnostic.Code.get -> string?
-Pug.SourceDiagnostic.Code.init -> void
-Pug.SourceDiagnostic.Document.get -> Pug.SourceDocument?
-Pug.SourceDiagnostic.Equals(Pug.SourceDiagnostic? other) -> bool
-Pug.SourceDiagnostic.Location.get -> Pug.SourceLocation?
-Pug.SourceDiagnostic.Message.get -> string!
-Pug.SourceDiagnostic.Severity.get -> Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnostic.SourceDiagnostic(string! message, Pug.SourceDiagnosticSeverity severity, Pug.SourceLocation? location = null, Pug.SourceDocument? document = null) -> void
-Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnosticSeverity.Error = 3 -> Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnosticSeverity.Hidden = 0 -> Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnosticSeverity.Information = 1 -> Pug.SourceDiagnosticSeverity
-Pug.SourceDiagnosticSeverity.Warning = 2 -> Pug.SourceDiagnosticSeverity
+Pug.Diagnostic
+Pug.Diagnostic.<Clone>$() -> Pug.Diagnostic!
+Pug.Diagnostic.Code.get -> string!
+Pug.Diagnostic.Document.get -> Pug.SourceDocument?
+Pug.Diagnostic.Equals(Pug.Diagnostic? other) -> bool
+Pug.Diagnostic.Location.get -> Pug.SourceLocation?
+Pug.Diagnostic.Message.get -> string!
+Pug.Diagnostic.Severity.get -> Pug.DiagnosticSeverity
+Pug.DiagnosticSeverity
+Pug.DiagnosticSeverity.Error = 3 -> Pug.DiagnosticSeverity
+Pug.DiagnosticSeverity.Hidden = 0 -> Pug.DiagnosticSeverity
+Pug.DiagnosticSeverity.Information = 1 -> Pug.DiagnosticSeverity
+Pug.DiagnosticSeverity.Warning = 2 -> Pug.DiagnosticSeverity
 Pug.SourceDocument.<Clone>$() -> Pug.SourceDocument!
 Pug.SourceDocument.Deconstruct(out string! Name, out string? FilePath) -> void
 Pug.SourceDocument.Equals(Pug.SourceDocument? other) -> bool
@@ -123,8 +121,8 @@ static Pug.RenderingOptions.operator ==(Pug.RenderingOptions? left, Pug.Renderin
 static Pug.RenderingOptions<TModel>.operator !=(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool
 static Pug.RenderingOptions<TModel>.operator ==(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool
 static Pug.RenderingOptionsExtensions.WithFilter<TOptions>(this TOptions! options, string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> TOptions!
-static Pug.SourceDiagnostic.operator !=(Pug.SourceDiagnostic? left, Pug.SourceDiagnostic? right) -> bool
-static Pug.SourceDiagnostic.operator ==(Pug.SourceDiagnostic? left, Pug.SourceDiagnostic? right) -> bool
+static Pug.Diagnostic.operator !=(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
+static Pug.Diagnostic.operator ==(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
 static Pug.SourceDocument.operator !=(Pug.SourceDocument? left, Pug.SourceDocument? right) -> bool
 static Pug.SourceDocument.operator ==(Pug.SourceDocument? left, Pug.SourceDocument? right) -> bool
 static Pug.SourceLocation.operator !=(Pug.SourceLocation left, Pug.SourceLocation right) -> bool
@@ -145,7 +143,7 @@ virtual Pug.RenderingOptions.PrintMembers(System.Text.StringBuilder! builder) ->
 ~override Pug.SourceLocation.ToString() -> string
 Pug.Compilation.TemplateCompiler.GetDiagnostics<TModel>(System.IO.TextReader! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
 Pug.Compilation.TemplateDiagnostics
-Pug.Compilation.TemplateDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.SourceDiagnostic!>!
+Pug.Compilation.TemplateDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Pug.Diagnostic!>!
 virtual Pug.Compilation.TemplateDiagnostics.IsSuccess.get -> bool
 Pug.Compilation.CompilationResult
 Pug.Compilation.CompilationResult.RenderDelegate.get -> Pug.AsyncRenderDelegate?

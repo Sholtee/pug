@@ -55,13 +55,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireLoopBody()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("each (Item item) in items");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("each (Item item) in items");
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
@@ -72,7 +73,7 @@ namespace Pug.Parser.Tests
         [TestCase("else if ready")]
         public static void Parse_ShouldSkipDependentBranchesAfterMissingLoopBody(string alternative)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "each (Item item) in items\n" + alternative + "\n  else\np Valid\nelse"
             );
@@ -86,6 +87,7 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(5, 1)));
                     Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics[1].Code, Is.EqualTo("PUG015"));
                 }
             );
         }
@@ -94,7 +96,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRecoverWithinTrustworthyBodies()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "each (Item item) in items\n  else\nelse\n  else\np Valid\nelse"
             );
@@ -107,7 +109,7 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(4, 3)));
                     Assert.That(diagnostics[2].Location, Is.EqualTo(new SourceLocation(6, 1)));
-                    Assert.That(diagnostics, Has.All.Property(nameof(SourceDiagnostic.Message)).EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics, Has.All.Property(nameof(Diagnostic.Message)).EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
         }

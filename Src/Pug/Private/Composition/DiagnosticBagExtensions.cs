@@ -9,13 +9,8 @@ namespace Pug.Composition
     {
         extension(DiagnosticBag self)
         {
-            public void AddCompositionError(string message, SourceLocation? location = null, SourceDocument? document = null) => self.Add
-            (
-                new SourceDiagnostic(message, SourceDiagnosticSeverity.Error, location, document)
-                {
-                    Origin = SourceDiagnosticOrigin.Composition
-                }
-            );
+            public void AddCompositionError(DiagnosticCode code, string message, SourceLocation? location = null, SourceDocument? document = null) =>
+                self.AddError(DiagnosticOrigin.Composition, code, message, location, document);
         }
     }
 }

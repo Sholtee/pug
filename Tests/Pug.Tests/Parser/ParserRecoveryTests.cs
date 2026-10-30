@@ -35,7 +35,7 @@ namespace Pug.Parser.Tests
         private static DiagnosticBag CreateDiagnostics(ComposedTemplate source)
         {
             DiagnosticBag diagnostics = new();
-            foreach (SourceDiagnostic diagnostic in source.Diagnostics)
+            foreach (Diagnostic diagnostic in source.Diagnostics)
                 diagnostics.Add(diagnostic);
             return diagnostics;
         }
@@ -121,8 +121,8 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(document, Is.Null);
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(lines));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Parser));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(s_document));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Has.All.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
@@ -146,8 +146,8 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(5));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Parser));
-                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Document), Has.All.SameAs(s_document));
                     Assert.That(diagnostics.Skip(1).Select(static diagnostic => (diagnostic.Location!.Value, diagnostic.Message)), Is.EquivalentTo(new[]
                     {
@@ -207,6 +207,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")));
+                    Assert.That(diagnostics.Last().Code, Is.EqualTo("PUG016"));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
                 }
             );
@@ -223,7 +224,7 @@ namespace Pug.Parser.Tests
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
             Assert.That(document, Is.Null);
 
-            SourceDiagnostic contentError = diagnostics.Single(diagnostic => diagnostic.Message == string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"));
+            Diagnostic contentError = diagnostics.Single(diagnostic => diagnostic.Message == string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"));
 
             Assert.Multiple
             (
@@ -232,8 +233,8 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(contentError.Location, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(contentError.Document, Is.EqualTo(s_document));
-                    Assert.That(contentError.Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
-                    Assert.That(contentError.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(contentError.Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(contentError.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                 }
             );
         }
@@ -308,7 +309,7 @@ namespace Pug.Parser.Tests
         {
             ComposedTemplate source = Compose(prefix + "\np#first#second");
             Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
-            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
@@ -320,8 +321,9 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Last().Code, Is.EqualTo("PUG015"));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(laterLine, 8)));
                 }
             );
@@ -350,6 +352,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
                     Assert.That(diagnostics.First().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics.First().Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
                 }
             );
@@ -377,7 +380,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
                 }
             );
         }
@@ -467,7 +470,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 3, 4, 5 }));
-                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
                 }
             );
         }
@@ -500,7 +503,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(4, 8)));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
                 }
@@ -532,7 +535,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(2, 8)));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
                 }
@@ -553,7 +556,7 @@ namespace Pug.Parser.Tests
         {
             ComposedTemplate source = Compose(prefix + "\nelse\n  div#first#second");
             Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
-            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
@@ -565,7 +568,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(diagnosticLine, 12)));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.EqualTo(s_document));
@@ -622,7 +625,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
                     Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(WhenToken))));
                 }
@@ -663,7 +666,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
                 }
             );
@@ -702,7 +705,7 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(diagnostics.Count, Is.EqualTo(3));
                     Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { SourceDiagnosticOrigin.Lexer, SourceDiagnosticOrigin.Parser, SourceDiagnosticOrigin.Parser }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser, DiagnosticOrigin.Parser }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { childDocument, childDocument, entryDocument }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 10), new SourceLocation(2, 10) }));
                     Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
@@ -723,12 +726,12 @@ namespace Pug.Parser.Tests
         [Test]
         public static void TryParse_ShouldAppendIndependentErrorAfterCompositionDamage()
         {
-            SourceDiagnostic
-                warning = new("Earlier warning", SourceDiagnosticSeverity.Warning, new SourceLocation(7, 2), s_document) { Origin = SourceDiagnosticOrigin.Lexer },
-                failure = new("Include unavailable", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), s_document) { Origin = SourceDiagnosticOrigin.Composition };
+            Diagnostic
+                warning = new("TEST001", "Earlier warning", DiagnosticSeverity.Warning, new SourceLocation(7, 2), s_document) { Origin = DiagnosticOrigin.Lexer },
+                failure = new("TEST001", "Include unavailable", DiagnosticSeverity.Error, new SourceLocation(1, 1), s_document) { Origin = DiagnosticOrigin.Composition };
             ComposedTemplate independent = Compose("\n?\ndiv#first#second");
             Assert.That(independent.Diagnostics, Has.Count.EqualTo(1));
-            SourceDiagnostic lexerFailure = independent.Diagnostics[0];
+            Diagnostic lexerFailure = independent.Diagnostics[0];
             ComposedTemplate source = new
             (
                 [
@@ -752,9 +755,9 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics.ElementAt(0), Is.SameAs(warning));
                     Assert.That(diagnostics.ElementAt(1), Is.SameAs(lexerFailure));
                     Assert.That(diagnostics.ElementAt(2), Is.SameAs(failure));
-                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is SourceDiagnosticSeverity.Error).Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { SourceDiagnosticOrigin.Lexer, SourceDiagnosticOrigin.Composition, SourceDiagnosticOrigin.Parser }));
-                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(SourceDiagnosticOrigin.Parser));
-                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error).Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Composition, DiagnosticOrigin.Parser }));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 10)));
                     Assert.That(diagnostics.Last().Document, Is.SameAs(s_document));
                     Assert.That(source.Diagnostics, Is.EqualTo(new[] { warning, lexerFailure, failure }));
@@ -768,7 +771,7 @@ namespace Pug.Parser.Tests
         [TestCase(true)]
         public static void TryParse_ShouldRejectUnavailableSource(bool canceled)
         {
-            SourceDiagnostic failure = new("Unavailable", SourceDiagnosticSeverity.Error) { Origin = SourceDiagnosticOrigin.Composition };
+            Diagnostic failure = new("TEST001", "Unavailable", DiagnosticSeverity.Error) { Origin = DiagnosticOrigin.Composition };
             ComposedTemplate source = new(null, [], [failure], []);
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
@@ -792,7 +795,7 @@ namespace Pug.Parser.Tests
         public static void TryParse_ShouldReturnNoDocumentWhenCallerBagAlreadyHasErrors()
         {
             ComposedTemplate source = Compose("p Valid");
-            SourceDiagnostic failure = new("Earlier error", SourceDiagnosticSeverity.Error) { Origin = SourceDiagnosticOrigin.Composition };
+            Diagnostic failure = new("TEST001", "Earlier error", DiagnosticSeverity.Error) { Origin = DiagnosticOrigin.Composition };
             DiagnosticBag diagnostics = new();
             diagnostics.Add(failure);
 
@@ -813,7 +816,7 @@ namespace Pug.Parser.Tests
         public static void TryParse_ShouldPreserveWarningsWhileReturningCompleteDocument()
         {
             ComposedTemplate content = Compose("using System.Text\nhtml\n  body\n    p Content");
-            SourceDiagnostic warning = new("Earlier warning", SourceDiagnosticSeverity.Warning) { Origin = SourceDiagnosticOrigin.Composition };
+            Diagnostic warning = new("TEST001", "Earlier warning", DiagnosticSeverity.Warning) { Origin = DiagnosticOrigin.Composition };
             ComposedTemplate source = new(content.Tokens, content.Usings, [warning], content.Dependencies);
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 

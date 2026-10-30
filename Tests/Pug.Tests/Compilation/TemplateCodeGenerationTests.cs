@@ -13,6 +13,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Compilation.Tests
 {
     using ASTLowerer;
@@ -107,7 +109,7 @@ namespace Pug.Compilation.Tests
                 () => string.Join
                 (
                     Environment.NewLine,
-                    result.Diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    result.Diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
                 )
             );
         }

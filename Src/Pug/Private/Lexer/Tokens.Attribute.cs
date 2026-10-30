@@ -95,7 +95,13 @@ namespace Pug.Lexer
             // remains responsible for requiring EndAttributesToken, so an unclosed attribute list still fails.
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
             {
-                state.Diagnostics.AddLexerError(Resources.ValueToken_InvalidExpression, source.GetLocation(offset), source.Document);
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InvalidExpression,
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(offset),
+                    source.Document
+                );
                 return TokenizationResult.Error;
             }
 

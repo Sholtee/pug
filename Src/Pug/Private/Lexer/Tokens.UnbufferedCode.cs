@@ -12,6 +12,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Lexer
 {
     using Properties;
@@ -25,33 +27,38 @@ namespace Pug.Lexer
         #region Private
         private const string c_nestedIndentation = "  ";
 
-        private static bool TryParseStatements(
+        private static bool TryParseStatements
+        (
             LexerState state,
-            string value,
             int valueStart,
             int tokenEnd,
-            [NotNullWhen(true)] out List<CSharpSyntax<StatementSyntax>>? statements)
+            bool isBlock,
+            [NotNullWhen(true)] out List<CSharpSyntax<StatementSyntax>>? statements
+        )
         {
-            const string
-                c_blockPrefix = "{\n",
-                c_blockSuffix = "\n}";
+            const string c_blockPrefix = "{\n";
 
             statements = null;
             SourceReader source = state.Source;
 
+            // A PUG line terminates inline unbuffered code. Put the synthetic
+            // terminator on its own line so a trailing C# comment cannot consume it.
             BlockSyntax body = (BlockSyntax) SyntaxFactory.ParseStatement
             (
-                string.Concat(c_blockPrefix, value, c_blockSuffix),
+                string.Concat
+                (
+                    c_blockPrefix,
+                    // Preserve indentation and line endings so Roslyn's character offsets
+                    // map directly back to the consumed source.
+                    source.Read(valueStart, tokenEnd - valueStart).ToString(),
+                    isBlock ? "\n}" : "\n;\n}"
+                ),
                 offset: 0,
                 options: state.ParseOptions,
                 consumeFullText: true
             );
 
-            Diagnostic? error = body
-                .GetDiagnostics()
-                .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error);
-
-            if (error is not null)
+            if (body.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error) is { } error)
             {
                 // The parsed value preserves the source character-for-character. Subtract
                 // only the wrapper prefix and clamp parser-only suffix diagnostics to the
@@ -62,15 +69,43 @@ namespace Pug.Lexer
                     tokenEnd
                 );
 
-                state.Diagnostics.AddLexerError(Resources.UnbufferedCodeToken_InvalidCode, source.GetLocation(errorOffset), source.Document);
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InvalidUnbufferedCode,
+                    Resources.UnbufferedCodeToken_InvalidCode,
+                    source.GetLocation(errorOffset),
+                    source.Document
+                );
                 return false;
             }
 
-            statements =
-            [
-                ..body.Statements.Select
+            // Exclude only the parser-only empty statement left when inline code
+            // already supplied its terminator.
+            int statementCount = body.Statements.Count;
+            if (!isBlock && body.Statements[^1] is EmptyStatementSyntax)
+                statementCount--;
+
+            // Comment-only inline input becomes empty after excluding the synthetic
+            // terminator. Report empty inline input at its start and blocks at their end.
+            if (statementCount is 0)
+            {
+                state.Diagnostics.AddLexerError
                 (
-                    statement => new CSharpSyntax<StatementSyntax>
+                    DiagnosticCode.InvalidUnbufferedCode,
+                    Resources.UnbufferedCodeToken_InvalidCode,
+                    source.GetLocation(isBlock ? tokenEnd : valueStart),
+                    source.Document
+                );
+                return false;
+            }
+
+            statements = new List<CSharpSyntax<StatementSyntax>>(statementCount);
+            for (int index = 0; index < statementCount; index++)
+            {
+                StatementSyntax statement = body.Statements[index];
+                statements.Add
+                (
+                    new CSharpSyntax<StatementSyntax>
                     (
                         statement,
                         new SourceSpan
@@ -80,8 +115,8 @@ namespace Pug.Lexer
                             source.GetLocation(Math.Min(valueStart + statement.Span.End - c_blockPrefix.Length, tokenEnd))
                         )
                     )
-                )
-            ];
+                );
+            }
             return true;
         }
 
@@ -159,42 +194,18 @@ namespace Pug.Lexer
             else
                 tokenEnd = valueStart + source.ReadUntil(valueStart, c_lineBreakCharacters).Length;
 
-            // Preserve indentation and line endings so Roslyn's character offsets
-            // map directly back to the consumed source.
-            string value = source.Read(valueStart, tokenEnd - valueStart).ToString();
-
-            // A PUG line terminates inline unbuffered code. Put the synthetic
-            // terminator on its own line so a trailing C# comment cannot consume it.
-            if (!isBlock)
-                value = string.Concat(value, "\n;");
-
-            if (!TryParseStatements
+            if
             (
-                state,
-                value,
-                valueStart,
-                tokenEnd,
-                out List<CSharpSyntax<StatementSyntax>>? statements
-            ))
-                return TokenizationResult.Error;
-
-            // Remove only the parser-only empty statement left when inline code
-            // already supplied its terminator.
-            if (!isBlock && statements[^1].Syntax is EmptyStatementSyntax)
-                statements.RemoveAt(statements.Count - 1);
-
-            // Comment-only inline input becomes empty after removing the synthetic
-            // terminator. Report empty inline input at its start and blocks at their end.
-            if (statements.Count is 0)
-            {
-                state.Diagnostics.AddLexerError
+                !TryParseStatements
                 (
-                    Resources.UnbufferedCodeToken_InvalidCode,
-                    source.GetLocation(isBlock ? tokenEnd : valueStart),
-                    source.Document
-                );
+                    state,
+                    valueStart,
+                    tokenEnd,
+                    isBlock,
+                    out List<CSharpSyntax<StatementSyntax>>? statements
+                )
+            )
                 return TokenizationResult.Error;
-            }
 
             token = new UnbufferedCodeToken
             {

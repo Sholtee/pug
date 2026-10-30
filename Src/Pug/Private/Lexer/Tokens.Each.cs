@@ -10,6 +10,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Lexer
 {
     using Properties;
@@ -43,6 +45,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidEachVariableDeclarations,
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start),
                     source.Document
@@ -61,10 +64,11 @@ namespace Pug.Lexer
                 consumeFullText: false
             );
 
-            if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error) is { } error)
+            if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error) is { } error)
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidEachVariableDeclarations,
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start + error.Location.SourceSpan.Start),
                     source.Document
@@ -91,6 +95,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidEachVariableDeclarations,
                     Resources.EachToken_InvalidVariableDeclarations,
                     source.GetLocation(start + declarations.OpenParenToken.SpanStart),
                     source.Document
@@ -150,6 +155,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.MissingEachInKeyword,
                     Resources.EachToken_MissingInKeyword,
                     source.GetLocation(keywordStart),
                     source.Document

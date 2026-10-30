@@ -137,7 +137,7 @@ namespace Pug.Compilation.Tests
 
             Assert.That(result.IsSuccess, Is.EqualTo(generic));
             if (!generic)
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0103"));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0103"));
             loader.Verify(instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>()), Times.Never);
         }
 
@@ -161,7 +161,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.False);
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS8400"));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS8400"));
             });
             loader.Verify(instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>()), Times.Never);
         }
@@ -187,7 +187,7 @@ namespace Pug.Compilation.Tests
             {
                 Assert.That(result.IsSuccess, Is.False);
                 Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
-                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.EqualTo(new[] { SourceDiagnosticOrigin.Lexer, SourceDiagnosticOrigin.Parser }));
+                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser }));
             });
             loader.VerifyNoOtherCalls();
         }
@@ -314,8 +314,8 @@ namespace Pug.Compilation.Tests
             {
                 Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
                 Assert.That(result, Is.InstanceOf<TemplateDiagnostics>());
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0219"));
-                Assert.That(result.Diagnostics, Has.None.Property(nameof(SourceDiagnostic.Severity)).EqualTo(SourceDiagnosticSeverity.Error));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
+                Assert.That(result.Diagnostics, Has.None.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
             });
 
             Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false), Is.EqualTo("<p>Text</p>"));
@@ -335,7 +335,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.False);
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0122"));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0122"));
             });
         }
 
@@ -349,7 +349,7 @@ namespace Pug.Compilation.Tests
             {
                 Assert.That(result.IsSuccess, Is.False);
                 Assert.That(result.RenderDelegate, Is.Null);
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0103"));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0103"));
             });
         }
 
@@ -363,7 +363,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.True);
-                Assert.That(result.Diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0219"));
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
             });
         }
     }

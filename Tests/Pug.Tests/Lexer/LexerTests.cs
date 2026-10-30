@@ -60,14 +60,15 @@ namespace Pug.Lexer.Tests
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
 
             _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
-            SourceDiagnostic diagnostic = diagnostics.Single();
+            Diagnostic diagnostic = diagnostics.Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Properties.Resources.Culture, Properties.Resources.Token_Expected, nameof(IdToken))));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(diagnostic.Document, Is.SameAs(document));
                 }
@@ -181,12 +182,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase(SourceDiagnosticSeverity.Warning)]
-        [TestCase(SourceDiagnosticSeverity.Error)]
-        public static void Tokenize_ShouldCompleteWithoutChangingExistingDiagnostics(SourceDiagnosticSeverity severity)
+        [TestCase(DiagnosticSeverity.Warning)]
+        [TestCase(DiagnosticSeverity.Error)]
+        public static void Tokenize_ShouldCompleteWithoutChangingExistingDiagnostics(DiagnosticSeverity severity)
         {
             using SourceReader source = new(new StringReader("p Valid"));
-            SourceDiagnostic existing = new("Earlier diagnostic", severity);
+            Diagnostic existing = new("TEST001", "Earlier diagnostic", severity);
             DiagnosticBag diagnostics = new();
             diagnostics.Add(existing);
 
@@ -208,7 +209,7 @@ namespace Pug.Lexer.Tests
         public static void Tokenize_ShouldAppendErrorToExistingDiagnostics(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            SourceDiagnostic existing = new("Earlier diagnostic", SourceDiagnosticSeverity.Warning);
+            Diagnostic existing = new("TEST001", "Earlier diagnostic", DiagnosticSeverity.Warning);
             DiagnosticBag diagnostics = new();
             diagnostics.Add(existing);
 
@@ -220,7 +221,7 @@ namespace Pug.Lexer.Tests
                 {
                     Assert.That(diagnostics, Has.Count.EqualTo(2));
                     Assert.That(diagnostics.First(), Is.SameAs(existing));
-                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(DiagnosticSeverity.Error));
                 }
             );
         }

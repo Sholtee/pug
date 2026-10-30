@@ -129,7 +129,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertLexingError(source);
+            Diagnostic error = AssertLexingError(source);
 
             Assert.Multiple
             (

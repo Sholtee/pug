@@ -107,13 +107,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(keyword + suffix + "\np next"));
 
-            AssertTokenizesWithError<TToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AssertTokenizesWithError<TToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, keyword.Length + errorOffset)));
                 }
             );
@@ -148,7 +149,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(c_prefix + statement));
             source.Consume(c_prefix.Length);
 
-            AssertTokenizesWithError<TToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AssertTokenizesWithError<TToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, statement.Length + 3)));
         }
@@ -180,7 +181,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(keyword + " value +`" + lineBreak + "    )"));
 
-            AssertTokenizesWithError<TToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AssertTokenizesWithError<TToken>(CreateStateFor(source), out Diagnostic error);
 
             // Case reads a full line and points at the unexpected ')'; block headers report the missing operand.
             SourceLocation expectedLocation = typeof(TToken) == typeof(CaseToken)

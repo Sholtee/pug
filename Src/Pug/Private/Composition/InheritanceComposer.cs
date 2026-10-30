@@ -82,6 +82,7 @@ namespace Pug.Composition
                     {
                         diagnostics.AddCompositionError
                         (
+                            DiagnosticCode.UnknownBlock,
                             string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, declaration.Value),
                             declaration.SourceSpan.Start,
                             declaration.SourceSpan.Document

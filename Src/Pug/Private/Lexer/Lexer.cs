@@ -101,6 +101,7 @@ namespace Pug.Lexer
                     case TokenizationResult.NoMatch:
                         diagnostics.AddLexerError
                         (
+                            DiagnosticCode.ExpectedToken,
                             string.Format
                             (
                                 Resources.Culture,

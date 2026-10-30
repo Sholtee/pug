@@ -1,14 +1,14 @@
 /********************************************************************************
-* SourceDiagnosticSeverity.cs                                                   *
+* DiagnosticSeverity.cs                                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 namespace Pug
 {
     /// <summary>
-    /// Specifies the severity of a source diagnostic.
+    /// Specifies the severity of a diagnostic.
     /// </summary>
-    public enum SourceDiagnosticSeverity
+    public enum DiagnosticSeverity
     {
         /// <summary>
         /// The diagnostic is hidden from normal presentation.

@@ -81,6 +81,7 @@ namespace Pug.Lexer
                 {
                     state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.InvalidMixinParameters,
                         Resources.MixinToken_InvalidParameters,
                         source.GetLocation(parametersStart + parameters.OpenParenToken.SpanStart),
                         source.Document

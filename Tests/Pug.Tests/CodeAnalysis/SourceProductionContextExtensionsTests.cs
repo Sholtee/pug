@@ -13,6 +13,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.CodeAnalysis.Tests
 {
     [TestFixture]
@@ -28,13 +31,13 @@ namespace Pug.CodeAnalysis.Tests
             );
         }
 
-        private static Diagnostic CreateDiagnostic(Location location) => Diagnostic.Create
+        private static RoslynDiagnostic CreateDiagnostic(Location location) => RoslynDiagnostic.Create
         (
             "TEST001",
             "Tests",
             "Message",
-            DiagnosticSeverity.Warning,
-            DiagnosticSeverity.Warning,
+            RoslynDiagnosticSeverity.Warning,
+            RoslynDiagnosticSeverity.Warning,
             true,
             1,
             false,
@@ -80,7 +83,7 @@ namespace Pug.CodeAnalysis.Tests
         {
             Location fallback = Location.Create("fallback.cs", new TextSpan(), new LinePositionSpan());
 
-            Diagnostic
+            RoslynDiagnostic
                 diagnostic = CreateDiagnostic(Location.None),
                 actual = Run(context => context.ReportDiagnostics([diagnostic], fallback))
                     .Results.Single()
@@ -96,7 +99,7 @@ namespace Pug.CodeAnalysis.Tests
                 location = Location.Create("source.cs", new TextSpan(), new LinePositionSpan()),
                 fallback = Location.Create("fallback.cs", new TextSpan(), new LinePositionSpan());
 
-            Diagnostic
+            RoslynDiagnostic
                 diagnostic = CreateDiagnostic(location),
                 actual = Run(context => context.ReportDiagnostics([diagnostic], fallback))
                     .Results.Single()

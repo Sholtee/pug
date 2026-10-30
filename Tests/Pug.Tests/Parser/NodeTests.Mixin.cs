@@ -45,13 +45,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRejectReservedBlockParameter()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("mixin panel(string block)\n  div");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("mixin panel(string block)\n  div");
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG008"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -61,13 +62,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBody()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("mixin panel");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("mixin panel");
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );

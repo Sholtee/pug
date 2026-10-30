@@ -66,6 +66,7 @@ namespace Pug.Composition
 
                 diagnostics.AddCompositionError
                 (
+                    DiagnosticCode.CircularTemplateReference,
                     string.Format
                     (
                         Resources.Culture,

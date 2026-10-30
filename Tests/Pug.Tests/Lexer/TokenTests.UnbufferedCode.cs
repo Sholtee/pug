@@ -259,12 +259,13 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.UnbufferedCodeToken_InvalidCode));
+                    Assert.That(error.Code, Is.EqualTo("PUG013"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(expectedLine, expectedColumn)));
                 }
             );
@@ -275,7 +276,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("-\n \tFoo();"));
 
-            SourceDiagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
         }

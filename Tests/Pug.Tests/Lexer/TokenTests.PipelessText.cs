@@ -209,13 +209,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("\n  text\rnext"));
 
-            SourceDiagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
+            Diagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.TextToken_UnsupportedLineEnding));
+                    Assert.That(error.Code, Is.EqualTo("PUG012"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 7)));
                 }
             );
@@ -226,13 +227,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("\n  first\n \tsecond"));
 
-            SourceDiagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
+            Diagnostic error = AssertReportsError<PipelessTextToken>(CreateState(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(3, 2)));
                 }
             );

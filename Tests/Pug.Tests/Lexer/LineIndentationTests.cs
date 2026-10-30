@@ -112,13 +112,14 @@ namespace Pug.Lexer.Tests
             Assert.That(result, Is.EqualTo(TokenizationResult.Error));
             Assert.That(indentation, Is.EqualTo(default(LineIndentation)));
             Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-            SourceDiagnostic error = state.Diagnostics.Single();
+            Diagnostic error = state.Diagnostics.Single();
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, expectedColumn)));
                     Assert.That(state.Indentation.IndentCharacter, Is.EqualTo(indentCharacter));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));

@@ -15,6 +15,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Properties;
@@ -35,7 +38,7 @@ namespace Pug.SourceGeneration.Tests
             .Substring(s_projectDirectory.Length + 1)
             .Replace(Path.DirectorySeparatorChar, '/');
 
-        private static ExpectedDiagnostic Snapshot(Diagnostic diagnostic, string phase)
+        private static ExpectedDiagnostic Snapshot(RoslynDiagnostic diagnostic, string phase)
         {
             FileLinePositionSpan span = diagnostic.Location.GetMappedLineSpan();
 
@@ -88,7 +91,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    AssertDiagnostic(result.Diagnostics.Single(), "PUG005", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
+                    AssertDiagnostic(result.Diagnostics.Single(), "PUG905", string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page"));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Pug.Templates.Export.", StringComparison.Ordinal)), Is.EqualTo(1));
                     Assert.That(result.GeneratedSources.Count(static source => source.HintName.StartsWith("Template_", StringComparison.Ordinal)), Is.EqualTo(1));
                     Assert.That
@@ -109,16 +112,16 @@ namespace Pug.SourceGeneration.Tests
                 """;
 
             GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<Diagnostic> diagnostics);
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(2));
-                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Id is "PUG003"), Is.True);
+                    Assert.That(diagnostics.All(static diagnostic => diagnostic.Id is "PUG903"), Is.True);
                     Assert.That(GeneratedSources(driver), Is.Empty);
-                    Assert.That(augmented.GetDiagnostics().Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty);
+                    Assert.That(augmented.GetDiagnostics().Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty);
                 }
             );
         }
@@ -131,15 +134,15 @@ namespace Pug.SourceGeneration.Tests
             string path = VirtualPath("Entry.pug");
             GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "div#first#second\n" + damaged + "\np Valid\nelse"));
 
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(3));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG003"));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG903"));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.All.EqualTo(path));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
                     Assert.That(GeneratedSources(driver), Is.Empty);
@@ -162,15 +165,15 @@ namespace Pug.SourceGeneration.Tests
                 new MemoryAdditionalText(fragmentPath, "?\ndiv#first#second")
             );
 
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(4));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG003"));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.All.EqualTo("PUG903"));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.EqualTo(new[] { entryPath, fragmentPath, fragmentPath, entryPath }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 0, 0, 1, 2 }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { 0, 0, 9, 0 }));
@@ -190,15 +193,15 @@ namespace Pug.SourceGeneration.Tests
             string path = VirtualPath("Entry.pug");
             GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else"));
 
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<Diagnostic> diagnostics);
+            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
-            Diagnostic diagnostic = diagnostics.Single();
+            RoslynDiagnostic diagnostic = diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(path));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
@@ -242,25 +245,25 @@ namespace Pug.SourceGeneration.Tests
             (
                 compilation,
                 out Microsoft.CodeAnalysis.Compilation? augmented,
-                out ImmutableArray<Diagnostic> generatorDiagnostics
+                out ImmutableArray<RoslynDiagnostic> generatorDiagnostics
             );
 
             using MemoryStream output = new();
             EmitResult emit = augmented.Emit(output);
 
-            Diagnostic[] errors =
+            RoslynDiagnostic[] errors =
             [
-                ..generatorDiagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error),
-                ..emit.Diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                ..generatorDiagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error),
+                ..emit.Diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
             ];
 
             IEnumerable<ExpectedDiagnostic> actualDiagnostics =
             [
                 ..generatorDiagnostics
-                    .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    .Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
                     .Select(static diagnostic => Snapshot(diagnostic, "Generator")),
                 ..emit.Diagnostics
-                    .Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    .Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
                     .Select(static diagnostic => Snapshot(diagnostic, "Compiler"))
             ];
 

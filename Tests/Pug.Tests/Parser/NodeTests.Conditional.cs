@@ -68,13 +68,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireBranchBody()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("if condition");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("if condition");
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 13)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -85,7 +86,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldSkipDependentBranchesAfterMissingElseIfBody()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "if ready\n  p Ready\nelse if pending\nelse if other\n  else\nelse\n  else\np Valid\nelse"
             );
@@ -99,6 +100,7 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(9, 1)));
                     Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                    Assert.That(diagnostics[1].Code, Is.EqualTo("PUG015"));
                 }
             );
         }
@@ -108,7 +110,7 @@ namespace Pug.Parser.Tests
         [TestCase("unless inner")]
         public static void Parse_ShouldPreserveEnclosingBranchAfterMissingNestedBody(string owner)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "if outer\n  " + owner + "\n  else\n    else\nelse\n  else\np Valid\nelse"
             );

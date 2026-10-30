@@ -140,7 +140,7 @@ namespace Pug.Lexer.Tests
             state.Indentation.PushIndent(4);
             state.Indentation.PushIndent(8);
 
-            SourceDiagnostic error = AssertReportsError<LayoutToken>(state);
+            Diagnostic error = AssertReportsError<LayoutToken>(state);
 
             Assert.Multiple
             (
@@ -151,6 +151,7 @@ namespace Pug.Lexer.Tests
                         error.Message,
                         Is.EqualTo(string.Format(Resources.Culture, Resources.IndentToken_InconsistentIndentation, lowerIndent, upperIndent))
                     );
+                    Assert.That(error.Code, Is.EqualTo("PUG003"));
                     // Point at the invalid indentation on the next line, including its CRLF prefix.
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, indents + 1)));
                     Assert.That(error.Document, Is.SameAs(document));

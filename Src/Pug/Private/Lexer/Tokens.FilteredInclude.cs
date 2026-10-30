@@ -30,6 +30,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.ExpectedToken,
                     string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken)),
                     source.GetLocation(c_prefix.Length),
                     source.Document

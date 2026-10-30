@@ -13,6 +13,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Compilation;
@@ -137,10 +140,10 @@ namespace Pug.SourceGeneration.Tests
                 original = CreateGeneration("else\n  p orphan"),
                 failed = original.Lower(CancellationToken.None);
 
-            Diagnostic diagnostic = AssertDiagnostic
+            RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 failed,
-                "PUG003",
+                "PUG903",
                 string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))
             );
 
@@ -167,7 +170,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateGeneration
                 generation = CreateGeneration("p Before\n" + damaged + "\np After"),
                 lowered = generation.Lower(CancellationToken.None);
-            Diagnostic diagnostic = lowered.Diagnostics!.Single();
+            RoslynDiagnostic diagnostic = lowered.Diagnostics!.Single();
 
             Assert.Multiple
             (
@@ -178,8 +181,8 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.Template, Is.SameAs(generation.Template));
                     Assert.That(lowered.IsLowered, Is.False);
                     Assert.That(lowered.Implementation, Is.Null);
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
                     Assert.That(lowered.Diagnostics!.Select(static item => item.ToString()), Is.EqualTo(generation.Diagnostics!.Select(static item => item.ToString())));
@@ -199,7 +202,7 @@ namespace Pug.SourceGeneration.Tests
                 generation = CreateGeneration("div#first#second\n" + damaged + "\np Valid\nelse"),
                 lowered = generation.Lower(CancellationToken.None),
                 repeated = generation.Lower(CancellationToken.None);
-            Diagnostic[] diagnostics = [.. lowered.Diagnostics!];
+            RoslynDiagnostic[] diagnostics = [.. lowered.Diagnostics!];
 
             Assert.Multiple
             (
@@ -214,8 +217,8 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.IsValid, Is.False);
                     Assert.That(diagnostics, Has.Length.EqualTo(3));
                     Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
-                    Assert.That(diagnostics.Select(static item => item.Id), Is.All.EqualTo("PUG003"));
-                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static item => item.Id), Is.All.EqualTo("PUG903"));
+                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
                     Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { upstreamErrorColumn, 9, 0 }));
                     Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().Path), Is.All.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
@@ -234,7 +237,7 @@ namespace Pug.SourceGeneration.Tests
             TemplateGeneration
                 generation = CreateGeneration("p Before\nif\np After"),
                 lowered = generation.Lower(CancellationToken.None);
-            Diagnostic[] diagnostics = [.. lowered.Diagnostics!];
+            RoslynDiagnostic[] diagnostics = [.. lowered.Diagnostics!];
 
             Assert.Multiple
             (
@@ -242,7 +245,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(2));
                     Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
-                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics[1].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(diagnostics[1].Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(2));
                     Assert.That(diagnostics[1].Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(0));
@@ -257,15 +260,16 @@ namespace Pug.SourceGeneration.Tests
         public static void Lower_ShouldPreserveWarningsWhileProducingImplementation()
         {
             TemplateGeneration generation = CreateGeneration("p content");
-            SourceDiagnostic warning = new
+            Diagnostic warning = new
             (
+                "TEST001",
                 "Earlier warning",
-                SourceDiagnosticSeverity.Warning,
+                DiagnosticSeverity.Warning,
                 new SourceLocation(1, 3),
                 new SourceDocument("Views/Page.pug", Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug"))
             )
             {
-                Origin = SourceDiagnosticOrigin.Composition
+                Origin = DiagnosticOrigin.Composition
             };
             generation = generation with
             {
@@ -273,7 +277,7 @@ namespace Pug.SourceGeneration.Tests
             };
 
             TemplateGeneration lowered = generation.Lower(CancellationToken.None);
-            Diagnostic diagnostic = lowered.Diagnostics!.Single();
+            RoslynDiagnostic diagnostic = lowered.Diagnostics!.Single();
 
             Assert.Multiple
             (
@@ -282,8 +286,8 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.IsLowered, Is.True);
                     Assert.That(lowered.Implementation, Is.Not.Null);
                     Assert.That(lowered.Template, Is.SameAs(generation.Template));
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Warning));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Warning));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(warning.Message));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(warning.Document!.FilePath));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
@@ -300,7 +304,7 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(generation.Template!.Tokens, Is.Null);
 
             TemplateGeneration lowered = generation.Lower(new CancellationToken(canceled));
-            Diagnostic diagnostic = lowered.Diagnostics!.Single();
+            RoslynDiagnostic diagnostic = lowered.Diagnostics!.Single();
 
             Assert.Multiple
             (
@@ -308,8 +312,8 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(lowered, Is.SameAs(generation));
                     Assert.That(lowered.Implementation, Is.Null);
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG003"));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Character, Is.EqualTo(0));
@@ -343,7 +347,7 @@ namespace Pug.SourceGeneration.Tests
             AssertDiagnostic
             (
                 generation,
-                "PUG002",
+                "PUG902",
                 string.Format(Resources.Culture, Resources.SourceGenerator_MissingInput, "Views/Page.pug"),
                 Location.None
             );
@@ -410,10 +414,10 @@ namespace Pug.SourceGeneration.Tests
                 lowered = failed.Lower(CancellationToken.None),
                 repaired = CreateGeneration(inputs.Add(new MemoryAdditionalText("Views/Shared/Leaf.pug", "p recovered")));
 
-            Diagnostic diagnostic = AssertDiagnostic
+            RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 failed,
-                "PUG003",
+                "PUG903",
                 string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Leaf.pug")
             );
 
@@ -552,7 +556,7 @@ namespace Pug.SourceGeneration.Tests
             CollectingGenerator<TemplateGeneration> collector = CreateCollector
             (
                 [
-                    first with { Diagnostics = [Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, Location.None, "invalid")] },
+                    first with { Diagnostics = [RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, Location.None, "invalid")] },
                     first,
                     first with { MemberName = "Alias" },
                     CreateDeclaration("Views/Other.pug", "Other")
@@ -611,7 +615,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(driver.GetRunResult().Diagnostics, Is.Empty);
                     Assert.That(failed.IsLowered, Is.False);
-                    Assert.That(failed.Diagnostics, Has.Some.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(failed.Diagnostics, Has.Some.Property(nameof(RoslynDiagnostic.Severity)).EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(recovered.IsLowered, Is.True);
                     Assert.That(recovered, Is.Not.EqualTo(failed));
                 }

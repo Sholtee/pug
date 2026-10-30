@@ -55,7 +55,7 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
                     Assert.That(result.Diagnostics[0].Location!.Value.Line, Is.EqualTo(2));
                 }
             );
@@ -96,7 +96,7 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document!.Name), Is.EqualTo(new[] { "Entry.pug", "Middle.pug", "Layout.pug" }));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 5), new(3, 5), new(2, 5) }));
-                    Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer && diagnostic.Severity is SourceDiagnosticSeverity.Error), Is.True);
+                    Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer && diagnostic.Severity is DiagnosticSeverity.Error), Is.True);
                 }
             );
         }
@@ -132,7 +132,7 @@ namespace Pug.Composition.Tests
             ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
-            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            Diagnostic diagnostic = result.Diagnostics.Single();
             string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
@@ -147,8 +147,8 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
                     Assert.That(diagnostic.Document, Is.EqualTo(included ? childDocument : entryDocument));
                     Assert.That(diagnostic.Location, Is.EqualTo(included ? new SourceLocation(2, 3) : new SourceLocation(3, 5)));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                 }
             );
             sourceFactory.Verify(factory => factory(leafDocument), Times.Once);
@@ -179,7 +179,7 @@ namespace Pug.Composition.Tests
             ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
-            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            Diagnostic diagnostic = result.Diagnostics.Single();
             string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
@@ -195,8 +195,8 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
                     Assert.That(diagnostic.Document, Is.EqualTo(entryDocument));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(4, 5)));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                 }
             );
             sourceFactory.Verify(factory => factory(layoutDocument), Times.Once);
@@ -225,8 +225,8 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Tokens, Is.Null);
-                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Composition), Is.EqualTo(1));
-                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
+                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Composition), Is.EqualTo(1));
+                    Assert.That(result.Diagnostics.Count(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.EqualTo(lexingFailure ? 1 : 0));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Layout.pug" }));
                 }
             );
@@ -269,8 +269,8 @@ namespace Pug.Composition.Tests
                     Assert.That(failedInclude.SourceSpan.Document, Is.EqualTo(entryDocument));
                     Assert.That(failedInclude.SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(failedInclude.SourceSpan.End, Is.EqualTo(new SourceLocation(3, 3 + directive.Length)));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { SourceDiagnosticOrigin.Lexer, SourceDiagnosticOrigin.Composition }));
-                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Composition }));
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.EqualTo(entryDocument));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(2, 3), new(3, directive.StartsWith("include:", StringComparison.Ordinal) ? 3 + directive.IndexOf(missingPath, StringComparison.Ordinal) : 3) }));
                     Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(entryDocument), new TemplateReference(missingDocument, literal), new TemplateReference(leafDocument) }));
@@ -340,7 +340,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.DeclaredDoctype.SourceSpan.Document, Is.EqualTo(inherited ? layoutDocument : entryDocument));
                     Assert.That(result.DeclaredDoctype.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document), Does.Contain(missingDocument));
                 }
             );
@@ -365,7 +365,7 @@ namespace Pug.Composition.Tests
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
             ErrorToken error = tokens.OfType<ErrorToken>().Single();
-            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            Diagnostic diagnostic = result.Diagnostics.Single();
             string output = TokenWriter.Stringify(tokens);
 
             Assert.Multiple
@@ -378,9 +378,10 @@ namespace Pug.Composition.Tests
                     Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 20)));
                     Assert.That(diagnostic.Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG020"));
                     Assert.That(diagnostic.Document, Is.EqualTo(childDocument));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));
                     Assert.That(tokens[^1], Is.TypeOf<EosToken>());
@@ -419,7 +420,7 @@ namespace Pug.Composition.Tests
             ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             Assert.That(result.Tokens, Is.Not.Null);
             IReadOnlyList<Token> tokens = result.Tokens!;
-            SourceDiagnostic diagnostic = result.Diagnostics.Single();
+            Diagnostic diagnostic = result.Diagnostics.Single();
             string output = TokenWriter.Stringify(tokens);
             IEnumerable<SourceDocument> expectedDependencies = new[] { entryDocument, childDocument, leafDocument };
             if (parentPath is not null)
@@ -435,8 +436,8 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<ErrorToken>().Single().SourceSpan.Start, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(diagnostic.Document, Is.EqualTo(childDocument));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(diagnosticLine, 1)));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document), Is.EquivalentTo(expectedDependencies));
                     Assert.That(tokens.OfType<IndentToken>().Count(), Is.EqualTo(tokens.OfType<OutdentToken>().Count()));
                     Assert.That(tokens.OfType<EosToken>().Count(), Is.EqualTo(1));

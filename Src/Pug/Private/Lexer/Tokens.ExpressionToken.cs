@@ -8,9 +8,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Lexer
 {
@@ -108,7 +109,7 @@ namespace Pug.Lexer
                 ? input.Length - input.AsSpan().TrimStart(c_inlineWhitespaceCharacters).Length
                 : node
                     .GetDiagnostics()
-                    .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)?
+                    .FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)?
                     .Location
                     .SourceSpan
                     .Start;
@@ -129,6 +130,7 @@ namespace Pug.Lexer
 
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidExpression,
                     Resources.ValueToken_InvalidExpression,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
                     source.GetLocation(start + offset),
@@ -186,6 +188,7 @@ namespace Pug.Lexer
                 {
                     state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.InvalidExpression,
                         Resources.ValueToken_InvalidExpression,
                         source.GetLocation(tokenEnd),
                         source.Document
@@ -290,6 +293,7 @@ namespace Pug.Lexer
                 {
                     state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.InvalidExpression,
                         Resources.ValueToken_InvalidExpression,
                         source.GetLocation(expressionEnd),
                         source.Document

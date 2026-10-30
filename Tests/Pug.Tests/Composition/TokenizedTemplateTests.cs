@@ -279,7 +279,7 @@ namespace Pug.Composition.Tests
                     Assert.That(template.IsValid, Is.False);
                     Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
                     Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(document));
-                    Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(template.Diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Lexer));
                 }
             );
         }
@@ -294,7 +294,7 @@ namespace Pug.Composition.Tests
             DiagnosticBag diagnostics = new();
 
             TokenizedTemplate template = TokenizedTemplate.Create(source, diagnostics, null, CancellationToken.None);
-            SourceDiagnostic diagnostic = template.Diagnostics.Single();
+            Diagnostic diagnostic = template.Diagnostics.Single();
 
             Assert.Multiple
             (
@@ -303,8 +303,9 @@ namespace Pug.Composition.Tests
                     Assert.That(template.IsValid, Is.False);
                     Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
                     Assert.That(diagnostic.Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG024"));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(diagnostic.Document, Is.SameAs(document));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
                 }
@@ -334,7 +335,7 @@ namespace Pug.Composition.Tests
             using SourceReader source = new(new StringReader(input), document);
 
             TokenizedTemplate template = TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
-            SourceDiagnostic diagnostic = template.Diagnostics.Single();
+            Diagnostic diagnostic = template.Diagnostics.Single();
 
             using SourceReader expectedSource = new(new StringReader(input), document);
             DiagnosticBag expectedDiagnostics = new();
@@ -346,8 +347,8 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(template.IsValid, Is.False);
                     Assert.That(template.Diagnostics, Is.EqualTo(expectedDiagnostics));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(document));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(line, column)));
                 }

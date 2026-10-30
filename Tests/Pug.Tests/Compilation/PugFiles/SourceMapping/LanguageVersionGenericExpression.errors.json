@@ -3,7 +3,7 @@
   "IsParserError": true,
   "Diagnostics": [
     {
-      "Code": null,
+      "Code": "PUG005",
       "Document": "LanguageVersionGenericExpression.pug",
       "Line": 2,
       "Column": 42

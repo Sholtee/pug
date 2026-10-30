@@ -44,7 +44,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRejectDuplicateDefaultSection()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "case state\n  default: p First\n  default: p Second"
             );
@@ -54,6 +54,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DefaultToken))));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
@@ -63,13 +64,14 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldRequireSectionList()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics("case state");
+            Diagnostic[] diagnostics = AssertParseDiagnostics("case state");
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG001"));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
@@ -79,7 +81,7 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveEnclosingBranchAfterMissingSectionList()
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "if ready\n  case value\n  when 1\n    p#first#second\n  default\n    p#third#fourth\nelse\n  else\nelse"
             );
@@ -104,7 +106,7 @@ namespace Pug.Parser.Tests
         [TestCase("each (Item item) in items", nameof(EachToken))]
         public static void Parse_ShouldResumeSectionsAfterRejectedBranchOwner(string owner, string tokenName)
         {
-            SourceDiagnostic[] diagnostics = AssertParseDiagnostics
+            Diagnostic[] diagnostics = AssertParseDiagnostics
             (
                 "case value\n  " + owner + "\n    p Body\n  else\n    p#first#second\n  when 1: p#third#fourth\nelse"
             );

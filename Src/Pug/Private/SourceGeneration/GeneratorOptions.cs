@@ -11,6 +11,9 @@ using System.IO;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration
 {
     using Properties;
@@ -33,7 +36,7 @@ namespace Pug.SourceGeneration
         }
 
         /// <inheritdoc/>
-        public IReadOnlyCollection<Diagnostic>? Diagnostics { get; init; }
+        public IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; init; }
 
         /// <summary>
         /// Indicates whether the generator options are valid.
@@ -63,7 +66,7 @@ namespace Pug.SourceGeneration
                 {
                     Diagnostics =
                     [
-                        Diagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, DiagnosticSeverity.Error, null, null, exception.Message)
+                        RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidConfiguration, null, RoslynDiagnosticSeverity.Error, null, null, exception.Message)
                     ]
                 };
             }

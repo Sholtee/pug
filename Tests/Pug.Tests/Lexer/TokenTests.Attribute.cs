@@ -212,13 +212,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -231,7 +232,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -273,7 +274,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("p\n  class=value; next=\"ok\")"));
             source.Consume(2);
 
-            SourceDiagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeToken>(CreateStateFor(source));
 
             Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 14)));
         }

@@ -89,13 +89,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<ExtendsToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<ExtendsToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.KeywordValueToken_MissingValue, "extends")));
+                    Assert.That(error.Code, Is.EqualTo("PUG007"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -110,13 +111,14 @@ namespace Pug.Lexer.Tests
             LexerState state = CreateStateFor(source);
             state.Indentation.PushIndent(2);
 
-            SourceDiagnostic error = AssertReportsError<ExtendsToken>(state);
+            Diagnostic error = AssertReportsError<ExtendsToken>(state);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.TemplateTokenReader_ExtendsMustBeTopLevel));
+                    Assert.That(error.Code, Is.EqualTo("PUG006"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(source.Read(0, c_input.Length).ToString(), Is.EqualTo(c_input));

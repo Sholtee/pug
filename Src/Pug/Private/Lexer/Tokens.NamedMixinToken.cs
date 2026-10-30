@@ -9,6 +9,8 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Lexer
 {
     using Properties;
@@ -55,7 +57,7 @@ namespace Pug.Lexer
                 ? close.SpanStart
                 : syntax
                     .GetDiagnostics()
-                    .FirstOrDefault(diagnostic => diagnostic.Severity is DiagnosticSeverity.Error && diagnostic.Location.SourceSpan.Start < close.Span.End)?
+                    .FirstOrDefault(diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error && diagnostic.Location.SourceSpan.Start < close.Span.End)?
                     .Location
                     .SourceSpan
                     .Start;
@@ -63,6 +65,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidExpression,
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(start + offset),
                     source.Document

@@ -31,13 +31,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<LayoutToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<LayoutToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
                 }
             );

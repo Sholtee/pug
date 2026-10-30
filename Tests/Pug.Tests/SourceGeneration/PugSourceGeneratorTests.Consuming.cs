@@ -16,6 +16,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration.Tests
 {
     using TestUtilities;
@@ -71,7 +74,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 compilation,
                 out Microsoft.CodeAnalysis.Compilation? augmented,
-                out ImmutableArray<Diagnostic> diagnostics
+                out ImmutableArray<RoslynDiagnostic> diagnostics
             );
 
             using MemoryStream assemblyStream = new();
@@ -80,7 +83,7 @@ namespace Pug.SourceGeneration.Tests
             string errors = string.Join
             (
                 Environment.NewLine,
-                diagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                diagnostics.Concat(emit.Diagnostics).Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
             );
 
             Assert.Multiple
@@ -88,7 +91,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty, errors);
-                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error), Is.Empty, errors);
+                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error), Is.Empty, errors);
                     Assert.That(emit.Success, Is.True, errors);
                 }
             );

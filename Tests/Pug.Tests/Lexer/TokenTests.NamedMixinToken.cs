@@ -96,13 +96,14 @@ namespace Pug.Lexer.Tests
             string input = $"+list(first, `{lineBreak}  second";
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<CallToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 9)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

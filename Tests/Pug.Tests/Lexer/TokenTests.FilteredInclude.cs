@@ -89,13 +89,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<FilteredIncludeToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<FilteredIncludeToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(FilterToken))));
+                    Assert.That(error.Code, Is.EqualTo("PUG001"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 9)));
                 }
             );

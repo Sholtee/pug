@@ -94,9 +94,9 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(success, Is.False);
-                Assert.That(diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0246"));
-                Assert.That(diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS0169"));
-                Assert.That(diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(SourceDiagnosticOrigin.Compilation));
+                Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0246"));
+                Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0169"));
+                Assert.That(diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(DiagnosticOrigin.Compilation));
             });
         }
 
@@ -109,14 +109,14 @@ namespace Pug.Compilation.Tests
 
             Compiler.GetDiagnostics(CreateCompilation(source), diagnostics);
 
-            Assert.That(diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo(code));
+            Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo(code));
         }
 
-        [TestCase(ReportDiagnostic.Hidden, SourceDiagnosticSeverity.Hidden)]
-        [TestCase(ReportDiagnostic.Info, SourceDiagnosticSeverity.Information)]
-        [TestCase(ReportDiagnostic.Warn, SourceDiagnosticSeverity.Warning)]
-        [TestCase(ReportDiagnostic.Error, SourceDiagnosticSeverity.Error)]
-        public static void GetDiagnostics_ShouldPreserveRoslynSeverity(ReportDiagnostic report, SourceDiagnosticSeverity expected)
+        [TestCase(ReportDiagnostic.Hidden, DiagnosticSeverity.Hidden)]
+        [TestCase(ReportDiagnostic.Info, DiagnosticSeverity.Information)]
+        [TestCase(ReportDiagnostic.Warn, DiagnosticSeverity.Warning)]
+        [TestCase(ReportDiagnostic.Error, DiagnosticSeverity.Error)]
+        public static void GetDiagnostics_ShouldPreserveRoslynSeverity(ReportDiagnostic report, DiagnosticSeverity expected)
         {
             CSharpCompilation compilation = CreateCompilation("public class GeneratedType { private int unused; }");
             compilation = compilation.WithOptions(compilation.Options.WithSpecificDiagnosticOptions(new Dictionary<string, ReportDiagnostic> { ["CS0169"] = report }));
@@ -140,7 +140,7 @@ namespace Pug.Compilation.Tests
             else
                 Compiler.GetDiagnostics(compilation, diagnostics);
 
-            SourceDiagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == "CS0246");
+            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == "CS0246");
             Assert.Multiple(() =>
             {
                 Assert.That(diagnostic.Document!.Name, Is.EqualTo("Template.pug"));
@@ -158,7 +158,7 @@ namespace Pug.Compilation.Tests
 
             Compiler.GetDiagnostics(compilation, diagnostics);
 
-            SourceDiagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == (noSourceLocation ? "CS5001" : "CS0246"));
+            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == (noSourceLocation ? "CS5001" : "CS0246"));
             Assert.Multiple(() =>
             {
                 Assert.That(diagnostic.Document, Is.Null);
@@ -173,7 +173,7 @@ namespace Pug.Compilation.Tests
 
             Compiler.GetDiagnostics(CreateCompilation(c_targetTypeNew, new CSharpParseOptions(LanguageVersion.CSharp8)), diagnostics);
 
-            Assert.That(diagnostics, Has.Some.Property(nameof(SourceDiagnostic.Code)).EqualTo("CS8400"));
+            Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS8400"));
         }
 
         [TestCase(false)]

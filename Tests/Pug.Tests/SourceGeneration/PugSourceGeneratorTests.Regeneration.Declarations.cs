@@ -9,6 +9,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Properties;
@@ -140,8 +142,8 @@ namespace Pug.SourceGeneration.Tests
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
             GeneratorDriver driver = CreateTrackedDriver([]).RunGenerators(compilation);
             TemplateGeneration failed = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
-            Diagnostic original = driver.GetRunResult().Diagnostics.Single();
-            Assert.That(original.Id, Is.EqualTo("PUG002"));
+            RoslynDiagnostic original = driver.GetRunResult().Diagnostics.Single();
+            Assert.That(original.Id, Is.EqualTo("PUG902"));
 
             CSharpCompilation moved = CreateCompilation("\n\n" + c_entryDeclaration);
             driver = driver.RunGenerators(moved);
@@ -151,7 +153,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Cached), Is.SameAs(failed));
-                    Diagnostic current = AssertDiagnostic(driver.GetRunResult().Diagnostics.Single(), "PUG002", original.GetMessage(Resources.Culture));
+                    RoslynDiagnostic current = AssertDiagnostic(driver.GetRunResult().Diagnostics.Single(), "PUG902", original.GetMessage(Resources.Culture));
                     Assert.That(current.Location.SourceTree, Is.SameAs(moved.SyntaxTrees.Single()));
                     Assert.That(current.Location.SourceSpan.Start, Is.EqualTo(original.Location.SourceSpan.Start + 2));
                     Assert.That(current.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(original.Location.GetLineSpan().StartLinePosition.Line + 2));

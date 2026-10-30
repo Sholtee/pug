@@ -152,13 +152,14 @@ namespace Pug.Lexer.Tests
             string input = $"mixin list(string[] items{lineBreak}string label)";
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 26)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -190,7 +191,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -216,13 +217,14 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Code, Is.EqualTo("PUG008"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -236,7 +238,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
             Assert.Multiple
             (

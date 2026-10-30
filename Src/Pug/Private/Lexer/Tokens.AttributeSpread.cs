@@ -47,7 +47,13 @@ namespace Pug.Lexer
             int next = source.Peek(expressionEnd);
             if (next is not (-1 or ')' or ',') && c_whitespaceCharacters.IndexOf((char) next) < 0)
             {
-                state.Diagnostics.AddLexerError(Resources.ValueToken_InvalidExpression, source.GetLocation(expressionEnd), source.Document);
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InvalidExpression,
+                    Resources.ValueToken_InvalidExpression,
+                    source.GetLocation(expressionEnd),
+                    source.Document
+                );
                 return TokenizationResult.Error;
             }
 

@@ -20,7 +20,7 @@ namespace Pug.Composition.Tests
         public static void Tokens_ShouldRetainAvailableStream(bool hasErrors)
         {
             Token[] tokens = [new EosToken { SourceSpan = default }];
-            SourceDiagnostic[] diagnostics = hasErrors ? [new("Lexing failed", SourceDiagnosticSeverity.Error)] : [];
+            Diagnostic[] diagnostics = hasErrors ? [new("TEST001", "Lexing failed", DiagnosticSeverity.Error)] : [];
             ComposedTemplate result = new(tokens, [], diagnostics, []);
 
             Assert.That(result.Tokens, Is.SameAs(tokens));
@@ -47,7 +47,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Tokens_FailedCompositionShouldBeNull()
         {
-            ComposedTemplate result = new(null, [], [new SourceDiagnostic("Composition failed", SourceDiagnosticSeverity.Error)], []);
+            ComposedTemplate result = new(null, [], [new Diagnostic("TEST001", "Composition failed", DiagnosticSeverity.Error)], []);
 
             Assert.That(result.Tokens, Is.Null);
         }
@@ -58,7 +58,7 @@ namespace Pug.Composition.Tests
         {
             Token[]? tokens = completed ? [new EosToken { SourceSpan = default }] : null;
             NameSyntax[] usings = [SyntaxFactory.ParseName("System"), SyntaxFactory.ParseName("System.Text")];
-            SourceDiagnostic[] diagnostics = completed ? [] : [new SourceDiagnostic("Composition failed", SourceDiagnosticSeverity.Error)];
+            Diagnostic[] diagnostics = completed ? [] : [new Diagnostic("TEST001", "Composition failed", DiagnosticSeverity.Error)];
             ComposedTemplate result = new(tokens, usings, diagnostics, []);
 
             Assert.That(result.Usings, Is.SameAs(usings));
@@ -69,9 +69,9 @@ namespace Pug.Composition.Tests
         public static void Diagnostics_ShouldRetainDiscoveryOrder(bool completed)
         {
             Token[]? tokens = completed ? [new EosToken { SourceSpan = default }] : null;
-            SourceDiagnostic
-                first = new("First warning", SourceDiagnosticSeverity.Warning),
-                second = new("Later diagnostic", completed ? SourceDiagnosticSeverity.Warning : SourceDiagnosticSeverity.Error);
+            Diagnostic
+                first = new("TEST001", "First warning", DiagnosticSeverity.Warning),
+                second = new("TEST001", "Later diagnostic", completed ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error);
             ComposedTemplate result = new(tokens, [], [first, second], []);
 
             Assert.That(result.Diagnostics, Is.EqualTo(new[] { first, second }));
@@ -90,7 +90,7 @@ namespace Pug.Composition.Tests
         public static void Dependencies_ShouldRetainEncounteredSources(bool completed)
         {
             Token[]? tokens = completed ? [new EosToken { SourceSpan = default }] : null;
-            SourceDiagnostic[] diagnostics = completed ? [] : [new("Composition failed", SourceDiagnosticSeverity.Error)];
+            Diagnostic[] diagnostics = completed ? [] : [new("TEST001", "Composition failed", DiagnosticSeverity.Error)];
             TemplateReference[] dependencies =
             [
                 new TemplateReference(new SourceDocument("Entry.pug", "Entry.pug")),
@@ -112,7 +112,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void IsValid_CompletedTemplateWithWarningsShouldBeTrue()
         {
-            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new SourceDiagnostic("Warning", SourceDiagnosticSeverity.Warning)], []);
+            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new Diagnostic("TEST001", "Warning", DiagnosticSeverity.Warning)], []);
 
             Assert.That(result.IsValid, Is.True);
         }
@@ -120,7 +120,7 @@ namespace Pug.Composition.Tests
         [Test]
         public static void IsValid_AvailableTemplateWithErrorsShouldBeFalse()
         {
-            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new SourceDiagnostic("Lexing failed", SourceDiagnosticSeverity.Error)], []);
+            ComposedTemplate result = new([new EosToken { SourceSpan = default }], [], [new Diagnostic("TEST001", "Lexing failed", DiagnosticSeverity.Error)], []);
 
             Assert.That(result.IsValid, Is.False);
         }
@@ -129,7 +129,7 @@ namespace Pug.Composition.Tests
         [TestCase(true)]
         public static void IsValid_WithoutTokensShouldBeFalse(bool hasErrors)
         {
-            SourceDiagnostic[] diagnostics = hasErrors ? [new("Composition failed", SourceDiagnosticSeverity.Error)] : [];
+            Diagnostic[] diagnostics = hasErrors ? [new("TEST001", "Composition failed", DiagnosticSeverity.Error)] : [];
             ComposedTemplate result = new(null, [], diagnostics, []);
 
             Assert.That(result.IsValid, Is.False);

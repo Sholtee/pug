@@ -10,6 +10,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.CodeAnalysis
 {
     /// <summary>
@@ -35,12 +37,12 @@ namespace Pug.CodeAnalysis
             /// </summary>
             /// <param name="diagnostics">The diagnostics to report, or <see langword="null"/> to report none.</param>
             /// <param name="fallback">The location assigned to diagnostics whose location is <see cref="Location.None"/>.</param>
-            public void ReportDiagnostics(IEnumerable<Diagnostic>? diagnostics, Location? fallback = null)
+            public void ReportDiagnostics(IEnumerable<RoslynDiagnostic>? diagnostics, Location? fallback = null)
             {
                 if (diagnostics is null)
                     return;
 
-                foreach (Diagnostic diagnostic in diagnostics)
+                foreach (RoslynDiagnostic diagnostic in diagnostics)
                     context.ReportDiagnostic
                     (
                         diagnostic.Location == Location.None && fallback is not null

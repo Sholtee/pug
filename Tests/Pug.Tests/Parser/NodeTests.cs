@@ -55,7 +55,7 @@ namespace Pug.Parser.Tests
             return (TNode) block.Nodes.Single();
         }
 
-        protected static SourceDiagnostic[] AssertParseDiagnostics(string input)
+        protected static Diagnostic[] AssertParseDiagnostics(string input)
         {
             using StringReader source = new(input);
             DiagnosticBag diagnostics = new();

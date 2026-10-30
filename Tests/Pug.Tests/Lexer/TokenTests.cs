@@ -85,7 +85,7 @@ namespace Pug.Lexer.Tests
             return tokens.ToArray();
         }
 
-        protected static TToken AssertTokenizesWithError<TToken>(LexerState state, out SourceDiagnostic error) where TToken : Token
+        protected static TToken AssertTokenizesWithError<TToken>(LexerState state, out Diagnostic error) where TToken : Token
         {
             List<Token> tokens = [];
             TokenizationResult result = Tokenizer<TToken>.TryTokenize(state, tokens);
@@ -101,13 +101,13 @@ namespace Pug.Lexer.Tests
                 }
             );
 
-            SourceDiagnostic diagnostic = state.Diagnostics.Single();
+            Diagnostic diagnostic = state.Diagnostics.Single();
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
                     Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
                 }
             );
@@ -134,14 +134,14 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        protected static SourceDiagnostic AssertReportsError<TToken>(LexerState state) where TToken : Token
+        protected static Diagnostic AssertReportsError<TToken>(LexerState state) where TToken : Token
         {
             Assert.That(TryTokenize<TToken>(state), Is.EqualTo(TokenizationResult.Error));
             Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
 
-            SourceDiagnostic diagnostic = state.Diagnostics.Single();
-            Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-            Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+            Diagnostic diagnostic = state.Diagnostics.Single();
+            Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+            Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
             return diagnostic;
         }
@@ -155,7 +155,7 @@ namespace Pug.Lexer.Tests
             return tokens;
         }
 
-        protected static SourceDiagnostic AssertLexingError(SourceReader source)
+        protected static Diagnostic AssertLexingError(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
             Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
@@ -170,9 +170,9 @@ namespace Pug.Lexer.Tests
                 }
             );
 
-            SourceDiagnostic diagnostic = diagnostics.Single();
-            Assert.That(diagnostic.Severity, Is.EqualTo(SourceDiagnosticSeverity.Error));
-            Assert.That(diagnostic.Origin, Is.EqualTo(SourceDiagnosticOrigin.Lexer));
+            Diagnostic diagnostic = diagnostics.Single();
+            Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+            Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
             Assert.That(diagnostic.Document, Is.SameAs(source.Document));
             return diagnostic;
         }

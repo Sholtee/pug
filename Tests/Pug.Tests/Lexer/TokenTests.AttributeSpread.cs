@@ -38,7 +38,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AttributeSpreadToken token = AssertTokenizesWithError<AttributeSpreadToken>(CreateStateFor(source), out SourceDiagnostic error);
+            AttributeSpreadToken token = AssertTokenizesWithError<AttributeSpreadToken>(CreateStateFor(source), out Diagnostic error);
 
             Assert.Multiple
             (
@@ -49,6 +49,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
                     Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -146,7 +147,7 @@ namespace Pug.Lexer.Tests
             string input = "{...GetAttributes(" + lineBreak + "    attrs)}";
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -169,7 +170,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(prefix + " \t" + lineBreak + "    attrs}"));
 
-            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -226,7 +227,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceDiagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
+            Diagnostic error = AssertReportsError<AttributeSpreadToken>(CreateStateFor(source));
 
             Assert.Multiple
             (

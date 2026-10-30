@@ -228,7 +228,7 @@ namespace Pug.Composition.Tests
                     Assert.That(tokens.OfType<ErrorToken>().Count(), Is.EqualTo(2));
                     Assert.That(tokens.OfType<TagToken>().Count(), Is.EqualTo(2));
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(2));
-                    Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is SourceDiagnosticOrigin.Lexer), Is.True);
+                    Assert.That(result.Diagnostics.All(static diagnostic => diagnostic.Origin is DiagnosticOrigin.Lexer), Is.True);
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(2, 1), new(2, 1) }));
                 }
             );
@@ -316,7 +316,8 @@ namespace Pug.Composition.Tests
                     Assert.That(result.DeclaredDoctype, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
-                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(SourceDiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG023"));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(declaringDocument));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
                     Assert.That(result.Dependencies.Select(static dependency => dependency.Document), Does.Contain(declaringDocument));
@@ -511,7 +512,7 @@ namespace Pug.Composition.Tests
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             TemplateReference child = new(Document("Child.pug"));
             ComposedTemplate template = Compose("span Cached", cache, sourceFactory.Object);
-            SourceDiagnostic warning = new("Warning", SourceDiagnosticSeverity.Warning);
+            Diagnostic warning = new("TEST001", "Warning", DiagnosticSeverity.Warning);
             cache.StoreFragment(child, new ComposedTemplate(template.Tokens!, template.Usings, [warning], [child]));
 
             ComposedTemplate result = ComposeResult("include Child.pug\ninclude Child.pug", cache, sourceFactory.Object);
@@ -540,10 +541,10 @@ namespace Pug.Composition.Tests
                 .Setup(factory => factory(Document("Second.pug")))
                 .Returns(() => new StringReader("p Second"));
             ComposedTemplate template = Compose("span Cached", cache, sourceFactory.Object);
-            SourceDiagnostic warning = new("First warning", SourceDiagnosticSeverity.Warning);
+            Diagnostic warning = new("TEST001", "First warning", DiagnosticSeverity.Warning);
             cache.StoreFragment(first, new ComposedTemplate(template.Tokens!, template.Usings, [warning], [first]));
 
-            SourceDiagnostic previous = new("Previous error", SourceDiagnosticSeverity.Error);
+            Diagnostic previous = new("TEST001", "Previous error", DiagnosticSeverity.Error);
             DiagnosticBag diagnostics = [previous];
             using StringReader reader = new("include First.pug\ninclude Second.pug");
             ComposedTemplate result = TemplateComposer.Compose(Document("Entry.pug"), reader, sourceFactory.Object, cache, diagnostics);

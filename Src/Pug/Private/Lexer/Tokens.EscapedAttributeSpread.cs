@@ -27,6 +27,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidExpression,
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(start + value.Length),
                     source.Document
@@ -46,6 +47,7 @@ namespace Pug.Lexer
             {
                 state.Diagnostics.AddLexerError
                 (
+                    DiagnosticCode.InvalidExpression,
                     Resources.ValueToken_InvalidExpression,
                     source.GetLocation(itemEnd),
                     source.Document
