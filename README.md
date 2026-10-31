@@ -8,11 +8,6 @@ pug/
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local build and test workspaces
-|   |-- tests/                             Unit test workspaces by run ID
-|   |-- integration-tests/                 Package integration workspaces by run ID
-|   |-- perf-tests/                        Performance workspaces by run ID
-|   |-- nuget-packages/                    Package creation workspaces by run ID
-|   `-- docs/                              Documentation workspaces by run ID
 |-- Artifacts/                             Generated output
 |   |-- Tests/                             Unit results and coverage reports by run ID
 |   |-- IntegrationTests/                  Package integration results by run ID
