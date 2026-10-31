@@ -41,13 +41,25 @@ and self-closing elements.
 
 ## Text and values
 
-Text after a tag becomes its inline body. Use `|` for a standalone text line:
+Text after a tag becomes its inline body. Use `|` for a standalone (piped) text
+line:
 
 ```pug
 p Welcome
 p
   | Hello #{Name}
 ```
+
+For multiple lines, append `.` to a tag and indent a pipeless text block:
+
+```pug
+p.
+  Hello #{Name}
+  Welcome back.
+```
+
+Pipeless blocks retain line breaks and whitespace, and still support
+interpolation.
 
 Template-authored text is trusted. Evaluated values are escaped by default:
 
