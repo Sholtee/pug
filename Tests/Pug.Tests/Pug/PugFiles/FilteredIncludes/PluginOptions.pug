@@ -1,0 +1,7 @@
+html
+  body
+    include:verbatim ../Auxiliary/FilteredIncludes/Markdown.md
+    script
+      include:arguments(minify=true) ../Auxiliary/FilteredIncludes/Coffee.coffee
+    script
+      include:arguments(minify=false) ../Auxiliary/FilteredIncludes/Coffee.coffee

@@ -1,0 +1,20 @@
+mixin comment (string title, string str)
+  .comment
+    h2= title
+    p.body= str
+
+#user
+  h1 Tobi
+  .comments
+    +comment("This", `
+            (("is regular, javascript")))
+
+mixin list
+  ul
+    li foo
+    li bar
+    li baz
+
+body
+  +list()
+  + list()

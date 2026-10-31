@@ -1,0 +1,8 @@
+mixin pets(string[] pets)
+  ul.pets
+    each (string pet) in pets
+      li= pet
+mixin profile(Dictionary<string, object> user)
+  .user
+    h2= user["name"]
+    +pets((string[])user["pets"])

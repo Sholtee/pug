@@ -1,0 +1,12 @@
+using System.Collections.Generic
+extends ../Auxiliary/Composition/ExampleLayout.pug
+block scripts
+  script(src="/jquery.js")
+  script(src="/pets.js")
+block content
+  - string title = "pets"
+  - Dictionary<string, object>[] pets = [new() { ["name"] = "tobi", ["age"] = 2 }, new() { ["name"] = "loki", ["age"] = 1 }, new() { ["name"] = "jane", ["age"] = 5 }]
+  h1= title
+  each (Dictionary<string, object> pet) in pets
+    include ../Auxiliary/Composition/ExamplePet.pug
+

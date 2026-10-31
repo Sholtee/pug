@@ -1,0 +1,12 @@
+using System.Collections.Generic
+include ../Auxiliary/Mixins/ExampleDialog.pug
+include ../Auxiliary/Mixins/ExampleProfile.pug
+- Dictionary<string, object> user = new() { ["name"] = "tj", ["pets"] = new string[] { "tobi", "loki", "jane", "manny" } }
+.one
+  +dialog
+.two
+  +dialogTitle("Whoop")
+.three
+  +dialogTitleDesc("Whoop", "Just a mixin")
+#profile
+  +profile(user)

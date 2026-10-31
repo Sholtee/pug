@@ -1,0 +1,13 @@
+if true
+  p foo
+  p bar
+  p baz
+else
+  p unreachable
+unless true
+  p unreachable
+else
+  p bar
+if "nested".Length > 0
+  if "works".Length > 0
+    p yay

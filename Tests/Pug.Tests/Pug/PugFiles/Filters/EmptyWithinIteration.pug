@@ -1,0 +1,8 @@
+using Pug.Tests
+
+- PugTestData[] users = [new() { Name = "tobi", Count = 2 }];
+
+fb:users
+  each (PugTestData user) in users
+    fb:user(age=user.Count)
+      :cdata

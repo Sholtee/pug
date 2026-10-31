@@ -1,0 +1,12 @@
+mixin my-mixin(string arg1, string arg2, string arg3, string arg4)
+  p= arg1
+  p= arg2
+  p= arg3
+  p= arg4
+
++my-mixin(`
+"1", `
+      "2", `
+  "3", `
+      "4"`
+)

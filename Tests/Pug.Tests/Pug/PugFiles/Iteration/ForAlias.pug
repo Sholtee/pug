@@ -1,0 +1,10 @@
+- int[] items = [1, 2, 3]
+ul
+  for (int item, int i) in items
+    li(class="item-" + i)= item
+ul
+  each (int item, int i) in items
+    li= item
+ul
+  each (int @item) in items
+    li= @item
