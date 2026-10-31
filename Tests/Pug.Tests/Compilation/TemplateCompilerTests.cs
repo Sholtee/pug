@@ -111,6 +111,54 @@ namespace Pug.Compilation.Tests
             Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions<TemplateData> { Model = new TemplateData() }).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
         }
 
+        // The names deliberately reference missing variables; quoting keeps them literal.
+        [TestCase("div(\"{...attributes}\"=\"literal\")", "<div {...attributes}=\"literal\"></div>")]
+        [TestCase("div('{!...attributes}'=\"literal\")", "<div {!...attributes}=\"literal\"></div>")]
+        [TestCase("div(\"{...attributes}\")", "<div {...attributes}=\"{...attributes}\"></div>")]
+        [TestCase("p #[span('{!...attributes}')]", "<p><span {!...attributes}=\"{!...attributes}\"></span></p>")]
+        public static async Task CompileText_ShouldRenderQuotedSpreadShapedAttributeName(string source, string expected)
+        {
+            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<TemplateData>(source);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!
+                    .RenderStringAsync
+                    (
+                        new RenderingOptions<TemplateData>
+                        {
+                            Model = new TemplateData()
+                        }
+                    )
+                    .ConfigureAwait(false),
+                Is.EqualTo(expected)
+            );
+        }
+
+        [Test]
+        public static async Task CompileText_ShouldPreserveDoubledBracesInOrdinaryAttributeName()
+        {
+            CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<TemplateData>("div({{...attributes}})");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!
+                    .RenderStringAsync
+                    (
+                        new RenderingOptions<TemplateData>
+                        {
+                            Model = new TemplateData()
+                        }
+                    )
+                    .ConfigureAwait(false),
+                Is.EqualTo("<div {{...attributes}}=\"{{...attributes}}\"></div>")
+            );
+        }
+
         [Test]
         public static async Task CompileText_ShouldUseExplicitAssemblyReferences()
         {

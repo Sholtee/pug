@@ -316,9 +316,13 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("'checked'")]
-        [TestCase("\"checked\"")]
-        public static void TryTokenize_ShouldReadQuotedValuelessName(string input)
+        [TestCase("'checked'", "checked")]
+        [TestCase("\"checked\"", "checked")]
+        [TestCase("'{...attributes}'", "{...attributes}")]
+        [TestCase("\"{...attributes}\"", "{...attributes}")]
+        [TestCase("'{!...attributes}'", "{!...attributes}")]
+        [TestCase("\"{!...attributes}\"", "{!...attributes}")]
+        public static void TryTokenize_ShouldReadQuotedValuelessName(string input, string name)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -328,7 +332,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(token.Name, Is.EqualTo("checked"));
+                    Assert.That(token.Name, Is.EqualTo(name));
                     Assert.That(token.Expression, Is.SameAs(CSharpSyntax.Empty));
                 }
             );

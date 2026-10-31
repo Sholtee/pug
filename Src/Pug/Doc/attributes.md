@@ -145,9 +145,15 @@ div(attr=value {!...dynamicAttributes})
 div(attr=value {...dynamicAttributes})
 ```
 
-To write a literal attribute name that looks like a spread, wrap it in another
-pair of braces: `{{...attributes}}` writes a valueless attribute named
-`{...attributes}`. The escaped name cannot contain `}}`.
+To write a literal attribute name that looks like a spread, quote the name:
+
+```pug
+button("{...attributes}") Play
+button('{!...attributes}') Play
+```
+
+These are ordinary valueless attributes. The quotes are removed from the name,
+and `attributes` is not evaluated. Doubled braces have no special meaning.
 
 If you use the PugJS `&attributes(expression)` syntax, the error message shows
 the escaped and unescaped PUG alternatives.
