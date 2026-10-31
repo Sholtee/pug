@@ -415,12 +415,20 @@ and have physical assembly files. Dynamic assemblies are not supported.</p>
   <h4 class="section" id="Pug_Compilation_CompilationOptions_SourceFactory_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>By default, sources are opened from the filesystem. The supplied document has an absolute
 <a class="xref" href="Pug.SourceDocument.html#Pug_SourceDocument_FilePath">FilePath</a>; relative references remain resolved against the referring file.
+Include and extends references without a file extension receive <code>.pug</code> before this factory is called;
+for example, <code>include Partials/Header</code> opens <code>Partials/Header.pug</code>.
+This also applies to filtered includes. Extension detection follows .NET path rules.
+Explicit extensions and entry-file paths are preserved.
+Ordinary includes with an extension other than <code>.pug</code> insert literal, unescaped text;
+for example, <code>include styles.css</code> preserves the CSS without evaluating PUG interpolation.
+The extension check is case-sensitive. Entry files and extends targets are parsed as PUG
+regardless of their extension.
 The factory must return a fresh reader for each call. The compiler owns and disposes that reader.
 Filtered includes also use this factory; their complete text is captured during compilation
 and passed literally to the named filter during rendering, regardless of the file extension.
 This factory is not called for entry sources passed to <code>Compile</code> or <code>CompileText</code>.
 A custom factory must support concurrent calls if the compiler is used concurrently.
-Referenced sources, including filtered literal includes, must remain unchanged for the compiler's lifetime.
+Referenced sources, including raw and filtered includes, must remain unchanged for the compiler's lifetime.
 The factory must return stable content for each resolved path; create a new compiler when that content changes.
 Included fragments and layouts are cached, and cache hits do not invoke the factory.</p>
 </div>

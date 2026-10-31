@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class SourceDiagnostic | PUG </title>
+      <title>Class Diagnostic | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class SourceDiagnostic | PUG ">
+      <meta name="title" content="Class Diagnostic | PUG ">
       
-      <meta name="description" content="Describes a diagnostic associated with a template source location.">
+      <meta name="description" content="Describes a diagnostic produced while processing or compiling a template.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.SourceDiagnostic">
+        <article data-uid="Pug.Diagnostic">
 
 
 
-  <h1 id="Pug_SourceDiagnostic" data-uid="Pug.SourceDiagnostic" class="text-break">
-Class SourceDiagnostic  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_Diagnostic" data-uid="Pug.Diagnostic" class="text-break">
+Class Diagnostic  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -93,12 +93,12 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Describes a diagnostic associated with a template source location.</p>
+  <div class="markdown summary"><p>Describes a diagnostic produced while processing or compiling a template.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed record SourceDiagnostic : IEquatable&lt;SourceDiagnostic&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed record Diagnostic : IEquatable&lt;Diagnostic&gt;</code></pre>
   </div>
 
 
@@ -108,14 +108,14 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">SourceDiagnostic</span></div>
+      <div><span class="xref">Diagnostic</span></div>
     </dd>
   </dl>
 
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.SourceDiagnostic.html">SourceDiagnostic</a>&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.Diagnostic.html">Diagnostic</a>&gt;</div>
     </dd>
   </dl>
 
@@ -148,69 +148,24 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
 
 
-  <h2 class="section" id="constructors">Constructors
-</h2>
-
-
-  <a id="Pug_SourceDiagnostic__ctor_" data-uid="Pug.SourceDiagnostic.#ctor*"></a>
-
-  <h3 id="Pug_SourceDiagnostic__ctor_System_String_Pug_SourceDiagnosticSeverity_Pug_SourceLocation_Pug_SourceDocument_" data-uid="Pug.SourceDiagnostic.#ctor(System.String,Pug.SourceDiagnosticSeverity,Pug.SourceLocation,Pug.SourceDocument)">
-  SourceDiagnostic(string, SourceDiagnosticSeverity, SourceLocation, SourceDocument?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>Creates a source diagnostic.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SourceDiagnostic(string message, SourceDiagnosticSeverity severity, SourceLocation location, SourceDocument? document = null)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>message</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The message describing the diagnostic.</p>
-</dd>
-    <dt><code>severity</code> <a class="xref" href="Pug.SourceDiagnosticSeverity.html">SourceDiagnosticSeverity</a></dt>
-    <dd><p>The severity of the diagnostic.</p>
-</dd>
-    <dt><code>location</code> <a class="xref" href="Pug.SourceLocation.html">SourceLocation</a></dt>
-    <dd><p>The source location associated with the diagnostic.</p>
-</dd>
-    <dt><code>document</code> <a class="xref" href="Pug.SourceDocument.html">SourceDocument</a></dt>
-    <dd><p>The source document containing the diagnostic, if known.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Pug_SourceDiagnostic_Code_" data-uid="Pug.SourceDiagnostic.Code*"></a>
+  <a id="Pug_Diagnostic_Code_" data-uid="Pug.Diagnostic.Code*"></a>
 
-  <h3 id="Pug_SourceDiagnostic_Code" data-uid="Pug.SourceDiagnostic.Code">
+  <h3 id="Pug_Diagnostic_Code" data-uid="Pug.Diagnostic.Code">
   Code
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the optional diagnostic code.</p>
+  <div class="markdown level1 summary"><p>Gets the diagnostic identifier. Pug diagnostics use <code>PUGxxx</code> identifiers;
+C# compilation diagnostics retain their Roslyn identifiers, such as <code>CS0103</code>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string? Code { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public string Code { get; }</code></pre>
   </div>
 
 
@@ -228,13 +183,19 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
 
 
+  <dl class="typelist seealso">
+    <dt>See Also</dt>
+    <dd>
+    <div><span><a href="https://sholtee.github.io/pug/docs/Pug/diagnostics.html#diagnostic-codes">Diagnostic codes and examples</a></span></div>
+    </dd>
+  </dl>
 
 
-  <a id="Pug_SourceDiagnostic_Document_" data-uid="Pug.SourceDiagnostic.Document*"></a>
+  <a id="Pug_Diagnostic_Document_" data-uid="Pug.Diagnostic.Document*"></a>
 
-  <h3 id="Pug_SourceDiagnostic_Document" data-uid="Pug.SourceDiagnostic.Document">
+  <h3 id="Pug_Diagnostic_Document" data-uid="Pug.Diagnostic.Document">
   Document
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the source document containing the diagnostic, if known.</p>
@@ -262,19 +223,19 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
 
 
-  <a id="Pug_SourceDiagnostic_Location_" data-uid="Pug.SourceDiagnostic.Location*"></a>
+  <a id="Pug_Diagnostic_Location_" data-uid="Pug.Diagnostic.Location*"></a>
 
-  <h3 id="Pug_SourceDiagnostic_Location" data-uid="Pug.SourceDiagnostic.Location">
+  <h3 id="Pug_Diagnostic_Location" data-uid="Pug.Diagnostic.Location">
   Location
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the source location associated with the diagnostic.</p>
+  <div class="markdown level1 summary"><p>Gets the template source location, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when no template location is available.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SourceLocation Location { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public SourceLocation? Location { get; }</code></pre>
   </div>
 
 
@@ -283,7 +244,7 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.SourceLocation.html">SourceLocation</a></dt>
+    <dt><a class="xref" href="Pug.SourceLocation.html">SourceLocation</a>?</dt>
     <dd></dd>
   </dl>
 
@@ -294,11 +255,11 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
 
 
-  <a id="Pug_SourceDiagnostic_Message_" data-uid="Pug.SourceDiagnostic.Message*"></a>
+  <a id="Pug_Diagnostic_Message_" data-uid="Pug.Diagnostic.Message*"></a>
 
-  <h3 id="Pug_SourceDiagnostic_Message" data-uid="Pug.SourceDiagnostic.Message">
+  <h3 id="Pug_Diagnostic_Message" data-uid="Pug.Diagnostic.Message">
   Message
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the message describing the diagnostic.</p>
@@ -326,11 +287,11 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
 
 
-  <a id="Pug_SourceDiagnostic_Severity_" data-uid="Pug.SourceDiagnostic.Severity*"></a>
+  <a id="Pug_Diagnostic_Severity_" data-uid="Pug.Diagnostic.Severity*"></a>
 
-  <h3 id="Pug_SourceDiagnostic_Severity" data-uid="Pug.SourceDiagnostic.Severity">
+  <h3 id="Pug_Diagnostic_Severity" data-uid="Pug.Diagnostic.Severity">
   Severity
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/SourceDiagnostic.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the severity of the diagnostic.</p>
@@ -338,7 +299,7 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SourceDiagnosticSeverity Severity { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public DiagnosticSeverity Severity { get; }</code></pre>
   </div>
 
 
@@ -347,7 +308,7 @@ Class SourceDiagnostic  <a class="header-action link-secondary" title="View sour
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="Pug.SourceDiagnosticSeverity.html">SourceDiagnosticSeverity</a></dt>
+    <dt><a class="xref" href="Pug.DiagnosticSeverity.html">DiagnosticSeverity</a></dt>
     <dd></dd>
   </dl>
 

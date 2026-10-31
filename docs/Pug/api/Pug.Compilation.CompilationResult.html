@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class CompilationException | PUG </title>
+      <title>Class CompilationResult | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class CompilationException | PUG ">
+      <meta name="title" content="Class CompilationResult | PUG ">
       
-      <meta name="description" content="Represents a failure to compile generated C# code.">
+      <meta name="description" content="Contains compilation diagnostics and a renderer that does not require model data.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,25 +80,25 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.Exceptions.CompilationException">
+        <article data-uid="Pug.Compilation.CompilationResult">
 
 
 
-  <h1 id="Pug_Exceptions_CompilationException" data-uid="Pug.Exceptions.CompilationException" class="text-break">
-Class CompilationException  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Exceptions/CompilationException.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_Compilation_CompilationResult" data-uid="Pug.Compilation.CompilationResult" class="text-break">
+Class CompilationResult  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationResult.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
-    <dl><dt>Namespace</dt><dd><a class="xref" href="Pug.html">Pug</a>.<a class="xref" href="Pug.Exceptions.html">Exceptions</a></dd></dl>
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Pug.html">Pug</a>.<a class="xref" href="Pug.Compilation.html">Compilation</a></dd></dl>
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Represents a failure to compile generated C# code.</p>
+  <div class="markdown summary"><p>Contains compilation diagnostics and a renderer that does not require model data.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed class CompilationException : InvalidOperationException, ISerializable</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class CompilationResult : TemplateDiagnostics</code></pre>
   </div>
 
 
@@ -108,56 +108,24 @@ Class CompilationException  <a class="header-action link-secondary" title="View 
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception">Exception</a></div>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.systemexception">SystemException</a></div>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></div>
-      <div><span class="xref">CompilationException</span></div>
+      <div><a class="xref" href="Pug.Compilation.TemplateDiagnostics.html">TemplateDiagnostics</a></div>
+      <div><span class="xref">CompilationResult</span></div>
     </dd>
   </dl>
 
-  <dl class="typelist implements">
-    <dt>Implements</dt>
-    <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable">ISerializable</a></div>
-    </dd>
-  </dl>
 
 
   <dl class="typelist inheritedMembers">
     <dt>Inherited Members</dt>
     <dd>
     <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.getbaseexception">Exception.GetBaseException()</a>
+      <a class="xref" href="Pug.Compilation.TemplateDiagnostics.html#Pug_Compilation_TemplateDiagnostics_Diagnostics">TemplateDiagnostics.Diagnostics</a>
     </div>
     <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.tostring">Exception.ToString()</a>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
     </div>
     <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.gettype">Exception.GetType()</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.targetsite">Exception.TargetSite</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.message">Exception.Message</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.data">Exception.Data</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.innerexception">Exception.InnerException</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.helplink">Exception.HelpLink</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.source">Exception.Source</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.hresult">Exception.HResult</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.exception.stacktrace">Exception.StackTrace</a>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
     </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
@@ -182,19 +150,19 @@ Class CompilationException  <a class="header-action link-secondary" title="View 
 </h2>
 
 
-  <a id="Pug_Exceptions_CompilationException_Errors_" data-uid="Pug.Exceptions.CompilationException.Errors*"></a>
+  <a id="Pug_Compilation_CompilationResult_IsSuccess_" data-uid="Pug.Compilation.CompilationResult.IsSuccess*"></a>
 
-  <h3 id="Pug_Exceptions_CompilationException_Errors" data-uid="Pug.Exceptions.CompilationException.Errors">
-  Errors
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Exceptions/CompilationException.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_Compilation_CompilationResult_IsSuccess" data-uid="Pug.Compilation.CompilationResult.IsSuccess">
+  IsSuccess
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationResult.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the compiler errors that caused the failure.</p>
+  <div class="markdown level1 summary"><p>Gets whether compilation succeeded and <a class="xref" href="Pug.Compilation.CompilationResult.html#Pug_Compilation_CompilationResult_RenderDelegate">RenderDelegate</a> is available.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;Diagnostic&gt; Errors { get; }</code></pre>
+    <pre><code class="lang-csharp hljs">public override bool IsSuccess { get; }</code></pre>
   </div>
 
 
@@ -203,7 +171,39 @@ Class CompilationException  <a class="header-action link-secondary" title="View 
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.codeanalysis.diagnostic">Diagnostic</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Pug_Compilation_CompilationResult_RenderDelegate_" data-uid="Pug.Compilation.CompilationResult.RenderDelegate*"></a>
+
+  <h3 id="Pug_Compilation_CompilationResult_RenderDelegate" data-uid="Pug.Compilation.CompilationResult.RenderDelegate">
+  RenderDelegate
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/CompilationResult.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the reusable renderer, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> when compilation failed.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AsyncRenderDelegate? RenderDelegate { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Pug.AsyncRenderDelegate.html">AsyncRenderDelegate</a></dt>
     <dd></dd>
   </dl>
 

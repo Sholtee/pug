@@ -91,6 +91,34 @@ the canonical descriptions of PUG behavior.</p>
 <td>Nonempty parameter lists require explicitly typed, by-value C# parameters. See <a href="mixins.html">mixins</a>.</td>
 </tr>
 <tr>
+<td>Inherited mixins</td>
+<td>Extending templates can declare top-level mixins, but declarations in the same scope must have distinct names; a child does not override a parent's mixin. See <a href="inheritance.html#declare-mixins-in-a-child-template">inheritance</a>.</td>
+</tr>
+<tr>
+<td>Named blocks</td>
+<td>Only top-level declarations perform overrides. Nested declarations define targets for later operations, including in the same template; a target must exist when an operation uses it. See <a href="inheritance.html#repeated-block-names-and-operations">inheritance</a>.</td>
+</tr>
+<tr>
+<td>Standalone layouts</td>
+<td>Templates containing named blocks cannot be rendered directly without <code>extends</code>; they can still be used as base layouts. See <a href="inheritance.html">inheritance</a>.</td>
+</tr>
+<tr>
+<td>Blocks in included partials</td>
+<td>Included partials with named blocks need their own <code>extends</code>; their block names are not available to the including template. See <a href="includes.html">includes</a>.</td>
+</tr>
+<tr>
+<td>Includes in replaced blocks</td>
+<td>Includes inside replaced block bodies are not loaded, so missing files and circular references in that discarded content do not cause errors. See <a href="inheritance.html">inheritance</a>.</td>
+</tr>
+<tr>
+<td>Content outside child blocks</td>
+<td>In extending templates, only top-level block operations and mixin definitions contribute content; other top-level content is silently discarded. See <a href="inheritance.html">inheritance</a>.</td>
+</tr>
+<tr>
+<td>Include caller bodies</td>
+<td>Indented caller bodies on includes and <code>yield</code> are not supported. Use <a href="mixins.html#caller-blocks">mixin caller blocks</a>.</td>
+</tr>
+<tr>
 <td>Each bindings</td>
 <td>Bindings are parenthesized, explicitly typed C# declarations; <code>var</code> is not accepted. See <a href="iteration.html">iteration</a>.</td>
 </tr>
@@ -101,10 +129,6 @@ the canonical descriptions of PUG behavior.</p>
 <tr>
 <td>Filters</td>
 <td>Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See <a href="filters.html">filters</a>.</td>
-</tr>
-<tr>
-<td>Includes</td>
-<td>Paths are used as authored; PUG does not append a <code>.pug</code> extension. See <a href="includes.html">includes</a>.</td>
 </tr>
 <tr>
 <td>Tag interpolation</td>

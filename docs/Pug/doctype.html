@@ -79,11 +79,16 @@ and <code>plist</code>. Any other value is emitted verbatim; for example:</p>
 </code></pre>
 <pre><code class="lang-html">&lt;!DOCTYPE custom stuff&gt;
 </code></pre>
+<p>Declare the doctype in the entry template or, when using inheritance, in the
+root layout. Included PUG templates must omit doctype declarations; an included
+template that inherits a layout with a doctype is also rejected.</p>
 <h2 id="document-sensitive-markup">Document-sensitive markup</h2>
 <p>Element closing and Boolean attributes depend on the selected document mode.
-<code>doctype html</code>, or a static root <code>html</code> element when no doctype is declared,
-selects terse HTML. Other doctypes use non-terse markup, while <code>doctype xml</code>
-selects XML behavior.</p>
+<code>doctype html</code>, or a statically named <code>html</code> element as the first root node when
+no doctype is declared, selects terse HTML. Other doctypes use non-terse markup,
+while <code>doctype xml</code> selects XML behavior.</p>
+<p>HTML inference applies to the complete composed template and does not insert a
+doctype declaration into the output.</p>
 <table>
 <thead>
 <tr>

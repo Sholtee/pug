@@ -69,20 +69,229 @@
         <article data-uid="">
 <h1 id="diagnostics">Diagnostics</h1>
 
-<p>Public exception types are in <code>Pug.Exceptions</code>.</p>
-<p>Template errors raise <code>SourceException</code> when PUG can identify their source
-location. This includes invalid template syntax, include failures, and C# errors
-in template expressions or statements. Use its <code>Diagnostics</code> collection to
-find each error's message, severity, and location. Each <code>SourceDiagnostic</code> has a
-one-based <code>SourceLocation</code> and may include a <code>SourceDocument</code> and diagnostic code.</p>
-<p>When a source cannot be loaded, inspect <code>InnerException</code> for the underlying
-cause. For C# errors, the inner <code>CompilationException</code> provides the original
-Roslyn diagnostics.</p>
-<p>A C# error that cannot be traced to a template location raises
-<code>CompilationException</code> directly. Inspect its <code>Errors</code> property for the Roslyn
-error diagnostics.</p>
+<p>Runtime compilation returns <code>CompilationResult</code> or <code>CompilationResult&lt;TModel&gt;</code>.
+Check <code>IsSuccess</code> before using <code>RenderDelegate</code>. Template and C# errors produce
+a failed result with a null renderer; warnings do not prevent success.</p>
+<p>Every result contains an immutable <code>Diagnostics</code> list in reporting order.
+Each <code>Diagnostic</code> includes a code, message, and severity, plus an
+optional document and one-based template location. C# diagnostics that cannot be
+mapped to a template remain in the list with a null location and document.</p>
+<pre><code class="lang-csharp">CompilationResult result = compiler.CompileText(&quot;p= MissingValue&quot;);
+
+foreach (Diagnostic diagnostic in result.Diagnostics)
+    Console.WriteLine($&quot;{diagnostic.Code}: {diagnostic.Message}&quot;);
+
+if (result.IsSuccess)
+    await result.RenderDelegate(output, new RenderingOptions());
+</code></pre>
+<p>Use <code>GetDiagnostics</code>, <code>GetDiagnosticsText</code>, or <code>GetDiagnosticsFile</code> to check
+streams, template text, or files without emitting or loading a template assembly.
+The generic overloads check C# expressions against the specified model type:</p>
+<pre><code class="lang-csharp">TemplateDiagnostics result = compiler.GetDiagnosticsText&lt;PageData&gt;(&quot;h1= Title&quot;);
+</code></pre>
+<p>These queries report template syntax, dependency resolution, and C# declaration
+and binding diagnostics. Diagnostics that arise only during assembly emission
+are available only from compilation. Queries expose the diagnostics returned by
+C# analysis; compilation exposes those returned by emission. The two diagnostic
+lists are not guaranteed to be identical. A successful diagnostic query establishes
+that analysis found no errors; it does not test assembly loading or rendering.</p>
+<p>PUG continues checking independent content after syntax errors and failed includes
+when the remaining structure is usable. For example, a missing include and a
+later duplicate element ID can both be reported by one operation:</p>
+<pre><code class="lang-pug">include Missing.pug
+div#first#second
+</code></pre>
+<p>Recovery does not promise every possible diagnostic. Content whose structure
+depends on a damaged construct may be skipped. C# analysis is skipped when
+template composition or parsing reports errors.</p>
+<p>When an included or inherited source cannot be loaded, use the diagnostic's
+message and location to find the failing reference. Invalid arguments,
+cancellation, I/O errors while reading an already opened source, and assembly
+loading or other infrastructure failures still throw ordinary exceptions.</p>
 <p>Source documents from C# compiler diagnostics include the template's logical
 name, but their physical <code>FilePath</code> is not available.</p>
+<h2 id="diagnostic-codes">Diagnostic codes</h2>
+<p>Use <code>Code</code> to identify a diagnostic without depending on its message text. PUG
+codes have stable meanings: <code>PUG0xx</code> identifies regular template diagnostics, and
+<code>PUG9xx</code> identifies diagnostics reported by the source generator. C# compilation
+diagnostics keep their original Roslyn codes, such as <code>CS0103</code>.</p>
+<pre><code class="lang-csharp">if (diagnostic.Code == &quot;PUG019&quot;)
+    Console.WriteLine(&quot;Check the included file's path.&quot;);
+</code></pre>
+<h3 id="source-generator-codes">Source-generator codes</h3>
+<p>These codes appear in build diagnostics from source generation. Template-processing
+failures use <code>PUG903</code>; see <a href="source-generation.html#build-diagnostics">source generation</a>
+for the surrounding build behavior.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PUG901</code></td>
+<td>A source-generator declaration or its resolved template path is invalid.</td>
+<td>An export name of <code>class</code> is a C# keyword.</td>
+</tr>
+<tr>
+<td><code>PUG902</code></td>
+<td>The source generator cannot read an entry template from AdditionalFiles.</td>
+<td><code>Page.pug</code> is declared as an export but omitted from <code>AdditionalFiles</code>.</td>
+</tr>
+<tr>
+<td><code>PUG903</code></td>
+<td>Template processing fails during source generation.</td>
+<td><code>include Missing.pug</code> references an unavailable dependency.</td>
+</tr>
+<tr>
+<td><code>PUG904</code></td>
+<td>Source-generator configuration is invalid.</td>
+<td><code>MSBuildProjectDirectory</code> is missing or is not an absolute path.</td>
+</tr>
+<tr>
+<td><code>PUG905</code></td>
+<td>Multiple generated templates use the same export name.</td>
+<td>Two template declarations both export <code>Page</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="runtime-template-codes">Runtime template codes</h3>
+<p>These codes appear in <code>Diagnostic.Code</code> from runtime compilation and
+diagnostic queries.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PUG001</code></td>
+<td>A required template token is missing or cannot be read.</td>
+<td><code>?</code> appears at the start of a template line.</td>
+</tr>
+<tr>
+<td><code>PUG002</code></td>
+<td>Indentation mixes spaces and tabs.</td>
+<td>A line's indentation contains a space followed by a tab.</td>
+</tr>
+<tr>
+<td><code>PUG003</code></td>
+<td>An outdent does not match an earlier indentation level.</td>
+<td>A line outdents from four spaces to two without an enclosing two-space level.</td>
+</tr>
+<tr>
+<td><code>PUG004</code></td>
+<td>The unsupported <code>&amp;attributes</code> syntax is used.</td>
+<td><code>div&amp;attributes(attrs)</code>.</td>
+</tr>
+<tr>
+<td><code>PUG005</code></td>
+<td>Embedded C# expression syntax is invalid.</td>
+<td><code>p= 1 +</code>.</td>
+</tr>
+<tr>
+<td><code>PUG006</code></td>
+<td>An extends declaration is indented beneath another construct.</td>
+<td><code>extends Base.pug</code> is indented beneath <code>div</code>.</td>
+</tr>
+<tr>
+<td><code>PUG007</code></td>
+<td>A keyword is missing its required value.</td>
+<td><code>if</code> appears without a condition.</td>
+</tr>
+<tr>
+<td><code>PUG008</code></td>
+<td>Mixin parameters contain unsupported declarations.</td>
+<td><code>mixin list(ref string item)</code>.</td>
+</tr>
+<tr>
+<td><code>PUG009</code></td>
+<td>An each loop has invalid variable declarations.</td>
+<td><code>each () in items</code>.</td>
+</tr>
+<tr>
+<td><code>PUG010</code></td>
+<td>An each loop is missing the in keyword after its variable declarations.</td>
+<td><code>each (Item item) of items</code>.</td>
+</tr>
+<tr>
+<td><code>PUG011</code></td>
+<td>A tag name contains more than one namespace separator.</td>
+<td><code>svg:path:extra</code>.</td>
+</tr>
+<tr>
+<td><code>PUG012</code></td>
+<td>Text contains a lone carriage return.</td>
+<td>A text line ends with <code>\r</code> instead of <code>\n</code> or <code>\r\n</code>.</td>
+</tr>
+<tr>
+<td><code>PUG013</code></td>
+<td>Unbuffered code does not contain valid C# statements.</td>
+<td><code>- var value =;</code>.</td>
+</tr>
+<tr>
+<td><code>PUG014</code></td>
+<td>A using directive contains an invalid C# namespace name.</td>
+<td><code>using Foo..Bar</code>.</td>
+</tr>
+<tr>
+<td><code>PUG015</code></td>
+<td>A token is not valid at its position in the template.</td>
+<td><code>div#first#second</code> declares two element IDs.</td>
+</tr>
+<tr>
+<td><code>PUG016</code></td>
+<td>A void element declares content.</td>
+<td><code>br Text</code>.</td>
+</tr>
+<tr>
+<td><code>PUG017</code></td>
+<td>The requested entry template cannot be resolved.</td>
+<td><code>Missing.pug</code> is requested as the entry template but is unavailable.</td>
+</tr>
+<tr>
+<td><code>PUG018</code></td>
+<td>The parent template named by extends cannot be resolved.</td>
+<td><code>extends Missing.pug</code> references an unavailable parent.</td>
+</tr>
+<tr>
+<td><code>PUG019</code></td>
+<td>An included source cannot be resolved.</td>
+<td><code>include Missing.pug</code> references an unavailable source.</td>
+</tr>
+<tr>
+<td><code>PUG020</code></td>
+<td>Template includes or inheritance form a reference cycle.</td>
+<td><code>A.pug</code> includes <code>B.pug</code>, which includes <code>A.pug</code>.</td>
+</tr>
+<tr>
+<td><code>PUG021</code></td>
+<td>An inherited block declaration names a block absent from the parent.</td>
+<td><code>block sidebar</code> targets a name the parent template does not declare.</td>
+</tr>
+<tr>
+<td><code>PUG022</code></td>
+<td>A block declaration appears where template inheritance is not available.</td>
+<td>A standalone template declares <code>block content</code> without <code>extends</code>.</td>
+</tr>
+<tr>
+<td><code>PUG023</code></td>
+<td>An included template declares a doctype.</td>
+<td>An included template contains <code>doctype html</code>.</td>
+</tr>
+<tr>
+<td><code>PUG024</code></td>
+<td>An extends declaration is repeated or appears outside the template preamble.</td>
+<td><code>extends Base.pug</code> appears after <code>p Hello</code>.</td>
+</tr>
+</tbody>
+</table>
 
 </article>
 

@@ -73,7 +73,8 @@
 code, attributes, and control flow.</p>
 <h2 id="data-scope">Data scope</h2>
 <p>Runtime compilation declares its data contract through
-<code>Compile&lt;TModel&gt;(Stream)</code>, which returns <code>AsyncRenderDelegate&lt;TModel&gt;</code>.
+<code>Compile&lt;TModel&gt;(Stream)</code>, which returns <code>CompilationResult&lt;TModel&gt;</code>. On success,
+its <code>RenderDelegate</code> is an <code>AsyncRenderDelegate&lt;TModel&gt;</code>.
 Source-generated templates declare the same contract at assembly scope:</p>
 <pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>

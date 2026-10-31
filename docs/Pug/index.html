@@ -80,16 +80,20 @@ templates, start with <a href="pugjs-differences.html">PugJS differences</a>.</p
 NuGet. See the <a href="installation.html">installation guide</a> for .NET CLI, Visual
 Studio Package Manager Console, and project-file instructions.</p>
 <h3 id="compile-and-render-a-template">Compile and render a template</h3>
-<p><code>TemplateCompiler</code> can compile template text, files, and UTF-8 streams into
-reusable asynchronous render delegates:</p>
+<p><code>TemplateCompiler</code> and its typed and untyped extension methods compile template
+text, files, and UTF-8 streams into results containing diagnostics and reusable
+asynchronous render delegates:</p>
 <pre><code class="lang-csharp">using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-AsyncRenderDelegate greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+CompilationResult greeting = compiler.CompileText(&quot;h1 Hello&quot;);
 
-string html = await greeting.RenderStringAsync(new RenderingOptions());
-// html is &quot;&lt;h1&gt;Hello&lt;/h1&gt;&quot;.
+if (greeting.IsSuccess)
+{
+    string html = await greeting.RenderDelegate.RenderStringAsync(new RenderingOptions());
+    // html is &quot;&lt;h1&gt;Hello&lt;/h1&gt;&quot;.
+}
 </code></pre>
 <p><code>RenderStringAsync</code> returns the complete rendered markup as a string. To write
 directly to a stream, call <code>await greeting(output, options)</code> instead. See
@@ -106,10 +110,13 @@ properties are available directly in template expressions:</p>
 <pre><code class="lang-csharp">public sealed record PageData(string Title);
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-AsyncRenderDelegate&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
+CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&quot;h1= Title&quot;);
 
-string html = await page.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
-// html is &quot;&lt;h1&gt;Welcome&lt;/h1&gt;&quot;.
+if (page.IsSuccess)
+{
+    string html = await page.RenderDelegate.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
+    // html is &quot;&lt;h1&gt;Welcome&lt;/h1&gt;&quot;.
+}
 </code></pre>
 <p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
 for the data contract, expression continuations, typed bindings, and embedded
