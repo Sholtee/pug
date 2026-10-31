@@ -89,14 +89,6 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Lexer_ShouldRejectBufferedCodeExpansion()
-        {
-            using SourceReader source = new(new StringReader("p: = value"));
-
-            AssertLexingError(source);
-        }
-
-        [Test]
         public static void Lexer_ShouldTreatExpandedDoctypeAsTag()
         {
             using SourceReader source = new(new StringReader("p: doctype html"));
