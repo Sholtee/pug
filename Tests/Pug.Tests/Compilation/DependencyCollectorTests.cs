@@ -18,6 +18,7 @@ using NUnit.Framework;
 namespace Pug.Compilation.Tests
 {
     using Properties;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class DependencyCollectorTests
@@ -120,7 +121,7 @@ namespace Pug.Compilation.Tests
 
             try
             {
-                Mock<Assembly>
+                Mock<MockableAssembly>
                     first = CreateAssembly(firstPath, "VersionedReference", firstVersion, provider),
                     second = CreateAssembly(secondPath, "VERSIONEDREFERENCE", secondVersion, provider);
 
@@ -154,7 +155,7 @@ namespace Pug.Compilation.Tests
                 File.Delete(secondPath);
             }
 
-            static Mock<Assembly> CreateAssembly(string path, string name, int majorVersion, AssemblyReferenceProvider provider)
+            static Mock<MockableAssembly> CreateAssembly(string path, string name, int majorVersion, AssemblyReferenceProvider provider)
             {
                 CSharpCompilation compilation = CSharpCompilation.Create
                 (
@@ -167,7 +168,7 @@ namespace Pug.Compilation.Tests
                 using (FileStream stream = File.Create(path))
                     Assert.That(compilation.Emit(stream).Success, Is.True);
 
-                Mock<Assembly> assembly = new(MockBehavior.Strict);
+                Mock<MockableAssembly> assembly = new(MockBehavior.Strict);
                 assembly
                     .SetupGet(value => value.IsDynamic)
                     .Returns(false);

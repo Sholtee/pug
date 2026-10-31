@@ -16,9 +16,8 @@ using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-#if NETCOREAPP
     using TestUtilities;
-#endif
+
 
     [TestFixture]
     internal static class AssemblyReferenceProviderTests
@@ -75,7 +74,7 @@ namespace Pug.Compilation.Tests
         public static void GetOrAddReferenceEntry_ShouldPreserveSuppliedAssemblyLocation()
         {
             string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dll");
-            Assembly assembly = Mock.Of<Assembly>(value => value.Location == path);
+            Assembly assembly = Mock.Of<MockableAssembly>(value => value.Location == path);
             AssemblyReferenceProvider provider = new();
 
             try
@@ -100,7 +99,7 @@ namespace Pug.Compilation.Tests
                 first = provider.GetOrAddReferenceEntry(original),
                 second = provider.GetOrAddReferenceEntry
                 (
-                    Mock.Of<Assembly>(value => value.Location == original.Location)
+                    Mock.Of<MockableAssembly>(value => value.Location == original.Location)
                 );
 
             Assert.That(second, Is.SameAs(first));
@@ -121,7 +120,7 @@ namespace Pug.Compilation.Tests
                     first = provider.GetOrAddReferenceEntry(original),
                     second = provider.GetOrAddReferenceEntry
                     (
-                        Mock.Of<Assembly>(value => value.Location == path)
+                        Mock.Of<MockableAssembly>(value => value.Location == path)
                     );
 
                 Assert.Multiple(() =>
@@ -164,7 +163,7 @@ namespace Pug.Compilation.Tests
         {
             Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
             AssemblyName name = context.GetName();
-            Assembly resolved = Mock.Of<Assembly>();
+            Assembly resolved = Mock.Of<MockableAssembly>();
             Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
             loader.Setup(value => value.Resolve(context, name)).Returns(resolved);
             AssemblyReferenceProvider provider = new(loader.Object);
@@ -176,10 +175,10 @@ namespace Pug.Compilation.Tests
         public static void GetOrLoadAssembly_ShouldKeepSameIdentitySeparateForDifferentContextAssemblies()
         {
             Assembly
-                firstContext = Mock.Of<Assembly>(),
-                secondContext = Mock.Of<Assembly>(),
-                firstDependency = Mock.Of<Assembly>(),
-                secondDependency = Mock.Of<Assembly>();
+                firstContext = Mock.Of<MockableAssembly>(),
+                secondContext = Mock.Of<MockableAssembly>(),
+                firstDependency = Mock.Of<MockableAssembly>(),
+                secondDependency = Mock.Of<MockableAssembly>();
             AssemblyName name = new("Dependency");
             Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
             loader.Setup(value => value.Resolve(firstContext, name)).Returns(firstDependency);
