@@ -162,7 +162,11 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="offset">The zero-based offset from the current source location.</param>
         /// <returns>The source location at <paramref name="offset"/>.</returns>
-        public SourceLocation GetLocation(int offset) => GetLocation(offset, Read(0, offset));
+        public SourceLocation GetLocation(int offset) => GetLocation
+        (
+            offset,
+            Read(0, offset)
+        );
 
         /// <summary>
         /// Discards already-tokenized characters and advances the current source location.

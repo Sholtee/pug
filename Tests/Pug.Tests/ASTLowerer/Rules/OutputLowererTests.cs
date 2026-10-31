@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -13,15 +15,12 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
-    using Lexer;
     using Parser;
 
     [TestFixture]
     internal sealed class OutputLowererTests : LowererTestsBase
     {
         #region Private
-        private sealed record SeparatorNode(SourceSpan Source) : Node(Source);
-
         private static TextNode CreateLiteral(string value) => new
         (
             default,
@@ -45,14 +44,6 @@ namespace Pug.ASTLowerer.Tests
             AssertCode(nameof(Lower_StaticTextShouldWriteTrustedContent), output);
         }
 
-        [Test]
-        public void Lower_UnescapedStringLiteralShouldWriteTrustedContent()
-        {
-            List<StatementSyntax> output = Lower(CreateRendered("\"<strong>raw</strong>\"", false));
-
-            AssertCode(nameof(Lower_UnescapedStringLiteralShouldWriteTrustedContent), output);
-        }
-
         [TestCase(true, "Escaped")]
         [TestCase(false, "Trusted")]
         public void Lower_RenderedExpressionShouldUseRequestedEscapingMode(bool mustEscape, string fixture)
@@ -60,6 +51,23 @@ namespace Pug.ASTLowerer.Tests
             List<StatementSyntax> output = Lower(CreateRendered("expression", mustEscape));
 
             AssertCode($"{nameof(Lower_RenderedExpressionShouldUseRequestedEscapingMode)}.{fixture}", output);
+        }
+
+        // Generated C# is reparsed by source generators, so the cast must retain the complete source operand.
+        [TestCase("1 + 2", true)]
+        [TestCase("true ? 1 : 2", false)]
+        [TestCase("null ?? \"fallback\"", true)]
+        public static void Lower_ShouldPreserveRenderedExpressionGroupingAfterSerialization(string expression, bool mustEscape)
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateRendered(expression, mustEscape)
+            );
+            StatementSyntax serialized = ParseStatement(output[0].NormalizeWhitespace().ToFullString());
+            CastExpressionSyntax cast = serialized.DescendantNodes().OfType<CastExpressionSyntax>().Single();
+
+            Assert.That(cast.Expression, Is.TypeOf<ParenthesizedExpressionSyntax>());
+            Assert.That(((ParenthesizedExpressionSyntax) cast.Expression).Expression.IsEquivalentTo(ParseExpression(expression)), Is.True);
         }
 
         [Test]
@@ -81,26 +89,29 @@ namespace Pug.ASTLowerer.Tests
             AssertCode(nameof(Lower_AdjacentTextNodesShouldBatchByEscapingMode), output);
         }
 
+        // Piped text can contain interpolated tags, as in "| Before #[span] after".
         [Test]
         public void Lower_OutputNodeShouldPreserveNestedNodeOrder()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault().Register<SeparatorNode>
-            (
-                static (_, _, output) => output.Add(ExpressionStatement(IdentifierName("separator")))
-            );
             OutputNode node = new
             (
                 default,
                 new Block
                 (
                     CreateLiteral("Before "),
-                    CreateRendered("value", true),
-                    new SeparatorNode(default),
+                    new ElementNode
+                    (
+                        default,
+                        CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("span"))),
+                        [],
+                        false,
+                        Block.Empty
+                    ),
                     CreateLiteral(" after")
                 )
             );
 
-            List<StatementSyntax> output = Lower(node, rules);
+            List<StatementSyntax> output = Lower(node);
 
             AssertCode(nameof(Lower_OutputNodeShouldPreserveNestedNodeOrder), output);
         }

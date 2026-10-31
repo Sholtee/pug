@@ -30,7 +30,7 @@ namespace Pug.ASTLowerer.Tests
                     [],
                     new Block
                     (
-                        new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome "))), true),
+                        new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("# Welcome "))), false),
                         new TextNode(default, CSharp(IdentifierName("name")), false)
                     )
                 )
@@ -80,7 +80,7 @@ namespace Pug.ASTLowerer.Tests
                     default,
                     "plain",
                     [],
-                    new Block(new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("content"))), true))
+                    new Block(new TextNode(default, CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("content"))), false))
                 )
             );
 

@@ -8,7 +8,11 @@
 
 param(
   [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
-  [string] $RunId = [Guid]::NewGuid().ToString("N")
+  [string] $RunId = [Guid]::NewGuid().ToString("N"),
+  [string] $Filter,
+  [string] $Framework,
+  [ValidateSet('quiet', 'minimal', 'normal', 'detailed')]
+  [string] $Verbosity = 'normal'
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,19 +28,24 @@ New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
 function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {
   $shortName = $project.BaseName
 
+  $testArguments = @(
+    "test", $project.FullName, "--configuration", "Debug", "--disable-build-servers"
+    "-p:TestTfmsInParallel=false"
+    "--results-directory", $resultsDirectory
+    "--logger", "console;verbosity=$Verbosity"
+    "--logger", "junit;LogFilePath=$resultsDirectory/$shortName.{framework}.Results.xml"
+    "-p:PugBuildRoot=$runDirectory"
+    "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
+    "-p:UseSharedCompilation=false"
+  )
+  if ($Filter) { $testArguments += @("--filter", $Filter) }
+  if ($Framework) { $testArguments += @("--framework", $Framework) }
+
   Write-Host "`n-------------------------------------------$shortName tests (with coverage)-------------------------------------------"
   dotnet tool run dotnet-coverage collect `
     --settings (Join-Path $root "Tests/CoverageSettings.xml") `
     --output (Join-Path $resultsDirectory "$shortName.Coverage.xml") `
-    dotnet @(
-      "test", $project.FullName, "--configuration", "Debug", "--disable-build-servers"
-      "-p:TestTfmsInParallel=false"
-      "--results-directory", $resultsDirectory
-      "--logger", "junit;LogFilePath=$resultsDirectory/$shortName.{framework}.Results.xml"
-      "-p:PugTestRunDirectory=$runDirectory"
-      "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
-      "-p:UseSharedCompilation=false"
-    )
+    dotnet @testArguments
 
   if ($LASTEXITCODE -ne 0) { throw "Test session failed" }
 }

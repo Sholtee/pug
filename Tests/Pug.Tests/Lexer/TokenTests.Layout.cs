@@ -10,49 +10,55 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-    using Pug.Properties;
+    using Properties;
 
     [TestFixture]
     internal sealed class LayoutTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldRejectWhenInputDoesNotStartWithLineBreak()
-        {
-            using SourceReader source = new(new StringReader("  span"));
-
-            AssertRejects<LayoutToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, 2).ToString(), Is.EqualTo("  "));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldThrowForMixedIndentationCharacters()
-        {
-            using SourceReader source = new(new StringReader("\n \tspan"));
-
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<LayoutToken>(new LexerState(source))
-            )!;
-
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 2)));
-        }
-
-        [TestCase("// comment\n\tcontent\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterRenderedComment")]
-        [TestCase("script.\n\ttext\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterPipelessText")]
-        [TestCase("-\n\tRender();\np\n  span", TestName = "Tokenize_ShouldEstablishStructuralIndentationAfterUnbufferedCode")]
-        public static void Tokenize_ShouldEstablishStructuralIndentationAfterBlockContent(string input)
+        [TestCase("")]
+        [TestCase("span")]
+        [TestCase("  span")]
+        public static void TryTokenize_ShouldRejectWithoutLineBreak(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            IndentToken indent = Lexer
-                .Tokenize(source)
+            AssertRejects<LayoutToken>(CreateStateFor(source));
+        }
+
+        [TestCase("\n \tspan")]
+        [TestCase("\n\t span")]
+        public static void TryTokenize_ShouldReportMixedIndentation(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            Diagnostic error = AssertReportsError<LayoutToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.IndentToken_MixedIndentation));
+                    Assert.That(error.Code, Is.EqualTo("PUG002"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 2)));
+                }
+            );
+        }
+
+        [TestCase("// comment\n\tcontent\np\n  span", 2)]
+        [TestCase("// comment\n  content\np\n\tspan", 1)]
+        [TestCase("script.\n\ttext\np\n  span", 2)]
+        [TestCase("script.\n  text\np\n\tspan", 1)]
+        [TestCase("-\n\tRender();\np\n  span", 2)]
+        [TestCase("-\n  Render();\np\n\tspan", 1)]
+        public static void Tokenize_ShouldIgnoreBlockContentIndentation(string input, int expectedWidth)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            IndentToken indent = Tokenize(source)
                 .OfType<IndentToken>()
                 .Single();
 
-            Assert.That(indent.Width, Is.EqualTo(2));
+            Assert.That(indent.Width, Is.EqualTo(expectedWidth));
         }
     }
 }

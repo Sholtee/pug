@@ -10,30 +10,22 @@ using System.Linq;
 using System.Reflection;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.ASTLowerer.Tests
 {
+    using Lexer;
     using Parser;
     using Properties;
 
     [TestFixture]
     internal sealed class LoweringRuleSetTests : LowererTestsBase
     {
-        private sealed class TestLowerer : ILoweringRuleRegistrar
-        {
-            public TestLowerer()
-            {
-            }
-
-            public LoweringRuleSet Register(LoweringRuleSet rules) =>
-                rules.Register<DoctypeNode>(static (_, _, _) => { });
-        }
-
         private static IEnumerable<Type> ConcreteNodeTypes => typeof(Node).Assembly
-                    .GetTypes()
-                    .Where(static type => !type.IsAbstract && typeof(Node).IsAssignableFrom(type))
-                    .OrderBy(static type => type.FullName, StringComparer.Ordinal);
+            .GetTypes()
+            .Where(static type => !type.IsAbstract && typeof(Node).IsAssignableFrom(type))
+            .OrderBy(static type => type.FullName, StringComparer.Ordinal);
 
         [TestCaseSource(nameof(ConcreteNodeTypes))]
         public void CreateDefault_ShouldRegisterEveryConcreteParserNodeExactlyOnce(Type nodeType)
@@ -43,7 +35,7 @@ namespace Pug.ASTLowerer.Tests
                 .GetMethods()
                 .Single(static method => method.Name is nameof(LoweringRuleSet.Register) && method.GetParameters().Length is 1)
                 .MakeGenericMethod(nodeType);
-            LowerNodeDelegate<Node> duplicate = static (_, _, _) => { };
+            LowerNodeDelegate<Node> duplicate = Mock.Of<LowerNodeDelegate<Node>>();
 
             TargetInvocationException exception = Assert.Throws<TargetInvocationException>
             (
@@ -67,50 +59,45 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Register_ShouldReturnNewRuleSet()
-        {
-            LoweringRuleSet rules = new();
-
-            Assert.That(rules.Register<DoctypeNode>(static (_, _, _) => { }), Is.Not.SameAs(rules));
-        }
-
-        [Test]
         public void RegisterLowerer_ShouldRegisterItsRules()
         {
-            LoweringRuleSet rules = new LoweringRuleSet().Register<TestLowerer>();
+            LoweringRuleSet rules = new LoweringRuleSet()
+                .Register<SimpleStatementLowerer>();
+            List<StatementSyntax> output = [];
 
-            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []));
+            rules.Lower
+            (
+                new CommentNode(default, " comment", true),
+                CreateContext(rules),
+                output
+            );
+
+            Assert.That(output.Single().ToString(), Is.EqualTo("__pug_htmlWriter.WriteComment(\" comment\");"));
         }
 
         [Test]
         public void Register_ShouldLeaveOriginalRuleSetUnchanged()
         {
             LoweringRuleSet rules = new();
-            _ = rules.Register<DoctypeNode>(static (_, _, _) => { });
-
+            _ = rules.Register
+            (
+                Mock.Of<LowerNodeDelegate<DoctypeNode>>()
+            );
             DoctypeNode node = new(default, DocType.Html);
 
             Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
         }
 
         [Test]
-        public void Register_ShouldAddRuleToReturnedRuleSet()
-        {
-            LoweringRuleSet rules = new();
-            rules = rules.Register<DoctypeNode>(static (_, _, _) => { });
-
-            Assert.DoesNotThrow(() => rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []));
-        }
-
-        [Test]
         public void Register_ShouldRejectDuplicateNodeType()
         {
-            LoweringRuleSet rules = new();
-            rules = rules.Register<DoctypeNode>(static (_, _, _) => { });
+            LowerNodeDelegate<DoctypeNode> lower = Mock.Of<LowerNodeDelegate<DoctypeNode>>();
+            LoweringRuleSet rules = new LoweringRuleSet()
+                .Register(lower);
 
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>
             (
-                () => rules.Register<DoctypeNode>(static (_, _, _) => { })
+                () => rules.Register(lower)
             )!;
 
             Assert.That
@@ -121,67 +108,28 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Lower_ShouldInvokeRegisteredRule()
+        public void Lower_ShouldDispatchToRegisteredRule()
         {
-            LoweringRuleSet rules = new();
-            bool wasInvoked = false;
-
-            rules = rules.Register<DoctypeNode>((_, _, _) =>
-            {
-                wasInvoked = true;
-            });
-
-            rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), []);
-
-            Assert.That(wasInvoked, Is.True);
-        }
-
-        [Test]
-        public void Lower_ShouldPassNodeToRegisteredRule()
-        {
-            LoweringRuleSet rules = new();
-            DoctypeNode node = new(default, DocType.Html), loweredNode = null!;
-
-            rules = rules.Register<DoctypeNode>((actualNode, _, _) => loweredNode = actualNode);
-
-            rules.Lower(node, CreateContext(rules), []);
-
-            Assert.That(loweredNode, Is.SameAs(node));
-        }
-
-        [Test]
-        public void Lower_ShouldPassContextToRegisteredRule()
-        {
-            LoweringRuleSet rules = new();
-            LoweringContext loweringContext = null!;
-
-            rules = rules.Register<DoctypeNode>((_, actualContext, _) => loweringContext = actualContext);
+            Mock<LowerNodeDelegate<DoctypeNode>> lower = new();
+            LoweringRuleSet rules = new LoweringRuleSet()
+                .Register(lower.Object);
+            DoctypeNode node = new(default, DocType.Html);
             LoweringContext context = CreateContext(rules);
-
-            rules.Lower(new DoctypeNode(default, DocType.Html), context, []);
-
-            Assert.That(loweringContext, Is.SameAs(context));
-        }
-
-        [Test]
-        public void Lower_ShouldPassOutputToRegisteredRule()
-        {
-            LoweringRuleSet rules = new();
-            IList<StatementSyntax> loweredOutput = null!;
-
-            rules = rules.Register<DoctypeNode>((_, _, actualOutput) => loweredOutput = actualOutput);
             List<StatementSyntax> output = [];
 
-            rules.Lower(new DoctypeNode(default, DocType.Html), CreateContext(rules), output);
+            rules.Lower(node, context, output);
 
-            Assert.That(loweredOutput, Is.SameAs(output));
+            lower.Verify(rule => rule(node, context, output), Times.Once);
         }
 
         [Test]
         public void Lower_ShouldDispatchByExactRuntimeType()
         {
-            LoweringRuleSet rules = new();
-            rules = rules.Register<Node>(static (_, _, _) => { });
+            LoweringRuleSet rules = new LoweringRuleSet()
+                .Register
+                (
+                    Mock.Of<LowerNodeDelegate<Node>>()
+                );
             DoctypeNode node = new(default, DocType.Html);
 
             Assert.Throws<InvalidOperationException>(() => rules.Lower(node, CreateContext(rules), []));
@@ -191,7 +139,16 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ShouldReportMissingRegistrationWithNodeAndSource()
         {
             LoweringRuleSet rules = new();
-            DoctypeNode node = new(default, DocType.Html);
+            DoctypeNode node = new
+            (
+                new SourceSpan
+                (
+                    new SourceDocument("Views/Page.pug"),
+                    new SourceLocation(1, 1),
+                    new SourceLocation(1, 13)
+                ),
+                DocType.Html
+            );
 
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>
             (

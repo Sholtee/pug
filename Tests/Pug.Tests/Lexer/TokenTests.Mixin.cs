@@ -3,119 +3,167 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.IO;
-
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Linq;
 
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
     internal sealed class MixinTokenTests : TokenTest
     {
-        #region Private
-        private static MixinToken AssertMixinToken(LexerState state, SourceLocation end, string name, string? parameters)
+        [TestCase("mixin list", "list", null)]
+        [TestCase("mixin  list", "list", null)]
+        [TestCase("mixin\tlist", "list", null)]
+        [TestCase("mixin list-item_1", "list-item_1", null)]
+        [TestCase("mixin list()", "list", "")]
+        [TestCase("mixin list(string[] items)", "list", "string[] items")]
+        [TestCase("mixin list \t(string[] items)", "list", "string[] items")]
+        [TestCase("mixin list(int count = 0)", "list", "int count = 0")]
+        [TestCase("mixin list(Dictionary<string, object?> items)", "list", "Dictionary<string, object?> items")]
+        [TestCase("mixin list(string label = \"not )\")", "list", "string label = \"not )\"")]
+        public static void TryTokenize_ShouldProduceExpectedToken(string input, string name, string? parameters)
         {
-            Token token = AssertTokenizes<MixinToken>(state);
+            using SourceReader source = new(new StringReader(input));
 
-            Assert.That(token, Is.TypeOf<MixinToken>());
-
-            MixinToken mixinToken = (MixinToken) token;
-            ParameterListSyntax? parameterList = mixinToken.InputList;
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(mixinToken.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(mixinToken.SourceSpan.End, Is.EqualTo(end));
-                    Assert.That(mixinToken.Name, Is.EqualTo(name));
-                    Assert.That(parameterList?.ToString(), Is.EqualTo(parameters is null ? null : $"({parameters})"));
+                    Assert.That(token.Name, Is.EqualTo(name));
+                    Assert.That(token.InputList?.ToString(), Is.EqualTo(parameters is null ? null : $"({parameters})"));
                 }
             );
-
-            return mixinToken;
         }
-        #endregion
 
-        [TestCase("mixin list", "list", null)]
-        [TestCase("mixin  list", "list", null)]
-        [TestCase("mixin\tlist", "list", null)]
-        [TestCase("mixin  list-item_1", "list-item_1", null)]
-        [TestCase("mixin list()", "list", "")]
-        [TestCase("mixin list(string[] items)", "list", "string[] items")]
-        [TestCase("mixin list (string[] items)", "list", "string[] items")]
-        [TestCase("mixin defaultParam(int i = 0)", "defaultParam", "int i = 0")]
-        public static void TryTokenize_ShouldReturnMixinToken(string input, string name, string? parameters)
+        [TestCase("mixin list")]
+        [TestCase("mixin list()")]
+        [TestCase("mixin list(string[] items)")]
+        [TestCase("mixin list \t(string[] items)")]
+        public static void TryTokenize_ShouldConsumeEntireDeclaration(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), name, parameters);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
+            AssertTokenizes<MixinToken>(CreateStateFor(source));
 
-        [Test]
-        public static void TryTokenize_ShouldConsumeTrailingSpacesAfterName()
-        {
-            const string c_input = "mixin list  text";
-            int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
-
-            using SourceReader source = new(new StringReader(c_input));
-
-            AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", null);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldConsumeTrailingSpacesAfterParameters()
-        {
-            const string c_input = "mixin list(string[] items)  text";
-            int tokenEnd = c_input.IndexOf("text", StringComparison.Ordinal);
-
-            using SourceReader source = new(new StringReader(c_input));
-
-            AssertMixinToken(new LexerState(source), new SourceLocation(1, tokenEnd + 1), "list", "string[] items");
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 4).ToString(), Is.EqualTo("text"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldHandleNestedParameters()
-        {
-            const string c_parameters = "Dictionary<string, object?> items, string label = \"not )\"";
-            string input = $"mixin list({c_parameters})";
-
-            using SourceReader source = new(new StringReader(input));
-
-            AssertMixinToken(new LexerState(source), new SourceLocation(1, input.Length + 1), "list", c_parameters);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
-        }
-
-        [TestCase("\n", TestName = "TryTokenize_ShouldRejectLineBreaksInParameters_WithLf")]
-        [TestCase("\r\n", TestName = "TryTokenize_ShouldRejectLineBreaksInParameters_WithCrLf")]
-        public static void TryTokenize_ShouldRejectLineBreaksInParameters(string lineBreak)
-        {
-            string parameters = "string[] items" + lineBreak + "string label";
-            string input = $"mixin list({parameters})";
-
-            using SourceReader source = new(new StringReader(input));
-
-            SourceException error = Assert.Throws<SourceException>
+            Assert.Multiple
             (
-                () => TryTokenize<MixinToken>(new LexerState(source))
-            )!;
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
+                    Assert.That(source.Peek(0), Is.EqualTo(-1));
+                }
+            );
+        }
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        [TestCase("mixin list  ", "text")]
+        [TestCase("mixin list\t", "\ntext")]
+        [TestCase("mixin list(string[] items)  ", "text")]
+        [TestCase("mixin list(string[] items)\t", "\r\ntext")]
+        [TestCase("mixin list()", ": p")]
+        public static void TryTokenize_ShouldLeaveFollowingContentUnread(string declaration, string remaining)
+        {
+            using SourceReader source = new(new StringReader(declaration + remaining));
+
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, declaration.Length + 1)));
+                    Assert.That(source.Location, Is.EqualTo(token.SourceSpan.End));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveSourceSpan()
+        {
+            SourceDocument document = new("template.pug");
+            using SourceReader source = new(new StringReader("\n  mixin list()"), document);
+            source.Consume(3);
+
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
+
+            Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(document, new SourceLocation(2, 3), new SourceLocation(2, 15))));
+        }
+
+        [TestCase("mixin list")]
+        [TestCase("mixin list()")]
+        public static void TryTokenize_ShouldProduceNoDefaultsForParameterlessDeclaration(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
+
+            Assert.That(token.ParameterDefaults, Is.Empty);
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldAlignDefaultsWithParameters()
+        {
+            using SourceReader source = new(new StringReader("mixin list(string item, int count = 42, string label = \"x\")"));
+
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
+
+            Assert.That
+            (
+                token.ParameterDefaults.Select(static value => value?.Syntax.ToString()),
+                Is.EqualTo(new string?[] { null, "42", "\"x\"" })
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldPreserveDefaultSourceSpans()
+        {
+            SourceDocument document = new("template.pug");
+            using SourceReader source = new(new StringReader("\n  mixin list (string item, int count = 42, string label = \"x\")"), document);
+            source.Consume(3);
+
+            MixinToken token = (MixinToken) AssertTokenizes<MixinToken>(CreateStateFor(source));
+
+            Assert.That
+            (
+                token.ParameterDefaults.Select(static value => value?.SourceSpan),
+                Is.EqualTo
+                (
+                    new SourceSpan?[]
+                    {
+                        null,
+                        new SourceSpan(document, new SourceLocation(2, 40), new SourceLocation(2, 42)),
+                        new SourceSpan(document, new SourceLocation(2, 59), new SourceLocation(2, 62))
+                    }
+                )
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldReportInvalidExpressionForLineBreakInParameters(string lineBreak)
+        {
+            string input = $"mixin list(string[] items{lineBreak}string label)";
+            using SourceReader source = new(new StringReader(input));
+
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 26)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("")]
@@ -126,33 +174,38 @@ namespace Pug.Lexer.Tests
         [TestCase("mixinlist")]
         [TestCase("mixin-list")]
         [TestCase("mixin @list")]
+        [TestCase("Mixin list")]
         [TestCase("list")]
-        public static void TryTokenize_ShouldRejectNonMixinToken(string input)
+        public static void TryTokenize_ShouldNotMatchNonMixinInput(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<MixinToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<MixinToken>(CreateStateFor(source));
         }
 
         [TestCase("mixin list(", 12)]
         [TestCase("mixin list(items)", 17)]
         [TestCase("mixin list (items)", 18)]
         [TestCase("mixin list(items, count)", 17)]
-        public static void TryTokenize_ShouldThrowForInvalidParameters(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpressionForMalformedParameters(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<MixinToken>(new LexerState(source))
-            )!;
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
+        [TestCase("mixin list(__arglist)")]
+        [TestCase("mixin list(string item, __arglist)")]
         [TestCase("mixin list([Obsolete] string item)")]
         [TestCase("mixin list(params string[] items)")]
         [TestCase("mixin list(ref string item)")]
@@ -160,35 +213,42 @@ namespace Pug.Lexer.Tests
         [TestCase("mixin list(in string item)")]
         [TestCase("mixin list(this string item)")]
         [TestCase("mixin list(scoped string item)")]
-        public static void TryTokenize_ShouldThrowForUnsupportedParameters(string input)
+        public static void TryTokenize_ShouldReportInvalidParametersForUnsupportedParameterSyntax(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<MixinToken>(new LexerState(source))
-            )!;
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Code, Is.EqualTo("PUG008"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("mixin list(string block)")]
         [TestCase("mixin list(string value, object block)")]
         [TestCase("mixin list(string @block)")]
-        public static void TryTokenize_ShouldThrowForReservedBlockParameter(string input)
+        public static void TryTokenize_ShouldReportInvalidParametersForBlockParameter(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<MixinToken>(new LexerState(source))
-            )!;
+            Diagnostic error = AssertReportsError<MixinToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 11)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 11)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

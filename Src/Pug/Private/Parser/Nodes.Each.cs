@@ -3,6 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Diagnostics.CodeAnalysis;
+
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Parser
@@ -22,13 +24,13 @@ namespace Pug.Parser
         Block? ElseBody
     ) : Node(Source)
     {
-        /// <summary>
-        /// Parses an <c>each</c> loop after its introducing token has been consumed.
-        /// </summary>
-        public static EachNode Parse(Parser parser, EachToken token)
+        #region Private
+        private static EachNode ParseCore(Parser parser)
         {
-            Block body = parser.ParseRequiredBody(token);
-            Block? elseBody = null;
+            EachToken token = parser.Consume<EachToken>();
+            Block
+                body = parser.ParseRequiredBody(token),
+                elseBody = null!;
 
             parser.SkipNewlines();
 
@@ -45,5 +47,16 @@ namespace Pug.Parser
                 elseBody
             );
         }
+        #endregion
+
+        /// <summary>
+        /// Parses an iteration, recovering from failure at its opening token.
+        /// </summary>
+        /// <param name="parser">The parser positioned at the each construct.</param>
+        /// <param name="result">The parsed loop on success, or null after recovery.</param>
+        /// <returns>Whether the loop was parsed successfully.</returns>
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out EachNode? result) =>
+            // Discard malformed else-if continuations too when abandoning the loop.
+            parser.TryParseWithRecovery(ParseCore, static token => token is ElseToken or ElseIfToken, out result);
     }
 }

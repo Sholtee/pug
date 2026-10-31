@@ -4,6 +4,7 @@
 
 ```text
 pug/
+|-- .agents/                               Task-specific repository instructions for agents
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local build and test workspaces
@@ -29,14 +30,15 @@ pug/
 |       |   |-- CodeAnalysis/              Shared Roslyn syntax, symbol, and diagnostic helpers
 |       |   |-- Compilation/               Runtime compilation and assembly reference collection
 |       |   |-- Composition/               Template resolution and eager token composition
+|       |   |   `-- Slots/                 Snapshot ranges and composition operations
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
+|       |   |-- Polyfills/                 Internal compiler compatibility types for .NET Standard
 |       |   |-- Runtime/                   Runtime helper implementations
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
 |       `-- Public/                        Public API surface
-|           |-- Compilation/               Runtime compilation API
-|           `-- Exceptions/                Public exception types
+|           `-- Compilation/               Runtime compilation API and diagnostic results
 `-- Tests/                                 Unit, integration, and performance test projects
     |-- Pug.IntegrationTests/              Console-run consumer tests against a freshly built NuGet package
     |   `-- PugFiles/                      Templates compiled by the source generator during the build
@@ -61,6 +63,7 @@ pug/
         |   `-- PugFiles/                  File-based lexer inputs and expected JSON snapshots
         |-- Parser/                        Parser IR and diagnostic snapshot tests
         |   `-- PugFiles/                  Parser inputs and expected IR JSON snapshots
+        |-- Polyfills/                     Internal language compatibility tests
         |-- Pug/                           End-to-end compilation and rendering tests
         |   `-- PugFiles/                  Pug inputs and expected HTML snapshots
         |-- Runtime/                       Runtime helper tests
@@ -73,14 +76,18 @@ pug/
 
 ## Projects
 
-- `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0` and `netstandard2.1`.
+- `Src/Pug/Pug.csproj`: library project targeting `netstandard2.0`.
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
 
 ## Tests
 
-Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; artifact publishing waits for both to pass.
+Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; GitHub Pages publishing waits for unit tests, integration tests, and documentation to pass.
+
+For a focused unit run, use `./Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Parser.Tests.ParserRecoveryTests' -Framework net10.0`. `-Filter` accepts a `dotnet test` filter expression; quote compound expressions containing `|` or `&`. Omit either option to run all tests or all configured frameworks, respectively. Coverage includes only the selected tests and frameworks.
+
+Console test output defaults to `-Verbosity normal`, which reports individual test results so monitored runs show progress. Use `quiet`, `minimal`, `normal`, or `detailed` to select console verbosity. JUnit results and coverage reports are produced at every verbosity level.
 
 Unit test builds and package caches are isolated under `.dotnet/tests/<run-id>`, with separate intermediate directories for each project. Unit JUnit results are retained per project and framework under `Artifacts/Tests/<run-id>`, alongside coverage and `CoverageReport`. The report uses only the current run's unit coverage.
 

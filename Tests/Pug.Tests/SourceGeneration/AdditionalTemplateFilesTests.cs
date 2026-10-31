@@ -8,11 +8,12 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -21,22 +22,9 @@ namespace Pug.SourceGeneration.Tests
     using Lexer;
 
     [TestFixture]
-    internal sealed class AdditionalTemplateFilesTests
+    internal sealed class AdditionalTemplateFilesTests : SourceGenerationTestsBase
     {
         private static readonly string s_projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
-
-        private sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
-        {
-            public int ReadCount { get; private set; }
-
-            public override string Path { get; } = path;
-
-            public override SourceText? GetText(CancellationToken cancellationToken = default)
-            {
-                ReadCount++;
-                return content is null ? null : SourceText.From(content);
-            }
-        }
 
         [TestCase("p changed", "Views/Page.pug")]
         [TestCase("p original", "Views/Other.pug")]
@@ -106,24 +94,30 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void AdditionalTemplateFiles_TextShouldBeLoadedOnlyOnce()
+        public static void AdditionalTemplateFiles_ShouldLoadTextOnlyOnce()
         {
-            MemoryAdditionalText input = new("Views/Page.pug", "p cached");
-            AdditionalTemplateFiles files = new([input], Path.GetTempPath(), CancellationToken.None);
-            files.TryGet(input.Path, out AdditionalTemplateFile file);
+            SourceText source = SourceText.From("p cached");
+            Mock<AdditionalText> input = new(MockBehavior.Strict);
+            input
+                .SetupGet(static file => file.Path)
+                .Returns("Views/Page.pug");
+            input
+                .Setup(static file => file.GetText(It.IsAny<CancellationToken>()))
+                .Returns(source);
+            AdditionalTemplateFiles files = new([input.Object], s_projectDirectory, CancellationToken.None);
 
-            SourceText?
-                first = file.Text,
-                second = file.Text;
+            files.TryGet("Views/Page.pug", out AdditionalTemplateFile first);
+            files.TryGet("Views/Page.pug", out AdditionalTemplateFile second);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(second, Is.SameAs(first));
-                    Assert.That(input.ReadCount, Is.EqualTo(1));
+                    Assert.That(first.Text, Is.SameAs(source));
+                    Assert.That(second.Text, Is.SameAs(source));
                 }
             );
+            input.Verify(static file => file.GetText(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         public static IEnumerable<TestCaseData> TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases
@@ -192,7 +186,7 @@ namespace Pug.SourceGeneration.Tests
         )
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", "abc\nxy")], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Views/Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 
@@ -214,7 +208,7 @@ namespace Pug.SourceGeneration.Tests
         {
             AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
             Location fallback = Location.Create("declaration.cs", new TextSpan(0, 0), new LinePositionSpan());
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Missing", "missing.pug"));
 
             Assert.That(files.GetLocation(diagnostic, fallback), Is.SameAs(fallback));
         }
@@ -223,7 +217,7 @@ namespace Pug.SourceGeneration.Tests
         public static void GetLocation_UnavailableTextShouldUseFallback()
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Views/Page.pug", null)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(1, 1), new SourceDocument("Page", "Views/Page.pug"));
 
             Assert.That(files.GetLocation(diagnostic, Location.None), Is.SameAs(Location.None));
         }
@@ -242,7 +236,7 @@ namespace Pug.SourceGeneration.Tests
             Assert.That(sources.TryGet("Views/Entry.pug", out AdditionalTemplateFile entry), Is.True);
 
             using TextReader reader = new SourceTextReader(entry.Text!);
-            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open).Template;
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Views/Entry.pug", entry.FullPath), reader, sources.Open, new DiagnosticBag());
 
             Assert.Multiple
             (
@@ -251,7 +245,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(entry.FullPath, Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Entry.pug")));
                     Assert.That
                     (
-                        template.Tokens.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
+                        template.Tokens!.OfType<TagToken>().Single().SourceSpan.Document!.FilePath,
                         Is.EqualTo(Path.Combine(s_projectDirectory, "Views", "Shared", "Nested", "Leaf.pug"))
                     );
                 }
@@ -278,7 +272,7 @@ namespace Pug.SourceGeneration.Tests
             const string c_content = "p content";
 
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", c_content)], s_projectDirectory, CancellationToken.None);
-            AdditionalTemplateFile expected = new(SourceText.From(c_content), Path.Combine(s_projectDirectory, "Page.pug"));
+            AdditionalTemplateFile expected = new(SourceText.From(c_content, Encoding.UTF8), Path.Combine(s_projectDirectory, "Page.pug"));
 
             Assert.That(files.GetFingerprint("Page.pug"), Is.EqualTo(expected.Fingerprint));
         }
@@ -308,10 +302,11 @@ namespace Pug.SourceGeneration.Tests
         {
             AdditionalTemplateFiles files = new([], s_projectDirectory, CancellationToken.None);
             Location fallback = Location.Create("declaration.cs", new TextSpan(3, 2), new LinePositionSpan());
-            SourceDiagnostic diagnostic = new
+            Diagnostic diagnostic = new
             (
+                "TEST001",
                 "error",
-                SourceDiagnosticSeverity.Error,
+                DiagnosticSeverity.Error,
                 new SourceLocation(1, 1),
                 hasDocument ? new SourceDocument("In-memory") : null
             );
@@ -323,7 +318,7 @@ namespace Pug.SourceGeneration.Tests
         public static void GetLocation_EmptyTextShouldReturnStartOfFile()
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", string.Empty)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(99, 99), new SourceDocument("Page", "Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 
@@ -353,7 +348,7 @@ namespace Pug.SourceGeneration.Tests
         )
         {
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", content)], s_projectDirectory, CancellationToken.None);
-            SourceDiagnostic diagnostic = new("error", SourceDiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
+            Diagnostic diagnostic = new("TEST001", "error", DiagnosticSeverity.Error, new SourceLocation(line, column), new SourceDocument("Page", "Page.pug"));
 
             Location location = files.GetLocation(diagnostic, Location.None);
 

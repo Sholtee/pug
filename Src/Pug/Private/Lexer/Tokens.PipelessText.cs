@@ -13,16 +13,18 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record StartPipelessTextToken : Token
     {
-        public static bool TryTokenize(LexerState state, out StartPipelessTextToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out StartPipelessTextToken token)
         {
             token = null!;
-            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return false;
+
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);
+            if (result is not TokenizationResult.Matched)
+                return result;
 
             SourceReader source = state.Source;
 
             if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new StartPipelessTextToken
             {
@@ -34,7 +36,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)
@@ -48,42 +50,45 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[script.\n  const ready = true;]]></code></example>
     internal sealed record PipelessTextToken : TextToken
     {
-        public static bool TryTokenize(LexerState state, out PipelessTextToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out PipelessTextToken token)
         {
             token = null!;
-            SourceReader source = state.Source;
 
+            SourceReader source = state.Source;
             StringBuilder value = new();
-            SourceLocation? tokenStart = null;
+            SourceLocation start = source.Location;
 
             while (true)
             {
-                if (TryReadText(source, terminator: null, out string text, out int textEnd))
-                {
-                    tokenStart ??= source.Location;
-                    value.Append(text);
-                    source.Consume(textEnd);
+                TokenizationResult result = TryReadText(state, terminator: null, out string text, out int textEnd);
+                if (result is TokenizationResult.Error)
+                    return result;
 
-                    continue;
+                if (result is TokenizationResult.NoMatch)
+                {
+                    result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);
+                    if (result is TokenizationResult.Error)
+                        return result;
+
+                    if (result is TokenizationResult.NoMatch)
+                        break;
+
+                    if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                        break;
+
+                    text = "\n";
+                    textEnd = lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
                 }
 
-                if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                    break;
-
-                if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                    break;
-
-                tokenStart ??= source.Location;
-                value.Append('\n');
-
-                source.Consume(lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent));
+                value.Append(text);
+                source.Consume(textEnd);
             }
 
-            if (tokenStart is not SourceLocation start)
+            if (source.Location == start)
                 // No text was consumed. Leave the current position for another
                 // mode, such as TextInterpolationToken for "#{name}", layout at a dedent,
                 // or EosToken at end of source.
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new PipelessTextToken
             {
@@ -96,7 +101,7 @@ namespace Pug.Lexer
                 Value = value.ToString()
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
     }
 }

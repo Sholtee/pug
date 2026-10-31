@@ -12,7 +12,14 @@ using System.Text;
 
 namespace Pug
 {
-    using Properties;
+    /// <summary>
+    /// Represents a typed input to a content fingerprint.
+    /// </summary>
+    /// <remarks>
+    /// The default value represents null. Standard implicit conversions apply before hashing;
+    /// numeric values are encoded with the identity of the selected <see cref="int"/> or <see cref="long"/> case.
+    /// </remarks>
+    internal readonly union FingerprintComponent(string?, int, long, IEnumerable<byte>, Enum);
 
     /// <summary>
     /// Creates consistent content fingerprints for incremental generation.
@@ -79,13 +86,12 @@ namespace Pug
         /// <remarks>
         /// Supports null, strings, byte sequences, <see cref="int"/>, <see cref="long"/>, and enums.
         /// </remarks>
-        /// <exception cref="NotSupportedException">A component has an unsupported type.</exception>
-        public static string Create(params IEnumerable<object?> components)
+        public static string Create(params IEnumerable<FingerprintComponent> components)
         {
             using SHA256 algorithm = SHA256.Create();
             byte[] header = new byte[1 + sizeof(int)];
 
-            foreach (object? component in components)
+            foreach (FingerprintComponent component in components)
             {
                 (ComponentKind kind, byte[] payload) = component switch
                 {
@@ -94,8 +100,7 @@ namespace Pug
                     int number => (ComponentKind.Int32, EncodeInt32(number)),
                     long number => (ComponentKind.Int64, EncodeInt64(number)),
                     IEnumerable<byte> bytes => (ComponentKind.Bytes, bytes as byte[] ?? [.. bytes]),
-                    Enum value => (ComponentKind.Enum, EncodeEnum(value)),
-                    _ => throw new NotSupportedException(Resources.Fingerprint_UnsupportedComponentType)
+                    Enum value => (ComponentKind.Enum, EncodeEnum(value))
                 };
 
                 header[0] = (byte) kind;

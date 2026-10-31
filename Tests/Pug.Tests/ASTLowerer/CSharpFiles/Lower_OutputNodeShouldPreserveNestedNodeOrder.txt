@@ -1,4 +1,4 @@
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"Before ");
-global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )value);
-separator;
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )" after");
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )("Before "));
+__pug_htmlWriter.WriteStartElement("span");
+__pug_htmlWriter.WriteFullEndElement();
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )(" after"));

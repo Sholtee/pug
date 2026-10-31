@@ -11,13 +11,15 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[br/]]></code></example>
     internal sealed record SlashToken : Token
     {
-        public static bool TryTokenize(LexerState state, out SlashToken token)
-        {
-            token = null!;
+        public static TokenizationResult TryTokenize(LexerState state, out SlashToken token)
+        {   
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '/')
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new SlashToken
             {
@@ -29,7 +31,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output) => output.Write("/");

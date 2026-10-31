@@ -57,7 +57,7 @@ namespace Pug.Tests
             Min = long.MinValue
         }
 
-        private static object CreateEnum(string assemblyName)
+        private static Enum CreateEnum(string assemblyName)
         {
             EnumBuilder builder = AssemblyBuilder
                 .DefineDynamicAssembly(new AssemblyName(assemblyName), AssemblyBuilderAccess.Run)
@@ -65,7 +65,7 @@ namespace Pug.Tests
                 .DefineEnum("Example.Value", TypeAttributes.Public, typeof(int));
 
             builder.DefineLiteral("One", 1);
-            return Enum.ToObject(builder.CreateTypeInfo()!.AsType(), 1);
+            return (Enum) Enum.ToObject(builder.CreateTypeInfo()!.AsType(), 1);
         }
         #endregion
 
@@ -93,7 +93,7 @@ namespace Pug.Tests
         {
             IEnumerable<byte> bytes = new byte[] { 0, 127, 128, 255 }.Select(static value => value);
 
-            Assert.That(Fingerprint.Create((object) bytes), Is.EqualTo(Fingerprint.Create((object) new byte[] { 0, 127, 128, 255 })));
+            Assert.That(Fingerprint.Create(bytes), Is.EqualTo(Fingerprint.Create(new byte[] { 0, 127, 128, 255 })));
         }
 
         [TestCase(0, "CAB4FBE8CF8FB5B1617FBDED0F5F1462564827F6F9F3928A07B1F0373A2E71BC")]
@@ -112,17 +112,18 @@ namespace Pug.Tests
         public static void Create_Int64ShouldHashTypedLittleEndianValue(long value, string expected) =>
             Assert.That(Fingerprint.Create(value), Is.EqualTo(expected));
 
-        [TestCase(123, "123")]
-        [TestCase(123, 123L)]
-        [TestCase(123L, "123")]
-        public static void Create_DifferentScalarTypesShouldProduceDifferentDigests(object first, object second) =>
-            Assert.That(Fingerprint.Create(first), Is.Not.EqualTo(Fingerprint.Create(second)));
+        [Test]
+        public static void Create_DifferentScalarTypesShouldProduceDifferentDigests() => Assert.That
+        (
+            new[] { Fingerprint.Create(123), Fingerprint.Create(123L), Fingerprint.Create("123") },
+            Is.Unique
+        );
 
         [Test]
         public static void Create_StringAndItsUtf8BytesShouldProduceDifferentDigests() => Assert.That
         (
             Fingerprint.Create("árvíz😀"),
-            Is.Not.EqualTo(Fingerprint.Create((object) Encoding.UTF8.GetBytes("árvíz😀")))
+            Is.Not.EqualTo(Fingerprint.Create(Encoding.UTF8.GetBytes("árvíz😀")))
         );
 
         [Test]
@@ -131,9 +132,9 @@ namespace Pug.Tests
             new[]
             {
                 Fingerprint.Create(),
-                Fingerprint.Create((object?) null),
+                Fingerprint.Create((string?) null),
                 Fingerprint.Create(string.Empty),
-                Fingerprint.Create((object) (byte[]) [])
+                Fingerprint.Create((byte[]) [])
             },
             Is.Unique
         );
@@ -153,7 +154,7 @@ namespace Pug.Tests
         [TestCase(UInt32Value.Max, "92E59BB33ABB7F07F7A1C7698636893B4A542E2228223160CF67BC4FB51CA91A")]
         [TestCase(Int64Value.Min, "9DEBEEC76336673503E183603985FA852828090EED62F6B724432C60B8B75C48")]
         [SetCulture("ar-SA")]
-        public static void Create_EnumShouldHashTypeIdentityAndNumericValueIndependentOfCulture(object value, string expected) =>
+        public static void Create_EnumShouldHashTypeIdentityAndNumericValueIndependentOfCulture(Enum value, string expected) =>
             Assert.That(Fingerprint.Create(value), Is.EqualTo(expected));
 
         [Test]
@@ -178,7 +179,7 @@ namespace Pug.Tests
 
         [TestCase(Int32Value.Min, Int32Value.One)]
         [TestCase(Int32Value.One, (Int32Value) 42)]
-        public static void Create_DifferentEnumValuesShouldProduceDifferentDigests(object first, object second) =>
+        public static void Create_DifferentEnumValuesShouldProduceDifferentDigests(Enum first, Enum second) =>
             Assert.That(Fingerprint.Create(first), Is.Not.EqualTo(Fingerprint.Create(second)));
 
         [Test]
@@ -203,14 +204,17 @@ namespace Pug.Tests
         );
 
         [Test]
-        public static void Create_UnsupportedObjectShouldThrow() => Assert.Throws<NotSupportedException>
+        public static void Create_ShouldTreatDefaultComponentAsNull() => Assert.That
         (
-            () => Fingerprint.Create(new StringBuilder("123"))
+            Fingerprint.Create(default(FingerprintComponent)),
+            Is.EqualTo(Fingerprint.Create((string?) null))
         );
 
-        [TestCase(true)]
-        [TestCase(123.0)]
-        public static void Create_UnsupportedScalarShouldThrow(object value) =>
-            Assert.Throws<NotSupportedException>(() => Fingerprint.Create(value));
+        [Test]
+        public static void Create_ShouldAcceptImplicitNumericConversions() => Assert.That
+        (
+            Fingerprint.Create((byte) 1, (short) 2, 3U),
+            Is.EqualTo(Fingerprint.Create(1, 2, 3L))
+        );
     }
 }

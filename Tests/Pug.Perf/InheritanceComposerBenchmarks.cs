@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
@@ -21,17 +20,20 @@ namespace Pug.Perf
     public class InheritanceComposerBenchmarks
     {
         #region Private
-        private List<Token> _root = null!, _layer = null!;
+        private TokenizedTemplate
+            _root = null!,
+            _layer = null!,
+            _replacement = null!,
+            _emptyReplacement = null!;
 
-        private static List<Token> Tokenize(string source)
+        private static TokenizedTemplate Tokenize(string source)
         {
             using SourceReader reader = new(new StringReader(source));
-            List<Token> tokens = [.. Lexer.Tokenize(reader)];
-            return tokens;
+            return TokenizedTemplate.Create(reader, new DiagnosticBag(), null, default);
         }
         #endregion
 
-        [Params(1, 8, 32)]
+        [Params(1, 7, 8, 32)]
         public int Depth { get; set; }
 
         [GlobalSetup]
@@ -46,16 +48,47 @@ namespace Pug.Perf
             }
 
             root.Append("p After");
+
             _root = Tokenize(root.ToString());
             _layer = Tokenize("block prepend leading\n  p Before\nblock append level" + (Depth - 1) + "\n  p Appended");
+            _replacement = Tokenize("block level" + (Depth - 1) + "\n  p Replaced");
+            _emptyReplacement = Tokenize("block level" + (Depth - 1));
         }
 
         [Benchmark]
         public int ComposeNestedBlocks()
         {
-            InheritanceComposer composer = new();
+            InheritanceComposer composer = new(new DiagnosticBag());
             composer.AddLayer(_layer);
-            return composer.Compose(_root).Count;
+            return composer.Compose(_root).GetBody().Count;
+        }
+
+        [Benchmark]
+        public int ComposeInheritanceChain()
+        {
+            InheritanceComposer composer = new(new DiagnosticBag());
+
+            for (int index = 0; index < Depth; index++)
+                composer.AddLayer(_layer);
+
+            return composer.Compose(_root).GetBody().Count;
+        }
+
+        [Benchmark]
+        public int ComposeNestedBlocksWithEmptyReplacement()
+        {
+            InheritanceComposer composer = new(new DiagnosticBag());
+            composer.AddLayer(_emptyReplacement);
+            composer.AddLayer(_layer);
+            return composer.Compose(_root).GetBody().Count;
+        }
+
+        [Benchmark]
+        public int ReplaceNestedBlock()
+        {
+            InheritanceComposer composer = new(new DiagnosticBag());
+            composer.AddLayer(_replacement);
+            return composer.Compose(_root).GetBody().Count;
         }
     }
 }

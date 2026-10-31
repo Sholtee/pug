@@ -129,12 +129,6 @@
   <data name="EachToken_MissingInKeyword" xml:space="preserve">
     <value>Each loop requires the "in" keyword.</value>
   </data>
-  <data name="TemplateTokenReader_DuplicateBlock" xml:space="preserve">
-    <value>Duplicate active block "{0}".</value>
-  </data>
-  <data name="TemplateTokenReader_DuplicateOperation" xml:space="preserve">
-    <value>Duplicate block operation for "{0}".</value>
-  </data>
   <data name="TemplateTokenReader_ExtendsMustBeTopLevel" xml:space="preserve">
     <value>The "extends" directive must appear at the template's top level.</value>
   </data>
@@ -152,6 +146,9 @@
   </data>
   <data name="TemplateTokenReader_UnexpectedBlock" xml:space="preserve">
     <value>The "block" directive requires template inheritance.</value>
+  </data>
+  <data name="TemplateTokenReader_UnexpectedIncludedDoctype" xml:space="preserve">
+    <value>Included templates cannot declare a doctype.</value>
   </data>
   <data name="TemplateTokenReader_MissingReferringPath" xml:space="preserve">
     <value>Relative include requires a referring file path.</value>
@@ -198,8 +195,8 @@
   <data name="Token_Expected" xml:space="preserve">
     <value>Expected token: {0}</value>
   </data>
-  <data name="Parser_DocumentTypeAlreadySet" xml:space="preserve">
-    <value>Document type can only be set once.</value>
+  <data name="Parser_TokensUnavailable" xml:space="preserve">
+    <value>Template tokens are unavailable.</value>
   </data>
   <data name="Parser_UnexpectedToken" xml:space="preserve">
     <value>Unexpected token: {0}</value>
@@ -210,13 +207,7 @@
   <data name="AssemblyReferenceList_DynamicAssembly" xml:space="preserve">
     <value>Dynamic assemblies cannot be used as compilation references.</value>
   </data>
-  <data name="Compiler_CompilationFailed" xml:space="preserve">
-    <value>Compilation failed.</value>
-  </data>
-  <data name="SourceException_Message" xml:space="preserve">
-    <value>Source contains errors.</value>
-  </data>
-  <data name="ElementLowerer_SelfClosingContent" xml:space="preserve">
+  <data name="Parser_VoidElementContent" xml:space="preserve">
     <value>{0} is a self closing element: &lt;{0}/&gt; but contains nested content.</value>
   </data>
   <data name="CodeGenerationOptions_InvalidInternalVariableNamePrefix" xml:space="preserve">
@@ -230,9 +221,6 @@
   </data>
   <data name="LoweringRuleSet_MissingRegistration" xml:space="preserve">
     <value>No lowering rule is registered for node type '{0}' at source span {1}.</value>
-  </data>
-  <data name="SyntaxFactoryHelpers_UnsupportedLiteral" xml:space="preserve">
-    <value>The value is not a supported literal.</value>
   </data>
   <data name="PugTemplateAttribute_InvalidMemberName" xml:space="preserve">
     <value>Member name must be a non-empty C# identifier.</value>
@@ -263,9 +251,6 @@
   </data>
   <data name="SourceGenerator_DuplicateExport" xml:space="preserve">
     <value>Template export '{0}' is already declared.</value>
-  </data>
-  <data name="Fingerprint_UnsupportedComponentType" xml:space="preserve">
-    <value>Unsupported fingerprint component type.</value>
   </data>
   <data name="CompilationOptions_InvalidLanguageVersion" xml:space="preserve">
     <value>Unrecognized C# language version.</value>

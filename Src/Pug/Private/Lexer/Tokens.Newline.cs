@@ -12,13 +12,15 @@ namespace Pug.Lexer
     internal sealed record NewlineToken : LayoutToken
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
-        public static bool TryTokenize(LexerState state, LineIndentation lineIndentation, out NewlineToken token)
+        public static TokenizationResult TryTokenize(LexerState state, LineIndentation lineIndentation, out NewlineToken token)
         {
-            token = null!;
             bool blankLine = state.Source.IsEndOfLine(lineIndentation.PrefixLength);
 
             if (!blankLine && lineIndentation.Indents != state.Indentation.CurrentIndent)
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             if (!blankLine)
                 state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
@@ -35,15 +37,17 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         // Provides a single-state entry point for focused tokenization.
-        public static bool TryTokenize(LexerState state, out NewlineToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out NewlineToken token)
         {
             token = null!;
-            if (!LineIndentation.TryRead(state, out LineIndentation lineIndentation))
-                return false;
+            TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);
+
+            if (result is not TokenizationResult.Matched)
+                return result;
 
             return TryTokenize(state, lineIndentation, out token);
         }

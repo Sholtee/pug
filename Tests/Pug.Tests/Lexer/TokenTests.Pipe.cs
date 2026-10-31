@@ -13,15 +13,17 @@ namespace Pug.Lexer.Tests
     internal sealed class PipeTokenTests : TokenTest
     {
         [Test]
-        public static void TryTokenize_ShouldReturnPipeTokenAndConsumeSeparator()
+        public static void TryTokenize_ShouldExcludeSeparatorFromSpan()
         {
-            using SourceReader source = new(new StringReader("| Hello #{name}!"));
+            using SourceReader source = new(new StringReader("| text"));
 
-            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
+            Token token = AssertTokenizes<PipeToken>(CreateStateFor(source));
 
-            Assert.That(
+            Assert.That
+            (
                 token,
-                Is.EqualTo(
+                Is.EqualTo
+                (
                     new PipeToken
                     {
                         SourceSpan = new
@@ -31,69 +33,63 @@ namespace Pug.Lexer.Tests
                             new SourceLocation(1, 2)
                         )
                     }
-                ));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
-            Assert.That(source.Read(0, 14).ToString(), Is.EqualTo("Hello #{name}!"));
+                )
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldAllowTextWithoutSeparatorAfterPipe()
+        [TestCase("")]
+        [TestCase("Hello")]
+        [TestCase(" Hello")]
+        [TestCase("\tHello")]
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldConsumeOneSeparator(string remaining)
         {
-            using SourceReader source = new(new StringReader("|Hello"));
+            using SourceReader source = new(new StringReader("| " + remaining));
 
-            Token token = AssertTokenizes<PipeToken>(new LexerState(source));
+            AssertTokenizes<PipeToken>(CreateStateFor(source));
 
-            Assert.That(
-                token,
-                Is.EqualTo(
-                    new PipeToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, 2)
-                        )
-                    }
-                ));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 5).ToString(), Is.EqualTo("Hello"));
-        }
-
-        [Test]
-        public static void TryTokenize_ShouldReturnOnlyPipeTokenWhenPipeLineHasNoText()
-        {
-            using SourceReader source = new(new StringReader("|\n"));
-
-            Token[] tokens = AssertTokenizesMany<PipeToken>(new LexerState(source));
-
-            Assert.That(
-                tokens,
-                Is.EqualTo(new Token[]
+            Assert.Multiple
+            (
+                () =>
                 {
-                    new PipeToken
-                    {
-                        SourceSpan = new
-                        (
-                            null,
-                            new SourceLocation(1, 1),
-                            new SourceLocation(1, 2)
-                        )
-                    }
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Peek(0), Is.EqualTo('\n'));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("Hello")]
+        [TestCase("\tHello")]
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        [TestCase("|")]
+        public static void TryTokenize_ShouldPreserveNonSpaceSuffix(string remaining)
+        {
+            using SourceReader source = new(new StringReader("|" + remaining));
+
+            AssertTokenizes<PipeToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                    Assert.That(source.Read(0, remaining.Length).ToString(), Is.EqualTo(remaining));
+                }
+            );
         }
 
         [TestCase("")]
         [TestCase("text")]
-        [TestCase(" text")]
-        public static void TryTokenize_ShouldRejectNonPipeToken(string input)
+        [TestCase(" |")]
+        [TestCase("\t|")]
+        public static void TryTokenize_ShouldRejectNonPipe(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<PipeToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<PipeToken>(CreateStateFor(source));
         }
     }
 }

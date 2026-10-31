@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -28,13 +27,12 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<IfToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 value
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
         [Test]
@@ -47,19 +45,18 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<IfToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
                 c_expression
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [TestCase("", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
-        [TestCase("", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithCrLf")]
-        [TestCase(" \t", "\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndLf")]
-        [TestCase(" \t", "\r\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithTrailingWhitespaceAndCrLf")]
+        [TestCase("", "\n")]
+        [TestCase("", "\r\n")]
+        [TestCase(" \t", "\n")]
+        [TestCase(" \t", "\r\n")]
         public static void TryTokenize_ShouldStopBeforeLineBreak(string trailingWhitespace, string lineBreak)
         {
             const string c_expression = "user.IsAdmin";
@@ -69,7 +66,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<IfToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, statement.Length + 1),
                 c_expression
@@ -78,9 +75,35 @@ namespace Pug.Lexer.Tests
             Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
         }
 
+        [TestCase("user.IsAdmin", "")]
+        [TestCase("user.IsAdmin", " \t")]
+        [TestCase("user.IsAdmin ? true : false", "")]
+        [TestCase("GetFlag(\"admin:write\")", "")]
+        public static void TryTokenize_ShouldStopBeforeBlockExpansion(string expression, string trailingWhitespace)
+        {
+            string statement = "if " + expression + trailingWhitespace;
+            using SourceReader source = new(new StringReader(statement + ": p Admin"));
+
+            AssertExpressionToken<IfToken>
+            (
+                CreateStateFor(source),
+                new SourceLocation(1, 1),
+                new SourceLocation(1, statement.Length + 1),
+                expression
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, statement.Length + 1)));
+                    Assert.That(source.Peek(0), Is.EqualTo(':'));
+                }
+            );
+        }
+
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void TryTokenize_ShouldConsumeContinuedLineIndentationAsExpressionWhitespace(string lineBreak)
+        public static void TryTokenize_ShouldPreserveContinuedIndentation(string lineBreak)
         {
             const string
                 c_firstExpressionLine = "user.IsEnabled`",
@@ -95,7 +118,7 @@ namespace Pug.Lexer.Tests
 
             AssertExpressionToken<IfToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(2, c_secondExpressionLine.Length + 1),
                 expected
@@ -111,16 +134,15 @@ namespace Pug.Lexer.Tests
         [TestCase("if_user.IsAdmin")]
         [TestCase("unless user.IsAdmin")]
         [TestCase("unlessuser.IsAdmin")]
-        [TestCase(" unless user.IsAdmin")]
+        [TestCase(" if user.IsAdmin")]
+        [TestCase("\tif user.IsAdmin")]
         [TestCase("-if user.IsAdmin")]
         [TestCase("else if user.IsAdmin")]
         public static void TryTokenize_ShouldRejectNonIfToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<IfToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Read(0, input.Length).ToString(), Is.EqualTo(input));
+            AssertRejects<IfToken>(CreateStateFor(source));
         }
 
         [TestCase("if")]
@@ -129,18 +151,49 @@ namespace Pug.Lexer.Tests
         [TestCase("if\n")]
         [TestCase("if user.Items[0")]
         [TestCase("if(user\n)")]
-        public static void TryTokenize_ShouldThrowForInvalidExpression(string input)
+        public static void TryTokenize_ShouldRetainInvalidExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<IfToken>(new LexerState(source))
-            )!;
+            SourceLocation tokenEnd = GetLineEndLocation(source, input);
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(GetLineEndLocation(source, input)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            IfToken token = AssertTokenizesWithError<IfToken>(CreateStateFor(source), out Diagnostic error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Location, Is.EqualTo(tokenEnd));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
+                    // A malformed expression still consumes its complete logical line.
+                    Assert.That(source.Location, Is.EqualTo(tokenEnd));
+                }
+            );
+        }
+
+        [TestCase("if user.IsAdmin extra", 17)]
+        [TestCase("if user.IsAdmin;", 16)]
+        public static void TryTokenize_UnexpectedTextShouldKeepToken(string input, int column)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            SourceLocation tokenEnd = GetLineEndLocation(source, input);
+
+            IfToken token = AssertTokenizesWithError<IfToken>(CreateStateFor(source), out Diagnostic error);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
+                    // A malformed expression still consumes its complete logical line.
+                    Assert.That(source.Location, Is.EqualTo(tokenEnd));
+                }
+            );
         }
     }
 }

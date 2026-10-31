@@ -6,12 +6,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
-    using Exceptions;
     using Lexer;
     using Properties;
 
@@ -19,39 +19,48 @@ namespace Pug.Composition.Tests
     internal sealed class InheritanceComposerTests
     {
         #region Private
-        private static Token[] Tokenize(string text, string documentName = "Root.pug")
+        private static TokenizedTemplate Tokenize(string text, string documentName = "Root.pug")
         {
             using StringReader textReader = new(text);
             using SourceReader source = new(textReader, new SourceDocument(documentName));
 
-            return [.. Lexer.Tokenize(source)];
+            return TokenizedTemplate.Create(source, new DiagnosticBag(), null, CancellationToken.None);
+        }
+
+        private static TokenizedTemplate Compose(TokenizedTemplate root, params TokenizedTemplate[] layers)
+        {
+            DiagnosticBag diagnostics = new();
+            InheritanceComposer composer = new(diagnostics);
+
+            // Layers are supplied in resolution order: the requested template first.
+            foreach (TokenizedTemplate layer in layers)
+                composer.AddLayer(layer);
+
+            TokenizedTemplate result = composer.Compose(root);
+            Assert.That(diagnostics.HasErrors, Is.False);
+            return result;
         }
 
         private static string Compose(string root, params string[] layers)
         {
-            InheritanceComposer composer = new();
-
-            // Layers are supplied in resolution order: the requested template first.
-            foreach (string layer in layers)
-                composer.AddLayer(Tokenize(layer, "Child.pug"));
-
-            using StringWriter output = new() { NewLine = "\n" };
-
-            new TokenWriter(output).Write(composer.Compose(Tokenize(root)));
-            return output.ToString();
+            TokenizedTemplate result = Compose(Tokenize(root), [.. layers.Select(static layer => Tokenize(layer, "Child.pug"))]);
+            return TokenWriter.Stringify(result.GetBody());
         }
 
-        private static void AssertSourceError(TestDelegate action, Token declaration, string message)
+        private static void AssertSourceError(TestDelegate action, DiagnosticBag diagnostics, Token declaration, string message)
         {
-            SourceException? error = Assert.Throws<SourceException>(action);
+            action();
+            Diagnostic error = diagnostics.Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error!.Diagnostics[0].Message, Is.EqualTo(message));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(declaration.SourceSpan.Document));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(declaration.SourceSpan.Start));
+                    Assert.That(error.Message, Is.EqualTo(message));
+                    Assert.That(error.Code, Is.EqualTo("PUG021"));
+                    Assert.That(error.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(error.Document, Is.SameAs(declaration.SourceSpan.Document));
+                    Assert.That(error.Location, Is.EqualTo(declaration.SourceSpan.Start));
                 }
             );
         }
@@ -60,32 +69,36 @@ namespace Pug.Composition.Tests
         [Test]
         public static void Compose_ShouldPreserveOrdinaryTokensWithoutBlocks()
         {
-            Token[] tokens = Tokenize("main\n  include Partial.pug\nfooter");
-            InheritanceComposer composer = new();
+            TokenizedTemplate tokens = Tokenize("main\n  include Partial.pug\nfooter");
 
-            Assert.That(composer.Compose(tokens), Is.EqualTo(tokens));
+            Assert.That(Compose(tokens).GetBody(), Is.EqualTo(tokens.GetBody()));
         }
 
         [Test]
-        public static void Compose_ShouldAcceptEmptyTokenList()
+        public static void Compose_ShouldAcceptEmptyRoot()
         {
-            InheritanceComposer composer = new();
-
-            Assert.That(composer.Compose(Array.Empty<Token>()), Is.Empty);
+            Assert.That(Compose(Tokenize("")).GetBody().Single(), Is.TypeOf<EosToken>());
         }
 
         [Test]
-        public static void AddLayer_ShouldAcceptEmptyTokenList()
+        public static void AddLayer_ShouldAcceptEmptyTemplate()
         {
-            Token[] root = Tokenize("p Root");
-            InheritanceComposer composer = new();
-            composer.AddLayer(Array.Empty<Token>());
+            TokenizedTemplate root = Tokenize("p Root");
 
-            Assert.That(composer.Compose(root), Is.EqualTo(root));
+            Assert.That(Compose(root, Tokenize("")).GetBody(), Is.EqualTo(root.GetBody()));
         }
 
         [Test]
-        public static void Compose_ShouldEmitDefaultBodiesWithoutBlockDeclarations()
+        public static void Compose_ShouldThrowOperationCanceledExceptionWhenCanceled()
+        {
+            InheritanceComposer composer = new(new DiagnosticBag());
+            composer.AddLayer(Tokenize("block content"));
+
+            Assert.Throws<OperationCanceledException>(() => composer.Compose(Tokenize("block content"), new CancellationToken(true)));
+        }
+
+        [Test]
+        public static void Compose_ShouldEmitRootBlockDefaultsWithoutDeclarations()
         {
             Assert.That
             (
@@ -102,24 +115,7 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldRemoveEmptyBlocksWithoutConsumingSiblings(string root, string expected) =>
             Assert.That(Compose(root), Is.EqualTo(expected));
 
-        [TestCase("block", "p Child\n")]
-        [TestCase("append", "p Default\np Child\n")]
-        [TestCase("prepend", "p Child\np Default\n")]
-        public static void Compose_ShouldApplyBlockOperationMode(string operation, string expected) =>
-            Assert.That(Compose("block content\n  p Default", $"{operation} content\n  p Child"), Is.EqualTo(expected));
-
-        [TestCase("block", "p Before\np After\n")]
-        [TestCase("append", "p Before\np Default\np After\n")]
-        [TestCase("prepend", "p Before\np Default\np After\n")]
-        public static void Compose_ShouldApplyEmptyBlockOperations(string operation, string expected) =>
-            Assert.That(Compose("p Before\nblock content\n  p Default\np After", $"{operation} content"), Is.EqualTo(expected));
-
-        [TestCase("block")]
-        [TestCase("append")]
-        [TestCase("prepend")]
-        public static void Compose_ShouldPopulateAnEmptyRootBlock(string operation) =>
-            Assert.That(Compose("block content", $"{operation} content\n  p Child"), Is.EqualTo("p Child\n"));
-
+        // Layers are registered child-first, but parent edits must establish the body seen by the child.
         [TestCase("append", "p Root\np Parent\np Child\n")]
         [TestCase("prepend", "p Child\np Parent\np Root\n")]
         public static void Compose_ShouldApplyParentLayerBeforeChildLayer(string operation, string expected)
@@ -132,7 +128,75 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldDiscardEarlierAppendsAndPrependsWhenReplaced()
+        public static void Compose_ShouldPreserveMixinSourceOrderWithinLayer()
+        {
+            TokenizedTemplate
+                root = Tokenize("p Root"),
+                layer = Tokenize("mixin first()\n  p First\nmixin second()\n  p Second", "Child.pug"),
+                result = Compose(root, layer);
+
+            Assert.That
+            (
+                result.TopLevelMixins.Select(static slot => slot.Declaration),
+                Is.EqualTo(new[] { layer.TopLevelMixins[0].Declaration, layer.TopLevelMixins[1].Declaration })
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldOrderMixinsFromChildToRoot()
+        {
+            TokenizedTemplate
+                root = Tokenize("mixin root()\n  p Root"),
+                parent = Tokenize("mixin parent()\n  p Parent", "Parent.pug"),
+                child = Tokenize("mixin child()\n  p Child", "Child.pug"),
+                result = Compose(root, child, parent);
+
+            Assert.That
+            (
+                result.TopLevelMixins.Select(static slot => slot.Declaration),
+                Is.EqualTo
+                (
+                    new[]
+                    {
+                        child.TopLevelMixins[0].Declaration,
+                        parent.TopLevelMixins[0].Declaration,
+                        root.TopLevelMixins[0].Declaration
+                    }
+                )
+            );
+        }
+
+        // A retained mixin is part of the editable result before later operations in that layer chain run.
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Compose_ShouldOverrideRetainedMixinBlocks(bool sameLayer)
+        {
+            const string
+                c_mixin = "mixin content()\n  block inner\n    em Default",
+                c_operation = "block inner\n  strong Override";
+
+            TokenizedTemplate[] layers = sameLayer
+                ? [Tokenize(c_mixin + "\n" + c_operation)]
+                : [Tokenize(c_operation), Tokenize(c_mixin)];
+            TokenizedTemplate result = Compose(Tokenize("p Root"), layers);
+
+            Assert.That(result.GetBody().OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo(new[] { "strong", "p" }));
+        }
+
+        [TestCase("append", "p Root\np First\np Second\n")]
+        [TestCase("prepend", "p Second\np First\np Root\n")]
+        [TestCase("block", "p Second\n")]
+        public static void Compose_ShouldApplyRepeatedOperationsInSourceOrder(string operation, string expected)
+        {
+            Assert.That
+            (
+                Compose("block content\n  p Root", $"{operation} content\n  p First\n{operation} content\n  p Second"),
+                Is.EqualTo(expected)
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldDiscardEarlierNonReplacementOperationsAfterReplacement()
         {
             Assert.That
             (
@@ -142,7 +206,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldKeepRootBlockOrderWhenLayerOperationsAreReversed()
+        public static void Compose_ShouldPreserveRootBlockOrderWhenLayerOperationsAreReversed()
         {
             Assert.That
             (
@@ -152,7 +216,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void AddLayer_ShouldIgnoreOrdinaryContentAndBlocksInsideOrdinaryIndentation()
+        public static void Compose_ShouldApplyOnlyTopLevelLayerBlocks()
         {
             Assert.That
             (
@@ -174,7 +238,7 @@ namespace Pug.Composition.Tests
         [TestCase("block")]
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldAllowChildToOverrideNestedBlocksIntroducedByParent(string operation)
+        public static void Compose_ShouldAllowChildToOverrideBlocksIntroducedByParent(string operation)
         {
             Assert.That
             (
@@ -183,8 +247,18 @@ namespace Pug.Composition.Tests
             );
         }
 
+        // Removing a nested body later must not erase layout separators inserted around its enclosing edit.
+        [TestCase("prepend", "block outer\n  block inner", "block inner\n  p Child", "p Parent\np Child\n")]
+        [TestCase("append", "block outer\n  block inner", "block inner\n  p Child", "p Child\np Parent\n")]
+        [TestCase("prepend", "block outer\n  block inner\n    p Root", "block inner", "p Parent\n\n")]
+        [TestCase("append", "block outer\n  block inner\n    p Root", "block inner", "\np Parent\n")]
+        public static void Compose_ShouldRetainInsertedSeparatorsAfterLaterNestedReplacement(string operation, string root, string child, string expected)
+        {
+            Assert.That(Compose(root, child, $"{operation} outer\n  p Parent"), Is.EqualTo(expected));
+        }
+
         [Test]
-        public static void Compose_ShouldMakeIntroducedBlocksAvailableToLaterOperationsInTheSameLayer()
+        public static void Compose_ShouldMakeIntroducedBlocksAvailableToLaterSameLayerOperations()
         {
             Assert.That
             (
@@ -204,76 +278,86 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldRebaseNestedIndentationWithoutChangingSourceTokens()
+        public static void Compose_ShouldRebaseNestedIndentation()
         {
-            Token[]
+            TokenizedTemplate
                 root = Tokenize("main\n  section\n    block content\nfooter"),
                 layer = Tokenize("block content\n  article\n    p Child\n  aside", "Child.pug");
-            IndentationToken[] originalIndentations = [.. layer.OfType<IndentationToken>()];
-            InheritanceComposer composer = new();
-            composer.AddLayer(layer);
-
-            IndentationToken[] rebased = [.. composer.Compose(root).OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer[0].SourceSpan.Document)];
+            IndentationToken[]
+                originalIndentations = [.. layer.GetBody().OfType<IndentationToken>()],
+                rebased = [.. Compose(root, layer).GetBody().OfType<IndentationToken>().Where(token => token.SourceSpan.Document == layer.Blocks[0].Declaration.SourceSpan.Document)];
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(rebased.Select(static token => token.Width), Is.EqualTo((int[]) [6, 4]));
-                    Assert.That(rebased[0], Is.EqualTo(originalIndentations[1] with { Width = 6 }));
-                    Assert.That(rebased[1], Is.EqualTo(originalIndentations[2] with { Width = 4 }));
-                    Assert.That(originalIndentations.Select(static token => token.Width), Is.EqualTo(originalIndentations.Select(static token => token.Width)));
+                    Assert.That(rebased[0], Is.EqualTo(originalIndentations[0] with { Width = 6 }));
+                    Assert.That(rebased[1], Is.EqualTo(originalIndentations[1] with { Width = 4 }));
                 }
             );
         }
 
         [Test]
-        public static void Compose_ShouldPreserveIncludedTokenSourceAfterRebasing()
+        public static void Compose_ShouldNotMutateLayerTokensDuringRebasing()
         {
-            Token[] layer = Tokenize("block content\n  include Partial.pug", "Child.pug");
-            IncludeToken include = layer.OfType<IncludeToken>().Single();
-            InheritanceComposer composer = new();
-            composer.AddLayer(layer);
+            TokenizedTemplate
+                root = Tokenize("main\n  section\n    block content\nfooter"),
+                layer = Tokenize("block content\n  article\n    p Child\n  aside", "Child.pug");
+            IndentationToken[] originalIndentations = [.. layer.GetBody().OfType<IndentationToken>()];
 
-            Assert.That(composer.Compose(Tokenize("main\n  block content")).OfType<IncludeToken>().Single(), Is.SameAs(include));
+            _ = Compose(root, layer);
+
+            Assert.That(layer.GetBody().OfType<IndentationToken>(), Is.EqualTo(originalIndentations));
+        }
+
+        [Test]
+        public static void Compose_ShouldPreserveIncludedTokenIdentityDuringRebasing()
+        {
+            TokenizedTemplate layer = Tokenize("block content\n  include Partial.pug", "Child.pug");
+            IncludeToken include = (IncludeToken) layer.Includes.Single().Declaration.Token;
+
+            Assert.That(Compose(Tokenize("main\n  block content"), layer).GetBody().OfType<IncludeToken>().Single(), Is.SameAs(include));
         }
 
         [Test]
         public static void Compose_ShouldRetainOnlyRootEndOfSourceToken()
         {
-            Token[] root = Tokenize("block content\n  p Root");
-            InheritanceComposer composer = new();
-            composer.AddLayer(Tokenize("append content\n  p Child", "Child.pug"));
-            composer.AddLayer(Tokenize("append content\n  p Parent", "Parent.pug"));
+            TokenizedTemplate
+                root = Tokenize("block content\n  p Root"),
+                child = Tokenize("append content\n  p Child", "Child.pug"),
+                parent = Tokenize("append content\n  p Parent", "Parent.pug"),
+                result = Compose(root, child, parent);
 
-            Assert.That(composer.Compose(root).OfType<EosToken>().Single(), Is.SameAs(root[root.Length - 1]));
+            Assert.That(result.GetBody().OfType<EosToken>().Single(), Is.SameAs(root.GetBody()[^1]));
         }
 
+        // A synthesized separator is attributed to the root body's closing boundary for diagnostics.
         [Test]
-        public static void Compose_ShouldUseClosingBodyBoundaryForInsertedNewline()
+        public static void Compose_ShouldUseClosingBodyBoundarySourceForInsertedNewline()
         {
-            Token[] root = Tokenize("block content\n  p Body\np After");
-            OutdentToken boundary = root.OfType<OutdentToken>().Single();
-            InheritanceComposer composer = new();
+            TokenizedTemplate root = Tokenize("block content\n  p Body\np After");
+            using SourceReader source = new(new StringReader("block content\n  p Body\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
+            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single();
 
             Assert.That
             (
-                composer.Compose(root).OfType<NewlineToken>().Single(),
+                Compose(root).GetBody().OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
 
+        // The empty outer append removes the inner edit's boundary, so the surviving separator uses the outer boundary.
         [Test]
         public static void Compose_ShouldUseOuterBoundaryAfterNestedReplacementAndEmptyAppend()
         {
-            Token[] root = Tokenize("block outer\n  block inner\n    p Root\np After");
-            OutdentToken boundary = root.OfType<OutdentToken>().Single(static token => token.Width == 0);
-            InheritanceComposer composer = new();
-            composer.AddLayer(Tokenize("block inner\n  p Child\nappend outer", "Child.pug"));
+            TokenizedTemplate root = Tokenize("block outer\n  block inner\n    p Root\np After");
+            using SourceReader source = new(new StringReader("block outer\n  block inner\n    p Root\np After"), root.Blocks[0].Declaration.SourceSpan.Document);
+            OutdentToken boundary = Lexer.Tokenize(source, new DiagnosticBag()).OfType<OutdentToken>().Single(static token => token.Width == 0);
 
             Assert.That
             (
-                composer.Compose(root).OfType<NewlineToken>().Single(),
+                Compose(root, Tokenize("block inner\n  p Child\nappend outer", "Child.pug")).GetBody().OfType<NewlineToken>().Single(),
                 Is.EqualTo(new NewlineToken { SourceSpan = boundary.SourceSpan })
             );
         }
@@ -281,25 +365,25 @@ namespace Pug.Composition.Tests
         [TestCase("block content\n  p Body")]
         [TestCase("main\n  block content\n    p Body\nfooter")]
         [TestCase("block content\n  article\n    p Body\nfooter")]
-        public static void Compose_ShouldNotInsertNewlineAtExistingLayoutOrEndOfSourceBoundary(string root)
+        public static void Compose_ShouldNotInsertNewlinesAtExistingBoundaries(string root)
         {
-            InheritanceComposer composer = new();
-
-            Assert.That(composer.Compose(Tokenize(root)).OfType<NewlineToken>(), Is.Empty);
+            Assert.That(Compose(Tokenize(root)).GetBody().OfType<NewlineToken>(), Is.Empty);
         }
 
         [TestCase("missing")]
         [TestCase("Content")]
         public static void Compose_ShouldReportUnknownBlockAtLayerDeclaration(string name)
         {
-            Token[] layer = Tokenize($"block {name}\n  p Child", "Child.pug");
-            InheritanceComposer composer = new();
+            TokenizedTemplate layer = Tokenize($"block {name}\n  p Child", "Child.pug");
+            DiagnosticBag diagnostics = new();
+            InheritanceComposer composer = new(diagnostics);
             composer.AddLayer(layer);
 
             AssertSourceError
             (
                 () => composer.Compose(Tokenize("block content")),
-                layer[0],
+                diagnostics,
+                layer.Blocks[0].Declaration,
                 string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, name)
             );
         }
@@ -314,125 +398,210 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase("block duplicate\nblock duplicate")]
-        [TestCase("block duplicate\n  block duplicate")]
-        public static void Compose_ShouldReportDuplicateRootBlockAtSecondDeclaration(string source)
+        [TestCase("block duplicate\n  p First\nblock duplicate\n  p Second", "p First\np Second\n")]
+        [TestCase("block duplicate\n  p First\n  block duplicate\n    p Second", "p First\np Second\n")]
+        public static void Compose_ShouldPreserveDuplicateRootBlockDefaults(string source, string expected) =>
+            Assert.That(Compose(source), Is.EqualTo(expected));
+
+        [TestCase("append", "p First\np Second\n")]
+        [TestCase("prepend", "p Second\np First\n")]
+        public static void Compose_ShouldApplyMixedRepeatedOperationsInSourceOrder(string operation, string expected)
         {
-            Token[] root = Tokenize(source);
-            InheritanceComposer composer = new();
-
-            AssertSourceError
+            Assert.That
             (
-                () => composer.Compose(root),
-                root.OfType<BlockToken>().Last(),
-                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, "duplicate")
-            );
-        }
-
-        [TestCase("block")]
-        [TestCase("append")]
-        [TestCase("prepend")]
-        public static void AddLayer_ShouldReportDuplicateOperationAtSecondDeclaration(string operation)
-        {
-            Token[] layer = Tokenize($"block content\n  p First\n{operation} content\n  p Second", "Child.pug");
-            InheritanceComposer composer = new();
-
-            AssertSourceError
-            (
-                () => composer.AddLayer(layer),
-                layer.OfType<BlockToken>().Last(),
-                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateOperation, "content")
+                Compose("block content\n  p Root", $"block content\n  p First\n{operation} content\n  p Second"),
+                Is.EqualTo(expected)
             );
         }
 
         [Test]
         public static void Compose_ShouldRejectNestedBlockRemovedByEarlierOperation()
         {
-            Token[] layer = Tokenize("block outer\n  p Replacement\nblock inner\n  p Child", "Child.pug");
-            InheritanceComposer composer = new();
+            TokenizedTemplate layer = Tokenize("block outer\n  p Replacement\nblock inner\n  p Child", "Child.pug");
+            DiagnosticBag diagnostics = new();
+            InheritanceComposer composer = new(diagnostics);
             composer.AddLayer(layer);
 
             AssertSourceError
             (
                 () => composer.Compose(Tokenize("block outer\n  block inner\n    p Root")),
-                layer.OfType<BlockToken>().Last(),
+                diagnostics,
+                layer.Blocks[^1].Declaration,
                 string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, "inner")
             );
         }
 
         [Test]
-        public static void Compose_ShouldRejectOperationBeforeItsTargetIsIntroduced()
+        public static void Compose_ShouldRejectOperationBeforeTargetIntroduction()
         {
-            Token[] layer = Tokenize("block added\n  p Child\nblock content\n  block added", "Child.pug");
-            InheritanceComposer composer = new();
+            TokenizedTemplate layer = Tokenize("block added\n  p Child\nblock content\n  block added", "Child.pug");
+            DiagnosticBag diagnostics = new();
+            InheritanceComposer composer = new(diagnostics);
             composer.AddLayer(layer);
 
             AssertSourceError
             (
                 () => composer.Compose(Tokenize("block content")),
-                layer[0],
+                diagnostics,
+                layer.Blocks[0].Declaration,
                 string.Format(Resources.Culture, Resources.TemplateTokenReader_UnknownBlock, "added")
             );
         }
 
+        // The first operation adds a second nested target; the later operation must update both occurrences.
         [TestCase("append")]
         [TestCase("prepend")]
-        public static void Compose_ShouldRejectDuplicateNestedBlocksIntroducedByAnOperation(string operation)
+        public static void Compose_ShouldTargetOriginalAndIntroducedNestedBlocks(string operation)
         {
-            Token[]
-                root = Tokenize("block content\n  block nested\n    p Root"),
-                layer = Tokenize($"{operation} content\n  block nested\n    p Child", "Child.pug");
-            BlockToken duplicate = (operation == "append" ? layer : root).OfType<BlockToken>().Last();
-            InheritanceComposer composer = new();
-            composer.AddLayer(layer);
-
-            AssertSourceError
+            Assert.That
             (
-                () => composer.Compose(root),
-                duplicate,
-                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, "nested")
+                Compose
+                (
+                    "block content\n  block nested\n    p Root",
+                    $"{operation} content\n  block nested\n    p Child\nblock nested\n  p Updated"
+                ),
+                Is.EqualTo("p Updated\np Updated\n")
             );
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public static void Compose_ShouldRejectDuplicateBlockNamesWithinReplacementBody(bool nested)
+        public static void Compose_ShouldAcceptDuplicateNamesInReplacementBody(bool nested)
         {
             string source = nested
-                ? "block content\n  block duplicate\n    block duplicate"
-                : "block content\n  block duplicate\n  block duplicate";
-            Token[] layer = Tokenize(source, "Child.pug");
-            InheritanceComposer composer = new();
-            composer.AddLayer(layer);
+                ? "block content\n  block duplicate\n    block duplicate\n      p Value"
+                : "block content\n  block duplicate\n    p Value\n  block duplicate";
 
-            AssertSourceError
+            Assert.That(Compose("block content", source), Is.EqualTo("p Value\n"));
+        }
+
+        [TestCase("block", "header\n  p Child\nmain\n  section\n    p Child\nfooter\n")]
+        [TestCase("append", "header\n  p Header\n  p Child\nmain\n  section\n    p Main\n    p Child\nfooter\n")]
+        [TestCase("prepend", "header\n  p Child\n  p Header\nmain\n  section\n    p Child\n    p Main\nfooter\n")]
+        public static void Compose_ShouldApplyOperationAtEachRepeatedTargetIndentation(string operation, string expected)
+        {
+            Assert.That
             (
-                () => composer.Compose(Tokenize("block content")),
-                layer.OfType<BlockToken>().Last(),
-                string.Format(Resources.Culture, Resources.TemplateTokenReader_DuplicateBlock, "duplicate")
+                Compose
+                (
+                    "header\n  block content\n    p Header\nmain\n  section\n    block content\n      p Main\nfooter",
+                    $"{operation} content\n  p Child"
+                ),
+                Is.EqualTo(expected)
             );
         }
 
-        [TestCase("extends Other.pug")]
-        [TestCase("p Before\nextends Other.pug")]
-        public static void Compose_ShouldRejectExtendsDirectiveInBody(string source)
+        // Replacing the outer target removes its nested target; append and prepend leave both eligible.
+        [TestCase("block", "p Child\np After\n")]
+        [TestCase("append", "p Outer\nsection\n  p Inner\n  p Child\n\np Child\np After\n")]
+        [TestCase("prepend", "p Child\np Outer\nsection\n  p Child\n  p Inner\n\np After\n")]
+        public static void Compose_ShouldApplyOperationToSurvivingNestedTargets(string operation, string expected)
         {
-            Token[] tokens = Tokenize(source);
-            ExtendsToken declaration = tokens.OfType<ExtendsToken>().Single();
-            InheritanceComposer composer = new();
-
-            AssertSourceError(() => composer.Compose(tokens), declaration, Resources.TemplateTokenReader_InvalidExtends);
+            Assert.That
+            (
+                Compose
+                (
+                    "block content\n  p Outer\n  section\n    block content\n      p Inner\np After",
+                    $"{operation} content\n  p Child"
+                ),
+                Is.EqualTo(expected)
+            );
         }
 
-        [TestCase("extends Other.pug")]
-        [TestCase("p Before\nextends Other.pug")]
-        public static void AddLayer_ShouldRejectExtendsDirectiveInBody(string source)
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void Compose_ShouldNotRetargetSameNameBlockInsertedByCurrentOperation(string operation)
         {
-            Token[] tokens = Tokenize(source, "Child.pug");
-            ExtendsToken declaration = tokens.OfType<ExtendsToken>().Single();
-            InheritanceComposer composer = new();
+            Assert.That
+            (
+                Compose("block content", $"{operation} content\n  section\n    block content\n      p Inserted"),
+                Is.EqualTo("section\n  p Inserted\n")
+            );
+        }
 
-            AssertSourceError(() => composer.AddLayer(tokens), declaration, Resources.TemplateTokenReader_InvalidExtends);
+        [Test]
+        public static void Compose_ShouldUpdateEveryCopiedNestedOccurrenceWithLaterOperation()
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "header\n  block content\nmain\n  block content",
+                    "block content\n  section\n    block nested\n      p Default\nappend nested\n  p Added"
+                ),
+                Is.EqualTo("header\n  section\n    p Default\n    p Added\nmain\n  section\n    p Default\n    p Added\n")
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldUpdateOriginalAndInsertedSameNameTargetsWithLaterOperation()
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "block content",
+                    "block content\n  section\n    block content\n      p Default\nappend content\n  p Added"
+                ),
+                Is.EqualTo("section\n  p Default\n  p Added\n\np Added\n")
+            );
+        }
+
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void Compose_ShouldDiscardEarlierRepeatedOperationsAfterReplacement(string operation)
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "block content\n  p Root",
+                    $"{operation} content\n  p First\n{operation} content\n  p Second\nblock content\n  p Replacement"
+                ),
+                Is.EqualTo("p Replacement\n")
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldApplyRepeatedOperationsAcrossInheritanceLayers()
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "block content\n  p First\nblock content\n  p Second",
+                    "prepend content\n  p ChildBefore\nappend content\n  p ChildAfter",
+                    "block content\n  p Parent\nappend content\n  p ParentAfter"
+                ),
+                Is.EqualTo("p ChildBefore\np Parent\np ParentAfter\np ChildAfter\np ChildBefore\np Parent\np ParentAfter\np ChildAfter\n")
+            );
+        }
+
+        [TestCase("block")]
+        [TestCase("append")]
+        [TestCase("prepend")]
+        public static void Compose_ShouldPopulateEveryEmptyTarget(string operation)
+        {
+            Assert.That
+            (
+                Compose("block content\nsection\n  block content\nfooter", $"{operation} content\n  p Child"),
+                Is.EqualTo("p Child\nsection\n  p Child\nfooter\n")
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldPreserveFollowingTargetsAfterEmptyReplacement()
+        {
+            Assert.That
+            (
+                Compose
+                (
+                    "p Before\nblock first\n  p First\nblock second\n  p Second\np After\n",
+                    "block first\nblock prepend second\n"
+                ),
+                Is.EqualTo("p Before\np Second\np After\n")
+            );
         }
     }
 }

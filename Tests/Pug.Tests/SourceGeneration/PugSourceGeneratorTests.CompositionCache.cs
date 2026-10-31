@@ -92,7 +92,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(generation.Template!.Value.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
+                    Assert.That(generation.Template!.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
                     Assert.That(text.CharactersRead, Is.EqualTo(text.Length));
                 }
             );
@@ -111,7 +111,7 @@ namespace Pug.SourceGeneration.Tests
                     foreach (string entry in s_fragmentCacheEntries)
                     {
                         TemplateGeneration generation = AssertLowering(driver, entry, IncrementalStepRunReason.New);
-                        Assert.That(generation.Template!.Value.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["main", "span"]), entry);
+                        Assert.That(generation.Template!.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["main", "span"]), entry);
                     }
 
                     Assert.That(fragmentText.CharactersRead, Is.EqualTo(fragmentText.Length), "Shared fragment");
@@ -159,15 +159,16 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void PugSourceGenerator_SharedLiteralEditShouldInvalidateEveryDependentEntry()
+        [TestCase("include:identity")]
+        [TestCase("include")]
+        public static void PugSourceGenerator_SharedLiteralEditShouldInvalidateEveryDependentEntry(string directive)
         {
             AdditionalText original = CreateCountingFile("Message.txt", "LiteralBefore", out CountingSourceText originalText);
             ImmutableArray<AdditionalText> files =
             [
                 new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Shared.pug"),
                 new MemoryAdditionalText(VirtualPath("Other.pug"), "include Shared.pug"),
-                new MemoryAdditionalText(VirtualPath("Shared.pug"), "include:identity Message.txt"),
+                new MemoryAdditionalText(VirtualPath("Shared.pug"), $"{directive} Message.txt"),
                 original
             ];
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);

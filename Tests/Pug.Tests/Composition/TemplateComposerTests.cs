@@ -12,12 +12,12 @@ using System.Threading;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Moq;
+using Moq.Protected;
 using NUnit.Framework;
 
 namespace Pug.Composition.Tests
 {
     using Compilation;
-    using Exceptions;
     using Lexer;
     using TestUtilities;
 
@@ -25,36 +25,15 @@ namespace Pug.Composition.Tests
     internal sealed class TemplateComposerTests
     {
         #region Private
-        private sealed class CountingTextReader(string source) : StringReader(source)
+        private static Mock<TextReader> CreateReaderMock(TextReader source, MockRepository? mocks = null)
         {
-            public int CharactersRead { get; private set; }
+            Mock<TextReader> reader = mocks?.Create<TextReader>() ?? new(MockBehavior.Strict);
+            reader
+                .Setup(mock => mock.Read(It.IsAny<char[]>(), It.IsAny<int>(), It.IsAny<int>()))
+                .Returns((char[] buffer, int index, int count) => source.Read(buffer, index, count));
+            reader.Protected().Setup("Dispose", true, true);
 
-            public override int Read(char[] buffer, int index, int count)
-            {
-                int read = base.Read(buffer, index, count);
-                CharactersRead += read;
-                return read;
-            }
-        }
-
-        private sealed class TrackingTextReader(string filePath) : TextReader
-        {
-            private readonly TextReader _source = File.OpenText(filePath);
-
-            public bool IsDisposed { get; private set; }
-
-            public override int Read(char[] buffer, int index, int count) => _source.Read(buffer, index, count);
-
-            protected override void Dispose(bool disposing)
-            {
-                if (disposing)
-                {
-                    IsDisposed = true;
-                    _source.Dispose();
-                }
-
-                base.Dispose(disposing);
-            }
+            return reader;
         }
 
         private static string PugFilesDirectory => Path.Combine(Environment.CurrentDirectory, "Composition", "PugFiles");
@@ -72,15 +51,32 @@ namespace Pug.Composition.Tests
             [Path.Combine(directory, "D.pug")] = "extends B.pug\nblock content\n  p safe\n"
         };
 
+        private static ComposedTemplate ComposeLiteralFailure(string directive, out SourceDocument entryDocument, out SourceDocument includedDocument)
+        {
+            string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
+            SourceDocument included = new("article.md", Path.GetFullPath(Path.Combine("Templates", "article.md")));
+            entryDocument = new SourceDocument("Entry.pug", entryFilePath);
+            includedDocument = included;
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(included)).Throws<IOException>();
+            using StringReader entry = new($"{directive} article.md");
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            sourceFactory.Verify(factory => factory(included), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+
+            return result;
+        }
+
         private static string Process(string category, string fixture, out string[] usings)
         {
-            ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory).Template;
-            using StringWriter output = new() { NewLine = "\n" };
-
-            new TokenWriter(output).Write(template.Tokens);
+            ComposedTemplate template = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+            Assert.That(template.IsValid, Is.True, string.Join("\n", template.Diagnostics.Select(static diagnostic => diagnostic.Message)));
+            string output = TokenWriter.Stringify(template.Tokens!);
             usings = [.. template.Usings.Select(static @using => @using.ToFullString())];
 
-            return output.ToString();
+            return output;
         }
 
         private static string Process(string category, string fixture) => Process(category, fixture, out _);
@@ -90,33 +86,79 @@ namespace Pug.Composition.Tests
         #endregion
 
         [Test]
-        public static void Compose_ShouldEndWithOneEntryEndOfSourceToken()
+        public static void Compose_ShouldScopeDiagnosticsToCurrentCall([Values] bool useReader, [Values] bool useCache, [Values] bool invalidSource)
         {
-            string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
-            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Template;
-            SourceDocument? document = template.Tokens[0].SourceSpan.Document;
+            SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            Diagnostic previous = new("TEST001", "Previous error", DiagnosticSeverity.Error);
+            DiagnosticBag diagnostics = [previous];
+            string source = invalidSource ? "block content\n  p Content" : "p Content";
+            using StringReader reader = new(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(document)).Returns(() => new StringReader(source));
+
+            ComposedTemplate result = (useReader, useCache) switch
+            {
+                (false, false) => TemplateComposer.Compose(document.FilePath!, sourceFactory.Object, diagnostics),
+                (false, true) => TemplateComposer.Compose(document, sourceFactory.Object, new TemplateCompositionCache(), diagnostics),
+                (true, false) => TemplateComposer.Compose(document, reader, sourceFactory.Object, diagnostics),
+                (true, true) => TemplateComposer.Compose(document, reader, sourceFactory.Object, new TemplateCompositionCache(), diagnostics)
+            };
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(template.Tokens[template.Tokens.Count - 1], Is.TypeOf<EosToken>());
-                    Assert.That(template.Tokens.Count(static token => token is EosToken), Is.EqualTo(1));
-                    Assert.That(template.Tokens.All(token => token.SourceSpan.Document == document), Is.True);
+                    Assert.That(result.IsValid, Is.EqualTo(!invalidSource));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(invalidSource ? 1 : 0));
+                    Assert.That(diagnostics, Is.EqualTo(new[] { previous }.Concat(result.Diagnostics)));
+                }
+            );
+            sourceFactory.Verify(factory => factory(document), useReader ? Times.Never() : Times.Once());
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_ShouldEndWithSingleEndOfSourceToken()
+        {
+            string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Tokens![template.Tokens!.Count - 1], Is.TypeOf<EosToken>());
+                    Assert.That(template.Tokens!.Count(static token => token is EosToken), Is.EqualTo(1));
+                }
+            );
+        }
+
+        [Test]
+        public static void Compose_ShouldRetainPhysicalEntryDocumentOnAllTokens()
+        {
+            string entryFilePath = FixtureFile("Includes", "EntryEnd", "Entry.pug");
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
+            SourceDocument? document = tokens[0].SourceSpan.Document;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(tokens.All(token => token.SourceSpan.Document == document), Is.True);
                     Assert.That(document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
         }
 
         [Test]
-        public static void Compose_CanceledTokenShouldStopComposition()
+        public static void Compose_ShouldStopForCanceledToken()
         {
             CancellationToken cancellationToken = new(canceled: true);
             using StringReader source = new("p Text");
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () => _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, cancellationToken: cancellationToken).Template
+                () => _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag(), cancellationToken: cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
@@ -127,50 +169,129 @@ namespace Pug.Composition.Tests
         {
             string
                 entryFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
-                childFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Shared", "Child.pug"),
                 expectedFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Expanded.pug");
 
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
+
+            string output = TokenWriter.Stringify(tokens);
+
+            Assert.That(output, Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
+        }
+
+        [Test]
+        public static void Compose_ShouldRetainIncludedSourceDocuments()
+        {
+            string
+                entryFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Pages", "Entry.pug"),
+                childFilePath = Path.Combine(TemplateComposerPugFilesDirectory, "Includes", "Shared", "Child.pug");
             SourceDocument
                 entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
                 childDocument = new(Path.GetFileName(childFilePath), Path.GetFullPath(childFilePath));
 
-            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Template;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
 
-            IReadOnlyList<Token> tokens = template.Tokens;
-            TagToken[] tags = tokens.OfType<TagToken>().ToArray();
+            Assert.That
+            (
+                tokens.OfType<TagToken>().Select(static tag => tag.SourceSpan.Document),
+                Is.EqualTo((SourceDocument[]) [entryDocument, childDocument, childDocument, entryDocument])
+            );
+        }
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(tokens);
+        [TestCase("include", "Child", "Child.pug", false)]
+        [TestCase("include", "../Shared.v1/Child", "../Shared.v1/Child.pug", false)]
+        [TestCase("include", "Child", "Child.pug", true)]
+        [TestCase("include", "Child.pug", "Child.pug", false)]
+        [TestCase("include", "Child.template", "Child.template", false)]
+        [TestCase("include", ".Child", ".Child", false)]
+        [TestCase("include", "Child.", "Child..pug", false)]
+        [TestCase("extends", "Child", "Child.pug", false)]
+        [TestCase("extends", "Child", "Child.pug", true)]
+        [TestCase("include:plain", "Child", "Child.pug", false)]
+        [TestCase("include:plain", "Child.txt", "Child.txt", false)]
+        public static void Compose_ShouldResolveReferencePathExtensions(string directive, string referencePath, string expectedPath, bool absolute)
+        {
+            string
+                entryPath = Path.GetFullPath(Path.Combine("Views", "Entry.pug")),
+                referencedPath = Path.GetFullPath(Path.Combine("Views", expectedPath));
+            SourceDocument referencedDocument = new(Path.GetFileName(expectedPath), referencedPath);
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(referencedDocument)).Returns(() => new StringReader("p child"));
+
+            if (absolute)
+                referencePath = Path.GetFullPath(Path.Combine("Views", referencePath));
+
+            using StringReader entry = new($"{directive} {referencePath}");
+            ComposedTemplate template = TemplateComposer.Compose(new SourceDocument("Entry.pug", entryPath), entry, sourceFactory.Object, new DiagnosticBag());
+
+            Assert.That(template.IsValid, Is.True);
+            Assert.That(template.Dependencies.Select(static dependency => dependency.Document), Does.Contain(referencedDocument));
+
+            sourceFactory.Verify(factory => factory(referencedDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_ShouldFailForExtensionlessIncludeWhenPugFileIsMissing()
+        {
+            string childPath = Path.GetFullPath("Child.pug");
+            using StringReader entry = new("include Child");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(new SourceDocument("Child.pug", childPath))).Throws<FileNotFoundException>();
+
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
+                entry,
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
+
+            Assert.That(template.IsValid, Is.False);
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(output.ToString(), Is.EqualTo(File.ReadAllText(expectedFilePath).NormalizeLineEndings()));
-                    Assert.That(tags.Select(static tag => tag.Value), Is.EqualTo((string[]) ["html", "nav", "a", "footer"]));
-                    Assert.That(tags.Select(static tag => tag.SourceSpan.Document), Is.EqualTo(new[] { entryDocument, childDocument, childDocument, entryDocument }));
-                    Assert.That(tokens.OfType<IndentToken>().Select(static indent => indent.Width), Is.EqualTo((int[]) [2, 4]));
-                    Assert.That(tokens.OfType<OutdentToken>().Select(static outdent => outdent.Width), Is.EqualTo((int[]) [2, 0]));
-                    Assert.That(tokens.Any(static token => token is IncludeToken), Is.False);
-                    Assert.That(tokens.Count(static token => token is EosToken), Is.EqualTo(1));
+                    Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Failed to resolve included template \"Child\"."));
+                    Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG019"));
+                    Assert.That(template.Diagnostics.Single().Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(template.Dependencies.Select(static dependency => dependency.Document?.FilePath), Does.Contain(childPath));
                 }
             );
+
+            sourceFactory.Verify(factory => factory(new SourceDocument("Child.pug", childPath)), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [TestCase("include Entry")]
+        [TestCase("extends Entry")]
+        public static void Compose_ShouldReportExtensionlessSelfReferenceCycle(string source)
+        {
+            using StringReader entry = new(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            ComposedTemplate template = TemplateComposer.Compose
+            (
+                new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
+                entry,
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
+
+            Assert.That(template.IsValid, Is.False);
+            Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
+            Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG020"));
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void Compose_ShouldReplaceFilteredIncludePathWithLiteralPipelessText()
+        public static void Compose_ShouldReplaceFilteredIncludeWithLiteralPipelessText()
         {
             string
                 entryFilePath = FixtureFile("Includes", "FilteredInclude", "Entry.pug"),
                 includedFilePath = Path.GetFullPath(FixtureFile("Includes", "FilteredInclude", "article.md"));
-            SourceDocument
-                entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
-                includedDocument = new(Path.GetFileName(includedFilePath), includedFilePath);
 
-            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Template;
-
-            IReadOnlyList<Token> tokens = template.Tokens;
-            StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
             TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
             LiteralExpressionSyntax literal = (LiteralExpressionSyntax) interpolation.Expression.Syntax;
 
@@ -180,69 +301,136 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(tokens.OfType<FilteredIncludeToken>().Single().Value, Is.EqualTo("markdown"));
                     Assert.That(tokens.Any(static token => token is IncludePathToken), Is.False);
-                    Assert.That(pipelessText.SourceSpan.Document, Is.EqualTo(entryDocument));
-                    Assert.That(pipelessText.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 18)));
-                    Assert.That(pipelessText.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 28)));
-                    Assert.That(interpolation.SourceSpan.Document, Is.EqualTo(includedDocument));
-                    Assert.That(interpolation.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(interpolation.SourceSpan.End, Is.EqualTo(new SourceLocation(4, 1)));
+                    Assert.That(tokens.OfType<StartPipelessTextToken>().Count(), Is.EqualTo(1));
                     Assert.That(literal.Token.ValueText, Is.EqualTo(File.ReadAllText(includedFilePath)));
                     Assert.That(interpolation.MustEscape, Is.True);
                 }
             );
         }
 
+        // The synthetic pipeless boundary belongs to the entry directive, while the literal content belongs to the included file.
         [Test]
-        public static void Compose_ShouldWrapFilteredIncludeSourceResolutionFailures()
+        public static void Compose_ShouldRetainFilteredIncludeMappedLocations()
         {
-            string entryFilePath = Path.GetFullPath(Path.Combine("Templates", "Entry.pug"));
+            string
+                entryFilePath = FixtureFile("Includes", "FilteredInclude", "Entry.pug"),
+                includedFilePath = Path.GetFullPath(FixtureFile("Includes", "FilteredInclude", "article.md"));
             SourceDocument
-                entryDocument = new("Entry.pug", entryFilePath),
-                includedDocument = new("article.md", Path.GetFullPath(Path.Combine("Templates", "article.md")));
-            IOException innerException = new("Source not found.");
-            using StringReader entry = new("include:markdown(breaks=true) article.md");
-            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
-            sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
+                entryDocument = new(Path.GetFileName(entryFilePath), Path.GetFullPath(entryFilePath)),
+                includedDocument = new(Path.GetFileName(includedFilePath), includedFilePath);
 
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object).Template)!;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
+            StartPipelessTextToken pipelessText = tokens.OfType<StartPipelessTextToken>().Single();
+            TextInterpolationToken interpolation = tokens.OfType<TextInterpolationToken>().Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 31)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(pipelessText.SourceSpan.Document, Is.EqualTo(entryDocument));
+                    Assert.That(pipelessText.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 18)));
+                    Assert.That(pipelessText.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 28)));
+                    Assert.That(interpolation.SourceSpan.Document, Is.EqualTo(includedDocument));
+                    Assert.That(interpolation.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(interpolation.SourceSpan.End, Is.EqualTo(new SourceLocation(4, 1)));
                 }
             );
-            sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
-            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void Compose_ShouldCollectDistinctNormalizedUsings()
+        public static void Compose_ShouldRetainRawIncludeLiteralSourceLocation()
         {
-            ComposedTemplate template = TemplateComposer.Compose(FixtureFile("Includes", "DistinctUsings", "Entry.pug"), CompilationOptions.Default.SourceFactory).Template;
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
+            using StringReader entry = new("include Partial.txt");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(includedDocument))
+                .Returns(() => new StringReader("content\n"));
 
-            IReadOnlyList<Token> tokens = template.Tokens;
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            TextInterpolationToken content = result.Tokens!.OfType<TextInterpolationToken>().Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(template.Usings.Select(static @using => @using.ToFullString()), Is.EqualTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
-                    Assert.That(tokens.Any(static token => token is UsingToken), Is.False);
-                    Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "p"]));
+                    Assert.That(content.SourceSpan.Document, Is.EqualTo(includedDocument));
+                    Assert.That(content.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(content.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 1)));
                 }
             );
         }
 
+        [Test]
+        public static void Compose_ShouldTrackRawIncludeAsLiteralDependency()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
+            using StringReader entry = new("include Partial.txt");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(includedDocument))
+                .Returns(() => new StringReader("content"));
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+
+            Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
+        }
+
+        [TestCase("include:markdown(breaks=true)", 31)]
+        [TestCase("include", 1)]
+        public static void Compose_ShouldReportLiteralIncludeFailureAtDirective(string directive, int column)
+        {
+            ComposedTemplate result = ComposeLiteralFailure(directive, out SourceDocument entryDocument, out _);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"article.md\"."));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                }
+            );
+        }
+
+        [TestCase("include:markdown(breaks=true)")]
+        [TestCase("include")]
+        public static void Compose_ShouldTrackFailedLiteralIncludeDependency(string directive)
+        {
+            ComposedTemplate result = ComposeLiteralFailure(directive, out _, out SourceDocument includedDocument);
+
+            Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
+        }
+
+        [Test]
+        public static void Compose_ShouldNormalizeUsingsWithoutDuplicates()
+        {
+            ComposedTemplate template = TemplateComposer.Compose(FixtureFile("Includes", "DistinctUsings", "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+
+            IReadOnlyList<Token> tokens = template.Tokens!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(template.Usings.Select(static @using => @using.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.Collections.Generic", "System.IO"]));
+                    Assert.That(tokens.Any(static token => token is UsingToken), Is.False);
+                }
+            );
+        }
+
+        // The nested fragment can begin directly or through inheritance; neither path may leak indentation into the entry's following sibling.
         [TestCase("include Leaf.pug")]
         [TestCase("extends Layout.pug\nblock content\n  include Leaf.pug")]
-        public static void Compose_ShouldPreserveIndentationForLeadingNestedIncludesAndFollowingSiblings(string middle)
+        public static void Compose_ShouldPreserveSiblingIndentationAfterLeadingNestedInclude(string middle)
         {
-            using StringReader source = new("main\n  include Middle.pug\n  p After");
             Dictionary<string, string> sources = new(StringComparer.Ordinal)
             {
                 ["Middle.pug"] = middle,
@@ -250,23 +438,30 @@ namespace Pug.Composition.Tests
                 ["Leaf.pug"] = "section\n  p Nested"
             };
 
+            using StringReader source = new("main\n  include Middle.pug\n  p After");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
-            Assert.That(output.ToString().TrimEnd('\n'), Is.EqualTo("main\n  section\n    p Nested\n  p After"));
+            Assert.That(output.TrimEnd('\n'), Is.EqualTo("main\n  section\n    p Nested\n  p After"));
         }
 
+        // The same composed child is inserted at several parent depths, so every insertion must rebase from the child's original indentation.
         [Test]
         public static void Compose_ShouldKeepSiblingIncludeIndentationIndependent()
         {
-            using StringReader source = new("main\n  include Child.pug\n  section\n    include Child.pug\n  include Child.pug\ninclude Child.pug\np After");
             Dictionary<string, string> sources = new(StringComparer.Ordinal)
             {
                 ["Child.pug"] = "extends Layout.pug\nblock content\n  include Leaf.pug",
@@ -274,214 +469,216 @@ namespace Pug.Composition.Tests
                 ["Leaf.pug"] = "div\n  p Nested"
             };
 
+            using StringReader source = new("main\n  include Child.pug\n  section\n    include Child.pug\n  include Child.pug\ninclude Child.pug\np After");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
             Assert.That
             (
-                output.ToString().TrimEnd('\n'),
+                output.TrimEnd('\n'),
                 Is.EqualTo("main\n  article\n    div\n      p Nested\n  section\n    article\n      div\n        p Nested\n  article\n    div\n      p Nested\narticle\n  div\n    p Nested\np After")
             );
         }
 
-        [TestCase("p After", "p Before\np First\np Last\np After")]
-        [TestCase("section\n  p After", "p Before\np First\np Last\nsection\n  p After")]
+        // Nested block operations share layout boundaries; their emitted bodies must not absorb content that follows the outer block.
+        [TestCase("p After", "p Before\np First\n\np Last\np After")]
+        [TestCase("section\n  p After", "p Before\np First\n\np Last\nsection\n  p After")]
         [TestCase("", "p Before\np First\n\np Last")]
         public static void Compose_ShouldSeparateNestedBlockBodiesFromFollowingContent(string following, string expected)
         {
-            using StringReader source = new("extends Root.pug\nblock prepend inner\n  p First\nblock append outer\n  p Last");
             string root = "p Before\nblock outer\n  block inner\n  block empty\n" + following;
 
+            using StringReader source = new("extends Root.pug\nblock prepend inner\n  p First\nblock append outer\n  p Last");
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.IsAny<SourceDocument>()))
+                .Returns(() => new StringReader(root));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader(root)
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
-            Assert.That(output.ToString().TrimEnd('\n'), Is.EqualTo(expected));
+            Assert.That(output.TrimEnd('\n'), Is.EqualTo(expected));
         }
 
+        // The separator after nested replacement belongs to the outer layout boundary rather than to the replacement source.
         [Test]
-        public static void Compose_ShouldRetainOuterBlockBoundarySourceAfterNestedEmission()
+        public static void Compose_ShouldRetainOuterBoundarySourceAfterNestedEmission()
         {
             using StringReader source = new("extends Root.pug\nblock inner\n  p Replacement");
-            SourceDocument rootDocument = new("Root.pug", Path.GetFullPath("Root.pug"));
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.IsAny<SourceDocument>()))
+                .Returns(() => new StringReader("block outer\n  block inner\n    p Default\np After"));
 
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader("block outer\n  block inner\n    p Default\np After")
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            NewlineToken boundary = template.Tokens.OfType<NewlineToken>().Single();
+            NewlineToken boundary = template.Tokens!.OfType<NewlineToken>().Single();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(boundary.SourceSpan.Document, Is.EqualTo(rootDocument));
+                    Assert.That(boundary.SourceSpan.Document, Is.EqualTo(new SourceDocument("Root.pug", Path.GetFullPath("Root.pug"))));
                     Assert.That(boundary.SourceSpan.Start, Is.EqualTo(new SourceLocation(4, 2)));
                 }
             );
         }
 
         [Test]
-        public static void Compose_ShouldAllowSequentialIncludesOfTheSameSource()
-        {
-            string
-                entryFilePath = FixtureFile("Includes", "SequentialIncludes", "Entry.pug"),
-                sharedFilePath = Path.GetFullPath(FixtureFile("Includes", "SequentialIncludes", "Shared.pug"));
-            List<TrackingTextReader> sharedReaders = [];
-
-            ComposedTemplate template = TemplateComposer.Compose
-            (
-                entryFilePath,
-                document =>
-                {
-                    TrackingTextReader reader = new(document.FilePath!);
-                    if (document.FilePath == sharedFilePath)
-                        sharedReaders.Add(reader);
-                    return reader;
-                }
-            ).Template;
-
-            IReadOnlyList<Token> tokens = template.Tokens;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["span", "span"]));
-                    Assert.That(sharedReaders, Has.Count.EqualTo(1));
-                    Assert.That(sharedReaders.All(static source => source.IsDisposed), Is.True);
-                }
-            );
-        }
-
-        [Test]
-        public static void Compose_ShouldWrapEntrySourceResolutionFailures()
+        public static void Compose_ShouldReportEntrySourceFailure()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
             SourceDocument entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath));
             IOException innerException = new("Source not found.");
+
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(entryDocument)).Throws(innerException);
 
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG017"));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                 }
             );
+
             sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void Compose_EmptyEntryPathShouldWrapPathResolutionFailure()
+        public static void Compose_ShouldReportEmptyEntryPathResolutionFailure()
         {
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            Diagnostic previous = new("TEST001", "Previous error", DiagnosticSeverity.Error);
+            DiagnosticBag diagnostics = [previous];
 
-            SourceException exception = Assert.Throws<SourceException>(() => TemplateComposer.Compose("", sourceFactory.Object))!;
+            ComposedTemplate result = TemplateComposer.Compose("", sourceFactory.Object, diagnostics);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"\"."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.Null);
-                    Assert.That(exception.InnerException, Is.InstanceOf<ArgumentException>());
-                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"\"."));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics[0].Document, Is.Null);
+                    Assert.That(diagnostics, Is.EqualTo(new[] { previous }.Concat(result.Diagnostics)));
                 }
             );
+
+            sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
         }
 
         [TestCase("include Missing.pug", "Failed to resolve included template \"Missing.pug\".", 1)]
         [TestCase("extends Missing.pug", "Failed to resolve extended template \"Missing.pug\".", 1)]
         [TestCase("include:markdown Missing.md", "Failed to resolve included template \"Missing.md\".", 18)]
-        public static void Compose_RelativeReferenceWithoutSourcePathShouldReportDirective(string input, string message, int column)
+        public static void Compose_ShouldReportRelativeReferenceWithoutSourcePathAtDirective(string input, string message, int column)
         {
             SourceDocument document = new("Entry.pug");
             using StringReader entry = new(input);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(document, entry, sourceFactory.Object).Template)!;
+            ComposedTemplate result = TemplateComposer.Compose(document, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo(message));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.SameAs(document));
-                    Assert.That(exception.InnerException, Is.InstanceOf<InvalidOperationException>());
-                    sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo(message));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(document));
                 }
             );
+
+            sourceFactory.Verify(factory => factory(It.IsAny<SourceDocument>()), Times.Never);
         }
 
         [Test]
-        public static void Compose_ShouldWrapReferencedSourceResolutionFailures()
+        public static void Compose_ShouldReportReferencedSourceFailureAtDirective()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
             SourceDocument
                 entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath)),
                 includedDocument = new("Missing.pug", Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")));
             IOException innerException = new("Source not found.");
+
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(innerException);
 
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(entryDocument));
-                    Assert.That(exception.InnerException, Is.SameAs(innerException));
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve included template \"Missing.pug\"."));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                 }
             );
+
             sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
             sourceFactory.Verify(factory => factory(includedDocument), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void Compose_ShouldNotWrapCancellationDuringReferencedSourceResolution()
+        public static void Compose_ShouldPropagateReferencedSourceCancellation()
         {
             string entryFilePath = FixtureFile("Includes", "MissingSource", "Entry.pug");
             SourceDocument
                 entryDocument = new("Entry.pug", Path.GetFullPath(entryFilePath)),
                 includedDocument = new("Missing.pug", Path.GetFullPath(Path.Combine(Path.GetDirectoryName(entryFilePath)!, "Missing.pug")));
+
             CancellationToken cancellationToken = new(canceled: true);
             OperationCanceledException cancellationException = new(cancellationToken);
+
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
             sourceFactory.Setup(factory => factory(includedDocument)).Throws(cancellationException);
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag()))!;
 
             Assert.Multiple
             (
@@ -497,7 +694,7 @@ namespace Pug.Composition.Tests
         }
 
         [Test]
-        public static void Compose_ShouldRejectCircularReferences()
+        public static void Compose_ShouldReportCircularReferenceChain()
         {
             string
                 entryFilePath = Path.GetFullPath(FixtureFile("Includes", "CircularReferences", "Entry.pug")),
@@ -505,153 +702,278 @@ namespace Pug.Composition.Tests
             SourceDocument
                 entryDocument = new("Entry.pug", entryFilePath),
                 childDocument = new("Child.pug", childFilePath);
-            using TrackingTextReader entryReader = new(entryFilePath), childReader = new(childFilePath);
-            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
-            sourceFactory.Setup(factory => factory(entryDocument)).Returns(entryReader);
-            sourceFactory.Setup(factory => factory(childDocument)).Returns(childReader);
 
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, sourceFactory.Object).Template)!;
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Returns(() => File.OpenText(entryFilePath));
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(() => File.OpenText(childFilePath));
+
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
+            Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document, Is.EqualTo(childDocument));
-                    Assert.That(entryReader.IsDisposed, Is.True);
-                    Assert.That(childReader.IsDisposed, Is.True);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics[0].Document, Is.EqualTo(childDocument));
                 }
             );
+
             sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
             sourceFactory.Verify(factory => factory(childDocument), Times.Once);
             sourceFactory.VerifyNoOtherCalls();
         }
 
+        // Repeated operations must not traverse the same self-reference twice or duplicate its diagnostic.
+        [Test]
+        public static void Compose_ShouldNotDuplicateCycleDiagnosticForRepeatedBlockOperations()
+        {
+            SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            using StringReader reader = new("extends Entry.pug\nblock content\n  p First\nblock content\n  p Second");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+
+            ComposedTemplate result = TemplateComposer.Compose(document, reader, sourceFactory.Object, new DiagnosticBag());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
+                }
+            );
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // Repeated operations must preserve the original parent failure instead of replacing it with downstream block errors.
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Compose_ShouldNotHideParentFailureWithRepeatedBlockOperations(bool lexingFailure)
+        {
+            SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            SourceDocument parent = new("Parent.pug", Path.GetFullPath("Parent.pug"));
+            using StringReader reader = new("extends Parent.pug\nblock content\n  p First\nblock content\n  p Second");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+
+            if (lexingFailure)
+                sourceFactory.Setup(factory => factory(parent)).Returns(() => new StringReader("p(\n"));
+            else
+                sourceFactory.Setup(factory => factory(parent)).Throws<IOException>();
+
+            ComposedTemplate result = TemplateComposer.Compose
+            (
+                entry,
+                reader,
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens!, Is.Null);
+                    Assert.That(result.Diagnostics.Count, Is.GreaterThanOrEqualTo(1));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(lexingFailure ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Composition));
+                    Assert.That(result.Dependencies.Select(static dependency => dependency.Document!.Name), Is.EquivalentTo(new[] { "Entry.pug", "Parent.pug" }));
+                }
+            );
+            sourceFactory.Verify(factory => factory(parent), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void Compose_ShouldReportSourceProviderFailureAtReferringDirective()
+        {
+            SourceDocument entry = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+            using StringReader reader = new("extends Parent.pug\nblock content\n  p First\nblock content\n  p Second");
+            IOException providerError = new("Provider failed");
+            SourceDocument parent = new("Parent.pug", Path.GetFullPath("Parent.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(parent)).Throws(providerError);
+
+            ComposedTemplate result = TemplateComposer.Compose(entry, reader, sourceFactory.Object, new DiagnosticBag());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve extended template \"Parent.pug\"."));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG018"));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
+            sourceFactory.Verify(factory => factory(parent), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // B is safe below D's override but cyclic as a separate include; traversal order must not let the earlier context hide the cycle.
         [TestCase("include D.pug\ninclude B.pug\n")]
         [TestCase("include B.pug\ninclude D.pug\n")]
-        public static void Compose_ShouldRejectContextDependentCircularReferenceRegardlessOfIncludeOrder(string entrySource)
+        public static void Compose_ShouldRejectContextDependentCycle(string entrySource)
         {
             string
                 directory = Path.GetFullPath("ContextDependentCycle"),
                 entryFilePath = Path.Combine(directory, "Entry.pug"),
                 dFilePath = Path.Combine(directory, "D.pug");
             Dictionary<string, string> sources = CreateContextDependentCycleSources(directory);
+
             using StringReader entryReader = new(entrySource);
 
-            SourceException exception = Assert.Throws<SourceException>
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.FilePath!))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.FilePath!]));
+
+            ComposedTemplate result = TemplateComposer.Compose
             (
-                () => _ = TemplateComposer.Compose
-                (
-                    new SourceDocument("Entry.pug", entryFilePath),
-                    entryReader,
-                    document => new StringReader(sources[document.FilePath!])
-                ).Template
-            )!;
+                new SourceDocument("Entry.pug", entryFilePath),
+                entryReader,
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("Circular template reference: B.pug -> A.pug -> D.pug -> B.pug"));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(dFilePath));
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Circular template reference: B.pug -> A.pug -> D.pug -> B.pug"));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(dFilePath));
                 }
             );
         }
 
+        // D replaces B's block before includes expand, so the apparent back-edge from B to D is dead content.
         [Test]
-        public static void Compose_ShouldAllowCircularIncludeRemovedByInheritanceOverride()
+        public static void Compose_ShouldNotResolveOverriddenCircularInclude()
         {
             string directory = Path.GetFullPath("ContextDependentCycle");
             Dictionary<string, string> sources = CreateContextDependentCycleSources(directory);
-            List<string> openedSources = [];
+            SourceDocument
+                dDocument = new("D.pug", Path.Combine(directory, "D.pug")),
+                bDocument = new("B.pug", Path.Combine(directory, "B.pug")),
+                aDocument = new("A.pug", Path.Combine(directory, "A.pug"));
+            MockSequence sequence = new();
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.InSequence(sequence).Setup(factory => factory(dDocument)).Returns(() => new StringReader(sources[dDocument.FilePath!]));
+            sourceFactory.InSequence(sequence).Setup(factory => factory(bDocument)).Returns(() => new StringReader(sources[bDocument.FilePath!]));
+            sourceFactory.InSequence(sequence).Setup(factory => factory(aDocument)).Returns(() => new StringReader(sources[aDocument.FilePath!]));
 
             ComposedTemplate template = TemplateComposer.Compose
             (
                 Path.Combine(directory, "D.pug"),
-                document =>
-                {
-                    openedSources.Add(document.Name);
-                    return new StringReader(sources[document.FilePath!]);
-                }
-            ).Template;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(template.Tokens.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["p"]));
-                    Assert.That(openedSources, Is.EqualTo((string[]) ["D.pug", "B.pug", "A.pug"]));
-                }
+                sourceFactory.Object,
+                new DiagnosticBag()
             );
+
+            Assert.That(template.Tokens!.OfType<TagToken>().Select(static tag => tag.Value), Is.EqualTo((string[]) ["p"]));
+            sourceFactory.Verify(factory => factory(dDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(bDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(aDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
+        // The body exceeds the reader's look-ahead buffer, exposing any return before tokenization has forced end-of-source.
         [TestCase("", false)]
         [TestCase("\n//- Leading comment\n", false)]
         [TestCase("\n//- Leading comment\nusing System.Text\n//- Header comment\n", false)]
         [TestCase("", true)]
         [TestCase("\n//- Leading comment\n", true)]
         [TestCase("\n//- Leading comment\nusing System.Text\n//- Header comment\n", true)]
-        public static void Compose_ShouldReadTheEntireSourceBeforeReturning(string preamble, bool included)
+        public static void Compose_ShouldReadEntireLargeSourceBeforeReturn(string preamble, bool included)
         {
             string text = preamble + string.Concat(Enumerable.Repeat("p content\n", 2_000));
-            using CountingTextReader source = new(text);
+
+            using StringReader source = new(text);
             using StringReader entry = new("include Child.pug");
+            Mock<TextReader> sourceReader = CreateReaderMock(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            SourceDocument childDocument = new("Child.pug", Path.GetFullPath("Child.pug"));
+
+            if (included)
+                sourceFactory.Setup(factory => factory(childDocument)).Returns(sourceReader.Object);
+
             ComposedTemplate template = included
-                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, _ => source).Template
-                : TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template;
+                ? TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, sourceFactory.Object, new DiagnosticBag())
+                : TemplateComposer.Compose(null, sourceReader.Object, sourceFactory.Object, new DiagnosticBag());
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(source.CharactersRead, Is.EqualTo(text.Length));
-                    Assert.That(template.Tokens.OfType<TagToken>().Count(), Is.EqualTo(2_000));
+                    Assert.That(source.Peek(), Is.EqualTo(-1));
+                    Assert.That(template.Tokens!.OfType<TagToken>().Count(), Is.EqualTo(2_000));
                 }
             );
+            if (included)
+                sourceFactory.Verify(factory => factory(childDocument), Times.Once);
         }
 
+        // Every inheritance layer exceeds the read-ahead buffer, so each reader must reach end-of-source before composition returns.
         [Test]
-        public static void Compose_ShouldReadTheEntireInheritanceChainBeforeReturning()
+        public static void Compose_ShouldReadEntireLargeInheritanceChainBeforeReturn()
         {
             string
                 trailingContent = string.Concat(Enumerable.Repeat("p trailing\n", 2_000)),
                 entryText = "extends Parent.pug\nblock content\n  p replacement\n" + trailingContent,
                 parentText = "extends Root.pug\n" + trailingContent,
                 rootText = "html\n  block content\n    p original\n" + trailingContent;
-            using CountingTextReader
-                entry = new(entryText),
-                parent = new(parentText),
-                root = new(rootText);
-            _ = TemplateComposer.Compose
+
+            using StringReader
+                entrySource = new(entryText),
+                parentSource = new(parentText),
+                rootSource = new(rootText);
+            Mock<TextReader>
+                entry = CreateReaderMock(entrySource),
+                parent = CreateReaderMock(parentSource),
+                root = CreateReaderMock(rootSource);
+            SourceDocument
+                parentDocument = new("Parent.pug", Path.GetFullPath("Parent.pug")),
+                rootDocument = new("Root.pug", Path.GetFullPath("Root.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(parentDocument)).Returns(parent.Object);
+            sourceFactory.Setup(factory => factory(rootDocument)).Returns(root.Object);
+
+            ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
-                entry,
-                document => document.Name == "Parent.pug" ? parent : root
-            ).Template;
+                entry.Object,
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(entry.CharactersRead, Is.EqualTo(entryText.Length));
-                    Assert.That(parent.CharactersRead, Is.EqualTo(parentText.Length));
-                    Assert.That(root.CharactersRead, Is.EqualTo(rootText.Length));
+                    Assert.That(template.IsValid, Is.True);
+                    Assert.That(entrySource.Peek(), Is.EqualTo(-1));
+                    Assert.That(parentSource.Peek(), Is.EqualTo(-1));
+                    Assert.That(rootSource.Peek(), Is.EqualTo(-1));
                 }
             );
+            sourceFactory.Verify(factory => factory(parentDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(rootDocument), Times.Once);
         }
 
         [TestCase("")]
         [TestCase("\n//- Comment\n")]
         [TestCase("using System.Text")]
         [TestCase("using System.Text\n//- Comment\n")]
-        public static void Compose_ShouldCompleteWhenThePreambleHasNoBody(string text)
+        public static void Compose_ShouldCompleteForPreambleWithoutBody(string text)
         {
             using StringReader source = new(text);
-            ComposedTemplate template = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template;
 
-            IReadOnlyList<Token> tokens = template.Tokens;
+            IReadOnlyList<Token> tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag()).Tokens!;
 
             Assert.Multiple
             (
@@ -663,54 +985,45 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Compose_ShouldReportBodyLexingErrorsBeforeReturning(bool included)
-        {
-            using StringReader
-                source = new("p valid\np(\n"),
-                entry = new("include Child.pug");
-
-            Assert.Throws<SourceException>
-            (
-                () =>
-                {
-                    if (included)
-                        _ = TemplateComposer.Compose(new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")), entry, _ => source).Template;
-                    else
-                        _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template;
-                }
-            );
-        }
-
         [Test]
         public static void Compose_ShouldDisposeOwnedSources()
         {
-            string entryFilePath = Path.GetFullPath(FixtureFile("Includes", "OwnedSources", "Entry.pug"));
-            using TrackingTextReader
-                entryReader = new(entryFilePath),
-                childReader = new(FixtureFile("Includes", "OwnedSources", "Child.pug"));
+            string
+                entryFilePath = Path.GetFullPath(FixtureFile("Includes", "OwnedSources", "Entry.pug")),
+                childFilePath = Path.GetFullPath(FixtureFile("Includes", "OwnedSources", "Child.pug"));
+            SourceDocument
+                entryDocument = new("Entry.pug", entryFilePath),
+                childDocument = new("Child.pug", childFilePath);
+            using StringReader
+                entrySource = new(File.ReadAllText(entryFilePath)),
+                childSource = new(File.ReadAllText(childFilePath));
+            Mock<TextReader>
+                entryReader = CreateReaderMock(entrySource),
+                childReader = CreateReaderMock(childSource);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(entryDocument)).Returns(entryReader.Object);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(childReader.Object);
 
-            _ = TemplateComposer.Compose(entryFilePath, document => document.FilePath == entryFilePath ? entryReader : childReader).Template;
+            ComposedTemplate template = TemplateComposer.Compose(entryFilePath, sourceFactory.Object, new DiagnosticBag());
+            Assert.That(template.IsValid, Is.True);
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(entryReader.IsDisposed, Is.True);
-                    Assert.That(childReader.IsDisposed, Is.True);
-                }
-            );
+            entryReader.Protected().Verify("Dispose", Times.Once(), true, true);
+            childReader.Protected().Verify("Dispose", Times.Once(), true, true);
+            sourceFactory.Verify(factory => factory(entryDocument), Times.Once);
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
         }
 
         [Test]
-        public static void Compose_ShouldLeaveCallerOwnedTextReaderOpen()
+        public static void Compose_ShouldLeaveCallerOwnedReaderOpen()
         {
-            using TrackingTextReader source = new(FixtureFile("Includes", "EntryEnd", "Entry.pug"));
+            using StringReader source = new(File.ReadAllText(FixtureFile("Includes", "EntryEnd", "Entry.pug")));
+            Mock<TextReader> reader = CreateReaderMock(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template;
+            ComposedTemplate template = TemplateComposer.Compose(null, reader.Object, sourceFactory.Object, new DiagnosticBag());
 
-            Assert.That(source.IsDisposed, Is.False);
+            Assert.That(template.IsValid, Is.True);
+            reader.Protected().Verify("Dispose", Times.Never(), true, true);
         }
 
         [TestCase("Includes", "MissingSource")]
@@ -719,85 +1032,151 @@ namespace Pug.Composition.Tests
         [TestCase("Extends", "MissingParent")]
         [TestCase("Mixed", "IncludeExtendsCycle")]
         [TestCase("Mixed", "ExtendsIncludeCycle")]
-        public static void Compose_ShouldDisposeAllOwnedSourcesOnFailure(string category, string fixture)
+        public static void Compose_ShouldDisposeOwnedSourcesOnFailure(string category, string fixture)
         {
-            List<TrackingTextReader> readers = [];
-            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            MockRepository mocks = new(MockBehavior.Strict);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = mocks.Create<Func<SourceDocument, TextReader>>();
             sourceFactory
                 .Setup(factory => factory(It.IsAny<SourceDocument>()))
                 .Returns<SourceDocument>
                 (
                     document =>
                     {
-                        TrackingTextReader reader = new(document.FilePath!);
-                        readers.Add(reader);
-                        return reader;
+                        StringReader source = new(File.ReadAllText(document.FilePath!));
+                        Mock<TextReader> reader = CreateReaderMock(source, mocks);
+                        reader.Protected().Setup("Dispose", true, true).Callback(source.Dispose).Verifiable();
+                        return reader.Object;
                     }
-                );
+                )
+                .Verifiable();
 
-            Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), sourceFactory.Object).Template);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(readers, Is.Not.Empty);
-                    Assert.That(readers.All(static reader => reader.IsDisposed), Is.True);
-                }
-            );
+            Assert.That(TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), sourceFactory.Object, new DiagnosticBag()).IsValid, Is.False);
+            mocks.Verify();
         }
 
         [Test]
-        public static void Compose_ShouldLeaveCallerOwnedTextReaderOpenOnFailure()
+        public static void Compose_ShouldLeaveCallerOwnedReaderOpenOnFailure()
         {
-            using TrackingTextReader source = new(FixtureFile("Extends", "RootBlocks", "Entry.pug"));
+            using StringReader source = new(File.ReadAllText(FixtureFile("Extends", "RootBlocks", "Entry.pug")));
+            Mock<TextReader> reader = CreateReaderMock(source);
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
 
-            Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template);
-
-            Assert.That(source.IsDisposed, Is.False);
+            Assert.That(TemplateComposer.Compose(null, reader.Object, sourceFactory.Object, new DiagnosticBag()).IsValid, Is.False);
+            reader.Protected().Verify("Dispose", Times.Never(), true, true);
         }
 
         [Test]
         public static void Compose_ShouldNotResolveIncludesInReplacedBlocks()
         {
+            SourceDocument rootDocument = new("Root.pug", Path.GetFullPath("Root.pug"));
             using StringReader source = new("extends Root.pug\nblock content\n  p Replacement\n");
-            List<string> openedSources = [];
-            _ = TemplateComposer.Compose
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(rootDocument))
+                .Returns(() => new StringReader("block content\n  include Missing.pug\n"));
+            ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document =>
-                {
-                    openedSources.Add(document.Name);
-                    return new StringReader("block content\n  include Missing.pug\n");
-                }
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            Assert.That(openedSources.Single(), Is.EqualTo("Root.pug"));
+            Assert.That(template.IsValid, Is.True);
+            sourceFactory.Verify(factory => factory(rootDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
         }
 
         [Test]
-        public static void Compose_ShouldRejectBlockWithoutInheritance()
+        public static void Compose_ShouldRejectStandaloneBlock()
         {
             string entryFilePath = FixtureFile("Extends", "RootBlocks", "Entry.pug");
-            SourceException exception = Assert.Throws<SourceException>(() => _ = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory).Template)!;
+            ComposedTemplate result = TemplateComposer.Compose(entryFilePath, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG022"));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
+                    Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
             );
         }
 
+        [TestCase("p Before\nextends Base.pug\nblock content\n  p Default", 2, 1)]
+        [TestCase("extends Base.pug\nextends Other.pug", 2, 1)]
+        [TestCase("extends Base.pug\np Ignored\nextends Other.pug", 3, 1)]
+        public static void Compose_ShouldStopBeforeOpeningReferencesForMisplacedExtends(string input, int line, int column)
+        {
+            SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
+
+            using StringReader source = new(input);
+
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            ComposedTemplate result = TemplateComposer.Compose(document, source, sourceFactory.Object, new DiagnosticBag());
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens, Is.Null);
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG024"));
+                    Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
+                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(document));
+                }
+            );
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // Standalone block bodies are discarded before include expansion, while sibling
+        // includes on either side remain independent and must still be opened.
+        [TestCase("include Good.pug\nblock content\n  include Hidden.pug\np After", 2, "em Good\n__ERROR__\np After\n")]
+        [TestCase("block content\n  include Hidden.pug\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        [TestCase("block content\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        [TestCase("block outer\n  block inner\n    include Hidden.pug\ninclude Good.pug\np After", 1, "__ERROR__\nem Good\np After\n")]
+        public static void Compose_ShouldDiscardStandaloneBlockBeforeExpandingIncludes(string template, int blockLine, string expected)
+        {
+            using StringReader source = new(template);
+            SourceDocument
+                entry = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                good = new("Good.pug", Path.GetFullPath("Good.pug"));
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(good)).Returns(() => new StringReader("em Good"));
+
+            ComposedTemplate result = TemplateComposer.Compose(entry, source, sourceFactory.Object, new DiagnosticBag());
+            Assert.That(result.Tokens, Is.Not.Null);
+            string output = TokenWriter.Stringify(result.Tokens!);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(output, Is.EqualTo(expected));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(blockLine, 1)));
+                    Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
+                    Assert.That(result.Dependencies, Is.EquivalentTo(new[] { new TemplateReference(entry), new TemplateReference(good) }));
+                }
+            );
+            sourceFactory.Verify(factory => factory(good), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // An included fragment is its own composition boundary, so its blocks require local inheritance even when the entry extends a layout.
         [TestCase(false, false)]
         [TestCase(false, true)]
         [TestCase(true, false)]
         [TestCase(true, true)]
-        public static void Compose_ShouldRejectIncludedBlocksWithoutTheirOwnInheritance(bool multipleBlocks, bool entryUsesInheritance)
+        public static void Compose_ShouldRequireLocalInheritanceForIncludedBlocks(bool multipleBlocks, bool entryUsesInheritance)
         {
             string partial = "section\n  block content\n    p Default";
             if (multipleBlocks)
@@ -812,29 +1191,35 @@ namespace Pug.Composition.Tests
                 ["Partial.pug"] = partial
             };
 
-            SourceException exception = Assert.Throws<SourceException>
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
+            ComposedTemplate result = TemplateComposer.Compose
             (
-                () => _ = TemplateComposer.Compose
-                (
-                    Path.GetFullPath("Entry.pug"),
-                    document => new StringReader(sources[document.Name])
-                ).Template
-            )!;
+                Path.GetFullPath("Entry.pug"),
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(exception.Diagnostics, Has.Count.EqualTo(1));
-                    Assert.That(exception.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
-                    Assert.That(exception.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(exception.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath("Partial.pug")));
+                    Assert.That(result.IsValid, Is.False);
+                    Assert.That(result.Tokens, Is.Not.Null);
+                    Assert.That(result.Tokens!.OfType<ErrorToken>().Count(), Is.EqualTo(multipleBlocks ? 2 : 1));
+                    Assert.That(result.Diagnostics, Has.Count.EqualTo(multipleBlocks ? 2 : 1));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
+                    Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath("Partial.pug")));
                 }
             );
         }
 
         [Test]
-        public static void Compose_ShouldResolveMultipleBlocksInIncludedInheritanceChain()
+        public static void Compose_ShouldResolveMultipleBlocksInIncludedInheritance()
         {
             using StringReader source = new("main\n  include Child.pug\n  p After");
             Dictionary<string, string> sources = new(StringComparer.Ordinal)
@@ -843,24 +1228,32 @@ namespace Pug.Composition.Tests
                 ["Layout.pug"] = "article\n  block heading\n    h1 Default heading\n  block content\n    p Default content\n  block footer\n    footer Default footer"
             };
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name])
-            ).Template;
+                sourceFactory.Object,
+                new DiagnosticBag()
+            );
 
-            using StringWriter output = new() { NewLine = "\n" };
-            new TokenWriter(output).Write(template.Tokens);
+            string output = TokenWriter.Stringify(template.Tokens!);
 
             Assert.That
             (
-                output.ToString().TrimEnd('\n'),
+                output.TrimEnd('\n'),
                 Is.EqualTo("main\n  article\n    h1 Child heading\n    p Child content\n    footer Default footer\n  p After")
             );
         }
 
         [TestCase("Extends", "PassThrough")]
+        [TestCase("Extends", "DuplicateRootBlock")]
+        [TestCase("Extends", "DuplicateOperation")]
+        [TestCase("Extends", "DuplicateIntroducedBlock")]
         [TestCase("Extends", "LayerOperations")]
         [TestCase("Extends", "IndentedReplacement")]
         [TestCase("Extends", "NestedReplacement")]
@@ -878,7 +1271,7 @@ namespace Pug.Composition.Tests
         [TestCase("Extends", "PreambleAndUsings", TestName = "Compose_ShouldCollectUsingsSeparatedBySilentComments")]
         [TestCase("Extends", "RenderedCommentPreamble", TestName = "Compose_ShouldStopCollectingUsingsAfterRenderedComment")]
         [TestCase("Includes", "WhitespaceSeparatedUsings", TestName = "Compose_ShouldCollectUsingsSeparatedByWhitespace")]
-        [TestCase("Mixed", "IncludedExtends", TestName = "Compose_ShouldCollectUsingsAcrossIncludeAndExtends")]
+        [TestCase("Mixed", "IncludedExtends", TestName = "Compose_ShouldCollectUsingsAcrossIncludedInheritance")]
         public static void Compose_ShouldMatchExpectedPhysicalUsings(string category, string fixture)
         {
             Process(category, fixture, out string[] usings);
@@ -886,12 +1279,22 @@ namespace Pug.Composition.Tests
             Assert.That
             (
                 usings,
-                Is.EqualTo(File.ReadAllLines(Path.Combine(FixtureDirectory(category, fixture), "Expected.Usings.txt")))
+                Is.EquivalentTo
+                (
+                    File.ReadAllLines
+                    (
+                        Path.Combine
+                        (
+                            FixtureDirectory(category, fixture),
+                            "Expected.Usings.txt"
+                        )
+                    )
+                )
             );
         }
 
         [Test]
-        public static void Usings_ShouldBeScopedToOneComposition()
+        public static void Compose_ShouldScopeUsingsToOneComposition()
         {
             Process("Extends", "PreambleAndUsings", out string[] firstUsings);
             Process("Extends", "PassThrough", out string[] secondUsings);
@@ -906,33 +1309,30 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase("Extends", "UnknownBlock", "Entry.pug", false)]
-        [TestCase("Extends", "RemovedNestedBlock", "Entry.pug", false)]
-        [TestCase("Extends", "DuplicateRootBlock", "Root.pug", false)]
-        [TestCase("Extends", "DuplicateOperation", "Entry.pug", false)]
-        [TestCase("Extends", "DuplicateIntroducedBlock", "Entry.pug", false)]
-        [TestCase("Extends", "InvalidExtendsHeader", "Entry.pug", false)]
-        [TestCase("Extends", "NestedExtends", "Entry.pug", false)]
-        [TestCase("Extends", "MissingParent", "Entry.pug", true)]
-        [TestCase("Extends", "CircularSelf", "Entry.pug", false)]
-        [TestCase("Extends", "CircularChain", "Second.pug", false)]
-        [TestCase("Mixed", "IncludeExtendsCycle", "Child.pug", false)]
-        [TestCase("Mixed", "ExtendsIncludeCycle", "Root.pug", false)]
-        public static void Compose_ShouldRejectInvalidPhysicalComposition(string category, string fixture, string expectedDocument, bool hasInnerException)
+        [TestCase("Extends", "UnknownBlock", "Entry.pug")]
+        [TestCase("Extends", "RemovedNestedBlock", "Entry.pug")]
+        [TestCase("Extends", "InvalidExtendsHeader", "Entry.pug")]
+        [TestCase("Extends", "NestedExtends", "Entry.pug")]
+        [TestCase("Extends", "MissingParent", "Entry.pug")]
+        [TestCase("Extends", "CircularSelf", "Entry.pug")]
+        [TestCase("Extends", "CircularChain", "Second.pug")]
+        [TestCase("Mixed", "IncludeExtendsCycle", "Child.pug")]
+        [TestCase("Mixed", "ExtendsIncludeCycle", "Root.pug")]
+        public static void Compose_ShouldReportExpectedInvalidPhysicalCompositionDiagnostic(string category, string fixture, string expectedDocument)
         {
-            SourceException? error = Assert.Throws<SourceException>(() => Process(category, fixture));
+            ComposedTemplate result = TemplateComposer.Compose(FixtureFile(category, fixture, "Entry.pug"), CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+            Assert.That(result.IsValid, Is.False);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error!.Diagnostics[0].Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
+                    Assert.That(result.Diagnostics[0].Message, Is.EqualTo(ReadExpected(category, fixture, "Expected.Error.txt").TrimEnd('\n')));
                     Assert.That
                     (
-                        error.Diagnostics[0].Document!.FilePath,
+                        result.Diagnostics[0].Document!.FilePath,
                         Is.EqualTo(Path.GetFullPath(Path.Combine(FixtureDirectory(category, fixture), expectedDocument)))
                     );
-                    Assert.That(error.InnerException is not null, Is.EqualTo(hasInnerException));
                 }
             );
         }

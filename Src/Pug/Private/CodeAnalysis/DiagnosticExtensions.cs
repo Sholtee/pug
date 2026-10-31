@@ -5,6 +5,8 @@
 ********************************************************************************/
 using Microsoft.CodeAnalysis;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.CodeAnalysis
 {
     /// <summary>
@@ -12,14 +14,14 @@ namespace Pug.CodeAnalysis
     /// </summary>
     internal static class DiagnosticExtensions
     {
-        extension(Diagnostic diagnostic)
+        extension(RoslynDiagnostic diagnostic)
         {
             /// <summary>
             /// Creates an equivalent diagnostic with the specified primary location.
             /// </summary>
             /// <param name="location">The replacement primary location.</param>
             /// <returns>A diagnostic containing the original metadata and the replacement location.</returns>
-            public Diagnostic WithLocation(Location location) => Diagnostic.Create
+            public RoslynDiagnostic WithLocation(Location location) => RoslynDiagnostic.Create
             (
                 diagnostic.Id,
                 diagnostic.Descriptor.Category,

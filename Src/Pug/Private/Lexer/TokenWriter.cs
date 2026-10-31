@@ -12,7 +12,7 @@ namespace Pug.Lexer
     /// <summary>
     /// Provides the stream state used by tokens to write a canonical Pug template.
     /// </summary>
-    internal sealed class TokenWriter(TextWriter writer) : ITextOutput
+    internal sealed class TokenWriter : ITextOutput
     {
         #region Private
         private const int c_nestedIndentationWidth = 2;
@@ -26,11 +26,13 @@ namespace Pug.Lexer
             BreakPending
         }
 
-        private readonly TextWriter _writer = writer;
+        private readonly TextWriter _writer;
 
         private int _indentationWidth;
 
         private OutputState _state;
+
+        private TokenWriter(TextWriter writer) => _writer = writer;
 
         private bool IsLineStart => _state is OutputState.Start or OutputState.PipelessStart;
 
@@ -50,6 +52,39 @@ namespace Pug.Lexer
             _state = _state is OutputState.PipelessStart or OutputState.PipelessContent
                 ? OutputState.PipelessStart
                 : OutputState.Start;
+        }
+
+        private void WriteTokens(IEnumerable<Token> tokens)
+        {
+            foreach (Token token in tokens)
+            {
+                switch (token)
+                {
+                    case IndentationToken indentation:
+                        _indentationWidth = indentation.Width;
+                        _state = IsLineStart ? OutputState.Start : OutputState.BreakPending;
+                        continue;
+
+                    case StartPipelessTextToken:
+                        if (!IsLineStart)
+                            WriteLineBreak();
+
+                        _state = OutputState.PipelessStart;
+                        continue;
+
+                    case TextInterpolationToken when _state is OutputState.PipelessStart:
+                        WriteIndentation(_indentationWidth + c_nestedIndentationWidth);
+                        break;
+                }
+
+                token.WriteTo(this);
+
+                if (token is NewlineToken)
+                    _state = OutputState.Start;
+            }
+
+            if (!IsLineStart)
+                WriteLineBreak();
         }
         #endregion
 
@@ -102,38 +137,22 @@ namespace Pug.Lexer
         /// <summary>
         /// Writes all tokens in enumeration order.
         /// </summary>
+        /// <param name="output">The destination, whose newline setting is preserved and which remains open.</param>
         /// <param name="tokens">The tokens to write.</param>
-        public void Write(params IEnumerable<Token> tokens)
+        public static void Write(TextWriter output, params IEnumerable<Token> tokens) => new TokenWriter(output).WriteTokens(tokens);
+
+        /// <summary>
+        /// Produces canonical Pug text using line-feed newlines.
+        /// </summary>
+        /// <param name="tokens">The tokens to write.</param>
+        /// <returns>The canonical text, with a final line break when content was written.</returns>
+        public static string Stringify(params IEnumerable<Token> tokens)
         {
-            foreach (Token token in tokens)
-            {
-                switch (token)
-                {
-                    case IndentationToken indentation:
-                        _indentationWidth = indentation.Width;
-                        _state = IsLineStart ? OutputState.Start : OutputState.BreakPending;
-                        continue;
+            using StringWriter output = new() { NewLine = "\n" };
 
-                    case StartPipelessTextToken:
-                        if (!IsLineStart)
-                            WriteLineBreak();
+            Write(output, tokens);
 
-                        _state = OutputState.PipelessStart;
-                        continue;
-
-                    case TextInterpolationToken when _state is OutputState.PipelessStart:
-                        WriteIndentation(_indentationWidth + c_nestedIndentationWidth);
-                        break;
-                }
-
-                token.WriteTo(this);
-
-                if (token is NewlineToken)
-                    _state = OutputState.Start;
-            }
-
-            if (!IsLineStart)
-                WriteLineBreak();
+            return output.ToString();
         }
     }
 }

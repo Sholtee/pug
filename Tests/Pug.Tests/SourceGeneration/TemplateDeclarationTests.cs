@@ -15,6 +15,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Compilation;
@@ -50,16 +53,16 @@ namespace Pug.SourceGeneration.Tests
             return collector.Results;
         }
 
-        private static TemplateDeclaration CreateInvalidDeclaration(string id, DiagnosticSeverity severity, string message)
+        private static TemplateDeclaration CreateInvalidDeclaration(string id, RoslynDiagnosticSeverity severity, string message)
         {
-            DiagnosticDescriptor descriptor = new(id, "Title", "{0}", "Tests", DiagnosticSeverity.Error, true);
+            DiagnosticDescriptor descriptor = new(id, "Title", "{0}", "Tests", RoslynDiagnosticSeverity.Error, true);
             return new TemplateDeclaration
             (
                 null,
                 null,
                 null,
                 Location.None,
-                [Diagnostic.Create(descriptor, Location.None, severity, null, null, message)]
+                [RoslynDiagnostic.Create(descriptor, Location.None, severity, null, null, message)]
             );
         }
 
@@ -81,7 +84,7 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        private static Diagnostic AssertDiagnostic(TemplateDeclaration declaration, string id, string message) =>
+        private static RoslynDiagnostic AssertDiagnostic(TemplateDeclaration declaration, string id, string message) =>
             AssertDiagnostic(declaration, id, message, declaration.Location);
         #endregion
 
@@ -103,7 +106,7 @@ namespace Pug.SourceGeneration.Tests
                 nameof(TemplateDeclaration.TemplatePath) => original with { TemplatePath = "Views/Other.pug" },
                 nameof(TemplateDeclaration.MemberName) => original with { MemberName = "Landing" },
                 nameof(TemplateDeclaration.Location) => original with { Location = Location.None },
-                _ => original with { Diagnostics = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Changed").Diagnostics }
+                _ => original with { Diagnostics = CreateInvalidDeclaration("TEST001", RoslynDiagnosticSeverity.Error, "Changed").Diagnostics }
             };
 
             TemplateDeclaration expected = new
@@ -134,7 +137,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration original = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", typeof(string), \"Home\")]").Single() with
             {
-                Diagnostics = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original").Diagnostics
+                Diagnostics = CreateInvalidDeclaration("TEST001", RoslynDiagnosticSeverity.Error, "Original").Diagnostics
             };
 
             string originalKey = original.GenerationKey;
@@ -225,8 +228,8 @@ namespace Pug.SourceGeneration.Tests
         public static void Equals_EquivalentDiagnosticContentsShouldHaveEqualHashes()
         {
             TemplateDeclaration
-                first = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original"),
-                second = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original");
+                first = CreateInvalidDeclaration("TEST001", RoslynDiagnosticSeverity.Error, "Original"),
+                second = CreateInvalidDeclaration("TEST001", RoslynDiagnosticSeverity.Error, "Original");
 
             Assert.Multiple
             (
@@ -238,13 +241,13 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("TEST002", DiagnosticSeverity.Error, "Original")]
-        [TestCase("TEST001", DiagnosticSeverity.Warning, "Original")]
-        [TestCase("TEST001", DiagnosticSeverity.Error, "Changed")]
-        public static void Equals_ChangedDiagnosticContentShouldBeUnequal(string id, DiagnosticSeverity severity, string message)
+        [TestCase("TEST002", RoslynDiagnosticSeverity.Error, "Original")]
+        [TestCase("TEST001", RoslynDiagnosticSeverity.Warning, "Original")]
+        [TestCase("TEST001", RoslynDiagnosticSeverity.Error, "Changed")]
+        public static void Equals_ChangedDiagnosticContentShouldBeUnequal(string id, RoslynDiagnosticSeverity severity, string message)
         {
             TemplateDeclaration
-                first = CreateInvalidDeclaration("TEST001", DiagnosticSeverity.Error, "Original"),
+                first = CreateInvalidDeclaration("TEST001", RoslynDiagnosticSeverity.Error, "Original"),
                 second = CreateInvalidDeclaration(id, severity, message);
 
             Assert.That(first, Is.Not.EqualTo(second));
@@ -334,7 +337,7 @@ namespace Pug.SourceGeneration.Tests
                 $"[assembly: Pug.PugTemplate({arguments})]\ninternal class Hidden {{}}"
             ).Single();
 
-            AssertDiagnostic(declaration, "PUG001", Resources.SourceGenerator_InvalidDeclaration);
+            AssertDiagnostic(declaration, "PUG901", Resources.SourceGenerator_InvalidDeclaration);
         }
 
         [TestCase("\"  \", typeof(string), \"Home\"")]
@@ -345,7 +348,7 @@ namespace Pug.SourceGeneration.Tests
                 $"[assembly: Pug.PugTemplate({arguments})]\ninternal class Hidden {{}}"
             ).Single();
 
-            AssertDiagnostic(declaration, "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration, "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [TestCase("\"Views/Home.pug\", typeof(string), \"bad-name\"")]
@@ -357,7 +360,7 @@ namespace Pug.SourceGeneration.Tests
                 $"[assembly: Pug.PugTemplate({arguments})]\ninternal class Hidden {{}}"
             ).Single();
 
-            AssertDiagnostic(declaration, "PUG001", Resources.SourceGenerator_InvalidMemberName);
+            AssertDiagnostic(declaration, "PUG901", Resources.SourceGenerator_InvalidMemberName);
         }
 
         [TestCase("\"Views/Home.pug\", null, \"Home\"")]
@@ -375,7 +378,7 @@ namespace Pug.SourceGeneration.Tests
                 $"[assembly: Pug.PugTemplate({arguments})]\ninternal class Hidden {{}}"
             ).Single();
 
-            AssertDiagnostic(declaration, "PUG001", Resources.SourceGenerator_InvalidDataType);
+            AssertDiagnostic(declaration, "PUG901", Resources.SourceGenerator_InvalidDataType);
         }
 
         private static readonly string s_projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
@@ -396,7 +399,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, templatePath);
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [TestCase(@"C:Other.pug")]
@@ -406,7 +409,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, templatePath);
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [Test]
@@ -414,7 +417,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, Path.Combine(s_projectDirectory, "Templates", "Home.pug"));
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [Test]
@@ -436,7 +439,7 @@ namespace Pug.SourceGeneration.Tests
         {
             TemplateDeclaration declaration = CreateDeclaration(s_projectDirectory, "../");
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [TestCase("path")]
@@ -497,7 +500,7 @@ namespace Pug.SourceGeneration.Tests
                 "public PugTemplateAttribute(int a, int b, int c, int d) {} } }"
             ).Single();
 
-            AssertDiagnostic(declaration, "PUG001", Resources.SourceGenerator_InvalidDeclaration);
+            AssertDiagnostic(declaration, "PUG901", Resources.SourceGenerator_InvalidDeclaration);
         }
 
         [TestCase("")]
@@ -510,7 +513,7 @@ namespace Pug.SourceGeneration.Tests
                 Location = sourcePath is null ? Location.None : CSharpSyntaxTree.ParseText("class Page {}", path: sourcePath).GetRoot().GetLocation()
             };
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [Test]
@@ -522,10 +525,10 @@ namespace Pug.SourceGeneration.Tests
                 Location = CSharpSyntaxTree.ParseText("class Page {}", path: sourcePath).GetRoot().GetLocation()
             };
 
-            Diagnostic diagnostic = AssertDiagnostic
+            RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 declaration.ResolvePath(s_projectDirectory),
-                "PUG001",
+                "PUG901",
                 Resources.SourceGenerator_InvalidPath
             );
 
@@ -541,10 +544,10 @@ namespace Pug.SourceGeneration.Tests
                 Location = CSharpSyntaxTree.ParseText("class Page {}", path: sourcePath).GetRoot().GetLocation()
             };
 
-            Diagnostic diagnostic = AssertDiagnostic
+            RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 declaration.ResolvePath(s_projectDirectory),
-                "PUG001",
+                "PUG901",
                 Resources.SourceGenerator_InvalidPath
             );
 
@@ -559,47 +562,82 @@ namespace Pug.SourceGeneration.Tests
                 Location = CSharpSyntaxTree.ParseText("class Page {}", path: "bad\0file.cs").GetRoot().GetLocation()
             };
 
-            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG001", Resources.SourceGenerator_InvalidPath);
+            AssertDiagnostic(declaration.ResolvePath(s_projectDirectory), "PUG901", Resources.SourceGenerator_InvalidPath);
         }
 
         [Test]
         public static void ResolveAll_InvalidOptionsShouldPreserveDeclarationsWithoutResolving()
         {
             ImmutableArray<TemplateDeclaration> declarations = [CreateDeclaration(s_projectDirectory, "../Page.pug")];
-            GeneratorOptions options = new() { Diagnostics = CreateInvalidDeclaration("TEST", DiagnosticSeverity.Error, "invalid").Diagnostics };
+            GeneratorOptions options = new() { Diagnostics = CreateInvalidDeclaration("TEST", RoslynDiagnosticSeverity.Error, "invalid").Diagnostics };
 
             Assert.That(TemplateDeclaration.ResolveAll(declarations, options, new CancellationToken(true)), Is.EqualTo(declarations));
         }
 
         [Test]
-        public static void ResolveAll_ShouldPreserveOrderInvalidDeclarationsAndCaseSensitiveExports()
+        public static void ResolveAll_ShouldPreserveInvalidDeclarationWhileResolvingValidDeclaration()
         {
             TemplateDeclaration
-                invalid = CreateInvalidDeclaration("TEST", DiagnosticSeverity.Error, "invalid"),
-                first = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" },
-                duplicate = first with { },
-                distinct = first with { MemberName = "page" };
+                invalid = CreateInvalidDeclaration("TEST", RoslynDiagnosticSeverity.Error, "invalid"),
+                valid = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" };
             GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
 
-            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, first, duplicate, distinct], options, CancellationToken.None);
-            Diagnostic duplicateDiagnostic = AssertDiagnostic
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, valid], options, CancellationToken.None);
+
+            Assert.Multiple
             (
-                resolved[2],
-                "PUG005",
-                string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, duplicate.MemberName)
+                () =>
+                {
+                    Assert.That(resolved, Has.Length.EqualTo(2));
+                    Assert.That(resolved[0], Is.SameAs(invalid));
+                    Assert.That(resolved[1].TemplatePath, Is.EqualTo("Page.pug"));
+                    Assert.That(resolved[1].IsValid, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void ResolveAll_ShouldReportDuplicateAtLaterDeclaration()
+        {
+            TemplateDeclaration
+                first = CreateDeclaration(s_projectDirectory, "../First.pug") with { MemberName = "Page" },
+                duplicate = ReadDeclarations("[assembly: Pug.PugTemplate(\"Second.pug\", \"Page\")]").Single();
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, duplicate], options, CancellationToken.None);
+            RoslynDiagnostic diagnostic = AssertDiagnostic
+            (
+                resolved[1],
+                "PUG905",
+                string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page")
             );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(resolved, Has.Length.EqualTo(4));
-                    Assert.That(resolved[0], Is.SameAs(invalid));
-                    Assert.That(resolved[1].TemplatePath, Is.EqualTo("Page.pug"));
-                    Assert.That(resolved[1].IsValid, Is.True);
-                    Assert.That(duplicateDiagnostic.Location, Is.SameAs(duplicate.Location));
-                    Assert.That(resolved[3].IsValid, Is.True);
-                    Assert.That(resolved[3].MemberName, Is.EqualTo("page"));
+                    Assert.That(resolved[0].IsValid, Is.True);
+                    Assert.That(diagnostic.Location, Is.SameAs(duplicate.Location));
+                }
+            );
+        }
+
+        [Test]
+        public static void ResolveAll_ShouldTreatExportNamesAsCaseSensitive()
+        {
+            TemplateDeclaration
+                first = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" },
+                distinct = first with { MemberName = "page" };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, distinct], options, CancellationToken.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(resolved.Select(static declaration => declaration.IsValid), Is.All.True);
+                    Assert.That(resolved.Select(static declaration => declaration.MemberName), Is.EqualTo(new[] { "Page", "page" }));
                 }
             );
         }

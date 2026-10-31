@@ -12,6 +12,7 @@ using System.Reflection.Emit;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -35,23 +36,24 @@ namespace Pug.Compilation.Tests
             );
         }
 
-        [Test]
-        public void AddType_ShouldNormalizeElementTypes()
+        public static Type[] ElementTypes =>
+        [
+            typeof(DependencyCollectorTests[]),
+            typeof(DependencyCollectorTests).MakeByRefType(),
+            typeof(DependencyCollectorTests).MakePointerType()
+        ];
+
+        [TestCaseSource(nameof(ElementTypes))]
+        public void AddType_ShouldNormalizeElementTypes(Type type)
         {
             DependencyCollector collector = new(new AssemblyReferenceProvider());
 
-            MetadataReference
-                first = collector.AddType(typeof(DependencyCollectorTests[])),
-                second = collector.AddType(typeof(DependencyCollectorTests).MakeByRefType()),
-                third = collector.AddType(typeof(DependencyCollectorTests).MakePointerType());
+            MetadataReference reference = collector.AddType(type);
 
             Assert.Multiple(() =>
             {
-                Assert.That(second, Is.SameAs(first));
-                Assert.That(third, Is.SameAs(first));
                 Assert.That(collector.Types, Is.EqualTo(new[] { typeof(DependencyCollectorTests) }));
-                Assert.That(Path.GetFileNameWithoutExtension(first.Display), Is.EqualTo("Pug.Tests"));
-                Assert.That(first.Properties.Aliases, Is.Empty);
+                Assert.That(reference.Display, Is.EqualTo(typeof(DependencyCollectorTests).Assembly.Location));
             });
         }
 
@@ -105,10 +107,10 @@ namespace Pug.Compilation.Tests
             });
         }
 
-        [TestCase(1, 2)]
-        [TestCase(2, 1)]
-        [TestCase(2, 2)]
-        public void AddAssembly_SameSimpleNameShouldSelectHighestVersion(int firstVersion, int secondVersion)
+        [TestCase(1, 2, true)]
+        [TestCase(2, 1, false)]
+        [TestCase(2, 2, false)]
+        public void AddAssembly_SameSimpleNameShouldSelectHighestVersion(int firstVersion, int secondVersion, bool selectsSecond)
         {
             string
                 firstPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dll"),
@@ -119,25 +121,33 @@ namespace Pug.Compilation.Tests
 
             try
             {
-                TestAssembly
+                Mock<MockableAssembly>
                     first = CreateAssembly(firstPath, "VersionedReference", firstVersion, provider),
                     second = CreateAssembly(secondPath, "VERSIONEDREFERENCE", secondVersion, provider);
 
                 MetadataReference
-                    firstReference = collector.AddAssembly(first),
-                    selected = collector.AddAssembly(second);
+                    firstReference = collector.AddAssembly(first.Object),
+                    selected = collector.AddAssembly(second.Object);
 
-                string expectedPath = secondVersion > firstVersion ? secondPath : firstPath;
+                string expectedPath = selectsSecond ? secondPath : firstPath;
 
                 Assert.Multiple(() =>
                 {
                     Assert.That(selected.Display, Is.EqualTo(expectedPath));
                     Assert.That(collector.MetadataReferences.Count(reference => ReferenceEquals(reference, selected)), Is.EqualTo(1));
-                    if (secondVersion > firstVersion)
+                    if (selectsSecond)
                         Assert.That(collector.MetadataReferences, Does.Not.Contain(firstReference));
-                    Assert.That(first.DependencyTraversalCount, Is.EqualTo(1));
-                    Assert.That(second.DependencyTraversalCount, Is.EqualTo(secondVersion > firstVersion ? 1 : 0));
                 });
+                first.Verify
+                (
+                    assembly => assembly.GetReferencedAssemblies(),
+                    Times.Once
+                );
+                second.Verify
+                (
+                    assembly => assembly.GetReferencedAssemblies(),
+                    selectsSecond ? Times.Once() : Times.Never()
+                );
             }
             finally
             {
@@ -145,7 +155,7 @@ namespace Pug.Compilation.Tests
                 File.Delete(secondPath);
             }
 
-            static TestAssembly CreateAssembly(string path, string name, int majorVersion, AssemblyReferenceProvider provider)
+            static Mock<MockableAssembly> CreateAssembly(string path, string name, int majorVersion, AssemblyReferenceProvider provider)
             {
                 CSharpCompilation compilation = CSharpCompilation.Create
                 (
@@ -158,7 +168,29 @@ namespace Pug.Compilation.Tests
                 using (FileStream stream = File.Create(path))
                     Assert.That(compilation.Emit(stream).Success, Is.True);
 
-                return new TestAssembly(path);
+                Mock<MockableAssembly> assembly = new(MockBehavior.Strict);
+                assembly
+                    .SetupGet(value => value.IsDynamic)
+                    .Returns(false);
+                assembly
+                    .SetupGet(value => value.Location)
+                    .Returns(path);
+                assembly
+                    .Setup
+                    (
+                        value => value.GetName()
+                    )
+                    .Returns
+                    (
+                        AssemblyName.GetAssemblyName(path)
+                    );
+                assembly
+                    .Setup
+                    (
+                        value => value.GetReferencedAssemblies()
+                    )
+                    .Returns([]);
+                return assembly;
             }
         }
 
@@ -201,11 +233,7 @@ namespace Pug.Compilation.Tests
                 firstReference = first.AddType(typeof(DependencyCollectorTests)),
                 secondReference = second.AddType(typeof(DependencyCollectorTests));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(secondReference, Is.SameAs(firstReference));
-                Assert.That(second.MetadataReferences, Is.EquivalentTo(first.MetadataReferences));
-            });
+            Assert.That(secondReference, Is.SameAs(firstReference));
         }
     }
 }

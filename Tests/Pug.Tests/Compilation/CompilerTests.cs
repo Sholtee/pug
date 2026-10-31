@@ -9,98 +9,161 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal static class CompilerTests
     {
         #region Private
-        private static Assembly Compile(string source, CSharpParseOptions? parseOptions = null, CancellationToken cancellationToken = default)
-        {
-            using MemoryStream output = new();
- 
-            Compiler.Emit
-            (
-                CSharpSyntaxTree
-                    // Parse with Latest so the selected version is checked independently during emission.
-                    .ParseText(source, new CSharpParseOptions(LanguageVersion.Latest), cancellationToken: CancellationToken.None)
-                    .GetCompilationUnitRoot(CancellationToken.None),
-                $"Pug.Generated.{Guid.NewGuid():N}",
-                new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
-                parseOptions,
-                output,
-                cancellationToken
-            );
+        private const string c_targetTypeNew = "public static class GeneratedType { public static string Create() => new('x', 3); }";
 
-            return Assembly.Load(output.ToArray());
-        }
+        private static CSharpCompilation CreateCompilation(string source, CSharpParseOptions? parseOptions = null) => Compiler.CreateCompilation
+        (
+            CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest)).GetCompilationUnitRoot(),
+            $"Pug.Generated.{Guid.NewGuid():N}",
+            new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
+            parseOptions
+        );
         #endregion
 
         [Test]
-        public static void Emit_ShouldCompileAnAssembly()
+        public static void TryEmit_ShouldProduceRewoundAssemblyImage()
         {
-            Assembly assembly = Compile("public sealed class GeneratedType { }");
+            using MemoryStream output = new();
+            DiagnosticBag diagnostics = new();
 
-            Assert.That(assembly.GetExportedTypes().Single().Name, Is.EqualTo("GeneratedType"));
+            bool success = Compiler.TryEmit(CreateCompilation("public sealed class GeneratedType { }"), output, diagnostics);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(success, Is.True);
+                Assert.That(diagnostics.HasErrors, Is.False);
+                Assert.That(output.Position, Is.Zero);
+                Assert.That(Assembly.Load(output.ToArray()).GetExportedTypes().Single().Name, Is.EqualTo("GeneratedType"));
+            });
         }
 
         [Test]
-        public static void Emit_CanceledTokenShouldStopCompilation()
+        public static void Compilation_ShouldPropagateCancellation([Values] bool emit)
         {
             CancellationToken cancellationToken = new(canceled: true);
+            CSharpCompilation compilation = CreateCompilation("public sealed class GeneratedType { }");
+            DiagnosticBag diagnostics = new();
+            using MemoryStream output = new();
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
-            (
-                () => Compile("public sealed class GeneratedType { }", cancellationToken: cancellationToken)
-            )!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() =>
+            {
+                if (emit)
+                    Compiler.TryEmit(compilation, output, diagnostics, cancellationToken);
+                else
+                    Compiler.GetDiagnostics(compilation, diagnostics, cancellationToken);
+            })!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]
-        public static void Emit_ShouldReportStructuredCompilationErrors()
+        public static void TryEmit_ShouldRetainWarningsAlongsideErrors()
         {
-            CompilationException exception = Assert.Throws<CompilationException>(() => Compile("public sealed class BrokenType {"))!;
+            using MemoryStream output = new();
+            DiagnosticBag diagnostics = new();
+
+            bool success = Compiler.TryEmit(CreateCompilation("public class BrokenType { private int unused; public MissingType Field; }"), output, diagnostics);
 
             Assert.Multiple(() =>
             {
-                Assert.That(exception.Message, Is.EqualTo("Compilation failed."));
-                Assert.That(exception.Errors, Has.Some.Property(nameof(Diagnostic.Id)).EqualTo("CS1513"));
-                Assert.That(exception.Errors, Is.All.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
+                Assert.That(success, Is.False);
+                Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0246"));
+                Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0169"));
+                Assert.That(diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(DiagnosticOrigin.Compilation));
             });
         }
 
-        private const string c_targetTypeNew = "public static class GeneratedType { public static string Create() => new('x', 3); }";
-
-        [Test]
-        public static void Emit_ShouldFailOnUnsupportedLanguageFeature()
+        [TestCase("public sealed class BrokenType {", "CS1513")]
+        [TestCase("public sealed class BrokenType : MissingType { }", "CS0246")]
+        [TestCase("public sealed class BrokenType { public int M() => Missing; }", "CS0103")]
+        public static void GetDiagnostics_ShouldReportCSharpErrors(string source, string code)
         {
-            CompilationException exception = Assert.Throws<CompilationException>
-            (
-                () => Compile(c_targetTypeNew, new CSharpParseOptions(LanguageVersion.CSharp8))
-            )!;
+            DiagnosticBag diagnostics = new();
 
-            Assert.That(exception.Errors, Has.Some.Property(nameof(Diagnostic.Id)).EqualTo("CS8400"));
+            Compiler.GetDiagnostics(CreateCompilation(source), diagnostics);
+
+            Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo(code));
+        }
+
+        [TestCase("using System; public sealed class GeneratedType { }", "CS8019", DiagnosticSeverity.Hidden)]
+        [TestCase("public class GeneratedType { private int unused; }", "CS0169", DiagnosticSeverity.Warning)]
+        [TestCase("public class GeneratedType { public MissingType Field; }", "CS0246", DiagnosticSeverity.Error)]
+        public static void GetDiagnostics_ShouldPreserveRoslynSeverity(string source, string code, DiagnosticSeverity expected)
+        {
+            DiagnosticBag diagnostics = new();
+
+            Compiler.GetDiagnostics(CreateCompilation(source), diagnostics);
+
+            Assert.That(diagnostics.Single(diagnostic => diagnostic.Code == code).Severity, Is.EqualTo(expected));
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public static void Emit_ShouldAcceptSupportedLanguageFeature(bool explicitVersion)
+        public static void Compilation_ShouldPreserveMappedLocations(bool emit)
         {
-            Assembly assembly = Compile
-            (
-                c_targetTypeNew,
-                explicitVersion ? new CSharpParseOptions(LanguageVersion.CSharp9) : null
-            );
+            CSharpCompilation compilation = CreateCompilation("#line 7 \"Template.pug\"\r\npublic class BrokenType { public MissingType Field; }");
+            DiagnosticBag diagnostics = new();
+            using MemoryStream output = new();
 
-            Assert.That(assembly.GetExportedTypes().Single().GetMethod("Create")!.Invoke(null, null), Is.EqualTo("xxx"));
+            if (emit)
+                Compiler.TryEmit(compilation, output, diagnostics);
+            else
+                Compiler.GetDiagnostics(compilation, diagnostics);
+
+            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == "CS0246");
+            Assert.Multiple(() =>
+            {
+                Assert.That(diagnostic.Document!.Name, Is.EqualTo("Template.pug"));
+                Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(7, 34)));
+            });
+        }
+
+        [Test]
+        public static void GetDiagnostics_ShouldKeepUnmappedDiagnosticsWithoutTemplateLocation()
+        {
+            DiagnosticBag diagnostics = new();
+
+            Compiler.GetDiagnostics(CreateCompilation("public class BrokenType { public MissingType Field; }"), diagnostics);
+
+            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == "CS0246");
+            Assert.Multiple(() =>
+            {
+                Assert.That(diagnostic.Document, Is.Null);
+                Assert.That(diagnostic.Location, Is.Null);
+            });
+        }
+
+        [Test]
+        public static void CreateCompilation_ShouldEnforceSelectedLanguageVersion()
+        {
+            DiagnosticBag diagnostics = new();
+
+            Compiler.GetDiagnostics(CreateCompilation(c_targetTypeNew, new CSharpParseOptions(LanguageVersion.CSharp8)), diagnostics);
+
+            Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS8400"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void TryEmit_ShouldAcceptSupportedLanguageFeature(bool explicitVersion)
+        {
+            CSharpCompilation compilation = CreateCompilation(c_targetTypeNew, explicitVersion ? new CSharpParseOptions(LanguageVersion.CSharp9) : null);
+            using MemoryStream output = new();
+            DiagnosticBag diagnostics = new();
+
+            bool success = Compiler.TryEmit(compilation, output, diagnostics);
+
+            Assert.That(success, Is.True);
+            Assert.That(Assembly.Load(output.ToArray()).GetExportedTypes().Single().GetMethod("Create")!.Invoke(null, null), Is.EqualTo("xxx"));
         }
     }
 }

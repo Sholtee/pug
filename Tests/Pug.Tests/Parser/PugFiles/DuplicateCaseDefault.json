@@ -1,9 +1,12 @@
-{
-  "$type": "Pug.Exceptions.SourceException",
-  "Message": "Unexpected token: DefaultToken",
-  "Location": {
-    "Line": 3,
-    "Column": 3
-  },
-  "Document": "DuplicateCaseDefault.pug"
-}
+[
+  {
+    "Message": "Unexpected token: DefaultToken",
+    "Severity": "Error",
+    "Origin": "Parser",
+    "Location": {
+      "Line": 3,
+      "Column": 3
+    },
+    "Document": "DuplicateCaseDefault.pug"
+  }
+]

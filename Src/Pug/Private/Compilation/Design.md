@@ -1,7 +1,7 @@
 # Compiler Design
 
-Runtime compilation turns PUG sources into reusable `AsyncRenderDelegate` or
-`AsyncRenderDelegate<TModel>` instances. It connects the shared template pipeline to
+Runtime compilation turns PUG sources into diagnostic results with reusable
+`AsyncRenderDelegate` or `AsyncRenderDelegate<TModel>` instances on success. It connects the shared template pipeline to
 C# compilation and assembly loading, so callers can render without managing
 those stages themselves.
 
@@ -18,9 +18,13 @@ are shared within a compiler.
 
 | Class | Purpose |
 | --- | --- |
-| [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates compilation and supplies ready-to-use render delegates. |
+| [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates compilation and diagnostics queries. |
+| [TemplateCompilerTypedExtensions](../../Public/Compilation/TemplateCompilerTypedExtensions.cs) | Adapts streams, template text, and configured entry-file sources for typed compilation and diagnostics. |
+| [TemplateCompilerUntypedExtensions](../../Public/Compilation/TemplateCompilerUntypedExtensions.cs) | Supplies model-free entry points and adapts successful typed renderers to model-free rendering options. |
+| [TemplateDiagnostics](../../Public/Compilation/TemplateDiagnostics.cs) | Publishes an immutable diagnostic snapshot and success state. |
+| [CompilationResult](../../Public/Compilation/CompilationResult.cs) | Adds a reusable render delegate to successful compilation results. |
 | [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, C# language version, code generation, and loading. |
-| [Compiler](Compiler.cs) | Compiles C# into an assembly image and translates Roslyn failures into PUG diagnostics. |
+| [Compiler](Compiler.cs) | Creates C# compilations and translates Roslyn analysis and emission diagnostics. |
 | [DependencyCollector](DependencyCollector.cs) | Identifies the assembly references required by one compilation. |
 | [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Supplies reusable assembly metadata and dependency resolution. |
 | [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Associates an assembly's identity and location with its compilation metadata. |
@@ -38,8 +42,12 @@ flowchart TD
     syntax --> compiler["Compiler: C# compilation"]
     parseOptions --> compiler
     dependencies --> compiler
-    compiler --> loader["Assembly loader: load the compiled renderer"]
-    loader --> output["AsyncRenderDelegate / AsyncRenderDelegate#60;TModel#62;"]
+    compiler --> operation{"Requested operation"}
+    operation -->|Diagnostics query| analysis["C# analysis without emission"]
+    analysis --> diagnostics["TemplateDiagnostics"]
+    operation -->|Compile| emission["Emit assembly image"]
+    emission --> loader["Assembly loader: load the compiled renderer"]
+    loader --> output["CompilationResult with render delegate"]
 ```
 
 Model-free and typed templates share the same pipeline. Cancellation flows
@@ -95,7 +103,7 @@ All referenced sources, including filtered literal includes and content returned
 by a custom source factory, must remain stable for the compiler's lifetime. The
 cache does not check for source changes; create a new compiler after changing any
 referenced source.
-See [Composition/Design.md](../Composition/Design.md#tokenization-and-fragment-caching)
+See [Composition/Design.md](../Composition/Design.md#state-and-lifetime)
 for cache ownership and the behavior that reuse must preserve.
 
 ## Assembly loading
@@ -108,7 +116,7 @@ alternative resolution and loading policy and must support concurrent calls.
 The compiler owns the image stream, which is available to the loader only for
 the duration of loading.
 
-Every successful compilation produces a new assembly.
+Every successful compilation produces a new assembly. Diagnostics queries do not emit or load one.
 Callers retain render delegates for reuse; the compiler does not cache renderers
 or provide an unloading mechanism.
 
@@ -117,7 +125,18 @@ or provide an unloading mechanism.
 The compiler uses the selected C# language version and produces a release
 assembly image for the loader.
 
-Emission failures retain all Roslyn diagnostics in `CompilationException`. Mapped
-errors produce a wrapping `SourceException` with diagnostic IDs and one-based PUG
-locations; otherwise the compilation exception is thrown directly. Composition
-and parsing failures propagate with their own source diagnostics.
+Composition and parsing accumulate diagnostics before lowering. Failed parses
+never reach lowering or C# compilation. Both runtime operations share model-aware
+lowering, reference collection, language options, and C# compilation creation.
+
+Diagnostics queries collect syntax, declaration, and binding diagnostics without
+emission or assembly loading. Compilation emits directly and uses the emission
+result's diagnostics, avoiding a separate analysis pass. Only compilation reports
+emission-specific diagnostics.
+
+Both operations publish immutable ordered diagnostic snapshots. All Roslyn
+severities are retained; mapped diagnostics have one-based template locations,
+and unmapped diagnostics remain available without a template location. Warnings
+do not prevent success. Successful compilation results additionally own a reusable
+render delegate; failed results have none. Cancellation and infrastructure
+exceptions still propagate to the caller.

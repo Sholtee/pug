@@ -12,13 +12,20 @@ namespace Pug.Composition.Tests
     [TestFixture]
     internal sealed class TokenExtensionsTests
     {
-        [TestCase(false, 0)]
-        [TestCase(true, 0)]
-        [TestCase(false, 3)]
-        [TestCase(true, 3)]
-        [TestCase(false, -2)]
-        [TestCase(true, -2)]
-        public static void Rebase_ShouldAdjustIndentationWithoutMutatingOriginal(bool outdent, int offset)
+        private static Token[] NonIndentationTokens =>
+        [
+            new TagToken { Value = "p", SourceSpan = default },
+            new NewlineToken { SourceSpan = default },
+            new EosToken { SourceSpan = default }
+        ];
+
+        [TestCase(false, 0, 4)]
+        [TestCase(true, 0, 4)]
+        [TestCase(false, 3, 7)]
+        [TestCase(true, 3, 7)]
+        [TestCase(false, -2, 2)]
+        [TestCase(true, -2, 2)]
+        public static void Rebase_ShouldAdjustIndentationWithoutMutatingOriginal(bool outdent, int offset, int expectedWidth)
         {
             SourceSpan span = new(new SourceDocument("Page.pug"), new SourceLocation(2, 1), new SourceLocation(2, 5));
             IndentationToken original = outdent
@@ -31,7 +38,7 @@ namespace Pug.Composition.Tests
             (
                 () =>
                 {
-                    Assert.That(rebased, Is.EqualTo(original with { Width = 4 + offset }));
+                    Assert.That(rebased, Is.EqualTo(original with { Width = expectedWidth }));
                     Assert.That(rebased.SourceSpan.Document, Is.SameAs(span.Document));
                     Assert.That(original.Width, Is.EqualTo(4));
                     Assert.That(rebased, offset == 0 ? Is.SameAs(original) : Is.Not.SameAs(original));
@@ -39,27 +46,10 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [TestCase(0)]
-        [TestCase(3)]
-        [TestCase(-2)]
-        public static void Rebase_NonIndentationTokensShouldReturnOriginalInstances(int offset)
+        [Test]
+        public static void Rebase_ShouldRetainNonIndentationToken([ValueSource(nameof(NonIndentationTokens))] Token token, [Values(0, 3, -2)] int offset)
         {
-            SourceSpan span = new(new SourceDocument("Page.pug"), new SourceLocation(1, 1), new SourceLocation(1, 2));
-            Token[] tokens =
-            [
-                new TagToken { Value = "p", SourceSpan = span },
-                new NewlineToken { SourceSpan = span },
-                new EosToken { SourceSpan = span }
-            ];
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    foreach (Token token in tokens)
-                        Assert.That(token.Rebase(offset), Is.SameAs(token));
-                }
-            );
+            Assert.That(token.Rebase(offset), Is.SameAs(token));
         }
     }
 }

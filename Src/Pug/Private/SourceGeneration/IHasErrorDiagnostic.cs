@@ -5,7 +5,7 @@
 ********************************************************************************/
 using System.Collections.Generic;
 
-using Microsoft.CodeAnalysis;
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 
 namespace Pug.SourceGeneration
 {
@@ -23,6 +23,6 @@ namespace Pug.SourceGeneration
         bool IsValid { get; }
 
         /// <summary>Gets the validation diagnostics, or <see langword="null"/> when the input is valid.</summary>
-        IReadOnlyCollection<Diagnostic>? Diagnostics { get; }
+        IReadOnlyCollection<RoslynDiagnostic>? Diagnostics { get; }
     }
 }

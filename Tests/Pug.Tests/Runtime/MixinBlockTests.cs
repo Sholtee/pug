@@ -18,6 +18,15 @@ namespace Pug.Runtime.Tests
         public static void Default_ShouldRepresentMissingContent() => Assert.That((bool) default(MixinBlock), Is.False);
 
         [Test]
+        public static void GetAwaiter_ShouldCompleteImmediatelyForMissingContent()
+        {
+            MixinBlock block = default;
+
+            Assert.That(block.GetAwaiter().IsCompleted, Is.True);
+            Assert.DoesNotThrow(() => block.GetAwaiter().GetResult());
+        }
+
+        [Test]
         public static void Callback_ShouldRepresentSuppliedContent() => Assert.That((bool) new MixinBlock(static () => default), Is.True);
 
         [Test]
@@ -28,8 +37,7 @@ namespace Pug.Runtime.Tests
 
             MixinBlock block = new(callback.Object);
 
-            if (block)
-                await block;
+            await block;
 
             callback.Verify(static callback => callback(), Times.Once);
         }

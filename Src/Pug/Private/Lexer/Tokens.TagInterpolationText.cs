@@ -11,15 +11,18 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[#[strong important #{name}]]]></code></example>
     internal sealed record TagInterpolationTextToken : TextToken
     {
-        public static bool TryTokenize(LexerState state, out TagInterpolationTextToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out TagInterpolationTextToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             // Recognize "#[" as a token start so it is not consumed as interpolation text.
             // This mode does not handle that token, causing nested tag interpolation to be rejected.
-            if (!TryReadText(source, ']', out string value, out int textEnd))
-                return false;
+            TokenizationResult result = TryReadText(state, ']', out string value, out int textEnd);
+            if (result is not TokenizationResult.Matched)
+            {
+                token = null!;
+                return result;
+            }
 
             token = new TagInterpolationTextToken
             {
@@ -32,7 +35,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
     }
 }

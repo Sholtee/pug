@@ -21,7 +21,7 @@ $resultsDirectory = Join-Path $root "Artifacts/BenchmarkDotNet/$RunId"
 
 New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
 
-$originalRunDirectory = Get-Item -LiteralPath Env:PugTestRunDirectory -ErrorAction SilentlyContinue
+$originalBuildRoot = Get-Item -LiteralPath Env:PugBuildRoot -ErrorAction SilentlyContinue
 $originalPackages = Get-Item -LiteralPath Env:NUGET_PACKAGES -ErrorAction SilentlyContinue
 Push-Location $root
 try {
@@ -30,7 +30,7 @@ try {
   Write-Host "Performance results: $resultsDirectory"
 
   # BenchmarkDotNet's child builds must inherit the same isolated project paths.
-  $env:PugTestRunDirectory = $runDirectory
+  $env:PugBuildRoot = $runDirectory
   $env:NUGET_PACKAGES = Join-Path $runDirectory "packages"
   dotnet build (Join-Path $root "Tests/Pug.Perf/Pug.Perf.csproj") --configuration Release --disable-build-servers `
     "-p:RestorePackagesPath=$env:NUGET_PACKAGES" `
@@ -48,8 +48,8 @@ try {
   dotnet (Get-ChildItem -LiteralPath (Join-Path $runDirectory "BIN/Release/Pug.Perf") -Recurse -File -Filter "Pug.Perf.dll").FullName @benchmarkArguments
   if ($LASTEXITCODE -ne 0) { throw "Test session failed" }
 } finally {
-  if ($originalRunDirectory) { $env:PugTestRunDirectory = $originalRunDirectory.Value } 
-  else { Remove-Item -LiteralPath Env:PugTestRunDirectory -ErrorAction SilentlyContinue }
+  if ($originalBuildRoot) { $env:PugBuildRoot = $originalBuildRoot.Value }
+  else { Remove-Item -LiteralPath Env:PugBuildRoot -ErrorAction SilentlyContinue }
   
   if ($originalPackages) { $env:NUGET_PACKAGES = $originalPackages.Value }
   else { Remove-Item -LiteralPath Env:NUGET_PACKAGES -ErrorAction SilentlyContinue }

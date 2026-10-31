@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
@@ -36,8 +37,22 @@ namespace Pug.Perf
             using StreamReader reader = new(resource);
             using StringReader source = new(reader.ReadToEnd());
 
-            _document = Parser.Parse(TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory).Template);
-            _request = LoweringRequest.CreateForRuntime(typeof(object), Input, new DependencyCollector(new AssemblyReferenceProvider()), requiresSerializableOutput: RequireSerializableOutput);
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, diagnostics);
+            if (!Parser.TryParse(composition, diagnostics, out Document? document))
+                throw new InvalidOperationException();
+
+            _document = document;
+            _request = LoweringRequest.CreateForRuntime
+            (
+                typeof(object),
+                Input,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                ),
+                RequireSerializableOutput
+            );
         }
 
         [Benchmark]

@@ -11,18 +11,18 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[script.\n  console.log('ready')]]></code></example>
     internal sealed record DotToken : Token
     {
-        public static bool TryTokenize(LexerState state, out DotToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out DotToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '.')
-                return false;
+                return TokenizationResult.NoMatch;
 
             int tokenEnd = source.Skip(1, c_inlineWhitespaceCharacters) + 1;
 
             if (source.GetLineBreakLength(tokenEnd) is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new DotToken
             {
@@ -34,7 +34,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

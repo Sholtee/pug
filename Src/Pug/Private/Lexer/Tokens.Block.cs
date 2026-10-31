@@ -44,37 +44,35 @@ namespace Pug.Lexer
         /// </summary>
         public required BlockMode Mode { get; init; }
 
-        public static bool TryTokenize(LexerState state, out BlockToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out BlockToken token)
         {
             SourceReader source = state.Source;
 
-            token =
-                TryReadModifiedBlock(c_append, BlockMode.Append) ??
-                TryReadModifiedBlock(c_prepend, BlockMode.Prepend) ??
-                TryReadBlock(0, c_keyword, BlockMode.Replace)!;
+            return
+                TryReadModifiedBlock(c_append, BlockMode.Append, out token) ||
+                TryReadModifiedBlock(c_prepend, BlockMode.Prepend, out token) ||
+                TryReadBlock(0, c_keyword, BlockMode.Replace, out token)
+                    ? TokenizationResult.Matched
+                    : TokenizationResult.NoMatch;
 
-            if (token is null)
-                return false;
-
-            return true;
-
-            BlockToken? TryReadModifiedBlock(string keyword, BlockMode mode)
+            bool TryReadModifiedBlock(string keyword, BlockMode mode, out BlockToken result)
             {
-                if (TryReadKeyword(0, c_keyword, out int offset) && TryReadBlock(offset, keyword, mode) is { } block)
-                    return block;
+                if (TryReadKeyword(0, c_keyword, out int offset) && TryReadBlock(offset, keyword, mode, out result))
+                    return true;
 
                 // when using block append or block prepend, the word “block” is optional
-                return TryReadBlock(0, keyword, mode);
+                return TryReadBlock(0, keyword, mode, out result);
             }
 
-            BlockToken? TryReadBlock(int offset, string keyword, BlockMode mode)
+            bool TryReadBlock(int offset, string keyword, BlockMode mode, out BlockToken result)
             {
+                result = null!;
                 if (!TryReadKeyword(offset, keyword, out int nameStart))
-                    return null;
+                    return false;
 
                 ReadOnlySpan<char> name = source.ReadUntil(nameStart, c_whitespaceCharacters + "/");
                 if (name.IsEmpty)
-                    return null;
+                    return false;
 
                 int
                     tokenEnd = nameStart + name.Length,
@@ -83,7 +81,7 @@ namespace Pug.Lexer
                 if (source.IsEndOfLine(tokenEnd + trailingWhitespaces))
                     tokenEnd += trailingWhitespaces;
 
-                return new BlockToken
+                result = new BlockToken
                 {
                     Value = name.ToString(),
                     SourceSpan = new
@@ -94,6 +92,7 @@ namespace Pug.Lexer
                     ),
                     Mode = mode
                 };
+                return true;
             }
 
             bool TryReadKeyword(int offset, string keyword, out int nextOffset)
@@ -118,7 +117,7 @@ namespace Pug.Lexer
             (
                 Mode switch
                 {
-                    BlockMode.Replace => $"{c_keyword}",
+                    BlockMode.Replace => c_keyword,
                     BlockMode.Prepend => $"{c_keyword} {c_prepend}",
                     BlockMode.Append => $"{c_keyword} {c_append}",
                     _ => throw new NotSupportedException(Mode.ToString())

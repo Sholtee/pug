@@ -12,41 +12,49 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class StartTextTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnTokenForOneLeadingSpace()
+        [TestCase(" ")]
+        [TestCase(" Hello")]
+        [TestCase("  Hello")]
+        public static void TryTokenize_ShouldConsumeOneSpace(string input)
         {
-            using SourceReader source = new(new StringReader("  Hello"));
+            using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<StartTextToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartTextToken>(CreateStateFor(source));
 
-            Assert.That
+            Assert.Multiple
             (
-                token,
-                Is.EqualTo(new StartTextToken
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, 2)
-                    )
-                })
+                        token,
+                        Is.EqualTo(new StartTextToken
+                        {
+                            SourceSpan = new
+                            (
+                                null,
+                                new SourceLocation(1, 1),
+                                new SourceLocation(1, 2)
+                            )
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
+                }
             );
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 2)));
-            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" Hello"));
         }
 
         [TestCase("")]
         [TestCase("\t")]
+        [TestCase("\r")]
         [TestCase("\n")]
+        [TestCase("\u00a0")]
         [TestCase("Hello")]
         [TestCase("#{name}")]
-        public static void TryTokenize_ShouldRejectInputWithoutLeadingSpace(string input)
+        public static void TryTokenize_ShouldRejectNonSpacePrefix(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<StartTextToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<StartTextToken>(CreateStateFor(source));
         }
     }
 }

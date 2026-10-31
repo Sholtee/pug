@@ -1,9 +1,9 @@
 {
   "LanguageVersion": "1",
-  "IsParserError": true,
+  "IsLexerError": true,
   "Diagnostics": [
     {
-      "Code": null,
+      "Code": "PUG013",
       "Document": "LanguageVersionGenericStatement.pug",
       "Line": 2,
       "Column": 34

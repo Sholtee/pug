@@ -83,8 +83,7 @@ namespace Pug.Runtime.Tests
 
             string[] result = source.Each<string>().ToArray();
 
-            Assert.That(result, Has.Length.EqualTo(1));
-            Assert.That(result[0], Is.EqualTo("value"));
+            Assert.That(result, Is.EqualTo(new[] { "value" }));
         }
 
         [Test]
@@ -94,9 +93,7 @@ namespace Pug.Runtime.Tests
 
             string[] result = source.Each<string>().ToArray();
 
-            Assert.That(result, Has.Length.EqualTo(2));
-            Assert.That(result[0], Is.EqualTo("first"));
-            Assert.That(result[1], Is.EqualTo("second"));
+            Assert.That(result, Is.EqualTo(new[] { "first", "second" }));
         }
     }
 }

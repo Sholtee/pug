@@ -17,6 +17,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Perf
 {
     using Compilation;
@@ -116,7 +118,7 @@ namespace Pug.Perf
             // remains cold across invocations.
             _warmDriver = _generatorDriver.RunGenerators(_compilation);
 
-            if (_warmDriver.GetRunResult().GeneratedTrees.IsEmpty || _warmDriver.GetRunResult().Diagnostics.Any(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error))
+            if (_warmDriver.GetRunResult().GeneratedTrees.IsEmpty || _warmDriver.GetRunResult().Diagnostics.Any(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error))
                 throw new InvalidOperationException();
         }
 

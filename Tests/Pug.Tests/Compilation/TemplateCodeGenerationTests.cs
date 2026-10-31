@@ -13,35 +13,32 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using NUnit.Framework;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Compilation.Tests
 {
     using ASTLowerer;
     using Composition;
-    using Exceptions;
     using Parser;
-    using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateCodeGenerationTests() : CodeTestsBase("ASTLowerer")
+    internal sealed class TemplateCodeGenerationTests
     {
         #region Private
         private static Document ParseTemplate(string name)
         {
-            try
-            {
-                ComposedTemplate reader = TemplateComposer.Compose
-                (
-                    Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
-                    CompilationOptions.Default.SourceFactory
-                ).Template;
-                return Parser.Parse(reader);
-            }
-            catch (SourceException exception)
-            {
-                SourceDiagnostic diagnostic = exception.Diagnostics[0];
-                TestContext.WriteLine($"{diagnostic.Document?.Name} ({diagnostic.Location}): {diagnostic.Message}");
-                throw;
-            }
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose
+            (
+                Path.Combine(Environment.CurrentDirectory, "ASTLowerer", "PugFiles", $"{name}.pug"),
+                CompilationOptions.Default.SourceFactory,
+                diagnostics
+            );
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
+
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
+            return document!;
         }
 
         private static CompilationUnitSyntax LowerRuntimeTemplate(string name, DependencyCollector dependencyCollector, bool requiresSerializableOutput) => DocumentLowerer.Default.Lower
@@ -111,7 +108,7 @@ namespace Pug.Compilation.Tests
                 () => string.Join
                 (
                     Environment.NewLine,
-                    result.Diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)
+                    result.Diagnostics.Where(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)
                 )
             );
         }

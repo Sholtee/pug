@@ -9,7 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
@@ -17,37 +16,66 @@ namespace Pug.Lexer.Tests
     {
         [TestCase("#{name}", "name", true)]
         [TestCase("!{html}", "html", false)]
-        public static void TryTokenize_ShouldReturnTextInterpolationToken(string input, string value, bool mustEscape)
+        [TestCase("#{  name \t }", "name", true)]
+        [TestCase("!{  html \t }", "html", false)]
+        [TestCase("#{new { Name = name }}", "new { Name = name }", true)]
+        [TestCase("!{\"}\"}", "\"}\"", false)]
+        public static void TryTokenize_ShouldParseInterpolation(string input, string expression, bool mustEscape)
         {
             using SourceReader source = new(new StringReader(input));
 
             TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
             (
-                new LexerState(source),
+                CreateStateFor(source),
                 new SourceLocation(1, 1),
                 new SourceLocation(1, input.Length + 1),
-                value
+                expression
             );
             Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopAfterInterpolation()
+        [TestCase("#{}", true)]
+        [TestCase("!{}", false)]
+        public static void TryTokenize_ShouldRetainEmptyExpression(string input, bool mustEscape)
         {
-            using SourceReader source = new(new StringReader("#{name}!"));
+            using SourceReader source = new(new StringReader(input));
 
-            TextInterpolationToken token = AssertExpressionToken<TextInterpolationToken>
+            TextInterpolationToken token = AssertTokenizesWithError<TextInterpolationToken>(CreateStateFor(source), out Diagnostic error);
+
+            Assert.Multiple
             (
-                new LexerState(source),
-                new SourceLocation(1, 1),
-                new SourceLocation(1, 8),
-                "name"
+                () =>
+                {
+                    // The closer gives the token a boundary even though its expression is missing.
+                    Assert.That(token.Expression.Syntax.IsMissing, Is.True);
+                    Assert.That(token.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 3)));
+                }
             );
-            Assert.That(token.MustEscape, Is.True);
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 8)));
-            Assert.That(source.Peek(0), Is.EqualTo('!'));
+        }
+
+        [TestCase("#{name}!", '!')]
+        [TestCase("!{html}!", '!')]
+        [TestCase("#{name}\nnext", '\n')]
+        public static void TryTokenize_ShouldStopAfterInterpolation(string input, char nextCharacter)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            AssertTokenizes<TextInterpolationToken>(CreateStateFor(source));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 8)));
+                    Assert.That(source.Peek(0), Is.EqualTo(nextCharacter));
+                }
+            );
         }
 
         [TestCase("")]
@@ -55,33 +83,37 @@ namespace Pug.Lexer.Tests
         [TestCase("!")]
         [TestCase("#name")]
         [TestCase("!html")]
+        [TestCase("@{name}")]
+        [TestCase("# {name}")]
+        [TestCase("! {html}")]
         [TestCase(@"\#{name}")]
-        public static void TryTokenize_ShouldRejectNonInterpolationToken(string input)
+        [TestCase(@"\!{html}")]
+        public static void TryTokenize_ShouldRejectNonInterpolation(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<TextInterpolationToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<TextInterpolationToken>(CreateStateFor(source));
         }
 
-        [TestCase("#{}", 3)]
-        [TestCase("!{}", 3)]
         [TestCase("#{name", 7)]
         [TestCase("!{html", 7)]
         [TestCase("#{name\n}", 7)]
         [TestCase("!{html\r\n}", 7)]
-        public static void TryTokenize_ShouldThrowForInvalidInterpolationExpression(string input, int expectedColumn)
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => TryTokenize<TextInterpolationToken>(new LexerState(source))
-            )!;
+            Diagnostic error = AssertReportsError<TextInterpolationToken>(CreateStateFor(source));
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                    Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
     }
 }

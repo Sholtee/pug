@@ -17,6 +17,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.SourceGeneration
 {
     using CodeAnalysis;
@@ -25,14 +28,14 @@ namespace Pug.SourceGeneration
     /// <summary>
     /// Captures one assembly declaration with structural equality for incremental generation.
     /// </summary>
-    internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, IReadOnlyCollection<Diagnostic>? Diagnostics) : IHasDiagnostics
+    internal sealed record TemplateDeclaration(ITypeSymbol? DataType, string? TemplatePath, string? MemberName, Location Location, IReadOnlyCollection<RoslynDiagnostic>? Diagnostics) : IHasDiagnostics
     {
         #region Private
         private static string GetGenerationKey(string? templatePath, ITypeSymbol? dataType)
         {
             return Fingerprint.Create(GetComponents());
 
-            IEnumerable<string?> GetComponents()
+            IEnumerable<FingerprintComponent> GetComponents()
             {
                 yield return templatePath;
                 yield return dataType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
@@ -93,7 +96,7 @@ namespace Pug.SourceGeneration
                 null,
                 null,
                 location,
-                [Diagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, DiagnosticSeverity.Error, null, null, message)]
+                [RoslynDiagnostic.Create(GeneratorDiagnostics.InvalidDeclaration, location, RoslynDiagnosticSeverity.Error, null, null, message)]
             );
         }
 
@@ -114,7 +117,7 @@ namespace Pug.SourceGeneration
             TemplatePath,
             MemberName,
             Location,
-            [Diagnostic.Create(descriptor, Location, DiagnosticSeverity.Error, null, null, message)]
+            [RoslynDiagnostic.Create(descriptor, Location, RoslynDiagnosticSeverity.Error, null, null, message)]
         );
 
         /// <summary>

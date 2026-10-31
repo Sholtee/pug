@@ -1,7 +1,7 @@
 <Project>
 
   <PropertyGroup>
-    <LangVersion>14</LangVersion>
+    <LangVersion>preview</LangVersion>
     <Authors>Denes Solti</Authors>
     <PugVersion>0.1.0-alpha.1</PugVersion>
     <Nullable>enable</Nullable>
@@ -16,10 +16,10 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <BinBase>..\..\BIN\$(Configuration)\</BinBase>
-    <BinBase Condition="'$(PugTestRunDirectory)' != ''">$(PugTestRunDirectory)/BIN/$(Configuration)/</BinBase>
+    <BinBase Condition="'$(PugBuildRoot)' != ''">$(PugBuildRoot)/BIN/$(Configuration)/</BinBase>
     <OutputPath>$(BinBase)$(MSBuildProjectName)\</OutputPath>
     <ObjBase>..\..\OBJ\$(MSBuildProjectName)\</ObjBase>
-    <ObjBase Condition="'$(PugTestRunDirectory)' != ''">$(PugTestRunDirectory)/OBJ/$(MSBuildProjectName)/</ObjBase>
+    <ObjBase Condition="'$(PugBuildRoot)' != ''">$(PugBuildRoot)/OBJ/$(MSBuildProjectName)/</ObjBase>
     <BaseIntermediateOutputPath>$(ObjBase)</BaseIntermediateOutputPath>
     <ProjectAssetsFile>$(ObjBase)project.assets.json</ProjectAssetsFile>
     <RestoreOutputPath>$(ObjBase)</RestoreOutputPath>

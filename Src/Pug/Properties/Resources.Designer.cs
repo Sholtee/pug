@@ -68,7 +68,7 @@ namespace Pug.Properties {
                 return ResourceManager.GetString("AndAttributesToken_Unsupported", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Dynamic assemblies cannot be used as compilation references..
         /// </summary>
@@ -97,24 +97,6 @@ namespace Pug.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Compilation failed..
-        /// </summary>
-        internal static string Compiler_CompilationFailed {
-            get {
-                return ResourceManager.GetString("Compiler_CompilationFailed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Unsupported fingerprint component type..
-        /// </summary>
-        internal static string Fingerprint_UnsupportedComponentType {
-            get {
-                return ResourceManager.GetString("Fingerprint_UnsupportedComponentType", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Each loop requires one or two parenthesized, explicitly typed variable declarations..
         /// </summary>
         internal static string EachToken_InvalidVariableDeclarations {
@@ -129,15 +111,6 @@ namespace Pug.Properties {
         internal static string EachToken_MissingInKeyword {
             get {
                 return ResourceManager.GetString("EachToken_MissingInKeyword", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
-        /// </summary>
-        internal static string ElementLowerer_SelfClosingContent {
-            get {
-                return ResourceManager.GetString("ElementLowerer_SelfClosingContent", resourceCulture);
             }
         }
         
@@ -232,20 +205,29 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Document type can only be set once..
+        ///   Looks up a localized string similar to Template tokens are unavailable..
         /// </summary>
-        internal static string Parser_DocumentTypeAlreadySet {
+        internal static string Parser_TokensUnavailable {
             get {
-                return ResourceManager.GetString("Parser_DocumentTypeAlreadySet", resourceCulture);
+                return ResourceManager.GetString("Parser_TokensUnavailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Unexpected token: {0}.
         /// </summary>
         internal static string Parser_UnexpectedToken {
             get {
                 return ResourceManager.GetString("Parser_UnexpectedToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is a self closing element: &lt;{0}/&gt; but contains nested content..
+        /// </summary>
+        internal static string Parser_VoidElementContent {
+            get {
+                return ResourceManager.GetString("Parser_VoidElementContent", resourceCulture);
             }
         }
         
@@ -255,15 +237,6 @@ namespace Pug.Properties {
         internal static string PugTemplateAttribute_InvalidMemberName {
             get {
                 return ResourceManager.GetString("PugTemplateAttribute_InvalidMemberName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Source contains errors..
-        /// </summary>
-        internal static string SourceException_Message {
-            get {
-                return ResourceManager.GetString("SourceException_Message", resourceCulture);
             }
         }
         
@@ -349,15 +322,6 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The value is not a supported literal..
-        /// </summary>
-        internal static string SyntaxFactoryHelpers_UnsupportedLiteral {
-            get {
-                return ResourceManager.GetString("SyntaxFactoryHelpers_UnsupportedLiteral", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Tag name can contain at most one namespace separator (&quot;:&quot;)..
         /// </summary>
         internal static string TagToken_MultipleNamespaceSeparators {
@@ -381,24 +345,6 @@ namespace Pug.Properties {
         internal static string TemplateTokenReader_CircularReference {
             get {
                 return ResourceManager.GetString("TemplateTokenReader_CircularReference", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Duplicate active block &quot;{0}&quot;..
-        /// </summary>
-        internal static string TemplateTokenReader_DuplicateBlock {
-            get {
-                return ResourceManager.GetString("TemplateTokenReader_DuplicateBlock", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Duplicate block operation for &quot;{0}&quot;..
-        /// </summary>
-        internal static string TemplateTokenReader_DuplicateOperation {
-            get {
-                return ResourceManager.GetString("TemplateTokenReader_DuplicateOperation", resourceCulture);
             }
         }
         
@@ -453,6 +399,15 @@ namespace Pug.Properties {
         internal static string TemplateTokenReader_UnexpectedBlock {
             get {
                 return ResourceManager.GetString("TemplateTokenReader_UnexpectedBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Included templates cannot declare a doctype..
+        /// </summary>
+        internal static string TemplateTokenReader_UnexpectedIncludedDoctype {
+            get {
+                return ResourceManager.GetString("TemplateTokenReader_UnexpectedIncludedDoctype", resourceCulture);
             }
         }
         

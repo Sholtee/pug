@@ -1,0 +1,873 @@
+/********************************************************************************
+* ParserRecoveryTests.cs                                                        *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+
+using Moq;
+using NUnit.Framework;
+
+namespace Pug.Parser.Tests
+{
+    using Compilation;
+    using Composition;
+    using Lexer;
+    using Properties;
+
+    [TestFixture]
+    internal sealed class ParserRecoveryTests
+    {
+        #region Private
+
+        private static readonly SourceDocument s_document = new("Recovery.pug");
+
+        private static ComposedTemplate Compose(string input)
+        {
+            using StringReader source = new(input);
+            return TemplateComposer.Compose(s_document, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
+        }
+
+        private static DiagnosticBag CreateDiagnostics(ComposedTemplate source)
+        {
+            DiagnosticBag diagnostics = new();
+            foreach (Diagnostic diagnostic in source.Diagnostics)
+                diagnostics.Add(diagnostic);
+            return diagnostics;
+        }
+
+        private static SourceSpan Source(int line) => new(s_document, new(line, 1), new(line, 2));
+
+        #endregion
+
+        // Internal helper contract: successful parsing passes its result through unchanged.
+        // The mocked callback result does not represent a separate Pug recovery scenario.
+        [Test]
+        public static void TryParseWithRecovery_ShouldReturnCallbackResult()
+        {
+            ComposedTemplate source = Compose("p Content");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+            Parser parser = new(source, diagnostics);
+            object expected = new();
+            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
+            parse.Setup(callback => callback(parser)).Returns(expected);
+
+            Assert.That(parser.TryParseWithRecovery(parse.Object, null, out object? result), Is.True);
+            Assert.That(result, Is.SameAs(expected));
+
+            parse.Verify(callback => callback(parser), Times.Once);
+            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
+        }
+
+        // A host can cancel compilation while a construct is being parsed.
+        // This helper-level test injects cancellation and expects the same exception, with no syntax diagnostic.
+        [Test]
+        public static void TryParseWithRecovery_ShouldPropagateCallbackCancellation()
+        {
+            ComposedTemplate source = Compose("p Content");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+            Parser parser = new(source, diagnostics);
+            using CancellationTokenSource cancellation = new();
+            cancellation.Cancel();
+            OperationCanceledException failure = new(cancellation.Token);
+            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
+            parse.Setup(callback => callback(parser)).Throws(failure);
+
+            Assert.That(Assert.Throws<OperationCanceledException>(() => parser.TryParseWithRecovery(parse.Object, null, out _)), Is.SameAs(failure));
+
+            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
+        }
+
+        // Internal failure contract: a bug in a construct parser must escape recovery unchanged.
+        // No Pug fragment should cause this injected implementation failure.
+        [Test]
+        public static void TryParseWithRecovery_ShouldPropagateCallbackInvariantFailure()
+        {
+            ComposedTemplate source = Compose("p Content");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+            Parser parser = new(source, diagnostics);
+            InvalidOperationException failure = new("Callback failed");
+            Mock<Func<Parser, object>> parse = new(MockBehavior.Strict);
+            parse.Setup(callback => callback(parser)).Throws(failure);
+
+            Assert.That(Assert.Throws<InvalidOperationException>(() => parser.TryParseWithRecovery(parse.Object, null, out _)), Is.SameAs(failure));
+
+            Assert.That(diagnostics.ToReadOnlyList(), Is.Empty);
+        }
+
+        // else
+        // p Valid
+        // else
+        //
+        // After an author removes the matching if statements, report both orphaned else lines in order.
+        // The nested variant also checks that recovery visits errors inside div before returning to the root.
+        [TestCase("else\np Valid\nelse", new[] { 1, 3 })]
+        [TestCase("div\n  else\n  p Valid\n  else\nelse", new[] { 2, 4, 5 })]
+        public static void TryParse_ShouldCollectIndependentErrorsInTraversalOrder(string input, int[] lines)
+        {
+            ComposedTemplate source = Compose(input);
+            Assert.That(source.Diagnostics, Is.Empty);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(document, Is.Null);
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(lines));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.SameAs(s_document));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Has.All.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
+
+        // Nested and sibling void-content errors remain available alongside lexical and grammar
+        // errors. The upstream diagnostic stays first; each parser error retains its own location.
+        [Test]
+        public static void TryParse_ShouldAccumulateVoidContentErrorsAlongsideOtherDiagnostics()
+        {
+            ComposedTemplate source = Compose("?\nimg\n  input Bad\nbr Bad\ndiv#first#second\np After");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(5));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Severity), Has.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Document), Has.All.SameAs(s_document));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => (diagnostic.Location!.Value, diagnostic.Message)), Is.EquivalentTo(new[]
+                    {
+                        (new SourceLocation(2, 1), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img")),
+                        (new SourceLocation(3, 3), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "input")),
+                        (new SourceLocation(4, 1), string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")),
+                        (new SourceLocation(5, 10), string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken)))
+                    }));
+                }
+            );
+        }
+
+        // Included physical coordinates do not determine traversal order in the effective document.
+        [Test]
+        public static void TryParse_ShouldRetainIncludedVoidContentDiagnosticLocations()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                childDocument = new("Child.pug", Path.GetFullPath("Child.pug"));
+            using StringReader entry = new("include Child.pug\nbr After");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(() => new StringReader("\n\nimg Body"));
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { childDocument, entryDocument }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new SourceLocation?[] { new(3, 1), new(2, 1) }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[]
+                    {
+                        string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"),
+                        string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")
+                    }));
+                }
+            );
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+        }
+
+        [Test]
+        public static void TryParse_ShouldNotValidateUnfinishedVoidElement()
+        {
+            ComposedTemplate source = Compose("img#first#second\n  span Body\nbr Good");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "br")));
+                    Assert.That(diagnostics.Last().Code, Is.EqualTo("PUG016"));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
+                }
+            );
+        }
+
+        // The first branch completes its void element, then a later branch has no required body.
+        // Abandoning the conditional must not erase the already established content error.
+        [Test]
+        public static void TryParse_ShouldRetainCompletedVoidErrorAfterEnclosingConditionalFailure()
+        {
+            ComposedTemplate source = Compose("if ready\n  img Bad\nelse if next\np After");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Diagnostic contentError = diagnostics.Single(diagnostic => diagnostic.Message == string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img"));
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(contentError.Location, Is.EqualTo(new SourceLocation(2, 3)));
+                    Assert.That(contentError.Document, Is.EqualTo(s_document));
+                    Assert.That(contentError.Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(contentError.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                }
+            );
+        }
+
+        // p #[div#first#second]
+        // div#third#fourth
+        //
+        // An edit leaves two IDs on each element. Report the extra ID on both lines, even when the
+        // first element is inside text interpolation. The other cases use a plain tag or a colon expansion.
+        [TestCase("div#first#second\ndiv#third#fourth")]
+        [TestCase("p: div#first#second\np: div#third#fourth")]
+        [TestCase("p #[div#first#second]\ndiv#third#fourth")]
+        public static void TryParse_ShouldRecoverAfterPartiallyConsumedElement(string input)
+        {
+            ComposedTemplate source = Compose(input);
+            Assert.That(source.Diagnostics, Is.Empty);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 1, 2 }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Has.All.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                }
+            );
+        }
+
+
+        // while ready
+        // else
+        //   p Body
+        //
+        // An author writes an else after an unfinished while or mixin declaration. Report both the
+        // missing indented body and the misplaced else: neither statement supports an else branch.
+        [TestCase("while ready")]
+        [TestCase("mixin panel")]
+        public static void TryParse_ShouldDiagnoseUnownedBranchAfterMissingStatementBody(string statement)
+        {
+            ComposedTemplate source = Compose(statement + "\nelse\n  p Body");
+            Assert.That(source.Diagnostics, Is.Empty);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new[] { new SourceLocation(2, 1), new SourceLocation(2, 1) }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[]
+                    {
+                        string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken)),
+                        string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))
+                    }));
+                }
+            );
+        }
+
+        // p:
+        // p#first#second
+        //
+        // An author starts a colon expansion but leaves its child blank. Keep the lexer's error and
+        // report the next paragraph's extra ID, including when the unfinished expansion was inside a div.
+        [TestCase("p: ", 2)]
+        [TestCase("div\n  p: ", 3)]
+        public static void TryParse_ShouldContinueAfterLexicallyIncompleteExpansion(string prefix, int laterLine)
+        {
+            ComposedTemplate source = Compose(prefix + "\np#first#second");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Last().Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(laterLine, 8)));
+                }
+            );
+        }
+
+        // if ready
+        // else
+        //   else
+        // p Valid
+        // else
+        //
+        // Deleting the if body leaves a broken conditional. Report its missing body once and skip its
+        // remaining branches; after p Valid, the final else is independent and must still be reported.
+        [Test]
+        public static void TryParse_ShouldSkipDependentBranchesAfterMissingConditionalBody()
+        {
+            ComposedTemplate source = Compose("if ready\nelse\n  else\np Valid\nelse");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
+                    Assert.That(diagnostics.First().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics.First().Code, Is.EqualTo("PUG001"));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
+
+        // case value
+        //   p Invalid
+        //   when 1: p One
+        //   default: p Other
+        // else
+        //
+        // A paragraph was pasted directly into a case body instead of under a section. Report it,
+        // continue recognizing the valid when/default sections, and report the orphaned else after the case.
+        [Test]
+        public static void TryParse_ShouldRecoverFromInvalidCaseSection()
+        {
+            ComposedTemplate source = Compose("case value\n  p Invalid\n  when 1: p One\n  default: p Other\nelse");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                }
+            );
+        }
+
+        // case value
+        // when 1: div#first#second
+        // default: div#third#fourth
+        // p Valid
+        // else
+        //
+        // An author forgets to indent the case sections. Report the missing case body and skip those
+        // sections, including their duplicate IDs; resume at p Valid and report the final orphaned else.
+        [Test]
+        public static void TryParse_ShouldSkipDependentSectionsAfterMissingCaseBody()
+        {
+            ComposedTemplate source = Compose("case value\nwhen 1: div#first#second\ndefault: div#third#fourth\np Valid\nelse");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 5 }));
+                    Assert.That(diagnostics.First().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
+                }
+            );
+        }
+
+        // case value
+        //   default: p First
+        //   default: p Duplicate
+        //   when 1
+        //     div#first#second
+        // else
+        //
+        // A copied default section is invalid, but the later when still belongs to this case.
+        // Report the duplicate default, the extra ID in the when body, and the orphaned else after the case.
+        [Test]
+        public static void TryParse_ShouldContinueIndependentCaseSectionsAfterDuplicateDefault()
+        {
+            ComposedTemplate source = Compose("case value\n  default: p First\n  default: p Duplicate\n  when 1\n    div#first#second\nelse");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 3, 5, 6 }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[]
+                    {
+                        string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DefaultToken)),
+                        string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken)),
+                        string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))
+                    }));
+                }
+            );
+        }
+
+        // case value
+        //   ?
+        //   when 1: div#first#second
+        //   default: div#third#fourth
+        // else
+        //
+        // A stray character damages one line inside an otherwise recognizable case body. Keep its
+        // lexical error, then report each later section's extra ID and the orphaned else after the case.
+        [Test]
+        public static void TryParse_ShouldContinueIndependentCaseSectionsAfterOpaqueDamage()
+        {
+            ComposedTemplate source = Compose("case value\n  ?\n  when 1: div#first#second\n  default: div#third#fourth\nelse");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 3, 4, 5 }));
+                    Assert.That(diagnostics.Skip(1).Select(static diagnostic => diagnostic.Origin), Has.All.EqualTo(DiagnosticOrigin.Parser));
+                }
+            );
+        }
+
+
+        // ?
+        // else
+        //   div#first#second
+        // p#third#fourth
+        //
+        // An author damages a statement beyond recognition while leaving a following branch in place.
+        // Conservatively skip that branch and its contents; keep the lexical error and report the later
+        // paragraph's extra ID. The same policy is tested for else if, when, and default.
+        [TestCase("else")]
+        [TestCase("else if ready")]
+        [TestCase("when 1")]
+        [TestCase("default")]
+        public static void TryParse_ShouldSkipDependentSiblingsAfterOpaqueStatementDamage(string alternative)
+        {
+            ComposedTemplate source = Compose("?\n" + alternative + "\n  div#first#second\np#third#fourth");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(4, 8)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                }
+            );
+        }
+
+        // p #[span text
+        // p#first#second
+        //
+        // An author leaves an inline tag's closing bracket unfinished. Keep the lexical error without
+        // adding a parser complaint for that line, then report the next paragraph's extra ID.
+        // The other cases leave a bare inline tag, an unfinished ID, or a damaged colon expansion.
+        [TestCase("p #[span")]
+        [TestCase("p #[span text")]
+        [TestCase("p#")]
+        [TestCase("p: ?")]
+        public static void TryParse_ShouldSuppressCascadeFromPartialLexicalDamage(string damaged)
+        {
+            ComposedTemplate source = Compose(damaged + "\np#first#second");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(2, 8)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                }
+            );
+        }
+
+        // An unfinished element ID still leaves the enclosing branch or loop trustworthy. Diagnose
+        // the alternative's extra ID for inline bodies just as for their indented equivalents.
+        [TestCase("if ready: p#", 3)]
+        [TestCase("if ready\n  p#", 4)]
+        [TestCase("if ready: p/#", 3)]
+        [TestCase("if ready\n  p/#", 4)]
+        [TestCase("each (Item item) in items: p#", 3)]
+        [TestCase("each (Item item) in items\n  p#", 4)]
+        [TestCase("if ready: p Valid\nelse if pending: p#", 4)]
+        [TestCase("if ready: p Valid\nelse if pending\n  p#", 5)]
+        public static void TryParse_ShouldDiagnoseAlternativeAfterLexicallyDamagedElementBody(string prefix, int diagnosticLine)
+        {
+            ComposedTemplate source = Compose(prefix + "\nelse\n  div#first#second");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(diagnosticLine, 12)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Has.All.EqualTo(s_document));
+                }
+            );
+        }
+
+        // if ready
+        //   else
+        // else
+        //   else
+        // p Valid
+        // else
+        //
+        // Stray else lines were pasted into both branch bodies. Report those inner errors while
+        // preserving the outer else on line 3; also report the independent orphaned else after p Valid.
+        [Test]
+        public static void TryParse_ShouldRecoverWithinTrustworthyConditionalBodies()
+        {
+            ComposedTemplate source = Compose("if ready\n  else\nelse\n  else\np Valid\nelse");
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location!.Value.Line), Is.EqualTo(new[] { 2, 4, 6 }));
+        }
+
+        // if ready
+        //   ?
+        // when 42
+        //
+        // The only body line is a stray character, but its indentation still establishes a body.
+        // Keep that lexical error without claiming the body is missing, then report the unrelated when.
+        // The same rule applies to unless, while, each, mixin, and case bodies.
+        [TestCase("if ready")]
+        [TestCase("unless ready")]
+        [TestCase("while ready")]
+        [TestCase("each (Item item) in items")]
+        [TestCase("mixin panel")]
+        [TestCase("case value")]
+        public static void TryParse_ShouldRecognizeDamagedRequiredBody(string owner)
+        {
+            ComposedTemplate source = Compose(owner + "\n  ?\nwhen 42");
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(WhenToken))));
+                }
+            );
+        }
+
+        // if
+        //   p Body
+        // when 42
+        //
+        // An author deletes the condition while leaving the statement and its body recognizable.
+        // Keep the expression diagnostic and still report the orphaned when; the earlier error must
+        // not suppress structural checks. Variants omit an unless/while condition, each source, or case value.
+        [TestCase("if", "p Body")]
+        [TestCase("unless", "p Body")]
+        [TestCase("while", "p Body")]
+        [TestCase("each (Item item) in", "p Body")]
+        [TestCase("case", "when 1: p Body")]
+        public static void TryParse_ShouldKeepDiagnosingStructureAfterRetainedExpressionError(string owner, string body)
+        {
+            ComposedTemplate source = Compose(owner + "\n  " + body + "\nwhen 42");
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+                    Assert.That(source.Tokens!.OfType<ErrorToken>(), Is.Empty);
+                }
+            );
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 1)));
+                }
+            );
+        }
+
+        // Entry.pug:
+        //   include Child.pug
+        //   div#first#second
+        // Child.pug:
+        //   ?
+        //   div#first#second
+        //
+        // A broken partial and its including page both contain errors. Report the stray character
+        // and extra ID against Child.pug, then the page's extra ID against Entry.pug, at their original locations.
+        [Test]
+        public static void TryParse_ShouldPreserveIncludedSourceLocationsAcrossRecovery()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                childDocument = new("Child.pug", Path.GetFullPath("Child.pug"));
+            using StringReader
+                entry = new("include Child.pug\ndiv#first#second"),
+                child = new("?\ndiv#first#second");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory.Setup(factory => factory(childDocument)).Returns(child);
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics.Count, Is.EqualTo(3));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Parser, DiagnosticOrigin.Parser }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.EqualTo(new[] { childDocument, childDocument, entryDocument }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location), Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 10), new SourceLocation(2, 10) }));
+                    Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+                }
+            );
+            sourceFactory.Verify(factory => factory(childDocument), Times.Once);
+            sourceFactory.VerifyNoOtherCalls();
+        }
+
+        // A failed include leaves later page content available. Retain the composition error and
+        // append the independent extra-ID diagnostic without changing the composition result.
+        [Test]
+        public static void TryParse_ShouldAppendIndependentErrorAfterCompositionDamage()
+        {
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                missingDocument = new("Missing.pug", Path.GetFullPath("Missing.pug"));
+            using StringReader entry = new("include Missing.pug\ndiv#first#second");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup
+                (
+                    factory => factory(missingDocument)
+                )
+                .Throws
+                (
+                    new FileNotFoundException("Missing partial")
+                );
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(document, Is.Null);
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
+                    Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(2, 10)));
+                    Assert.That(diagnostics.Last().Document, Is.SameAs(entryDocument));
+                    Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+                }
+            );
+            sourceFactory.Verify(factory => factory(missingDocument), Times.Once);
+        }
+
+        // No Pug fragment is available when the entry template cannot be opened.
+        // Reject the invalid parser input before observing cancellation or changing diagnostics.
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void TryParse_ShouldRejectUnavailableSource(bool canceled)
+        {
+            Diagnostic failure = new("TEST001", "Unavailable", DiagnosticSeverity.Error) { Origin = DiagnosticOrigin.Composition };
+            ComposedTemplate source = new(null, [], [failure], []);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => Parser.TryParse(source, diagnostics, out _, new CancellationToken(canceled)))!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.ParamName, Is.EqualTo("source"));
+                    Assert.That(diagnostics, Is.EqualTo(new[] { failure }));
+                }
+            );
+        }
+
+        // p Valid
+        //
+        // A valid fragment does not make a compilation successful when the caller already has an error.
+        // This test injects that earlier error and expects no document, with the diagnostic preserved.
+        [Test]
+        public static void TryParse_ShouldReturnNoDocumentWhenCallerBagAlreadyHasErrors()
+        {
+            ComposedTemplate source = Compose("p Valid");
+            Diagnostic failure = new("TEST001", "Earlier error", DiagnosticSeverity.Error) { Origin = DiagnosticOrigin.Composition };
+            DiagnosticBag diagnostics = new();
+            diagnostics.Add(failure);
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That(diagnostics, Is.EqualTo(new[] { failure }));
+        }
+
+        // A caller-supplied warning must survive a successful parse of otherwise valid content.
+        [Test]
+        public static void TryParse_ShouldPreserveWarningsWhileReturningCompleteDocument()
+        {
+            ComposedTemplate source = Compose("p");
+            Diagnostic warning = new("TEST001", "Earlier warning", DiagnosticSeverity.Warning) { Origin = DiagnosticOrigin.Composition };
+            DiagnosticBag diagnostics = [warning];
+
+            Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.True);
+
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(1));
+            Assert.That(((ElementNode) document.Body.Nodes[0]).Name.ToFullString(), Is.EqualTo("\"p\""));
+            Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
+        }
+
+        // html
+        // else
+        //
+        // A page starts with html but also contains an orphaned else. Return no document and leave
+        // doctype inference unset. Variants put lexical or parser errors before or after the html root.
+        [TestCase("?\nhtml")]
+        [TestCase("else\nhtml")]
+        [TestCase("html\n?")]
+        [TestCase("html\nelse")]
+        public static void TryParse_ShouldNotInferDoctypeWhenErrorsExist(string input)
+        {
+            ComposedTemplate source = Compose(input);
+            DiagnosticBag diagnostics = CreateDiagnostics(source);
+            Parser parser = new(source, diagnostics);
+
+            Assert.That(parser.TryParse(out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That(parser.DocumentType, Is.Null);
+        }
+
+        // else
+        //
+        // A host cancels compilation while recovery is skipping this orphaned branch.
+        // Stop with the caller's cancellation token; the mocked token list makes the timing deterministic.
+        [Test]
+        public static void TryParse_ShouldHonorCancellationDuringRecovery()
+        {
+            using CancellationTokenSource cancellation = new();
+            Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
+            tokens.SetupGet(value => value.Count).Returns(3);
+            tokens.Setup(value => value[0]).Returns(new ElseToken { SourceSpan = Source(1) });
+            tokens.Setup(value => value[1]).Callback(cancellation.Cancel).Returns(new NewlineToken { SourceSpan = Source(2) });
+            tokens.Setup(value => value[2]).Returns(new EosToken { SourceSpan = Source(2) });
+            ComposedTemplate source = new(tokens.Object, [], [], []);
+            DiagnosticBag diagnostics = new();
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => Parser.TryParse(source, diagnostics, out _, cancellation.Token))!;
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
+        }
+
+        // Internal failure contract: token storage fails while recovery is skipping an orphaned else.
+        // No Pug fragment should cause this injected storage failure; propagate the original exception.
+        [Test]
+        public static void TryParse_ShouldPropagateInvariantFailureDuringRecovery()
+        {
+            InvalidOperationException failure = new("Token storage failed");
+            Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
+            tokens.SetupGet(value => value.Count).Returns(2);
+            tokens.Setup(value => value[0]).Returns(new ElseToken { SourceSpan = Source(1) });
+            tokens.Setup(value => value[1]).Throws(failure);
+            ComposedTemplate source = new(tokens.Object, [], [], []);
+            DiagnosticBag diagnostics = new();
+
+            Assert.That(Assert.Throws<InvalidOperationException>(() => Parser.TryParse(source, diagnostics, out _)), Is.SameAs(failure));
+        }
+    }
+}

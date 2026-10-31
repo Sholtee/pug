@@ -5,7 +5,6 @@
 ********************************************************************************/
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -32,40 +31,38 @@ namespace Pug.Lexer
         /// Attempts to inspect a physical line break and its indentation prefix at the current source position without consuming it.
         /// </summary>
         /// <remarks>
-        /// This method does not modify <paramref name="state"/>. A newly observed indentation character is returned through
+        /// Invalid indentation is reported through <paramref name="state"/>. A newly observed indentation character is returned through
         /// <paramref name="indentation"/> so the caller can commit it after successful tokenization.
         /// </remarks>
         /// <param name="state">The lexer state whose source and active indentation character are inspected.</param>
         /// <param name="indentation">
-        /// When this method returns <see langword="true"/>, contains the inspected line indentation; otherwise, the default value.
+        /// When this method returns <see cref="TokenizationResult.Matched"/>, contains the inspected line indentation; otherwise, the default value.
         /// </param>
         /// <returns>
-        /// <see langword="true"/> if a physical line break starts at the current source position; otherwise, <see langword="false"/>.
+        /// <see cref="TokenizationResult.Matched"/> for a valid line break and indentation,
+        /// <see cref="TokenizationResult.NoMatch"/> when no line break starts here, or
+        /// <see cref="TokenizationResult.Error"/> after reporting invalid indentation.
         /// </returns>
-        /// <exception cref="SourceException">
-        /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
-        /// </exception>
-        public static bool TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
+        public static TokenizationResult TryRead(LexerState state, out LineIndentation indentation) => TryRead(state, 0, out indentation);
 
         /// <summary>
         /// Attempts to inspect a physical line break and its indentation prefix at a source offset without consuming it.
         /// </summary>
         /// <remarks>
-        /// This method does not modify <paramref name="state"/>. A newly observed indentation character is returned through
+        /// Invalid indentation is reported through <paramref name="state"/>. A newly observed indentation character is returned through
         /// <paramref name="indentation"/> so the caller can commit it after successful tokenization.
         /// </remarks>
         /// <param name="state">The lexer state whose source and active indentation character are inspected.</param>
         /// <param name="offset">The zero-based offset from the current source position.</param>
         /// <param name="indentation">
-        /// When this method returns <see langword="true"/>, contains the inspected line indentation; otherwise, the default value.
+        /// When this method returns <see cref="TokenizationResult.Matched"/>, contains the inspected line indentation; otherwise, the default value.
         /// </param>
         /// <returns>
-        /// <see langword="true"/> if a physical line break starts at <paramref name="offset"/>; otherwise, <see langword="false"/>.
+        /// <see cref="TokenizationResult.Matched"/> for a valid line break and indentation at <paramref name="offset"/>,
+        /// <see cref="TokenizationResult.NoMatch"/> when no line break starts there, or
+        /// <see cref="TokenizationResult.Error"/> after reporting invalid indentation.
         /// </returns>
-        /// <exception cref="SourceException">
-        /// The indentation prefix mixes spaces and tabs or differs from the active indentation character.
-        /// </exception>
-        public static bool TryRead(LexerState state, int offset, out LineIndentation indentation)
+        public static TokenizationResult TryRead(LexerState state, int offset, out LineIndentation indentation)
         {
             SourceReader source = state.Source;
 
@@ -74,7 +71,7 @@ namespace Pug.Lexer
             if (lineBreakLength is 0)
             {
                 indentation = default;
-                return false;
+                return TokenizationResult.NoMatch;
             }
 
             int indents = source.Skip(offset + lineBreakLength, InlineWhitespaceCharacters);
@@ -83,7 +80,7 @@ namespace Pug.Lexer
             if (source.IsEndOfLine(offset + lineBreakLength + indents))
             {
                 indentation = new LineIndentation(lineBreakLength, indents, null);
-                return true;
+                return TokenizationResult.Matched;
             }
 
             char? indentCharacter = state.Indentation.IndentCharacter;
@@ -95,16 +92,21 @@ namespace Pug.Lexer
                 int matchingIndents = source.Skip(offset + lineBreakLength, stackalloc[] { indentCharacter.Value });
 
                 if (matchingIndents != indents)
-                    throw new SourceException
+                {
+                    state.Diagnostics.AddLexerError
                     (
+                        DiagnosticCode.MixedIndentation,
                         Resources.IndentToken_MixedIndentation,
                         source.GetLocation(offset + lineBreakLength + matchingIndents),
                         source.Document
                     );
+                    indentation = default;
+                    return TokenizationResult.Error;
+                }
             }
 
             indentation = new LineIndentation(lineBreakLength, indents, indentCharacter);
-            return true;
+            return TokenizationResult.Matched;
         }
     }
 }

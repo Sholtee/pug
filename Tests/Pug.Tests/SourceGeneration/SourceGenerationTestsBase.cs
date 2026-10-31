@@ -16,6 +16,8 @@ using Microsoft.CodeAnalysis.Text;
 using Moq;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.SourceGeneration.Tests
 {
     using Properties;
@@ -73,7 +75,7 @@ namespace Pug.SourceGeneration.Tests
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps)
         );
 
-        protected static Diagnostic AssertDiagnostic(Diagnostic diagnostic, string id, string message)
+        protected static RoslynDiagnostic AssertDiagnostic(RoslynDiagnostic diagnostic, string id, string message)
         {
             Assert.Multiple
             (
@@ -87,9 +89,9 @@ namespace Pug.SourceGeneration.Tests
             return diagnostic;
         }
 
-        protected static Diagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message)
+        protected static RoslynDiagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message)
         {
-            Diagnostic diagnostic = value.Diagnostics!.Single();
+            RoslynDiagnostic diagnostic = value.Diagnostics!.Single();
 
             Assert.Multiple
             (
@@ -103,9 +105,9 @@ namespace Pug.SourceGeneration.Tests
             return diagnostic;
         }
 
-        protected static Diagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message, Location expectedLocation)
+        protected static RoslynDiagnostic AssertDiagnostic(IHasDiagnostics value, string id, string message, Location expectedLocation)
         {
-            Diagnostic diagnostic = AssertDiagnostic(value, id, message);
+            RoslynDiagnostic diagnostic = AssertDiagnostic(value, id, message);
 
             Assert.That(diagnostic.Location, Is.EqualTo(expectedLocation));
 

@@ -11,17 +11,17 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
     internal sealed class StartTagInterpolationTokenTests : TokenTest
     {
-        [Test]
-        public static void TryTokenize_ShouldReturnStartTagInterpolationToken()
+        [TestCase("#[")]
+        [TestCase("#[]")]
+        [TestCase("#[strong text]")]
+        public static void TryTokenize_ShouldConsumeOpeningDelimiter(string input)
         {
-            using SourceReader source = new(new StringReader("#[strong text]"));
+            using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<StartTagInterpolationToken>(new LexerState(source));
+            Token token = AssertTokenizes<StartTagInterpolationToken>(CreateStateFor(source));
 
             Assert.Multiple
             (
@@ -37,7 +37,6 @@ namespace Pug.Lexer.Tests
                         )
                     }));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 3)));
-                    Assert.That(source.Read(0, 12).ToString(), Is.EqualTo("strong text]"));
                 }
             );
         }
@@ -47,25 +46,26 @@ namespace Pug.Lexer.Tests
         [TestCase("#{value}")]
         [TestCase("![tag]")]
         [TestCase(" [tag]")]
-        public static void TryTokenize_ShouldRejectNonStartTagInterpolationToken(string input)
+        [TestCase(" #[tag]")]
+        [TestCase(@"\#[tag]")]
+        public static void TryTokenize_ShouldRejectOtherPrefixes(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<StartTagInterpolationToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            AssertRejects<StartTagInterpolationToken>(CreateStateFor(source));
         }
 
         [Test]
-        public static void Lexer_ShouldTokenizeTagInterpolation()
+        public static void Lexer_ShouldResumeTextAfterInterpolation()
         {
-            using SourceReader source = new(new StringReader("p Before #[span(attr=value): strong content #{name}] after"));
+            using SourceReader source = new(new StringReader("p Before #[strong content] after"));
 
-            Type[] tokenTypes = Lexer
-                .Tokenize(source)
+            Type[] tokenTypes = Tokenize(source)
                 .Select(static token => token.GetType())
                 .ToArray();
 
-            Assert.That(
+            Assert.That
+            (
                 tokenTypes,
                 Is.EqualTo(new[]
                 {
@@ -74,18 +74,13 @@ namespace Pug.Lexer.Tests
                     typeof(TextToken),
                     typeof(StartTagInterpolationToken),
                     typeof(TagToken),
-                    typeof(StartAttributesToken),
-                    typeof(AttributeToken),
-                    typeof(EndAttributesToken),
-                    typeof(ColonToken),
-                    typeof(TagToken),
                     typeof(StartTextToken),
                     typeof(TagInterpolationTextToken),
-                    typeof(TextInterpolationToken),
                     typeof(EndTagInterpolationToken),
                     typeof(TextToken),
                     typeof(EosToken)
-                }));
+                })
+            );
         }
 
         [Test]
@@ -93,12 +88,12 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("p.\n  Before #[strong content] after"));
 
-            Type[] tokenTypes = Lexer
-                .Tokenize(source)
+            Type[] tokenTypes = Tokenize(source)
                 .Select(static token => token.GetType())
                 .ToArray();
 
-            Assert.That(
+            Assert.That
+            (
                 tokenTypes,
                 Is.EqualTo(new[]
                 {
@@ -113,7 +108,8 @@ namespace Pug.Lexer.Tests
                     typeof(EndTagInterpolationToken),
                     typeof(PipelessTextToken),
                     typeof(EosToken)
-                }));
+                })
+            );
         }
 
         [Test]
@@ -122,11 +118,12 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("span content]"));
 
             Type[] tokenTypes = Lexer
-                .Tokenize(source, LexerMode.TagInterpolation)
+                .Tokenize(source, LexerMode.TagInterpolation, new DiagnosticBag())
                 .Select(static token => token.GetType())
                 .ToArray();
 
-            Assert.That(
+            Assert.That
+            (
                 tokenTypes,
                 Is.EqualTo(new[]
                 {
@@ -135,21 +132,36 @@ namespace Pug.Lexer.Tests
                     typeof(TagInterpolationTextToken),
                     typeof(EndTagInterpolationToken),
                     typeof(EosToken)
-                }));
+                })
+            );
         }
 
-        [TestCase("p #[span]")]
-        [TestCase("p #[.message]")]
-        [TestCase("p #[#message]")]
-        [TestCase("p #[#{tagName}({...values})/]")]
-        [TestCase("p #[span(title=\"]\") text]")]
-        [TestCase("p #[span(attr=value): strong content]")]
-        [TestCase("p #[span Hello #{name}]")]
-        public static void Lexer_ShouldAllowTagInterpolationSyntax(string input)
+        [TestCase("p #[span]", new[] { typeof(TagToken) })]
+        [TestCase("p #[.message]", new[] { typeof(ClassToken) })]
+        [TestCase("p #[#message]", new[] { typeof(IdToken) })]
+        [TestCase("p #[#{tagName}]", new[] { typeof(DynamicTagToken) })]
+        [TestCase("p #[span({...values})]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeSpreadToken), typeof(EndAttributesToken) })]
+        [TestCase("p #[span/]", new[] { typeof(TagToken), typeof(SlashToken) })]
+        [TestCase("p #[span(title=\"]\") text]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeToken), typeof(EndAttributesToken), typeof(StartTextToken), typeof(TagInterpolationTextToken) })]
+        [TestCase("p #[span: strong content]", new[] { typeof(TagToken), typeof(ColonToken), typeof(TagToken), typeof(StartTextToken), typeof(TagInterpolationTextToken) })]
+        [TestCase("p #[span Hello #{name}]", new[] { typeof(TagToken), typeof(StartTextToken), typeof(TagInterpolationTextToken), typeof(TextInterpolationToken) })]
+        public static void Lexer_ShouldTokenizeInterpolationContent(string input, Type[] contentTypes)
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.That(Lexer.Tokenize(source).Last(), Is.TypeOf<EosToken>());
+            Type[]
+                tokenTypes = Tokenize(source).Select(static token => token.GetType()).ToArray(),
+                expected =
+                [
+                    typeof(TagToken),
+                    typeof(StartTextToken),
+                    typeof(StartTagInterpolationToken),
+                    .. contentTypes,
+                    typeof(EndTagInterpolationToken),
+                    typeof(EosToken)
+                ];
+
+            Assert.That(tokenTypes, Is.EqualTo(expected));
         }
 
         [TestCase("p #[]")]
@@ -167,27 +179,65 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            AssertLexingError(source);
         }
 
-        [TestCase("p #[span(attr=`\nvalue)]")]
-        [TestCase("p #[#{tag `\n+ suffix}]")]
-        [TestCase("p #[span #{value `\n+ other}]")]
-        public static void Lexer_ShouldAllowContinuedExpressionsInTagInterpolation(string input)
+        [TestCase("p #[span(attr=`\nvalue)]", new[] { typeof(TagToken), typeof(StartAttributesToken), typeof(AttributeToken), typeof(EndAttributesToken) })]
+        [TestCase("p #[#{tag `\n+ suffix}]", new[] { typeof(DynamicTagToken) })]
+        [TestCase("p #[span #{value `\n+ other}]", new[] { typeof(TagToken), typeof(StartTextToken), typeof(TextInterpolationToken) })]
+        public static void Lexer_ShouldTokenizeContinuedExpressions(string input, Type[] contentTypes)
         {
             using SourceReader source = new(new StringReader(input));
 
-            Assert.That(Lexer.Tokenize(source).Last(), Is.TypeOf<EosToken>());
+            Type[]
+                tokenTypes = Tokenize(source).Select(static token => token.GetType()).ToArray(),
+                expected =
+                [
+                    typeof(TagToken),
+                    typeof(StartTextToken),
+                    typeof(StartTagInterpolationToken),
+                    .. contentTypes,
+                    typeof(EndTagInterpolationToken),
+                    typeof(EosToken)
+                ];
+
+            Assert.That(tokenTypes, Is.EqualTo(expected));
         }
 
         [TestCase("p #[span\n]")]
         [TestCase("p #[span text\r\n]")]
         [TestCase("p #[span\n  strong text\n]")]
-        public static void Lexer_ShouldRejectLineEndingBeforeTagInterpolationEnd(string input)
+        public static void Lexer_ShouldReportUnclosedInterpolation(string input)
         {
             using SourceReader source = new(new StringReader(input));
+            SourceLocation lineEnd = source.GetLocation(input.IndexOfAny(['\r', '\n']));
+            DiagnosticBag diagnostics = new();
 
-            Assert.Throws<SourceException>(() => Lexer.Tokenize(source).ToArray());
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.That(diagnostics.First().Location, Is.EqualTo(lineEnd));
+        }
+
+        [TestCase("p #[span\n]")]
+        [TestCase("p #[span text\r\n]")]
+        [TestCase("p #[span\n  strong text\n]")]
+        public static void Lexer_ShouldReportStrayInterpolationCloser(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+            SourceLocation closerLocation = source.GetLocation(input.Length - 1);
+            DiagnosticBag diagnostics = new();
+
+            ErrorToken[] errors = Lexer.Tokenize(source, diagnostics).OfType<ErrorToken>().ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(errors, Has.Length.EqualTo(2));
+                    // Recovery left interpolation mode, so the later ] is a separate invalid statement.
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(closerLocation));
+                }
+            );
         }
     }
 }

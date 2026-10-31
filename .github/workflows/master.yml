@@ -35,7 +35,10 @@ jobs:
 
       - name: Run unit tests
         shell: pwsh
-        run: ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
+        run: |
+          ./Scripts/Watch-Command.ps1 {
+            ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
+          } -IdleSeconds 300
 
       - name: Create badges directory
         shell: pwsh
@@ -81,10 +84,12 @@ jobs:
           path: ./Artifacts/badges/coverage-badge.svg
 
       - name: Upload artifacts
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
           name: test-results
           path: ./Artifacts
+          if-no-files-found: ignore
 
   integration-tests:
     runs-on: windows-latest
@@ -102,7 +107,18 @@ jobs:
 
       - name: Run integration tests
         shell: pwsh
-        run: ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+        run: |
+          ./Scripts/Watch-Command.ps1 {
+            ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+          } -IdleSeconds 300
+
+      - name: Upload integration test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: integration-test-results
+          path: ./Artifacts/IntegrationTests/${{ env.TEST_RUN_ID }}
+          if-no-files-found: ignore
 
   create-api-docs:
     runs-on: windows-latest

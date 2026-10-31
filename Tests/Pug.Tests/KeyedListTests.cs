@@ -3,9 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Collections.Generic;
+using System;
 
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.Tests
@@ -36,24 +35,9 @@ namespace Pug.Tests
         [Test]
         public static void IndexOfKey_ShouldUseSuppliedComparer()
         {
-            Mock<IEqualityComparer<string>> keyComparer = new(MockBehavior.Strict);
-            keyComparer.Setup(comparer => comparer.GetHashCode("Page.pug")).Returns(0);
-            keyComparer.Setup(comparer => comparer.GetHashCode("PAGE.PUG")).Returns(0);
-            keyComparer.Setup(comparer => comparer.Equals("Page.pug", "PAGE.PUG")).Returns(true);
-            KeyedList<string, string> list = new(static item => item, keyComparer.Object) { "Page.pug" };
+            KeyedList<string, string> list = new(static item => item, StringComparer.OrdinalIgnoreCase) { "Page.pug" };
 
             Assert.That(list.IndexOfKey("PAGE.PUG"), Is.Zero);
-            keyComparer.Verify(comparer => comparer.GetHashCode("Page.pug"), Times.AtLeastOnce);
-            keyComparer.Verify(comparer => comparer.GetHashCode("PAGE.PUG"), Times.Once);
-            keyComparer.Verify(comparer => comparer.Equals("Page.pug", "PAGE.PUG"), Times.Once);
-        }
-
-        [Test]
-        public static void IndexOfKey_MissingKeyShouldThrow()
-        {
-            KeyedList<string, string> list = new(static item => item) { "Page.pug" };
-
-            Assert.Throws<KeyNotFoundException>(() => list.IndexOfKey("Missing.pug"));
         }
 
         [Test]

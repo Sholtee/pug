@@ -1,157 +1,175 @@
 # Template Composition Design
 
-Composition resolves PUG includes and inheritance before parsing. It eagerly
-produces one complete token stream and a collection of namespace imports, so
-the parser and AST lowerer can work independently of source readers and file I/O.
-Namespace imports are normalized by tokenization and collected once in
-first-discovery order across the entry and its referenced sources.
-
-See [Lexer/Design.md](../Lexer/Design.md) for tokenization,
-[Parser/Design.md](../Parser/Design.md) for the downstream AST,
-[ASTLowerer/Design.md](../ASTLowerer/Design.md) for lowering, and
-[SourceGeneration/Design.md](../SourceGeneration/Design.md) for
-compile-time inputs and incremental caching.
+Composition resolves PUG includes and inheritance before parsing. A successful
+composition supplies a complete token stream together with namespace imports,
+the explicit document declaration, diagnostics, and dependencies. Eager composition
+lets the parser and AST lowerer work independently of source readers and file I/O.
+Runtime compilation and source generation share this behavior through caller-supplied
+source access.
 
 ## Key components
 
 | Component | Purpose |
 | --- | --- |
-| [TemplateComposer](TemplateComposer.cs) | Coordinates source resolution, tokenization, inheritance, and includes; collects imports and reports dependencies and composition errors. |
-| [TemplateReference](TemplateReference.cs) | Identifies a source, its diagnostic context, and whether it is used as PUG or literal content. |
-| [TokenizedTemplate](TokenizedTemplate.cs) | Retains the source body and extracted headers for composition and reuse. |
-| [InheritanceComposer](InheritanceComposer.cs) | Combines a root layout with its descendants' named block operations. |
-| [ComposedTemplate](ComposedTemplate.cs) | Supplies downstream consumers with complete tokens and distinct namespace imports through read-only collections, independent of open readers. |
-| [CompositionResult](CompositionResult.cs) | Reports a composed template or source error together with the dependencies encountered, including on failure. |
-| [TemplateCompositionCache](TemplateCompositionCache.cs) | Shares tokenization and completed fragments across compositions within a stable source snapshot. |
-
-`TemplateComposer` delegates layout composition to `InheritanceComposer` and uses
-`TemplateCompositionCache` to reuse source tokenization and completed fragments.
-Each composition owns its active reference chain and dependency reporting.
-Published source and fragment results must remain unchanged so independent
-compositions can safely share them.
-
-The caller controls source access through a factory that opens a reader for a
-[SourceDocument](../../Public/SourceDocument.cs). This boundary lets runtime
-compilers and the source generator use the same composition behavior with
-different source providers. The cache has no responsibility for opening sources.
+| [TemplateComposer](TemplateComposer.cs) | Coordinates source access, tokenization, inheritance, include expansion, and result reporting. |
+| [TokenizedTemplate](TokenizedTemplate.cs) | Holds an immutable template snapshot with its composition structure and namespace imports. |
+| [IncludeSlot](Slots/IncludeSlot.cs), [BlockSlot](Slots/BlockSlot.cs), [MixinSlot](Slots/MixinSlot.cs) | Connect template content to include, block, and mixin composition operations. |
+| [InheritanceComposer](InheritanceComposer.cs) | Combines a root layout with descendant block operations and retained mixins. |
+| [ReferenceValidator](ReferenceValidator.cs) | Owns the active reference chain and validates references and fragment reuse against it. |
+| [ComposedTemplate](ComposedTemplate.cs) | Carries available content, diagnostics, imports, and dependencies to downstream consumers. |
+| [TemplateCompositionCache](TemplateCompositionCache.cs) | Reuses tokenized sources and completed include fragments within a stable source snapshot. |
 
 ## Workflow
 
 ```mermaid
 flowchart TD
-    entry["Entry path or caller-owned reader"] --> read["Read and tokenize the template"]
+    entry["Entry document: path or reader"] --> read["TemplateComposer: load and tokenize entry and parents"]
     factory["Caller-supplied source factory"] --> read
-    cache["TemplateCompositionCache: stable source snapshot"] -.->|Tokenized referenced sources| read
-    read --> inheritance["Resolve inheritance and collect namespace imports"]
-    inheritance --> includes["Expand surviving includes at their insertion points"]
+    cache["TemplateCompositionCache"] -.->|Tokenized referenced sources| read
+    read -->|TokenizedTemplate snapshots| inheritance["InheritanceComposer: combine layout and descendant contributions"]
+    inheritance --> includes["TemplateComposer: expand surviving includes"]
     includes -->|Included PUG template| read
-    cache -.->|Completed include fragments| includes
-    includes --> result["CompositionResult: template and dependencies"]
-    result -->|Tokens and imports| parser["Parser: build the Document AST"]
+    cache -.->|Completed fragments| includes
+    validator["ReferenceValidator: active dependency chain"] -.-> read
+    validator -.-> includes
+    includes --> body["Produce the effective template body"]
+    body --> result["ComposedTemplate: tokens, imports, diagnostics, dependencies"]
+    result --> consumers["Parser or source generator"]
 ```
 
-Templates without `extends` pass directly to include expansion. Inheritance runs
-first, so includes inside replaced block bodies are never opened. Included PUG
-templates follow the same workflow and may have their own inheritance chain.
+The input identifies the entry document and supplies source access. The composer
+resolves relative references against the referring document and determines whether
+referenced content is PUG or literal text. The source factory supplies readers;
+composition owns the interpretation and relationships of those sources.
 
-## Includes and source ownership
+The workflow transforms source snapshots into an effective layout, expands its
+remaining includes, and produces content ready for parsing. Namespace imports
+travel with contributing content. Diagnostics and encountered dependencies
+accompany the result for reporting and source-generation change tracking.
 
-- **Resolution.** Relative references use the referring document's physical
-  directory. The caller controls source access through the source factory; a
-  reader-backed template needs a document file path to resolve relative references.
-- **Insertion.** An ordinary include contributes its composed content at the
-  indentation of the include directive. A filtered include supplies literal file
-  content to the filter without interpreting it as PUG.
-- **Lifetime.** Composition finishes reading all required sources before returning.
-  It disposes readers opened through the factory, including on failure, and leaves
-  a caller-supplied entry reader open. Cancellation propagates through composition.
+## Snapshots and composition operations
 
-## Circular dependencies
+A `TokenizedTemplate` represents a source or an intermediate composition. It retains
+the includes, named blocks, and top-level mixins that composition can act on.
+Keeping this structure available allows later inheritance layers to target blocks
+in the evolving layout.
 
-Includes and inheritance form one dependency relationship for cycle detection.
-A source cannot depend on itself through either kind of reference or a mixture
-of both. For example, `Page.pug` extending `Layout.pug`, which includes `Page.pug`,
-is a cycle. Source identity uses normalized full paths with platform path case rules.
+The explicit doctype remains both a token for rendering and document metadata.
+Snapshot edits preserve the receiving document's declaration; inheritance selects
+the root layout's declaration. Composition does not infer a document mode from
+content. The parser owns that interpretation when no declaration exists.
 
-A cycle produces a `SourceException` at the directive that closes the loop,
-with a chain such as `Page.pug -> Layout.pug -> Page.pug`. Repeated inclusion in
-separate branches is valid; reuse alone does not constitute a cycle.
+Each slot belongs to a particular snapshot. Include slots replace insertion points,
+block slots apply replacement or prepend/append operations, and mixin slots retain
+declarations in the inherited layout. Slots select the contributing content and
+its placement; `TokenizedTemplate` creates the changed snapshot, preserves
+surrounding content, and merges namespace imports. Further edits use the resulting
+snapshot's slots.
 
-## Inheritance
+Include slots accept only ordinary and filtered include directives. Composition
+handles both forms explicitly before replacing their insertion points. A failed
+include replaces its whole construct, including a filter header, with diagnosed
+damage. A forbidden standalone block similarly discards its bounded body before
+includes are expanded, leaving independent siblings available.
 
-The root layout supplies the structure. Descendant templates customize its named
-blocks, with ancestors' changes taking effect before their descendants' changes.
-Each descendant contributes top-level block operations in source order:
+Published snapshots remain unchanged, so applying one entry's overrides cannot
+alter inputs reused by another entry. This isolation accepts copying costs.
+Source access and dependency reporting remain the composer's responsibility.
 
-| Operation | Effect |
-| --- | --- |
-| Replace | Substitute new content for the block's current content. |
-| Append | Add content after the block's current content. |
-| Prepend | Add content before the block's current content. |
+Once composition is complete, the effective body removes block declarations and
+adapts their content to the surrounding layout. `ComposedTemplate` exposes this
+resolved body to consumers, which do not need to interpret composition structure.
 
-Block names are case-sensitive. Each operation targets a currently active block;
-replacing its content can remove nested blocks or introduce new ones for later
-operations. The result contains the effective block content at the layout's
-indentation, with inheritance directives fully resolved. Ordinary content outside
-a descendant's top-level block operations does not contribute to the inherited layout.
+## Inheritance and include expansion
 
-## Source locations and diagnostics
+`TemplateComposer` resolves the parent chain and collects its imports.
+`InheritanceComposer` takes the root layout as the starting structure and applies
+descendant contributions in ancestor order, preserving operation order within
+each layer. It retains top-level mixins and applies named block operations to the
+current layout. Changes to that layout determine which targets later operations
+can see; introduced blocks become eligible for subsequent operations.
 
-Tokens and embedded C# retain their originating document and source spans through
-includes, inheritance, and indentation changes. These locations support parser
-diagnostics and the lowerer's [source mappings](../ASTLowerer/Design.md#source-mapping).
+Inheritance precedes include expansion, so includes inside replaced bodies are
+never opened. Templates without inheritance proceed directly to their includes.
+Included PUG templates follow the same workflow recursively and contribute their
+composed content at the include's indentation. They cannot declare a doctype,
+including through their root layout: document mode belongs to the including
+document. This restriction is checked when inserting either a fresh or cached
+fragment, and a rejected fragment never becomes parser input.
 
-Resolution failures, cycles, invalid directive placement, unknown blocks, and
-duplicate block declarations or operations produce `SourceException` diagnostics
-at the relevant source location.
-Composition is eager, so source-reading, lexing, and composition failures surface
-before a result reaches the parser.
+Literal and filtered includes contribute captured text without PUG composition.
+Filtering itself belongs to rendering; composition captures the filter's source
+content while source access is still available.
 
-## Tokenization and fragment caching
+## Reference validation and reuse
 
-`TemplateCompositionCache` reduces repeated source reading, tokenization, and
-composition. A fragment is a completed included template with its inheritance and
-nested includes resolved, together with its namespace imports and transitive
-dependencies. It is independent of the include location and model type.
+Includes and inheritance share one active reference chain. Inheritance ancestors
+remain active while their surviving includes are expanded, allowing validation
+across both kinds of relationship. Repeated inclusion in independent branches is
+valid. Physical source identity follows normalized full paths and platform case
+rules. Sources without physical paths do not participate in dependency tracking,
+cycle detection, or caching; their diagnostic names do not establish source identity.
 
-Tokenized layouts remain reusable inputs to inheritance; each template's block
-overrides are composed independently. Reusing a fragment must preserve the
-indentation of each insertion without changing the cached content.
+A completed fragment already contains its resolved inheritance and nested
+includes. Its reuse would bypass the reference traversal, so `ReferenceValidator`
+checks its template dependencies against the current chain. A conflict requires
+composition in the current context so the diagnostic identifies the directive
+that closes the cycle. Literal dependencies are tracked for source changes but
+cannot introduce template cycles.
 
-| Reused result | Scope and responsibility |
-| --- | --- |
-| Referenced-template tokenization, including layouts | Shared for a runtime compiler's lifetime or one source-generation iteration. The owner must provide a stable source snapshot. |
-| Completed include fragments, including direct or transitive literal dependencies | Shared across entries within the same source snapshot. |
+## State and lifetime
 
-All referenced sources, including filtered literal includes, must remain unchanged
-for the runtime compiler's lifetime; create a new compiler after changing them.
-Source generation uses a fresh cache for each iteration over its `AdditionalFiles`
-snapshot. There is no automatic invalidation or source-version lookup within either
-scope.
+Callers supply the diagnostic bag shared with the surrounding pipeline. Each
+composition result retains its own diagnostics and dependencies, and each composer
+owns its reference-validation state. It finishes reading required sources before returning,
+disposes factory-opened readers even on failure, and leaves a caller-supplied entry
+reader open.
 
-Entry templates are always read and composed afresh, even when their path was
-previously included. Filtered includes supply literal content without PUG
-tokenization, and completed fragments retain that content for reuse. Literal
-sources follow the same stability contract as referenced PUG sources.
+The cache shares successful referenced-source tokenization and completed include
+fragments, including their literal content. Fragments are independent of insertion
+location and model type; each insertion adapts the content without changing the
+cached result. Entry templates are always read and composed afresh. Independent
+compositions may share a cache concurrently, although simultaneous misses can
+duplicate work.
 
-The reuse contract applies to both cache lifetimes:
+The cache owner must provide unchanged referenced sources for the cache's entire
+lifetime, including raw and filtered include content. There is no automatic
+invalidation. Runtime compilation uses a compiler-lifetime cache, so changed
+sources require a new compiler. Source generation supplies a fresh cache for each
+iteration's source snapshot.
 
-- **Publication and concurrency.** Only successful tokenization and completed
-  fragments are reusable. Failure or cancellation must not publish an incomplete
-  fragment; already completed children remain reusable. Independent compositions
-  may share the cache concurrently, but simultaneous misses can duplicate work.
-  Cache hits must still honor cancellation.
-- **Cycle detection.** A fragment's template dependencies must not intersect the
-  active reference chain. A conflict requires composition in the current context
-  so the diagnostic identifies the directive that closes the loop. Literal
-  dependencies cannot introduce a template cycle.
-- **Source attribution.** Cache identity distinguishes diagnostic document names
-  even for the same normalized physical path. Tokens and embedded C# retain their
-  original locations at every insertion.
-- **Imports and dependencies.** Reuse preserves namespace imports in
-  first-discovery order and reports the fragment's transitive dependencies for
-  every entry. Dependency tracking distinguishes PUG and literal uses of the same
-  file and retains encountered dependencies, including missing sources, on failure.
+Cancellation propagates, including during reuse. Failure or cancellation must
+not publish incomplete reusable results or alter existing snapshots; already
+completed fragments remain reusable.
 
-These guarantees let source generation track inputs for
-[incremental reuse](../SourceGeneration/Design.md#change-tracking-and-caching).
+## Results and diagnostics
+
+Tokens and embedded C# retain their originating diagnostic document and source
+spans through composition and indentation changes. Cache reuse preserves those
+identities and contributes distinct imports and transitive dependencies to each
+entry. Dependency reporting distinguishes PUG and literal uses of a source and
+retains encountered missing sources.
+
+Token availability and validity are distinct. A result with tokens and no errors
+is valid; warnings permit success. Lexer errors can accompany available content:
+bounded expression errors retain their ordinary tokens, while opaque damage stays
+marked as already diagnosed. Inheritance and include expansion preserve this
+content, its balanced structure, and one terminal end-of-source token. Neither
+erroneous source snapshots nor erroneous composed fragments enter the cache.
+
+Failed includes retain independent surrounding content and allow later includes
+to be expanded. Include cycles recover at the reference closing the cycle.
+Available included recovery streams contribute their usable content and damage
+markers without repeating their diagnostics. Erroneous composed fragments are
+not cached.
+
+Invalid inheritance declarations, unavailable parent layouts, inheritance cycles,
+and unknown block targets make that fragment unavailable. An including caller
+marks its include as damaged and continues; the failed fragment is never
+reinterpreted as standalone content. Diagnostics and encountered dependencies
+remain available on failure. Imports accompany available content; unavailable
+fragments need not retain or propagate imports because they cannot reach lowering
+or compilation.
+Known explicit declaration metadata remains available after a failure; otherwise
+its absence can mean that no declaration was found or that the source could not
+be resolved far enough to determine it.

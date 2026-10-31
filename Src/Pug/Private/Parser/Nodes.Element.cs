@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,11 +12,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Pug.Parser
 {
     using Lexer;
+    using Properties;
 
     /// <summary>
     /// Base type for an item in an element attribute list.
     /// </summary>
-    internal abstract record ElementAttributeItem(SourceSpan Source);
+    internal closed record ElementAttributeItem(SourceSpan Source);
 
     /// <summary>
     /// Represents one explicit or shorthand element attribute.
@@ -132,12 +134,18 @@ namespace Pug.Parser
                     break;
 
                 case ClassToken @class:
-                    attributes.Add(ElementAttribute.Parse(@class));
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(@class)
+                    );
                     name = CreateStaticName(c_divTag);
                     break;
 
                 case IdToken id:
-                    attributes.Add(ElementAttribute.Parse(id));
+                    attributes.Add
+                    (
+                        ElementAttribute.Parse(id)
+                    );
                     name = CreateStaticName(c_divTag);
                     hasId = true;
                     break;
@@ -150,13 +158,16 @@ namespace Pug.Parser
             bool selfClosing = false;
             Block? inlineBody = null;
 
-            while (parser.HasCurrent)
+            elementModifiers: while (parser.HasCurrent)
             {
                 switch (parser.Current)
                 {
                     case ClassToken @class:
                         parser.Consume<ClassToken>();
-                        attributes.Add(ElementAttribute.Parse(@class));
+                        attributes.Add
+                        (
+                            ElementAttribute.Parse(@class)
+                        );
                         break;
 
                     case IdToken id:
@@ -164,7 +175,10 @@ namespace Pug.Parser
                             parser.Unexpected(id);
 
                         parser.Consume<IdToken>();
-                        attributes.Add(ElementAttribute.Parse(id));
+                        attributes.Add
+                        (
+                            ElementAttribute.Parse(id)
+                        );
                         hasId = true;
                         break;
 
@@ -184,12 +198,18 @@ namespace Pug.Parser
                                     }
 
                                     parser.Consume<AttributeToken>();
-                                    attributes.Add(ElementAttribute.Parse(attribute));
+                                    attributes.Add
+                                    (
+                                        ElementAttribute.Parse(attribute)
+                                    );
                                     break;
 
                                 case AttributeSpreadToken spread:
                                     parser.Consume<AttributeSpreadToken>();
-                                    attributes.Add(ElementAttributeSpread.Parse(spread));
+                                    attributes.Add
+                                    (
+                                        ElementAttributeSpread.Parse(spread)
+                                    );
                                     break;
                             }
                         }
@@ -199,38 +219,46 @@ namespace Pug.Parser
                     case SlashToken:
                         parser.Consume<SlashToken>();
                         selfClosing = true;
-                        goto Parsed;
+                        break elementModifiers;
 
                     case RenderedExpressionToken expression when !interpolated:
                         parser.Consume<RenderedExpressionToken>();
-                        inlineBody = new Block(TextNode.Parse(expression));
-                        goto Parsed;
+                        inlineBody = new Block
+                        (
+                            TextNode.Parse(expression)
+                        );
+                        break elementModifiers;
 
                     case StartTextToken:
                         parser.Consume<StartTextToken>();
                         inlineBody = parser.ParseTextBody(interpolated ? TextMode.InterpolatedTag : TextMode.Inline);
-                        goto Parsed;
+                        break elementModifiers;
 
                     case DotToken when !interpolated:
                         parser.Consume<DotToken>();
                         inlineBody = parser.TryConsume<StartPipelessTextToken>(out _) ? parser.ParseTextBody(TextMode.Pipeless) : Block.Empty;
-                        goto Parsed;
+                        break elementModifiers;
 
                     // Tag interpolation deliberately supports only element-to-element
                     // nesting and never enters the normal statement grammar.
                     case ColonToken when interpolated:
                         parser.Consume<ColonToken>();
-                        Token child = parser.Consume<Token>();
-                        inlineBody = new Block(Parse(parser, child, true));
-                        goto Parsed;
+                        inlineBody = new Block
+                        (
+                            Parse(parser, parser.Consume<Token>(), true)
+                        );
+                        break elementModifiers;
 
                     default:
-                        goto Parsed;
+                        break elementModifiers;
                 }
             }
 
-        Parsed:
-            return new ElementNode
+            // Keep trailing lexer damage in the recognized element's recovery scope.
+            if (parser.Current is ErrorToken error)
+                parser.Unexpected(error);
+
+            ElementNode result = new
             (
                 token.SourceSpan,
                 name,
@@ -241,8 +269,44 @@ namespace Pug.Parser
                 // body unless it becomes part of the official language.
                 inlineBody ?? (interpolated || selfClosing ? Block.Empty : parser.ParseOptionalBody())
             );
+            if
+            (
+                parser.DocumentType?.Mode is not DocumentMode.Xml &&
+                result.IsHtmlVoidElement &&
+                result.Body.HasMeaningfulContent
+            )
+                parser.Diagnostics.AddParserError
+                (
+                    DiagnosticCode.VoidElementContent,
+                    string.Format(CultureInfo.InvariantCulture, Resources.Parser_VoidElementContent, ((LiteralExpressionSyntax) result.Name.Syntax).Token.ValueText),
+                    result.Source.Start,
+                    result.Source.Document
+                );
+            return result;
         }
         #endregion
+
+        /// <summary>
+        /// Gets whether this element has a static HTML void tag name, independently of document mode or body content.
+        /// </summary>
+        public bool IsHtmlVoidElement =>
+            Name.Syntax is LiteralExpressionSyntax literal &&
+            literal.Kind() is SyntaxKind.StringLiteralExpression &&
+            literal.Token.ValueText is
+                "area" or
+                "base" or
+                "br" or
+                "col" or
+                "embed" or
+                "hr" or
+                "img" or
+                "input" or
+                "link" or
+                "meta" or
+                "param" or
+                "source" or
+                "track" or
+                "wbr";
 
         /// <summary>
         /// Parses a regular element after its introducing token has been consumed.

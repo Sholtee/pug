@@ -67,7 +67,7 @@ namespace Pug.Tests
 
             if (jsonFile is null)
             {
-                AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
+                AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile).RenderDelegate!;
                 actual = await template.RenderStringAsync
                 (
                     RegisterFilters
@@ -81,7 +81,7 @@ namespace Pug.Tests
             }
             else
             {
-                AsyncRenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
+                AsyncRenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile).RenderDelegate!;
                 using StreamReader reader = File.OpenText(jsonFile);
                 string json = await reader.ReadToEndAsync().ConfigureAwait(false);
                 PugTestData data = JsonSerializer.Deserialize<PugTestData>
@@ -112,7 +112,7 @@ namespace Pug.Tests
         public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
         {
             string source = html ? $"doctype html\n{name}" : name;
-            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source);
+            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source).RenderDelegate!;
             string actual = await template.RenderStringAsync(new RenderingOptions { PrettyPrint = false }).ConfigureAwait(false);
 
             string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";

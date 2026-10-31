@@ -13,11 +13,13 @@ namespace Pug.Lexer
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
-        public static bool TryTokenize(LexerState state, LineIndentation lineIndentation, out IndentToken token)
+        public static TokenizationResult TryTokenize(LexerState state, LineIndentation lineIndentation, out IndentToken token)
         {
-            token = null!;
             if (lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                return false;
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             state.Indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
             state.Indentation.PushIndent(lineIndentation.Indents);
@@ -33,7 +35,7 @@ namespace Pug.Lexer
                 Width = state.IndentationOffset + lineIndentation.Indents
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
     }
 }

@@ -10,10 +10,15 @@ namespace Pug.Lexer
     using CodeAnalysis;
 
     /// <summary>
-    /// Holds state and C# parsing options for one lexer run.
+    /// Holds state, diagnostics, and C# parsing options for one lexer run.
     /// </summary>
-    internal sealed class LexerState(SourceReader source, int indentationOffset = 0, CSharpParseOptions? parseOptions = null)
+    internal sealed class LexerState(SourceReader source, DiagnosticBag diagnostics, int indentationOffset = 0, CSharpParseOptions? parseOptions = null)
     {
+        /// <summary>
+        /// Gets the diagnostics collected during this compilation.
+        /// </summary>
+        public DiagnosticBag Diagnostics { get; } = diagnostics;
+
         /// <summary>
         /// Gets the source being tokenized.
         /// </summary>

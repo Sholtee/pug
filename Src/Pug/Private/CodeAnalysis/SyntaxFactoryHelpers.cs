@@ -15,7 +15,6 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.CodeAnalysis
 {
     using Compilation;
-    using Properties;
 
     /// <summary>
     /// Provides shared Roslyn syntax construction operations.
@@ -42,14 +41,14 @@ namespace Pug.CodeAnalysis
         }
 
         /// <summary>
-        /// Gets the enclosing type of <paramref name="type"/>, preserving constructed generic arguments.
+        /// Gets the enclosing type of the nested <paramref name="type"/>, preserving constructed generic arguments.
         /// </summary>
-        /// <returns>The enclosing type, or <see langword="null"/> when <paramref name="type"/> is not nested.</returns>
-        private static Type? GetEnclosingType(Type type)
+        /// <returns>The enclosing type.</returns>
+        private static Type GetEnclosingType(Type type)
         {
-            Type? enclosingType = type.DeclaringType;
+            Type enclosingType = type.DeclaringType;
 
-            if (enclosingType is not null && type is { IsGenericParameter: false, IsGenericTypeDefinition: false })
+            if (!type.IsGenericTypeDefinition)
             {
                 int genericArgumentCount = enclosingType.GetGenericArguments().Length;
 
@@ -109,7 +108,7 @@ namespace Pug.CodeAnalysis
             if (type is { IsNested: true, IsGenericParameter: false })
                 names.Add
                 (
-                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type)!, null)
+                    (NameSyntax) CreateTypeCore(dependencyCollector, GetEnclosingType(type), null)
                 );
 
             string[] parts = GetDelimitedName(type);
@@ -154,7 +153,7 @@ namespace Pug.CodeAnalysis
             return Qualify(names);
         }
 
-        private static ExpressionSyntax CreateLiteralCore(DependencyCollector? dependencyCollector, object? value) => value switch
+        private static ExpressionSyntax CreateLiteralCore(DependencyCollector? dependencyCollector, LiteralValue value) => value switch
         {
             null => LiteralExpression(SyntaxKind.NullLiteralExpression),
             int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
@@ -165,11 +164,10 @@ namespace Pug.CodeAnalysis
             (
                 CreateTypeCore(dependencyCollector, enumeration.GetType(), null),
                 CreateLiteralCore(dependencyCollector, Convert.ToInt32(enumeration))
-            ),
-            _ => throw new ArgumentException(Resources.SyntaxFactoryHelpers_UnsupportedLiteral, nameof(value))
+            )
         };
 
-        private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
+        private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<LiteralValue>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
         {
             AttributeSyntax attribute = Attribute
             (
@@ -250,10 +248,9 @@ namespace Pug.CodeAnalysis
         }
 
         /// <summary>
-        /// Converts an object representing a supported constant to a C# literal expression.
+        /// Converts a supported constant to a C# literal expression.
         /// </summary>
-        /// <exception cref="ArgumentException"><paramref name="value"/> is not a supported literal value.</exception>
-        public static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, object? value) => CreateLiteralCore(dependencyCollector, value);
+        public static ExpressionSyntax CreateLiteral(DependencyCollector? dependencyCollector, LiteralValue value) => CreateLiteralCore(dependencyCollector, value);
 
         /// <summary>
         /// Creates an array with the supplied element type and initializer expressions, optionally registering its element type for runtime compilation.
@@ -284,7 +281,7 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
         /// </summary>
-        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<object?>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<LiteralValue>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
             CreateAttributeCore(dependencyCollector, type, arguments, initializers);
 
         /// <summary>

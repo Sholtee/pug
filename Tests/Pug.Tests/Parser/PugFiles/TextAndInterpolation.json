@@ -41,6 +41,7 @@
               "Source": "TextAndInterpolation.pug@1:45-1:52"
             }
           ],
+          "IsHtmlVoidElement": false,
           "Source": "TextAndInterpolation.pug@1:12-1:18"
         },
         {
@@ -50,6 +51,7 @@
           "Source": "TextAndInterpolation.pug@1:53-1:59"
         }
       ],
+      "IsHtmlVoidElement": false,
       "Source": "TextAndInterpolation.pug@1:1-1:2"
     },
     {
@@ -101,6 +103,7 @@
           "Source": "TextAndInterpolation.pug@3:2-3:31"
         }
       ],
+      "IsHtmlVoidElement": false,
       "Source": "TextAndInterpolation.pug@3:1-3:2"
     }
   ]

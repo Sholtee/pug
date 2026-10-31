@@ -16,8 +16,9 @@ parse options, and registered sources. Cached inputs and results must remain
 unchanged when a new snapshot arrives from the build host.
 
 Every generation retains its source snapshot, C# parse options, lowering request,
-and generation identity, including on failure. A composed template and lowered
-implementation become available only after their respective stages succeed.
+and generation identity, including on failure. Composition results retain their
+diagnostics and any available content. A lowered implementation becomes available
+only after composition and parsing complete without errors.
 
 | Class | Purpose |
 | --- | --- |
@@ -95,7 +96,7 @@ every affected generation result even when composition reused a fragment.
 Reuse preserves diagnostic document identity and source locations. Composition
 caches publish only successful results; the incremental parsing and lowering
 cache may also retain failures under the dependency rules above.
-See the [composition caching contract](../Composition/Design.md#tokenization-and-fragment-caching)
+See the [composition caching contract](../Composition/Design.md#state-and-lifetime)
 for ownership and source-stability requirements.
 
 ## Design rules
@@ -117,13 +118,15 @@ for ownership and source-stability requirements.
 
 ## Diagnostics
 
-| ID | Cause | Location |
-| --- | --- | --- |
-| `PUG001` | Invalid declaration or resolved path | Attribute declaration |
-| `PUG002` | Entry template missing from `AdditionalFiles` or unreadable | Attribute declaration |
-| `PUG003` | Composition, parsing, or lowering failure | Template source, falling back to the current export declaration |
-| `PUG004` | Invalid generator configuration | No source location |
-| `PUG005` | Duplicate export name | Later attribute declaration |
+Declaration failures and missing entry templates point to the attribute declaration;
+duplicate exports point to the later declaration. Configuration failures have no
+source location. Composition, parsing, and lowering failures are reported through
+a generator diagnostic at the template source, falling back to the current export
+declaration when a template location is unavailable.
 
-Template diagnostics retain their severity. A declaration error does not prevent
-other declarations from being processed.
+Template diagnostics retain their severity. Available composed content is parsed
+even when earlier stages reported errors, so independent parser errors can be
+reported in the same generation. Upstream diagnostics precede parser diagnostics;
+warnings are reported even when generation succeeds. Unavailable content cannot
+be parsed, and any source error prevents lowering. A declaration error does not
+prevent other declarations from being processed.

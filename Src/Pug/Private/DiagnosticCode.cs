@@ -1,0 +1,216 @@
+/*******************************************************************************
+* DiagnosticCode.cs                                                            *
+*                                                                              *
+* Author: Denes Solti                                                          *
+*******************************************************************************/
+using System.Globalization;
+
+namespace Pug
+{
+    /// <summary>
+    /// Stable identifiers for diagnostics owned by Pug.
+    /// </summary>
+    /// <remarks>
+    /// Numeric values form the suffix of the diagnostic identifier:
+    /// for example, <see cref="InvalidExpression"/> has value 5 and produces <c>PUG005</c>.
+    /// Values 1-99 (<c>PUG0xx</c>) are reserved for regular template diagnostics;
+    /// values 900-999 (<c>PUG9xx</c>) are reserved for source-generator diagnostics,
+    /// including template-processing failures reported through <see cref="TemplateFailure"/>.
+    /// Developers MUST preserve existing numeric assignments and never reuse them for different
+    /// diagnostic conditions.
+    /// </remarks>
+    internal enum DiagnosticCode: uint
+    {
+        /// <summary>
+        /// A required template token is missing or cannot be read.
+        /// </summary>
+        /// <example><c>?</c> appears at the start of a template line.</example>
+        ExpectedToken = 1,
+
+        /// <summary>
+        /// Indentation mixes spaces and tabs.
+        /// </summary>
+        /// <example>A line's indentation contains a space followed by a tab.</example>
+        MixedIndentation = 2,
+
+        /// <summary>
+        /// An outdent does not match an earlier indentation level.
+        /// </summary>
+        /// <example>A line outdents from four spaces to two without an enclosing two-space level.</example>
+        InconsistentIndentation = 3,
+
+        /// <summary>
+        /// The unsupported <c>&amp;attributes</c> syntax is used.
+        /// </summary>
+        /// <example><c>div&amp;attributes(attrs)</c>.</example>
+        UnsupportedAndAttributes = 4,
+
+        /// <summary>
+        /// Embedded C# expression syntax is invalid.
+        /// </summary>
+        /// <example><c>p= 1 +</c>.</example>
+        InvalidExpression = 5,
+
+        /// <summary>
+        /// An extends declaration is indented beneath another construct.
+        /// </summary>
+        /// <example><c>extends Base.pug</c> is indented beneath <c>div</c>.</example>
+        ExtendsMustBeTopLevel = 6,
+
+        /// <summary>
+        /// A keyword is missing its required value.
+        /// </summary>
+        /// <example><c>if</c> appears without a condition.</example>
+        MissingKeywordValue = 7,
+
+        /// <summary>
+        /// Mixin parameters contain unsupported declarations.
+        /// </summary>
+        /// <example><c>mixin list(ref string item)</c>.</example>
+        InvalidMixinParameters = 8,
+
+        /// <summary>
+        /// An each loop has invalid variable declarations.
+        /// </summary>
+        /// <example><c>each () in items</c>.</example>
+        InvalidEachVariableDeclarations = 9,
+
+        /// <summary>
+        /// An each loop is missing the in keyword after its variable declarations.
+        /// </summary>
+        /// <example><c>each (Item item) of items</c>.</example>
+        MissingEachInKeyword = 10,
+
+        /// <summary>
+        /// A tag name contains more than one namespace separator.
+        /// </summary>
+        /// <example><c>svg:path:extra</c>.</example>
+        MultipleTagNamespaceSeparators = 11,
+
+        /// <summary>
+        /// Text contains a lone carriage return.
+        /// </summary>
+        /// <example>A text line ends with <c>\r</c> instead of <c>\n</c> or <c>\r\n</c>.</example>
+        UnsupportedLineEnding = 12,
+
+        /// <summary>
+        /// Unbuffered code does not contain valid C# statements.
+        /// </summary>
+        /// <example><c>- var value =;</c>.</example>
+        InvalidUnbufferedCode = 13,
+
+        /// <summary>
+        /// A using directive contains an invalid C# namespace name.
+        /// </summary>
+        /// <example><c>using Foo..Bar</c>.</example>
+        InvalidNamespace = 14,
+
+        /// <summary>
+        /// A token is not valid at its position in the template.
+        /// </summary>
+        /// <example><c>div#first#second</c> declares two element IDs.</example>
+        UnexpectedToken = 15,
+
+        /// <summary>
+        /// A void element declares content.
+        /// </summary>
+        /// <example><c>br Text</c>.</example>
+        VoidElementContent = 16,
+
+        /// <summary>
+        /// The requested entry template cannot be resolved.
+        /// </summary>
+        /// <example><c>Missing.pug</c> is requested as the entry template but is unavailable.</example>
+        SourceResolutionFailed = 17,
+
+        /// <summary>
+        /// The parent template named by extends cannot be resolved.
+        /// </summary>
+        /// <example><c>extends Missing.pug</c> references an unavailable parent.</example>
+        ExtendsSourceResolutionFailed = 18,
+
+        /// <summary>
+        /// An included source cannot be resolved.
+        /// </summary>
+        /// <example><c>include Missing.pug</c> references an unavailable source.</example>
+        IncludeSourceResolutionFailed = 19,
+
+        /// <summary>
+        /// Template includes or inheritance form a reference cycle.
+        /// </summary>
+        /// <example><c>A.pug</c> includes <c>B.pug</c>, which includes <c>A.pug</c>.</example>
+        CircularTemplateReference = 20,
+
+        /// <summary>
+        /// An inherited block declaration names a block absent from the parent.
+        /// </summary>
+        /// <example><c>block sidebar</c> targets a name the parent template does not declare.</example>
+        UnknownBlock = 21,
+
+        /// <summary>
+        /// A block declaration appears where template inheritance is not available.
+        /// </summary>
+        /// <example>A standalone template declares <c>block content</c> without <c>extends</c>.</example>
+        UnexpectedBlock = 22,
+
+        /// <summary>
+        /// An included template declares a doctype.
+        /// </summary>
+        /// <example>An included template contains <c>doctype html</c>.</example>
+        UnexpectedIncludedDoctype = 23,
+
+        /// <summary>
+        /// An extends declaration is repeated or appears outside the template preamble.
+        /// </summary>
+        /// <example><c>extends Base.pug</c> appears after <c>p Hello</c>.</example>
+        InvalidExtends = 24,
+
+        /// <summary>
+        /// A source-generator declaration or its resolved template path is invalid.
+        /// </summary>
+        /// <example>An export name of <c>class</c> is a C# keyword.</example>
+        InvalidDeclaration = 901,
+
+        /// <summary>
+        /// The source generator cannot read an entry template from AdditionalFiles.
+        /// </summary>
+        /// <example><c>Page.pug</c> is declared as an export but omitted from <c>AdditionalFiles</c>.</example>
+        MissingInput = 902,
+
+        /// <summary>
+        /// Template processing fails during source generation.
+        /// </summary>
+        /// <example><c>include Missing.pug</c> references an unavailable dependency.</example>
+        TemplateFailure = 903,
+
+        /// <summary>
+        /// Source-generator configuration is invalid.
+        /// </summary>
+        /// <example><c>MSBuildProjectDirectory</c> is missing or is not an absolute path.</example>
+        InvalidConfiguration = 904,
+
+        /// <summary>
+        /// Multiple generated templates use the same export name.
+        /// </summary>
+        /// <example>Two template declarations both export <c>Page</c>.</example>
+        DuplicateExport = 905
+    }
+
+    /// <summary>
+    /// Formats Pug diagnostic codes for diagnostic consumers.
+    /// </summary>
+    internal static class DiagnosticCodeExtensions
+    {
+        extension(DiagnosticCode self)
+        {
+            /// <summary>
+            /// Returns the stable, culture-independent identifier, such as <c>PUG005</c> or <c>PUG901</c>.
+            /// </summary>
+            public string ToCode() => string.Concat
+            (
+                "PUG",
+                ((uint) self).ToString("D3", CultureInfo.InvariantCulture)
+            );
+        }
+    }
+}

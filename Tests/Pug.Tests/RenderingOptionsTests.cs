@@ -14,20 +14,24 @@ namespace Pug.Tests
     internal sealed class RenderingOptionsTests
     {
         [Test]
-        public static void Initializer_ShouldExposeModelAndEmptyFilterRegistry()
+        public static void Model_ShouldPreserveAssignedInstance()
         {
             object data = new();
-            RenderingOptions<object> options = new()
-            {
-                Model = data
-            };
+            RenderingOptions<object> options = new() { Model = data };
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(options.Model, Is.SameAs(data));
-                Assert.That(options.Filters, Is.Empty);
-                Assert.That(options.PrettyPrint, Is.False);
-            });
+            Assert.That(options.Model, Is.SameAs(data));
+        }
+
+        [Test]
+        public static void Filters_ShouldBeEmptyByDefault()
+        {
+            Assert.That(new RenderingOptions().Filters, Is.Empty);
+        }
+
+        [Test]
+        public static void PrettyPrint_ShouldBeDisabledByDefault()
+        {
+            Assert.That(new RenderingOptions().PrettyPrint, Is.False);
         }
 
         [Test]
@@ -40,18 +44,31 @@ namespace Pug.Tests
         );
 
         [Test]
-        public static void WithFilter_ShouldAddCaseInsensitiveFilterWithoutMutatingOptions()
+        public static void WithFilter_ShouldAddFilterWithoutMutatingOriginalOptions()
         {
             RenderingOptions options = new();
             AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+
             RenderingOptions updatedOptions = options.WithFilter("markdown", filter);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(options.Filters, Is.Empty);
-                Assert.That(updatedOptions.Filters["markdown"], Is.SameAs(filter));
-                Assert.That(updatedOptions.Filters["MARKDOWN"], Is.SameAs(filter));
-            });
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(options.Filters, Is.Empty);
+                    Assert.That(updatedOptions.Filters["markdown"], Is.SameAs(filter));
+                }
+            );
+        }
+
+        [Test]
+        public static void WithFilter_ShouldRegisterCaseInsensitiveName()
+        {
+            AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+
+            RenderingOptions options = new RenderingOptions().WithFilter("markdown", filter);
+
+            Assert.That(options.Filters["MARKDOWN"], Is.SameAs(filter));
         }
 
         [Test]
@@ -86,30 +103,6 @@ namespace Pug.Tests
             RenderingOptions options = new RenderingOptions().WithFilter("markdown", first);
 
             Assert.Throws<ArgumentException>(() => options.WithFilter("MARKDOWN", second));
-        }
-
-        [Test]
-        public static Task AsyncRenderDelegate_ShouldReceiveTypedOptions()
-        {
-            const string c_data = "page data";
-            string? actualData = null;
-            AsyncRenderDelegate<string> renderer = (stm, options) =>
-            {
-                actualData = options.Model;
-                return default;
-            };
-
-            ValueTask render = renderer
-            (
-                null!,
-                new RenderingOptions<string>
-                {
-                    Model = c_data
-                }
-            );
-
-            Assert.That(actualData, Is.EqualTo(c_data));
-            return render.AsTask();
         }
     }
 }

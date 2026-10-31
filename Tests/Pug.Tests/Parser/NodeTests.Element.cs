@@ -3,174 +3,22 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Linq;
 
 using NUnit.Framework;
 
 namespace Pug.Parser.Tests
 {
-    using Exceptions;
     using Lexer;
     using Properties;
-
-    [TestFixture]
-    internal sealed class ElementAttributeTests : NodeTest
-    {
-        [Test]
-        public static void Parse_ShouldPreserveExpressionAttributeValue()
-        {
-            ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Title");
-            AttributeToken token = new()
-            {
-                SourceSpan = new
-                (
-                    TestDocument,
-                    new SourceLocation(2, 3),
-                    new SourceLocation(2, 20)
-                ),
-                Expression = new(expression, null),
-                HasFollowingItem = false,
-                MustEscape = true,
-                Name = "title"
-            };
-
-            ElementAttribute attribute = ElementAttribute.Parse(token);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
-                    Assert.That(attribute.Name, Is.EqualTo("title"));
-                    Assert.That(attribute.Expression!.Syntax, Is.SameAs(expression));
-                    Assert.That(attribute.MustEscape, Is.True);
-                }
-            );
-        }
-
-        [Test]
-        public static void Parse_ShouldPreserveValuelessAttribute()
-        {
-            AttributeToken token = new()
-            {
-                SourceSpan = new
-                (
-                    TestDocument,
-                    new SourceLocation(2, 3),
-                    new SourceLocation(2, 11)
-                ),
-                Expression = CSharpSyntax.Empty,
-                HasFollowingItem = false,
-                MustEscape = false,
-                Name = "disabled"
-            };
-
-            ElementAttribute attribute = ElementAttribute.Parse(token);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(attribute.Name, Is.EqualTo("disabled"));
-                    Assert.That(attribute.Expression, Is.Null);
-                }
-            );
-        }
-
-        [TestCase(true, "class", "card")]
-        [TestCase(false, "id", "content")]
-        public static void Parse_ShouldCreateShorthandValueExpression(bool isClass, string name, string value)
-        {
-            ValueToken token = isClass
-                ? new ClassToken
-                {
-                    SourceSpan = new
-                    (
-                        TestDocument,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, value.Length + 2)
-                    ),
-                    Value = value
-                }
-                : new IdToken
-                {
-                    SourceSpan = new
-                    (
-                        TestDocument,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, value.Length + 2)
-                    ),
-                    Value = value
-                };
-
-            ElementAttribute attribute = token switch
-            {
-                ClassToken @class => ElementAttribute.Parse(@class),
-                IdToken id => ElementAttribute.Parse(id),
-                _ => null!
-            };
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(attribute.Source, Is.EqualTo(Source(1, 1, value.Length + 2)));
-                    Assert.That(attribute.Name, Is.EqualTo(name));
-                    Assert.That(attribute.Expression!.ToFullString(), Is.EqualTo($"\"{value}\""));
-                    Assert.That(attribute.MustEscape, Is.False);
-                }
-            );
-        }
-    }
-
-    [TestFixture]
-    internal sealed class ElementAttributeSpreadTests : NodeTest
-    {
-        [Test]
-        public static void Parse_ShouldPreserveExpressionAndSource()
-        {
-            ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
-            AttributeSpreadToken token = new()
-            {
-                SourceSpan = new
-                (
-                    TestDocument,
-                    new SourceLocation(3, 5),
-                    new SourceLocation(3, 26)
-                ),
-                HasFollowingItem = false,
-                Expression = new(expression, null),
-                MustEscape = true
-            };
-
-            ElementAttributeSpread spread = ElementAttributeSpread.Parse(token);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
-                    Assert.That(spread.Expression.Syntax, Is.SameAs(expression));
-                    Assert.That(spread.MustEscape, Is.True);
-                }
-            );
-        }
-    }
 
     [TestFixture]
     internal sealed class ElementNodeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldCollectElementModifiers()
+        public static void Parse_ShouldCreateStaticElement()
         {
-            ElementNode node = AssertParses<ElementNode>
-            (
-                "section.card#content(title=model.Title hidden {...additional})/"
-            );
-            ElementAttribute
-                classAttribute = (ElementAttribute) node.Attributes[0],
-                idAttribute = (ElementAttribute) node.Attributes[1];
+            ElementNode node = AssertParses<ElementNode>("section");
 
             Assert.Multiple
             (
@@ -178,34 +26,52 @@ namespace Pug.Parser.Tests
                 {
                     Assert.That(node.Source, Is.EqualTo(Source(1, 1, 8)));
                     Assert.That(node.Name.ToFullString(), Is.EqualTo("\"section\""));
-                    Assert.That(node.Attributes, Has.Count.EqualTo(5));
-                    Assert.That(node.IsSelfClosing, Is.True);
-                    Assert.That(node.Body, Is.SameAs(Block.Empty));
+                    Assert.That(node.Attributes, Is.Empty);
+                    Assert.That(node.IsSelfClosing, Is.False);
+                    Assert.That(node.Body.Nodes, Is.Empty);
                 }
             );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveShorthandModifierOrder()
+        {
+            ElementNode node = AssertParses<ElementNode>("p.card#content");
+            ElementAttribute[] attributes = node.Attributes
+                .Cast<ElementAttribute>()
+                .ToArray();
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(classAttribute.Source, Is.EqualTo(Source(1, 8, 13)));
-                    Assert.That(classAttribute.Name, Is.EqualTo("class"));
-                    Assert.That(classAttribute.Expression!.ToFullString(), Is.EqualTo("\"card\""));
-                    Assert.That(classAttribute.MustEscape, Is.False);
-                    Assert.That(idAttribute.Source, Is.EqualTo(Source(1, 13, 21)));
-                    Assert.That(idAttribute.Name, Is.EqualTo("id"));
-                    Assert.That(idAttribute.Expression!.ToFullString(), Is.EqualTo("\"content\""));
-                    Assert.That(idAttribute.MustEscape, Is.False);
-                    Assert.That(((ElementAttribute) node.Attributes[2]).Name, Is.EqualTo("title"));
-                    Assert.That(((ElementAttribute) node.Attributes[2]).Expression!.ToFullString(), Is.EqualTo("model.Title"));
-                    Assert.That(((ElementAttribute) node.Attributes[2]).MustEscape, Is.True);
-                    Assert.That(((ElementAttribute) node.Attributes[3]).Name, Is.EqualTo("hidden"));
-                    Assert.That(((ElementAttribute) node.Attributes[3]).Expression, Is.Null);
-                    Assert.That(((ElementAttribute) node.Attributes[3]).MustEscape, Is.False);
-                    Assert.That(((ElementAttributeSpread) node.Attributes[4]).Expression.ToFullString(), Is.EqualTo("additional"));
-                    Assert.That(((ElementAttributeSpread) node.Attributes[4]).MustEscape, Is.True);
+                    Assert.That(attributes.Select(attribute => attribute.Name), Is.EqualTo(new[] { "class", "id" }));
+                    Assert.That(attributes.Select(attribute => attribute.Expression!.ToFullString()), Is.EqualTo(new[] { "\"card\"", "\"content\"" }));
+                    Assert.That(attributes.Select(attribute => attribute.Source), Is.EqualTo(new[] { Source(1, 2, 7), Source(1, 7, 15) }));
+                    Assert.That(attributes.Select(attribute => attribute.MustEscape), Has.All.False);
                 }
             );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveValuelessElementAttribute()
+        {
+            ElementNode node = AssertParses<ElementNode>("p(hidden)");
+
+            Assert.That(node.Attributes, Has.Count.EqualTo(1));
+            ElementAttribute attribute = (ElementAttribute) node.Attributes[0];
+            Assert.That(attribute.Name, Is.EqualTo("hidden"));
+            Assert.That(attribute.Expression, Is.Null);
+            Assert.That(attribute.MustEscape, Is.False);
+        }
+
+        [Test]
+        public static void Parse_ShouldParseSelfClosingElement()
+        {
+            ElementNode node = AssertParses<ElementNode>("section/");
+
+            Assert.That(node.IsSelfClosing, Is.True);
+            Assert.That(node.Body.Nodes, Is.Empty);
         }
 
         [TestCase("div#first#second", nameof(IdToken), 10)]
@@ -213,15 +79,16 @@ namespace Pug.Parser.Tests
         [TestCase("div(id=\"first\" id=\"second\")", nameof(AttributeToken), 16)]
         public static void Parse_ShouldRejectMultipleIds(string input, string tokenName, int column)
         {
-            SourceException error = AssertParseThrows(input);
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(error.Diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
-                    Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
-                    Assert.That(error.Diagnostics[0].Document, Is.SameAs(TestDocument));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, tokenName)));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, column)));
+                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }
             );
         }
@@ -303,18 +170,10 @@ namespace Pug.Parser.Tests
         [Test]
         public static void Parse_ShouldPreserveDynamicElementNameExpression()
         {
-            ElementNode node = AssertParses<ElementNode>("#{componentTag}/");
+            ElementNode node = AssertParses<ElementNode>("#{componentTag}");
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(node.Source, Is.EqualTo(Source(1, 1, 16)));
-                    Assert.That(node.Name.ToFullString(), Is.EqualTo("componentTag"));
-                    Assert.That(node.IsSelfClosing, Is.True);
-                    Assert.That(node.Body, Is.SameAs(Block.Empty));
-                }
-            );
+            Assert.That(node.Source, Is.EqualTo(Source(1, 1, 16)));
+            Assert.That(node.Name.ToFullString(), Is.EqualTo("componentTag"));
         }
 
         [Test]
@@ -326,6 +185,67 @@ namespace Pug.Parser.Tests
 
             Assert.That(child.Name.ToFullString(), Is.EqualTo("\"p\""));
             Assert.That(AssertSingle<TextNode>(child.Body).Expression.ToFullString(), Is.EqualTo("\"Body\""));
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectMeaningfulVoidElementContent([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values("", "doctype html\n", "doctype custom\n")] string preamble)
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics(preamble + name + "\n  span Body");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(1));
+                    Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, name)));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG016"));
+                    Assert.That(diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
+                    Assert.That(diagnostics[0].Document, Is.EqualTo(TestDocument));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(preamble.Length is 0 ? 1 : 2, 1)));
+                }
+            );
+        }
+
+        [TestCase("img Inline")]
+        [TestCase("img= value")]
+        [TestCase("img: span Body")]
+        [TestCase("img.\n  Body")]
+        [TestCase("p #[img Inline]")]
+        public static void Parse_ShouldRejectVoidContentAcrossBodyForms(string input)
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics(input);
+
+            Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_VoidElementContent, "img")));
+        }
+
+        [Test]
+        public static void Parse_ShouldAllowVoidElementContentInXmlMode()
+        {
+            Document document = ParseDocument("doctype xml\nimg\n  span");
+            ElementNode element = (ElementNode) document.Body.Nodes[1];
+
+            Assert.That(AssertSingle<ElementNode>(element.Body).Name.ToFullString(), Is.EqualTo("\"span\""));
+        }
+
+        [TestCase("#{name}\n  span", "name")]
+        [TestCase("#{42}\n  span", "42")]
+        public static void Parse_ShouldDeferDynamicElementContentValidation(string input, string name)
+        {
+            ElementNode element = AssertParses<ElementNode>(input);
+
+            Assert.That(element.Name.ToFullString(), Is.EqualTo(name));
+            Assert.That(AssertSingle<ElementNode>(element.Body).Name.ToFullString(), Is.EqualTo("\"span\""));
+        }
+
+        [TestCase("img")]
+        [TestCase("img/")]
+        [TestCase("img.\n  ")]
+        public static void Parse_ShouldAllowEmptyVoidElement(string input)
+        {
+            ElementNode element = AssertParses<ElementNode>(input);
+
+            Assert.That(element.Name.ToFullString(), Is.EqualTo("\"img\""));
+            Assert.That(element.Body.HasMeaningfulContent, Is.False);
         }
 
         [Test]

@@ -6,7 +6,6 @@
 using System.IO;
 
 using Microsoft.CodeAnalysis.CSharp;
-
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -21,7 +20,9 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(sourceText);
             using StringWriter output = new() { NewLine = newLine };
 
-            new TokenWriter(output).Write(Lexer.Tokenize(source));
+            DiagnosticBag diagnostics = new();
+            TokenWriter.Write(output, Lexer.Tokenize(source, diagnostics));
+            Assert.That(diagnostics.Count, Is.Zero);
             return output.ToString();
         }
         #endregion
@@ -70,69 +71,38 @@ namespace Pug.Lexer.Tests
         [TestCase("p !{html}")]
         [TestCase("p(title!=html)")]
         [TestCase("div({...attrs} id=\"value\")")]
-        public static void Write_ShouldSerializeCanonicalStatements(string source) =>
+        public static void Write_ShouldSerializeCanonicalStatementWithFinalLineBreak(string source) =>
             Assert.That(Serialize(source), Is.EqualTo(source + "\n"));
 
         [Test]
-        public static void TextOutput_ShouldNormalizeEmbeddedLineBreaks()
+        public static void Write_ShouldNormalizeEmbeddedLineBreaksToConfiguredNewLine()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TokenWriter(output);
 
-            writer.Write("");
-            writer.Write("first\r\n\rsecond\nthird");
-            writer.Write("");
+            TokenWriter.Write(output, new TextToken { SourceSpan = default, Value = "first\r\n\rsecond\nthird" });
 
-            Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird"));
+            Assert.That(output.ToString(), Is.EqualTo("first\n\nsecond\nthird\n"));
+        }
+
+        // Even empty text starts a line, which is terminated when stream serialization completes.
+        [TestCase("", "\n")]
+        [TestCase("content", "content\n")]
+        public static void Write_ShouldPreserveContentBeforeEmptyValue(string content, string expected)
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+
+            TokenWriter.Write
+            (
+                output,
+                new TextToken { SourceSpan = default, Value = content },
+                new TextToken { SourceSpan = default, Value = "" }
+            );
+
+            Assert.That(output.ToString(), Is.EqualTo(expected));
         }
 
         [Test]
-        public static void TokenWriteTo_ShouldHandleStructuralTokens()
-        {
-            using StringWriter output = new() { NewLine = "\n" };
-            ITextOutput writer = new TokenWriter(output);
-            SourceLocation location = new(1, 1);
-
-            Token[] tokens =
-            [
-                new IndentToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    ),
-                    Width = 2
-                },
-                new StartPipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                },
-                new MixinBlockToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                }
-            ];
-
-            foreach (Token token in tokens)
-                token.WriteTo(writer);
-
-            Assert.That(output.ToString(), Is.EqualTo("block"));
-        }
-
-        [Test]
-        public static void Write_ShouldEscapeLiteralInterpolationMarkers() =>
+        public static void Write_ShouldKeepLiteralInterpolationMarkersEscaped() =>
             Assert.That(Serialize(@"p \#{name} \!{html}"), Is.EqualTo("p \\#{name} \\!{html}\n"));
 
         [Test]
@@ -140,16 +110,23 @@ namespace Pug.Lexer.Tests
             Assert.That(Serialize("p #!"), Is.EqualTo("p #!\n"));
 
         [Test]
-        public static void Write_ShouldSeparateAttributesWithoutCommas()
+        public static void Write_ShouldPreserveSpaceSeparatedAttributes()
         {
             string result = Serialize("p(class=\"a\" disabled id=\"b\")");
 
             Assert.That(result, Is.EqualTo("p(class=\"a\" disabled id=\"b\")\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldSerializeSpaceSeparatedAttributesIdempotently()
+        {
+            string result = Serialize("p(class=\"a\" disabled id=\"b\")");
+
             Assert.That(Serialize(result), Is.EqualTo(result));
         }
 
         [Test]
-        public static void Write_ShouldPreservePipelessTextBoundaries()
+        public static void Write_ShouldPreserveNestedPipelessTextBoundaries()
         {
             const string c_source = "div\n  script.\n    hello\n    #{name}";
 
@@ -164,42 +141,38 @@ namespace Pug.Lexer.Tests
             Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
         }
 
+        // A filtered literal include composes a pipeless-start marker directly before its interpolation,
+        // without the whitespace token emitted by lexing a normal pipeless body.
         [Test]
-        public static void Write_ShouldIndentPipelessInterpolationToken()
+        public static void Write_ShouldIndentComposedFilteredIncludeContent()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            SourceLocation location = new(1, 1);
             Token[] tokens =
             [
-                new StartPipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                },
+                new StartPipelessTextToken { SourceSpan = default },
                 new TextInterpolationToken
                 {
-                    SourceSpan = new
+                    SourceSpan = default,
+                    Expression = new
                     (
-                        null,
-                        location,
-                        location
+                        SyntaxFactory.LiteralExpression
+                        (
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal("body")
+                        ),
+                        null
                     ),
-                    Expression = new(SyntaxFactory.IdentifierName("name"), null),
                     MustEscape = true
                 }
             ];
 
-            new TokenWriter(output).Write(tokens);
+            TokenWriter.Write(output, tokens);
 
-            Assert.That(output.ToString(), Is.EqualTo("  #{name}\n"));
+            Assert.That(output.ToString(), Is.EqualTo("  #{\"body\"}\n"));
         }
 
         [Test]
-        public static void Write_ShouldPreserveMultilineComments()
+        public static void Write_ShouldPreserveNestedContentInMultilineComments()
         {
             const string c_source = "main\n  // Rendered\n    first\n      second\n  //- Silent\n    ignored\n  p Outside";
 
@@ -215,7 +188,7 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldNormalizeUnbufferedCodeInsideNestedBlock()
+        public static void Write_ShouldNormalizeNestedInlineUnbufferedCode()
         {
             const string c_source = "div\n  - Foo(); Bar()";
             const string c_expected = "div\n  -\n    Foo();\n    Bar();\n";
@@ -224,12 +197,40 @@ namespace Pug.Lexer.Tests
         }
 
         [Test]
-        public static void Write_ShouldNormalizeMultilineUnbufferedCodeWithCrLf()
+        public static void Write_ShouldNormalizeMultilineUnbufferedCodeIndentationWithCrLf()
         {
             const string c_source = "-\r\n      if (enabled)\r\n        Render(title);";
             const string c_expected = "-\r\n  if (enabled)\r\n    Render(title);\r\n";
 
             Assert.That(Serialize(c_source, "\r\n"), Is.EqualTo(c_expected));
+        }
+
+        [Test]
+        public static void Stringify_ShouldReturnEmptyStringForEmptyStream() =>
+            Assert.That(TokenWriter.Stringify(), Is.Empty);
+
+        [Test]
+        public static void Stringify_ShouldNormalizeLineBreaksToLineFeed()
+        {
+            string result = TokenWriter.Stringify(new TextToken { SourceSpan = default, Value = "first\r\nsecond\rthird\n" });
+
+            Assert.That(result, Is.EqualTo("first\nsecond\nthird\n"));
+        }
+
+        [Test]
+        public static void Write_ShouldStartEachCallWithFreshIndentation()
+        {
+            using StringWriter output = new() { NewLine = "\n" };
+
+            TokenWriter.Write
+            (
+                output,
+                new IndentToken { SourceSpan = default, Width = 2 },
+                new TextToken { SourceSpan = default, Value = "first" }
+            );
+            TokenWriter.Write(output, new TextToken { SourceSpan = default, Value = "second" });
+
+            Assert.That(output.ToString(), Is.EqualTo("  first\nsecond\n"));
         }
     }
 }

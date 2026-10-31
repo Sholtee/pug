@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;
+
 using BenchmarkDotNet.Attributes;
 
 namespace Pug.Perf
@@ -15,9 +16,9 @@ namespace Pug.Perf
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class FingerprintBenchmarks
     {
-        private object?[] _components = null!;
+        private FingerprintComponent[] _components = null!;
 
-        [Params("Empty", "TemplateIdentity", "EmptyComponents")]
+        [Params("Empty", "TemplateIdentity", "EmptyComponents", "MixedComponents")]
         public string Scenario { get; set; } = null!;
 
         [GlobalSetup]
@@ -25,7 +26,8 @@ namespace Pug.Perf
         {
             "Empty" => [],
             "TemplateIdentity" => ["/Views/Home/Index.pug", "global::Example.Models.HomeViewModel"],
-            "EmptyComponents" => [null, string.Empty, null, string.Empty],
+            "EmptyComponents" => [default, string.Empty, default, string.Empty],
+            "MixedComponents" => ["/Views/Home/Index.pug", 42, 123456789L, DayOfWeek.Monday, new byte[] { 0, 127, 255 }],
             _ => throw new NotSupportedException()
         };
 

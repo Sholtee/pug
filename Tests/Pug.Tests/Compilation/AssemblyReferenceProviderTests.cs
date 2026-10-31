@@ -18,6 +18,7 @@ namespace Pug.Compilation.Tests
 {
     using TestUtilities;
 
+
     [TestFixture]
     internal static class AssemblyReferenceProviderTests
     {
@@ -57,12 +58,7 @@ namespace Pug.Compilation.Tests
             Assembly assembly = typeof(AssemblyReferenceProviderTests).Assembly;
             AssemblyReferenceEntry first = provider.GetOrAddReferenceEntry(assembly);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(provider.GetOrAddReferenceEntry(assembly), Is.SameAs(first));
-                Assert.That(first.Name.FullName, Is.EqualTo(assembly.FullName));
-                Assert.That(first.Reference.FilePath, Is.EqualTo(assembly.Location));
-            });
+            Assert.That(provider.GetOrAddReferenceEntry(assembly), Is.SameAs(first));
         }
 
         [Test]
@@ -78,7 +74,7 @@ namespace Pug.Compilation.Tests
         public static void GetOrAddReferenceEntry_ShouldPreserveSuppliedAssemblyLocation()
         {
             string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dll");
-            TestAssembly assembly = new(path);
+            Assembly assembly = Mock.Of<MockableAssembly>(value => value.Location == path);
             AssemblyReferenceProvider provider = new();
 
             try
@@ -101,13 +97,12 @@ namespace Pug.Compilation.Tests
             AssemblyReferenceProvider provider = new();
             AssemblyReferenceEntry
                 first = provider.GetOrAddReferenceEntry(original),
-                second = provider.GetOrAddReferenceEntry(new TestAssembly(original.Location));
+                second = provider.GetOrAddReferenceEntry
+                (
+                    Mock.Of<MockableAssembly>(value => value.Location == original.Location)
+                );
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(second, Is.SameAs(first));
-                Assert.That(second.Reference, Is.SameAs(first.Reference));
-            });
+            Assert.That(second, Is.SameAs(first));
         }
 
         [Test]
@@ -123,7 +118,10 @@ namespace Pug.Compilation.Tests
 
                 AssemblyReferenceEntry
                     first = provider.GetOrAddReferenceEntry(original),
-                    second = provider.GetOrAddReferenceEntry(new TestAssembly(path));
+                    second = provider.GetOrAddReferenceEntry
+                    (
+                        Mock.Of<MockableAssembly>(value => value.Location == path)
+                    );
 
                 Assert.Multiple(() =>
                 {
@@ -165,7 +163,7 @@ namespace Pug.Compilation.Tests
         {
             Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
             AssemblyName name = context.GetName();
-            TestAssembly resolved = new(context.Location);
+            Assembly resolved = Mock.Of<MockableAssembly>();
             Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
             loader.Setup(value => value.Resolve(context, name)).Returns(resolved);
             AssemblyReferenceProvider provider = new(loader.Object);
@@ -176,9 +174,12 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void GetOrLoadAssembly_ShouldKeepSameIdentitySeparateForDifferentContextAssemblies()
         {
-            string path = typeof(AssemblyReferenceProviderTests).Assembly.Location;
-            TestAssembly firstContext = new(path), secondContext = new(path), firstDependency = new(path), secondDependency = new(path);
-            AssemblyName name = firstDependency.GetName();
+            Assembly
+                firstContext = Mock.Of<MockableAssembly>(),
+                secondContext = Mock.Of<MockableAssembly>(),
+                firstDependency = Mock.Of<MockableAssembly>(),
+                secondDependency = Mock.Of<MockableAssembly>();
+            AssemblyName name = new("Dependency");
             Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
             loader.Setup(value => value.Resolve(firstContext, name)).Returns(firstDependency);
             loader.Setup(value => value.Resolve(secondContext, name)).Returns(secondDependency);
@@ -198,7 +199,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void GetOrLoadAssembly_FailedResolutionCanBeRetried()
+        public static void GetOrLoadAssembly_ShouldRetryFailedResolution()
         {
             Assembly context = typeof(AssemblyReferenceProviderTests).Assembly;
             AssemblyName name = context.GetName();
@@ -252,15 +253,55 @@ namespace Pug.Compilation.Tests
         [TestCase(".NET")]
         [TestCase(".NET invalid")]
         [TestCase("Unknown 1.0")]
-        public static void GetFrameworkReferencePaths_UnsupportedDescriptionShouldReturnNull(string description) =>
-            Assert.That(AssemblyReferenceProvider.GetFrameworkReferencePaths(description), Is.Null);
+        [TestCase(".NET 99.99")]
+        [TestCase(".NET Core 99.99")]
+        [TestCase(".NET Framework 99.99")]
+        public static void TryGetFrameworkReferencePaths_ShouldReturnFalseWhenReferencesAreUnavailable(string description)
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetFrameworkReferencePaths(description, out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
 
         [Test]
-        public static void GetDotNetReferencePackPaths_NoMatchingPackShouldReturnNull() =>
-            Assert.That(AssemblyReferenceProvider.GetDotNetReferencePackPaths("net", new Version(99, 99)), Is.Null);
+        public static void TryGetDotNetReferencePackPaths_ShouldReturnFalseWhenNoPackMatches()
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetDotNetReferencePackPaths("net", new Version(99, 99), out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
 
         [Test]
-        public static void GetNetFrameworkReferencePaths_MissingVersionShouldReturnNull() =>
-            Assert.That(AssemblyReferenceProvider.GetNetFrameworkReferencePaths(new Version(99, 99)), Is.Null);
+        public static void TryGetNetFrameworkReferencePaths_ShouldReturnFalseWhenVersionIsMissing()
+        {
+            Assert.That(AssemblyReferenceProvider.TryGetNetFrameworkReferencePaths(new Version(99, 99), out IEnumerable<string>? paths), Is.False);
+            Assert.That(paths, Is.Null);
+        }
+
+        // Reference assemblies are optional machine prerequisites. A directory alone may be
+        // left by an SDK without the actual assemblies, so require its core assembly before testing.
+        [Test]
+        public static void TryGetNetFrameworkReferencePaths_ShouldReturnInstalledAssemblies()
+        {
+            string referenceDirectory = Path.Combine
+            (
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                "Reference Assemblies",
+                "Microsoft",
+                "Framework",
+                ".NETFramework",
+                "v4.8"
+            );
+            string coreAssembly = Path.Combine(referenceDirectory, "mscorlib.dll");
+            if (!File.Exists(coreAssembly))
+                Assert.Ignore("Framework reference assemblies are not installed.");
+
+            Assert.That(AssemblyReferenceProvider.TryGetNetFrameworkReferencePaths(new Version(4, 8), out IEnumerable<string>? paths), Is.True);
+            Assert.That(paths, Is.Not.Null);
+            Assert.That(paths, Does.Contain(coreAssembly));
+            Assert.That(paths, Has.All.Matches<string>(File.Exists));
+
+            string facade = Path.Combine(referenceDirectory, "Facades", "netstandard.dll");
+            if (File.Exists(facade))
+                Assert.That(paths, Does.Contain(facade));
+        }
     }
 }

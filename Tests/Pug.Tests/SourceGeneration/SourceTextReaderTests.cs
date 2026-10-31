@@ -28,22 +28,22 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void Peek_ShouldReturnMinusOneAtEnd()
+        [TestCase("")]
+        [TestCase("a")]
+        public static void Peek_ShouldReturnMinusOneAtEnd(string content)
         {
-            using SourceTextReader reader = new(SourceText.From("a"));
-
-            reader.Read();
+            using SourceTextReader reader = new(SourceText.From(content));
+            reader.ReadToEnd();
 
             Assert.That(reader.Peek(), Is.EqualTo(-1));
         }
 
-        [Test]
-        public static void Read_ShouldReturnMinusOneAtEnd()
+        [TestCase("")]
+        [TestCase("a")]
+        public static void Read_ShouldReturnMinusOneAtEnd(string content)
         {
-            using SourceTextReader reader = new(SourceText.From("a"));
-
-            reader.Read();
+            using SourceTextReader reader = new(SourceText.From(content));
+            reader.ReadToEnd();
 
             Assert.That(reader.Read(), Is.EqualTo(-1));
         }
@@ -103,13 +103,13 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void Read_BufferShouldReturnZeroAtEnd()
+        [TestCase("")]
+        [TestCase("a")]
+        public static void Read_BufferShouldReturnZeroAtEnd(string content)
         {
-            using SourceTextReader reader = new(SourceText.From("a"));
+            using SourceTextReader reader = new(SourceText.From(content));
             char[] buffer = ['_', '_'];
-
-            reader.Read();
+            reader.ReadToEnd();
 
             int read = reader.Read(buffer, 0, buffer.Length);
 
@@ -157,23 +157,11 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void Read_EmptyTextShouldRemainAtEndAcrossAllReadMethods()
+        public static void ReadToEnd_ShouldReturnEmptyStringForEmptyText()
         {
             using SourceTextReader reader = new(SourceText.From(string.Empty));
-            char[] buffer = ['_'];
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(reader.Peek(), Is.EqualTo(-1));
-                    Assert.That(reader.Read(), Is.EqualTo(-1));
-                    Assert.That(reader.Read(buffer, 0, 1), Is.Zero);
-                    Assert.That(reader.ReadToEnd(), Is.Empty);
-                    Assert.That(reader.Read(), Is.EqualTo(-1));
-                    Assert.That(new string(buffer), Is.EqualTo("_"));
-                }
-            );
+            Assert.That(reader.ReadToEnd(), Is.Empty);
         }
     }
 }

@@ -4,44 +4,25 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
 {
-    using Exceptions;
     using TestUtilities;
 
     internal static partial class TemplateCompilerTests
     {
-        #region Private
         private const string c_statementTemplate = "- string text = new('x', 3);\np= text";
 
-        private enum EntryPoint
+        internal enum EntryPoint
         {
             Text,
             Stream,
-            File
+            File,
+            Reader
         }
-
-        private static async Task<string> CompileAndRender(TemplateCompiler compiler, string source, EntryPoint entryPoint)
-        {
-            SourceDocument document = new("Entry.pug", Path.GetFullPath("Entry.pug"));
-            using MemoryStream input = new(Encoding.UTF8.GetBytes(source));
-
-            AsyncRenderDelegate render = entryPoint switch
-            {
-                EntryPoint.Stream => compiler.Compile(input, document),
-                EntryPoint.File => compiler.CompileFile(document.FilePath!),
-                _ => compiler.CompileText(source, document)
-            };
-
-            return await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
-        }
-        #endregion
 
         [TestCase(c_statementTemplate, "8.0", "9.0", "<p>xxx</p>")]
         [TestCase("p= 1 is > 0 ? \"yes\" : \"no\"", "8.0", "9.0", "<p>yes</p>")]
@@ -52,9 +33,16 @@ namespace Pug.Compilation.Tests
                 older = new(TestCompilationOptions.Default with { LanguageVersion = olderVersion }),
                 supported = new(TestCompilationOptions.Default with { LanguageVersion = requiredVersion });
 
-            Assert.ThrowsAsync<SourceException>(() => CompileAndRender(older, source, EntryPoint.Text));
+            Assert.That(older.CompileText(source).IsSuccess, Is.False);
 
-            string html = await CompileAndRender(supported, source, EntryPoint.Text).ConfigureAwait(false);
+            string html = await supported
+                .CompileText(source)
+                .RenderDelegate!
+                .RenderStringAsync
+                (
+                    new RenderingOptions()
+                )
+                .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo(expected));
         }
@@ -62,7 +50,16 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_DefaultLanguageVersionShouldSupportModernSyntax()
         {
-            string html = await CompileAndRender(new TemplateCompiler(TestCompilationOptions.Default), c_statementTemplate, EntryPoint.Text).ConfigureAwait(false);
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+
+            string html = await compiler
+                .CompileText(c_statementTemplate)
+                .RenderDelegate!
+                .RenderStringAsync
+                (
+                    new RenderingOptions()
+                )
+                .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<p>xxx</p>"));
         }
@@ -76,15 +73,28 @@ namespace Pug.Compilation.Tests
                 ["Entry.pug"] = entry,
                 ["Shared.pug"] = referencedSource
             };
-            CompilationOptions options = TestCompilationOptions.Default with
+            CompilationOptions options = CreateOptions(sources, out _) with
             {
-                LanguageVersion = "8.0",
-                SourceFactory = document => new StringReader(sources[Path.GetFileName(document.FilePath!)])
+                LanguageVersion = "8.0"
             };
 
-            Assert.ThrowsAsync<SourceException>(() => CompileAndRender(new TemplateCompiler(options), entry, EntryPoint.File));
+            Assert.That(new TemplateCompiler(options).CompileFile("Entry.pug").IsSuccess, Is.False);
 
-            string html = await CompileAndRender(new TemplateCompiler(options with { LanguageVersion = "9.0" }), entry, EntryPoint.File).ConfigureAwait(false);
+            TemplateCompiler supported = new
+            (
+                options with
+                {
+                    LanguageVersion = "9.0"
+                }
+            );
+            string html = await supported
+                .CompileFile("Entry.pug")
+                .RenderDelegate!
+                .RenderStringAsync
+                (
+                    new RenderingOptions()
+                )
+                .ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo(expected));
         }

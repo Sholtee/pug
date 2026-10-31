@@ -18,7 +18,6 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Pug.CodeAnalysis.Tests
 {
     using Compilation;
-    using Properties;
 
     [TestFixture]
     internal sealed class SyntaxFactoryHelpersTests
@@ -34,10 +33,25 @@ namespace Pug.CodeAnalysis.Tests
             }
         }
 
-        private DependencyCollector _dependencyCollector = null!;
-
         private static string Normalize(SyntaxNode node) => node.NormalizeWhitespace(eol: Environment.NewLine).ToFullString();
         #endregion
+
+        public static IEnumerable<TestCaseData> CreateLiteralTestCases
+        {
+            get
+            {
+                yield return new((LiteralValue) (string?) null, "null");
+                yield return new(default(LiteralValue), "null");
+                yield return new((LiteralValue) 1986, "1986");
+                yield return new((LiteralValue) 1986.1, "1986.1");
+                yield return new((LiteralValue) true, "true");
+                yield return new((LiteralValue) false, "false");
+                yield return new((LiteralValue) "pug", "\"pug\"");
+                yield return new((LiteralValue) (BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance), "(global::System.Reflection.BindingFlags)22");
+                yield return new((LiteralValue) (byte) 42, "42");
+                yield return new((LiteralValue) 1.5F, "1.5");
+            }
+        }
 
         public static IEnumerable<object[]> CreateTypeTestCases
         {
@@ -57,19 +71,16 @@ namespace Pug.CodeAnalysis.Tests
             }
         }
 
-        [SetUp]
-        public void Setup() => _dependencyCollector = new DependencyCollector(new AssemblyReferenceProvider());
-
         [TestCaseSource(nameof(CreateTypeTestCases))]
-        public void CreateType_ShouldCreateEquivalentSyntax(Type type, string expected) =>
-            Assert.That(Normalize(SyntaxFactoryHelpers.CreateType(_dependencyCollector, type)), Is.EqualTo(expected));
+        public static void CreateType_ShouldCreateEquivalentSyntax(Type type, string expected) =>
+            Assert.That(Normalize(SyntaxFactoryHelpers.CreateType(null, type)), Is.EqualTo(expected));
 
         [Test]
-        public void CreateType_ShouldSpecializeGenericType()
+        public static void CreateType_ShouldSpecializeGenericType()
         {
             TypeSyntax actual = SyntaxFactoryHelpers.CreateType
             (
-                _dependencyCollector,
+                null,
                 typeof(KeyValuePair<,>),
                 ParseTypeName("int"),
                 IdentifierName("PageData")
@@ -79,30 +90,33 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public void CreateType_ShouldRegisterDeclaringAssembly()
+        public static void CreateType_ShouldRegisterDeclaringAssembly()
         {
-            SyntaxFactoryHelpers.CreateType(_dependencyCollector, typeof(Nested));
+            DependencyCollector dependencyCollector = new
+            (
+                new AssemblyReferenceProvider()
+            );
 
-            Assert.That(_dependencyCollector.MetadataReferences.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
+            SyntaxFactoryHelpers.CreateType(dependencyCollector, typeof(Nested));
+
+            Assert.That(dependencyCollector.MetadataReferences.Select(static reference => reference.Display), Does.Contain(typeof(Nested).Assembly.Location).IgnoreCase);
         }
 
         [Test]
-        public void CreateType_ShouldRegisterType()
+        public static void CreateType_ShouldRegisterType()
         {
-            SyntaxFactoryHelpers.CreateType(_dependencyCollector, typeof(Nested));
+            DependencyCollector dependencyCollector = new
+            (
+                new AssemblyReferenceProvider()
+            );
 
-            Assert.That(_dependencyCollector.Types, Does.Contain(typeof(Nested)));
+            SyntaxFactoryHelpers.CreateType(dependencyCollector, typeof(Nested));
+
+            Assert.That(dependencyCollector.Types, Does.Contain(typeof(Nested)));
         }
 
         [Test]
-        public void CreateType_ShouldNotRequireDependencyCollector() => Assert.That
-        (
-            Normalize(SyntaxFactoryHelpers.CreateType(null, typeof(Nested))),
-            Is.EqualTo("global::Pug.CodeAnalysis.Tests.SyntaxFactoryHelpersTests.Nested")
-        );
-
-        [Test]
-        public void Qualify_NameSegmentsShouldCreateQualifiedName()
+        public static void Qualify_NameSegmentsShouldCreateQualifiedName()
         {
             NameSyntax actual = SyntaxFactoryHelpers.Qualify
             (
@@ -114,30 +128,29 @@ namespace Pug.CodeAnalysis.Tests
             Assert.That(Normalize(actual), Is.EqualTo("System.Collections.Generic"));
         }
 
-        [TestCase(null, "null")]
-        [TestCase(1986, "1986")]
-        [TestCase(1986.1, "1986.1")]
-        [TestCase(true, "true")]
-        [TestCase(false, "false")]
-        [TestCase("pug", "\"pug\"")]
-        [TestCase(BindingFlags.Public | BindingFlags.DeclaredOnly | BindingFlags.Instance, "(global::System.Reflection.BindingFlags)22")]
-        public void CreateLiteral_ShouldCreateEquivalentSyntax(object? literal, string expected) =>
-            Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, literal)), Is.EqualTo(expected));
+        [TestCaseSource(nameof(CreateLiteralTestCases))]
+        public static void CreateLiteral_ShouldCreateEquivalentSyntax(LiteralValue literal, string expected) =>
+            Assert.That(Normalize(SyntaxFactoryHelpers.CreateLiteral(null, literal)), Is.EqualTo(expected));
 
         [Test]
-        public void CreateLiteral_ShouldRejectUnsupportedValues()
+        public static void CreateLiteral_ShouldRegisterEnumType()
         {
-            ArgumentException exception = Assert.Throws<ArgumentException>(() => SyntaxFactoryHelpers.CreateLiteral(_dependencyCollector, typeof(string)))!;
+            DependencyCollector dependencyCollector = new
+            (
+                new AssemblyReferenceProvider()
+            );
 
-            Assert.That(exception.Message, Is.EqualTo(new ArgumentException(Resources.SyntaxFactoryHelpers_UnsupportedLiteral, "value").Message));
+            _ = SyntaxFactoryHelpers.CreateLiteral(dependencyCollector, BindingFlags.Public);
+
+            Assert.That(dependencyCollector.Types, Does.Contain(typeof(BindingFlags)));
         }
 
         [Test]
-        public void CreateArray_ShouldCreateEquivalentSyntax()
+        public static void CreateArray_ShouldCreateEquivalentSyntax()
         {
             ArrayCreationExpressionSyntax actual = SyntaxFactoryHelpers.CreateArray
             (
-                _dependencyCollector,
+                null,
                 typeof(object),
                 [
                     LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4)),
@@ -164,25 +177,33 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public void CreateArray_ShouldRegisterElementType()
+        public static void CreateArray_ShouldRegisterElementType()
         {
-            _ = SyntaxFactoryHelpers.CreateArray(_dependencyCollector, typeof(Nested), []);
+            DependencyCollector dependencyCollector = new
+            (
+                new AssemblyReferenceProvider()
+            );
 
-            Assert.That(_dependencyCollector.Types, Does.Contain(typeof(Nested)));
+            _ = SyntaxFactoryHelpers.CreateArray(dependencyCollector, typeof(Nested), []);
+
+            Assert.That(dependencyCollector.Types, Does.Contain(typeof(Nested)));
         }
 
         [Test]
-        public void CreateAttribute_ShouldCreateConstructorArguments()
+        public static void CreateAttribute_ShouldCreateConstructorArguments()
         {
-            AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute(_dependencyCollector, typeof(ObsoleteAttribute), ["message"]);
+            AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute(null, typeof(ObsoleteAttribute), ["message"]);
 
             Assert.That(Normalize(actual), Is.EqualTo("global::System.ObsoleteAttribute(\"message\")"));
         }
 
         [Test]
-        public void CreateAttribute_DependencyCollectorShouldRegisterAttributeType()
+        public static void CreateAttribute_DependencyCollectorShouldRegisterAttributeType()
         {
-            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
+            DependencyCollector dependencyCollector = new
+            (
+                new AssemblyReferenceProvider()
+            );
 
             _ = SyntaxFactoryHelpers.CreateAttribute(dependencyCollector, typeof(ObsoleteAttribute));
 
@@ -190,7 +211,7 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
+        public static void CreateAttribute_WithoutArgumentsShouldOmitArgumentList()
         {
             AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute(dependencyCollector: null, typeof(ObsoleteAttribute));
 
@@ -198,11 +219,11 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public void CreateAttribute_ShouldCreateNamedArguments()
+        public static void CreateAttribute_ShouldCreateNamedArguments()
         {
             AttributeSyntax actual = SyntaxFactoryHelpers.CreateAttribute
             (
-                _dependencyCollector,
+                null,
                 typeof(ObsoleteAttribute),
                 initializers: new Dictionary<string, ExpressionSyntax>
                 {
@@ -214,19 +235,19 @@ namespace Pug.CodeAnalysis.Tests
         }
 
         [Test]
-        public void CreateObject_ShouldCreateConstructorArguments()
+        public static void CreateObject_ShouldCreateConstructorArguments()
         {
-            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateObject(_dependencyCollector, typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
+            ExpressionSyntax actual = SyntaxFactoryHelpers.CreateObject(null, typeof(List<int>), [LiteralExpression(Microsoft.CodeAnalysis.CSharp.SyntaxKind.NumericLiteralExpression, Literal(4))]);
 
             Assert.That(Normalize(actual), Is.EqualTo("new global::System.Collections.Generic.List<global::System.Int32>(4)"));
         }
 
         [Test]
-        public void CreateObject_ShouldCreateInitializerExpressions()
+        public static void CreateObject_ShouldCreateInitializerExpressions()
         {
             ExpressionSyntax actual = SyntaxFactoryHelpers.CreateObject
             (
-                _dependencyCollector,
+                null,
                 typeof(List<int>),
                 initializers: new Dictionary<string, ExpressionSyntax>
                 {

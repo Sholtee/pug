@@ -8,205 +8,267 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-using System.Text.Json.Nodes;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
-
     [TestFixture]
-    internal sealed class LexerTests
+    internal sealed partial class LexerTests
     {
-        #region Private
-        private const string c_typeName = "$type";
-
-        private static readonly JsonSerializerOptions s_serializerOptions = CreateOptions();
-
-        private sealed class SyntaxNodeConverter<TNode> : JsonConverter<TNode> where TNode : CSharpSyntaxNode
+        [TestCase("")]
+        [TestCase("p Valid")]
+        [TestCase("using System.Text\np Valid")]
+        public static void Tokenize_ShouldEmitEosTokenWithoutErrorsForValidSource(string input)
         {
-            public override TNode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-                throw new NotSupportedException();
+            using SourceReader source = new(new StringReader(input));
+            DiagnosticBag diagnostics = new();
 
-            public override void Write(Utf8JsonWriter writer, TNode value, JsonSerializerOptions options) =>
-                writer.WriteStringValue(value.ToFullString());
-        }
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
 
-        private sealed class CSharpSyntaxConverter<TNode>(bool includeFullText) : JsonConverter<CSharpSyntax<TNode>> where TNode : CSharpSyntaxNode
-        {
-            public override CSharpSyntax<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-                throw new NotSupportedException();
-
-            public override void Write(Utf8JsonWriter writer, CSharpSyntax<TNode> value, JsonSerializerOptions options)
-            {
-                if (ReferenceEquals(value, CSharpSyntax.Empty))
-                    writer.WriteNullValue();
-                else
-                    writer.WriteStringValue(includeFullText ? value.Syntax.ToFullString() : value.Syntax.ToString());
-            }
-        }
-
-        private sealed class SyntaxListConverter<TNode> : JsonConverter<SyntaxList<TNode>> where TNode : CSharpSyntaxNode
-        {
-            public override SyntaxList<TNode> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-                throw new NotSupportedException();
-
-            public override void Write(Utf8JsonWriter writer, SyntaxList<TNode> value, JsonSerializerOptions options)
-            {
-                writer.WriteStartArray();
-
-                foreach (TNode node in value)
-                    writer.WriteStringValue(node.ToString());
-
-                writer.WriteEndArray();
-            }
-        }
-
-        private static JsonSerializerOptions CreateOptions()
-        {
-            DefaultJsonTypeInfoResolver resolver = new();
-
-            resolver.Modifiers.Add(typeInfo =>
-            {
-                if (typeof(Token).IsAssignableFrom(typeInfo.Type))
+            Assert.Multiple
+            (
+                () =>
                 {
-                    JsonPropertyInfo sourceSpan = typeInfo.Properties.Single(static property => property.Name == nameof(Token.SourceSpan));
-                    typeInfo.Properties.Remove(sourceSpan);
-
-                    JsonPropertyInfo start = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.Start));
-                    start.Get = static instance => ((Token) instance).SourceSpan.Start;
-                    typeInfo.Properties.Add(start);
-
-                    JsonPropertyInfo end = typeInfo.CreateJsonPropertyInfo(typeof(SourceLocation), nameof(SourceSpan.End));
-                    end.Get = static instance => ((Token) instance).SourceSpan.End;
-                    typeInfo.Properties.Add(end);
+                    Assert.That(diagnostics.HasErrors, Is.False);
+                    Assert.That(tokens.Last(), Is.TypeOf<EosToken>());
                 }
-
-                if (typeInfo.Type != typeof(Token))
-                    return;
-
-                typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
-                {
-                    TypeDiscriminatorPropertyName = c_typeName
-                };
-
-                foreach (Type derivedType in typeof(Token)
-                    .Assembly
-                    .GetTypes()
-                    .Where(static type => !type.IsAbstract && typeof(Token).IsAssignableFrom(type)))
-                {
-                    typeInfo.PolymorphismOptions.DerivedTypes.Add
-                    (
-                        new JsonDerivedType
-                        (
-                            derivedType,
-                            derivedType.FullName!
-                        )
-                    );
-                }
-            });
-
-            return new JsonSerializerOptions
-            {
-                Converters =
-                {
-                    new CSharpSyntaxConverter<ExpressionSyntax>(includeFullText: true),
-                    new CSharpSyntaxConverter<StatementSyntax>(includeFullText: false),
-                    new SyntaxNodeConverter<ArgumentListSyntax>(),
-                    new SyntaxNodeConverter<ExpressionSyntax>(),
-                    new SyntaxNodeConverter<NameSyntax>(),
-                    new SyntaxNodeConverter<ParameterListSyntax>(),
-                    new SyntaxNodeConverter<VariableDeclarationSyntax>(),
-                    new SyntaxListConverter<StatementSyntax>()
-                },
-                TypeInfoResolver = resolver,
-                WriteIndented = true
-            };
+            );
         }
 
-        private static JsonNode? CreateSnapshot(string pugFile)
+        [TestCase("=", true)]
+        [TestCase("!=", false)]
+        public static void Tokenize_ShouldAcceptRenderedExpressionAfterBlockExpansion(string marker, bool mustEscape)
         {
-            using TextReader reader = new StreamReader(pugFile);
+            using SourceReader source = new(new StringReader($"div: {marker} model.Value\nspan"));
+            DiagnosticBag diagnostics = new();
 
-            using SourceReader source = new(reader);
-            List<Token> tokens;
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            RenderedExpressionToken expression = tokens.OfType<RenderedExpressionToken>().Single();
 
-            try
-            {
-                tokens = Lexer.Tokenize(source).ToList();
-            }
-#pragma warning disable CA1031
-            catch (Exception e)
-#pragma warning restore CA1031
-            {
-                JsonObject jsonObject = new()
+            Assert.Multiple
+            (
+                () =>
                 {
-                    [c_typeName] = e.GetType().FullName,
-                    [nameof(Exception.Message)] = e.Message,
-                };
-
-                if (e is SourceException sourceException)
-                {
-                    jsonObject[nameof(Exception.Message)] = sourceException.Diagnostics[0].Message;
-                    jsonObject[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(sourceException.Diagnostics[0].Location, s_serializerOptions);
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(expression.Expression.ToFullString(), Is.EqualTo("model.Value"));
+                    Assert.That(expression.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "div", "span" }));
                 }
-
-                return jsonObject;
-            }
-
-            return JsonSerializer.SerializeToNode(tokens, s_serializerOptions);
-        }
-        #endregion
-
-        public static IEnumerable<TestCaseData> Cases
-        {
-            get
-            {
-                foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Lexer", "PugFiles"), "*.pug"))
-                    yield return new TestCaseData(pugFile).SetName(nameof(Tokenize) + $"({Path.GetFileName(pugFile)})");
-            }
+            );
         }
 
         [Test]
-        public static void Tokenize_CanceledTokenShouldStopTokenization()
+        public static void Tokenize_ShouldDeferErrorsUntilEnumeration()
         {
-            CancellationToken cancellationToken = new(canceled: true);
-            using SourceReader source = new(new StringReader("p Text"));
+            using SourceReader source = new(new StringReader("?"));
+            DiagnosticBag diagnostics = new();
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
-            (
-                () => Lexer.Tokenize(source, cancellationToken: cancellationToken).ToArray()
-            )!;
+            IEnumerable<Token> tokens = Lexer.Tokenize(source, diagnostics);
 
-            Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
+            Assert.That(diagnostics.Count, Is.Zero);
+
+            _ = tokens.ToArray();
+
+            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
         }
 
-        [TestCaseSource(nameof(Cases))]
-        public void Tokenize(string pugFile)
+        [Test]
+        public static void Tokenize_ShouldReportExpectedTokenDiagnosticForUnmatchedInput()
         {
-            JsonNode?
-                actual = CreateSnapshot(pugFile),
-                expected = JsonNode.Parse
-                (
-                    File.ReadAllText
+            SourceDocument document = new("Invalid.pug");
+            using SourceReader source = new(new StringReader("?"), document);
+            DiagnosticBag diagnostics = new();
+            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
+
+            _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            Diagnostic diagnostic = diagnostics.Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Properties.Resources.Culture, Properties.Resources.Token_Expected, nameof(IdToken))));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG001"));
+                    Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                    Assert.That(diagnostic.Document, Is.SameAs(document));
+                }
+            );
+        }
+
+        // A no-match result recovers into statement mode even when the initial custom mode only accepts IDs.
+        [Test]
+        public static void Tokenize_ShouldResumeStatementModeAfterNoMatch()
+        {
+            using SourceReader source = new(new StringReader("?\np Resumed"));
+            DiagnosticBag diagnostics = new();
+            LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
+
+            Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+
+            Assert.That(tokens.OfType<TagToken>().Single().Value, Is.EqualTo("p"));
+        }
+
+        // Whether recovery retains the statement token type or emits an error token, both neighbors remain intact.
+        [TestCase("if", typeof(IfToken))]
+        [TestCase("include", typeof(ErrorToken))]
+        [TestCase("?", typeof(ErrorToken))]
+        public static void Tokenize_ShouldPreserveStatementsSurroundingInvalidInput(string invalid, Type errorType)
+        {
+            using SourceReader source = new(new StringReader($"p Before\n{invalid}\np After"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
                     (
-                        Path.ChangeExtension(pugFile, ".json")
-                    )
-                );
+                        tokens.Select(static token => token.GetType()),
+                        Is.EqualTo
+                        (
+                            new[]
+                            {
+                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(NewlineToken),
+                                errorType, typeof(NewlineToken),
+                                typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(EosToken)
+                            }
+                        )
+                    );
+                    Assert.That(tokens.OfType<TextToken>().Select(static token => token.Value), Is.EqualTo(new[] { "Before", "After" }));
+                }
+            );
+        }
+
+        // Missing values point after their keywords, while unmatched input points at the bad character.
+        [Test]
+        public static void Tokenize_ShouldReportInvalidStatementLocationsInSourceOrder()
+        {
+            using SourceReader source = new(new StringReader("?\ninclude\nif"));
+            DiagnosticBag diagnostics = new();
+
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
 
             Assert.That
             (
-                JsonNode.DeepEquals(actual, expected),
-                Is.True,
-                () => $"Actual snapshot:{Environment.NewLine}{actual?.ToJsonString(s_serializerOptions)}"
+                diagnostics.Select(static diagnostic => diagnostic.Location),
+                Is.EqualTo(new[] { new SourceLocation(1, 1), new SourceLocation(2, 8), new SourceLocation(3, 3) })
+            );
+        }
+
+        // A recognized condition retains its block even when its expression is invalid.
+        [Test]
+        public static void Tokenize_ShouldPreserveChildrenOfInvalidCondition()
+        {
+            using SourceReader source = new(new StringReader("if\n  p Child"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        tokens.Select(static token => token.GetType()),
+                        Is.EqualTo(new[] { typeof(IfToken), typeof(IndentToken), typeof(TagToken), typeof(StartTextToken), typeof(TextToken), typeof(OutdentToken), typeof(EosToken) })
+                    );
+                    Assert.That(tokens.OfType<TextToken>().Single().Value, Is.EqualTo("Child"));
+                }
+            );
+        }
+
+        // The invalid condition's child block must close before the following sibling is emitted.
+        [Test]
+        public static void Tokenize_ShouldResumeAfterInvalidConditionBlock()
+        {
+            using SourceReader source = new(new StringReader("if\n  p\nstrong"));
+
+            Token[] tokens = Lexer.Tokenize(source, new DiagnosticBag()).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That
+                    (
+                        tokens.SkipWhile(static token => token is not OutdentToken).Select(static token => token.GetType()),
+                        Is.EqualTo(new[] { typeof(OutdentToken), typeof(TagToken), typeof(EosToken) })
+                    );
+                    Assert.That(((TagToken) tokens[^2]).Value, Is.EqualTo("strong"));
+                }
+            );
+        }
+
+        [TestCase(DiagnosticSeverity.Warning)]
+        [TestCase(DiagnosticSeverity.Error)]
+        public static void Tokenize_ShouldCompleteWithoutChangingExistingDiagnostics(DiagnosticSeverity severity)
+        {
+            using SourceReader source = new(new StringReader("p Valid"));
+            Diagnostic existing = new("TEST001", "Earlier diagnostic", severity);
+            DiagnosticBag diagnostics = new();
+            diagnostics.Add(existing);
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(tokens.Last(), Is.TypeOf<EosToken>());
+                    Assert.That(diagnostics, Is.EqualTo(new[] { existing }));
+                }
+            );
+        }
+
+        [TestCase("?")]
+        [TestCase("include")]
+        [TestCase("if")]
+        public static void Tokenize_ShouldAppendErrorToExistingDiagnostics(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+            Diagnostic existing = new("TEST001", "Earlier diagnostic", DiagnosticSeverity.Warning);
+            DiagnosticBag diagnostics = new();
+            diagnostics.Add(existing);
+
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Count.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(existing));
+                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(DiagnosticSeverity.Error));
+                }
+            );
+        }
+
+        // Cancel after the first token to verify that the next iteration stops without reporting an error.
+        [Test]
+        public static void Tokenize_ShouldThrowOperationCanceledExceptionWithoutAddingDiagnosticsWhenCanceled()
+        {
+            using CancellationTokenSource cancellation = new();
+            using SourceReader source = new(new StringReader("p Valid"));
+
+            DiagnosticBag diagnostics = new();
+            using IEnumerator<Token> tokens = Lexer.Tokenize(source, diagnostics, cancellationToken: cancellation.Token).GetEnumerator();
+
+            Assert.That(tokens.MoveNext(), Is.True);
+            cancellation.Cancel();
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => tokens.MoveNext())!;
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.CancellationToken, Is.EqualTo(cancellation.Token));
+                    Assert.That(diagnostics.Count, Is.Zero);
+                }
             );
         }
     }

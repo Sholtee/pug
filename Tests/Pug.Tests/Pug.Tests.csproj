@@ -9,15 +9,11 @@
 
   <ItemGroup>
     <PackageReference Include="Moq" Version="4.20.*" />
-    <PackageReference Include="PolySharp" Version="1.16.*">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="System.Text.Json" Version="10.0.*" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Src\Pug\Pug.csproj" />
+    <ProjectReference Include="..\..\Src\Pug\Pug.csproj" Aliases="global,PugLibrary" />
   </ItemGroup>
 
   <ItemGroup>

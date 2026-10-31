@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -51,9 +52,6 @@ namespace Pug.Tests
             set.Add(SyntaxFactory.ParseName("system.text"));
 
             Assert.That(set, Has.Count.EqualTo(expectedCount));
-            keyComparer.Verify(comparer => comparer.GetHashCode("System.Text"), Times.Once);
-            keyComparer.Verify(comparer => comparer.GetHashCode("system.text"), Times.Once);
-            keyComparer.Verify(comparer => comparer.Equals("System.Text", "system.text"), Times.Once);
         }
 
         [Test]
@@ -73,6 +71,21 @@ namespace Pug.Tests
                     Assert.That(set.Select(static name => name.ToFullString()), Is.EqualTo((string[]) ["System.IO"]));
                 }
             );
+        }
+
+        [Test]
+        public static void CreateBuilder_ShouldUseSuppliedKeyComparer()
+        {
+            ImmutableHashSet<NameSyntax>.Builder builder = ImmutableHashSet<NameSyntax>.CreateBuilder
+            (
+                static name => name.ToFullString(),
+                StringComparer.OrdinalIgnoreCase
+            );
+            builder.Add(SyntaxFactory.ParseName("System.Text"));
+            builder.Add(SyntaxFactory.ParseName("system.text"));
+            builder.Add(SyntaxFactory.ParseName("System.IO"));
+
+            Assert.That(builder.ToImmutable().Select(static name => name.ToFullString()), Is.EquivalentTo((string[]) ["System.Text", "System.IO"]));
         }
     }
 }

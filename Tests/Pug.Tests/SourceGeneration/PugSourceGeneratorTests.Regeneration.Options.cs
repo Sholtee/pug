@@ -82,7 +82,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG004"));
+                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG904"));
                     Assert.That(GeneratedSources(driver), Is.Empty);
                     AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Removed);
                 }

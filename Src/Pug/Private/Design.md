@@ -49,6 +49,7 @@ Neither path needs to read or parse templates while rendering.
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
 | [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
+| [Polyfills](Polyfills/Design.md) | Supply internal compiler compatibility types missing from the library's target framework. |
 
 ## Compilation and rendering
 
@@ -82,11 +83,13 @@ unchanged parsing and lowering results across updates. Composition caches retain
 referenced-template tokenization and completed include fragments, including their
 literal content, within a stable source snapshot. Reuse must preserve each
 entry's dependencies, source locations, and cycle diagnostics. See the
-[composition caching contract](Composition/Design.md#tokenization-and-fragment-caching)
+[composition caching contract](Composition/Design.md#state-and-lifetime)
 for source-stability and lifetime constraints.
 
 Lexing, composition, and parsing failures carry PUG source diagnostics. Lowering
 preserves embedded C# locations, so later C# errors can
 point back to the original template, include, or layout. Runtime compilation
 exposes failures as exceptions; source generation reports diagnostics to Roslyn.
+Each source diagnostic carries an internal origin identifying the stage that
+produced it: lexer, composition, parser, lowering, or compilation.
 See the module docs for the detailed ownership, caching, and diagnostic contracts.

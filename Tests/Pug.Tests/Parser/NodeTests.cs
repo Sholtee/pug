@@ -12,7 +12,6 @@ namespace Pug.Parser.Tests
 {
     using Compilation;
     using Composition;
-    using Exceptions;
     using Lexer;
 
     internal abstract class NodeTest
@@ -29,9 +28,13 @@ namespace Pug.Parser.Tests
         protected static Document ParseDocument(string input)
         {
             using StringReader source = new(input);
-            ComposedTemplate tokens = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory).Template;
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory, diagnostics);
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.True);
 
-            return Parser.Parse(tokens);
+            Assert.That(diagnostics, Is.Empty);
+            Assert.That(document, Is.Not.Null);
+            return document!;
         }
 
         protected static TNode AssertParses<TNode>(string input) where TNode : Node
@@ -52,9 +55,16 @@ namespace Pug.Parser.Tests
             return (TNode) block.Nodes.Single();
         }
 
-        protected static SourceException AssertParseThrows(string input) => Assert.Throws<SourceException>
-        (
-            () => ParseDocument(input)
-        )!;
+        protected static Diagnostic[] AssertParseDiagnostics(string input)
+        {
+            using StringReader source = new(input);
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(TestDocument, source, CompilationOptions.Default.SourceFactory, diagnostics);
+
+            Assert.That(Parser.TryParse(composition, diagnostics, out Document? document), Is.False);
+            Assert.That(document, Is.Null);
+            Assert.That(diagnostics.HasErrors, Is.True);
+            return [.. diagnostics];
+        }
     }
 }

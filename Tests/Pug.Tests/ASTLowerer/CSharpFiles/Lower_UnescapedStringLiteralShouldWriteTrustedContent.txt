@@ -1,1 +1,0 @@
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )"<strong>raw</strong>");

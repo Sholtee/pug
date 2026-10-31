@@ -9,16 +9,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
-    using Properties;
-
     /// <summary>
     /// Base type for keyword tokens that capture a C# expression from their source line.
     /// </summary>
     internal abstract record KeywordExpressionToken : ExpressionToken
     {
         #region Private
-        private static bool TryReadKeywordExpression
+        private static TokenizationResult TryReadKeywordExpression
         (
             LexerState state,
             string keyword,
@@ -28,44 +25,40 @@ namespace Pug.Lexer
             out int tokenEnd
         )
         {
+            expression = null!;
+            tokenEnd = 0;
             SourceReader source = state.Source;
 
-            if (!source.ReadUntil(offset, c_whitespaceCharacters + "(").Equals(keyword, StringComparison.Ordinal))
-            {
-                expression = null!;
-                tokenEnd = 0;
-                return false;
-            }
+            if (!source.Read(offset, keyword.Length).Equals(keyword, StringComparison.Ordinal))
+                return TokenizationResult.NoMatch;
 
-            int keywordEnd = offset + keyword.Length;
+            int
+                keywordEnd = offset + keyword.Length,
+                next = source.Peek(keywordEnd);
 
-            expression = ReadExpression
-            (
-                state,
-                keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters),
-                consumeFullText: !allowBlockExpansion,
-                out tokenEnd
-            );
+            if (next is not (-1 or '(') && c_whitespaceCharacters.AsSpan().IndexOf((char) next) < 0)
+                return TokenizationResult.NoMatch;
+
+            int expressionStart = keywordEnd + source.Skip(keywordEnd, c_inlineWhitespaceCharacters);
 
             if (allowBlockExpansion)
             {
-                tokenEnd += source.Skip(tokenEnd, c_inlineWhitespaceCharacters);
-
-                if (!source.IsEndOfLine(tokenEnd) && source.Peek(tokenEnd) is not ':')
-                    throw new SourceException(Resources.ValueToken_InvalidExpression, source.GetLocation(tokenEnd), source.Document);
+                ReadBlockExpression(state, expressionStart, out expression, out tokenEnd);
+                return TokenizationResult.Matched;
             }
 
-            return true;
+            ReadLineExpression(state, expressionStart, out expression, out tokenEnd);
+            return TokenizationResult.Matched;
         }
         #endregion
 
-        protected static bool TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+        protected static TokenizationResult TryReadKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
             TryReadKeywordExpression(state, keyword, 0, false, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
+        protected static TokenizationResult TryReadBlockKeywordExpression(LexerState state, string keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd) =>
             TryReadKeywordExpression(state, keyword, 0, true, out expression, out tokenEnd);
 
-        protected static bool TryReadBlockKeywordExpression
+        protected static TokenizationResult TryReadBlockKeywordExpression
         (
             LexerState state,
             string keyword,

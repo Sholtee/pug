@@ -67,7 +67,7 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void MoveNext_CanceledTokenShouldLeaveCursorUntouched()
+        public static void MoveNext_ShouldLeaveCursorUntouchedWhenCanceled()
         {
             CancellationToken cancellationToken = new(canceled: true);
             TokenCursor cursor = new([s_first], cancellationToken);

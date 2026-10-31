@@ -21,8 +21,11 @@ namespace Pug.Perf
         [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Provides access to the protected expression reader without adding tokenization to the benchmark.")]
         private sealed record BenchmarkExpressionToken : ExpressionToken
         {
-            public static ExpressionSyntax Read(LexerState state) =>
-                ReadExpression(state, 0, consumeFullText: true, out _).Syntax;
+            public static ExpressionSyntax Read(LexerState state)
+            {
+                TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out _);
+                return expression!.Syntax;
+            }
 
             public override void WriteTo(ITextOutput output) => throw new NotSupportedException();
         }
@@ -43,7 +46,7 @@ namespace Pug.Perf
         public void Setup()
         {
             _source = new(new StringReader(Expression));
-            _state = new(_source);
+            _state = new(_source, new DiagnosticBag());
         }
 
         [Benchmark]

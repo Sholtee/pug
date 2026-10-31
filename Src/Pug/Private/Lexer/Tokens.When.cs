@@ -15,13 +15,16 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "when";
 
-        public static bool TryTokenize(LexerState state, out WhenToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out WhenToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
-            if (!TryReadBlockKeywordExpression(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd))
-                return false;
+            TokenizationResult result = TryReadBlockKeywordExpression(state, c_keyword, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd);
+            if (result is not TokenizationResult.Matched)
+            {
+                token = null!;
+                return result;
+            }
 
             token = new WhenToken
             {
@@ -34,7 +37,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

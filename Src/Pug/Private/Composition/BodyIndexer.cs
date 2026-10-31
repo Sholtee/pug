@@ -1,0 +1,299 @@
+/********************************************************************************
+* BodyIndexer.cs                                                                *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Threading;
+
+namespace Pug.Composition
+{
+    using Lexer;
+
+    /// <summary>
+    /// Derives composition slots and stable indexing boundaries from a snapshot's token body.
+    /// </summary>
+    /// <remarks>
+    /// Construction-local state; the owner must remain unpublished until indexing completes.
+    /// Reference identity keeps builders and scanner state together; value copies could diverge.
+    /// </remarks>
+    internal sealed class BodyIndexer
+    {
+        #region Private
+        private readonly TokenizedTemplate _owner;
+
+        private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
+
+        private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
+
+        private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
+
+        private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateBuilder<int>();
+
+        private readonly Stack<int> _openBlocks = [];
+
+        private int
+            _indentationWidth,
+            // Retains the filter header's start so recovery removes its header and arguments with the path.
+            _filteredIncludeStartIndex = -1,
+            // Retain the declaration across blank lines so inheritance still captures its indented body.
+            _pendingBlock = -1,
+            // Index in _mixins of the top-level mixin awaiting its end boundary; -1 means none is open.
+            _openMixin = -1;
+
+        private bool _atTopLevel = true;
+
+        private void AddInclude(IncludeDeclaration declaration, int index) => _includes.Add
+        (
+            new IncludeSlot
+            (
+                _owner,
+                declaration,
+                declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
+                index,
+                _indentationWidth
+            )
+        );
+        #endregion
+
+        public BodyIndexer(TokenizedTemplate owner)
+        {
+            _owner = owner;
+            _boundaries.Add(0);
+        }
+
+        /// <summary>
+        /// Restores the initial layout state when source headers discard leading trivia.
+        /// </summary>
+        /// <remarks>
+        /// Only newlines and silent comments can have been indexed before this reset.
+        /// </remarks>
+        public void ResetPreamble()
+        {
+            _atTopLevel = true;
+            _boundaries.Clear();
+            _boundaries.Add(0);
+        }
+
+        /// <summary>
+        /// Indexes one retained token.
+        /// </summary>
+        public void Add(Token token, int index)
+        {
+            if (_pendingBlock >= 0 && token is not NewlineToken)
+            {
+                if (token is IndentToken indent)
+                {
+                    _blocks[_pendingBlock] = _blocks[_pendingBlock] with
+                    {
+                        BodyIndentationWidth = indent.Width
+                    };
+
+                    _openBlocks.Push(_pendingBlock);
+                }
+                _pendingBlock = -1;
+            }
+
+            if (token is OutdentToken outdent)
+                while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
+                {
+                    int blockIndex = _openBlocks.Pop();
+                    _blocks[blockIndex] = _blocks[blockIndex] with
+                    {
+                        EndIndex = index + 1
+                    };
+                }
+
+            switch (token)
+            {
+                case FilteredIncludeToken:
+                    _filteredIncludeStartIndex = index;
+                    break;
+
+                case IncludeToken include:
+                    AddInclude(include, index);
+                    break;
+
+                case IncludePathToken include:
+                    AddInclude(include, index);
+                    break;
+
+                case BlockToken block:
+                    _pendingBlock = _blocks.Count;
+                    _blocks.Add
+                    (
+                        new BlockSlot(_owner, block, index, index + 1, _indentationWidth, _indentationWidth)
+                    );
+                    break;
+
+                case MixinToken mixin when _atTopLevel:
+                    _openMixin = _mixins.Count;
+                    _mixins.Add
+                    (
+                        new MixinSlot(_owner, mixin, index, index + 1)
+                    );
+                    break;
+
+                case IndentationToken indentation:
+                    _indentationWidth = indentation.Width;
+                    break;
+            }
+
+            // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
+            // The switch above uses the preceding token's scope when opening a mixin slot.
+            _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
+
+            // The saved header belongs only to the current statement; a layout boundary ends that scope.
+            if (token is LayoutToken)
+                _filteredIncludeStartIndex = -1;
+
+            // Only top-level declarations need slots. The boundary before the next declaration
+            // closes the current range; nested declarations remain within its tokens.
+            // EOF also closes malformed declarations without bodies.
+            if (_openMixin >= 0 && (token is EosToken || _atTopLevel))
+            {
+                _mixins[_openMixin] = _mixins[_openMixin] with
+                {
+                    EndIndex = token is EosToken ? index : index + 1
+                };
+                _openMixin = -1;
+            }
+
+            if (IsStable)
+                _boundaries.Add(index + 1);
+        }
+
+        /// <summary>
+        /// Copies index metadata for an unchanged prefix and rebinds its slots to the owner.
+        /// </summary>
+        /// <remarks>
+        /// Requires a fresh indexer and a stable, exclusive end boundary in the source.
+        /// </remarks>
+        public void CopyPrefix(TokenizedTemplate source, int endIndex, CancellationToken cancellationToken)
+        {
+            _includes.Capacity = source.Includes.Count;
+            _blocks.Capacity = source.Blocks.Count;
+            _mixins.Capacity = source.TopLevelMixins.Count;
+            _boundaries.Capacity = source.IndexBoundaries.Count;
+
+            foreach (IncludeSlot include in source.Includes)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (include.Index < endIndex)
+                    _includes.Add(include with { Owner = _owner });
+            }
+
+            foreach (BlockSlot block in source.Blocks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (block.EndIndex <= endIndex)
+                    _blocks.Add(block with { Owner = _owner });
+            }
+
+            foreach (MixinSlot mixin in source.TopLevelMixins)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (mixin.EndIndex <= endIndex)
+                    _mixins.Add(mixin with { Owner = _owner });
+            }
+
+            // The prefix supplies the scan's starting boundary exactly once.
+            _boundaries.Clear();
+            foreach (int boundary in source.IndexBoundaries)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (boundary <= endIndex)
+                    _boundaries.Add(boundary);
+            }
+        }
+
+        /// <summary>
+        /// Copies index metadata for an unchanged suffix, rebinding and shifting its slots into the owner.
+        /// </summary>
+        /// <remarks>
+        /// A nonempty suffix requires stable source and target boundaries at its start.
+        /// </remarks>
+        public void CopySuffix(TokenizedTemplate source, int startIndex, int delta, CancellationToken cancellationToken)
+        {
+            foreach (IncludeSlot include in source.Includes)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (include.Index >= startIndex)
+                    _includes.Add
+                    (
+                        include with
+                        {
+                            Owner = _owner,
+                            StartIndex = include.StartIndex + delta,
+                            Index = include.Index + delta
+                        }
+                    );
+            }
+
+            foreach (BlockSlot block in source.Blocks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (block.StartIndex >= startIndex)
+                    _blocks.Add
+                    (
+                        block with
+                        {
+                            Owner = _owner,
+                            StartIndex = block.StartIndex + delta,
+                            EndIndex = block.EndIndex + delta
+                        }
+                    );
+            }
+
+            foreach (MixinSlot mixin in source.TopLevelMixins)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (mixin.StartIndex >= startIndex)
+                    _mixins.Add
+                    (
+                        mixin with
+                        {
+                            Owner = _owner,
+                            StartIndex = mixin.StartIndex + delta,
+                            EndIndex = mixin.EndIndex + delta
+                        }
+                    );
+            }
+
+            foreach (int boundary in source.IndexBoundaries)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (boundary > startIndex)
+                    _boundaries.Add(boundary + delta);
+            }
+        }
+
+        /// <summary>
+        /// Gets whether indexing can resume later without retaining structural state.
+        /// </summary>
+        // A pending declaration must survive until its body is found or ruled out, even at top level.
+        public bool IsStable => _atTopLevel && _pendingBlock < 0 && _openBlocks.Count is 0 && _openMixin < 0;
+
+        /// <summary>
+        /// Consumes the completed indexes.
+        /// </summary>
+        /// <remarks>The indexer must not be reused afterward.</remarks>
+        public
+        (
+            ImmutableArray<IncludeSlot> Includes,
+            ImmutableArray<BlockSlot> Blocks,
+            ImmutableArray<MixinSlot> TopLevelMixins,
+            ImmutableArray<int> Boundaries
+        ) Build() =>
+            (_includes.DrainToImmutable(), _blocks.DrainToImmutable(), _mixins.DrainToImmutable(), _boundaries.DrainToImmutable());
+    }
+}

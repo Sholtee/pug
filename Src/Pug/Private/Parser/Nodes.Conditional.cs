@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -21,11 +22,10 @@ namespace Pug.Parser
     /// </summary>
     internal sealed record ConditionalNode(SourceSpan Source, IReadOnlyList<ConditionalBranch> Branches) : Node(Source)
     {
-        /// <summary>
-        /// Parses a conditional chain after its initial condition token has been consumed.
-        /// </summary>
-        public static ConditionalNode Parse(Parser parser, ConditionToken token)
+        #region Private
+        private static ConditionalNode ParseCore(Parser parser)
         {
+            ConditionToken token = parser.Consume<ConditionToken>();
             List<ConditionalBranch> branches =
             [
                 new ConditionalBranch
@@ -71,5 +71,19 @@ namespace Pug.Parser
 
             return new ConditionalNode(token.SourceSpan, branches);
         }
+        #endregion
+
+        /// <summary>
+        /// Identifies branches belonging to an abandoned conditional.
+        /// </summary>
+        public static bool IsDependentBranch(Token token) => token is ElseToken or ElseIfToken;
+
+        /// <summary>
+        /// Parses a conditional chain, recovering from failure at its opening token.
+        /// </summary>
+        /// <param name="parser">The parser positioned at the conditional construct.</param>
+        /// <param name="result">The parsed conditional on success, or null after recovery.</param>
+        /// <returns>Whether the conditional was parsed successfully.</returns>
+        public static bool TryParse(Parser parser, [NotNullWhen(true)] out ConditionalNode? result) => parser.TryParseWithRecovery(ParseCore, IsDependentBranch, out result);
     }
 }

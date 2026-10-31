@@ -22,7 +22,6 @@ namespace Pug.Parser.Tests
 {
     using Compilation;
     using Composition;
-    using Exceptions;
     using Lexer;
 
     [TestFixture]
@@ -108,31 +107,32 @@ namespace Pug.Parser.Tests
 
         private static JsonNode? CreateSnapshot(string pugFile)
         {
-            try
+            DiagnosticBag diagnostics = new();
+            ComposedTemplate composition = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory, diagnostics);
+            if (!Parser.TryParse(composition, diagnostics, out Document? document))
             {
-                ComposedTemplate template = TemplateComposer.Compose(pugFile, CompilationOptions.Default.SourceFactory).Template;
-                return JsonSerializer.SerializeToNode(Parser.Parse(template), s_serializerOptions);
+                Assert.That(document, Is.Null);
+                Assert.That(diagnostics.HasErrors, Is.True);
+                return JsonSerializer.SerializeToNode
+                (
+                    diagnostics.Select
+                    (
+                        static diagnostic => new
+                        {
+                            diagnostic.Message,
+                            Severity = diagnostic.Severity.ToString(),
+                            Origin = diagnostic.Origin.ToString(),
+                            diagnostic.Location,
+                            diagnostic.Document
+                        }
+                    ),
+                    s_serializerOptions
+                );
             }
-#pragma warning disable CA1031
-            catch (Exception exception)
-#pragma warning restore CA1031
-            {
-                JsonObject result = new()
-                {
-                    [c_typeName] = exception.GetType().FullName,
-                    [nameof(Exception.Message)] = exception.Message
-                };
 
-                if (exception is SourceException sourceException)
-                {
-                    SourceDiagnostic diagnostic = sourceException.Diagnostics[0];
-                    result[nameof(Exception.Message)] = diagnostic.Message;
-                    result[nameof(SourceDiagnostic.Location)] = JsonSerializer.SerializeToNode(diagnostic.Location, s_serializerOptions);
-                    result[nameof(SourceDiagnostic.Document)] = JsonSerializer.SerializeToNode(diagnostic.Document, s_serializerOptions);
-                }
-
-                return result;
-            }
+            Assert.That(document, Is.Not.Null);
+            Assert.That(diagnostics.HasErrors, Is.False);
+            return JsonSerializer.SerializeToNode(document, s_serializerOptions);
         }
 
         private static string Serialize(JsonNode? snapshot) => snapshot?.ToJsonString(s_serializerOptions) ?? "null";
@@ -144,13 +144,13 @@ namespace Pug.Parser.Tests
             {
                 foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Parser", "PugFiles"), "*.pug").OrderBy(static file => file, StringComparer.Ordinal))
                 {
-                    yield return new TestCaseData(pugFile).SetName(nameof(Parse) + $"({Path.GetFileName(pugFile)})");
+                    yield return new TestCaseData(pugFile).SetName(nameof(TryParse_ShouldMatchSnapshot) + $"({Path.GetFileName(pugFile)})");
                 }
             }
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void Parse(string pugFile)
+        public void TryParse_ShouldMatchSnapshot(string pugFile)
         {
             JsonNode?
                 actual = CreateSnapshot(pugFile),

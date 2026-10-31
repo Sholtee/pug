@@ -11,17 +11,17 @@ namespace Pug.Lexer
     /// <example><code><![CDATA[a#main-link]]></code></example>
     internal sealed record IdToken : ValueToken
     {
-        public static bool TryTokenize(LexerState state, out IdToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out IdToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (source.Peek(0) is not '#')
-                return false;
+                return TokenizationResult.NoMatch;
 
             int nameLength = source.Skip(1, c_nameCharacters);
             if (nameLength is 0)
-                return false;
+                return TokenizationResult.NoMatch;
 
             token = new IdToken
             {
@@ -34,7 +34,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

@@ -12,6 +12,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using NUnit.Framework;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
+
 namespace Pug.SourceGeneration.Tests
 {
     internal sealed partial class PugSourceGeneratorTests
@@ -56,6 +58,9 @@ namespace Pug.SourceGeneration.Tests
                 case "include":
                     dependency = new(VirtualPath("Fragment.pug"), "p Before");
                     return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.pug"), dependency, other];
+                case "raw include":
+                    dependency = new(VirtualPath("Fragment.txt"), "p Before");
+                    return [new MemoryAdditionalText(VirtualPath("Entry.pug"), "include Fragment.txt"), dependency, other];
                 case "nested include":
                     dependency = new(VirtualPath("Leaf.pug"), "p Before");
                     return
@@ -145,7 +150,7 @@ namespace Pug.SourceGeneration.Tests
             GeneratorDriver driver = CreateTrackedDriver([entry, unused]).RunGenerators(compilation);
             TemplateGeneration original = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
             Dictionary<string, string> sources = GeneratedSources(driver);
-            ImmutableArray<Diagnostic> diagnostics = driver.GetRunResult().Diagnostics;
+            ImmutableArray<RoslynDiagnostic> diagnostics = driver.GetRunResult().Diagnostics;
 
             driver = change switch
             {
@@ -172,6 +177,7 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("include")]
         [TestCase("nested include")]
         [TestCase("layout")]
+        [TestCase("raw include")]
         public static void PugSourceGenerator_ReferencedFileEditShouldRegenerateOnlyDependentTemplate(string dependencyKind)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
@@ -291,7 +297,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified).IsLowered, Is.False);
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
-                    Assert.That(driver.GetRunResult().Diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { dependencyKind is "entry" ? "PUG002" : "PUG003" }));
+                    Assert.That(driver.GetRunResult().Diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { dependencyKind is "entry" ? "PUG902" : "PUG903" }));
                     Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(other), "Pug.Templates.Export.Other.g.cs", c_metadataName }));
                 }
             );
@@ -357,7 +363,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified).IsLowered, Is.False);
-                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG003"));
+                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG903"));
                     Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(other), "Pug.Templates.Export.Other.g.cs", c_metadataName }));
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
                 }

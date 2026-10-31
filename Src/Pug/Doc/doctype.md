@@ -18,12 +18,19 @@ doctype custom stuff
 <!DOCTYPE custom stuff>
 ```
 
+Declare the doctype in the entry template or, when using inheritance, in the
+root layout. Included PUG templates must omit doctype declarations; an included
+template that inherits a layout with a doctype is also rejected.
+
 ## Document-sensitive markup
 
 Element closing and Boolean attributes depend on the selected document mode.
-`doctype html`, or a static root `html` element when no doctype is declared,
-selects terse HTML. Other doctypes use non-terse markup, while `doctype xml`
-selects XML behavior.
+`doctype html`, or a statically named `html` element as the first root node when
+no doctype is declared, selects terse HTML. Other doctypes use non-terse markup,
+while `doctype xml` selects XML behavior.
+
+HTML inference applies to the complete composed template and does not insert a
+doctype declaration into the output.
 
 | Construct | HTML | Non-terse | XML |
 | --- | --- | --- | --- |

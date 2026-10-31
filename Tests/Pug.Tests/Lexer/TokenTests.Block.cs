@@ -3,7 +3,6 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.IO;
 
 using NUnit.Framework;
@@ -18,79 +17,91 @@ namespace Pug.Lexer.Tests
         [TestCase("prepend content", "content", BlockMode.Prepend)]
         [TestCase("block append content", "content", BlockMode.Append)]
         [TestCase("block prepend content", "content", BlockMode.Prepend)]
+        [TestCase("block   content", "content", BlockMode.Replace)]
+        [TestCase("block  append  content", "content", BlockMode.Append)]
+        [TestCase("block  prepend  content", "content", BlockMode.Prepend)]
         [TestCase("block content  ", "content", BlockMode.Replace)]
+        [TestCase("block content \t ", "content", BlockMode.Replace)]
+        [TestCase("block content-name_1", "content-name_1", BlockMode.Replace)]
+        [TestCase("block append", "append", BlockMode.Replace)]
+        [TestCase("block prepend", "prepend", BlockMode.Replace)]
+        [TestCase("block append \t ", "append", BlockMode.Replace)]
+        [TestCase("block prepend \t ", "prepend", BlockMode.Replace)]
+        [TestCase("block appendix", "appendix", BlockMode.Replace)]
+        [TestCase("block prepended", "prepended", BlockMode.Replace)]
         public static void TryTokenize_ShouldReturnBlockToken(string input, string name, BlockMode mode)
         {
             using SourceReader source = new(new StringReader(input));
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new BlockToken
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
+            SourceLocation end = new(1, input.Length + 1);
+
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
+                    Assert.That
                     (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, input.Length + 1)
-                    ),
-                    Value = name,
-                    Mode = mode
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
-            Assert.That(source.Peek(0), Is.EqualTo(-1));
+                        token,
+                        Is.EqualTo(new BlockToken
+                        {
+                            SourceSpan = new(null, new SourceLocation(1, 1), end),
+                            Value = name,
+                            Mode = mode
+                        })
+                    );
+                    Assert.That(source.Location, Is.EqualTo(end));
+                }
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopAfterBlockName()
+        [TestCase(" extra")]
+        [TestCase("\textra")]
+        [TestCase(" // comment")]
+        [TestCase("// comment")]
+        [TestCase("/other")]
+        [TestCase("\rnext")]
+        [TestCase(" \t\rnext")]
+        [TestCase("\nnext")]
+        [TestCase("\r\nnext")]
+        public static void TryTokenize_ShouldStopAfterBlockName(string remainder)
         {
-            const string c_input = "block content extra";
-            int tokenEnd = c_input.IndexOf(" extra", StringComparison.Ordinal);
+            const string c_block = "block content";
+            using SourceReader source = new(new StringReader(c_block + remainder));
 
-            using SourceReader source = new(new StringReader(c_input));
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
+            SourceLocation end = new(1, c_block.Length + 1);
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new BlockToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, tokenEnd + 1)
-                    ),
-                    Value = "content",
-                    Mode = BlockMode.Replace
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 6).ToString(), Is.EqualTo(" extra"));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(end));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, remainder.Length).ToString(), Is.EqualTo(remainder));
+                }
+            );
         }
 
-        [Test]
-        public static void TryTokenize_ShouldStopBeforeInlineComment()
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryTokenize_ShouldConsumeTrailingWhitespace(string lineBreak)
         {
-            const string c_input = "block content // comment";
-            int tokenEnd = c_input.IndexOf(" // comment", StringComparison.Ordinal);
+            const string c_block = "block content \t ";
+            using SourceReader source = new(new StringReader(c_block + lineBreak));
 
-            using SourceReader source = new(new StringReader(c_input));
+            Token token = AssertTokenizes<BlockToken>(CreateStateFor(source));
+            SourceLocation end = new(1, c_block.Length + 1);
 
-            Token token = AssertTokenizes<BlockToken>(new LexerState(source));
-            Assert.That(
-                token,
-                Is.EqualTo(new BlockToken
+            Assert.Multiple
+            (
+                () =>
                 {
-                    SourceSpan = new
-                    (
-                        null,
-                        new SourceLocation(1, 1),
-                        new SourceLocation(1, tokenEnd + 1)
-                    ),
-                    Value = "content",
-                    Mode = BlockMode.Replace
-                }));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, tokenEnd + 1)));
-            Assert.That(source.Read(0, 11).ToString(), Is.EqualTo(" // comment"));
+                    Assert.That(token.SourceSpan.End, Is.EqualTo(end));
+                    Assert.That(source.Location, Is.EqualTo(end));
+                    Assert.That(source.Read(0, lineBreak.Length).ToString(), Is.EqualTo(lineBreak));
+                }
+            );
         }
 
         [TestCase("")]
@@ -101,33 +112,25 @@ namespace Pug.Lexer.Tests
         [TestCase("prepend")]
         [TestCase("prepend ")]
         [TestCase("block\tcontent")]
+        [TestCase("append\tcontent")]
+        [TestCase("prepend\tcontent")]
+        [TestCase("block \ncontent")]
+        [TestCase("block /comment")]
+        [TestCase("append /comment")]
+        [TestCase("prepend /comment")]
+        [TestCase("blocks content")]
+        [TestCase("appendix content")]
+        [TestCase("prepended content")]
+        [TestCase("Block content")]
+        [TestCase("Append content")]
+        [TestCase("Prepend content")]
+        [TestCase(" block content")]
         [TestCase("content")]
         public static void TryTokenize_ShouldRejectNonBlockToken(string input)
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertRejects<BlockToken>(new LexerState(source));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-        }
-
-        [Test]
-        public static void WriteTo_ShouldRejectUnsupportedMode()
-        {
-            using StringWriter output = new();
-            SourceLocation location = new(1, 1);
-            BlockToken token = new()
-            {
-                SourceSpan = new
-                (
-                    null,
-                    location,
-                    location
-                ),
-                Value = "content",
-                Mode = (BlockMode) int.MaxValue
-            };
-
-            Assert.Throws<NotSupportedException>(() => token.WriteTo(new TokenWriter(output)));
+            AssertRejects<BlockToken>(CreateStateFor(source));
         }
     }
 }

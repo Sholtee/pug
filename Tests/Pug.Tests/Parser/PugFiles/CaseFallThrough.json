@@ -28,6 +28,7 @@
                   "Source": "CaseFallThrough.pug@3:23-3:28"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "CaseFallThrough.pug@3:21-3:22"
             }
           ]
@@ -49,6 +50,7 @@
                   "Source": "CaseFallThrough.pug@4:14-4:21"
                 }
               ],
+              "IsHtmlVoidElement": false,
               "Source": "CaseFallThrough.pug@4:12-4:13"
             }
           ]

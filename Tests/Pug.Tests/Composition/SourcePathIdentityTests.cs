@@ -61,21 +61,47 @@ namespace Pug.Composition.Tests
 
         [TestCase(null)]
         [TestCase("")]
-        public static void Constructor_WithoutPathShouldHaveNoFileIdentity(string? path)
+        public static void Equals_ShouldMatchDefaultIdentityForMissingPaths(string? path)
         {
-            SourcePathIdentity identity = new(path);
+            SourcePathIdentity identity = new(path), empty = default;
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(identity.FilePath, Is.Null);
-                    Assert.That(identity.GetHashCode(), Is.Zero);
-                    Assert.That(identity.Equals(new SourcePathIdentity(path)), Is.False);
-                    Assert.That(identity.Equals(new SourcePathIdentity("Page.pug")), Is.False);
-                    Assert.That(new SourcePathIdentity("Page.pug").Equals(identity), Is.False);
+                    Assert.That(identity.Equals(empty), Is.True);
+                    Assert.That(empty.Equals(identity), Is.True);
+                    Assert.That(identity.Equals((object) empty), Is.True);
+                    Assert.That(identity.GetHashCode(), Is.EqualTo(empty.GetHashCode()));
                 }
             );
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public static void Equals_ShouldDistinguishMissingAndPhysicalPaths(string? path)
+        {
+            SourcePathIdentity missing = new(path), physical = new("Page.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(missing.Equals(physical), Is.False);
+                    Assert.That(physical.Equals(missing), Is.False);
+                }
+            );
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("Page.pug")]
+        public static void Equals_ShouldBeReflexive(string? path)
+        {
+            SourcePathIdentity identity = new(path);
+
+            Assert.That(identity.Equals(identity), Is.True);
         }
 
         [TestCase(null)]

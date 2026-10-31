@@ -7,7 +7,6 @@ using System.Collections.Generic;
 
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -18,31 +17,37 @@ namespace Pug.Lexer
     {
         // LayoutToken.TryTokenize calls this overload with the line indentation it read.
         // The concrete token is reached through the shared layout dispatcher, not registered separately.
-        public static bool TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
+        public static TokenizationResult TryTokenize(LexerState state, IList<Token> tokens, LineIndentation lineIndentation)
         {
             IndentationContext indentation = state.Indentation;
 
             if (indentation.CurrentIndent <= lineIndentation.Indents)
-                return false;
+                return TokenizationResult.NoMatch;
+
+            if (!indentation.ContainsIndent(lineIndentation.Indents))
+            {
+                (int lowerIndent, int upperIndent) = indentation.GetIndentBounds(lineIndentation.Indents);
+
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InconsistentIndentation,
+                    string.Format
+                    (
+                        Resources.Culture,
+                        Resources.IndentToken_InconsistentIndentation,
+                        lowerIndent,
+                        upperIndent
+                    ),
+                    state.Source.GetLocation(lineIndentation.PrefixLength),
+                    state.Source.Document
+                );
+                return TokenizationResult.Error;
+            }
 
             indentation.IndentCharacter ??= lineIndentation.IndentCharacter;
 
             for (int outdentLine = state.Source.Consume(lineIndentation.PrefixLength).Line; indentation.CurrentIndent > lineIndentation.Indents; indentation.PopIndent())
             {
-                if (indentation.NextIndent < lineIndentation.Indents)
-                    throw new SourceException
-                    (
-                        string.Format
-                        (
-                            Resources.Culture,
-                            Resources.IndentToken_InconsistentIndentation,
-                            indentation.NextIndent,
-                            indentation.CurrentIndent
-                        ),
-                        state.Source.Location,
-                        state.Source.Document
-                    );
-
                 // Emit before popping so the span marks the indentation column being closed.
                 tokens.Add
                 (
@@ -59,7 +64,7 @@ namespace Pug.Lexer
                 );
             }
 
-            return true;
+            return TokenizationResult.Matched;
         }
     }
 }

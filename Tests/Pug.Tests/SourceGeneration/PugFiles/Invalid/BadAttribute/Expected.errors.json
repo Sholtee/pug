@@ -1,7 +1,7 @@
 [
   {
     "Phase": "Generator",
-    "Id": "PUG003",
+    "Id": "PUG903",
     "File": "SourceGeneration/PugFiles/Invalid/BadAttribute/Entry.pug",
     "Line": 2,
     "Column": 3

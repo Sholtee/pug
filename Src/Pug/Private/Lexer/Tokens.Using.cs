@@ -3,16 +3,16 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -23,38 +23,38 @@ namespace Pug.Lexer
         private const string c_keyword = "using";
 
         #region Private
-        private static NameSyntax ParseNamespace(SourceReader source, string value, int valueStart)
+        private static NameSyntax ParseNamespace(LexerState state, string value, int valueStart)
         {
-            NameSyntax name = SyntaxFactory.ParseName
-            (
-                value,
-                offset: 0,
-                consumeFullText: true
-            );
+            SourceReader source = state.Source;
+            NameSyntax name = SyntaxFactory.ParseName(value, offset: 0, consumeFullText: true);
+
+            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+                return name;
 
             int? errorOffset = name.IsMissing
                 ? 0
                 : name
                     .GetDiagnostics()
-                    .FirstOrDefault(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error)?
+                    .FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)?
                     .Location.SourceSpan.Start;
 
             if (errorOffset is { } offset)
             {
-                if (offset is 0 && name.Span.End > 0)
-                {
-                    ReadOnlySpan<char> trailingValue = value.AsSpan(name.Span.End);
-                    int trailingTokenOffset = name.Span.End + trailingValue.Length - trailingValue.TrimStart().Length;
-
-                    // Roslyn may attach an unexpected trailing token as skipped trivia and
-                    // report the diagnostic on the valid expression at offset zero. Point at
-                    // the first non-whitespace character after that parsed expression instead.
-                    if (trailingTokenOffset < value.Length)
-                        offset = trailingTokenOffset;
-                }
-
-                throw new SourceException
+                // Roslyn may report an unexpected trailing token on the valid name.
+                // Use the skipped token's span so preceding C# comments are ignored.
+                if
                 (
+                    offset == name.SpanStart &&
+                    name
+                        .GetTrailingTrivia()
+                        .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
+                        .GetStructure() is SkippedTokensTriviaSyntax skippedTokens
+                )
+                    offset = skippedTokens.Tokens[0].SpanStart;
+
+                state.Diagnostics.AddLexerError
+                (
+                    DiagnosticCode.InvalidNamespace,
                     Resources.UsingToken_InvalidNamespace,
                     // Adding start converts the selected input-relative offset to a SourceReader offset.
                     source.GetLocation(valueStart + offset),
@@ -66,19 +66,19 @@ namespace Pug.Lexer
         }
         #endregion
 
-        public static bool TryTokenize(LexerState state, out UsingToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out UsingToken token)
         {
-            token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
-                return false;
-
-            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+            {
+                token = null!;
+                return TokenizationResult.NoMatch;
+            }
 
             token = new UsingToken
             {
-                Value = ParseNamespace(source, value, valueStart),
+                Value = ParseNamespace(state, value, valueStart),
                 SourceSpan = new
                 (
                     source.Document,
@@ -87,7 +87,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)

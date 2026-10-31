@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.IO;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -12,215 +13,729 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Exceptions;
     using Properties;
 
     [TestFixture]
-    internal sealed class ExpressionTokenTests
+    internal sealed class ExpressionTokenTests : TokenTest
     {
+        // Roslyn recovers malformed input with a missing node or final token instead of discarding it.
+        [TestCase("")]
+        [TestCase(" \t")]
+        [TestCase("model.")]
+        [TestCase("items[0")]
+        public static void ReadLineExpression_ShouldRetainMalformedSyntax(string expressionText)
+        {
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+
+            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+
+            Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+        }
+
+        [TestCase("", 7)]
+        [TestCase(" \t", 9)]
+        [TestCase("model.", 13)]
+        [TestCase("items[0", 14)]
+        public static void ReadLineExpression_ShouldLocateMalformedSyntax(string expressionText, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        [TestCase("")]
+        [TestCase("items[0")]
+        [TestCase("name extra")]
+        public static void ReadLineExpression_ShouldStopAtMalformedLineEnd(string expressionText)
+        {
+            string input = "value=" + expressionText;
+            using SourceReader source = new(new StringReader(input + "\nnext"));
+
+            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+
+            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+        }
+
+        // Unexpected trailing tokens survive as skipped trivia on the parsed expression.
+        [TestCase("name extra")]
+        [TestCase("name \t extra")]
+        public static void ReadLineExpression_ShouldRetainTrailingTokens(string expressionText)
+        {
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+
+            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression.Syntax.ContainsSkippedText, Is.True);
+                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
+                }
+            );
+        }
+
+        // Roslyn reports the valid prefix; the lexer must point at the first unexpected token instead.
+        [TestCase("name extra", 12)]
+        [TestCase("name \t extra", 14)]
+        public static void ReadLineExpression_ShouldLocateTrailingToken(string expressionText, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+        }
+
+        // An invalid literal starts at offset zero even when harmless whitespace follows it.
+        [TestCase("'multiple characters'")]
+        [TestCase("'multiple characters' \t")]
+        public static void ReadLineExpression_ShouldKeepLeadingErrorLocation(string expressionText)
+        {
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+        }
+
+        // Replacing the continuation marker with one space must preserve all source offsets.
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void ReadLineExpression_ShouldPreserveContinuedSourceSpan(string lineBreak)
+        {
+            string expressionText = $"items +`{lineBreak}    other.";
+            using SourceReader source = new(new StringReader("value=" + expressionText));
+
+            ExpressionToken.ReadLineExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText.Replace('`', ' ')));
+                    Assert.That(expression.SourceSpan!.Value.Start, Is.EqualTo(new SourceLocation(1, 7)));
+                    Assert.That(expression.SourceSpan!.Value.End, Is.EqualTo(new SourceLocation(2, 11)));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void ReadLineExpression_ShouldLocateContinuedError(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader($"value=items +`{lineBreak}    other."));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadLineExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
+        }
+
+        // Colons inside C# remain part of the expression; only the PUG expansion colon ends it.
+        [TestCase("ready")]
+        [TestCase("enabled ? first : second")]
+        [TestCase("Select(\"a:b\")")]
+        public static void ReadBlockExpression_ShouldStopAtInlineExpansion(string expressionText)
+        {
+            const string c_prefix = "value=", c_separator = " \t";
+            string input = $"{c_prefix}{expressionText}{c_separator}: p content";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadBlockExpression(state, c_prefix.Length, out CSharpSyntax<ExpressionSyntax> expression, out int tokenEnd);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression.ToFullString(), Is.EqualTo(expressionText));
+                    Assert.That(tokenEnd, Is.EqualTo(c_prefix.Length + expressionText.Length + c_separator.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
+
+        // An apparent expansion after malformed syntax or trailing text belongs to the malformed header.
+        [TestCase("")]
+        [TestCase("items[0")]
+        [TestCase("model.: p content")]
+        [TestCase("ready next: p content")]
+        [TestCase("ready \t next: p content")]
+        public static void ReadBlockExpression_ShouldStopAtMalformedLineEnd(string headerText)
+        {
+            string input = "value=" + headerText;
+            using SourceReader source = new(new StringReader(input + "\nnext"));
+
+            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+
+            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+        }
+
+        // Missing C# tokens remain represented in the recovered block-header syntax.
+        [TestCase("")]
+        [TestCase("items[0")]
+        [TestCase("model.: p content")]
+        public static void ReadBlockExpression_ShouldRetainMalformedSyntax(string headerText)
+        {
+            using SourceReader source = new(new StringReader("value=" + headerText));
+
+            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+
+            Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+        }
+
+        [TestCase("", 7)]
+        [TestCase("items[0", 14)]
+        [TestCase("model.: p content", 13)]
+        public static void ReadBlockExpression_ShouldLocateMalformedSyntax(string headerText, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader("value=" + headerText));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        [TestCase("ready next: p content", 13)]
+        [TestCase("ready \t next: p content", 15)]
+        public static void ReadBlockExpression_ShouldLocateTrailingToken(string headerText, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader("value=" + headerText));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        // Recovery consumes the malformed remainder but retains the successfully parsed prefix.
+        [Test]
+        public static void ReadBlockExpression_ShouldRetainValidPrefix()
+        {
+            using SourceReader source = new(new StringReader("value=ready next: p content"));
+
+            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out CSharpSyntax<ExpressionSyntax> expression, out _);
+
+            Assert.That(expression.ToFullString(), Is.EqualTo("ready"));
+        }
+
+        // A malformed continuation consumes an apparent expansion but not the following statement.
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void ReadBlockExpression_ShouldStopAtMalformedContinuationEnd(string lineBreak)
+        {
+            string input = $"value=ready &&`{lineBreak}    other.: p content";
+            using SourceReader source = new(new StringReader(input + lineBreak + "next"));
+
+            ExpressionToken.ReadBlockExpression(CreateStateFor(source), 6, out _, out int tokenEnd);
+
+            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void ReadBlockExpression_ShouldLocateContinuedError(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader($"value=ready &&`{lineBreak}    other.: p content"));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.ReadBlockExpression(state, 6, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
+        }
+
+        // A recognized terminator makes malformed syntax recoverable as an expression token.
+        [TestCase("")]
+        [TestCase("model.")]
+        [TestCase("items +")]
+        public static void TryReadExpression_ShouldRecoverBeforeTerminator(string expressionText)
+        {
+            using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
+
+            bool result = ExpressionToken.TryReadExpression(CreateStateFor(source), 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Assert.That(expression, Is.Not.Null);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.True);
+                    Assert.That(expression!.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
+                    Assert.That(tokenEnd, Is.EqualTo(expressionText.Length + 3));
+                }
+            );
+        }
+
+        [TestCase("", 3)]
+        [TestCase("model.", 9)]
+        [TestCase("items +", 10)]
+        public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.TryReadExpression(state, 2, '}', out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
         [TestCase(" ")]
         [TestCase("\t")]
         [TestCase(" \t")]
-        public static void ReadExpression_ShouldExcludeTrailingSeparatorWhitespaceFromTokenEndAtNonZeroOffset(string separatorWhitespace)
+        public static void TryReadExpression_ShouldExcludeSeparatorWhitespace(string separatorWhitespace)
         {
             const string c_expression = "(await GetClassAsync()).Value";
             string input = $"class={c_expression}{separatorWhitespace}next";
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, start, consumeFullText: false, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
-            Assert.That(tokenEnd, Is.EqualTo(start + c_expression.Length));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(tokenEnd, Is.EqualTo(start + c_expression.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldReadCSharpStringLiteral()
+        public static void TryReadExpression_ShouldReadCSharpStringLiteral()
         {
             const string c_expression = "\"She said \\\"hi\\\"\"";
             string input = $"title={c_expression} next";
             int start = input.IndexOf(c_expression, StringComparison.Ordinal);
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, start, consumeFullText: false, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
-            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" next", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
-        [Test]
-        public static void ReadExpression_ShouldReadSimpleExpression()
+        [TestCase("model.Item, next", "model.Item", false)]
+        [TestCase("model.Value + other", "model.Value + other", true)]
+        public static void TryReadExpression_ShouldReadValidExpression(string input, string expectedExpression, bool consumeFullText)
         {
-            const string
-                c_expression = "model.Item",
-                c_input = c_expression + ", next";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
 
-            using SourceReader source = new(new StringReader(c_input));
-            LexerState state = new(source);
-
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 0, consumeFullText: false, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
-            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
-        }
-
-        [Test]
-        public static void ReadExpression_ShouldReadComplexExpression()
-        {
-            const string c_expression = "model.Value + other";
-            using SourceReader source = new(new StringReader(c_expression));
-            LexerState state = new(source);
-
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 0, consumeFullText: true, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(c_expression));
-            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expectedExpression));
+                    Assert.That(tokenEnd, Is.EqualTo(expectedExpression.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void ReadExpression_ShouldReadExplicitlyContinuedLines(string lineBreak)
+        public static void TryReadExpression_ShouldReadExplicitlyContinuedLines(string lineBreak)
         {
             string
                 expression = $"items.Count > 0`{lineBreak}    && items[0] is not null`{lineBreak}    && enabled",
                 input = $"{expression}{lineBreak}, next";
 
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 0, consumeFullText: false, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
-            Assert.That(tokenEnd, Is.EqualTo(expression.Length));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expression.Replace('`', ' ')));
+                    Assert.That(tokenEnd, Is.EqualTo(expression.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void ReadExpression_ShouldConsumeFullLineAndTrimOuterWhitespaceTrivia(string lineBreak)
+        public static void TryReadExpression_ShouldStopAtUncontinuedLineBreak(string lineBreak)
         {
-            const string c_expression = " \titems \t";
+            const string c_expression = "items";
             using SourceReader source = new(new StringReader(c_expression + lineBreak + "next"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 0, consumeFullText: true, out int tokenEnd);
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(c_expression));
+                    Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
 
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo("items"));
-            Assert.That(tokenEnd, Is.EqualTo(c_expression.Length));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        // Both modes trim the syntax, while full-text parsing still consumes trailing whitespace.
+        [TestCase(false, 7)]
+        [TestCase(true, 9)]
+        public static void TryReadExpression_ShouldTrimOuterWhitespace(bool consumeFullText, int expectedEnd)
+        {
+            using SourceReader source = new(new StringReader(" \titems \t"));
+            LexerState state = CreateStateFor(source);
+
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo("items"));
+                    Assert.That(tokenEnd, Is.EqualTo(expectedEnd));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void ReadExpression_ShouldRequireContinuationMarkerImmediatelyBeforeLineBreak(string lineBreak)
+        public static void TryReadExpression_ShouldRejectWhitespaceAfterContinuationMarker(string lineBreak)
         {
             const string c_firstLine = "items.Count > 0` ";
             using SourceReader source = new(new StringReader(c_firstLine + lineBreak + "&& enabled"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            SourceException error = Assert.Throws<SourceException>
+            bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
             (
-                () => ExpressionToken.ReadExpression(state, 0, consumeFullText: true, out _)
-            )!;
-
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldRejectTrailingTokensWhenConsumingFullLine()
+        public static void TryReadExpression_ShouldRejectTrailingTokensInFullLine()
         {
             using SourceReader source = new(new StringReader("items next"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            SourceException error = Assert.Throws<SourceException>
+            bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
             (
-                () => ExpressionToken.ReadExpression(state, 0, consumeFullText: true, out _)
-            )!;
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+                }
+            );
+        }
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
+        [TestCase("", 0, 1)]
+        [TestCase(" \t", 0, 3)]
+        [TestCase("items[0", 0, 8)]
+        [TestCase("model.", 0, 7)]
+        [TestCase("return", 0, 1)]
+        [TestCase("'multiple characters'", 0, 1)]
+        [TestCase("(items\nnext)", 0, 7)]
+        [TestCase("value=model.", 6, 13)]
+        [TestCase("value=return", 6, 7)]
+        public static void TryReadExpression_ShouldRejectInvalidCSharp(string input, int start, int expectedColumn)
+        {
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            bool result = ExpressionToken.TryReadExpression(state, start, consumeFullText: false, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
+                }
+            );
+        }
+
+        // Continued-line diagnostics must point back to the original source.
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldLocateContinuedLineExpressionError(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other."));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldLocateContinuedErrorBeforeTerminator(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other.}"));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.TryReadExpression(state, 6, '}', out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
+                }
+            );
+        }
+
+        // The closer remains recognizable even after a malformed continued expression.
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldRecoverContinuedExpression(string lineBreak)
+        {
+            string input = "value=items +`" + lineBreak + "    other.}";
+            using SourceReader source = new(new StringReader(input));
+
+            bool result = ExpressionToken.TryReadExpression(CreateStateFor(source), 6, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.True);
+                    Assert.That(expression, Is.Not.Null);
+                    Assert.That(tokenEnd, Is.EqualTo(input.Length));
+                }
+            );
+        }
+
+        [TestCase("items")]
+        [TestCase("return")]
+        public static void TryReadExpression_ShouldPreserveReaderPositionForLineExpression(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, consumeFullText: false, out _, out _);
+
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
-        [TestCase("", 1)]
-        [TestCase(" \t", 3)]
-        [TestCase("items[0", 8)]
-        [TestCase("model.", 7)]
-        [TestCase("return", 1)]
-        [TestCase("'multiple characters'", 1)]
-        [TestCase("(items\nnext)", 7)]
-        public static void ReadExpression_ShouldThrowForInvalidCSharp(string input, int expectedColumn)
+        [TestCase("items}")]
+        [TestCase("items")]
+        public static void TryReadExpression_ShouldPreserveReaderPositionForTerminatedExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
 
-            SourceException error = Assert.Throws<SourceException>
-            (
-                () => ExpressionToken.ReadExpression(state, 0, consumeFullText: false, out _)
-            )!;
+            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, '}', out _, out _);
 
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }
 
         [Test]
-        public static void ReadExpression_ShouldThrowForReservedKeywordBeforeTerminator()
+        public static void TryReadExpression_ShouldRejectReservedKeywordBeforeTerminator()
         {
             using SourceReader source = new(new StringReader("return}"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            SourceException error = Assert.Throws<SourceException>
+            bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
             (
-                () => ExpressionToken.ReadExpression(state, 0, '}', out _)
-            )!;
-
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                }
+            );
         }
 
         [TestCase("true")]
         [TestCase("null")]
         [TestCase("int.MaxValue")]
         [TestCase("this.Value")]
-        public static void ReadExpression_ShouldAllowReservedKeywordsInValidExpressions(string input)
+        public static void TryReadExpression_ShouldAcceptKeywordExpressions(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 0, consumeFullText: true, out int tokenEnd);
-
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(input));
-            Assert.That(tokenEnd, Is.EqualTo(input.Length));
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(input));
+                    Assert.That(tokenEnd, Is.EqualTo(input.Length));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldReadUntilExpectedTerminator()
+        public static void TryReadExpression_ShouldReadUntilTerminator()
         {
             const string c_value = " new { Text = \"not }\" } ";
             string input = $"#{{{c_value}}} tail";
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> expression = ExpressionToken.ReadExpression(state, 2, '}', out int tokenEnd);
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression!.Syntax.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
+                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
 
-            Assert.That(expression.Syntax.ToFullString(), Is.EqualTo("new { Text = \"not }\" }"));
-            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        [TestCase("$\"{new { Text = \"}\" }.Text}\"")]
+        [TestCase("@\"a\"\"}b\"")]
+        [TestCase("\"\"\"literal } text\"\"\"")]
+        public static void TryReadExpression_ShouldKeepStringBracesInsideExpression(string inputExpression)
+        {
+            string input = inputExpression + "} tail";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression!.Syntax.ToFullString(), Is.EqualTo(inputExpression));
+                    Assert.That(tokenEnd, Is.EqualTo(inputExpression.Length + 1));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [TestCase("\n")]
         [TestCase("\r\n")]
-        public static void ReadExpression_ShouldReadContinuedLineBeforeExpectedTerminator(string lineBreak)
+        public static void TryReadExpression_ShouldReadContinuationBeforeTerminator(string lineBreak)
         {
             const string
                 c_firstLine = "items.Count > 0`",
@@ -232,64 +747,144 @@ namespace Pug.Lexer.Tests
                 expected = "items.Count > 0 " + lineBreak + c_secondLine;
 
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 2, '}', out int tokenEnd);
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo(expected));
+                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
 
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo(expected));
-            Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        [TestCase("\n", '}')]
+        [TestCase("\r\n", '}')]
+        [TestCase("\n", ')')]
+        [TestCase("\r\n", ')')]
+        public static void TryReadExpression_ShouldReadIndentedTerminatorAfterContinuation(string lineBreak, char terminator)
+        {
+            string input = "value`" + lineBreak + "  " + terminator + " tail";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 0, terminator, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(expression!.Syntax.ToString(), Is.EqualTo("value"));
+                    Assert.That(tokenEnd, Is.EqualTo(input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldAllowWhitespacesBeforeTerminator()
+        public static void TryReadExpression_ShouldAllowWhitespaceBeforeTerminator()
         {
             const string
                 c_expression = "  expression    ",
                 c_input = "(" + c_expression + ") tail";
 
             using SourceReader source = new(new StringReader(c_input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            CSharpSyntax<ExpressionSyntax> value = ExpressionToken.ReadExpression(state, 1, ')', out int tokenEnd);
+            Assert.That
+            (
+                ExpressionToken.TryReadExpression(state, 1, ')', out CSharpSyntax<ExpressionSyntax>? value, out int tokenEnd),
+                Is.True
+            );
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(value!.Syntax.ToFullString(), Is.EqualTo("expression"));
+                    Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
+                    Assert.That(state.Diagnostics.Count, Is.Zero);
+                }
+            );
+        }
 
-            Assert.That(value.Syntax.ToFullString(), Is.EqualTo("expression"));
-            Assert.That(tokenEnd, Is.EqualTo(c_input.IndexOf(" tail", StringComparison.Ordinal)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldRejectTerminatorAfterUncontinuedLineBreak(string lineBreak)
+        {
+            string input = "value" + lineBreak + "  }";
+            using SourceReader source = new(new StringReader(input));
+            LexerState state = CreateStateFor(source);
+
+            bool result = ExpressionToken.TryReadExpression(state, 0, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 6)));
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldThrowWithoutExpectedTerminator()
+        public static void TryReadExpression_ShouldRejectMissingTerminator()
         {
             using SourceReader source = new(new StringReader("#{name"));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            SourceException error = Assert.Throws<SourceException>
+            bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
             (
-                () => ExpressionToken.ReadExpression(state, 2, '}', out _)
-            )!;
-
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 7)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
+                }
+            );
         }
 
         [Test]
-        public static void ReadExpression_ShouldThrowForInvalidExpressionBeforeExpectedTerminator()
+        public static void TryReadExpression_ShouldRejectUnexpectedTokenBeforeTerminator()
         {
             const string c_input = "#{name next}";
             using SourceReader source = new(new StringReader(c_input));
-            LexerState state = new(source);
+            LexerState state = CreateStateFor(source);
 
-            SourceException error = Assert.Throws<SourceException>
+            bool result = ExpressionToken.TryReadExpression(state, 2, '}', out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
             (
-                () => ExpressionToken.ReadExpression(state, 2, '}', out _)
-            )!;
-
-            Assert.That(error.Diagnostics[0].Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-            Assert.That(error.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 8)));
-            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+                () =>
+                {
+                    Assert.That(result, Is.False);
+                    Assert.That(expression, Is.Null);
+                    Assert.That(tokenEnd, Is.Zero);
+                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 8)));
+                }
+            );
         }
-
     }
 }

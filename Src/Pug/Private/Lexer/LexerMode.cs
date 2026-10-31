@@ -13,12 +13,12 @@ namespace Pug.Lexer
     /// <summary>
     /// Tries to extract one token of a concrete type.
     /// </summary>
-    internal delegate bool TryTokenizeDelegate<TToken>(LexerState state, out TToken token) where TToken : Token;
+    internal delegate TokenizationResult TryTokenizeDelegate<TToken>(LexerState state, out TToken token) where TToken : Token;
 
     /// <summary>
     /// Tries to extract a composite sequence of tokens.
     /// </summary>
-    internal delegate bool TryTokenizeCompositeDelegate(LexerState state, IList<Token> tokens);
+    internal delegate TokenizationResult TryTokenizeCompositeDelegate(LexerState state, IList<Token> tokens);
 
     /// <summary>
     /// Defines the ordered tokenization rules enabled in a lexer mode.
@@ -47,11 +47,13 @@ namespace Pug.Lexer
             {
                 if (field is null)
                 {
-                    IReadOnlyList<string> result = _registrations
-                        .SelectMany(static registration => registration.ExpectedTokenNames)
-                        .Distinct(StringComparer.Ordinal)
-                        .OrderBy(static tokenName => tokenName, StringComparer.Ordinal)
-                        .ToImmutableList();
+                    IReadOnlyList<string> result =
+                    [
+                        .._registrations
+                            .SelectMany(static registration => registration.ExpectedTokenNames)
+                            .Distinct(StringComparer.Ordinal)
+                            .OrderBy(static tokenName => tokenName, StringComparer.Ordinal)
+                    ];
 
                     if (!_registrations.IsReadOnly)
                         return result;
@@ -137,14 +139,15 @@ namespace Pug.Lexer
                 (
                     (state, tokens) =>
                     {
-                        if (!tryTokenize(state, out TToken token))
-                            return false;
+                        TokenizationResult result = tryTokenize(state, out TToken token);
 
-                        tokens.Add(token);
-                        return true;
+                        if (result is TokenizationResult.Matched)
+                            tokens.Add(token);
+
+                        return result;
                     },
                     next,
-                    expectedTokenNames.ToImmutableList()
+                    [.. expectedTokenNames]
                 )
             );
 
@@ -160,7 +163,10 @@ namespace Pug.Lexer
         /// <returns>This lexer mode.</returns>
         public LexerMode RegisterComposite(TryTokenizeCompositeDelegate tryTokenize, LexerMode next, params IReadOnlyList<string> expectedTokenNames)
         {
-            _registrations.Add(new Registration(tryTokenize, next, expectedTokenNames.ToImmutableList()));
+            _registrations.Add
+            (
+                new Registration(tryTokenize, next, [.. expectedTokenNames])
+            );
             return this;
         }
 
@@ -170,21 +176,27 @@ namespace Pug.Lexer
         /// </summary>
         /// <param name="state">The current lexer state.</param>
         /// <param name="tokens">The collection receiving the extracted token(s).</param>
-        /// <param name="nextMode">The mode enabled after a successful match.</param>
-        /// <returns><see langword="true"/> if a registration matched; otherwise, <see langword="false"/>.</returns>
-        public bool TryTokenize(LexerState state, IList<Token> tokens, out LexerMode nextMode)
+        /// <param name="nextMode">The mode enabled after a successful match; otherwise, <see langword="null"/>.</param>
+        /// <returns>
+        /// <see cref="TokenizationResult.Matched"/> if a registration matched,
+        /// <see cref="TokenizationResult.NoMatch"/> if none matched, or
+        /// <see cref="TokenizationResult.Error"/> if a registration reported an error.
+        /// </returns>
+        public TokenizationResult TryTokenize(LexerState state, IList<Token> tokens, out LexerMode nextMode)
         {
             foreach (Registration registration in _registrations)
             {
-                if (!registration.TryTokenize(state, tokens))
+                TokenizationResult result = registration.TryTokenize(state, tokens);
+
+                if (result is TokenizationResult.NoMatch)
                     continue;
 
-                nextMode = registration.NextMode;
-                return true;
+                nextMode = result is TokenizationResult.Matched ? registration.NextMode : null!;
+                return result;
             }
 
             nextMode = null!;
-            return false;
+            return TokenizationResult.NoMatch;
         }
     }
 }

@@ -5,7 +5,6 @@
 ********************************************************************************/
 namespace Pug.Lexer
 {
-    using Exceptions;
     using Properties;
 
     /// <summary>
@@ -16,18 +15,22 @@ namespace Pug.Lexer
     {
         private const string c_keyword = "extends";
 
-        public static bool TryTokenize(LexerState state, out ExtendsToken token)
+        public static TokenizationResult TryTokenize(LexerState state, out ExtendsToken token)
         {
             token = null!;
             SourceReader source = state.Source;
 
             if (!TryReadKeywordValue(source, c_keyword, out string value, out int valueStart, out int tokenEnd))
-                return false;
+                return TokenizationResult.NoMatch;
 
-            EnsureKeywordValueNotEmpty(source, c_keyword, value, valueStart);
+            if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
+                return TokenizationResult.Error;
 
             if (state.Indentation.CurrentIndent > 0)
-                throw new SourceException(Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
+            {
+                state.Diagnostics.AddLexerError(DiagnosticCode.ExtendsMustBeTopLevel, Resources.TemplateTokenReader_ExtendsMustBeTopLevel, source.Location, source.Document);
+                return TokenizationResult.Error;
+            }
 
             token = new ExtendsToken
             {
@@ -40,7 +43,7 @@ namespace Pug.Lexer
                 )
             };
 
-            return true;
+            return TokenizationResult.Matched;
         }
 
         public override void WriteTo(ITextOutput output)
