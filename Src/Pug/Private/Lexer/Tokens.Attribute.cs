@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -37,8 +38,7 @@ namespace Pug.Lexer
                 if (next != -1 && c_nameTerminators.IndexOf((char) next) < 0)
                     return false;
 
-                // Looking past the closing quote may have grown the source buffer.
-                name = source.Read(offset + 1, value.Length).ToString();
+                name = value.ToString();
                 offset += value.Length + 2;
             }
             else
@@ -54,7 +54,7 @@ namespace Pug.Lexer
             return true;
         }
 
-        private static TokenizationResult TryReadValue(LexerState state, ref int offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape)
+        private static bool TryReadOptionalValue(LexerState state, ref int offset, [NotNullWhen(true)] out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape)
         {
             SourceReader source = state.Source;
             int offsetAfterName = offset + source.Skip(offset, c_whitespaceCharacters);
@@ -74,20 +74,23 @@ namespace Pug.Lexer
                 default:
                     expression = CSharpSyntax.Empty;
                     mustEscape = false;
-                    return TokenizationResult.NoMatch;
+                    return true;
             }
 
             // TODO: Retain malformed values only when a C# aware boundary identifies the next
             // attribute or list closer without consuming them as part of the expression.
-            if (!TryReadExpression
+            if
             (
-                state,
-                offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
-                consumeFullText: false,
-                out expression!,
-                out offset
-            ))
-                return TokenizationResult.Error;
+                !TryReadExpression
+                (
+                    state,
+                    offsetAfterName + source.Skip(offsetAfterName, c_whitespaceCharacters),
+                    consumeFullText: false,
+                    out expression,
+                    out offset
+                )
+            )
+                return false;
 
             int next = source.Peek(offset);
 
@@ -102,10 +105,11 @@ namespace Pug.Lexer
                     source.GetLocation(offset),
                     source.Document
                 );
-                return TokenizationResult.Error;
+                expression = null;
+                return false;
             }
 
-            return TokenizationResult.Matched;
+            return true;
         }
         #endregion
 
@@ -131,7 +135,7 @@ namespace Pug.Lexer
             if (!TryReadName(source, ref offset, out string name, out char? nameQuote))
                 return TokenizationResult.NoMatch;
 
-            if (TryReadValue(state, ref offset, out CSharpSyntax<ExpressionSyntax> expression, out bool mustEscape) is TokenizationResult.Error)
+            if (!TryReadOptionalValue(state, ref offset, out CSharpSyntax<ExpressionSyntax>? expression, out bool mustEscape))
                 return TokenizationResult.Error;
 
             int trailingOffset = GetTrailingOffset(source, offset);
