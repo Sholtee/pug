@@ -34,21 +34,18 @@ namespace Pug.Composition.Tests
             Assert.That(dependencies, string.IsNullOrEmpty(filePath) ? Is.Empty : Is.EquivalentTo(new[] { source }));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        public static void TryAddReference_ShouldAcceptRepeatedPathlessSources(string? filePath)
+        [TestCase(false, null)]
+        [TestCase(true, null)]
+        [TestCase(true, "")]
+        public static void TryAddReference_ShouldAcceptRepeatedPathlessSources(bool hasDocument, string? filePath)
         {
             DiagnosticBag diagnostics = new();
             ReferenceValidator validator = new(diagnostics);
             HashSet<TemplateReference> dependencies = [];
-            TemplateReference source = new
-            (
-                new SourceDocument("Entry.pug", filePath)
-            );
+            TemplateReference source = new(hasDocument ? new SourceDocument("Entry.pug", filePath) : null);
 
             Assert.That(validator.TryAddReference(source, null, dependencies), Is.True);
             Assert.That(validator.TryAddReference(source, null, dependencies), Is.True);
-            Assert.That(validator.TryAddReference(default, null, dependencies), Is.True);
             Assert.That(diagnostics, Is.Empty);
         }
 

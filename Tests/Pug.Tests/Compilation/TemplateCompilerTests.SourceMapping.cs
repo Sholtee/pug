@@ -22,7 +22,7 @@ namespace Pug.Compilation.Tests
         #region Private
         private sealed record ExpectedDiagnostic(string? Code, string? Document, int? Line, int? Column);
 
-        private sealed record ExpectedResult(ExpectedDiagnostic[] Diagnostics, string LanguageVersion = "latest", bool IsParserError = false);
+        private sealed record ExpectedResult(ExpectedDiagnostic[] Diagnostics, string LanguageVersion = "latest", bool IsLexerError = false);
 
         private static ExpectedDiagnostic[] Order(IEnumerable<ExpectedDiagnostic> diagnostics) =>
         [
@@ -194,7 +194,7 @@ namespace Pug.Compilation.Tests
                 if (result is CompilationResult compilation)
                     Assert.That(compilation.RenderDelegate, Is.Null);
 
-                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsParserError ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Compilation));
+                Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsLexerError ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Compilation));
                 Assert.That(actual, Is.EqualTo(Order(expected.Diagnostics)), string.Join("\n", result.Diagnostics));
             });
         }

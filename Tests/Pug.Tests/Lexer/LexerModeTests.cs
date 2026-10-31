@@ -256,19 +256,12 @@ namespace Pug.Lexer.Tests
         public static void Register_ShouldDiscardTokensFromUnsuccessfulResults(TokenizationResult result)
         {
             using SourceReader source = new(new StringReader(".example"));
-            ClassToken unexpectedToken = new()
-            {
-                Value = "example",
-                SourceSpan = new(source.Document, source.Location, source.Location)
-            };
-            LexerMode mode = new LexerMode().Register<ClassToken>
-            (
-                (LexerState _, out ClassToken token) =>
-                {
-                    token = unexpectedToken;
-                    return result;
-                }
-            );
+            ClassToken unexpectedToken = new() { Value = "example", SourceSpan = default };
+            Mock<TryTokenizeDelegate<ClassToken>> tokenize = new(MockBehavior.Strict);
+            tokenize
+                .Setup(rule => rule(It.IsAny<LexerState>(), out unexpectedToken))
+                .Returns(result);
+            LexerMode mode = new LexerMode().Register(tokenize.Object);
             List<Token> tokens = [];
 
             mode.TryTokenize(new LexerState(source, new DiagnosticBag()), tokens, out _);

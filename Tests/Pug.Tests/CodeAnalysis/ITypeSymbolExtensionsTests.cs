@@ -17,98 +17,79 @@ namespace Pug.CodeAnalysis.Tests
     internal sealed class ITypeSymbolExtensionsTests
     {
         #region Private
-        private const string c_models = """
-            public interface IRoot { string Name { get; } }
-            public interface ILeft : IRoot { int Left { get; } }
-            public interface IRight : IRoot { int Right { get; } }
-            public interface IDiamond : ILeft, IRight { new int Name { get; } }
-            public class Base
-            {
-                public string Name { get; }
-                public int BaseOnly { get; }
-                public int Shadowed { get; }
-            }
-            public class Model : Base, IRoot
-            {
-                public new int Name { get; }
-                public string name { get; }
-                public new int Shadowed { private get; set; }
-                public int PrivateSetter { get; private set; }
-                private int Private { get; }
-                protected int Protected { get; }
-                internal int Internal { get; }
-                public static int Static { get; }
-                public int WriteOnly { set {} }
-                public int this[int index] => index;
-                string IRoot.Name => "explicit";
-            }
-            public class Outer<T> { public class Nested<U> {} private class Hidden {} }
-            internal class Hidden { public class Nested {} }
-            public ref struct RefLike {}
-            public static class StaticType {}
-            """;
-
         private static CSharpCompilation CreateCompilation(string source = "") => CSharpCompilation.Create
         (
             "TypeSymbolTests",
-            [CSharpSyntaxTree.ParseText(c_models + source)],
-            new DependencyCollector(new AssemblyReferenceProvider()).MetadataReferences,
+            [CSharpSyntaxTree.ParseText(source)],
+            new DependencyCollector
+            (
+                new AssemblyReferenceProvider()
+            ).MetadataReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)
         );
 
-        private static ITypeSymbol GetType(string typeName)
+        private static ITypeSymbol GetType(string typeName, string source = "")
         {
-            CSharpCompilation compilation = CreateCompilation($"public unsafe class Probe<T> {{ public {typeName} Value; }}");
-            return ((IFieldSymbol) compilation.GetTypeByMetadataName("Probe`1")!.GetMembers("Value").Single()).Type;
+            CSharpCompilation compilation = CreateCompilation($"{source} public unsafe class Probe<T> {{ public {typeName} Value; }}");
+            IFieldSymbol field = (IFieldSymbol) compilation
+                .GetTypeByMetadataName("Probe`1")!
+                .GetMembers("Value")
+                .Single();
+            return field.Type;
         }
         #endregion
 
-        [TestCase("int", true)]
-        [TestCase("int?", true)]
-        [TestCase("int[,]", true)]
-        [TestCase("int[][]", true)]
-        [TestCase("IDiamond", true)]
-        [TestCase("Outer<int>.Nested<string[]>", true)]
-        [TestCase("System.Collections.Generic.Dictionary<string, int[]>", true)]
-        [TestCase("Hidden", false)]
-        [TestCase("Hidden[]", false)]
-        [TestCase("Hidden.Nested", false)]
-        [TestCase("Outer<int>.Hidden", false)]
-        [TestCase("Outer<Hidden>.Nested<int>", false)]
-        [TestCase("Outer<int>.Nested<Hidden>", false)]
-        [TestCase("System.Collections.Generic.List<Hidden[]>", false)]
-        [TestCase("RefLike", false)]
-        [TestCase("StaticType", false)]
-        [TestCase("MissingType", false)]
-        [TestCase("dynamic", false)]
-        [TestCase("T", false)]
-        [TestCase("int*", false)]
-        [TestCase("delegate*<void>", false)]
-        public static void IsPublicType_ShouldRespectCompleteTypeAccessibility(string typeName, bool expected) => Assert.That
+        // Generators must reject unsupported symbols even while the consumer compilation contains errors.
+        [TestCase("int", true, "")]
+        [TestCase("int?", true, "")]
+        [TestCase("int[,]", true, "")]
+        [TestCase("int[][]", true, "")]
+        [TestCase("IModel", true, "public interface IModel {}")]
+        [TestCase("Outer<int>.Nested<string[]>", true, "public class Outer<T> { public class Nested<U> {} }")]
+        [TestCase("System.Collections.Generic.Dictionary<string, int[]>", true, "")]
+        [TestCase("Hidden", false, "internal class Hidden {}")]
+        [TestCase("Hidden[]", false, "internal class Hidden {}")]
+        [TestCase("Hidden.Nested", false, "internal class Hidden { public class Nested {} }")]
+        [TestCase("Outer<int>.Hidden", false, "public class Outer<T> { private class Hidden {} }")]
+        [TestCase("Outer<Hidden>.Nested<int>", false, "public class Outer<T> { public class Nested<U> {} } internal class Hidden {}")]
+        [TestCase("Outer<int>.Nested<Hidden>", false, "public class Outer<T> { public class Nested<U> {} } internal class Hidden {}")]
+        [TestCase("System.Collections.Generic.List<Hidden[]>", false, "internal class Hidden {}")]
+        [TestCase("RefLike", false, "public ref struct RefLike {}")]
+        [TestCase("StaticType", false, "public static class StaticType {}")]
+        [TestCase("MissingType", false, "")]
+        [TestCase("dynamic", false, "")]
+        [TestCase("T", false, "")]
+        [TestCase("int*", false, "")]
+        [TestCase("delegate*<void>", false, "")]
+        public static void IsPublicType_ShouldRespectCompleteTypeAccessibility(string typeName, bool expected, string source) => Assert.That
         (
-            GetType(typeName).IsPublicType,
+            GetType(typeName, source).IsPublicType,
             Is.EqualTo(expected)
         );
 
         [Test]
-        public static void IsPublicType_VoidShouldBeRejected() => Assert.That
+        public static void IsPublicType_ShouldRejectVoid() => Assert.That
         (
             CreateCompilation().GetSpecialType(SpecialType.System_Void).IsPublicType,
             Is.False
         );
 
         [Test]
-        public static void IsPublicType_UnboundGenericShouldBeRejected() => Assert.That
+        public static void IsPublicType_ShouldRejectUnboundGeneric() => Assert.That
         (
-            CreateCompilation().GetTypeByMetadataName("Outer`1")!.ConstructUnboundGenericType().IsPublicType,
+            CreateCompilation("public class Model<T> {}")
+                .GetTypeByMetadataName("Model`1")!
+                .ConstructUnboundGenericType().IsPublicType,
             Is.False
         );
 
-        [TestCase("Model", new string[] { "Model", "Base", "Object" })]
-        [TestCase("IDiamond", new string[] { "IDiamond", "ILeft", "IRight", "IRoot" })]
-        public static void GetTypes_ShouldIncludeEachAncestorOnce(string typeName, string[] expected) => Assert.That
+        [TestCase("public interface IModel {} public class Base {} public class Model : Base, IModel {}", "Model", new string[] { "Model", "Base", "Object" })]
+        [TestCase("public interface IRoot {} public interface ILeft : IRoot {} public interface IRight : IRoot {} public interface IDiamond : ILeft, IRight {}", "IDiamond", new string[] { "IDiamond", "ILeft", "IRight", "IRoot" })]
+        public static void GetTypes_ShouldIncludeEachAncestorOnce(string source, string typeName, string[] expected) => Assert.That
         (
-            GetType(typeName).GetTypes().Select(static type => type.Name),
+            GetType(typeName, source)
+                .GetTypes()
+                .Select(static type => type.Name),
             Is.EqualTo(expected)
         );
 
@@ -116,24 +97,76 @@ namespace Pug.CodeAnalysis.Tests
         [TestCase("dynamic")]
         [TestCase("T")]
         [TestCase("int*")]
-        public static void GetTypes_NonNamedTypeShouldBeEmpty(string typeName) => Assert.That(GetType(typeName).GetTypes(), Is.Empty);
+        public static void GetTypes_ShouldReturnEmptyForNonNamedType(string typeName) => Assert.That(GetType(typeName).GetTypes(), Is.Empty);
 
-        [Test]
-        public static void GetProperties_ShouldExposeOnlyPublicReadableInstanceProperties() => Assert.That
+        [TestCase("public int Value { get; }")]
+        [TestCase("public int Value { get; private set; }")]
+        public static void GetProperties_ShouldIncludePublicReadableInstanceProperty(string property) => Assert.That
         (
-            GetType("Model").GetProperties().Select(static property => $"{property.ContainingType.Name}.{property.Name}:{property.Type}"),
-            Is.EqualTo((string[]) ["Model.Name:int", "Model.name:string", "Model.PrivateSetter:int", "Base.BaseOnly:int", "Base.Shadowed:int"])
+            GetType("Model", $"public class Model {{ {property} }}")
+                .GetProperties()
+                .Select(static item => item.Name),
+            Is.EqualTo((string[]) ["Value"])
         );
 
-        [TestCase("Model", "Model.Name:int")]
-        [TestCase("IDiamond", "IDiamond.Name:int")]
-        public static void GetProperties_DerivedTypeShouldWinOverAncestors(string typeName, string expected) => Assert.That
+        [TestCase("private int Value { get; }")]
+        [TestCase("protected int Value { get; }")]
+        [TestCase("internal int Value { get; }")]
+        [TestCase("public static int Value { get; }")]
+        [TestCase("public int Value { set {} }")]
+        [TestCase("public int Value { private get; set; }")]
+        [TestCase("public int this[int index] => index;")]
+        public static void GetProperties_ShouldExcludeIneligibleProperty(string property) => Assert.That
         (
-            GetType(typeName).GetProperties().Where(static property => property.Name is "Name").Select(static property => $"{property.ContainingType.Name}.{property.Name}:{property.Type}"),
-            Is.EqualTo((string[]) [expected])
+            GetType("Model", $"public class Model {{ {property} }}").GetProperties(),
+            Is.Empty
         );
 
         [Test]
-        public static void GetProperties_ArrayShouldBeEmpty() => Assert.That(GetType("int[]").GetProperties(), Is.Empty);
+        public static void GetProperties_ShouldExcludeExplicitInterfaceImplementation() => Assert.That
+        (
+            GetType("Model", "public interface IModel { int Value { get; } } public class Model : IModel { int IModel.Value => 1; }").GetProperties(),
+            Is.Empty
+        );
+
+        [Test]
+        public static void GetProperties_ShouldDistinguishNamesByCase() => Assert.That
+        (
+            GetType("Model", "public class Model { public int Name { get; } public int name { get; } }")
+                .GetProperties()
+                .Select(static property => property.Name),
+            Is.EqualTo((string[]) ["Name", "name"])
+        );
+
+        [Test]
+        public static void GetProperties_ShouldOrderPropertiesFromDerivedToBase() => Assert.That
+        (
+            GetType("Model", "public class Base { public int Inherited { get; } } public class Model : Base { public int Own { get; } }")
+                .GetProperties()
+                .Select(static property => $"{property.ContainingType.Name}.{property.Name}"),
+            Is.EqualTo((string[]) ["Model.Own", "Base.Inherited"])
+        );
+
+        [Test]
+        public static void GetProperties_ShouldUseReadableAncestorWhenDerivedGetterIsPrivate() => Assert.That
+        (
+            GetType("Model", "public class Base { public int Value { get; } } public class Model : Base { public new int Value { private get; set; } }")
+                .GetProperties()
+                .Select(static property => $"{property.ContainingType.Name}.{property.Name}"),
+            Is.EqualTo((string[]) ["Base.Value"])
+        );
+
+        [TestCase("public class Base { public string Name { get; } } public class Model : Base { public new int Name { get; } }")]
+        [TestCase("public interface IBase { string Name { get; } } public interface Model : IBase { new int Name { get; } }")]
+        public static void GetProperties_ShouldPreferDerivedDeclaration(string source) => Assert.That
+        (
+            GetType("Model", source)
+                .GetProperties()
+                .Select(static property => $"{property.ContainingType.Name}.{property.Name}:{property.Type}"),
+            Is.EqualTo((string[]) ["Model.Name:int"])
+        );
+
+        [Test]
+        public static void GetProperties_ShouldReturnEmptyForArray() => Assert.That(GetType("int[]").GetProperties(), Is.Empty);
     }
 }

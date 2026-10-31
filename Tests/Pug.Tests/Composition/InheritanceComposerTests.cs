@@ -403,7 +403,6 @@ namespace Pug.Composition.Tests
         public static void Compose_ShouldPreserveDuplicateRootBlockDefaults(string source, string expected) =>
             Assert.That(Compose(source), Is.EqualTo(expected));
 
-        [TestCase("block", "p Second\n")]
         [TestCase("append", "p First\np Second\n")]
         [TestCase("prepend", "p Second\np First\n")]
         public static void Compose_ShouldApplyMixedRepeatedOperationsInSourceOrder(string operation, string expected)

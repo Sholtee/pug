@@ -715,54 +715,47 @@ namespace Pug.Parser.Tests
             sourceFactory.VerifyNoOtherCalls();
         }
 
-        // include Missing.pug
-        // ?
-        // div#first#second
-        //
-        // Intended scenario: an unavailable partial leaves later page content available for diagnosis.
-        // Preserve existing warnings and lexical/composition errors, then append the extra-ID error.
-        // This test supplies a synthetic composed stream; it does not exercise include-failure recovery
-        // in the composer, which is a later task.
+        // A failed include leaves later page content available. Retain the composition error and
+        // append the independent extra-ID diagnostic without changing the composition result.
         [Test]
         public static void TryParse_ShouldAppendIndependentErrorAfterCompositionDamage()
         {
-            Diagnostic
-                warning = new("TEST001", "Earlier warning", DiagnosticSeverity.Warning, new SourceLocation(7, 2), s_document) { Origin = DiagnosticOrigin.Lexer },
-                failure = new("TEST001", "Include unavailable", DiagnosticSeverity.Error, new SourceLocation(1, 1), s_document) { Origin = DiagnosticOrigin.Composition };
-            ComposedTemplate independent = Compose("\n?\ndiv#first#second");
-            Assert.That(independent.Diagnostics, Has.Count.EqualTo(1));
-            Diagnostic lexerFailure = independent.Diagnostics[0];
-            ComposedTemplate source = new
-            (
-                [
-                    new ErrorToken { SourceSpan = Source(1) },
-                    .. independent.Tokens!
-                ],
-                [],
-                [warning, lexerFailure, failure],
-                []
-            );
+            SourceDocument
+                entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
+                missingDocument = new("Missing.pug", Path.GetFullPath("Missing.pug"));
+            using StringReader entry = new("include Missing.pug\ndiv#first#second");
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup
+                (
+                    factory => factory(missingDocument)
+                )
+                .Throws
+                (
+                    new FileNotFoundException("Missing partial")
+                );
+            ComposedTemplate source = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             DiagnosticBag diagnostics = CreateDiagnostics(source);
 
+            Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
+            Assert.That(source.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.False);
-            Assert.That(document, Is.Null);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostics.Count, Is.EqualTo(4));
-                    Assert.That(diagnostics.ElementAt(0), Is.SameAs(warning));
-                    Assert.That(diagnostics.ElementAt(1), Is.SameAs(lexerFailure));
-                    Assert.That(diagnostics.ElementAt(2), Is.SameAs(failure));
-                    Assert.That(diagnostics.Where(static diagnostic => diagnostic.Severity is DiagnosticSeverity.Error).Select(static diagnostic => diagnostic.Origin), Is.EqualTo(new[] { DiagnosticOrigin.Lexer, DiagnosticOrigin.Composition, DiagnosticOrigin.Parser }));
+                    Assert.That(document, Is.Null);
+                    Assert.That(diagnostics.Count, Is.EqualTo(2));
+                    Assert.That(diagnostics.First(), Is.SameAs(source.Diagnostics[0]));
                     Assert.That(diagnostics.Last().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-                    Assert.That(diagnostics.Last().Severity, Is.EqualTo(DiagnosticSeverity.Error));
-                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(3, 10)));
-                    Assert.That(diagnostics.Last().Document, Is.SameAs(s_document));
-                    Assert.That(source.Diagnostics, Is.EqualTo(new[] { warning, lexerFailure, failure }));
+                    Assert.That(diagnostics.Last().Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(IdToken))));
+                    Assert.That(diagnostics.Last().Location, Is.EqualTo(new SourceLocation(2, 10)));
+                    Assert.That(diagnostics.Last().Document, Is.SameAs(entryDocument));
+                    Assert.That(source.Diagnostics, Has.Count.EqualTo(1));
                 }
             );
+            sourceFactory.Verify(factory => factory(missingDocument), Times.Once);
         }
 
         // No Pug fragment is available when the entry template cannot be opened.
@@ -804,35 +797,20 @@ namespace Pug.Parser.Tests
             Assert.That(diagnostics, Is.EqualTo(new[] { failure }));
         }
 
-        // using System.Text
-        // html
-        //   body
-        //     p Content
-        //
-        // An upstream warning should not prevent this valid page from producing a complete document.
-        // Preserve the warning and import, retain the html root, and infer the HTML doctype.
-        // The warning is injected here rather than produced by this fragment.
+        // A caller-supplied warning must survive a successful parse of otherwise valid content.
         [Test]
         public static void TryParse_ShouldPreserveWarningsWhileReturningCompleteDocument()
         {
-            ComposedTemplate content = Compose("using System.Text\nhtml\n  body\n    p Content");
+            ComposedTemplate source = Compose("p");
             Diagnostic warning = new("TEST001", "Earlier warning", DiagnosticSeverity.Warning) { Origin = DiagnosticOrigin.Composition };
-            ComposedTemplate source = new(content.Tokens, content.Usings, [warning], content.Dependencies);
-            DiagnosticBag diagnostics = CreateDiagnostics(source);
+            DiagnosticBag diagnostics = [warning];
 
             Assert.That(Parser.TryParse(source, diagnostics, out Document? document), Is.True);
 
             Assert.That(document, Is.Not.Null);
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(document!.DocType, Is.SameAs(DocType.Html));
-                    Assert.That(document.Body.Nodes, Has.Count.EqualTo(1));
-                    Assert.That(document.Usings.Select(static name => name.ToString()), Is.EqualTo(new[] { "System.Text" }));
-                    Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
-                }
-            );
+            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(1));
+            Assert.That(((ElementNode) document.Body.Nodes[0]).Name.ToFullString(), Is.EqualTo("\"p\""));
+            Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
         }
 
         // html

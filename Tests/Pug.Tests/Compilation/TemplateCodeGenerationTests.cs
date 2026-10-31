@@ -20,10 +20,9 @@ namespace Pug.Compilation.Tests
     using ASTLowerer;
     using Composition;
     using Parser;
-    using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateCodeGenerationTests() : CodeTestsBase("ASTLowerer")
+    internal sealed class TemplateCodeGenerationTests
     {
         #region Private
         private static Document ParseTemplate(string name)

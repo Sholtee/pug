@@ -302,7 +302,6 @@ namespace Pug.Compilation.Tests
             Assert.That(actual, Is.SameAs(expected));
         }
 
-        // Allow normal reference resolution so the failure occurs when loading the compiled assembly.
         // Generated code disables warnings; restore CS0219 so the unused local produces a warning.
         // Successful compilation must retain that warning and still provide a usable renderer.
         [Test]
@@ -313,7 +312,6 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-                Assert.That(result, Is.InstanceOf<TemplateDiagnostics>());
                 Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
                 Assert.That(result.Diagnostics, Has.None.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
             });
@@ -321,16 +319,14 @@ namespace Pug.Compilation.Tests
             Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false), Is.EqualTo("<p>Text</p>"));
         }
 
-        // ElementName is a TemplateData property whose value is "aside"; rendering it through
-        // the typed delegate checks that the compiled template can use the supplied model.
-        // TrackingAssemblyLoader is private to this fixture, so the generated assembly cannot access it.
+        // InaccessibleModel is private to this fixture, so the generated assembly cannot access it.
         // Even literal markup requires an accessible model type and must report CS0122 here.
         [Test]
         public static void TemplateChecking_ShouldReportInaccessibleModel([Values] bool diagnosticsOnly)
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<TrackingAssemblyLoader>("p Text") : compiler.CompileText<TrackingAssemblyLoader>("p Text");
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<InaccessibleModel>("p Text") : compiler.CompileText<InaccessibleModel>("p Text");
 
             Assert.Multiple(() =>
             {

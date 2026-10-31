@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.IO;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -138,6 +139,18 @@ namespace Pug.Lexer.Tests
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );
+        }
+
+        // The marker changes TokenWriter state without writing visible text itself.
+        [Test]
+        public static void WriteTo_ShouldLeaveOutputUnchanged()
+        {
+            Mock<ITextOutput> output = new(MockBehavior.Strict);
+            StartPipelessTextToken token = new() { SourceSpan = default };
+
+            token.WriteTo(output.Object);
+
+            output.VerifyNoOtherCalls();
         }
     }
 }

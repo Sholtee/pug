@@ -66,7 +66,7 @@ namespace Pug.Tests
             diagnostics.AddRange(first, second);
 
             IReadOnlyList<Diagnostic> snapshot = diagnostics.ToReadOnlyList(start);
-            Diagnostic[] expected = [.. snapshot];
+            Diagnostic[] expected = start is 0 ? [first, second] : [second];
 
             for (int index = 0; index < additionalCount; index++)
                 diagnostics.Add(new Diagnostic("TEST001", "Later", DiagnosticSeverity.Error));
@@ -88,7 +88,7 @@ namespace Pug.Tests
             DiagnosticBag diagnostics = [.. expected];
 
             IEnumerable enumerable = diagnostics;
-            Assert.That(enumerable.Cast<Diagnostic>(), Is.EquivalentTo(expected));
+            Assert.That(enumerable.Cast<Diagnostic>(), Is.EqualTo(expected));
         }
     }
 }

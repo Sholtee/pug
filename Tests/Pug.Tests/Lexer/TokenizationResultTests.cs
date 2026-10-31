@@ -18,31 +18,32 @@ namespace Pug.Lexer.Tests
         #region Private
         private static LexerMode CreateCompositeMode(TokenizationResult result, LexerMode continuation)
         {
-            LexerMode mode = new();
-            mode.RegisterComposite
-            (
-                (state, output) =>
-                {
-                    Diagnostic diagnostic = new("TEST001", "Composite error", DiagnosticSeverity.Error, state.Source.Location, state.Source.Document);
-                    state.Diagnostics.Add(diagnostic);
-                    TextToken.TryTokenize(state, out TextToken token);
-                    output.Add(token);
-                    return result;
-                },
-                continuation
-            );
-            return mode;
+            Mock<TryTokenizeCompositeDelegate> tokenize = new(MockBehavior.Strict);
+            tokenize
+                .Setup(static rule => rule(It.IsAny<LexerState>(), It.IsAny<IList<Token>>()))
+                .Returns
+                (
+                    (LexerState state, IList<Token> output) =>
+                    {
+                        Diagnostic diagnostic = new("TEST001", "Composite error", DiagnosticSeverity.Error, state.Source.Location, state.Source.Document);
+                        state.Diagnostics.Add(diagnostic);
+                        TextToken.TryTokenize(state, out TextToken token);
+                        output.Add(token);
+                        return result;
+                    }
+                );
+            return new LexerMode().RegisterComposite(tokenize.Object, continuation);
         }
         #endregion
 
-        [TestCase(TokenizationResult.NoMatch)]
-        [TestCase(TokenizationResult.Matched)]
-        [TestCase(TokenizationResult.Error)]
-        public static void TryTokenize_ShouldReturnCompositeResult(TokenizationResult expected)
+        [TestCase("text", TokenizationResult.NoMatch)]
+        [TestCase("\nspan", TokenizationResult.Matched)]
+        [TestCase("\n \tspan", TokenizationResult.Error)]
+        public static void TryTokenize_ShouldReturnCompositeResult(string input, TokenizationResult expected)
         {
-            using SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader(input));
             LexerMode mode = new();
-            mode.RegisterComposite((_, _) => expected, mode);
+            mode.RegisterComposite(LayoutToken.TryTokenize, mode);
 
             TokenizationResult result = mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
 
@@ -52,25 +53,24 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_NoMatchShouldTryNextRule()
         {
-            using SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader("\nspan"));
             LexerMode mode = new();
-            mode.RegisterComposite(static (_, _) => TokenizationResult.NoMatch, new LexerMode());
-            mode.RegisterComposite(static (_, _) => TokenizationResult.Matched, mode);
+            mode.RegisterComposite(EosToken.TryTokenize, new LexerMode());
+            mode.RegisterComposite(LayoutToken.TryTokenize, mode);
 
             TokenizationResult result = mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
 
             Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
         }
 
-        [TestCase(TokenizationResult.Matched)]
-        [TestCase(TokenizationResult.Error)]
-        public static void TryTokenize_RecognizedResultShouldSkipFallback(TokenizationResult result)
+        [TestCase("\nspan")]
+        [TestCase("\n \tspan")]
+        public static void TryTokenize_RecognizedResultShouldSkipFallback(string input)
         {
-            using SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader(input));
             Mock<TryTokenizeCompositeDelegate> fallback = new(MockBehavior.Strict);
-            fallback.Setup(static tokenize => tokenize(It.IsAny<LexerState>(), It.IsAny<IList<Token>>())).Returns(TokenizationResult.NoMatch);
             LexerMode mode = new();
-            mode.RegisterComposite((_, _) => result, mode);
+            mode.RegisterComposite(LayoutToken.TryTokenize, mode);
             mode.RegisterComposite(fallback.Object, mode);
 
             mode.TryTokenize(new(source, new DiagnosticBag()), [], out _);
@@ -81,10 +81,10 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void TryTokenize_ShouldSelectMatchingContinuation()
         {
-            using SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader("\nspan"));
             LexerMode mode = new(), continuation = new();
-            mode.RegisterComposite(static (_, _) => TokenizationResult.NoMatch, new LexerMode());
-            mode.RegisterComposite(static (_, _) => TokenizationResult.Matched, continuation);
+            mode.RegisterComposite(EosToken.TryTokenize, new LexerMode());
+            mode.RegisterComposite(LayoutToken.TryTokenize, continuation);
 
             mode.TryTokenize(new(source, new DiagnosticBag()), [], out LexerMode nextMode);
 
@@ -92,13 +92,13 @@ namespace Pug.Lexer.Tests
             Assert.That(nextMode, Is.SameAs(continuation));
         }
 
-        [TestCase(TokenizationResult.NoMatch)]
-        [TestCase(TokenizationResult.Error)]
-        public static void TryTokenize_UnmatchedResultShouldClearContinuation(TokenizationResult result)
+        [TestCase("text")]
+        [TestCase("\n \tspan")]
+        public static void TryTokenize_UnmatchedResultShouldClearContinuation(string input)
         {
-            using SourceReader source = new(new StringReader(""));
+            using SourceReader source = new(new StringReader(input));
             LexerMode mode = new();
-            mode.RegisterComposite((_, _) => result, new LexerMode());
+            mode.RegisterComposite(LayoutToken.TryTokenize, new LexerMode());
 
             mode.TryTokenize(new(source, new DiagnosticBag()), [], out LexerMode nextMode);
 
@@ -108,36 +108,41 @@ namespace Pug.Lexer.Tests
         [Test]
         public static void Tokenize_CompositeMatchShouldPreserveOutput()
         {
-            using SourceReader source = new(new StringReader(""));
-            DiagnosticBag diagnostics = new();
-            Diagnostic diagnostic = new("TEST001", "Composite error", DiagnosticSeverity.Error);
-            Token
-                first = new TextToken { Value = "x", SourceSpan = default },
-                second = new EosToken { SourceSpan = default };
-            LexerMode mode = new();
-            mode.RegisterComposite
-            (
-                (state, output) =>
-                {
-                    state.Diagnostics.Add(diagnostic);
-                    output.Add(first);
-                    output.Add(second);
-                    return TokenizationResult.Matched;
-                },
-                mode
-            );
+            using SourceReader source = new(new StringReader("body"));
+            Mock<TryTokenizeCompositeDelegate> tokenize = new(MockBehavior.Strict);
+            tokenize
+                .Setup(static rule => rule(It.IsAny<LexerState>(), It.IsAny<IList<Token>>()))
+                .Returns
+                (
+                    (LexerState state, IList<Token> output) =>
+                    {
+                        state.Diagnostics.Add(new("TEST001", "Composite error", DiagnosticSeverity.Error));
+                        TextToken.TryTokenize(state, out TextToken text);
+                        output.Add(text);
+                        EosToken.TryTokenize(state, output);
+                        return TokenizationResult.Matched;
+                    }
+                );
+            LexerMode mode = new LexerMode().RegisterComposite(tokenize.Object, LexerMode.Statement);
 
-            Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            Token[] tokens = Lexer.Tokenize(source, mode, new DiagnosticBag()).ToArray();
 
-            // Reported errors do not turn a matched composite into a recovery request.
-            Assert.Multiple
+            // A matched composite keeps all its output, even when it also reports an error.
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(tokens, Has.Length.EqualTo(2));
-                    Assert.That(tokens[0], Is.SameAs(first));
-                    Assert.That(tokens[1], Is.SameAs(second));
-                }
+                tokens,
+                Is.EqualTo
+                (
+                    new Token[]
+                    {
+                        new TextToken
+                        {
+                            Value = "body",
+                            SourceSpan = new(null, new SourceLocation(1, 1), new SourceLocation(1, 5))
+                        },
+                        new EosToken { SourceSpan = new(null, new SourceLocation(1, 5), new SourceLocation(1, 5)) }
+                    }
+                )
             );
         }
 

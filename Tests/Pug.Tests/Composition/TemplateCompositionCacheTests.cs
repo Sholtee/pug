@@ -165,18 +165,7 @@ namespace Pug.Composition.Tests
             SourceDocument? document = hasDocument ? new("Inline", filePath) : null;
             TemplateReference reference = new(document);
             TemplateCompositionCache cache = new();
-            using SourceReader source = new
-            (
-                new StringReader("p Inline"),
-                document
-            );
-            TokenizedTemplate template = TokenizedTemplate.Create
-            (
-                source,
-                new DiagnosticBag(),
-                null,
-                default
-            );
+            TokenizedTemplate template = Tokenize(document);
 
             cache.StoreSource(reference, template);
 

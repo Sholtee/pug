@@ -8,11 +8,12 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
-
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.SourceGeneration.Tests
@@ -21,22 +22,9 @@ namespace Pug.SourceGeneration.Tests
     using Lexer;
 
     [TestFixture]
-    internal sealed class AdditionalTemplateFilesTests
+    internal sealed class AdditionalTemplateFilesTests : SourceGenerationTestsBase
     {
         private static readonly string s_projectDirectory = Path.Combine(Path.GetTempPath(), "PugTests", Guid.NewGuid().ToString("N"));
-
-        private sealed class MemoryAdditionalText(string path, string? content) : AdditionalText
-        {
-            public int ReadCount { get; private set; }
-
-            public override string Path { get; } = path;
-
-            public override SourceText? GetText(CancellationToken cancellationToken = default)
-            {
-                ReadCount++;
-                return content is null ? null : SourceText.From(content);
-            }
-        }
 
         [TestCase("p changed", "Views/Page.pug")]
         [TestCase("p original", "Views/Other.pug")]
@@ -106,24 +94,30 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void AdditionalTemplateFiles_TextShouldBeLoadedOnlyOnce()
+        public static void AdditionalTemplateFiles_ShouldLoadTextOnlyOnce()
         {
-            MemoryAdditionalText input = new("Views/Page.pug", "p cached");
-            AdditionalTemplateFiles files = new([input], Path.GetTempPath(), CancellationToken.None);
-            files.TryGet(input.Path, out AdditionalTemplateFile file);
+            SourceText source = SourceText.From("p cached");
+            Mock<AdditionalText> input = new(MockBehavior.Strict);
+            input
+                .SetupGet(static file => file.Path)
+                .Returns("Views/Page.pug");
+            input
+                .Setup(static file => file.GetText(It.IsAny<CancellationToken>()))
+                .Returns(source);
+            AdditionalTemplateFiles files = new([input.Object], s_projectDirectory, CancellationToken.None);
 
-            SourceText?
-                first = file.Text,
-                second = file.Text;
+            files.TryGet("Views/Page.pug", out AdditionalTemplateFile first);
+            files.TryGet("Views/Page.pug", out AdditionalTemplateFile second);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(second, Is.SameAs(first));
-                    Assert.That(input.ReadCount, Is.EqualTo(1));
+                    Assert.That(first.Text, Is.SameAs(source));
+                    Assert.That(second.Text, Is.SameAs(source));
                 }
             );
+            input.Verify(static file => file.GetText(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         public static IEnumerable<TestCaseData> TryGet_ShouldResolveAbsoluteAndNormalizedPaths_Cases
@@ -278,7 +272,7 @@ namespace Pug.SourceGeneration.Tests
             const string c_content = "p content";
 
             AdditionalTemplateFiles files = new([new MemoryAdditionalText("Page.pug", c_content)], s_projectDirectory, CancellationToken.None);
-            AdditionalTemplateFile expected = new(SourceText.From(c_content), Path.Combine(s_projectDirectory, "Page.pug"));
+            AdditionalTemplateFile expected = new(SourceText.From(c_content, Encoding.UTF8), Path.Combine(s_projectDirectory, "Page.pug"));
 
             Assert.That(files.GetFingerprint("Page.pug"), Is.EqualTo(expected.Fingerprint));
         }

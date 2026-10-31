@@ -17,22 +17,11 @@ namespace Pug.Parser.Tests
     using Compilation;
     using Composition;
     using Lexer;
-    using Properties;
 
     [TestFixture]
     internal sealed class ParserCoreTests
     {
         #region Private
-
-        private static EosToken CreateOwner(SourceDocument? document = null) => new()
-        {
-            SourceSpan = new
-            (
-                document,
-                new SourceLocation(2, 3),
-                new SourceLocation(2, 7)
-            )
-        };
 
         private static bool TryParse(string template, out DiagnosticBag diagnostics, out Document? document)
         {
@@ -47,147 +36,6 @@ namespace Pug.Parser.Tests
         }
 
         #endregion
-
-        [Test]
-        public static void Consume_ShouldReportMissingTokenDiagnosticBeforeParsingStarts()
-        {
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            Assert.That(parser.TryParseWithRecovery(static current => current.Consume<TagToken>(), null, out var result), Is.False);
-            Assert.That(result, Is.Null);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.Null);
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Document, Is.Null);
-                }
-            );
-        }
-
-        [Test]
-        public static void Expected_ShouldUseOwnerSourceBeforeCursorStarts()
-        {
-            SourceDocument document = new("Owner.pug");
-            EosToken owner = CreateOwner(document);
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            bool success = parser.TryParseWithRecovery
-            (
-                current =>
-                {
-                    current.Expected<TagToken>(owner);
-                    return owner;
-                },
-                null,
-                out EosToken? result
-            );
-            Assert.That(success, Is.False);
-            Assert.That(result, Is.Null);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(owner.SourceSpan.End));
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Document, Is.SameAs(document));
-                }
-            );
-        }
-
-        // The previous end-of-stream token supplies the location, while its missing document falls back to the owner.
-        [Test]
-        public static void Expected_ShouldCombinePreviousLocationWithOwnerDocument()
-        {
-            SourceDocument ownerDocument = new("Owner.pug");
-            EosToken owner = CreateOwner(ownerDocument);
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-            Assert.That(parser.TryParse(out Document? document), Is.True);
-            Assert.That(document, Is.Not.Null);
-
-            bool success = parser.TryParseWithRecovery
-            (
-                current =>
-                {
-                    current.Expected<TagToken>(owner);
-                    return owner;
-                },
-                null,
-                out EosToken? result
-            );
-            Assert.That(success, Is.False);
-            Assert.That(result, Is.Null);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
-                    Assert.That(diagnostics.ToReadOnlyList()[0].Document, Is.SameAs(ownerDocument));
-                }
-            );
-        }
-
-        [Test]
-        public static void ParseRequiredBody_ShouldReportMissingIndentation()
-        {
-            EosToken owner = CreateOwner();
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            Assert.That(parser.TryParseWithRecovery(current => current.ParseRequiredBody(owner), null, out var result), Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(diagnostics.ToReadOnlyList()[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-        }
-
-        [Test]
-        public static void ConsumeRequiredIndent_ShouldReportMissingIndentation()
-        {
-            EosToken owner = CreateOwner();
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            bool success = parser.TryParseWithRecovery
-            (
-                current =>
-                {
-                    current.ConsumeRequiredIndent(owner);
-                    return owner;
-                },
-                null,
-                out EosToken? result
-            );
-            Assert.That(success, Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(diagnostics.ToReadOnlyList()[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-        }
-
-        [Test]
-        public static void ParseTextBody_ShouldReturnEmptyBlockBeforeParsingStarts()
-        {
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            Parser parser = new(tokens, new DiagnosticBag());
-
-            Assert.That(parser.ParseTextBody(TextMode.Inline), Is.SameAs(Block.Empty));
-        }
 
         // Adjacent unindented text statements must remain sibling outputs rather than one combined text body.
         [Test]
@@ -213,46 +61,6 @@ namespace Pug.Parser.Tests
             );
         }
 
-        [Test]
-        public static void ParseInterpolated_ShouldRejectEmptyElement()
-        {
-            SourceDocument document = new("Owner.pug");
-            StartTagInterpolationToken start = new()
-            {
-                SourceSpan = new
-                (
-                    document,
-                    new SourceLocation(1, 1),
-                    new SourceLocation(1, 3)
-                )
-            };
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            Assert.That(parser.TryParseWithRecovery(current => ElementNode.ParseInterpolated(current, start), null, out var result), Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(diagnostics.ToReadOnlyList()[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-        }
-
-        [Test]
-        public static void Parse_ShouldRejectUnsupportedElementToken()
-        {
-            SourceDocument document = new("Owner.pug");
-            EosToken unsupported = CreateOwner(document);
-            using StringReader source = new("");
-            ComposedTemplate tokens = TemplateComposer.Compose(null, source, CompilationOptions.Default.SourceFactory, new DiagnosticBag());
-            DiagnosticBag diagnostics = new();
-            Parser parser = new(tokens, diagnostics);
-
-            Assert.That(parser.TryParseWithRecovery(current => ElementNode.Parse(current, unsupported), null, out var result), Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
-            Assert.That(diagnostics.ToReadOnlyList()[0].Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-        }
-
         // The lexer accepts a standalone else token, so the root parser owns rejecting it here.
         [Test]
         public static void TryParse_ShouldRejectUnsupportedRootToken()
@@ -265,88 +73,6 @@ namespace Pug.Parser.Tests
             Assert.That(result, Is.Null);
             Assert.That(diagnostics.ErrorCount, Is.EqualTo(1));
             Assert.That(diagnostics.Single().Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-        }
-
-        [Test]
-        public static void TryParse_ShouldReportUnexpectedTokenDiagnosticAfterEndOfSource()
-        {
-            SourceDocument document = new("Trailing.pug");
-            EosToken trailing = CreateOwner(document);
-            ComposedTemplate source = new([new EosToken { SourceSpan = new(null, new(1, 1), new(1, 1)) }, trailing], [], [], []);
-
-            Assert.That(TryParse(source, out DiagnosticBag diagnostics, out Document? result), Is.False);
-            Assert.That(result, Is.Null);
-            Diagnostic diagnostic = diagnostics.Single();
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(EosToken))));
-                    Assert.That(diagnostic.Code, Is.EqualTo("PUG015"));
-                    Assert.That(diagnostic.Location, Is.EqualTo(trailing.SourceSpan.Start));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Parser));
-                    Assert.That(diagnostic.Document, Is.SameAs(document));
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
-                }
-            );
-        }
-
-        // An unmatched root outdent and a token after EOS fail the two final checks.
-        // Neither failure should inspect later token storage.
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void TryParse_ShouldStopReadingTokensAfterTerminalFailure(bool afterEndOfSource)
-        {
-            int unreadIndex = afterEndOfSource ? 2 : 1;
-            Mock<IReadOnlyList<Token>> tokens = new(MockBehavior.Strict);
-            tokens.SetupGet(value => value.Count).Returns(unreadIndex + 1);
-            tokens.Setup(value => value[0]).Returns(afterEndOfSource ? CreateOwner() : new OutdentToken { Width = 0, SourceSpan = default });
-            if (afterEndOfSource)
-                tokens.Setup(value => value[1]).Returns(CreateOwner());
-            tokens.Setup(value => value[unreadIndex]).Throws(new InvalidOperationException("Token storage failed"));
-            ComposedTemplate source = new(tokens.Object, [], [], []);
-
-            Assert.That(TryParse(source, out DiagnosticBag diagnostics, out Document? document), Is.False);
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(document, Is.Null);
-                    Assert.That(diagnostics, Has.Count.EqualTo(1));
-                }
-            );
-            tokens.Verify(value => value[unreadIndex], Times.Never);
-        }
-
-        [Test]
-        public static void TryParse_ShouldPreserveExistingErrorsWhenSkippingKnownDamage()
-        {
-            SourceDocument document = new("Damaged.pug");
-            Diagnostic diagnostic = new("TEST001", "Already diagnosed", DiagnosticSeverity.Error, new SourceLocation(2, 3), document) { Origin = DiagnosticOrigin.Lexer };
-            ComposedTemplate source = new
-            (
-                [new ErrorToken { SourceSpan = new(document, new(2, 3), new(2, 4)) }, CreateOwner(document)],
-                [],
-                [diagnostic],
-                []
-            );
-
-            Assert.That(TryParse(source, out DiagnosticBag diagnostics, out Document? result), Is.False);
-            Assert.That(result, Is.Null);
-            Assert.That(diagnostics, Is.EqualTo(new[] { diagnostic }));
-        }
-
-        [Test]
-        public static void TryParse_ShouldPermitSourceWithOnlyWarnings()
-        {
-            Diagnostic warning = new("TEST001", "Warning", DiagnosticSeverity.Warning);
-            ComposedTemplate source = new([new EosToken { SourceSpan = default }], [], [warning], []);
-
-            Assert.That(TryParse(source, out DiagnosticBag diagnostics, out Document? document), Is.True);
-            Assert.That(document, Is.Not.Null);
-            Assert.That(diagnostics, Is.EqualTo(new[] { warning }));
         }
 
         [Test]

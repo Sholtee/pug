@@ -1,0 +1,115 @@
+/********************************************************************************
+* NodeTests.Attributes.cs                                                       *
+*                                                                               *
+* Author: Denes Solti                                                           *
+********************************************************************************/
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using NUnit.Framework;
+
+namespace Pug.Parser.Tests
+{
+    using Lexer;
+
+    [TestFixture]
+    internal sealed class ElementAttributeTests : NodeTest
+    {
+        [Test]
+        public static void Parse_ShouldPreserveExpressionAttributeValue()
+        {
+            ExpressionSyntax expression = SyntaxFactory.ParseExpression("model.Title");
+            AttributeToken token = new()
+            {
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 20)
+                ),
+                Expression = new(expression, null),
+                HasFollowingItem = false,
+                MustEscape = true,
+                Name = "title"
+            };
+
+            ElementAttribute attribute = ElementAttribute.Parse(token);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attribute.Source, Is.EqualTo(Source(2, 3, 20)));
+                    Assert.That(attribute.Name, Is.EqualTo("title"));
+                    Assert.That(attribute.Expression!.Syntax, Is.SameAs(expression));
+                    Assert.That(attribute.MustEscape, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldPreserveValuelessAttribute()
+        {
+            AttributeToken token = new()
+            {
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(2, 3),
+                    new SourceLocation(2, 11)
+                ),
+                Expression = CSharpSyntax.Empty,
+                HasFollowingItem = false,
+                MustEscape = false,
+                Name = "disabled"
+            };
+
+            ElementAttribute attribute = ElementAttribute.Parse(token);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attribute.Name, Is.EqualTo("disabled"));
+                    Assert.That(attribute.Expression, Is.Null);
+                }
+            );
+        }
+
+    }
+
+    [TestFixture]
+    internal sealed class ElementAttributeSpreadTests : NodeTest
+    {
+        [Test]
+        public static void Parse_ShouldPreserveExpressionAndSource()
+        {
+            ExpressionSyntax expression = SyntaxFactory.ParseExpression("additionalAttributes");
+            AttributeSpreadToken token = new()
+            {
+                SourceSpan = new
+                (
+                    TestDocument,
+                    new SourceLocation(3, 5),
+                    new SourceLocation(3, 26)
+                ),
+                HasFollowingItem = false,
+                Expression = new(expression, null),
+                MustEscape = true
+            };
+
+            ElementAttributeSpread spread = ElementAttributeSpread.Parse(token);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(spread.Source, Is.EqualTo(Source(3, 5, 26)));
+                    Assert.That(spread.Expression.Syntax, Is.SameAs(expression));
+                    Assert.That(spread.MustEscape, Is.True);
+                }
+            );
+        }
+    }
+}
+

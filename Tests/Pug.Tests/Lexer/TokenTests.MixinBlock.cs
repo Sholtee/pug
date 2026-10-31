@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.IO;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -73,6 +74,19 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<MixinBlockToken>(CreateStateFor(source));
+        }
+
+        [Test]
+        public static void WriteTo_ShouldWriteBlockKeyword()
+        {
+            Mock<ITextOutput> output = new(MockBehavior.Strict);
+            output.Setup(static writer => writer.Write("block"));
+            MixinBlockToken token = new() { SourceSpan = default };
+
+            token.WriteTo(output.Object);
+
+            output.Verify(static writer => writer.Write("block"), Times.Once);
+            output.VerifyNoOtherCalls();
         }
     }
 }

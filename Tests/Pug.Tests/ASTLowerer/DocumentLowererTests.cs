@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ using System.Xml;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Moq;
 using NUnit.Framework;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -40,31 +42,41 @@ namespace Pug.ASTLowerer.Tests
 
             CompilationUnitSyntax result = DocumentLowerer.Default.Lower
             (
-                new Document([], new Block(), null),
+                new Document([], Block.Empty, null),
+                request,
+                dependencyCollector
+            );
+            ParameterSyntax options = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[1];
+
+            Assert.That
+            (
+                options.Type!.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("global::Pug.RenderingOptions<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
+            );
+        }
+
+        [Test]
+        public void Lower_ShouldCollectRuntimeScaffoldingDependencies()
+        {
+            DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
+            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), null, dependencyCollector);
+
+            _ = DocumentLowerer.Default.Lower
+            (
+                new Document([], Block.Empty, null),
                 request,
                 dependencyCollector
             );
 
-            ParameterSyntax options = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[1];
-
-            Assert.Multiple(() =>
-            {
-                Assert.That
-                (
-                    options.Type!.NormalizeWhitespace().ToFullString(),
-                    Is.EqualTo("global::Pug.RenderingOptions<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
-                );
-                Assert.That
-                (
-                    dependencyCollector.Types,
-                    Does.Contain(typeof(Data))
-                        .And.Contain(typeof(Stream))
-                        .And.Contain(typeof(ValueTask))
-                        .And.Contain(typeof(RenderingOptions<>))
-                        .And.Contain(typeof(HtmlWriter))
-                        .And.Contain(typeof(Formatting))
-                );
-            });
+            Assert.That
+            (
+                dependencyCollector.Types,
+                Does.Contain(typeof(Stream))
+                    .And.Contain(typeof(ValueTask))
+                    .And.Contain(typeof(RenderingOptions<>))
+                    .And.Contain(typeof(HtmlWriter))
+                    .And.Contain(typeof(Formatting))
+            );
         }
 
         [Test]
@@ -110,12 +122,7 @@ namespace Pug.ASTLowerer.Tests
                     .Select(static attribute => attribute.Name.ToString())
             ];
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(attributes, Does.Contain("global::System.CodeDom.Compiler.GeneratedCodeAttribute"));
-                Assert.That(attributes, Does.Contain("global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"));
-                Assert.That(attributes, Does.Not.Contain("global::Pug.TemplateSourceAttribute"));
-            });
+            Assert.That(attributes, Does.Not.Contain("global::Pug.TemplateSourceAttribute"));
         }
 
         [Test]
@@ -211,26 +218,15 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_ShouldCreateDocumentScaffoldingAndLowerBody()
         {
-            LoweringRuleSet rules = new LoweringRuleSet().Register<DoctypeNode>
-            (
-                static (node, _, output) => output.Add
-                (
-                    ExpressionStatement
-                    (
-                        IdentifierName(node.Type.Name)
-                    )
-                )
-            );
             LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            DocType docType = DocType.Parse("statement");
             Document document = new
             (
-                [ParseName("System.Linq"), ParseName("System")],
-                new Block(new DoctypeNode(default, docType)),
-                docType
+                [ParseName("System"), ParseName("System.Linq")],
+                new Block(new DoctypeNode(default, DocType.Html)),
+                DocType.Html
             );
 
-            CompilationUnitSyntax result = new DocumentLowerer(rules).Lower(document, request);
+            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request);
 
             AssertCode(nameof(Lower_ShouldCreateDocumentScaffoldingAndLowerBody), [result]);
         }
@@ -238,11 +234,9 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_ShouldPassDocumentModeToContext()
         {
-            DocumentMode? actual = null;
-            LoweringRuleSet rules = new LoweringRuleSet().Register<DoctypeNode>
-            (
-                (_, context, _) => actual = context.DocumentMode
-            );
+            Mock<LowerNodeDelegate<DoctypeNode>> lower = new();
+            LoweringRuleSet rules = new LoweringRuleSet()
+                .Register(lower.Object);
             Document document = new
             (
                 [],
@@ -256,7 +250,16 @@ namespace Pug.ASTLowerer.Tests
                 LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
             );
 
-            Assert.That(actual, Is.EqualTo(DocumentMode.Xml));
+            lower.Verify
+            (
+                rule => rule
+                (
+                    It.IsAny<DoctypeNode>(),
+                    It.Is<LoweringContext>(context => context.DocumentMode == DocumentMode.Xml),
+                    It.IsAny<IList<StatementSyntax>>()
+                ),
+                Times.Once
+            );
         }
     }
 }

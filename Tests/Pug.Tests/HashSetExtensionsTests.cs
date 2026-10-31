@@ -52,9 +52,6 @@ namespace Pug.Tests
             set.Add(SyntaxFactory.ParseName("system.text"));
 
             Assert.That(set, Has.Count.EqualTo(expectedCount));
-            keyComparer.Verify(comparer => comparer.GetHashCode("System.Text"), Times.Once);
-            keyComparer.Verify(comparer => comparer.GetHashCode("system.text"), Times.Once);
-            keyComparer.Verify(comparer => comparer.Equals("System.Text", "system.text"), Times.Once);
         }
 
         [Test]

@@ -14,27 +14,45 @@ namespace Pug.Compilation.Tests
     internal static class TemplateDiagnosticsTests
     {
         [Test]
-        public static void Diagnostics_ShouldKeepAnImmutableOrderedSnapshot()
+        public static void Diagnostics_ShouldPreserveReportingOrder()
         {
             Diagnostic[] expected =
             [
                 new Diagnostic("TEST001", "Later warning", DiagnosticSeverity.Warning, new SourceLocation(5, 1)),
                 new Diagnostic("TEST001", "Earlier information", DiagnosticSeverity.Information, new SourceLocation(1, 1))
             ];
-            DiagnosticBag bag = [.. expected];
 
+            TemplateDiagnostics result = new([.. expected]);
+
+            Assert.That(result.Diagnostics, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public static void Diagnostics_ShouldSnapshotTheSourceBag()
+        {
+            Diagnostic warning = new("TEST001", "Warning", DiagnosticSeverity.Warning);
+            DiagnosticBag bag = [warning];
             TemplateDiagnostics result = new(bag);
-            bag.Add(new Diagnostic("TEST001", "Another error", DiagnosticSeverity.Error));
+
+            bag.Add(new Diagnostic("TEST002", "Later error", DiagnosticSeverity.Error));
 
             Assert.Multiple(() =>
             {
-                Assert.That(result.Diagnostics, Is.EqualTo(expected));
+                Assert.That(result.Diagnostics, Is.EqualTo(new[] { warning }));
                 Assert.That(result.IsSuccess, Is.True);
             });
+        }
+
+        [Test]
+        public static void Diagnostics_ShouldPreventMutationThroughCollectionInterfaces()
+        {
+            Diagnostic diagnostic = new("TEST001", "Warning", DiagnosticSeverity.Warning);
+            TemplateDiagnostics result = new([diagnostic]);
+
             if (result.Diagnostics is IList<Diagnostic> diagnostics)
-                Assert.Throws<NotSupportedException>(() => diagnostics[0] = expected[1]);
+                Assert.Throws<NotSupportedException>(() => diagnostics[0] = diagnostic);
             if (result.Diagnostics is System.Collections.IList untypedDiagnostics)
-                Assert.Throws<NotSupportedException>(() => untypedDiagnostics[0] = expected[1]);
+                Assert.Throws<NotSupportedException>(() => untypedDiagnostics[0] = diagnostic);
             if (result.Diagnostics is ICollection<Diagnostic> collection)
                 Assert.Throws<NotSupportedException>(() => collection.Clear());
         }

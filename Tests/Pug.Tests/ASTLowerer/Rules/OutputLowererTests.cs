@@ -13,15 +13,12 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer.Tests
 {
-    using Lexer;
     using Parser;
 
     [TestFixture]
     internal sealed class OutputLowererTests : LowererTestsBase
     {
         #region Private
-        private sealed record SeparatorNode(SourceSpan Source) : Node(Source);
-
         private static TextNode CreateLiteral(string value) => new
         (
             default,
@@ -43,14 +40,6 @@ namespace Pug.ASTLowerer.Tests
             List<StatementSyntax> output = Lower(CreateLiteral("Text content"));
 
             AssertCode(nameof(Lower_StaticTextShouldWriteTrustedContent), output);
-        }
-
-        [Test]
-        public void Lower_UnescapedStringLiteralShouldWriteTrustedContent()
-        {
-            List<StatementSyntax> output = Lower(CreateRendered("\"<strong>raw</strong>\"", false));
-
-            AssertCode(nameof(Lower_UnescapedStringLiteralShouldWriteTrustedContent), output);
         }
 
         [TestCase(true, "Escaped")]
@@ -81,26 +70,29 @@ namespace Pug.ASTLowerer.Tests
             AssertCode(nameof(Lower_AdjacentTextNodesShouldBatchByEscapingMode), output);
         }
 
+        // Piped text can contain interpolated tags, as in "| Before #[span] after".
         [Test]
         public void Lower_OutputNodeShouldPreserveNestedNodeOrder()
         {
-            LoweringRuleSet rules = LoweringRuleSet.CreateDefault().Register<SeparatorNode>
-            (
-                static (_, _, output) => output.Add(ExpressionStatement(IdentifierName("separator")))
-            );
             OutputNode node = new
             (
                 default,
                 new Block
                 (
                     CreateLiteral("Before "),
-                    CreateRendered("value", true),
-                    new SeparatorNode(default),
+                    new ElementNode
+                    (
+                        default,
+                        CSharp(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal("span"))),
+                        [],
+                        false,
+                        Block.Empty
+                    ),
                     CreateLiteral(" after")
                 )
             );
 
-            List<StatementSyntax> output = Lower(node, rules);
+            List<StatementSyntax> output = Lower(node);
 
             AssertCode(nameof(Lower_OutputNodeShouldPreserveNestedNodeOrder), output);
         }

@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.IO;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -107,6 +108,18 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(null, new SourceLocation(2, 1), new SourceLocation(2, 3))));
                 }
             );
+        }
+
+        // Indentation is handled by TokenWriter rather than emitted by the token.
+        [Test]
+        public static void WriteTo_ShouldLeaveOutputUnchanged()
+        {
+            Mock<ITextOutput> output = new(MockBehavior.Strict);
+            IndentToken token = new() { SourceSpan = default, Width = 2 };
+
+            token.WriteTo(output.Object);
+
+            output.VerifyNoOtherCalls();
         }
     }
 }

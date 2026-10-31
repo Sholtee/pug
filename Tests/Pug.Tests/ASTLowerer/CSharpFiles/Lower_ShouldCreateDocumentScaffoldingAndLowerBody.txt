@@ -16,7 +16,7 @@ namespace Pug.Generated
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
             string Title = __pug_options.Model.Title;
-            statement;
+            __pug_htmlWriter.WriteDocType("html", null, null, null);
         }
     }
 }

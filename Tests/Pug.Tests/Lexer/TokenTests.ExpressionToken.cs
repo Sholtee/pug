@@ -552,21 +552,35 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        // Both overloads must map a continued-line diagnostic back to the original source.
-        [TestCase("\n", false)]
-        [TestCase("\r\n", false)]
-        [TestCase("\n", true)]
-        [TestCase("\r\n", true)]
-        public static void TryReadExpression_ShouldLocateContinuedError(string lineBreak, bool expectsTerminator)
+        // Continued-line diagnostics must point back to the original source.
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldLocateContinuedLineExpressionError(string lineBreak)
         {
-            string input = "value=items +`" + lineBreak + "    other." + (expectsTerminator ? "}" : "");
-            using SourceReader source = new(new StringReader(input));
+            using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other."));
             LexerState state = CreateStateFor(source);
 
-            if (expectsTerminator)
-                ExpressionToken.TryReadExpression(state, 6, '}', out _, out _);
-            else
-                ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _, out _);
+            ExpressionToken.TryReadExpression(state, 6, consumeFullText: false, out _, out _);
+
+            Diagnostic error = state.Diagnostics.Single();
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
+                }
+            );
+        }
+
+        [TestCase("\n")]
+        [TestCase("\r\n")]
+        public static void TryReadExpression_ShouldLocateContinuedErrorBeforeTerminator(string lineBreak)
+        {
+            using SourceReader source = new(new StringReader("value=items +`" + lineBreak + "    other.}"));
+            LexerState state = CreateStateFor(source);
+
+            ExpressionToken.TryReadExpression(state, 6, '}', out _, out _);
 
             Diagnostic error = state.Diagnostics.Single();
             Assert.Multiple
@@ -600,19 +614,24 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("items", false)]
-        [TestCase("return", false)]
-        [TestCase("items}", true)]
-        [TestCase("items", true)]
-        public static void TryReadExpression_ShouldPreserveReaderPosition(string input, bool expectsTerminator)
+        [TestCase("items")]
+        [TestCase("return")]
+        public static void TryReadExpression_ShouldPreserveReaderPositionForLineExpression(string input)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
 
-            if (expectsTerminator)
-                ExpressionToken.TryReadExpression(state, 0, '}', out _, out _);
-            else
-                ExpressionToken.TryReadExpression(state, 0, consumeFullText: false, out _, out _);
+            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, consumeFullText: false, out _, out _);
+
+            Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
+        }
+
+        [TestCase("items}")]
+        [TestCase("items")]
+        public static void TryReadExpression_ShouldPreserveReaderPositionForTerminatedExpression(string input)
+        {
+            using SourceReader source = new(new StringReader(input));
+
+            ExpressionToken.TryReadExpression(CreateStateFor(source), 0, '}', out _, out _);
 
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }

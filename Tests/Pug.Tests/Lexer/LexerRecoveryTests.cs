@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -16,24 +17,6 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class LexerRecoveryTests
     {
-        #region Private
-        private sealed class CancellingTextReader(string input, int cancellationOffset, CancellationTokenSource cancellation) : StringReader(input)
-        {
-            private int _charactersRead;
-
-            public override int Read(char[] buffer, int index, int count)
-            {
-                int read = base.Read(buffer, index, Math.Min(count, 1));
-                _charactersRead += read;
-
-                if (_charactersRead == cancellationOffset)
-                    cancellation.Cancel();
-
-                return read;
-            }
-        }
-        #endregion
-
         // ?
         //   ?
         // ?
@@ -238,7 +221,21 @@ namespace Pug.Lexer.Tests
         public static void Tokenize_CancelledRecoveryShouldThrowBeforeYielding()
         {
             using CancellationTokenSource cancellation = new();
-            using SourceReader source = new(new CancellingTextReader("?\n  damaged\np Valid", 5, cancellation));
+            using StringReader text = new("?\n  damaged\np Valid");
+            Mock<TextReader> reader = new();
+            reader
+                .Setup(static source => source.Read(It.IsAny<char[]>(), It.IsAny<int>(), It.IsAny<int>()))
+                .Returns
+                (
+                    (char[] buffer, int index, int count) =>
+                    {
+                        int read = text.Read(buffer, index, Math.Min(count, 1));
+                        if (read > 0 && buffer[index] == 'd')
+                            cancellation.Cancel();
+                        return read;
+                    }
+                );
+            using SourceReader source = new(reader.Object);
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
             using IEnumerator<Token> tokens = Lexer.Tokenize(source, mode, new DiagnosticBag(), cancellationToken: cancellation.Token).GetEnumerator();
 

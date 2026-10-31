@@ -575,34 +575,69 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void ResolveAll_ShouldPreserveOrderInvalidDeclarationsAndCaseSensitiveExports()
+        public static void ResolveAll_ShouldPreserveInvalidDeclarationWhileResolvingValidDeclaration()
         {
             TemplateDeclaration
                 invalid = CreateInvalidDeclaration("TEST", RoslynDiagnosticSeverity.Error, "invalid"),
-                first = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" },
-                duplicate = first with { },
-                distinct = first with { MemberName = "page" };
+                valid = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" };
             GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
 
-            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, first, duplicate, distinct], options, CancellationToken.None);
-            RoslynDiagnostic duplicateDiagnostic = AssertDiagnostic
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([invalid, valid], options, CancellationToken.None);
+
+            Assert.Multiple
             (
-                resolved[2],
+                () =>
+                {
+                    Assert.That(resolved, Has.Length.EqualTo(2));
+                    Assert.That(resolved[0], Is.SameAs(invalid));
+                    Assert.That(resolved[1].TemplatePath, Is.EqualTo("Page.pug"));
+                    Assert.That(resolved[1].IsValid, Is.True);
+                }
+            );
+        }
+
+        [Test]
+        public static void ResolveAll_ShouldReportDuplicateAtLaterDeclaration()
+        {
+            TemplateDeclaration
+                first = CreateDeclaration(s_projectDirectory, "../First.pug") with { MemberName = "Page" },
+                duplicate = ReadDeclarations("[assembly: Pug.PugTemplate(\"Second.pug\", \"Page\")]").Single();
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, duplicate], options, CancellationToken.None);
+            RoslynDiagnostic diagnostic = AssertDiagnostic
+            (
+                resolved[1],
                 "PUG905",
-                string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, duplicate.MemberName)
+                string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page")
             );
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(resolved, Has.Length.EqualTo(4));
-                    Assert.That(resolved[0], Is.SameAs(invalid));
-                    Assert.That(resolved[1].TemplatePath, Is.EqualTo("Page.pug"));
-                    Assert.That(resolved[1].IsValid, Is.True);
-                    Assert.That(duplicateDiagnostic.Location, Is.SameAs(duplicate.Location));
-                    Assert.That(resolved[3].IsValid, Is.True);
-                    Assert.That(resolved[3].MemberName, Is.EqualTo("page"));
+                    Assert.That(resolved[0].IsValid, Is.True);
+                    Assert.That(diagnostic.Location, Is.SameAs(duplicate.Location));
+                }
+            );
+        }
+
+        [Test]
+        public static void ResolveAll_ShouldTreatExportNamesAsCaseSensitive()
+        {
+            TemplateDeclaration
+                first = CreateDeclaration(s_projectDirectory, "../Page.pug") with { MemberName = "Page" },
+                distinct = first with { MemberName = "page" };
+            GeneratorOptions options = new() { ProjectDirectory = s_projectDirectory, InternalVariableNamePrefix = CodeGenerationOptions.DefaultInternalVariableNamePrefix };
+
+            ImmutableArray<TemplateDeclaration> resolved = TemplateDeclaration.ResolveAll([first, distinct], options, CancellationToken.None);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(resolved.Select(static declaration => declaration.IsValid), Is.All.True);
+                    Assert.That(resolved.Select(static declaration => declaration.MemberName), Is.EqualTo(new[] { "Page", "page" }));
                 }
             );
         }

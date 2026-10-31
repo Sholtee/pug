@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Concurrent;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -22,32 +21,7 @@ namespace Pug.Compilation.Tests
     internal static partial class TemplateCompilerTests
     {
         #region Private
-        private sealed class TrackingAssemblyLoader : IAssemblyLoader
-        {
-            private readonly IAssemblyLoader _inner = TestCompilationOptions.Default.AssemblyLoader;
-
-            /// <inheritdoc/>
-            public Assembly Resolve(Assembly contextAssembly, AssemblyName assemblyName)
-            {
-                Resolutions.Enqueue((contextAssembly, assemblyName));
-                return _inner.Resolve(contextAssembly, assemblyName);
-            }
-
-            /// <inheritdoc/>
-            public Assembly Load(Assembly contextAssembly, Stream assemblyImage)
-            {
-                ContextAssembly = contextAssembly;
-                ImagePosition = assemblyImage.Position;
-
-                return _inner.Load(contextAssembly, assemblyImage);
-            }
-
-            public Assembly? ContextAssembly { get; private set; }
-
-            public long? ImagePosition { get; private set; }
-
-            public ConcurrentQueue<(Assembly Context, AssemblyName Name)> Resolutions { get; } = new();
-        }
+        private sealed class InaccessibleModel { }
 
         private static void WithTemporaryFile(string source, Action<string> test)
         {
@@ -68,11 +42,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void Compile_StreamShouldCompileAndLeaveSourceOpen()
         {
-            CompilationOptions options = TestCompilationOptions.Default with
-            {
-                References = [typeof(TemplateCompilerTests).Assembly]
-            };
-            TemplateCompiler compiler = new(options);
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
 
             AsyncRenderDelegate render = compiler.Compile(source).RenderDelegate!;
@@ -105,14 +75,6 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileText_ShouldCompile()
-        {
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileText("p Text").RenderDelegate!;
-
-            Assert.That(render, Is.Not.Null);
-        }
-
-        [Test]
         public static void Compile_ShouldPropagateCancellation([Values] EntryPoint entryPoint, [Values] bool generic)
         {
             CancellationToken cancellationToken = new(canceled: true);
@@ -141,24 +103,44 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileText_GenericShouldCompile()
+        public static async Task CompileText_ShouldRenderWithModel()
         {
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-            Assert.That(result.RenderDelegate, Is.Not.Null);
             Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions<TemplateData> { Model = new TemplateData() }).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
         }
 
         [Test]
-        public static async Task CompileText_RepeatedCompilationShouldUseCurrentSource([Values] bool named, [Values] bool reuseCompiler)
+        public static async Task CompileText_ShouldUseExplicitAssemblyReferences()
+        {
+            const string c_source = "p= typeof(Pug.Compilation.Tests.TemplateData).Name";
+            CompilationResult missingReference = new TemplateCompiler(TestCompilationOptions.Default).CompileText(c_source);
+            Assert.That(missingReference.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0234"));
+
+            TemplateCompiler compiler = new
+            (
+                TestCompilationOptions.Default with
+                {
+                    References = [typeof(TemplateData).Assembly]
+                }
+            );
+
+            CompilationResult result = compiler.CompileText(c_source);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false), Is.EqualTo("<p>TemplateData</p>"));
+        }
+
+        [Test]
+        public static async Task CompileText_RepeatedCompilationShouldUseCurrentSource([Values] bool named)
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
             SourceDocument? document = named ? new("Template.pug") : null;
 
-            _ = compiler.CompileText("p First", document);
+            Assert.That(compiler.CompileText("p First", document).IsSuccess, Is.True);
 
-            AsyncRenderDelegate render = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileText("p Second", document).RenderDelegate!;
+            AsyncRenderDelegate render = compiler.CompileText("p Second", document).RenderDelegate!;
 
             string actual = await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
 
@@ -168,56 +150,60 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void CompileText_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
         {
-            TrackingAssemblyLoader loader = new();
-            CompilationOptions options = TestCompilationOptions.Default with
-            {
-                AssemblyLoader = loader
-            };
-
-            _ = new TemplateCompiler(options).CompileText<TemplateData>("p Text");
-
-            Assert.Multiple
+            Mock<IAssemblyLoader> loader = CreateLoaderMock();
+            loader
+                .Setup
+                (
+                    instance => instance.Load
+                    (
+                        typeof(TemplateData).Assembly,
+                        It.Is<Stream>(image => image.Position == 0 && image.Length > 0)
+                    )
+                )
+                .Returns
+                (
+                    (Assembly context, Stream image) => TestCompilationOptions.Default.AssemblyLoader.Load(context, image)
+                );
+            TemplateCompiler compiler = new
             (
-                () =>
+                TestCompilationOptions.Default with
                 {
-                    Assert.That(loader.ContextAssembly, Is.SameAs(typeof(TemplateData).Assembly));
-                    Assert.That(loader.ImagePosition, Is.Zero);
+                    AssemblyLoader = loader.Object
                 }
+            );
+
+            compiler.CompileText<TemplateData>("p Text");
+
+            loader.Verify
+            (
+                instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>()),
+                Times.Once
             );
         }
 
         [Test]
-        public static void CompileText_CustomAssemblyLoaderShouldResolveTransitiveDependenciesUsingTheirReferencingAssemblies()
+        public static void GetDiagnosticsText_CustomAssemblyLoaderShouldResolveTransitiveDependenciesUsingTheirReferencingAssemblies()
         {
-            TrackingAssemblyLoader loader = new();
-            CompilationOptions options = TestCompilationOptions.Default with
-            {
-                AssemblyLoader = loader
-            };
-
-            _ = new TemplateCompiler(options).CompileText<TemplateData>("p Text");
-
-            Assert.Multiple
+            Mock<IAssemblyLoader> loader = CreateLoaderMock();
+            TemplateCompiler compiler = new
             (
-                () =>
+                TestCompilationOptions.Default with
                 {
-                    Assert.That
-                    (
-                        loader.Resolutions,
-                        Has.Some.Matches<(Assembly Context, AssemblyName Name)>
-                        (
-                            resolution => ReferenceEquals(resolution.Context, typeof(TemplateData).Assembly) && resolution.Name.Name == "Moq"
-                        )
-                    );
-                    Assert.That
-                    (
-                        loader.Resolutions,
-                        Has.Some.Matches<(Assembly Context, AssemblyName Name)>
-                        (
-                            resolution => ReferenceEquals(resolution.Context, typeof(Moq.Mock).Assembly) && resolution.Name.Name == "Castle.Core"
-                        )
-                    );
+                    AssemblyLoader = loader.Object
                 }
+            );
+
+            compiler.GetDiagnosticsText<TemplateData>("p Text");
+
+            loader.Verify
+            (
+                instance => instance.Resolve(typeof(TemplateData).Assembly, It.Is<AssemblyName>(name => name.Name == "Moq")),
+                Times.Once
+            );
+            loader.Verify
+            (
+                instance => instance.Resolve(typeof(Mock).Assembly, It.Is<AssemblyName>(name => name.Name == "Castle.Core")),
+                Times.Once
             );
         }
 
@@ -267,7 +253,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileFile_RepeatedCompilationShouldLoadDistinctAssemblies([Values] bool reuseCompiler)
+        public static void CompileFile_RepeatedCompilationShouldLoadDistinctAssemblies()
         {
             WithTemporaryFile
             (
@@ -278,7 +264,7 @@ namespace Pug.Compilation.Tests
 
                     AsyncRenderDelegate<TemplateData>
                         first = compiler.CompileFile<TemplateData>(path).RenderDelegate!,
-                        second = (reuseCompiler ? compiler : new TemplateCompiler(TestCompilationOptions.Default)).CompileFile<TemplateData>(path).RenderDelegate!;
+                        second = compiler.CompileFile<TemplateData>(path).RenderDelegate!;
 
                     Assert.That(second.Method.DeclaringType!.Assembly, Is.Not.SameAs(first.Method.DeclaringType!.Assembly));
                 }

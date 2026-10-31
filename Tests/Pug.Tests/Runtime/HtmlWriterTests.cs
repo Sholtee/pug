@@ -52,7 +52,7 @@ namespace Pug.Runtime.Tests
         [TestCase("invalid>name")]
         [TestCase("invalid/name")]
         [TestCase("invalid=name")]
-        [TestCase("invalid\u0001name")]
+        [TestCase("invalid\u0001name", TestName = "WriteStartAttribute_ShouldRejectControlCharacters")]
         [TestCase("invalid\uFDD0name")]
         [TestCase("invalid\U0001FFFFname")]
         public static void WriteStartAttribute_ShouldRejectInvalidHtmlAttributeNames(string name)
@@ -66,26 +66,20 @@ namespace Pug.Runtime.Tests
             Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
         }
 
-        [Test]
-        public static void WriteStartAttribute_ShouldRejectUnpairedSurrogates()
+        // Use code units so test metadata and result files do not contain unpaired surrogates.
+        [TestCase(0xD800, "")]
+        [TestCase(0xD800, "name")]
+        [TestCase(0xDC00, "name")]
+        public static void WriteStartAttribute_ShouldRejectUnpairedSurrogates(int codeUnit, string suffix)
         {
-            string[] names =
-            [
-                string.Concat("invalid", '\uD800'),
-                string.Concat("invalid", '\uD800', "name"),
-                string.Concat("invalid", '\uDC00', "name")
-            ];
+            string name = string.Concat("invalid", (char) codeUnit, suffix);
+            using MemoryStream output = new();
+            using HtmlWriter htmlWriter = new(output);
+            htmlWriter.WriteStartElement("element");
 
-            foreach (string name in names)
-            {
-                using MemoryStream output = new();
-                using HtmlWriter htmlWriter = new(output);
-                htmlWriter.WriteStartElement("element");
+            ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartAttribute(null, name, null))!;
 
-                ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteStartAttribute(null, name, null))!;
-
-                Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
-            }
+            Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
         }
 
         [TestCase("element")]
@@ -113,7 +107,7 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static void WriteStartElement_ExplicitPrefixShouldRetainNamespaceDisabledBehavior()
+        public static void WriteStartElement_ShouldRejectExplicitPrefix()
         {
             using MemoryStream output = new();
             using HtmlWriter htmlWriter = new(output);
@@ -168,7 +162,7 @@ namespace Pug.Runtime.Tests
         [TestCase("invalid>name")]
         [TestCase("invalid/name")]
         [TestCase("invalid=name")]
-        [TestCase("invalid\u0001name")]
+        [TestCase("invalid\u0001name", TestName = "WriteValuelessAttribute_ShouldRejectControlCharacters")]
         [TestCase("invalid\uFDD0name")]
         public static void WriteValuelessAttribute_ShouldRejectInvalidHtmlAttributeNames(string name)
         {

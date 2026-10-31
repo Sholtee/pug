@@ -5,7 +5,6 @@
 ********************************************************************************/
 using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -30,13 +29,20 @@ namespace Pug.Tests
         [Test]
         public async Task RenderStringAsync_ShouldDecodeCompleteUtf8Output([Values("", "<p>Hello</p>", "<p>Árvíztűrő tükörfúrógép 中文 🐶</p>")] string markup)
         {
-            async ValueTask Renderer(Stream output, RenderingOptions _)
-            {
-                using StreamWriter writer = new(output, new UTF8Encoding(false), 1024, true);
-                await writer.WriteAsync(markup).ConfigureAwait(false);
-            }
+            Mock<AsyncRenderDelegate> renderer = new();
+            renderer
+                .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()))
+                .Returns
+                (
+                    async (Stream output, RenderingOptions _) =>
+                    {
+                        await Task.Yield();
+                        using StreamWriter writer = new(output, new UTF8Encoding(false), 1024, true);
+                        await writer.WriteAsync(markup).ConfigureAwait(false);
+                    }
+                );
 
-            string actual = await Render(Renderer, new RenderingOptions<string> { Model = "unused" }).ConfigureAwait(false);
+            string actual = await Render(renderer.Object, new RenderingOptions<string> { Model = "unused" }).ConfigureAwait(false);
 
             Assert.That(actual, Is.EqualTo(markup));
         }
@@ -90,8 +96,11 @@ namespace Pug.Tests
             else
                 await Render(renderer.Object, new RenderingOptions<string> { Model = "unused" }).ConfigureAwait(false);
 
-            Stream output = (Stream) renderer.Invocations.Single().Arguments[0];
-            Assert.That(output.CanWrite, Is.False);
+            renderer.Verify
+            (
+                render => render(It.Is<Stream>(output => !output.CanWrite), It.IsAny<RenderingOptions>()),
+                Times.Once
+            );
         }
 
         [Test]

@@ -42,18 +42,11 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [Test]
-        public static void FromAnalyzerConfigOptions_EmptyPrefixShouldUseDefault()
+        [TestCase("")]
+        [TestCase(null)]
+        public static void FromAnalyzerConfigOptions_ShouldUseDefaultForUnspecifiedPrefix(string? prefix)
         {
-            GeneratorOptions options = Read(Path.GetTempPath(), string.Empty);
-
-            Assert.That(options.InternalVariableNamePrefix, Is.EqualTo(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
-        }
-
-        [Test]
-        public static void FromAnalyzerConfigOptions_MissingPrefixShouldUseDefault()
-        {
-            GeneratorOptions options = Read(Path.GetTempPath());
+            GeneratorOptions options = Read(Path.GetTempPath(), prefix);
 
             Assert.That(options.InternalVariableNamePrefix, Is.EqualTo(CodeGenerationOptions.DefaultInternalVariableNamePrefix));
         }

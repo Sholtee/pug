@@ -344,7 +344,12 @@ namespace Pug.Composition.Tests
                 entryDocument = new("Entry.pug", Path.GetFullPath("Entry.pug")),
                 includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
             using StringReader entry = new("include Partial.txt");
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("<b>#{Missing}</b>\n"), new DiagnosticBag());
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(includedDocument))
+                .Returns(() => new StringReader("content\n"));
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
             TextInterpolationToken content = result.Tokens!.OfType<TextInterpolationToken>().Single();
 
             Assert.Multiple
@@ -366,7 +371,12 @@ namespace Pug.Composition.Tests
                 includedDocument = new("Partial.txt", Path.GetFullPath("Partial.txt"));
             using StringReader entry = new("include Partial.txt");
 
-            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, _ => new StringReader("content"), new DiagnosticBag());
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(includedDocument))
+                .Returns(() => new StringReader("content"));
+
+            ComposedTemplate result = TemplateComposer.Compose(entryDocument, entry, sourceFactory.Object, new DiagnosticBag());
 
             Assert.That(result.Dependencies, Does.Contain(new TemplateReference(includedDocument, isLiteral: true)));
         }
@@ -430,11 +440,16 @@ namespace Pug.Composition.Tests
 
             using StringReader source = new("main\n  include Middle.pug\n  p After");
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name]),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -456,11 +471,16 @@ namespace Pug.Composition.Tests
 
             using StringReader source = new("main\n  include Child.pug\n  section\n    include Child.pug\n  include Child.pug\ninclude Child.pug\np After");
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name]),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -483,11 +503,16 @@ namespace Pug.Composition.Tests
 
             using StringReader source = new("extends Root.pug\nblock prepend inner\n  p First\nblock append outer\n  p Last");
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.IsAny<SourceDocument>()))
+                .Returns(() => new StringReader(root));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader(root),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -502,11 +527,16 @@ namespace Pug.Composition.Tests
         {
             using StringReader source = new("extends Root.pug\nblock inner\n  p Replacement");
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.IsAny<SourceDocument>()))
+                .Returns(() => new StringReader("block outer\n  block inner\n    p Default\np After"));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                _ => new StringReader("block outer\n  block inner\n    p Default\np After"),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -797,11 +827,16 @@ namespace Pug.Composition.Tests
 
             using StringReader entryReader = new(entrySource);
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.FilePath!))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.FilePath!]));
+
             ComposedTemplate result = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", entryFilePath),
                 entryReader,
-                document => new StringReader(sources[document.FilePath!]),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -1156,10 +1191,15 @@ namespace Pug.Composition.Tests
                 ["Partial.pug"] = partial
             };
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate result = TemplateComposer.Compose
             (
                 Path.GetFullPath("Entry.pug"),
-                document => new StringReader(sources[document.Name]),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 
@@ -1188,11 +1228,16 @@ namespace Pug.Composition.Tests
                 ["Layout.pug"] = "article\n  block heading\n    h1 Default heading\n  block content\n    p Default content\n  block footer\n    footer Default footer"
             };
 
+            Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup(factory => factory(It.Is<SourceDocument>(document => sources.ContainsKey(document.Name))))
+                .Returns((SourceDocument document) => new StringReader(sources[document.Name]));
+
             ComposedTemplate template = TemplateComposer.Compose
             (
                 new SourceDocument("Entry.pug", Path.GetFullPath("Entry.pug")),
                 source,
-                document => new StringReader(sources[document.Name]),
+                sourceFactory.Object,
                 new DiagnosticBag()
             );
 

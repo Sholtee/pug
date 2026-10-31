@@ -6,8 +6,6 @@
 using System.IO;
 
 using Microsoft.CodeAnalysis.CSharp;
-
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -103,53 +101,6 @@ namespace Pug.Lexer.Tests
             Assert.That(output.ToString(), Is.EqualTo(expected));
         }
 
-        // Structural markers emit no text when written directly, leaving only the following visible token in the output.
-        [Test]
-        public static void WriteTo_ShouldEmitOnlyContentWhenStructuralMarkersPrecedeContent()
-        {
-            Mock<ITextOutput> writer = new(MockBehavior.Strict);
-            writer.Setup(output => output.Write("block"));
-            SourceLocation location = new(1, 1);
-
-            Token[] tokens =
-            [
-                new IndentToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    ),
-                    Width = 2
-                },
-                new StartPipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                },
-                new MixinBlockToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                }
-            ];
-
-            foreach (Token token in tokens)
-                token.WriteTo(writer.Object);
-
-            writer.Verify(output => output.Write("block"), Times.Once);
-            writer.VerifyNoOtherCalls();
-        }
-
         [Test]
         public static void Write_ShouldKeepLiteralInterpolationMarkersEscaped() =>
             Assert.That(Serialize(@"p \#{name} \!{html}"), Is.EqualTo("p \\#{name} \\!{html}\n"));
@@ -190,39 +141,34 @@ namespace Pug.Lexer.Tests
             Assert.That(Serialize(c_source), Is.EqualTo(c_source + "\n"));
         }
 
-        // The pipeless-start marker changes writer state so the first interpolation receives one nested indentation level.
+        // A filtered literal include composes a pipeless-start marker directly before its interpolation,
+        // without the whitespace token emitted by lexing a normal pipeless body.
         [Test]
-        public static void Write_ShouldAddNestedIndentationAfterPipelessStart()
+        public static void Write_ShouldIndentComposedFilteredIncludeContent()
         {
             using StringWriter output = new() { NewLine = "\n" };
-            SourceLocation location = new(1, 1);
             Token[] tokens =
             [
-                new StartPipelessTextToken
-                {
-                    SourceSpan = new
-                    (
-                        null,
-                        location,
-                        location
-                    )
-                },
+                new StartPipelessTextToken { SourceSpan = default },
                 new TextInterpolationToken
                 {
-                    SourceSpan = new
+                    SourceSpan = default,
+                    Expression = new
                     (
-                        null,
-                        location,
-                        location
+                        SyntaxFactory.LiteralExpression
+                        (
+                            SyntaxKind.StringLiteralExpression,
+                            SyntaxFactory.Literal("body")
+                        ),
+                        null
                     ),
-                    Expression = new(SyntaxFactory.IdentifierName("name"), null),
                     MustEscape = true
                 }
             ];
 
             TokenWriter.Write(output, tokens);
 
-            Assert.That(output.ToString(), Is.EqualTo("  #{name}\n"));
+            Assert.That(output.ToString(), Is.EqualTo("  #{\"body\"}\n"));
         }
 
         [Test]

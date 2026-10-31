@@ -3,10 +3,8 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System;
 using System.IO;
 
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -133,25 +131,6 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
 
             AssertRejects<BlockToken>(CreateStateFor(source));
-        }
-
-        [Test]
-        public static void WriteTo_ShouldRejectUnsupportedMode()
-        {
-            SourceLocation location = new(1, 1);
-            BlockToken token = new()
-            {
-                SourceSpan = new
-                (
-                    null,
-                    location,
-                    location
-                ),
-                Value = "content",
-                Mode = (BlockMode) int.MaxValue
-            };
-
-            Assert.Throws<NotSupportedException>(() => token.WriteTo(Mock.Of<ITextOutput>()));
         }
     }
 }

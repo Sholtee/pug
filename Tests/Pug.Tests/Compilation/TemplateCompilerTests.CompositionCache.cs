@@ -4,10 +4,12 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -17,19 +19,25 @@ namespace Pug.Compilation.Tests
     internal static partial class TemplateCompilerTests
     {
         #region Private
-        private static CompilationOptions CreateOptions(Dictionary<string, string> sources, out Dictionary<string, int> openCounts)
+        private static CompilationOptions CreateOptions(Dictionary<string, string> sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
         {
-            Dictionary<string, int> counts = openCounts = new();
+            sourceFactory = new(MockBehavior.Strict);
+            sourceFactory
+                .Setup
+                (
+                    factory => factory(It.IsAny<SourceDocument>())
+                )
+                .Returns
+                (
+                    (SourceDocument document) => new StringReader
+                    (
+                        sources[Path.GetFileName(document.FilePath!)]
+                    )
+                );
 
             return TestCompilationOptions.Default with
             {
-                SourceFactory = document =>
-                {
-                    string name = Path.GetFileName(document.FilePath!);
-                    counts.TryGetValue(name, out int count);
-                    counts[name] = count + 1;
-                    return new StringReader(sources[name]);
-                }
+                SourceFactory = sourceFactory.Object
             };
         }
         #endregion
@@ -42,11 +50,13 @@ namespace Pug.Compilation.Tests
                 ["Entry.pug"] = "section\n  include Shared.pug\n",
                 ["Shared.pug"] = "p Original\n"
             };
-            TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
+            );
 
             AsyncRenderDelegate first = compiler.CompileFile("Entry.pug").RenderDelegate!;
             sources["Entry.pug"] = "article\n  include Shared.pug\n";
-            sources["Shared.pug"] = "p Changed\n";
             AsyncRenderDelegate second = compiler.CompileFile("Entry.pug").RenderDelegate!;
             string
                 firstHtml = await first.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false),
@@ -58,9 +68,17 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("<section><p>Original</p></section>"));
                     Assert.That(secondHtml, Is.EqualTo("<article><p>Original</p></article>"));
-                    Assert.That(openCounts["Entry.pug"], Is.EqualTo(2));
-                    Assert.That(openCounts["Shared.pug"], Is.EqualTo(1));
                 }
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Entry.pug")),
+                Times.Exactly(2)
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Shared.pug")),
+                Times.Once
             );
         }
 
@@ -75,7 +93,7 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new
             (
-                CreateOptions(sources, out Dictionary<string, int> openCounts)
+                CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
             );
             AsyncRenderDelegate first = compiler.CompileFile("Entry.pug").RenderDelegate!, second = compiler.CompileFile("Other.pug").RenderDelegate!;
             string
@@ -88,8 +106,12 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("<header><p>Child</p><p>Added</p></header><main><p>Child</p><p>Added</p></main>"));
                     Assert.That(secondHtml, Is.EqualTo("<header><p>Header</p></header><main><p>Main</p></main>"));
-                    Assert.That(openCounts["Layout.pug"], Is.EqualTo(1));
                 }
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Layout.pug")),
+                Times.Once
             );
         }
 
@@ -101,7 +123,7 @@ namespace Pug.Compilation.Tests
                 ["Entry.pug"] = "include Shared.pug\n",
                 ["Shared.pug"] = "p Original\n"
             };
-            CompilationOptions options = CreateOptions(sources, out Dictionary<string, int> openCounts);
+            CompilationOptions options = CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory);
 
             AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;
             sources["Shared.pug"] = "p Changed\n";
@@ -116,8 +138,12 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("<p>Original</p>"));
                     Assert.That(secondHtml, Is.EqualTo("<p>Changed</p>"));
-                    Assert.That(openCounts["Shared.pug"], Is.EqualTo(2));
                 }
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Shared.pug")),
+                Times.Exactly(2)
             );
         }
 
@@ -132,7 +158,10 @@ namespace Pug.Compilation.Tests
                 ["Shared.pug"] = $"{directive} Message.txt\n",
                 ["Message.txt"] = "Shared literal"
             };
-            TemplateCompiler compiler = new(CreateOptions(sources, out Dictionary<string, int> openCounts));
+            TemplateCompiler compiler = new
+            (
+                CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory)
+            );
             RenderingOptions renderingOptions = new RenderingOptions().WithFilter
             (
                 "identity",
@@ -152,9 +181,17 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("Shared literal"));
                     Assert.That(secondHtml, Is.EqualTo("Shared literal"));
-                    Assert.That(openCounts["Shared.pug"], Is.EqualTo(1));
-                    Assert.That(openCounts["Message.txt"], Is.EqualTo(1));
                 }
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Shared.pug")),
+                Times.Once
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Message.txt")),
+                Times.Once
             );
         }
 
@@ -167,7 +204,7 @@ namespace Pug.Compilation.Tests
                 ["Shared.pug"] = "include:identity Message.txt\n",
                 ["Message.txt"] = "Original literal"
             };
-            CompilationOptions options = CreateOptions(sources, out Dictionary<string, int> openCounts);
+            CompilationOptions options = CreateOptions(sources, out Mock<Func<SourceDocument, TextReader>> sourceFactory);
             RenderingOptions renderingOptions = new RenderingOptions().WithFilter
             (
                 "identity",
@@ -187,8 +224,12 @@ namespace Pug.Compilation.Tests
                 {
                     Assert.That(firstHtml, Is.EqualTo("Original literal"));
                     Assert.That(secondHtml, Is.EqualTo("Changed literal"));
-                    Assert.That(openCounts["Message.txt"], Is.EqualTo(2));
                 }
+            );
+            sourceFactory.Verify
+            (
+                factory => factory(It.Is<SourceDocument>(document => document.Name == "Message.txt")),
+                Times.Exactly(2)
             );
         }
     }

@@ -89,24 +89,19 @@ namespace Pug.Composition.Tests
             Assert.That(indexer.Build().TopLevelMixins, Is.Empty);
         }
 
-        [Test]
-        public static void IsStable_ShouldTrackTopLevelIndentationTransitions()
+        [TestCase(0, true)]
+        [TestCase(2, false)]
+        [TestCase(3, false)]
+        [TestCase(4, true)]
+        public static void IsStable_ShouldIdentifyTopLevelBoundaries(int prefixLength, bool expected)
         {
-            BodyIndexer indexer = new(CreateTemplate(""));
+            TokenizedTemplate owner = CreateTemplate("section\n  p\nfooter");
+            BodyIndexer indexer = new(owner);
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(indexer.IsStable, Is.True);
-                    indexer.Add(new IndentToken { SourceSpan = default, Width = 2 }, 0);
-                    Assert.That(indexer.IsStable, Is.False);
-                    indexer.Add(new NewlineToken { SourceSpan = default }, 1);
-                    Assert.That(indexer.IsStable, Is.False);
-                    indexer.Add(new OutdentToken { SourceSpan = default, Width = 0 }, 2);
-                    Assert.That(indexer.IsStable, Is.True);
-                }
-            );
+            for (int index = 0; index < prefixLength; index++)
+                indexer.Add(owner.Tokens[index], index);
+
+            Assert.That(indexer.IsStable, Is.EqualTo(expected));
         }
 
         [Test]

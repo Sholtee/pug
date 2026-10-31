@@ -53,7 +53,8 @@ namespace Pug.CodeAnalysis.Tests
         [Test]
         public static void AddSource_ShouldEmitCompilationUnitAsUtf8()
         {
-            CompilationUnitSyntax unit = SyntaxFactory.CompilationUnit().AddMembers(SyntaxFactory.ClassDeclaration("Generated"));
+            const string c_source = "class Generated {}";
+            CompilationUnitSyntax unit = SyntaxFactory.ParseCompilationUnit(c_source);
 
             GeneratedSourceResult actual = Run(context => context.AddSource("Generated.g.cs", unit))
                 .Results.Single()
@@ -64,7 +65,7 @@ namespace Pug.CodeAnalysis.Tests
                 () =>
                 {
                     Assert.That(actual.HintName, Is.EqualTo("Generated.g.cs"));
-                    Assert.That(actual.SourceText.ToString(), Is.EqualTo(unit.ToFullString()));
+                    Assert.That(actual.SourceText.ToString(), Is.EqualTo(c_source));
                     Assert.That(actual.SourceText.Encoding, Is.EqualTo(Encoding.UTF8));
                 }
             );

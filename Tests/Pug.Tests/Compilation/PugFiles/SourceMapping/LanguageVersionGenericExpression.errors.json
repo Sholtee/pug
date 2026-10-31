@@ -1,6 +1,6 @@
 {
   "LanguageVersion": "1",
-  "IsParserError": true,
+  "IsLexerError": true,
   "Diagnostics": [
     {
       "Code": "PUG005",

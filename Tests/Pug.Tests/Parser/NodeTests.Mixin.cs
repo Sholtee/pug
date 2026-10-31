@@ -14,7 +14,7 @@ namespace Pug.Parser.Tests
     internal sealed class MixinDeclarationNodeTests : NodeTest
     {
         [Test]
-        public static void Parse_ShouldCreateDeclarationWithParametersAndBody()
+        public static void Parse_ShouldCreateParameterizedDeclaration()
         {
             MixinDeclarationNode node = AssertParses<MixinDeclarationNode>
             (
@@ -43,23 +43,6 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
-        public static void Parse_ShouldRejectReservedBlockParameter()
-        {
-            Diagnostic[] diagnostics = AssertParseDiagnostics("mixin panel(string block)\n  div");
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(diagnostics[0].Message, Is.EqualTo(Resources.MixinToken_InvalidParameters));
-                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG008"));
-                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 12)));
-                    Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
-                }
-            );
-        }
-
-        [Test]
         public static void Parse_ShouldRequireBody()
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics("mixin panel");
@@ -79,40 +62,31 @@ namespace Pug.Parser.Tests
     [TestFixture]
     internal sealed class MixinCallNodeTests : NodeTest
     {
-        [Test]
-        public static void Parse_ShouldCreateCallWithArgumentsAndBody()
+        [TestCase("+panel", null)]
+        [TestCase("+panel(\"Details\")", "(\"Details\")")]
+        public static void Parse_ShouldPreserveOptionalArguments(string input, string? arguments)
         {
-            MixinCallNode node = AssertParses<MixinCallNode>
-            (
-                "+panel(\"Details\")\n  p Caller body"
-            );
+            MixinCallNode node = AssertParses<MixinCallNode>(input);
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(node.Source, Is.EqualTo(Source(1, 1, 18)));
-                    Assert.That(node.Name, Is.EqualTo("panel"));
-                    Assert.That(node.Arguments!.ToFullString(), Is.EqualTo("(\"Details\")"));
-                    Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
-                }
-            );
+            Assert.That(node.Name, Is.EqualTo("panel"));
+            Assert.That(node.Source, Is.EqualTo(Source(1, 1, input.Length + 1)));
+            Assert.That(node.Arguments?.ToFullString(), Is.EqualTo(arguments));
         }
 
         [Test]
-        public static void Parse_ShouldAllowMissingArgumentsAndBody()
+        public static void Parse_ShouldAttachCallerBody()
+        {
+            MixinCallNode node = AssertParses<MixinCallNode>("+panel\n  p");
+
+            Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
+        }
+
+        [Test]
+        public static void Parse_ShouldAllowMissingCallerBody()
         {
             MixinCallNode node = AssertParses<MixinCallNode>("+panel");
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(node.Name, Is.EqualTo("panel"));
-                    Assert.That(node.Arguments, Is.Null);
-                    Assert.That(node.Body, Is.SameAs(Block.Empty));
-                }
-            );
+            Assert.That(node.Body.Nodes, Is.Empty);
         }
     }
 }

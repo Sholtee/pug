@@ -19,31 +19,61 @@ namespace Pug.IntegrationTests
     internal static class SourceGenerationTests
     {
         [Test]
-        public static async Task GeneratedTemplateWithoutDataRendersExpectedHtml()
+        public static async Task GeneratedTemplate_ShouldRenderHtmlWithoutModelData()
         {
             using MemoryStream output = new();
 
-            await Templates.Hello(output, new RenderingOptions<object> { Model = new() }).ConfigureAwait(false);
+            await Templates.Hello
+            (
+                output,
+                new RenderingOptions<object>
+                {
+                    Model = new()
+                }
+            )
+            .ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Hello from the generator</p>"));
         }
 
         [Test]
-        public static async Task GeneratedTypedTemplateEscapesModelData()
+        public static async Task GeneratedTypedTemplate_ShouldEscapeModelData()
         {
             using MemoryStream output = new();
 
-            await Templates.Greeting(output, new RenderingOptions<PageData> { Model = new PageData { Name = "Ada & <Pug>" } }).ConfigureAwait(false);
+            await Templates.Greeting
+            (
+                output,
+                new RenderingOptions<PageData>
+                {
+                    Model = new()
+                    {
+                        Name = "Ada & <Pug>"
+                    }
+                }
+            )
+            .ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<h1>Ada &amp; &lt;Pug&gt;</h1>"));
         }
 
         [Test]
-        public static async Task GeneratedTemplateResolvesIncludesAndInheritance()
+        public static async Task GeneratedTemplate_ShouldRenderIncludedContentInsideInheritedLayout()
         {
             using MemoryStream output = new();
 
-            await Templates.Page(output, new RenderingOptions<PageData> { Model = new PageData { Name = "Ada" } }).ConfigureAwait(false);
+            await Templates.Page
+            (
+                output,
+                new RenderingOptions<PageData>
+                {
+                    Model = new()
+                    {
+                        Name = "Ada"
+                    }
+                }
+            )
+            .ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<main><h1>Ada</h1></main>"));
         }

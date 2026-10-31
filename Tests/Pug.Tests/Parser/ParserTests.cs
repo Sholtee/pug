@@ -144,13 +144,13 @@ namespace Pug.Parser.Tests
             {
                 foreach (string pugFile in Directory.GetFiles(Path.Combine(Environment.CurrentDirectory, "Parser", "PugFiles"), "*.pug").OrderBy(static file => file, StringComparer.Ordinal))
                 {
-                    yield return new TestCaseData(pugFile).SetName(nameof(Parse) + $"({Path.GetFileName(pugFile)})");
+                    yield return new TestCaseData(pugFile).SetName(nameof(TryParse_ShouldMatchSnapshot) + $"({Path.GetFileName(pugFile)})");
                 }
             }
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void Parse(string pugFile)
+        public void TryParse_ShouldMatchSnapshot(string pugFile)
         {
             JsonNode?
                 actual = CreateSnapshot(pugFile),

@@ -74,8 +74,22 @@ namespace Pug.Composition.Tests
                     Assert.That(empty.Equals(identity), Is.True);
                     Assert.That(identity.Equals((object) empty), Is.True);
                     Assert.That(identity.GetHashCode(), Is.EqualTo(empty.GetHashCode()));
-                    Assert.That(identity.Equals(new SourcePathIdentity("Page.pug")), Is.False);
-                    Assert.That(new SourcePathIdentity("Page.pug").Equals(identity), Is.False);
+                }
+            );
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public static void Equals_ShouldDistinguishMissingAndPhysicalPaths(string? path)
+        {
+            SourcePathIdentity missing = new(path), physical = new("Page.pug");
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(missing.Equals(physical), Is.False);
+                    Assert.That(physical.Equals(missing), Is.False);
                 }
             );
         }

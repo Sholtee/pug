@@ -13,43 +13,39 @@ namespace Pug.Parser.Tests
     [TestFixture]
     internal sealed class EachNodeTests : NodeTest
     {
-        [Test]
-        public static void Parse_ShouldCreateLoopWithKeyAndElseBody()
+        [TestCase("each (Item item) in items: p", null)]
+        [TestCase("each (Item item, int index) in items: p", "int index")]
+        public static void Parse_ShouldPreserveIterationVariables(string input, string? key)
         {
-            EachNode node = AssertParses<EachNode>
-            (
-                "each (Item item, int index) in items\n  p= item.Name\nelse\n  p Empty"
-            );
+            EachNode node = AssertParses<EachNode>(input);
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(node.Source, Is.EqualTo(Source(1, 1, 37)));
                     Assert.That(node.Value.ToString(), Is.EqualTo("Item item"));
-                    Assert.That(node.Key!.ToString(), Is.EqualTo("int index"));
+                    Assert.That(node.Key?.ToString(), Is.EqualTo(key));
                     Assert.That(node.Items.ToFullString(), Is.EqualTo("items"));
                     Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
-                    Assert.That(AssertSingle<ElementNode>(node.ElseBody!).Name.ToFullString(), Is.EqualTo("\"p\""));
                 }
             );
         }
 
         [Test]
-        public static void Parse_ShouldAllowMissingKeyAndElseBody()
+        public static void Parse_ShouldAttachElseBody()
         {
-            EachNode node = AssertParses<EachNode>("each (Item item) in items: p= item.Name");
+            EachNode node = AssertParses<EachNode>("each (Item item) in items: p\nelse: span");
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(node.Value.ToString(), Is.EqualTo("Item item"));
-                    Assert.That(node.Key, Is.Null);
-                    Assert.That(node.Items.ToFullString(), Is.EqualTo("items"));
-                    Assert.That(node.ElseBody, Is.Null);
-                }
-            );
+            Assert.That(AssertSingle<ElementNode>(node.Body).Name.ToFullString(), Is.EqualTo("\"p\""));
+            Assert.That(AssertSingle<ElementNode>(node.ElseBody!).Name.ToFullString(), Is.EqualTo("\"span\""));
+        }
+
+        [Test]
+        public static void Parse_ShouldAllowMissingElseBody()
+        {
+            EachNode node = AssertParses<EachNode>("each (Item item) in items: p");
+
+            Assert.That(node.ElseBody, Is.Null);
         }
 
         [Test]

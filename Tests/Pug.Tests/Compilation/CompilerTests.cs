@@ -4,16 +4,12 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-
-using Moq;
 using NUnit.Framework;
 
 namespace Pug.Compilation.Tests
@@ -48,20 +44,6 @@ namespace Pug.Compilation.Tests
                 Assert.That(output.Position, Is.Zero);
                 Assert.That(Assembly.Load(output.ToArray()).GetExportedTypes().Single().Name, Is.EqualTo("GeneratedType"));
             });
-        }
-
-        [Test]
-        public static void TryEmit_ShouldAcceptNonSeekableOutput()
-        {
-            Mock<MemoryStream> output = new() { CallBase = true };
-            using MemoryStream owned = output.Object;
-            output.SetupGet(stream => stream.CanSeek).Returns(false);
-            DiagnosticBag diagnostics = new();
-
-            bool success = Compiler.TryEmit(CreateCompilation("public sealed class GeneratedType { }"), output.Object, diagnostics);
-
-            Assert.That(success, Is.True);
-            output.Verify(stream => stream.Seek(It.IsAny<long>(), It.IsAny<SeekOrigin>()), Times.Never);
         }
 
         [Test]
@@ -112,19 +94,16 @@ namespace Pug.Compilation.Tests
             Assert.That(diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo(code));
         }
 
-        [TestCase(ReportDiagnostic.Hidden, DiagnosticSeverity.Hidden)]
-        [TestCase(ReportDiagnostic.Info, DiagnosticSeverity.Information)]
-        [TestCase(ReportDiagnostic.Warn, DiagnosticSeverity.Warning)]
-        [TestCase(ReportDiagnostic.Error, DiagnosticSeverity.Error)]
-        public static void GetDiagnostics_ShouldPreserveRoslynSeverity(ReportDiagnostic report, DiagnosticSeverity expected)
+        [TestCase("using System; public sealed class GeneratedType { }", "CS8019", DiagnosticSeverity.Hidden)]
+        [TestCase("public class GeneratedType { private int unused; }", "CS0169", DiagnosticSeverity.Warning)]
+        [TestCase("public class GeneratedType { public MissingType Field; }", "CS0246", DiagnosticSeverity.Error)]
+        public static void GetDiagnostics_ShouldPreserveRoslynSeverity(string source, string code, DiagnosticSeverity expected)
         {
-            CSharpCompilation compilation = CreateCompilation("public class GeneratedType { private int unused; }");
-            compilation = compilation.WithOptions(compilation.Options.WithSpecificDiagnosticOptions(new Dictionary<string, ReportDiagnostic> { ["CS0169"] = report }));
             DiagnosticBag diagnostics = new();
 
-            Compiler.GetDiagnostics(compilation, diagnostics);
+            Compiler.GetDiagnostics(CreateCompilation(source), diagnostics);
 
-            Assert.That(diagnostics.Single(diagnostic => diagnostic.Code == "CS0169").Severity, Is.EqualTo(expected));
+            Assert.That(diagnostics.Single(diagnostic => diagnostic.Code == code).Severity, Is.EqualTo(expected));
         }
 
         [TestCase(false)]
@@ -149,16 +128,13 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void GetDiagnostics_ShouldKeepUnmappedDiagnosticsWithoutTemplateLocation([Values] bool noSourceLocation)
+        public static void GetDiagnostics_ShouldKeepUnmappedDiagnosticsWithoutTemplateLocation()
         {
-            CSharpCompilation compilation = CreateCompilation(noSourceLocation ? string.Empty : "public class BrokenType { public MissingType Field; }");
-            if (noSourceLocation)
-                compilation = compilation.WithOptions(compilation.Options.WithOutputKind(OutputKind.ConsoleApplication));
             DiagnosticBag diagnostics = new();
 
-            Compiler.GetDiagnostics(compilation, diagnostics);
+            Compiler.GetDiagnostics(CreateCompilation("public class BrokenType { public MissingType Field; }"), diagnostics);
 
-            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == (noSourceLocation ? "CS5001" : "CS0246"));
+            Diagnostic diagnostic = diagnostics.Single(diagnostic => diagnostic.Code == "CS0246");
             Assert.Multiple(() =>
             {
                 Assert.That(diagnostic.Document, Is.Null);

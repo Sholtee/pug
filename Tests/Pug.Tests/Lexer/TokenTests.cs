@@ -82,7 +82,7 @@ namespace Pug.Lexer.Tests
                 }
             );
 
-            return tokens.ToArray();
+            return [.. tokens];
         }
 
         protected static TToken AssertTokenizesWithError<TToken>(LexerState state, out Diagnostic error) where TToken : Token
@@ -149,7 +149,7 @@ namespace Pug.Lexer.Tests
         protected static Token[] Tokenize(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = [..Lexer.Tokenize(source, diagnostics)];
 
             Assert.That(diagnostics.HasErrors, Is.False);
             return tokens;
@@ -158,7 +158,7 @@ namespace Pug.Lexer.Tests
         protected static Diagnostic AssertLexingError(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = [.. Lexer.Tokenize(source, diagnostics)];
 
             Assert.Multiple
             (
