@@ -23,12 +23,14 @@ namespace Pug.Lexer
         ///   Class | Id | DynamicTag | Tag       -&gt; Tag
         ///   Filter                              -&gt; Filter
         ///   Pipe | StartText                    -&gt; Text
-        ///   Block | UnbufferedCode | Case        -&gt; LineEnd
-        ///   RenderedComment | SilentComment      -&gt; LineEnd
-        ///   Extends | Include | MixinBlock       -&gt; LineEnd
+        ///   Block | UnbufferedCode | Case       -&gt; LineEnd
+        ///   RenderedExpression                  -&gt; LineEnd
+        ///   RenderedComment | SilentComment     -&gt; LineEnd
+        ///   Extends | Include | MixinBlock      -&gt; LineEnd
         ///   FilteredInclude                     -&gt; FilteredInclude
-        ///   Call | Mixin | Default | Each        -&gt; BlockEnd
-        ///   ElseIf | Else | If | While | When    -&gt; BlockEnd
+        ///   Call | Mixin | Default | Each       -&gt; BlockEnd
+        ///   ElseIf | Else | If | While | When   -&gt; BlockEnd
+        ///   Unless                              -&gt; BlockEnd
         ///
         /// Tag:
         ///   Eos | Layout                        -&gt; Statement
@@ -48,11 +50,14 @@ namespace Pug.Lexer
         ///   Filter                              -&gt; Filter
         ///   Pipe                                -&gt; Text
         ///   UnbufferedCode | Case               -&gt; LineEnd
+        ///   RenderedExpression                  -&gt; LineEnd
         ///   RenderedComment | SilentComment     -&gt; LineEnd
         ///   MixinBlock                          -&gt; LineEnd
         ///   Call | Mixin | Each | If | While    -&gt; BlockEnd
+        ///   Unless                              -&gt; BlockEnd
         ///
         /// Attributes:
+        ///   EscapedAttributeSpread              -&gt; Attributes
         ///   AttributeSpread | Attribute         -&gt; Attributes
         ///   EndAttributes                       -&gt; Tag
         ///
@@ -74,6 +79,7 @@ namespace Pug.Lexer
         ///   StartText                           -&gt; TagInterpolationText
         ///
         /// TagInterpolationAttributes:
+        ///   EscapedAttributeSpread              -&gt; TagInterpolationAttributes
         ///   AttributeSpread | Attribute         -&gt; TagInterpolationAttributes
         ///   EndAttributes                       -&gt; TagInterpolationTag
         ///
@@ -117,6 +123,8 @@ namespace Pug.Lexer
         /// LineEnd:
         ///   Eos | Layout                        -&gt; Statement
         /// </code>
+        /// <c>AndAttributes</c> in <c>Tag</c> and <c>TagInterpolationTag</c> only reports unsupported
+        /// syntax; it has no successful transition.
         /// </remarks>
         static LexerMode()
         {
@@ -152,6 +160,8 @@ namespace Pug.Lexer
             // directives and structural layout remain available only in statementMode.
             blockExpansionMode
                 .Register<UnbufferedCodeToken>(UnbufferedCodeToken.TryTokenize, lineEnd)
+                // Register here so standalone = and != expressions also work after colon expansion.
+                .Register<RenderedExpressionToken>(RenderedExpressionToken.TryTokenize, lineEnd)
                 .Register<CallToken>(CallToken.TryTokenize, blockEndMode)
                 .Register<MixinToken>(MixinToken.TryTokenize, blockEndMode)
                 .Register<CaseToken>(CaseToken.TryTokenize, lineEnd)

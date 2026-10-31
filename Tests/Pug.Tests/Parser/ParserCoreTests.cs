@@ -61,6 +61,27 @@ namespace Pug.Parser.Tests
             );
         }
 
+        [TestCase("=", true)]
+        [TestCase("!=", false)]
+        public static void TryParse_ShouldKeepRenderedExpressionsSeparateFromFollowingStatement(string marker, bool mustEscape)
+        {
+            Assert.That(TryParse($"{marker} model.Value\np After", out DiagnosticBag diagnostics, out Document? document), Is.True);
+            Assert.That(document!.Body.Nodes, Has.Count.EqualTo(2));
+
+            TextNode expression = (TextNode) document.Body.Nodes[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(expression.Expression.ToFullString(), Is.EqualTo("model.Value"));
+                    Assert.That(expression.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(document.Body.Nodes[1], Is.TypeOf<ElementNode>());
+                }
+            );
+        }
+
         // The lexer accepts a standalone else token, so the root parser owns rejecting it here.
         [Test]
         public static void TryParse_ShouldRejectUnsupportedRootToken()

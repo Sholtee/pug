@@ -26,6 +26,22 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Lower_ShouldWriteXmlDeclaration()
+        {
+            List<StatementSyntax> output = Lower
+            (
+                new DoctypeNode
+                (
+                    default,
+                    DocType.Parse("xml")
+                )
+            );
+
+            Assert.That(output, Has.Count.EqualTo(1));
+            Assert.That(output[0].ToString(), Is.EqualTo("__pug_htmlWriter.WriteRaw(\"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" ?>\");"));
+        }
+
+        [Test]
         public void Lower_CustomDoctypeShouldWriteRawDeclaration()
         {
             List<StatementSyntax> output = Lower(new DoctypeNode(default, DocType.Parse("custom stuff")));

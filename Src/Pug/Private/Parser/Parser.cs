@@ -124,6 +124,9 @@ namespace Pug.Parser
                                     return ElementNode.Parse(parser, element);
                                 case PipeToken pipe:
                                     return OutputNode.Parse(parser, pipe);
+                                // Standalone = and != expressions have no tag or pipe node to parse them.
+                                case RenderedExpressionToken expression:
+                                    return TextNode.Parse(expression);
                                 case DoctypeToken doctype:
                                     return DoctypeNode.Parse(parser, doctype);
                                 case RenderedCommentToken comment:

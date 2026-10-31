@@ -42,6 +42,46 @@ namespace Pug.Parser.Tests
         }
 
         [Test]
+        public static void Parse_ShouldPreserveFallThroughAcrossSilentComments()
+        {
+            CaseNode node = AssertParses<CaseNode>
+            (
+                "case value\n  //- Before\n  when 1\n  //- Between\n    when ignored\n  when 2: p Body\n  //- After"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(node.Sections, Has.Count.EqualTo(2));
+                    Assert.That(node.Sections[0].Value!.ToFullString(), Is.EqualTo("1"));
+                    Assert.That(node.Sections[0].Body, Is.Null);
+                    Assert.That(node.Sections[1].Value!.ToFullString(), Is.EqualTo("2"));
+                    Assert.That(AssertSingle<ElementNode>(node.Sections[1].Body!).Name.ToFullString(), Is.EqualTo("\"p\""));
+                }
+            );
+        }
+
+        [Test]
+        public static void Parse_ShouldRejectDuplicateDefaultAfterSilentComment()
+        {
+            Diagnostic[] diagnostics = AssertParseDiagnostics
+            (
+                "case value\n  default: p First\n  //- Between\n  default: p Second"
+            );
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Has.Length.EqualTo(1));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(4, 3)));
+                }
+            );
+        }
+
+        [Test]
         public static void Parse_ShouldRejectDuplicateDefaultSection()
         {
             Diagnostic[] diagnostics = AssertParseDiagnostics

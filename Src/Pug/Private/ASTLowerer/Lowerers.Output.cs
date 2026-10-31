@@ -39,7 +39,7 @@ namespace Pug.ASTLowerer
         /// content argument to the immediately preceding generated invocation with the same escaping mode.
         /// </summary>
         private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
-        {
+        {          
             ExpressionSyntax content = CastExpression
             (
                 NullableType
@@ -50,7 +50,11 @@ namespace Pug.ASTLowerer
                     ),
                     Token(SyntaxKind.QuestionToken)
                 ),
-                context.SetSourceMapping(node.Expression)
+                // Parentheses keep the cast on the whole expression when generated C# is reparsed
+                ParenthesizedExpression
+                (
+                    context.SetSourceMapping(node.Expression)
+                )
             );
 
             SyntaxAnnotation annotation = node.MustEscape ? s_escapedContentWriteAnnotation : s_trustedContentWriteAnnotation;
@@ -58,9 +62,9 @@ namespace Pug.ASTLowerer
             int lastIndex = output.Count - 1;
 
             // LoweringContext dispatches the nodes in "Text #{expression}" separately. The first node creates:
-            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) "Text ");
+            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) ("Text "));
             // The second node extends that generated statement to:
-            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) "Text ", (object?) expression);
+            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) ("Text "), (object?) (expression));
             // Only generated statements with the same escaping mode are extended, so trusted content and identical
             // calls originating from CodeNode remain separate.
             if (lastIndex >= 0 && output[lastIndex] is ExpressionStatementSyntax statement && statement.HasAnnotation(annotation) && statement.Expression is InvocationExpressionSyntax invocation)

@@ -31,27 +31,27 @@ namespace Pug.Generated
                 {
                     __pug_htmlWriter.WriteStartElement("h1");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )(
 
 #line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
 await Task.FromResult(heading)
 #line default
 #line hidden
 
-                        );
+                        ));
                     }
 
                     __pug_htmlWriter.WriteFullEndElement();
                     __pug_htmlWriter.WriteStartElement("p");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )
+                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )(
 
 #line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
 count.ToString("N0", CultureInfo.InvariantCulture)
 #line default
 #line hidden
 
-                        );
+                        ));
                     }
 
                     __pug_htmlWriter.WriteFullEndElement();

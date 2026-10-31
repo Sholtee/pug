@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
@@ -49,6 +51,23 @@ namespace Pug.ASTLowerer.Tests
             List<StatementSyntax> output = Lower(CreateRendered("expression", mustEscape));
 
             AssertCode($"{nameof(Lower_RenderedExpressionShouldUseRequestedEscapingMode)}.{fixture}", output);
+        }
+
+        // Generated C# is reparsed by source generators, so the cast must retain the complete source operand.
+        [TestCase("1 + 2", true)]
+        [TestCase("true ? 1 : 2", false)]
+        [TestCase("null ?? \"fallback\"", true)]
+        public static void Lower_ShouldPreserveRenderedExpressionGroupingAfterSerialization(string expression, bool mustEscape)
+        {
+            List<StatementSyntax> output = Lower
+            (
+                CreateRendered(expression, mustEscape)
+            );
+            StatementSyntax serialized = ParseStatement(output[0].NormalizeWhitespace().ToFullString());
+            CastExpressionSyntax cast = serialized.DescendantNodes().OfType<CastExpressionSyntax>().Single();
+
+            Assert.That(cast.Expression, Is.TypeOf<ParenthesizedExpressionSyntax>());
+            Assert.That(((ParenthesizedExpressionSyntax) cast.Expression).Expression.IsEquivalentTo(ParseExpression(expression)), Is.True);
         }
 
         [Test]

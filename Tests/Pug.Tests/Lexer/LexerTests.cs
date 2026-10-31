@@ -36,6 +36,28 @@ namespace Pug.Lexer.Tests
             );
         }
 
+        [TestCase("=", true)]
+        [TestCase("!=", false)]
+        public static void Tokenize_ShouldAcceptRenderedExpressionAfterBlockExpansion(string marker, bool mustEscape)
+        {
+            using SourceReader source = new(new StringReader($"div: {marker} model.Value\nspan"));
+            DiagnosticBag diagnostics = new();
+
+            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            RenderedExpressionToken expression = tokens.OfType<RenderedExpressionToken>().Single();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(diagnostics, Is.Empty);
+                    Assert.That(expression.Expression.ToFullString(), Is.EqualTo("model.Value"));
+                    Assert.That(expression.MustEscape, Is.EqualTo(mustEscape));
+                    Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "div", "span" }));
+                }
+            );
+        }
+
         [Test]
         public static void Tokenize_ShouldDeferErrorsUntilEnumeration()
         {

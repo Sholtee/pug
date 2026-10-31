@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -25,6 +26,32 @@ namespace Pug.ASTLowerer
         #region Private
         private const string c_block = "block";
 
+        /// <summary>
+        /// Preserves C# identifiers and encodes other PUG names within the reserved generated-name prefix.
+        /// </summary>
+        private static string GetIdentifier(string name, LoweringContext context)
+        {
+            // PUG permits hyphens and C# keywords in mixin names, which cannot be emitted as C# function names.
+            if
+            (
+                SyntaxFacts.IsValidIdentifier(name) &&
+                SyntaxFacts.GetKeywordKind(name) is SyntaxKind.None &&
+                SyntaxFacts.GetContextualKeywordKind(name) is SyntaxKind.None
+            )
+                return name;
+
+            return context.Request.CodeGeneration.CreateInternalVariableName
+            (
+                string.Concat
+                (
+                    "mixin_",
+                    string.Concat
+                    (
+                        name.Select(static character => ((int) character).ToString("X4", CultureInfo.InvariantCulture))
+                    )
+                )
+            );
+        }
         private void Lower(MixinDeclarationNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             ParameterListSyntax parameters = node.Parameters ?? ParameterList();
@@ -58,7 +85,10 @@ namespace Pug.ASTLowerer
                 LocalFunctionStatement
                 (
                     CreateType(context, typeof(ValueTask)),
-                    Identifier(node.Name)
+                    Identifier
+                    (
+                        GetIdentifier(node.Name, context)
+                    )
                 )
                 .WithModifiers
                 (
@@ -158,7 +188,10 @@ namespace Pug.ASTLowerer
                     (
                         InvocationExpression
                         (
-                            IdentifierName(node.Name),
+                            IdentifierName
+                            (
+                                GetIdentifier(node.Name, context)
+                            ),
                             arguments
                         )
                     )

@@ -35,8 +35,8 @@ namespace Pug.Runtime
         public static implicit operator bool(MixinBlock block) => block.Callback is not null;
 
         /// <summary>
-        /// Gets an awaiter for the supplied caller content.
+        /// Gets an awaiter for the supplied caller content, or completes immediately when no content was supplied.
         /// </summary>
-        public ValueTaskAwaiter GetAwaiter() => Callback().GetAwaiter();
+        public ValueTaskAwaiter GetAwaiter() => (Callback?.Invoke() ?? default).GetAwaiter();
     }
 }

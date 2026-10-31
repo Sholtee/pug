@@ -1,10 +1,26 @@
 [
   {
-    "Severity": "Error",
-    "Message": "Expected token: BlockToken, CallToken, CaseToken, ClassToken, DefaultToken, DoctypeToken, DynamicTagToken, EachToken, ElseIfToken, ElseToken, EosToken, ExtendsToken, FilterToken, FilteredIncludeToken, IdToken, IfToken, IncludeToken, IndentToken, MixinBlockToken, MixinToken, NewlineToken, OutdentToken, PipeToken, RenderedCommentToken, SilentCommentToken, TagToken, TextToken, UnbufferedCodeToken, UnlessToken, UsingToken, WhenToken, WhileToken",
-    "Location": {
+    "$type": "Pug.Lexer.RenderedExpressionToken",
+    "MustEscape": true,
+    "Expression": "title",
+    "Start": {
       "Line": 1,
       "Column": 1
+    },
+    "End": {
+      "Line": 1,
+      "Column": 8
+    }
+  },
+  {
+    "$type": "Pug.Lexer.EosToken",
+    "Start": {
+      "Line": 1,
+      "Column": 8
+    },
+    "End": {
+      "Line": 1,
+      "Column": 8
     }
   }
 ]

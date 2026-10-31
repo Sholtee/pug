@@ -35,13 +35,17 @@ namespace Pug.Parser
             {
                 parser.SkipNewlines();
 
+                // Silent comments between sections must not be rejected as invalid case branches.
+                if (parser.TryConsume<SilentCommentToken>(out _))
+                    continue;
+
                 if (parser.TryConsume<OutdentToken>(out _))
                     return new CaseNode(token.SourceSpan, token.Expression, sections);
 
                 if (parser.Current is null or EosToken)
                     parser.Expected<OutdentToken>(token);
 
-                if 
+                if
                 (
                     parser.TryParseWithRecovery
                     (

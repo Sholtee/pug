@@ -14,7 +14,7 @@ namespace Pug.Composition
     /// </summary>
     /// <remarks>
     /// All end indexes are exclusive. A block consists of its declaration alone or a declaration followed
-    /// by an opening indent, body, and closing outdent. Body boundaries are derived from that envelope.
+    /// by optional blank lines, an opening indent, body, and closing outdent. Body boundaries are derived from that envelope.
     /// Nested blocks remain separate slots in source order.
     /// </remarks>
     /// <param name="Owner">The template snapshot containing the block.</param>
@@ -77,7 +77,21 @@ namespace Pug.Composition
         /// <summary>
         /// Gets the first token inside the indentation envelope, or <see cref="EndIndex"/> for a declaration-only block.
         /// </summary>
-        public int BodyStartIndex => EndIndex == StartIndex + 1 ? EndIndex : StartIndex + 2;
+        public int BodyStartIndex
+        {
+            get
+            {
+                if (EndIndex == StartIndex + 1)
+                    return EndIndex;
+
+                // Skip blank lines before the opening indent so block edits target the body, not its envelope.
+                int index = StartIndex + 1;
+                while (Owner.Tokens[index] is NewlineToken)
+                    index++;
+
+                return index + 1;
+            }
+        }
 
         /// <summary>
         /// Gets the first index after the body, before the closing outdent when present.

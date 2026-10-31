@@ -37,6 +37,8 @@ namespace Pug.Composition
             _indentationWidth,
             // Retains the filter header's start so recovery removes its header and arguments with the path.
             _filteredIncludeStartIndex = -1,
+            // Retain the declaration across blank lines so inheritance still captures its indented body.
+            _pendingBlock = -1,
             // Index in _mixins of the top-level mixin awaiting its end boundary; -1 means none is open.
             _openMixin = -1;
 
@@ -79,16 +81,18 @@ namespace Pug.Composition
         /// </summary>
         public void Add(Token token, int index)
         {
-            if (token is IndentToken indent && _blocks.Count > 0 && _blocks[^1].StartIndex == index - 1)
+            if (_pendingBlock >= 0 && token is not NewlineToken)
             {
-                int blockIndex = _blocks.Count - 1;
-
-                _blocks[blockIndex] = _blocks[blockIndex] with
+                if (token is IndentToken indent)
                 {
-                    BodyIndentationWidth = indent.Width
-                };
+                    _blocks[_pendingBlock] = _blocks[_pendingBlock] with
+                    {
+                        BodyIndentationWidth = indent.Width
+                    };
 
-                _openBlocks.Push(blockIndex);
+                    _openBlocks.Push(_pendingBlock);
+                }
+                _pendingBlock = -1;
             }
 
             if (token is OutdentToken outdent)
@@ -116,6 +120,7 @@ namespace Pug.Composition
                     break;
 
                 case BlockToken block:
+                    _pendingBlock = _blocks.Count;
                     _blocks.Add
                     (
                         new BlockSlot(_owner, block, index, index + 1, _indentationWidth, _indentationWidth)
@@ -275,7 +280,8 @@ namespace Pug.Composition
         /// <summary>
         /// Gets whether indexing can resume later without retaining structural state.
         /// </summary>
-        public bool IsStable => _atTopLevel && _openBlocks.Count is 0 && _openMixin < 0;
+        // A pending declaration must survive until its body is found or ruled out, even at top level.
+        public bool IsStable => _atTopLevel && _pendingBlock < 0 && _openBlocks.Count is 0 && _openMixin < 0;
 
         /// <summary>
         /// Consumes the completed indexes.

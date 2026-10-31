@@ -117,14 +117,17 @@ namespace Pug.Composition.Tests
         }
 
         // The incoming declaration selects replace, append, or prepend behavior regardless of the target declaration.
-        [TestCase("append", "block", "p Child\n")]
-        [TestCase("prepend", "append", "p Root\np Child\n")]
-        [TestCase("append", "prepend", "p Child\np Root\n")]
-        public static void Apply_ShouldUseOperationMode(string targetDirective, string operationDirective, string expected)
+        [TestCase("append", "block", "p Child\n", "")]
+        [TestCase("prepend", "append", "p Root\np Child\n", "")]
+        [TestCase("append", "prepend", "p Child\np Root\n", "")]
+        [TestCase("append", "block", "p Child\n", "\n\n")]
+        [TestCase("prepend", "append", "p Root\np Child\n", "\n\n")]
+        [TestCase("append", "prepend", "p Child\np Root\n", "\n\n")]
+        public static void Apply_ShouldUseOperationMode(string targetDirective, string operationDirective, string expected, string gap)
         {
             TokenizedTemplate
-                template = Create($"{targetDirective} content\n  p Root"),
-                operation = Create($"{operationDirective} content\n  p Child");
+                template = Create($"{targetDirective} content\n{gap}  p Root"),
+                operation = Create($"{operationDirective} content\n{gap}  p Child");
 
             Assert.That(Render(template.Blocks.Single().Apply(operation.Blocks.Single())), Is.EqualTo(expected));
         }
@@ -290,12 +293,13 @@ namespace Pug.Composition.Tests
         }
 
         // Reindexing must rebind shifted block slots and keep them usable for subsequent operations.
-        [TestCase("", "")]
-        [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n")]
-        public static void Replace_ShouldKeepSurroundingBlocksOperable(string contentSource, string expectedContent)
+        [TestCase("", "", "")]
+        [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n", "")]
+        [TestCase("section\n  p Content\np Extra", "section\n  p Content\np Extra\n", "\n\n")]
+        public static void Replace_ShouldKeepSurroundingBlocksOperable(string contentSource, string expectedContent, string gap)
         {
             TokenizedTemplate
-                template = Create("block before\n  p Original before\ninclude Target.pug\nblock after\n  p Original after"),
+                template = Create($"block before\n{gap}  p Original before\ninclude Target.pug\nblock after\n{gap}  p Original after"),
                 content = Create(contentSource),
                 before = Create("block before\n  p Before"),
                 after = Create("block after\n  p After");
@@ -489,10 +493,11 @@ namespace Pug.Composition.Tests
         }
 
         // The closing outdent marks indentation four before it is popped, ending at column five.
-        [Test]
-        public static void Error_ShouldPreserveBlockSnapshot()
+        [TestCase("", 4)]
+        [TestCase("\n\n", 6)]
+        public static void Error_ShouldPreserveBlockSnapshot(string gap, int followingLine)
         {
-            TokenizedTemplate original = Create("section\n  block content\n    include Hidden.pug\n  p After\nfooter End");
+            TokenizedTemplate original = Create($"section\n  block content\n{gap}    include Hidden.pug\n  p After\nfooter End");
             string originalOutput = Render(original);
             TokenizedTemplate recovered = original.Blocks[0].Error();
             ErrorToken error = recovered.Tokens.OfType<ErrorToken>().Single();
@@ -505,7 +510,7 @@ namespace Pug.Composition.Tests
                     Assert.That(recovered.Includes, Is.Empty);
                     Assert.That(recovered.Blocks, Is.Empty);
                     Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
-                    Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(4, 5)));
+                    Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(followingLine, 5)));
                     Assert.That(Render(original), Is.EqualTo(originalOutput));
                     Assert.That(original.Blocks.Single().Owner, Is.SameAs(original));
                     Assert.That(original.Includes.Single().Owner, Is.SameAs(original));

@@ -45,10 +45,11 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [Test]
-        public static void Add_ShouldCloseNestedBlocksAtTheirMatchingOutdent()
+        [TestCase("")]
+        [TestCase("\n\n")]
+        public static void Add_ShouldCloseNestedBlocksAtTheirMatchingOutdent(string gap)
         {
-            TokenizedTemplate owner = CreateTemplate("block outer\n  block inner\n    p Body\n  p Sibling\np After");
+            TokenizedTemplate owner = CreateTemplate($"block outer\n{gap}  block inner\n{gap}    p Body\n  p Sibling\np After");
             BodyIndexer indexer = new(owner);
             for (int index = 0; index < owner.Tokens.Count; index++)
                 indexer.Add(owner.Tokens[index], index);
@@ -63,6 +64,9 @@ namespace Pug.Composition.Tests
                     Assert.That(((OutdentToken) owner.Tokens[blocks[0].EndIndex - 1]).Width, Is.Zero);
                     Assert.That(((OutdentToken) owner.Tokens[blocks[1].EndIndex - 1]).Width, Is.EqualTo(2));
                     Assert.That(blocks[1].EndIndex, Is.LessThan(blocks[0].EndIndex));
+                    Assert.That(owner.Tokens[blocks[0].BodyStartIndex], Is.TypeOf<BlockToken>());
+                    Assert.That(owner.Tokens[blocks[1].BodyStartIndex], Is.TypeOf<TagToken>());
+                    Assert.That(blocks.Select(static slot => slot.BodyIndentationWidth), Is.EqualTo(new[] { 2, 4 }));
                 }
             );
         }
@@ -102,6 +106,44 @@ namespace Pug.Composition.Tests
                 indexer.Add(owner.Tokens[index], index);
 
             Assert.That(indexer.IsStable, Is.EqualTo(expected));
+        }
+
+        // A newline after the declaration is not a reusable boundary until its optional body is known.
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public static void IsStable_ShouldRemainFalseBeforeBlankSeparatedBlockBody(int prefixLength)
+        {
+            TokenizedTemplate owner = CreateTemplate("block content\n\n\n  p Body\np After");
+            BodyIndexer indexer = new(owner);
+
+            for (int index = 0; index < prefixLength; index++)
+                indexer.Add(owner.Tokens[index], index);
+
+            Assert.That(indexer.IsStable, Is.False);
+        }
+
+        [TestCase("p Sibling\n  span Child")]
+        [TestCase("block sibling\n  p Child")]
+        [TestCase("")]
+        public static void Add_ShouldKeepBodylessBlockSeparateAfterBlankLines(string following)
+        {
+            TokenizedTemplate owner = CreateTemplate("block empty\n\n" + following);
+            BodyIndexer indexer = new(owner);
+            for (int index = 0; index < owner.Tokens.Count; index++)
+                indexer.Add(owner.Tokens[index], index);
+
+            BlockSlot block = indexer.Build().Blocks[0];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(block.EndIndex, Is.EqualTo(block.StartIndex + 1));
+                    Assert.That(block.BodyStartIndex, Is.EqualTo(block.EndIndex));
+                    Assert.That(block.BodyEndIndex, Is.EqualTo(block.EndIndex));
+                }
+            );
         }
 
         [Test]
