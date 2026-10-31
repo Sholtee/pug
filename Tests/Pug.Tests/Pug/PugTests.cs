@@ -67,7 +67,10 @@ namespace Pug.Tests
 
             if (jsonFile is null)
             {
-                AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile).RenderDelegate!;
+                CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
+                Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+                AsyncRenderDelegate template = result.RenderDelegate!;
                 actual = await template.RenderStringAsync
                 (
                     RegisterFilters
@@ -81,7 +84,10 @@ namespace Pug.Tests
             }
             else
             {
-                AsyncRenderDelegate<PugTestData> template = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile).RenderDelegate!;
+                CompilationResult<PugTestData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<PugTestData>(pugFile);
+                Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+                AsyncRenderDelegate<PugTestData> template = result.RenderDelegate!;
                 using StreamReader reader = File.OpenText(jsonFile);
                 string json = await reader.ReadToEndAsync().ConfigureAwait(false);
                 PugTestData data = JsonSerializer.Deserialize<PugTestData>

@@ -1,0 +1,11 @@
+
+extends ../Auxiliary/Inheritance/Layout.pug
+
+mixin article(string title)
+  if title is not null
+    h1= title
+  block
+
+block content
+  +article("The meaning of life")
+    p Foo bar baz!

@@ -1,0 +1,18 @@
+- int id = 5
+- int Answer() { return 42; }
+a(href="/user/" + id, class="button")
+a(href  =  "/user/" + id, class  =  "button")
+meta(key="answer", value=Answer())
+a(class = new string[] { "class1", "class2" })
+a.tag-class(class = new string[] { "class1", "class2" })
+
+a(href="/user/" + id class="button")
+a(href  =  "/user/" + id class  =  "button")
+meta(key="answer" value=Answer())
+a(class = new string[] { "class1", "class2" })
+a.tag-class(class = new string[] { "class1", "class2" })
+
+div(id=id {!...new System.Collections.Generic.Dictionary<string, string> { ["foo"] = "bar" }})
+- string? bar = null
+div(foo=null bar=bar {!...new System.Collections.Generic.Dictionary<string, string> { ["baz"] = "baz" }})
+

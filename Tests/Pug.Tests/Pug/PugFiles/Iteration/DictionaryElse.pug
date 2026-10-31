@@ -1,0 +1,20 @@
+using System.Collections.Specialized
+
+- OrderedDictionary details = new OrderedDictionary { ["name"] = "tobi", ["age"] = 10 }
+ul
+  each (object value, string key) in details
+    li #{key}: #{value}
+  else
+    li user has no details!
+- details.Clear()
+ul
+  each (object value, string key) in details
+    li #{key}: #{value}
+  else
+    li user has no details!
+- details["name"] = "tobi"
+ul
+  each (object value, string key) in details
+    li #{key}: #{value}
+  else
+    li user has no details!

@@ -1,0 +1,8 @@
+mixin article(string name)
+  section.article
+    h1= name
+    block
+
+html
+  body
+    +article("Foo"): p I'm article foo

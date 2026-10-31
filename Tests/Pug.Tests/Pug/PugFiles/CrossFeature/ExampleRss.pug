@@ -1,0 +1,16 @@
+using System.Collections.Generic
+doctype xml
+- Dictionary<string, string>[] items = [new() { ["title"] = "Example", ["description"] = "Something", ["link"] = "http://google.com" }, new() { ["title"] = "LearnBoost", ["description"] = "Cool", ["link"] = "http://learnboost.com" }, new() { ["title"] = "Express", ["description"] = "Cool", ["link"] = "http://expressjs.com" }]
+rss(version="2.0")
+channel
+  title RSS Title
+  description Some description here
+  link http://google.com
+  lastBuildDate Mon, 06 Sep 2010 00:01:00 +0000
+  pubDate Mon, 06 Sep 2009 16:45:00 +0000
+  each (Dictionary<string, string> item) in items
+    item
+      title= item["title"]
+      description= item["description"]
+      link= item["link"]
+

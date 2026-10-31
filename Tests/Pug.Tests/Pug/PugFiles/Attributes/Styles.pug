@@ -1,0 +1,25 @@
+using System.Collections
+using System.Collections.Specialized
+
+- string background = "green"
+- OrderedDictionary styles = new OrderedDictionary { ["color"] = "red", ["background"] = background }
+- OrderedDictionary stringAttributes = new OrderedDictionary { ["style"] = "color:red;background:green" }
+- OrderedDictionary objectAttributes = new OrderedDictionary { ["style"] = styles }
+mixin styled(IDictionary attributes)
+  div({!...attributes})
+html
+  head
+    style.
+      body {
+        padding: 50px;
+      }
+  body
+    div(style="color:red;background:green")
+    div(style=new OrderedDictionary { ["color"] = "red", ["background"] = "green" })
+    div({!...stringAttributes})
+    div({!...objectAttributes})
+    +styled(stringAttributes)
+    +styled(objectAttributes)
+    div(style=styles)
+    div({!...objectAttributes})
+    +styled(objectAttributes)

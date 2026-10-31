@@ -1,0 +1,12 @@
+mixin dialog
+  .dialog
+    h1 Whoop
+    p stuff
+mixin dialogTitle(string title)
+  .dialog
+    h1= title
+    p stuff
+mixin dialogTitleDesc(string title, string desc)
+  .dialog
+    h1= title
+    p= desc

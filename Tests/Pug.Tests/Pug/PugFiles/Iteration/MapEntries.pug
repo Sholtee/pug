@@ -1,0 +1,10 @@
+using System.Collections.Generic
+using System.Linq
+- Dictionary<string, string> users = new() { ["a"] = "b", ["foo"] = "bar" }
+each (string val, string key) in users
+  li= key
+  li= val
+each (KeyValuePair<string, string> data) in users.Select(pair => pair)
+  li= data.Key
+  li= data.Value
+

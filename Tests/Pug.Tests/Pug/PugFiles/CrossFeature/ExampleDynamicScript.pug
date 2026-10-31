@@ -1,0 +1,6 @@
+- string users = "{\"tj\":{\"age\":23,\"email\":\"tj@vision-media.ca\",\"isA\":\"human\"},\"tobi\":{\"age\":1,\"email\":\"tobi@is-amazing.com\",\"isA\":\"ferret\"}}"
+html
+  head
+    title Dynamic Inline JavaScript
+    script.
+      var users = !{users.Replace("</", "<\\/")}

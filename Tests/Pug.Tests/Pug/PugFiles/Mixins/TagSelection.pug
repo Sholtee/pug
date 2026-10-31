@@ -1,0 +1,15 @@
+mixin item(string? icon = null, string? href = null)
+  li
+    if href is not null
+      a(href=href)
+        img.icon(src=icon)
+        block
+    else
+      span
+        img.icon(src=icon)
+        block
+ul
+  +item("contact")
+    | Contact
+  +item(href: "/contact")
+    | Contact

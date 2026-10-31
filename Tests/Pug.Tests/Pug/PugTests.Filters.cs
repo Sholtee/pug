@@ -10,6 +10,8 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
+using NUnit.Framework;
+
 namespace Pug.Tests
 {
     internal sealed partial class PugTests
@@ -21,8 +23,27 @@ namespace Pug.Tests
             new("wrap", Wrap),
             new("repeat", Repeat),
             new("arguments", RenderArguments),
-            new("async-uppercase", UppercaseAsync)
+            new("async-uppercase", UppercaseAsync),
+            new("cdata", CData),
+            new("custom", Custom),
+            new("verbatim", Verbatim)
         ];
+
+        private static ValueTask<string> CData(string content, IReadOnlyDictionary<string, object?> _) => new($"<![CDATA[{content}]]>");
+
+        private static ValueTask<string> Custom(string content, IReadOnlyDictionary<string, object?> arguments)
+        {
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(arguments["opt"], Is.EqualTo("val"));
+                    Assert.That(arguments["num"], Is.EqualTo(2));
+                }
+            );
+
+            return new($"BEGIN{content}END");
+        }
 
         private static string FormatArgumentValue(object? value) => value switch
         {
@@ -57,6 +78,8 @@ namespace Pug.Tests
             s_filters.Aggregate(options, static (current, filter) => current.WithFilter(filter.Key, filter.Value));
 
         private static ValueTask<string> Uppercase(string content, IReadOnlyDictionary<string, object?> _) => new(content.ToUpperInvariant());
+
+        private static ValueTask<string> Verbatim(string content, IReadOnlyDictionary<string, object?> _) => new(content);
 
         private static async ValueTask<string> UppercaseAsync(string content, IReadOnlyDictionary<string, object?> _)
         {
