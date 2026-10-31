@@ -9,11 +9,12 @@ using System.IO;
 namespace Pug.Composition
 {
     /// <summary>
-    /// Identifies a source by its normalized full path, or by instance for anonymous sources.
+    /// Represents a normalized full path, or an empty value when no physical path is available.
     /// </summary>
     /// <remarks>
     /// Path comparison is case-insensitive on Windows and case-sensitive elsewhere.
     /// File-system aliases such as symbolic links, junctions, and hard links are not resolved.
+    /// Empty values compare equal but do not identify anonymous source content.
     /// </remarks>
     internal readonly struct SourcePathIdentity(string? filePath) : IEquatable<SourcePathIdentity>
     {
@@ -25,7 +26,7 @@ namespace Pug.Composition
             ? Path.GetFullPath(filePath)
             : null;
 
-        public bool Equals(SourcePathIdentity other) => FilePath is not null && s_filePathComparer.Equals(FilePath, other.FilePath);
+        public bool Equals(SourcePathIdentity other) => s_filePathComparer.Equals(FilePath, other.FilePath);
 
         public override bool Equals(object? obj) => obj is SourcePathIdentity other && Equals(other);
 

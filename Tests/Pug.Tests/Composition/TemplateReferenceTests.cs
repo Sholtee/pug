@@ -90,10 +90,12 @@ namespace Pug.Composition.Tests
             );
         }
 
-        [Test]
-        public static void Equals_SamePathInLiteralAndTemplateModesShouldRemainDistinctDependencies()
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("Page.pug")]
+        public static void Equals_ShouldKeepLiteralAndTemplateModesDistinct(string? path)
         {
-            SourceDocument document = new("Page.pug", "Page.pug");
+            SourceDocument document = new("Page.pug", path);
             TemplateReference
                 template = new(document),
                 literal = new(document, isLiteral: true);
@@ -120,14 +122,37 @@ namespace Pug.Composition.Tests
             Assert.That(first.Equals(second), Is.False);
         }
 
-        [Test]
-        public static void Equals_ReferencesWithoutPhysicalPathsShouldNotMatch()
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Equals_ShouldIgnoreDiagnosticDocumentsForPathlessReferences(bool isLiteral)
         {
             TemplateReference
-                first = new(new SourceDocument("Page")),
-                second = new(new SourceDocument("Page"));
+                first = new
+                (
+                    new SourceDocument("First"),
+                    isLiteral
+                ),
+                second = new
+                (
+                    new SourceDocument("Second", ""),
+                    isLiteral
+                ),
+                withoutDocument = isLiteral ? new(null, isLiteral: true) : default;
 
-            Assert.That(first.Equals(second), Is.False);
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(first.Equals(first), Is.True);
+                    Assert.That(first.Equals(second), Is.True);
+                    Assert.That(second.Equals(first), Is.True);
+                    Assert.That(first.Equals((object) second), Is.True);
+                    Assert.That(second.Equals(withoutDocument), Is.True);
+                    Assert.That(withoutDocument.Equals(first), Is.True);
+                    Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+                    Assert.That(second.GetHashCode(), Is.EqualTo(withoutDocument.GetHashCode()));
+                }
+            );
         }
 
         [TestCase(null)]

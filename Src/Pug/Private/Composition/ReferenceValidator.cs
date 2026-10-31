@@ -45,13 +45,16 @@ namespace Pug.Composition
         public Scope BeginScope() => new(this, _references.Count);
 
         /// <summary>
-        /// Records a dependency and adds it to the active reference chain after checking for cycles.
+        /// Records a physical dependency and adds it to the active reference chain after checking for cycles.
         /// </summary>
-        /// <returns>Whether the source was added. A cycle is reported to the diagnostic bag without changing the chain.</returns>
+        /// <remarks>Sources without physical paths are accepted without dependency or cycle tracking.</remarks>
+        /// <returns>Whether composition may proceed. A cycle is reported to the diagnostic bag without changing the chain.</returns>
         public bool TryAddReference(TemplateReference source, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
         {
-            if (source.Identity.FilePath is not null)
-                dependencies.Add(source);
+            if (source.Identity.FilePath is null)
+                return true;
+
+            dependencies.Add(source);
 
             if (_references.Contains(source.Identity))
             {

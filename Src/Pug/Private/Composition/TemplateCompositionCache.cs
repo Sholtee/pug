@@ -11,6 +11,7 @@ namespace Pug.Composition
     /// <summary>
     /// Retains successful tokenization and composed fragments for a stable source snapshot.
     /// </summary>
+    /// <remarks>Sources without physical paths are not cached, regardless of their diagnostic names.</remarks>
     internal sealed class TemplateCompositionCache
     {
         private readonly record struct TemplateCacheKey(SourcePathIdentity Identity, string? Name)
@@ -24,13 +25,55 @@ namespace Pug.Composition
 
         private readonly ConcurrentDictionary<TemplateCacheKey, ComposedTemplate> _fragments = new();
 
-        public bool TryFindSource(TemplateReference source, [NotNullWhen(true)] out TokenizedTemplate? template) => _sources.TryGetValue(new TemplateCacheKey(source), out template);
+        public bool TryFindSource(TemplateReference source, [NotNullWhen(true)] out TokenizedTemplate? template)
+        {
+            if (source.Identity.FilePath is null)
+            {
+                template = null;
+                return false;
+            }
 
-        public void StoreSource(TemplateReference source, TokenizedTemplate template) => _sources.TryAdd(new TemplateCacheKey(source), template);
+            return _sources.TryGetValue
+            (
+                new TemplateCacheKey(source),
+                out template
+            );
+        }
 
-        public bool TryFindFragment(TemplateReference source, [NotNullWhen(true)] out ComposedTemplate? result) => _fragments.TryGetValue(new TemplateCacheKey(source), out result);
+        public void StoreSource(TemplateReference source, TokenizedTemplate template)
+        {
+            if (source.Identity.FilePath is not null)
+                _sources.TryAdd
+                (
+                    new TemplateCacheKey(source),
+                    template
+                );
+        }
+
+        public bool TryFindFragment(TemplateReference source, [NotNullWhen(true)] out ComposedTemplate? result)
+        {
+            if (source.Identity.FilePath is null)
+            {
+                result = null;
+                return false;
+            }
+
+            return _fragments.TryGetValue
+            (
+                new TemplateCacheKey(source),
+                out result
+            );
+        }
 
         // Concurrent misses may duplicate work; only successfully completed fragments are published.
-        public void StoreFragment(TemplateReference source, ComposedTemplate result) => _fragments.TryAdd(new TemplateCacheKey(source), result);
+        public void StoreFragment(TemplateReference source, ComposedTemplate result)
+        {
+            if (source.Identity.FilePath is not null)
+                _fragments.TryAdd
+                (
+                    new TemplateCacheKey(source),
+                    result
+                );
+        }
     }
 }

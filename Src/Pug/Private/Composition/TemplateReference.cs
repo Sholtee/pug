@@ -16,6 +16,8 @@ namespace Pug.Composition
     /// <see cref="IsLiteral"/> describes how the source is referenced, rather than its file type.
     /// The same physical source can be used as both literal text and PUG. Equality therefore combines
     /// the normalized source identity with this flag so dependency tracking retains both usage kinds.
+    /// References without physical paths compare equal when their usage flags match, but do not
+    /// identify anonymous source content and are excluded from physical dependency tracking and caching.
     /// </remarks>
     internal readonly struct TemplateReference(SourceDocument? document, bool isLiteral = false) : IEquatable<TemplateReference>
     {

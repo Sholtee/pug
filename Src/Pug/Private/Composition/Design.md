@@ -107,7 +107,8 @@ Includes and inheritance share one active reference chain. Inheritance ancestors
 remain active while their surviving includes are expanded, allowing validation
 across both kinds of relationship. Repeated inclusion in independent branches is
 valid. Physical source identity follows normalized full paths and platform case
-rules.
+rules. Sources without physical paths do not participate in dependency tracking,
+cycle detection, or caching; their diagnostic names do not establish source identity.
 
 A completed fragment already contains its resolved inheritance and nested
 includes. Its reuse would bypass the reference traversal, so `ReferenceValidator`

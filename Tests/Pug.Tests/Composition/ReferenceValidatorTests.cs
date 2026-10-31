@@ -17,17 +17,39 @@ namespace Pug.Composition.Tests
     internal sealed class ReferenceValidatorTests
     {
         [TestCase(null)]
+        [TestCase("")]
         [TestCase("Entry.pug")]
         public static void TryAddReference_ShouldTrackOnlyPhysicalDependencies(string? filePath)
         {
             DiagnosticBag diagnostics = new();
             ReferenceValidator validator = new(diagnostics);
             HashSet<TemplateReference> dependencies = [];
-            TemplateReference source = new(new SourceDocument("Entry.pug", filePath));
+            TemplateReference source = new
+            (
+                new SourceDocument("Entry.pug", filePath)
+            );
 
             validator.TryAddReference(source, null, dependencies);
 
-            Assert.That(dependencies, filePath is null ? Is.Empty : Is.EquivalentTo(new[] { source }));
+            Assert.That(dependencies, string.IsNullOrEmpty(filePath) ? Is.Empty : Is.EquivalentTo(new[] { source }));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public static void TryAddReference_ShouldAcceptRepeatedPathlessSources(string? filePath)
+        {
+            DiagnosticBag diagnostics = new();
+            ReferenceValidator validator = new(diagnostics);
+            HashSet<TemplateReference> dependencies = [];
+            TemplateReference source = new
+            (
+                new SourceDocument("Entry.pug", filePath)
+            );
+
+            Assert.That(validator.TryAddReference(source, null, dependencies), Is.True);
+            Assert.That(validator.TryAddReference(source, null, dependencies), Is.True);
+            Assert.That(validator.TryAddReference(default, null, dependencies), Is.True);
+            Assert.That(diagnostics, Is.Empty);
         }
 
         [TestCase(false)]
@@ -49,6 +71,15 @@ namespace Pug.Composition.Tests
 
             validator.TryAddReference(entry, null, dependencies);
             validator.TryAddReference(parent, null, dependencies);
+            validator.TryAddReference
+            (
+                new TemplateReference
+                (
+                    new SourceDocument("Inline")
+                ),
+                null,
+                dependencies
+            );
             validator.TryAddReference(child, null, dependencies);
 
             bool accepted = validator.TryAddReference(repeated, directive, dependencies);
