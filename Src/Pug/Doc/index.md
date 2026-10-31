@@ -7,7 +7,7 @@ expressions and supports both runtime compilation and source-generated templates
 
 PUG is inspired by Pug syntax, but it intentionally diverges from PugJS where
 .NET semantics or simpler syntax fit better. If you are moving existing PugJS
-templates, start with [PugJS differences](pugjs-differences.md).
+templates, start with the [PugJS migration guide](pugjs-migration.md).
 
 ## Get started
 
@@ -101,5 +101,5 @@ preprocessor symbols for embedded C#.
 
 | Topic | Description |
 | --- | --- |
-| [PugJS differences](pugjs-differences.md) | Review intentional differences when migrating templates |
+| [PugJS migration guide](pugjs-migration.md) | Port templates, connect typed .NET models, and check compatibility |
 | [API reference](xref:Pug) | Browse the generated public API documentation |

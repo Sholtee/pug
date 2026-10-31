@@ -6,6 +6,8 @@
     href: index.md
   - name: PUG basics
     href: basics.md
+  - name: PugJS migration guide
+    href: pugjs-migration.md
 - name: Language reference
   href: language-reference.md
   items:
@@ -49,7 +51,5 @@
     href: rendering.md
   - name: Diagnostics
     href: diagnostics.md
-- name: PugJS differences
-  href: pugjs-differences.md
 - name: API reference
   uid: Pug
