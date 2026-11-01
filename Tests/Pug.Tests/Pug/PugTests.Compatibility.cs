@@ -208,7 +208,7 @@ namespace Pug.Tests
             Assert.That(actual.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
-        // The upstream anti-cases require a Pug diagnostic with source identity and a line number.
+        // The upstream anti-cases require a diagnostic with source identity and a line number.
         // Embedded C# syntax errors retain Roslyn codes; template syntax errors use PUG codes.
         [TestCase("when 5\n  .foo\nwhen 6\n  .bar", "case-when")]
         [TestCase("case 5\n  .div", "case-without-with")]
