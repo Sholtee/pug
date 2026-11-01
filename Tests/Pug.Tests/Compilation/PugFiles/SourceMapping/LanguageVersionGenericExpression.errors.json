@@ -3,7 +3,7 @@
   "IsLexerError": true,
   "Diagnostics": [
     {
-      "Code": "PUG005",
+      "Code": "CS8022",
       "Document": "LanguageVersionGenericExpression.pug",
       "Line": 2,
       "Column": 42

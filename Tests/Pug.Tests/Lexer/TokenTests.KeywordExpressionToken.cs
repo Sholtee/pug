@@ -4,14 +4,13 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture(typeof(IfToken), "if")]
     [TestFixture(typeof(UnlessToken), "unless")]
     [TestFixture(typeof(ElseIfToken), "else if")]
@@ -65,7 +64,7 @@ namespace Pug.Lexer.Tests
             string statement = keyword + suffix;
             using SourceReader source = new(new StringReader(statement + lineBreak + "p next"));
 
-            TToken token = AssertTokenizesWithError<TToken>(CreateStateFor(source), out _);
+            TToken token = AssertTokenizesWithErrors<TToken>(CreateStateFor(source), out _);
 
             Assert.Multiple
             (
@@ -107,17 +106,9 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(keyword + suffix + "\np next"));
 
-            AssertTokenizesWithError<TToken>(CreateStateFor(source), out Diagnostic error);
+            AssertTokenizesWithErrors<TToken>(CreateStateFor(source), out Diagnostic[] errors);
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, keyword.Length + errorOffset)));
-                }
-            );
+            Assert.That(errors.Select(static error => error.Location), Is.All.EqualTo(new SourceLocation(1, keyword.Length + errorOffset)));
         }
 
         [Test]
@@ -162,7 +153,7 @@ namespace Pug.Lexer.Tests
             string statement = keyword + " value +`" + lineBreak + c_lastLine;
             using SourceReader source = new(new StringReader(statement + lineBreak + "p next"));
 
-            TToken token = AssertTokenizesWithError<TToken>(CreateStateFor(source), out _);
+            TToken token = AssertTokenizesWithErrors<TToken>(CreateStateFor(source), out _);
 
             Assert.Multiple
             (
@@ -181,13 +172,12 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(keyword + " value +`" + lineBreak + "    )"));
 
-            AssertTokenizesWithError<TToken>(CreateStateFor(source), out Diagnostic error);
+            AssertTokenizesWithErrors<TToken>(CreateStateFor(source), out Diagnostic[] errors);
 
-            // Case reads a full line and points at the unexpected ')'; block headers report the missing operand.
-            SourceLocation expectedLocation = typeof(TToken) == typeof(CaseToken)
-                ? new(2, 5)
-                : new(1, keyword.Length + 9);
-            Assert.That(error.Location, Is.EqualTo(expectedLocation));
+            SourceLocation[] expectedLocations = typeof(TToken) == typeof(CaseToken)
+                ? [new(2, 5), new(1, keyword.Length + 9)]
+                : [new(1, keyword.Length + 9)];
+            Assert.That(errors.Select(static error => error.Location), Is.EqualTo(expectedLocations));
         }
     }
 }

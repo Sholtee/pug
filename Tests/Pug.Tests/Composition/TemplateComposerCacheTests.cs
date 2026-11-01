@@ -316,7 +316,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.DeclaredDoctype, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_UnexpectedIncludedDoctype));
-                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG023"));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG022"));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(declaringDocument));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));

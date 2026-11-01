@@ -1,20 +1,18 @@
 /********************************************************************************
-* Tokens.NamedMixinToken.cs                                                     *
+* Tokens.NamedMixin.cs                                                          *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Lexer
 {
-    using Properties;
-
     /// <summary>
     /// Base type for tokens that name a mixin.
     /// </summary>
@@ -52,24 +50,29 @@ namespace Pug.Lexer
             );
 
             SyntaxToken close = syntax.GetLastToken(includeZeroWidth: true);
-
-            int? errorOffset = close.IsMissing
-                ? close.SpanStart
-                : syntax
-                    .GetDiagnostics()
-                    .FirstOrDefault(diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error && diagnostic.Location.SourceSpan.Start < close.Span.End)?
-                    .Location
-                    .SourceSpan
-                    .Start;
-            if (errorOffset is { } offset)
+            bool valid = true;
+            foreach (RoslynDiagnostic diagnostic in syntax.GetDiagnostics())
             {
+                int offset = diagnostic.Location.SourceSpan.Start;
+                if
+                (
+                    diagnostic.Severity is not RoslynDiagnosticSeverity.Error ||
+                    offset > close.Span.End ||
+                    (offset == close.Span.End && !close.IsMissing)
+                )
+                    continue;
+
                 state.Diagnostics.AddLexerError
                 (
-                    DiagnosticCode.InvalidExpression,
-                    Resources.ValueToken_InvalidExpression,
+                    diagnostic,
                     source.GetLocation(start + offset),
                     source.Document
                 );
+                valid = false;
+            }
+
+            if (!valid)
+            {
                 syntax = null;
                 tokenEnd = 0;
                 return false;

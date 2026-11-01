@@ -3,26 +3,24 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
-using System.Linq;
-
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Lexer
 {
-    using Properties;
+    using CodeAnalysis;
 
     /// <summary>
     /// Represents a C# namespace import declared in the template preamble.
     /// </summary>
     internal sealed record UsingToken : KeywordValueToken<NameSyntax>
     {
+        #region Private
         private const string c_keyword = "using";
 
-        #region Private
         private static NameSyntax ParseNamespace(LexerState state, string value, int valueStart)
         {
             SourceReader source = state.Source;
@@ -31,33 +29,15 @@ namespace Pug.Lexer
             if (!ValidateKeywordValue(state, c_keyword, value, valueStart))
                 return name;
 
-            int? errorOffset = name.IsMissing
-                ? 0
-                : name
-                    .GetDiagnostics()
-                    .FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error)?
-                    .Location.SourceSpan.Start;
-
-            if (errorOffset is { } offset)
+            foreach (RoslynDiagnostic diagnostic in name.GetDiagnostics())
             {
-                // Roslyn may report an unexpected trailing token on the valid name.
-                // Use the skipped token's span so preceding C# comments are ignored.
-                if
-                (
-                    offset == name.SpanStart &&
-                    name
-                        .GetTrailingTrivia()
-                        .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
-                        .GetStructure() is SkippedTokensTriviaSyntax skippedTokens
-                )
-                    offset = skippedTokens.Tokens[0].SpanStart;
+                if (diagnostic.Severity is not RoslynDiagnosticSeverity.Error)
+                    continue;
 
                 state.Diagnostics.AddLexerError
                 (
-                    DiagnosticCode.InvalidNamespace,
-                    Resources.UsingToken_InvalidNamespace,
-                    // Adding start converts the selected input-relative offset to a SourceReader offset.
-                    source.GetLocation(valueStart + offset),
+                    diagnostic,
+                    source.GetLocation(valueStart + diagnostic.GetSourceOffset(name)),
                     source.Document
                 );
             }

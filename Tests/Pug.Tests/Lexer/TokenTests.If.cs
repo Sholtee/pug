@@ -145,13 +145,13 @@ namespace Pug.Lexer.Tests
             AssertRejects<IfToken>(CreateStateFor(source));
         }
 
-        [TestCase("if")]
-        [TestCase("if ")]
-        [TestCase("if\t")]
-        [TestCase("if\n")]
-        [TestCase("if user.Items[0")]
-        [TestCase("if(user\n)")]
-        public static void TryTokenize_ShouldRetainInvalidExpression(string input)
+        [TestCase("if", "CS1733")]
+        [TestCase("if ", "CS1733")]
+        [TestCase("if\t", "CS1733")]
+        [TestCase("if\n", "CS1733")]
+        [TestCase("if user.Items[0", "CS1003")]
+        [TestCase("if(user\n)", "CS1026")]
+        public static void TryTokenize_ShouldRetainInvalidExpression(string input, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -163,8 +163,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(tokenEnd));
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
                     // A malformed expression still consumes its complete logical line.

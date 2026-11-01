@@ -8,15 +8,15 @@ using System.Globalization;
 namespace Pug
 {
     /// <summary>
-    /// Stable identifiers for diagnostics owned by Pug.
+    /// Identifiers for diagnostics owned by Pug.
     /// </summary>
     /// <remarks>
     /// Numeric values form the suffix of the diagnostic identifier:
     /// for example, <see cref="InvalidExpression"/> has value 5 and produces <c>PUG005</c>.
     /// Values 1-99 (<c>PUG0xx</c>) are reserved for regular template diagnostics;
     /// values 900-999 (<c>PUG9xx</c>) are reserved for source-generator-specific diagnostics.
-    /// Developers MUST preserve existing numeric assignments and never reuse them for different
-    /// diagnostic conditions.
+    /// Active codes are consecutive within each range, starting at 1 and 901 respectively.
+    /// Renumbering changes observable identifiers; update their tests and documentation together.
     /// </remarks>
     internal enum DiagnosticCode : uint
     {
@@ -45,9 +45,9 @@ namespace Pug
         UnsupportedAndAttributes = 4,
 
         /// <summary>
-        /// Embedded C# expression syntax is invalid.
+        /// An embedded expression is missing its PUG delimiter or has an invalid template boundary.
         /// </summary>
-        /// <example><c>p= 1 +</c>.</example>
+        /// <example><c>p #{value</c> is missing its closing brace.</example>
         InvalidExpression = 5,
 
         /// <summary>
@@ -93,76 +93,70 @@ namespace Pug
         UnsupportedLineEnding = 12,
 
         /// <summary>
-        /// Unbuffered code does not contain valid C# statements.
+        /// Unbuffered code does not contain any C# statements.
         /// </summary>
-        /// <example><c>- var value =;</c>.</example>
+        /// <example><c>- // comment only</c>.</example>
         InvalidUnbufferedCode = 13,
-
-        /// <summary>
-        /// A using directive contains an invalid C# namespace name.
-        /// </summary>
-        /// <example><c>using Foo..Bar</c>.</example>
-        InvalidNamespace = 14,
 
         /// <summary>
         /// A token is not valid at its position in the template.
         /// </summary>
         /// <example><c>div#first#second</c> declares two element IDs.</example>
-        UnexpectedToken = 15,
+        UnexpectedToken = 14,
 
         /// <summary>
         /// A void element declares content.
         /// </summary>
         /// <example><c>br Text</c>.</example>
-        VoidElementContent = 16,
+        VoidElementContent = 15,
 
         /// <summary>
         /// The requested entry template cannot be resolved.
         /// </summary>
         /// <example><c>Missing.pug</c> is requested as the entry template but is unavailable.</example>
-        SourceResolutionFailed = 17,
+        SourceResolutionFailed = 16,
 
         /// <summary>
         /// The parent template named by extends cannot be resolved.
         /// </summary>
         /// <example><c>extends Missing.pug</c> references an unavailable parent.</example>
-        ExtendsSourceResolutionFailed = 18,
+        ExtendsSourceResolutionFailed = 17,
 
         /// <summary>
         /// An included source cannot be resolved.
         /// </summary>
         /// <example><c>include Missing.pug</c> references an unavailable source.</example>
-        IncludeSourceResolutionFailed = 19,
+        IncludeSourceResolutionFailed = 18,
 
         /// <summary>
         /// Template includes or inheritance form a reference cycle.
         /// </summary>
         /// <example><c>A.pug</c> includes <c>B.pug</c>, which includes <c>A.pug</c>.</example>
-        CircularTemplateReference = 20,
+        CircularTemplateReference = 19,
 
         /// <summary>
         /// An inherited block declaration names a block absent from the parent.
         /// </summary>
         /// <example><c>block sidebar</c> targets a name the parent template does not declare.</example>
-        UnknownBlock = 21,
+        UnknownBlock = 20,
 
         /// <summary>
         /// A block declaration appears where template inheritance is not available.
         /// </summary>
         /// <example>A standalone template declares <c>block content</c> without <c>extends</c>.</example>
-        UnexpectedBlock = 22,
+        UnexpectedBlock = 21,
 
         /// <summary>
         /// An included template declares a doctype.
         /// </summary>
         /// <example>An included template contains <c>doctype html</c>.</example>
-        UnexpectedIncludedDoctype = 23,
+        UnexpectedIncludedDoctype = 22,
 
         /// <summary>
         /// An extends declaration is repeated or appears outside the template preamble.
         /// </summary>
         /// <example><c>extends Base.pug</c> appears after <c>p Hello</c>.</example>
-        InvalidExtends = 24,
+        InvalidExtends = 23,
 
         /// <summary>
         /// A source-generator declaration or its resolved template path is invalid.
@@ -197,7 +191,7 @@ namespace Pug
         extension(DiagnosticCode self)
         {
             /// <summary>
-            /// Returns the stable, culture-independent identifier, such as <c>PUG005</c> or <c>PUG901</c>.
+            /// Returns the culture-independent identifier, such as <c>PUG005</c> or <c>PUG901</c>.
             /// </summary>
             public string ToCode() => string.Concat
             (

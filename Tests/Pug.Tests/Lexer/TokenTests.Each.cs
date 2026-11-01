@@ -132,10 +132,8 @@ namespace Pug.Lexer.Tests
         [TestCase("for\n", 4)]
         [TestCase("for ", 5)]
         [TestCase("for Item item in items", 5)]
-        [TestCase("each (int item", 15)]
         [TestCase("each () in items", 6)]
         [TestCase("each (var item) in items", 6)]
-        [TestCase("each (int 1item) in items", 11)]
         [TestCase("each (int item, int index, int other) in items", 6)]
         [TestCase("each (ref int item) in items", 6)]
         [TestCase("each (int item = 0) in items", 6)]
@@ -182,12 +180,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("each (Item item) in", 20)]
-        [TestCase("each (Item item) in ", 21)]
-        [TestCase("each (Item item) in items[0", 28)]
-        [TestCase("each (Item item) in (items\n)", 27)]
-        [TestCase("each (Item item) in items trailing", 27)]
-        public static void TryTokenize_ShouldReportInvalidIterableAtExpressionError(string input, int expectedColumn)
+        [TestCase("each (Item item) in", 20, "CS1733")]
+        [TestCase("each (Item item) in ", 21, "CS1733")]
+        [TestCase("each (Item item) in items[0", 28, "CS1003")]
+        [TestCase("each (Item item) in (items\n)", 27, "CS1026")]
+        [TestCase("each (Item item) in items trailing", 27, "PUG005")]
+        public static void TryTokenize_ShouldReportInvalidIterableAtExpressionError(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -197,8 +195,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

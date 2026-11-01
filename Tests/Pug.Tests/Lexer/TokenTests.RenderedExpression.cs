@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class RenderedExpressionTokenTests : ExpressionTokenTest
     {
@@ -64,12 +62,12 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("= items[0", 10)]
-        [TestCase("!= 'multiple characters'", 4)]
-        [TestCase("= (items\n)", 9)]
-        [TestCase("= title extra", 9)]
-        [TestCase("!= title extra", 10)]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
+        [TestCase("= items[0", 10, "CS1003")]
+        [TestCase("!= 'multiple characters'", 4, "CS1012")]
+        [TestCase("= (items\n)", 9, "CS1026")]
+        [TestCase("= title extra", 9, "CS1073")]
+        [TestCase("!= title extra", 10, "CS1073")]
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -79,8 +77,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

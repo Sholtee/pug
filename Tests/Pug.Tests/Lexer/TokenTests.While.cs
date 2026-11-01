@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class WhileTokenTests : ExpressionTokenTest
     {
@@ -104,15 +102,15 @@ namespace Pug.Lexer.Tests
             AssertRejects<WhileToken>(CreateStateFor(source));
         }
 
-        [TestCase("while", 6)]
-        [TestCase("while ", 7)]
-        [TestCase("while\t", 7)]
-        [TestCase("while\n", 6)]
-        [TestCase("while\r\n", 6)]
-        [TestCase("while user.Items[0", 19)]
-        [TestCase("while user.HasItems junk", 21)]
-        [TestCase("while user.HasItems\rnext", 20)]
-        public static void TryTokenize_ShouldRetainInvalidExpression(string input, int column)
+        [TestCase("while", 6, "CS1733")]
+        [TestCase("while ", 7, "CS1733")]
+        [TestCase("while\t", 7, "CS1733")]
+        [TestCase("while\n", 6, "CS1733")]
+        [TestCase("while\r\n", 6, "CS1733")]
+        [TestCase("while user.Items[0", 19, "CS1003")]
+        [TestCase("while user.HasItems junk", 21, "PUG005")]
+        [TestCase("while user.HasItems\rnext", 20, "PUG005")]
+        public static void TryTokenize_ShouldRetainInvalidExpression(string input, int column, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -124,8 +122,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
                     // A malformed expression still consumes its complete logical line.

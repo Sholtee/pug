@@ -127,7 +127,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [TestCase("?", "PUG001", 3)]
-        [TestCase("if\n  p Body", "PUG005", 4)]
+        [TestCase("if\n  p Body", "CS1733", 4)]
         public static void PugSourceGenerator_ShouldReportParserErrorsAfterCompositionDiagnostics(string damaged, string upstreamCode, int lastErrorLine)
         {
             const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
@@ -141,7 +141,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(3));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { upstreamCode, "PUG015", "PUG015" }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { upstreamCode, "PUG014", "PUG014" }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.All.EqualTo(path));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
@@ -172,7 +172,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(4));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { "PUG019", "PUG001", "PUG015", "PUG015" }));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { "PUG018", "PUG001", "PUG014", "PUG014" }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.EqualTo(new[] { entryPath, fragmentPath, fragmentPath, entryPath }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 0, 0, 1, 2 }));
@@ -200,7 +200,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG018"));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG017"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(path));

@@ -273,13 +273,13 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [TestCase("entry", false, "PUG902")]
-        [TestCase("include", false, "PUG019")]
-        [TestCase("nested include", false, "PUG019")]
-        [TestCase("layout", false, "PUG018")]
+        [TestCase("include", false, "PUG018")]
+        [TestCase("nested include", false, "PUG018")]
+        [TestCase("layout", false, "PUG017")]
         [TestCase("entry", true, "PUG902")]
-        [TestCase("include", true, "PUG019")]
-        [TestCase("nested include", true, "PUG019")]
-        [TestCase("layout", true, "PUG018")]
+        [TestCase("include", true, "PUG018")]
+        [TestCase("nested include", true, "PUG018")]
+        [TestCase("layout", true, "PUG017")]
         public static void PugSourceGenerator_UnavailableInputShouldRemoveOnlyAffectedSources(string dependencyKind, bool unreadable, string expectedCode)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
@@ -344,9 +344,9 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("include Entry.pug", "PUG020", TestName = "PugSourceGenerator_CompositionFailureShouldRemoveSourcesAndRecover")]
-        [TestCase("else\n  p orphan", "PUG015", TestName = "PugSourceGenerator_ParsingFailureShouldRemoveSourcesAndRecover")]
-        [TestCase("br content", "PUG016", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("include Entry.pug", "PUG019", TestName = "PugSourceGenerator_CompositionFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("else\n  p orphan", "PUG014", TestName = "PugSourceGenerator_ParsingFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("br content", "PUG015", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
         public static void PugSourceGenerator_InvalidContentShouldRemoveSourcesAndRecover(string invalidContent, string expectedCode)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);

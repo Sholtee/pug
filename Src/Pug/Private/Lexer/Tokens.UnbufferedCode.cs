@@ -6,12 +6,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Lexer
@@ -40,6 +40,7 @@ namespace Pug.Lexer
 
             statements = null;
             SourceReader source = state.Source;
+            int sourceOffset = valueStart - c_blockPrefix.Length;
 
             // A PUG line terminates inline unbuffered code. Put the synthetic
             // terminator on its own line so a trailing C# comment cannot consume it.
@@ -58,26 +59,32 @@ namespace Pug.Lexer
                 consumeFullText: true
             );
 
-            if (body.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error) is { } error)
+            bool valid = true;
+            foreach (RoslynDiagnostic diagnostic in body.GetDiagnostics())
             {
+                if (diagnostic.Severity is not RoslynDiagnosticSeverity.Error)
+                    continue;
+
                 // The parsed value preserves the source character-for-character. Subtract
                 // only the wrapper prefix and clamp parser-only suffix diagnostics to the
                 // real token boundary.
                 int errorOffset = Math.Min
                 (
-                    valueStart + Math.Max(error.Location.SourceSpan.Start - c_blockPrefix.Length, 0),
+                    Math.Max(sourceOffset + diagnostic.Location.SourceSpan.Start, valueStart),
                     tokenEnd
                 );
 
                 state.Diagnostics.AddLexerError
                 (
-                    DiagnosticCode.InvalidUnbufferedCode,
-                    Resources.UnbufferedCodeToken_InvalidCode,
+                    diagnostic,
                     source.GetLocation(errorOffset),
                     source.Document
                 );
-                return false;
+                valid = false;
             }
+
+            if (!valid)
+                return false;
 
             // Exclude only the parser-only empty statement left when inline code
             // already supplied its terminator.
@@ -103,18 +110,38 @@ namespace Pug.Lexer
             for (int index = 0; index < statementCount; index++)
             {
                 StatementSyntax statement = body.Statements[index];
+                SourceSpan span = new
+                (
+                    source.Document,
+                    source.GetLocation(sourceOffset + statement.SpanStart),
+                    source.GetLocation
+                    (
+                        Math.Min(sourceOffset + statement.Span.End, tokenEnd)
+                    )
+                );
+
+                // Directives after the final statement can belong to the discarded wrapper
+                // or synthetic empty statement. Keep their order and let compilation report
+                // warnings and honor pragma settings, without publishing lexer warnings.
+                if (index == statementCount - 1)
+                {
+                    SyntaxTriviaList trailing = statement.GetTrailingTrivia();
+
+                    if (statementCount < body.Statements.Count)
+                        trailing = trailing.AddRange
+                        (
+                            body.Statements[^1].GetLeadingTrivia()
+                        );
+
+                    statement = statement.WithTrailingTrivia
+                    (
+                        trailing.AddRange(body.CloseBraceToken.LeadingTrivia)
+                    );
+                }
+
                 statements.Add
                 (
-                    new CSharpSyntax<StatementSyntax>
-                    (
-                        statement,
-                        new SourceSpan
-                        (
-                            source.Document,
-                            source.GetLocation(valueStart + statement.SpanStart - c_blockPrefix.Length),
-                            source.GetLocation(Math.Min(valueStart + statement.Span.End - c_blockPrefix.Length, tokenEnd))
-                        )
-                    )
+                    new CSharpSyntax<StatementSyntax>(statement, span)
                 );
             }
             return true;
@@ -149,7 +176,9 @@ namespace Pug.Lexer
             for (int valueStart = 0; valueStart < value.Length;)
             {
                 int
-                    relativeValueEnd = value.AsSpan(valueStart).IndexOfAny(c_lineBreakCharacters),
+                    relativeValueEnd = value
+                        .AsSpan(valueStart)
+                        .IndexOfAny(c_lineBreakCharacters),
                     valueEnd = relativeValueEnd < 0
                         ? value.Length
                         : valueStart + relativeValueEnd;

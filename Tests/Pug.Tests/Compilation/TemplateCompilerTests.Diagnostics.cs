@@ -362,5 +362,46 @@ namespace Pug.Compilation.Tests
                 Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0219"));
             });
         }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void TemplateChecking_ShouldReportEachDirectiveWarningOnce(bool emit)
+        {
+            const string c_source = "-\n  #pragma warning restore CS1030\n  #warning repeat\n  ;\n  #warning repeat";
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+            TemplateDiagnostics result = emit ? compiler.CompileText(c_source) : compiler.GetDiagnosticsText(c_source);
+            Diagnostic[] warnings = [.. result.Diagnostics.Where(static diagnostic => diagnostic.Code == "CS1030")];
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsSuccess, Is.True);
+                    Assert.That(warnings, Has.Length.EqualTo(2));
+                    Assert.That(warnings.Select(static diagnostic => diagnostic.Message), Is.EqualTo(new[] { "#warning: 'repeat'", "#warning: 'repeat'" }));
+                    Assert.That(warnings.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Warning));
+                    Assert.That(warnings.Select(static diagnostic => diagnostic.Origin), Is.All.EqualTo(DiagnosticOrigin.Compilation));
+                }
+            );
+        }
+
+        // The final pragma belongs to wrapper trivia during parsing but must affect the following warning directive.
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void TemplateChecking_ShouldHonorTrailingWarningSuppression(bool emit)
+        {
+            const string c_source = "-\n  #pragma warning restore CS1030\n  ;\n  #pragma warning disable CS1030\n  #warning hidden\np Text";
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+            TemplateDiagnostics result = emit ? compiler.CompileText(c_source) : compiler.GetDiagnosticsText(c_source);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(result.IsSuccess, Is.True);
+                    Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Code), Does.Not.Contain("CS1030"));
+                }
+            );
+        }
     }
 }
