@@ -13,32 +13,24 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class LexerDiagnosticTests
     {
-        // +m(x +, y +)
-        //
-        // A single C# fragment can contain several syntax errors. Preserve every diagnostic in
-        // Roslyn's reported order, including repeated codes and locations that are not sorted by
-        // column. Map positions back to the Pug input and retain lexer severity, origin, and document.
-        [TestCase("= x +", new[] { "CS1733" }, new[] { 6 })]
-        [TestCase("= 'bad' extra", new[] { "CS1073", "CS1012" }, new[] { 9, 3 })]
-        [TestCase("+m(x +, y +)", new[] { "CS1525", "CS1525" }, new[] { 7, 12 })]
-        [TestCase("mixin m(int , string )", new[] { "CS1001", "CS1001" }, new[] { 13, 22 })]
-        [TestCase("mixin list(items, count)", new[] { "CS1001", "CS1001" }, new[] { 17, 24 })]
-        [TestCase("each (int , string ) in items", new[] { "CS1001", "CS1001" }, new[] { 11, 20 })]
-        [TestCase("each (int 1item) in items", new[] { "CS1001", "CS1003", "CS1003", "CS1001" }, new[] { 11, 11, 12, 16 })]
-        [TestCase("each (int item", new[] { "CS1026" }, new[] { 15 })]
-        [TestCase("using A..B..", new[] { "CS1001", "CS1001", "CS1001" }, new[] { 9, 12, 13 })]
-        [TestCase("using static System.Math", new[] { "CS1073", "CS1001" }, new[] { 7, 7 })]
-        [TestCase("- int a = ; int b = ;", new[] { "CS1525", "CS1525" }, new[] { 11, 21 })]
-        [TestCase("- var x =", new[] { "CS1525" }, new[] { 10 })]
-        [TestCase("- using System;", new[] { "CS1001" }, new[] { 15 })]
-        [TestCase("- class C {}", new[] { "CS1513", "CS1002" }, new[] { 3, 11 })]
-        public static void Tokenize_ShouldPreserveEverySyntaxError(string input, string[] expectedCodes, int[] expectedColumns)
+        #region Private
+        private const string
+            c_identifierExpected = "CS1001",
+            c_semicolonExpected = "CS1002",
+            c_syntaxTokenExpected = "CS1003",
+            c_tooManyCharactersInCharacterLiteral = "CS1012",
+            c_closeParenthesisExpected = "CS1026",
+            c_warningDirective = "CS1030",
+            c_unexpectedToken = "CS1073",
+            c_closeBraceExpected = "CS1513",
+            c_invalidExpressionTerm = "CS1525",
+            c_expressionExpected = "CS1733";
+
+        /// <summary>
+        /// Fully tokenizes the input and returns its diagnostics after disposing the source reader.
+        /// </summary>
+        private static DiagnosticBag CollectDiagnostics(string input, SourceDocument? document = null)
         {
-            SourceDocument document = new
-            (
-                "Syntax.pug",
-                Path.GetFullPath("Syntax.pug")
-            );
             using SourceReader source = new
             (
                 new StringReader(input),
@@ -46,8 +38,39 @@ namespace Pug.Lexer.Tests
             );
             DiagnosticBag diagnostics = new();
 
-            _ = Lexer.Tokenize(source, diagnostics)
-                .ToArray();
+            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+
+            return diagnostics;
+        }
+        #endregion
+
+        // +m(x +, y +)
+        //
+        // A single C# fragment can contain several syntax errors. Preserve every diagnostic in
+        // Roslyn's reported order, including repeated codes and locations that are not sorted by
+        // column. Map positions back to the Pug input and retain lexer severity, origin, and document.
+        [TestCase("= x +", new[] { c_expressionExpected }, new[] { 6 })]
+        [TestCase("= 'bad' extra", new[] { c_unexpectedToken, c_tooManyCharactersInCharacterLiteral }, new[] { 9, 3 })]
+        [TestCase("+m(x +, y +)", new[] { c_invalidExpressionTerm, c_invalidExpressionTerm }, new[] { 7, 12 })]
+        [TestCase("mixin m(int , string )", new[] { c_identifierExpected, c_identifierExpected }, new[] { 13, 22 })]
+        [TestCase("mixin list(items, count)", new[] { c_identifierExpected, c_identifierExpected }, new[] { 17, 24 })]
+        [TestCase("each (int , string ) in items", new[] { c_identifierExpected, c_identifierExpected }, new[] { 11, 20 })]
+        [TestCase("each (int 1item) in items", new[] { c_identifierExpected, c_syntaxTokenExpected, c_syntaxTokenExpected, c_identifierExpected }, new[] { 11, 11, 12, 16 })]
+        [TestCase("each (int item", new[] { c_closeParenthesisExpected }, new[] { 15 })]
+        [TestCase("using A..B..", new[] { c_identifierExpected, c_identifierExpected, c_identifierExpected }, new[] { 9, 12, 13 })]
+        [TestCase("using static System.Math", new[] { c_unexpectedToken, c_identifierExpected }, new[] { 7, 7 })]
+        [TestCase("- int a = ; int b = ;", new[] { c_invalidExpressionTerm, c_invalidExpressionTerm }, new[] { 11, 21 })]
+        [TestCase("- var x =", new[] { c_invalidExpressionTerm }, new[] { 10 })]
+        [TestCase("- using System;", new[] { c_identifierExpected }, new[] { 15 })]
+        [TestCase("- class C {}", new[] { c_closeBraceExpected, c_semicolonExpected }, new[] { 3, 11 })]
+        public static void Tokenize_ShouldPreserveEverySyntaxError(string input, string[] expectedCodes, int[] expectedColumns)
+        {
+            SourceDocument document = new
+            (
+                "Syntax.pug",
+                Path.GetFullPath("Syntax.pug")
+            );
+            DiagnosticBag diagnostics = CollectDiagnostics(input, document);
 
             Assert.Multiple
             (
@@ -58,7 +81,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(diagnostics.Select(static error => error.Location!.Value.Line), Is.All.EqualTo(1));
                     Assert.That(diagnostics.Select(static error => error.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static error => error.Origin), Is.All.EqualTo(DiagnosticOrigin.Lexer));
-                    Assert.That(diagnostics.Select(static error => error.Document), Is.All.SameAs(source.Document));
+                    Assert.That(diagnostics.Select(static error => error.Document), Is.All.SameAs(document));
                 }
             );
         }
@@ -72,49 +95,29 @@ namespace Pug.Lexer.Tests
         [TestCase("\r\n")]
         public static void Tokenize_ShouldMapMissingStatementTerminatorFromSyntheticWrapper(string lineBreak)
         {
-            using SourceReader source = new
-            (
-                new StringReader("-" + lineBreak + "  var x = 10")
-            );
-            DiagnosticBag diagnostics = new();
-
-            _ = Lexer.Tokenize(source, diagnostics)
-                .ToArray();
+            DiagnosticBag diagnostics = CollectDiagnostics("-" + lineBreak + "  var x = 10");
 
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostics.Select(static error => error.Code), Is.EqualTo(new[] { "CS1003", "CS1002", "CS1513" }));
+                    Assert.That(diagnostics.Select(static error => error.Code), Is.EqualTo(new[] { c_syntaxTokenExpected, c_semicolonExpected, c_closeBraceExpected }));
                     Assert.That(diagnostics.Select(static error => error.Location), Is.All.EqualTo(new SourceLocation(2, 13)));
                 }
             );
         }
 
-        // +m(value) @
-        //
-        // ToArray exhausts the lexer, so the entire stream is consumed. The boundary under test
-        // belongs only to the embedded C# fragment: Roslyn receives "(value) @", but the call's
-        // argument list ends at ')'. Its lookahead can still report CS1646 for the trailing @.
-        // Discard that C# diagnostic because @ is outside the argument list, then let Pug handle
-        // the remaining input. After a call or mixin declaration, Pug reports an expected-token
-        // error. In "p(title=value) @" and "each ...: p @", Pug consumes @ as valid literal text.
-        // The assertion excludes only CS1646; it allows other diagnostics in the bag.
-        [TestCase("+m(value) @", "CS1646")]
-        [TestCase("mixin m(int value) @", "CS1646")]
-        [TestCase("each (int value) in items: p @", "CS1646")]
-        [TestCase("p(title=value) @", "CS1646")]
-        public static void Tokenize_ShouldExcludeCSharpErrorsBeyondConsumedFragment(string input, string excludedCode)
+        // Pug handles the trailing @ as an error after calls/mixins or as literal tag text.
+        // C# lookahead must not contribute diagnostics for it.
+        [TestCase("+m(value) @", new[] { DiagnosticCode.ExpectedToken })]
+        [TestCase("mixin m(int value) @", new[] { DiagnosticCode.ExpectedToken })]
+        [TestCase("each (int value) in items: p @", new DiagnosticCode[0])]
+        [TestCase("p(title=value) @", new DiagnosticCode[0])]
+        public static void Tokenize_ShouldExcludeCSharpErrorsBeyondConsumedFragment(string input, DiagnosticCode[] expectedCodes)
         {
-            using SourceReader source = new
-            (
-                new StringReader(input)
-            );
-            DiagnosticBag diagnostics = new();
+            DiagnosticBag diagnostics = CollectDiagnostics(input);
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
-
-            Assert.That(diagnostics.Select(static error => error.Code), Does.Not.Contain(excludedCode));
+            Assert.That(diagnostics.Select(static error => error.Code), Is.EqualTo(expectedCodes.Select(static code => code.ToCode())));
         }
 
         // -
@@ -126,20 +129,13 @@ namespace Pug.Lexer.Tests
         // Cover multiple warnings, a suppressed warning, and directives in escaped multiline
         // expressions, arguments, and parameters; warning reporting belongs to compilation.
         [TestCase("-\n  #warning first\n  ;\n  #warning second")]
-        [TestCase("-\n  #pragma warning disable CS1030\n  #warning hidden\n  ;")]
+        [TestCase("-\n  #pragma warning disable " + c_warningDirective + "\n  #warning hidden\n  ;")]
         [TestCase("= `\n  #warning ignored`\n  1")]
         [TestCase("+m(`\n  #warning ignored`\n  1)")]
         [TestCase("mixin m(`\n  #warning ignored`\n  int value)")]
         public static void Tokenize_ShouldLeaveWarningsToCompilation(string input)
         {
-            using SourceReader source = new
-            (
-                new StringReader(input)
-            );
-            DiagnosticBag diagnostics = new();
-
-            _ = Lexer.Tokenize(source, diagnostics)
-                .ToArray();
+            DiagnosticBag diagnostics = CollectDiagnostics(input);
 
             Assert.That(diagnostics, Is.Empty);
         }
