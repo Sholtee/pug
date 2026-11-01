@@ -30,8 +30,6 @@ namespace Pug.SourceGeneration
 
         public static DiagnosticDescriptor MissingInput { get; } = CreateDescriptor(DiagnosticCode.MissingInput, nameof(Resources.SourceGenerator_MissingInput));
 
-        public static DiagnosticDescriptor TemplateFailure { get; } = CreateDescriptor(DiagnosticCode.TemplateFailure, nameof(Resources.SourceGenerator_DiagnosticMessage));
-
         public static DiagnosticDescriptor InvalidConfiguration { get; } = CreateDescriptor(DiagnosticCode.InvalidConfiguration, nameof(Resources.SourceGenerator_DiagnosticMessage));
 
         public static DiagnosticDescriptor DuplicateExport { get; } = CreateDescriptor(DiagnosticCode.DuplicateExport, nameof(Resources.SourceGenerator_DuplicateExport));

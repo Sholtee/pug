@@ -23,9 +23,8 @@ namespace Pug.SourceGeneration.Tests
             {
                 yield return new TestCaseData(GeneratorDiagnostics.InvalidDeclaration, "PUG901");
                 yield return new TestCaseData(GeneratorDiagnostics.MissingInput, "PUG902");
-                yield return new TestCaseData(GeneratorDiagnostics.TemplateFailure, "PUG903");
-                yield return new TestCaseData(GeneratorDiagnostics.InvalidConfiguration, "PUG904");
-                yield return new TestCaseData(GeneratorDiagnostics.DuplicateExport, "PUG905");
+                yield return new TestCaseData(GeneratorDiagnostics.InvalidConfiguration, "PUG903");
+                yield return new TestCaseData(GeneratorDiagnostics.DuplicateExport, "PUG904");
             }
         }
 

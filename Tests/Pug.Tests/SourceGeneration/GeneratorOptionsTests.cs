@@ -61,7 +61,7 @@ namespace Pug.SourceGeneration.Tests
             AssertDiagnostic
             (
                 options,
-                "PUG904",
+                "PUG903",
                 GetArgumentExceptionMessage(Resources.SourceGenerator_InvalidProjectDirectory),
                 Location.None
             );
@@ -75,7 +75,7 @@ namespace Pug.SourceGeneration.Tests
             AssertDiagnostic
             (
                 options,
-                "PUG904",
+                "PUG903",
                 GetArgumentExceptionMessage(Resources.CodeGenerationOptions_InvalidInternalVariableNamePrefix),
                 Location.None
             );

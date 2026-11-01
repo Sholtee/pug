@@ -228,7 +228,9 @@ namespace Pug.Compilation
         /// </summary>
         public IReadOnlyDictionary<string, AssemblyReferenceEntry>? FrameworkReferences { get; } =
             // Reference packs are SDK assets and may be absent from runtime-only deployments.
-            TryGetFrameworkReferencePaths(RuntimeInformation.FrameworkDescription, out IEnumerable<string>? referencePaths) ? CreateReferenceEntries(referencePaths) : null;
+            TryGetFrameworkReferencePaths(RuntimeInformation.FrameworkDescription, out IEnumerable<string>? referencePaths)
+                ? CreateReferenceEntries(referencePaths)
+                : null;
 
         /// <summary>
         /// Gets deferred entries for managed assemblies in the active runtime directory, keyed by simple name.

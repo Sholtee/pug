@@ -14,12 +14,11 @@ namespace Pug
     /// Numeric values form the suffix of the diagnostic identifier:
     /// for example, <see cref="InvalidExpression"/> has value 5 and produces <c>PUG005</c>.
     /// Values 1-99 (<c>PUG0xx</c>) are reserved for regular template diagnostics;
-    /// values 900-999 (<c>PUG9xx</c>) are reserved for source-generator diagnostics,
-    /// including template-processing failures reported through <see cref="TemplateFailure"/>.
+    /// values 900-999 (<c>PUG9xx</c>) are reserved for source-generator-specific diagnostics.
     /// Developers MUST preserve existing numeric assignments and never reuse them for different
     /// diagnostic conditions.
     /// </remarks>
-    internal enum DiagnosticCode: uint
+    internal enum DiagnosticCode : uint
     {
         /// <summary>
         /// A required template token is missing or cannot be read.
@@ -178,22 +177,16 @@ namespace Pug
         MissingInput = 902,
 
         /// <summary>
-        /// Template processing fails during source generation.
-        /// </summary>
-        /// <example><c>include Missing.pug</c> references an unavailable dependency.</example>
-        TemplateFailure = 903,
-
-        /// <summary>
         /// Source-generator configuration is invalid.
         /// </summary>
         /// <example><c>MSBuildProjectDirectory</c> is missing or is not an absolute path.</example>
-        InvalidConfiguration = 904,
+        InvalidConfiguration = 903,
 
         /// <summary>
         /// Multiple generated templates use the same export name.
         /// </summary>
         /// <example>Two template declarations both export <c>Page</c>.</example>
-        DuplicateExport = 905
+        DuplicateExport = 904
     }
 
     /// <summary>

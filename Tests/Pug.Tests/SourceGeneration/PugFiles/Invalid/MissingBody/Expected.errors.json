@@ -1,7 +1,7 @@
 [
   {
     "Phase": "Generator",
-    "Id": "PUG903",
+    "Id": "PUG001",
     "File": "SourceGeneration/PugFiles/Invalid/MissingBody/Entry.pug",
     "Line": 2,
     "Column": 1

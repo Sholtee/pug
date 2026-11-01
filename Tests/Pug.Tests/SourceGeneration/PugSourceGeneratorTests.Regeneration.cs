@@ -272,15 +272,15 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("entry", false)]
-        [TestCase("include", false)]
-        [TestCase("nested include", false)]
-        [TestCase("layout", false)]
-        [TestCase("entry", true)]
-        [TestCase("include", true)]
-        [TestCase("nested include", true)]
-        [TestCase("layout", true)]
-        public static void PugSourceGenerator_UnavailableInputShouldRemoveOnlyAffectedSources(string dependencyKind, bool unreadable)
+        [TestCase("entry", false, "PUG902")]
+        [TestCase("include", false, "PUG019")]
+        [TestCase("nested include", false, "PUG019")]
+        [TestCase("layout", false, "PUG018")]
+        [TestCase("entry", true, "PUG902")]
+        [TestCase("include", true, "PUG019")]
+        [TestCase("nested include", true, "PUG019")]
+        [TestCase("layout", true, "PUG018")]
+        public static void PugSourceGenerator_UnavailableInputShouldRemoveOnlyAffectedSources(string dependencyKind, bool unreadable, string expectedCode)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
             GeneratorDriver driver = Run(CreateTrackedDriver(CreateDependencyInputs(dependencyKind, out MemoryAdditionalText dependency)), compilation);
@@ -297,7 +297,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified).IsLowered, Is.False);
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
-                    Assert.That(driver.GetRunResult().Diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { dependencyKind is "entry" ? "PUG902" : "PUG903" }));
+                    Assert.That(driver.GetRunResult().Diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { expectedCode }));
                     Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(other), "Pug.Templates.Export.Other.g.cs", c_metadataName }));
                 }
             );
@@ -344,10 +344,10 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("include Entry.pug", TestName = "PugSourceGenerator_CompositionFailureShouldRemoveSourcesAndRecover")]
-        [TestCase("else\n  p orphan", TestName = "PugSourceGenerator_ParsingFailureShouldRemoveSourcesAndRecover")]
-        [TestCase("br content", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
-        public static void PugSourceGenerator_InvalidContentShouldRemoveSourcesAndRecover(string invalidContent)
+        [TestCase("include Entry.pug", "PUG020", TestName = "PugSourceGenerator_CompositionFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("else\n  p orphan", "PUG015", TestName = "PugSourceGenerator_ParsingFailureShouldRemoveSourcesAndRecover")]
+        [TestCase("br content", "PUG016", TestName = "PugSourceGenerator_LoweringFailureShouldRemoveSourcesAndRecover")]
+        public static void PugSourceGenerator_InvalidContentShouldRemoveSourcesAndRecover(string invalidContent, string expectedCode)
         {
             CSharpCompilation compilation = CreateCompilation(c_entryDeclaration + "\n" + c_otherDeclaration);
             MemoryAdditionalText
@@ -363,7 +363,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.Modified).IsLowered, Is.False);
-                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo("PUG903"));
+                    Assert.That(driver.GetRunResult().Diagnostics.Single().Id, Is.EqualTo(expectedCode));
                     Assert.That(GeneratedSources(driver).Keys, Is.EquivalentTo(new[] { ImplementationName(other), "Pug.Templates.Export.Other.g.cs", c_metadataName }));
                     Assert.That(AssertLowering(driver, "Other.pug", IncrementalStepRunReason.Cached), Is.SameAs(other));
                 }

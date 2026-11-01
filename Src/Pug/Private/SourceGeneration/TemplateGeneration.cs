@@ -24,6 +24,7 @@ namespace Pug.SourceGeneration
     using ASTLowerer;
     using Composition;
     using Parser;
+    using Properties;
 
     /// <summary>
     /// Carries a template through composition and lowering, comparing only generation inputs.
@@ -41,12 +42,20 @@ namespace Pug.SourceGeneration
             (
                 diagnostic => RoslynDiagnostic.Create
                 (
-                    GeneratorDiagnostics.TemplateFailure,
-                    TemplateFiles.GetLocation(diagnostic, Location.None),
+                    diagnostic.Code,
+                    "Pug.SourceGeneration",
+                    diagnostic.Message,
                     (RoslynDiagnosticSeverity) diagnostic.Severity,
-                    null,
-                    null,
-                    diagnostic.Message
+                    (RoslynDiagnosticSeverity) diagnostic.Severity,
+                    isEnabledByDefault: true,
+                    warningLevel: diagnostic.Severity is DiagnosticSeverity.Error ? 0 : 1,
+                    title: new LocalizableResourceString
+                    (
+                        nameof(Resources.SourceGenerator_DiagnosticTitle),
+                        Resources.ResourceManager,
+                        typeof(Resources)
+                    ),
+                    location: TemplateFiles.GetLocation(diagnostic, Location.None)
                 )
             )
         ];

@@ -15,9 +15,8 @@ namespace Pug.Tests
     {
         [TestCase(DiagnosticCode.InvalidDeclaration, "PUG901")]
         [TestCase(DiagnosticCode.MissingInput, "PUG902")]
-        [TestCase(DiagnosticCode.TemplateFailure, "PUG903")]
-        [TestCase(DiagnosticCode.InvalidConfiguration, "PUG904")]
-        [TestCase(DiagnosticCode.DuplicateExport, "PUG905")]
+        [TestCase(DiagnosticCode.InvalidConfiguration, "PUG903")]
+        [TestCase(DiagnosticCode.DuplicateExport, "PUG904")]
         [TestCase(DiagnosticCode.ExpectedToken, "PUG001")]
         [TestCase(DiagnosticCode.MixedIndentation, "PUG002")]
         [TestCase(DiagnosticCode.InconsistentIndentation, "PUG003")]

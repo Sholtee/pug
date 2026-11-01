@@ -12,11 +12,13 @@ namespace Pug.SourceGeneration
 {
     internal sealed class SourceTextReader(SourceText source) : TextReader
     {
+        private const int c_noData = -1;
+
         private int _position;
 
-        public override int Peek() => _position < source.Length ? source[_position] : -1;
+        public override int Peek() => _position < source.Length ? source[_position] : c_noData;
 
-        public override int Read() => _position < source.Length ? source[_position++] : -1;
+        public override int Read() => _position < source.Length ? source[_position++] : c_noData;
 
         public override int Read(char[] buffer, int index, int count)
         {
