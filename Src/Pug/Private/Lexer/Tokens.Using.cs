@@ -18,9 +18,9 @@ namespace Pug.Lexer
     /// </summary>
     internal sealed record UsingToken : KeywordValueToken<NameSyntax>
     {
+        #region Private
         private const string c_keyword = "using";
 
-        #region Private
         private static NameSyntax ParseNamespace(LexerState state, string value, int valueStart)
         {
             SourceReader source = state.Source;
