@@ -45,8 +45,10 @@ For a source-generated template without model data, declare
 
 ## Render from the generated catalog
 
-Each export adds a strongly typed render delegate to `Pug.Templates`. The
-delegate is cached, so you can reuse it for every render:
+Each export adds a property containing a strongly typed render delegate to
+`Pug.Templates`. The `memberName` parameter of `PugTemplateAttribute` determines
+the property name: `"Page"` in the declaration above generates
+`Pug.Templates.Page`. The delegate is cached, so you can reuse it for every render:
 
 ```csharp
 await Pug.Templates.Page(output, new RenderingOptions<PageData> { Model = data });
