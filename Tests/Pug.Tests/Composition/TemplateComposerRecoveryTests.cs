@@ -378,7 +378,7 @@ namespace Pug.Composition.Tests
                     Assert.That(error.SourceSpan.Start, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(error.SourceSpan.End, Is.EqualTo(new SourceLocation(2, 20)));
                     Assert.That(diagnostic.Message, Is.EqualTo("Circular template reference: Entry.pug -> Child.pug -> Entry.pug"));
-                    Assert.That(diagnostic.Code, Is.EqualTo("PUG020"));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG019"));
                     Assert.That(diagnostic.Document, Is.EqualTo(childDocument));
                     Assert.That(diagnostic.Location, Is.EqualTo(new SourceLocation(2, 3)));
                     Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));

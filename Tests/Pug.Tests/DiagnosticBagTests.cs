@@ -28,7 +28,7 @@ namespace Pug.Tests
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG014"));
                     Assert.That(diagnostic.Message, Is.EqualTo("Unexpected token"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Parser));

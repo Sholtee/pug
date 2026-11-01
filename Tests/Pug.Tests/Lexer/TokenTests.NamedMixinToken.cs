@@ -10,8 +10,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class NamedMixinTokenTests : TokenTest
     {
@@ -102,8 +100,8 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Message, Is.EqualTo(") expected"));
+                    Assert.That(error.Code, Is.EqualTo("CS1026"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 9)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

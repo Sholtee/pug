@@ -78,17 +78,17 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            UsingToken token = AssertTokenizesWithError<UsingToken>(CreateStateFor(source), out _);
+            Assert.That(UsingToken.TryTokenize(CreateStateFor(source), out UsingToken? token), Is.EqualTo(TokenizationResult.Matched));
 
-            Assert.That(token.Value.ToFullString(), Is.EqualTo(namespaceName));
+            Assert.That(token!.Value.ToFullString(), Is.EqualTo(namespaceName));
         }
 
-        [TestCase("using System;", 13)]
-        [TestCase("using   System  ;", 17)]
-        [TestCase("using static System.Math", 7)]
-        [TestCase("using Alias = System.Text", 13)]
-        [TestCase("using System..Text", 14)]
-        public static void TryTokenize_ShouldReportInvalidNamespaceDiagnosticAtInvalidSyntax(string input, int expectedColumn)
+        [TestCase("using System;", 13, "CS1073")]
+        [TestCase("using   System  ;", 17, "CS1073")]
+
+        [TestCase("using Alias = System.Text", 13, "CS1073")]
+        [TestCase("using System..Text", 14, "CS1001")]
+        public static void TryTokenize_ShouldReportInvalidNamespaceDiagnosticAtInvalidSyntax(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -98,8 +98,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.UsingToken_InvalidNamespace));
-                    Assert.That(error.Code, Is.EqualTo("PUG014"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

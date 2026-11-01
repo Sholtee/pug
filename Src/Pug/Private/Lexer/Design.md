@@ -130,7 +130,18 @@ pipeless text.
 
 The lexer uses Roslyn to recognize embedded C# expressions, statements, and
 signatures and report syntax errors. C# type checking and name resolution belong
-to later compilation.
+to later compilation. Each tokenizer reports all Roslyn errors belonging to its
+fragment with their original identifiers, localized messages, severity, and
+template locations. It owns fragment boundaries and coordinate adjustments;
+the shared diagnostic conversion preserves Roslyn metadata. PUG-specific
+grammar and restrictions retain PUG diagnostics.
+
+C# warning reporting belongs to compilation, including the consuming compiler
+for source-generated templates. Reporting the same warnings during lexing would
+duplicate compiler diagnostics. The lexer preserves warning-bearing syntax and
+directives when extracting embedded code so compilation can report them, but does
+not publish C# warnings itself.
+Templates rejected before compilation therefore have no C# warnings.
 
 Tokens and embedded C# retain their originating document and source spans.
 Embedded C# spans exclude surrounding PUG delimiters, allowing composition and

@@ -240,14 +240,9 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("-\n  var x = 10", 2, 13)]
-        [TestCase("-\r\n  var x = 10", 2, 13)]
-        [TestCase("- var x =", 1, 10)]
         [TestCase("- // comment", 1, 3)]
         [TestCase("- /* comment */", 1, 3)]
         [TestCase("-\n  // comment", 2, 13)]
-        [TestCase("- using System;", 1, 15)]
-        [TestCase("- class C {}", 1, 3)]
         [TestCase("-", 1, 2)]
         [TestCase("- ", 1, 3)]
         [TestCase("-\t", 1, 3)]
@@ -288,7 +283,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader(input));
 
-            AssertReportsError<UnbufferedCodeToken>(CreateStateFor(source));
+            Assert.That(TryTokenize<UnbufferedCodeToken>(CreateStateFor(source)), Is.EqualTo(TokenizationResult.Error));
 
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
         }

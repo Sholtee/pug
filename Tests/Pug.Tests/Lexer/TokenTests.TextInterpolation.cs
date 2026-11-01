@@ -52,8 +52,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo("CS1525"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 3)));
                 }
             );

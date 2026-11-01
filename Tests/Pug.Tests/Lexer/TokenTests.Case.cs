@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class CaseTokenTests : ExpressionTokenTest
     {
@@ -124,15 +122,15 @@ namespace Pug.Lexer.Tests
             AssertRejects<CaseToken>(CreateStateFor(source));
         }
 
-        [TestCase("case", 5)]
-        [TestCase("case ", 6)]
-        [TestCase("case\t", 6)]
-        [TestCase("case\n", 5)]
-        [TestCase("case\r\n", 5)]
-        [TestCase("case user.Items[0", 18)]
-        [TestCase("case user.Role extra", 16)]
-        [TestCase("case user.Role: p Admin", 15)]
-        public static void TryTokenize_ShouldRetainInvalidExpression(string input, int column)
+        [TestCase("case", 5, "CS1733")]
+        [TestCase("case ", 6, "CS1733")]
+        [TestCase("case\t", 6, "CS1733")]
+        [TestCase("case\n", 5, "CS1733")]
+        [TestCase("case\r\n", 5, "CS1733")]
+        [TestCase("case user.Items[0", 18, "CS1003")]
+        [TestCase("case user.Role extra", 16, "CS1073")]
+        [TestCase("case user.Role: p Admin", 15, "CS1073")]
+        public static void TryTokenize_ShouldRetainInvalidExpression(string input, int column, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -144,8 +142,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, column)));
                     Assert.That(token.SourceSpan, Is.EqualTo(new SourceSpan(source.Document, new(1, 1), tokenEnd)));
                     // A malformed expression still consumes its complete logical line.

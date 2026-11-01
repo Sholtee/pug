@@ -17,7 +17,6 @@ using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 namespace Pug.Compilation
 {
     using CodeAnalysis;
-    using Properties;
 
     /// <summary>
     /// Compiles Roslyn syntax trees into managed assemblies.
@@ -39,17 +38,7 @@ namespace Pug.Compilation
 
                 diagnostics.Add
                 (
-                    new Diagnostic
-                    (
-                        diagnostic.Id,
-                        diagnostic.GetMessage(Resources.Culture),
-                        (DiagnosticSeverity) diagnostic.Severity,
-                        location,
-                        document
-                    )
-                    {
-                        Origin = DiagnosticOrigin.Compilation
-                    }
+                    diagnostic.ToPugDiagnostic(DiagnosticOrigin.Compilation, location, document)
                 );
             }
         }

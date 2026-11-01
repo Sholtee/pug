@@ -32,11 +32,11 @@ namespace Pug.Lexer.Tests
             Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
-        [TestCase("", 7)]
-        [TestCase(" \t", 9)]
-        [TestCase("model.", 13)]
-        [TestCase("items[0", 14)]
-        public static void ReadLineExpression_ShouldLocateMalformedSyntax(string expressionText, int expectedColumn)
+        [TestCase("", 7, "CS1733")]
+        [TestCase(" \t", 7, "CS1733")]
+        [TestCase("model.", 13, "CS1001")]
+        [TestCase("items[0", 14, "CS1003")]
+        public static void ReadLineExpression_ShouldLocateMalformedSyntax(string expressionText, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader("value=" + expressionText));
             LexerState state = CreateStateFor(source);
@@ -48,8 +48,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -202,10 +201,10 @@ namespace Pug.Lexer.Tests
             Assert.That(expression.Syntax.GetLastToken(includeZeroWidth: true).IsMissing, Is.True);
         }
 
-        [TestCase("", 7)]
-        [TestCase("items[0", 14)]
-        [TestCase("model.: p content", 13)]
-        public static void ReadBlockExpression_ShouldLocateMalformedSyntax(string headerText, int expectedColumn)
+        [TestCase("", 7, "CS1733")]
+        [TestCase("items[0", 14, "CS1003")]
+        [TestCase("model.: p content", 13, "CS1001")]
+        public static void ReadBlockExpression_ShouldLocateMalformedSyntax(string headerText, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader("value=" + headerText));
             LexerState state = CreateStateFor(source);
@@ -217,7 +216,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -302,10 +301,10 @@ namespace Pug.Lexer.Tests
             );
         }
 
-        [TestCase("", 3)]
-        [TestCase("model.", 9)]
-        [TestCase("items +", 10)]
-        public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedColumn)
+        [TestCase("", 3, "CS1525")]
+        [TestCase("model.", 9, "CS1001")]
+        [TestCase("items +", 10, "CS1525")]
+        public static void TryReadExpression_ShouldLocateErrorBeforeTerminator(string expressionText, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader($"#{{{expressionText}}} suffix"));
             LexerState state = CreateStateFor(source);
@@ -317,7 +316,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -483,7 +482,7 @@ namespace Pug.Lexer.Tests
 
             bool result = ExpressionToken.TryReadExpression(state, 0, consumeFullText: true, out CSharpSyntax<ExpressionSyntax>? expression, out int tokenEnd);
 
-            Diagnostic error = state.Diagnostics.Single();
+            Diagnostic[] errors = [.. state.Diagnostics];
             Assert.Multiple
             (
                 () =>
@@ -491,9 +490,9 @@ namespace Pug.Lexer.Tests
                     Assert.That(result, Is.False);
                     Assert.That(expression, Is.Null);
                     Assert.That(tokenEnd, Is.Zero);
-                    Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
+                    Assert.That(errors.Select(static error => error.Code), Is.EqualTo(new[] { "CS1073", "CS1056" }));
+
+                    Assert.That(errors.Select(static error => error.Location), Is.All.EqualTo(new SourceLocation(1, c_firstLine.Length - 1)));
                 }
             );
         }
@@ -515,22 +514,22 @@ namespace Pug.Lexer.Tests
                     Assert.That(expression, Is.Null);
                     Assert.That(tokenEnd, Is.Zero);
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("CS1073"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 7)));
                 }
             );
         }
 
-        [TestCase("", 0, 1)]
-        [TestCase(" \t", 0, 3)]
-        [TestCase("items[0", 0, 8)]
-        [TestCase("model.", 0, 7)]
-        [TestCase("return", 0, 1)]
-        [TestCase("'multiple characters'", 0, 1)]
-        [TestCase("(items\nnext)", 0, 7)]
-        [TestCase("value=model.", 6, 13)]
-        [TestCase("value=return", 6, 7)]
-        public static void TryReadExpression_ShouldRejectInvalidCSharp(string input, int start, int expectedColumn)
+        [TestCase("", 0, 1, "CS1733")]
+        [TestCase(" \t", 0, 1, "CS1733")]
+        [TestCase("items[0", 0, 8, "CS1003")]
+        [TestCase("model.", 0, 7, "CS1001")]
+        [TestCase("return", 0, 1, "CS1525")]
+        [TestCase("'multiple characters'", 0, 1, "CS1012")]
+        [TestCase("(items\nnext)", 0, 7, "CS1026")]
+        [TestCase("value=model.", 6, 13, "CS1001")]
+        [TestCase("value=return", 6, 7, "CS1525")]
+        public static void TryReadExpression_ShouldRejectInvalidCSharp(string input, int start, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
             LexerState state = CreateStateFor(source);
@@ -546,7 +545,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(expression, Is.Null);
                     Assert.That(tokenEnd, Is.Zero);
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
@@ -567,7 +566,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("CS1001"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
                 }
             );
@@ -587,7 +586,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("CS1001"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(2, 11)));
                 }
             );
@@ -653,7 +652,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(expression, Is.Null);
                     Assert.That(tokenEnd, Is.Zero);
                     Assert.That(state.Diagnostics.ErrorCount, Is.EqualTo(1));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo("CS1525"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
             );

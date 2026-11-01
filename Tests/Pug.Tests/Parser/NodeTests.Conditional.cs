@@ -100,7 +100,7 @@ namespace Pug.Parser.Tests
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
                     Assert.That(diagnostics[1].Location, Is.EqualTo(new SourceLocation(9, 1)));
                     Assert.That(diagnostics[1].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))));
-                    Assert.That(diagnostics[1].Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics[1].Code, Is.EqualTo("PUG014"));
                 }
             );
         }

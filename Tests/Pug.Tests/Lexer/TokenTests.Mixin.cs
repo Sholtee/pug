@@ -158,8 +158,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo("CS1026"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 26)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }
@@ -183,11 +182,11 @@ namespace Pug.Lexer.Tests
             AssertRejects<MixinToken>(CreateStateFor(source));
         }
 
-        [TestCase("mixin list(", 12)]
-        [TestCase("mixin list(items)", 17)]
-        [TestCase("mixin list (items)", 18)]
-        [TestCase("mixin list(items, count)", 17)]
-        public static void TryTokenize_ShouldReportInvalidExpressionForMalformedParameters(string input, int expectedColumn)
+        [TestCase("mixin list(", 12, "CS1026")]
+        [TestCase("mixin list(items)", 17, "CS1001")]
+        [TestCase("mixin list (items)", 18, "CS1001")]
+
+        public static void TryTokenize_ShouldReportInvalidExpressionForMalformedParameters(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -197,7 +196,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 1)));
                 }

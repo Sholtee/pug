@@ -219,15 +219,8 @@ namespace Pug.Composition.Tests
                     );
                     Assert.That
                     (
-                        template.Diagnostics.Select(static diagnostic => diagnostic.Message),
-                        Is.EqualTo
-                        (
-                            new[]
-                            {
-                                Properties.Resources.UsingToken_InvalidNamespace,
-                                string.Format(Properties.Resources.Culture, Properties.Resources.KeywordValueToken_MissingValue, "using")
-                            }
-                        )
+                        template.Diagnostics.Select(static diagnostic => diagnostic.Code),
+                        Is.EqualTo(new[] { "CS1001", "PUG007" })
                     );
                     Assert.That(template.IsValid, Is.False);
                     Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
@@ -256,7 +249,7 @@ namespace Pug.Composition.Tests
                     Assert.That(template.IsValid, Is.False);
                     Assert.That(template.Diagnostics, Is.EqualTo(diagnostics));
                     Assert.That(diagnostic.Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
-                    Assert.That(diagnostic.Code, Is.EqualTo("PUG024"));
+                    Assert.That(diagnostic.Code, Is.EqualTo("PUG023"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
                     Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(diagnostic.Document, Is.SameAs(document));

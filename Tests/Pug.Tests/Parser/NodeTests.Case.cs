@@ -75,7 +75,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(1));
-                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(4, 3)));
                 }
             );
@@ -94,7 +94,7 @@ namespace Pug.Parser.Tests
                 () =>
                 {
                     Assert.That(diagnostics[0].Message, Is.EqualTo(string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(DefaultToken))));
-                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG015"));
+                    Assert.That(diagnostics[0].Code, Is.EqualTo("PUG014"));
                     Assert.That(diagnostics[0].Location, Is.EqualTo(new SourceLocation(3, 3)));
                     Assert.That(diagnostics[0].Document, Is.SameAs(TestDocument));
                 }

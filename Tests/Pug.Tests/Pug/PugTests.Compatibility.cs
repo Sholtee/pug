@@ -208,7 +208,8 @@ namespace Pug.Tests
             Assert.That(actual.NormalizeLineEndings(), Is.EqualTo(expected));
         }
 
-        // The upstream anti-cases require a Pug diagnostic with source identity and a line number.
+        // The upstream anti-cases require a diagnostic with source identity and a line number.
+        // Embedded C# syntax errors retain Roslyn codes; template syntax errors use PUG codes.
         [TestCase("when 5\n  .foo\nwhen 6\n  .bar", "case-when")]
         [TestCase("case 5\n  .div", "case-without-with")]
         [TestCase("if true\n  div\nelse false\n  article", "else-condition")]
@@ -217,28 +218,39 @@ namespace Pug.Tests
         [TestCase("div(\"foo\"abc)", "key-char-ending-badly")]
         [TestCase("div(foo!~abc)", "key-ending-badly")]
         [TestCase("//- #1871\np #[strong a}", "mismatched-inline-tag")]
-        [TestCase("mixin foo(string a, string b)\n+foo(\"a\"b\"b\")", "mixin-args-syntax-error")]
+        [TestCase("mixin foo(string a, string b)\n+foo(\"a\"b\"b\")", "mixin-args-syntax-error", "CS")]
         [TestCase("mixin foo\n  block\n    bar", "mixins-blocks-with-bodies")]
         [TestCase("foo()bar", "multiple-non-nested-tags-on-a-line")]
-        [TestCase("div(title=[)", "open-brace-in-attributes")]
+        [TestCase("div(title=[)", "open-brace-in-attributes", "CS")]
         [TestCase("input\n  | Inputs cannot have content", "self-closing-tag-with-block")]
         [TestCase("input Input's can't have content", "self-closing-tag-with-body")]
         [TestCase("input= \"Inputs cannot have code\"", "self-closing-tag-with-code")]
         [TestCase("div\n  div\n\tarticle", "tabs-and-spaces")]
-        [TestCase("mixin item\n  block\n\n+item( Contact", "unclosed-interpolated-tag")]
+        [TestCase("mixin item\n  block\n\n+item( Contact", "unclosed-interpolated-tag", "CS")]
         [TestCase("#{myMixin", "unclosed-interpolation")]
-        public static void CompileText_ShouldReportPugJsInvalidSyntax(string source, string name)
+        public static void CompileText_ShouldReportPugJsInvalidSyntax(string source, string name, string expectedCodePrefix = "PUG")
         {
             SourceDocument document = new(name + ".pug");
             CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source, document);
-            Diagnostic[] errors = result.Diagnostics.Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray();
+            Diagnostic[] errors = result.Diagnostics
+                .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+                .ToArray();
 
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.False);
                 Assert.That(result.RenderDelegate, Is.Null);
                 Assert.That(errors, Is.Not.Empty);
-                Assert.That(errors.Any(diagnostic => diagnostic.Code.StartsWith("PUG", StringComparison.Ordinal) && diagnostic.Document == document && diagnostic.Location?.Line > 0), Is.True, string.Join("\n", result.Diagnostics));
+                Assert.That
+                (
+                    errors.Any
+                    (
+                        diagnostic => diagnostic.Code.StartsWith(expectedCodePrefix, StringComparison.Ordinal) &&
+                            diagnostic.Document == document && diagnostic.Location?.Line > 0
+                    ),
+                    Is.True,
+                    string.Join("\n", result.Diagnostics)
+                );
             });
         }
 
