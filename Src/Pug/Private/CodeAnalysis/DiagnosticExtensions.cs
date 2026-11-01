@@ -3,12 +3,18 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System.Linq;
+
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 
 namespace Pug.CodeAnalysis
 {
+    using Properties;
+
     /// <summary>
     /// Provides transformations for Roslyn diagnostics.
     /// </summary>
@@ -16,6 +22,41 @@ namespace Pug.CodeAnalysis
     {
         extension(RoslynDiagnostic diagnostic)
         {
+            /// <summary>
+            /// Gets the diagnostic offset within the parsed input, accounting for unexpected trailing tokens.
+            /// </summary>
+            public int GetSourceOffset(SyntaxNode node)
+            {
+                // CS1073 covers the parsed node, but describes the first skipped token.
+                // Other diagnostics must retain their own locations.
+                if
+                (
+                    diagnostic.Id is "CS1073" &&
+                    node
+                        .GetTrailingTrivia()
+                        .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia))
+                        .GetStructure() is SkippedTokensTriviaSyntax skipped
+                )
+                    return skipped.Tokens[0].SpanStart;
+
+                return diagnostic.Location.SourceSpan.Start;
+            }
+
+            /// <summary>
+            /// Preserves Roslyn's identifier, localized message, and severity at a template location.
+            /// </summary>
+            public Diagnostic ToPugDiagnostic(DiagnosticOrigin origin, SourceLocation? location, SourceDocument? document) => new
+            (
+                diagnostic.Id,
+                diagnostic.GetMessage(Resources.Culture),
+                (DiagnosticSeverity) diagnostic.Severity,
+                location,
+                document
+            )
+            {
+                Origin = origin
+            };
+
             /// <summary>
             /// Creates an equivalent diagnostic with the specified primary location.
             /// </summary>

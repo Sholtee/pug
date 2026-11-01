@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 using RoslynDiagnosticSeverity = Microsoft.CodeAnalysis.DiagnosticSeverity;
 
 namespace Pug.Lexer
@@ -23,6 +24,10 @@ namespace Pug.Lexer
     internal sealed record EachToken : ExpressionToken
     {
         #region Private
+        private const char
+            c_openParen = '(',
+            c_closeParent = ')';
+
         private const string
             c_keyword = "each",
             c_in = "in";
@@ -41,7 +46,7 @@ namespace Pug.Lexer
             tokenEnd = 0;
             SourceReader source = state.Source;
 
-            if (source.Peek(start) is not '(')
+            if (source.Peek(start) is not c_openParen)
             {
                 state.Diagnostics.AddLexerError
                 (
@@ -53,8 +58,6 @@ namespace Pug.Lexer
                 return false;
             }
 
-            // TODO: Retain malformed declarations when a real closing ')' and the following 'in'
-            // identify the iterable, and the value/optional-key declaration shape remains trustworthy.
             ParameterListSyntax declarations = SyntaxFactory.ParseParameterList
             (
                 // Read to the line boundary so Roslyn can find the matching close parenthesis when parameter types contain nested parentheses.
@@ -64,17 +67,30 @@ namespace Pug.Lexer
                 consumeFullText: false
             );
 
-            if (declarations.GetDiagnostics().FirstOrDefault(static diagnostic => diagnostic.Severity is RoslynDiagnosticSeverity.Error) is { } error)
+            bool valid = true;
+            SyntaxToken close = declarations.CloseParenToken;
+            foreach (RoslynDiagnostic diagnostic in declarations.GetDiagnostics())
             {
+                int offset = diagnostic.Location.SourceSpan.Start;
+                if
+                (
+                    diagnostic.Severity is not RoslynDiagnosticSeverity.Error ||
+                    offset > close.Span.End ||
+                    (offset == close.Span.End && !close.IsMissing)
+                )
+                    continue;
+
                 state.Diagnostics.AddLexerError
                 (
-                    DiagnosticCode.InvalidEachVariableDeclarations,
-                    Resources.EachToken_InvalidVariableDeclarations,
-                    source.GetLocation(start + error.Location.SourceSpan.Start),
+                    diagnostic,
+                    source.GetLocation(start + offset),
                     source.Document
                 );
-                return false;
+                valid = false;
             }
+
+            if (!valid)
+                return false;
 
             SeparatedSyntaxList<ParameterSyntax> parameters = declarations.Parameters;
             if
@@ -197,7 +213,7 @@ namespace Pug.Lexer
 
         public override void WriteTo(ITextOutput output)
         {
-            output.Write($"{c_keyword} (");
+            output.Write($"{c_keyword} {c_openParen}");
             output.Write(Value.ToFullString());
 
             if (Key is { } key)
@@ -206,7 +222,7 @@ namespace Pug.Lexer
                 output.Write(key.ToFullString());
             }
 
-            output.Write($") {c_in} ");
+            output.Write($"{c_closeParent} {c_in} ");
             output.Write(Expression.Syntax.ToFullString());
         }
     }
