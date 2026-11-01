@@ -107,7 +107,8 @@ as tag names here.</p>
 <h2 id="escaping-model">Escaping model</h2>
 <p>Template-authored literal text is trusted. Evaluated <code>=</code>, <code>#{...}</code>, and normal
 attribute values are escaped; <code>!=</code>, <code>!{...}</code>, and <code>attribute!=value</code> are not.
-The same choice applies to <a href="attributes.html#attribute-spreads">attribute spreads</a>.</p>
+Attribute spreads follow the same rule: <code>{...attributes}</code> escapes the expanded
+values, while <code>{!...trustedAttributes}</code> writes them without escaping.</p>
 
 </article>
 

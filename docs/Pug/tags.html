@@ -118,7 +118,10 @@ diagnostic.</p>
   strong world
 </code></pre>
 <p>PUG treats inline content as the complete tag body and rejects the following
-indentation. Put both parts in an indented body instead:</p>
+indentation. Keep both parts inline with <a href="interpolation.html#tag-interpolation">tag interpolation</a>:</p>
+<pre><code class="lang-pug">p Hello #[strong world]
+</code></pre>
+<p>Or put both parts in an indented body:</p>
 <pre><code class="lang-pug">p
   | Hello
   strong world

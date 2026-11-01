@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>PugJS differences | PUG </title>
+      <title>Migrating from PugJS | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="PugJS differences | PUG ">
+      <meta name="title" content="Migrating from PugJS | PUG ">
       
       
       <link rel="icon" href="pug.svg">
@@ -16,7 +16,7 @@
       
       
       
-      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/pugjs-differences.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Sholtee/pug/blob/master/Src/Pug/Doc/pugjs-migration.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -67,13 +67,72 @@
         </div>
 
         <article data-uid="">
-<h1 id="pugjs-differences">PugJS differences</h1>
+<h1 id="migrating-from-pugjs">Migrating from PugJS</h1>
 
-<p>PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer. Some
-differences are intentional because PUG targets .NET and evaluates C# instead
-of JavaScript.</p>
-<p>Use this page as a migration checklist. The linked language-reference pages are
-the canonical descriptions of PUG behavior.</p>
+<p>PUG is inspired by Pug syntax, but it is not a PugJS compatibility layer.
+It uses C# expressions and typed .NET models.
+Start with one page, then migrate its partials and layouts. Install
+<a href="installation.html"><code>Pug.NET</code></a> in your .NET project first.</p>
+<h2 id="1-translate-expressions-and-bindings">1. Translate expressions and bindings</h2>
+<p>A PugJS template using JavaScript locals and <a href="https://pugjs.org/language/iteration.html">iteration</a>:</p>
+<pre><code class="lang-pug">h1= title
+if items.length
+  ul
+    each item, index in items
+      li(data-index=index)= item
+else
+  p No items
+</code></pre>
+<p>Save the migrated template as <code>Page.pug</code>:</p>
+<pre><code class="lang-pug">h1= Title
+if Items.Length &gt; 0
+  ul
+    each (string item, int index) in Items
+      li(data-index=index)= item
+else
+  p No items
+</code></pre>
+<p><code>Title</code> and <code>Items</code> now refer to public readable properties of a .NET model.
+Match property names exactly; the PascalCase names here follow C# conventions.
+Use Boolean conditions instead of JavaScript truthiness, explicit types for
+<code>each</code> bindings, and C# APIs in place of JavaScript helpers. C# string literals
+use double quotes. See <a href="data-and-csharp.html">template data and C#</a> for details,
+including explicit continuation of multiline expressions.</p>
+<h2 id="2-compile-and-render-with-a-model">2. Compile and render with a model</h2>
+<p>Replace the <a href="https://pugjs.org/api/getting-started.html">PugJS compile-and-render call</a>
+with a typed compilation and an asynchronous render:</p>
+<pre><code class="lang-csharp">using System;
+using Pug;
+using Pug.Compilation;
+
+TemplateCompiler compiler = new(CompilationOptions.Default);
+CompilationResult&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Page.pug&quot;);
+
+foreach (Diagnostic diagnostic in page.Diagnostics)
+    Console.WriteLine($&quot;{diagnostic.Code}: {diagnostic.Message}&quot;);
+
+if (page.IsSuccess)
+{
+    string html = await page.RenderDelegate.RenderStringAsync
+    (
+        new RenderingOptions&lt;PageData&gt;
+        {
+            Model = new PageData(&quot;Shopping&quot;, new[] { &quot;Bread&quot;, &quot;Milk&quot; })
+        }
+    );
+    Console.WriteLine(html);
+}
+
+public sealed record PageData(string Title, string[] Items);
+</code></pre>
+<p>Run this example with <code>Page.pug</code> in the working directory. Keep the successful
+render delegate for subsequent renders. Create a new compiler after changing
+referenced partials or layouts; see <a href="compilation.html">runtime compilation</a>.
+For templates known at build time, <a href="source-generation.html">source generation</a>
+provides an alternative that also supports Native AOT.</p>
+<h2 id="3-review-compatibility-differences">3. Review compatibility differences</h2>
+<p>Use this checklist when porting the rest of your templates. The linked
+language-reference pages describe each feature in detail.</p>
 <table>
 <thead>
 <tr>
@@ -88,7 +147,7 @@ the canonical descriptions of PUG behavior.</p>
 </tr>
 <tr>
 <td>Mixin parameters</td>
-<td>Nonempty parameter lists require explicitly typed, by-value C# parameters. See <a href="mixins.html">mixins</a>.</td>
+<td>Nonempty parameter lists require explicitly typed, by-value C# parameters, such as <code>mixin card(string title)</code>. See <a href="mixins.html">mixins</a>.</td>
 </tr>
 <tr>
 <td>Inherited mixins</td>
@@ -128,7 +187,7 @@ the canonical descriptions of PUG behavior.</p>
 </tr>
 <tr>
 <td>Filters</td>
-<td>Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See <a href="filters.html">filters</a>.</td>
+<td>Register .NET filter delegates through rendering options. Filters run during rendering, evaluate arguments and interpolation, and return trusted markup. Filtered includes remain literal. See <a href="filters.html">filters</a>.</td>
 </tr>
 <tr>
 <td>Tag interpolation</td>
@@ -136,7 +195,7 @@ the canonical descriptions of PUG behavior.</p>
 </tr>
 <tr>
 <td>Attribute spreads</td>
-<td>Spreads appear inside the normal attribute list and distinguish escaped <code>{...value}</code> from trusted <code>{!...value}</code> expansion. See <a href="attributes.html#attribute-spreads">attribute spreads</a>.</td>
+<td>Replace <code>div&amp;attributes(attrs)</code> with <code>div({...attrs})</code> for escaped dictionary values, or <code>div({!...attrs})</code> only for trusted values that should remain unescaped. See <a href="attributes.html#attribute-spreads">attribute spreads</a>.</td>
 </tr>
 <tr>
 <td>Inline tag content</td>
@@ -148,10 +207,15 @@ the canonical descriptions of PUG behavior.</p>
 </tr>
 <tr>
 <td>Mixin call decorations</td>
-<td>Mixin calls accept their argument list and an optional caller block, but not tag-style attributes, shorthand, spreads, or inline content. See <a href="mixins.html#call-syntax">call syntax</a>.</td>
+<td>Mixin calls accept their argument list and an optional caller block, but not tag-style attributes, shorthand, spreads, or inline content. Pass attribute values as regular parameters. See <a href="mixins.html#call-syntax">call syntax</a>.</td>
 </tr>
 </tbody>
 </table>
+<h2 id="4-verify-rendered-output">4. Verify rendered output</h2>
+<p>Compile each migrated entry template, resolve its <a href="diagnostics.html">diagnostics</a>,
+and compare rendered HTML with the PugJS output using representative data,
+including empty collections and values containing HTML characters.
+Compilation alone does not verify rendering behavior.</p>
 
 </article>
 

@@ -159,9 +159,11 @@ Class Diagnostic  <a class="header-action link-secondary" title="View source" hr
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Diagnostic.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the diagnostic identifier. Value <code>PUG0XX</code> identifies regular template diagnostics.
-Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
-matching <code>CSXXXX</code>.</p>
+  <div class="markdown level1 summary"><p>Gets the diagnostic identifier. Pug diagnostics use <code>PUGxxx</code> identifiers;
+embedded C# syntax and compilation diagnostics retain their Roslyn identifiers,
+such as <code>CS1733</code> or <code>CS0103</code>.
+Template diagnostic identifiers are preserved across runtime compilation,
+diagnostic queries, and source generation.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

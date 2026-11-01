@@ -119,17 +119,16 @@ loading or other infrastructure failures still throw ordinary exceptions.</p>
 name, but their physical <code>FilePath</code> is not available.</p>
 <h2 id="diagnostic-codes">Diagnostic codes</h2>
 <p>Use <code>Code</code> to identify a diagnostic without depending on its message text. PUG
-code <code>PUG0XX</code> identifies regular template diagnostics, while <code>PUG9XX</code>
-identifies diagnostics reported by the source generator.
+codes use <code>PUG0xx</code> for regular template diagnostics and <code>PUG9xx</code> for
+source-generator-specific diagnostics. Template diagnostic identifiers are
+preserved across runtime compilation, diagnostic queries, and source generation.
 Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
-matching <code>CSXXXX</code>.</p>
+matching <code>CSxxxx</code>.</p>
 <pre><code class="lang-csharp">if (diagnostic.Code == &quot;PUG018&quot;)
     Console.WriteLine(&quot;Check the included file's path.&quot;);
 </code></pre>
 <h3 id="source-generator-codes">Source-generator codes</h3>
-<p>These codes appear in build diagnostics from source generation. Template-processing
-failures use <code>PUG903</code>; see <a href="source-generation.html#build-diagnostics">source generation</a>
-for the surrounding build behavior.</p>
+<p>These codes appear in build diagnostics from <a href="source-generation.html#build-diagnostics">source generation</a>.</p>
 <table>
 <thead>
 <tr>
@@ -151,24 +150,18 @@ for the surrounding build behavior.</p>
 </tr>
 <tr>
 <td><code>PUG903</code></td>
-<td>Template processing fails during source generation.</td>
-<td><code>include Missing.pug</code> references an unavailable dependency.</td>
-</tr>
-<tr>
-<td><code>PUG904</code></td>
 <td>Source-generator configuration is invalid.</td>
 <td><code>MSBuildProjectDirectory</code> is missing or is not an absolute path.</td>
 </tr>
 <tr>
-<td><code>PUG905</code></td>
+<td><code>PUG904</code></td>
 <td>Multiple generated templates use the same export name.</td>
 <td>Two template declarations both export <code>Page</code>.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="runtime-template-codes">Runtime template codes</h3>
-<p>These codes appear in <code>Diagnostic.Code</code> from runtime compilation and
-diagnostic queries.</p>
+<h3 id="template-codes">Template codes</h3>
+<p>These codes appear in <code>Diagnostic.Code</code> from runtime compilation, diagnostic queries, and as diagnostic IDs in source-generation build output.</p>
 <table>
 <thead>
 <tr>

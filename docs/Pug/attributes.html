@@ -165,9 +165,12 @@ div(attr=value {!...dynamicAttributes})
 //- PUG, escaping the expanded values
 div(attr=value {...dynamicAttributes})
 </code></pre>
-<p>To write a literal attribute name that looks like a spread, wrap it in another
-pair of braces: <code>{{...attributes}}</code> writes a valueless attribute named
-<code>{...attributes}</code>. The escaped name cannot contain <code>}}</code>.</p>
+<p>To write a literal attribute name that looks like a spread, quote the name:</p>
+<pre><code class="lang-pug">button(&quot;{...attributes}&quot;) Play
+button('{!...attributes}') Play
+</code></pre>
+<p>These are ordinary valueless attributes. The quotes are removed from the name,
+and <code>attributes</code> is not evaluated. Doubled braces have no special meaning.</p>
 <p>If you use the PugJS <code>&amp;attributes(expression)</code> syntax, the error message shows
 the escaped and unescaped PUG alternatives.</p>
 

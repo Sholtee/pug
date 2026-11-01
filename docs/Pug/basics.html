@@ -97,11 +97,19 @@ class or ID shorthand creates a <code>div</code>:</p>
 <a href="attributes.html">attributes</a> for dynamic names, Boolean attributes, spreads,
 and self-closing elements.</p>
 <h2 id="text-and-values">Text and values</h2>
-<p>Text after a tag becomes its inline body. Use <code>|</code> for a standalone text line:</p>
+<p>Text after a tag becomes its inline body. Use <code>|</code> for a standalone (piped) text
+line:</p>
 <pre><code class="lang-pug">p Welcome
 p
   | Hello #{Name}
 </code></pre>
+<p>For multiple lines, append <code>.</code> to a tag and indent a pipeless text block:</p>
+<pre><code class="lang-pug">p.
+  Hello #{Name}
+  Welcome back.
+</code></pre>
+<p>Pipeless blocks retain line breaks and whitespace, and still support
+interpolation.</p>
 <p>Template-authored text is trusted. Evaluated values are escaped by default:</p>
 <pre><code class="lang-pug">p= Title
 p Hello #{Name}
