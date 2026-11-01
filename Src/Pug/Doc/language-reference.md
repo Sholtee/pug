@@ -2,8 +2,7 @@
 
 The PUG language follows the indentation-oriented structure of PugJS while
 using C# expressions and .NET data types. This reference is organized by
-language feature, following the same broad shape as the PugJS language
-reference.
+language feature.
 
 | Feature | Contents |
 | --- | --- |
