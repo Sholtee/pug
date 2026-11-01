@@ -38,6 +38,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>Icon.png</PackageIcon>
+    <PackageProjectUrl>https://sholtee.github.io/pug/docs/Pug/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Sholtee/pug</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>See https://github.com/Sholtee/pug/blob/master/Src/$(MSBuildProjectName)/HISTORY.md</PackageReleaseNotes>

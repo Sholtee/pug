@@ -57,7 +57,6 @@ namespace Pug.Lexer
         ///   Unless                              -&gt; BlockEnd
         ///
         /// Attributes:
-        ///   EscapedAttributeSpread              -&gt; Attributes
         ///   AttributeSpread | Attribute         -&gt; Attributes
         ///   EndAttributes                       -&gt; Tag
         ///
@@ -79,7 +78,6 @@ namespace Pug.Lexer
         ///   StartText                           -&gt; TagInterpolationText
         ///
         /// TagInterpolationAttributes:
-        ///   EscapedAttributeSpread              -&gt; TagInterpolationAttributes
         ///   AttributeSpread | Attribute         -&gt; TagInterpolationAttributes
         ///   EndAttributes                       -&gt; TagInterpolationTag
         ///
@@ -249,7 +247,6 @@ namespace Pug.Lexer
             LineEnd = lineEnd.Freeze();
 
             static LexerMode CreateAttributesMode(LexerMode continuation) => new LexerMode()
-                .Register<EscapedAttributeSpreadToken>(EscapedAttributeSpreadToken.TryTokenize)
                 .Register<AttributeSpreadToken>(AttributeSpreadToken.TryTokenize)
                 .Register<AttributeToken>(AttributeToken.TryTokenize)
                 .Register<EndAttributesToken>(EndAttributesToken.TryTokenize, continuation);

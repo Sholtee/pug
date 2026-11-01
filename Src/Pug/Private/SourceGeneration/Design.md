@@ -120,12 +120,12 @@ for ownership and source-stability requirements.
 
 Declaration failures and missing entry templates point to the attribute declaration;
 duplicate exports point to the later declaration. Configuration failures have no
-source location. Composition, parsing, and lowering failures are reported through
-a generator diagnostic at the template source, falling back to the current export
-declaration when a template location is unavailable.
+source location. Template failures are reported with their original diagnostic
+codes at the template source, falling back to the current export declaration when
+a template location is unavailable.
 
-Template diagnostics retain their severity. Available composed content is parsed
-even when earlier stages reported errors, so independent parser errors can be
+Template diagnostics retain their messages and severity. Available composed
+content is parsed even when earlier stages reported errors, so independent parser errors can be
 reported in the same generation. Upstream diagnostics precede parser diagnostics;
 warnings are reported even when generation succeeds. Unavailable content cannot
 be parsed, and any source error prevents lowering. A declaration error does not

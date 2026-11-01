@@ -30,6 +30,7 @@ The linked guides are part of these repository instructions. Read each applicabl
 | Planning test coverage for code changes, adding or changing tests, or assessing module coverage, including test-only tasks | [Test conventions](.agents/Testing.md) |
 | Implementing a substantive code change outside the [Small-Change Exception](#small-change-exception), or conducting its independent review | [Independent implementation review](.agents/Review.md) |
 | Planning or running build, test, performance, packaging, documentation-build, formatting, or workspace-cleanup workflows | [Validation and workspace management](.agents/Validation.md) |
+| Creating a GitHub issue, including drafting it | [GitHub issue workflow](.agents/GitHubIssues.md) |
 
 For substantive code changes, read the testing and review guides before implementation so delegation and validation are planned in the required order.
 
@@ -109,14 +110,6 @@ Avoid large command outputs. Use focused commands, filters, and output limits. P
 Do not inspect generated, build, coverage, benchmark-output, IDE, or local environment files unless they are directly relevant to the task. Avoid paths such as `bin/`, `obj/`, `TestResults/`, `BenchmarkDotNet.Artifacts/`, `.vs/`, `.idea/`, `.vscode/`, and generated coverage reports. Use `.gitignore` and the repository README directory structure as the first guide for paths to avoid.
 
 When preparing a handoff, context compaction preview, or summary, keep it compact and operational: current goal, newest request, active repository instructions and constraints, files inspected or changed, decisions made, commands or tests run with important results, blockers, assumptions, and next steps.
-
-## GitHub Issue Workflow
-
-When asked to create a GitHub issue, first write a Markdown draft under `Artifacts/github-issues` and make it clear enough for review.
-
-Notify the developer that the draft is ready and wait for explicit acceptance before uploading anything to GitHub.
-
-After acceptance, create the issue with `Scripts/New-GitHubIssue.ps1`, passing the issue title and draft file path. Pass labels or assignees only when requested. Do not perform token setup or extra GitHub tasks; return the issue link printed by the script.
 
 ## Context Compaction Preview
 

@@ -81,7 +81,13 @@ p Hello
 ```
 
 PUG treats inline content as the complete tag body and rejects the following
-indentation. Put both parts in an indented body instead:
+indentation. Keep both parts inline with [tag interpolation](interpolation.md#tag-interpolation):
+
+```pug
+p Hello #[strong world]
+```
+
+Or put both parts in an indented body:
 
 ```pug
 p

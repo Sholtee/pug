@@ -364,16 +364,16 @@ __pug_htmlWriter.WriteFullEndElement();
 For `{!...attributes}`, the generated call is
 `global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem(attributes, false));`.
 
-### Escaped attribute spread
+### Quoted attribute names
 
-Doubled braces escape spread syntax: `{{...expression}}` or `{{!...expression}}`
-emits the inner `{...expression}` or `{!...expression}` as a valueless attribute
-name. No spread or attribute value is emitted or evaluated.
+Quoted names use the same attribute lowering as unquoted names. The surrounding
+quotes are removed during tokenization. A quoted spread-shaped name such as
+`"{...props}"` is a literal name, so `props` is not evaluated.
 
-For example, a framework expression passes through without C# evaluation:
+For example:
 
 ```pug
-button({{...props}}) Submit
+button("{...props}") Submit
 ```
 
 The generated item uses the valueless constructor:

@@ -1,7 +1,7 @@
 [
   {
     "Phase": "Generator",
-    "Id": "PUG903",
+    "Id": "PUG019",
     "File": "SourceGeneration/PugFiles/Invalid/CircularInclude/Child.pug",
     "Line": 1,
     "Column": 1

@@ -608,7 +608,7 @@ namespace Pug.SourceGeneration.Tests
             RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 resolved[1],
-                "PUG905",
+                "PUG904",
                 string.Format(Resources.Culture, Resources.SourceGenerator_DuplicateExport, "Page")
             );
 

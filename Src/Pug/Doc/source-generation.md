@@ -45,8 +45,10 @@ For a source-generated template without model data, declare
 
 ## Render from the generated catalog
 
-Each export adds a strongly typed render delegate to `Pug.Templates`. The
-delegate is cached, so you can reuse it for every render:
+Each export adds a property containing a strongly typed render delegate to
+`Pug.Templates`. The `memberName` parameter of `PugTemplateAttribute` determines
+the property name: `"Page"` in the declaration above generates
+`Pug.Templates.Page`. The delegate is cached, so you can reuse it for every render:
 
 ```csharp
 await Pug.Templates.Page(output, new RenderingOptions<PageData> { Model = data });
@@ -62,19 +64,23 @@ recovery is possible, it continues checking the template for independent errors
 so you can fix several problems in one edit. A template with errors produces no
 renderer; warnings alone do not prevent generation.
 
-Source-generator diagnostics use the `PUG9xx` range. Use the diagnostic ID to
-identify the problem:
+Template diagnostics retain their `PUG0xx` codes in build output, along with
+their messages, severities, and available template locations. For example,
+`include Missing.pug` reports `PUG018` when the included file cannot be resolved.
+Embedded C# syntax errors retain their original Roslyn `CSxxxx` identifiers.
+
+Source-generator-specific diagnostics use the `PUG9xx` range. Use the diagnostic
+ID to identify the problem:
 
 | ID | What to check |
 | --- | --- |
 | `PUG901` | Attribute path, data type, or export name is invalid. |
 | `PUG902` | The entry template is missing from `AdditionalFiles` or cannot be read. |
-| `PUG903` | A template, include, or extension failed to compile. The diagnostic points to the PUG file when its location is available. |
-| `PUG904` | Generator configuration is invalid, including a missing absolute project directory. |
-| `PUG905` | An export name is declared more than once. |
+| `PUG903` | Generator configuration is invalid, including a missing absolute project directory. |
+| `PUG904` | An export name is declared more than once. |
 
-See the [diagnostic code reference](diagnostics.md#source-generator-codes) for
-examples of each build diagnostic.
+See the [diagnostic code reference](diagnostics.md#diagnostic-codes) for template
+and source-generator codes.
 
 ## Reference multiple template assemblies
 

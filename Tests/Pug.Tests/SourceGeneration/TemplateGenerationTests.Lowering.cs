@@ -53,7 +53,7 @@ namespace Pug.SourceGeneration.Tests
             RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 failed,
-                "PUG903",
+                "PUG014",
                 string.Format(Resources.Culture, Resources.Parser_UnexpectedToken, nameof(ElseToken))
             );
 
@@ -73,9 +73,9 @@ namespace Pug.SourceGeneration.Tests
             );
         }
 
-        [TestCase("?")]
-        [TestCase("if\n  p Body")]
-        public static void Lower_ShouldPreserveLexicalErrorsWithoutProducingImplementation(string damaged)
+        [TestCase("?", "PUG001")]
+        [TestCase("if\n  p Body", "CS1733")]
+        public static void Lower_ShouldPreserveLexicalErrorsWithoutProducingImplementation(string damaged, string expectedCode)
         {
             TemplateGeneration
                 generation = CreateGeneration("p Before\n" + damaged + "\np After"),
@@ -91,8 +91,12 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.Template, Is.SameAs(generation.Template));
                     Assert.That(lowered.IsLowered, Is.False);
                     Assert.That(lowered.Implementation, Is.Null);
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Id, Is.EqualTo(expectedCode));
                     Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.DefaultSeverity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
+                    Assert.That(diagnostic.WarningLevel, Is.Zero);
+                    Assert.That(diagnostic.Descriptor.IsEnabledByDefault, Is.True);
+                    Assert.That(diagnostic.Descriptor.Category, Is.EqualTo("Pug.SourceGeneration"));
                     Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(Path.Combine(Path.GetTempPath(), "PugTests", "Views", "Page.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(1));
                     Assert.That(lowered.Diagnostics!.Select(static item => item.ToString()), Is.EqualTo(generation.Diagnostics!.Select(static item => item.ToString())));
@@ -103,10 +107,10 @@ namespace Pug.SourceGeneration.Tests
         // Composition diagnostics precede independently discovered parser errors, even when their
         // source locations are later in the template. A valid sibling makes the trailing else
         // independent of the damaged statement.
-        [TestCase("?", 0, 3)]
-        [TestCase("if\n  p Body", 2, 4)]
-        [TestCase("include Missing.pug", 0, 3)]
-        public static void Lower_ShouldAppendParserErrorsToUpstreamDiagnostics(string damaged, int upstreamErrorColumn, int lastErrorLine)
+        [TestCase("?", "PUG001", 0, 3)]
+        [TestCase("if\n  p Body", "CS1733", 2, 4)]
+        [TestCase("include Missing.pug", "PUG018", 0, 3)]
+        public static void Lower_ShouldAppendParserErrorsToUpstreamDiagnostics(string damaged, string upstreamCode, int upstreamErrorColumn, int lastErrorLine)
         {
             TemplateGeneration
                 generation = CreateGeneration("div#first#second\n" + damaged + "\np Valid\nelse"),
@@ -121,7 +125,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(lowered.IsValid, Is.False);
                     Assert.That(diagnostics, Has.Length.EqualTo(3));
                     Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
-                    Assert.That(diagnostics.Select(static item => item.Id), Is.All.EqualTo("PUG903"));
+                    Assert.That(diagnostics.Select(static item => item.Id), Is.EqualTo(new[] { upstreamCode, "PUG014", "PUG014" }));
                     Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
                     Assert.That(diagnostics.Select(static item => item.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { upstreamErrorColumn, 9, 0 }));
@@ -171,6 +175,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(diagnostics, Has.Length.EqualTo(2));
+                    Assert.That(diagnostics.Select(static item => item.Id), Is.EqualTo(new[] { "CS1733", "PUG001" }));
                     Assert.That(diagnostics[0].ToString(), Is.EqualTo(generation.Diagnostics!.Single().ToString()));
                     Assert.That(diagnostics.Select(static item => item.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostics[1].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.Token_Expected, nameof(IndentationToken))));
@@ -197,7 +202,7 @@ namespace Pug.SourceGeneration.Tests
                 {
                     Assert.That(lowered, Is.SameAs(generation));
                     Assert.That(lowered.Implementation, Is.Null);
-                    Assert.That(diagnostic.Id, Is.EqualTo("PUG903"));
+                    Assert.That(diagnostic.Id, Is.EqualTo("PUG017"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));

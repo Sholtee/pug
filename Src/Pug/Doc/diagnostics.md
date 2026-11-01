@@ -67,10 +67,11 @@ name, but their physical `FilePath` is not available.
 ## Diagnostic codes
 
 Use `Code` to identify a diagnostic without depending on its message text. PUG
-code `PUG0XX` identifies regular template diagnostics, while `PUG9XX`
-identifies diagnostics reported by the source generator.
+codes use `PUG0xx` for regular template diagnostics and `PUG9xx` for
+source-generator-specific diagnostics. Template diagnostic identifiers are
+preserved across runtime compilation, diagnostic queries, and source generation.
 Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
-matching `CSXXXX`.
+matching `CSxxxx`.
 
 ```csharp
 if (diagnostic.Code == "PUG018")
@@ -79,22 +80,18 @@ if (diagnostic.Code == "PUG018")
 
 ### Source-generator codes
 
-These codes appear in build diagnostics from source generation. Template-processing
-failures use `PUG903`; see [source generation](source-generation.md#build-diagnostics)
-for the surrounding build behavior.
+These codes appear in build diagnostics from [source generation](source-generation.md#build-diagnostics).
 
 | Code | Meaning | Example |
 | --- | --- | --- |
 | `PUG901` | A source-generator declaration or its resolved template path is invalid. | An export name of `class` is a C# keyword. |
 | `PUG902` | The source generator cannot read an entry template from AdditionalFiles. | `Page.pug` is declared as an export but omitted from `AdditionalFiles`. |
-| `PUG903` | Template processing fails during source generation. | `include Missing.pug` references an unavailable dependency. |
-| `PUG904` | Source-generator configuration is invalid. | `MSBuildProjectDirectory` is missing or is not an absolute path. |
-| `PUG905` | Multiple generated templates use the same export name. | Two template declarations both export `Page`. |
+| `PUG903` | Source-generator configuration is invalid. | `MSBuildProjectDirectory` is missing or is not an absolute path. |
+| `PUG904` | Multiple generated templates use the same export name. | Two template declarations both export `Page`. |
 
-### Runtime template codes
+### Template codes
 
-These codes appear in `Diagnostic.Code` from runtime compilation and
-diagnostic queries.
+These codes appear in `Diagnostic.Code` from runtime compilation, diagnostic queries, and as diagnostic IDs in source-generation build output.
 
 | Code | Meaning | Example |
 | --- | --- | --- |

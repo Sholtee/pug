@@ -1,7 +1,7 @@
 [
   {
     "Phase": "Generator",
-    "Id": "PUG903",
+    "Id": "PUG018",
     "File": "SourceGeneration/PugFiles/Invalid/MissingInclude/Entry.pug",
     "Line": 1,
     "Column": 1

@@ -63,4 +63,5 @@ as tag names here.
 
 Template-authored literal text is trusted. Evaluated `=`, `#{...}`, and normal
 attribute values are escaped; `!=`, `!{...}`, and `attribute!=value` are not.
-The same choice applies to [attribute spreads](attributes.md#attribute-spreads).
+Attribute spreads follow the same rule: `{...attributes}` escapes the expanded
+values, while `{!...trustedAttributes}` writes them without escaping.

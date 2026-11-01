@@ -55,9 +55,11 @@ namespace Pug
         public SourceDocument? Document { get; }
 
         /// <summary>
-        /// Gets the diagnostic identifier. Value <c>PUG0XX</c> identifies regular template diagnostics.
-        /// Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
-        /// matching <c>CSXXXX</c>.
+        /// Gets the diagnostic identifier. Pug diagnostics use <c>PUGxxx</c> identifiers;
+        /// embedded C# syntax and compilation diagnostics retain their Roslyn identifiers,
+        /// such as <c>CS1733</c> or <c>CS0103</c>.
+        /// Template diagnostic identifiers are preserved across runtime compilation,
+        /// diagnostic queries, and source generation.
         /// </summary>
         /// <seealso href="https://sholtee.github.io/pug/docs/Pug/diagnostics.html#diagnostic-codes">Diagnostic codes and examples</seealso>
         public string Code { get; }

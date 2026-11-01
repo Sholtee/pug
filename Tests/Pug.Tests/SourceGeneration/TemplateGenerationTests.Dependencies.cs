@@ -97,7 +97,7 @@ namespace Pug.SourceGeneration.Tests
             RoslynDiagnostic diagnostic = AssertDiagnostic
             (
                 generation,
-                "PUG903",
+                "PUG018",
                 string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Leaf.pug")
             );
 
