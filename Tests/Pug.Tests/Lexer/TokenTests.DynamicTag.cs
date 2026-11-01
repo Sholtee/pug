@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class DynamicTagTokenTests : ExpressionTokenTest
     {
@@ -48,8 +46,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(token.SourceSpan.Start, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(token.SourceSpan.End, Is.EqualTo(new SourceLocation(1, 4)));
                     Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, 4)));
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo("CS1525"));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, 3)));
                 }
             );
@@ -107,11 +104,11 @@ namespace Pug.Lexer.Tests
             AssertRejects<DynamicTagToken>(CreateStateFor(source));
         }
 
-        [TestCase("#{", 3)]
-        [TestCase("#{tagName", 10)]
-        [TestCase("#{tagName)", 10)]
-        [TestCase("#{tagName\n}", 10)]
-        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn)
+        [TestCase("#{", 3, "CS1733")]
+        [TestCase("#{tagName", 10, "PUG005")]
+        [TestCase("#{tagName)", 10, "PUG005")]
+        [TestCase("#{tagName\n}", 10, "PUG005")]
+        public static void TryTokenize_ShouldReportInvalidExpression(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -121,7 +118,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

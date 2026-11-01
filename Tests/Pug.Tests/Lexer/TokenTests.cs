@@ -87,6 +87,14 @@ namespace Pug.Lexer.Tests
 
         protected static TToken AssertTokenizesWithError<TToken>(LexerState state, out Diagnostic error) where TToken : Token
         {
+            TToken token = AssertTokenizesWithErrors<TToken>(state, out Diagnostic[] errors);
+            Assert.That(errors, Has.Length.EqualTo(1));
+            error = errors.Single();
+            return token;
+        }
+
+        protected static TToken AssertTokenizesWithErrors<TToken>(LexerState state, out Diagnostic[] errors) where TToken : Token
+        {
             List<Token> tokens = [];
             TokenizationResult result = Tokenizer<TToken>.TryTokenize(state, tokens);
 
@@ -97,22 +105,22 @@ namespace Pug.Lexer.Tests
                     Assert.That(result, Is.EqualTo(TokenizationResult.Matched));
                     Assert.That(tokens, Has.Count.EqualTo(1));
                     Assert.That(tokens, Has.All.TypeOf<TToken>());
-                    Assert.That(state.Diagnostics.Count, Is.EqualTo(1));
+                    Assert.That(state.Diagnostics.Count, Is.GreaterThan(0));
                 }
             );
 
-            Diagnostic diagnostic = state.Diagnostics.Single();
+            Diagnostic[] diagnostics = [.. state.Diagnostics];
             Assert.Multiple
             (
                 () =>
                 {
-                    Assert.That(diagnostic.Severity, Is.EqualTo(DiagnosticSeverity.Error));
-                    Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Lexer));
-                    Assert.That(diagnostic.Document, Is.SameAs(state.Source.Document));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Origin), Is.All.EqualTo(DiagnosticOrigin.Lexer));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Document), Is.All.SameAs(state.Source.Document));
                 }
             );
 
-            error = diagnostic;
+            errors = diagnostics;
             return (TToken) tokens.Single();
         }
 
@@ -149,7 +157,7 @@ namespace Pug.Lexer.Tests
         protected static Token[] Tokenize(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
-            Token[] tokens = [..Lexer.Tokenize(source, diagnostics)];
+            Token[] tokens = [.. Lexer.Tokenize(source, diagnostics)];
 
             Assert.That(diagnostics.HasErrors, Is.False);
             return tokens;

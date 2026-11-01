@@ -254,7 +254,7 @@ namespace Pug.Composition.Tests
                 () =>
                 {
                     Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Failed to resolve included template \"Child\"."));
-                    Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG019"));
+                    Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG018"));
                     Assert.That(template.Diagnostics.Single().Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(template.Dependencies.Select(static dependency => dependency.Document?.FilePath), Does.Contain(childPath));
                 }
@@ -280,7 +280,7 @@ namespace Pug.Composition.Tests
 
             Assert.That(template.IsValid, Is.False);
             Assert.That(template.Diagnostics.Single().Message, Is.EqualTo("Circular template reference: Entry.pug -> Entry.pug"));
-            Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG020"));
+            Assert.That(template.Diagnostics.Single().Code, Is.EqualTo("PUG019"));
             sourceFactory.VerifyNoOtherCalls();
         }
 
@@ -570,7 +570,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve template \"Entry.pug\"."));
-                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG017"));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG016"));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
                     Assert.That(result.Diagnostics[0].Document, Is.EqualTo(entryDocument));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
@@ -804,7 +804,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("Failed to resolve extended template \"Parent.pug\"."));
-                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG018"));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG017"));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(entry));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(1, 1)));
@@ -1099,7 +1099,7 @@ namespace Pug.Composition.Tests
                 {
                     Assert.That(result.IsValid, Is.False);
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo("The \"block\" directive requires template inheritance."));
-                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG022"));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG021"));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(2, 1)));
                     Assert.That(result.Diagnostics[0].Document!.FilePath, Is.EqualTo(Path.GetFullPath(entryFilePath)));
                 }
@@ -1126,7 +1126,7 @@ namespace Pug.Composition.Tests
                     Assert.That(result.Tokens, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(1));
                     Assert.That(result.Diagnostics[0].Message, Is.EqualTo(Properties.Resources.TemplateTokenReader_InvalidExtends));
-                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG024"));
+                    Assert.That(result.Diagnostics[0].Code, Is.EqualTo("PUG023"));
                     Assert.That(result.Diagnostics[0].Origin, Is.EqualTo(DiagnosticOrigin.Composition));
                     Assert.That(result.Diagnostics[0].Location, Is.EqualTo(new SourceLocation(line, column)));
                     Assert.That(result.Diagnostics[0].Document, Is.SameAs(document));

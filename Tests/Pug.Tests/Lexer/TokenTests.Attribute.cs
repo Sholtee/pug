@@ -9,8 +9,6 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    using Properties;
-
     [TestFixture]
     internal sealed class AttributeTokenTests : ExpressionTokenTest
     {
@@ -202,13 +200,13 @@ namespace Pug.Lexer.Tests
             Assert.That(token.HasFollowingItem, Is.False);
         }
 
-        [TestCase("title=\"unterminated", 7)]
-        [TestCase("class=)", 7)]
-        [TestCase("class=value;next", 12)]
-        [TestCase("class=(value\n)", 13)]
-        [TestCase("class=", 7)]
-        [TestCase("class!=", 8)]
-        public static void TryTokenize_ShouldReportDiagnosticForInvalidValue(string input, int expectedColumn)
+        [TestCase("title=\"unterminated", 7, "CS1010")]
+        [TestCase("class=)", 7, "CS1525")]
+        [TestCase("class=value;next", 12, "PUG005")]
+        [TestCase("class=(value\n)", 13, "CS1026")]
+        [TestCase("class=", 7, "CS1733")]
+        [TestCase("class!=", 8, "CS1733")]
+        public static void TryTokenize_ShouldReportDiagnosticForInvalidValue(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -218,17 +216,16 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
-                    Assert.That(error.Code, Is.EqualTo("PUG005"));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );
         }
 
-        [TestCase(" \tclass=GetValue(, next=\"ok\")", 18)]
-        [TestCase(" \tclass=(value + ), next=\"ok\")", 18)]
-        [TestCase(" \tclass=[1, , 2], next=\"ok\")", 13)]
-        public static void TryTokenize_ShouldReportPreciseNestedValueErrorLocation(string input, int expectedColumn)
+        [TestCase(" \tclass=GetValue(, next=\"ok\")", 18, "CS0839")]
+        [TestCase(" \tclass=(value + ), next=\"ok\")", 18, "CS1525")]
+        [TestCase(" \tclass=[1, , 2], next=\"ok\")", 13, "CS1525")]
+        public static void TryTokenize_ShouldReportPreciseNestedValueErrorLocation(string input, int expectedColumn, string expectedCode)
         {
             using SourceReader source = new(new StringReader(input));
 
@@ -238,7 +235,7 @@ namespace Pug.Lexer.Tests
             (
                 () =>
                 {
-                    Assert.That(error.Message, Is.EqualTo(Resources.ValueToken_InvalidExpression));
+                    Assert.That(error.Code, Is.EqualTo(expectedCode));
                     Assert.That(error.Location, Is.EqualTo(new SourceLocation(1, expectedColumn)));
                 }
             );

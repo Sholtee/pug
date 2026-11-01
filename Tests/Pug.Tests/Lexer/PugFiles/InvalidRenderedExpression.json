@@ -1,7 +1,7 @@
 [
   {
     "Severity": "Error",
-    "Message": "Invalid expression.",
+    "Message": "Expected expression",
     "Location": {
       "Line": 1,
       "Column": 17

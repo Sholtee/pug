@@ -1,10 +1,34 @@
 [
   {
     "Severity": "Error",
-    "Message": "Each loop requires one or two parenthesized, explicitly typed variable declarations.",
+    "Message": "Identifier expected",
     "Location": {
       "Line": 1,
       "Column": 11
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Syntax error, ',' expected",
+    "Location": {
+      "Line": 1,
+      "Column": 11
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Syntax error, ',' expected",
+    "Location": {
+      "Line": 1,
+      "Column": 12
+    }
+  },
+  {
+    "Severity": "Error",
+    "Message": "Identifier expected",
+    "Location": {
+      "Line": 1,
+      "Column": 16
     }
   }
 ]

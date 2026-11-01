@@ -1,7 +1,7 @@
 [
   {
     "Severity": "Error",
-    "Message": "Invalid expression.",
+    "Message": "Expected expression",
     "Location": {
       "Line": 1,
       "Column": 3
@@ -9,7 +9,7 @@
   },
   {
     "Severity": "Error",
-    "Message": "Invalid expression.",
+    "Message": "Invalid expression term ')'",
     "Location": {
       "Line": 3,
       "Column": 8
@@ -17,7 +17,7 @@
   },
   {
     "Severity": "Error",
-    "Message": "Invalid expression.",
+    "Message": "Expected expression",
     "Location": {
       "Line": 5,
       "Column": 5
