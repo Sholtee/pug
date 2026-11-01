@@ -104,6 +104,13 @@ div#first#second
 <p>Recovery does not promise every possible diagnostic. Content whose structure
 depends on a damaged construct may be skipped. C# analysis is skipped when
 template composition or parsing reports errors.</p>
+<p>Malformed embedded C# reports Roslyn's original <code>CSxxxx</code> identifiers, localized
+messages, and severity at the corresponding template locations. All relevant
+syntax errors in the parsed fragment are reported; their count and wording
+depend on the configured C# parser.</p>
+<p>C# warnings are reported by runtime C# analysis or compilation, or by the
+consuming compiler for source-generated templates.
+Templates rejected before C# compilation do not report C# warnings.</p>
 <p>When an included or inherited source cannot be loaded, use the diagnostic's
 message and location to find the failing reference. Invalid arguments,
 cancellation, I/O errors while reading an already opened source, and assembly
@@ -112,10 +119,11 @@ loading or other infrastructure failures still throw ordinary exceptions.</p>
 name, but their physical <code>FilePath</code> is not available.</p>
 <h2 id="diagnostic-codes">Diagnostic codes</h2>
 <p>Use <code>Code</code> to identify a diagnostic without depending on its message text. PUG
-codes have stable meanings: <code>PUG0xx</code> identifies regular template diagnostics, and
-<code>PUG9xx</code> identifies diagnostics reported by the source generator. C# compilation
-diagnostics keep their original Roslyn codes, such as <code>CS0103</code>.</p>
-<pre><code class="lang-csharp">if (diagnostic.Code == &quot;PUG019&quot;)
+code <code>PUG0XX</code> identifies regular template diagnostics, while <code>PUG9XX</code>
+identifies diagnostics reported by the source generator.
+Embedded C# syntax and compilation diagnostics keep their original Roslyn codes
+matching <code>CSXXXX</code>.</p>
+<pre><code class="lang-csharp">if (diagnostic.Code == &quot;PUG018&quot;)
     Console.WriteLine(&quot;Check the included file's path.&quot;);
 </code></pre>
 <h3 id="source-generator-codes">Source-generator codes</h3>
@@ -192,8 +200,8 @@ diagnostic queries.</p>
 </tr>
 <tr>
 <td><code>PUG005</code></td>
-<td>Embedded C# expression syntax is invalid.</td>
-<td><code>p= 1 +</code>.</td>
+<td>An embedded expression is missing its PUG delimiter or has an invalid template boundary.</td>
+<td><code>p #{value</code> is missing its closing brace.</td>
 </tr>
 <tr>
 <td><code>PUG006</code></td>
@@ -232,61 +240,56 @@ diagnostic queries.</p>
 </tr>
 <tr>
 <td><code>PUG013</code></td>
-<td>Unbuffered code does not contain valid C# statements.</td>
-<td><code>- var value =;</code>.</td>
+<td>Unbuffered code does not contain any C# statements.</td>
+<td><code>- // comment only</code>.</td>
 </tr>
 <tr>
 <td><code>PUG014</code></td>
-<td>A using directive contains an invalid C# namespace name.</td>
-<td><code>using Foo..Bar</code>.</td>
-</tr>
-<tr>
-<td><code>PUG015</code></td>
 <td>A token is not valid at its position in the template.</td>
 <td><code>div#first#second</code> declares two element IDs.</td>
 </tr>
 <tr>
-<td><code>PUG016</code></td>
+<td><code>PUG015</code></td>
 <td>A void element declares content.</td>
 <td><code>br Text</code>.</td>
 </tr>
 <tr>
-<td><code>PUG017</code></td>
+<td><code>PUG016</code></td>
 <td>The requested entry template cannot be resolved.</td>
 <td><code>Missing.pug</code> is requested as the entry template but is unavailable.</td>
 </tr>
 <tr>
-<td><code>PUG018</code></td>
+<td><code>PUG017</code></td>
 <td>The parent template named by extends cannot be resolved.</td>
 <td><code>extends Missing.pug</code> references an unavailable parent.</td>
 </tr>
 <tr>
-<td><code>PUG019</code></td>
+<td><code>PUG018</code></td>
 <td>An included source cannot be resolved.</td>
 <td><code>include Missing.pug</code> references an unavailable source.</td>
 </tr>
 <tr>
-<td><code>PUG020</code></td>
+<td><code>PUG019</code></td>
 <td>Template includes or inheritance form a reference cycle.</td>
 <td><code>A.pug</code> includes <code>B.pug</code>, which includes <code>A.pug</code>.</td>
 </tr>
 <tr>
-<td><code>PUG021</code></td>
+<td><code>PUG020</code></td>
 <td>An inherited block declaration names a block absent from the parent.</td>
 <td><code>block sidebar</code> targets a name the parent template does not declare.</td>
 </tr>
 <tr>
-<td><code>PUG022</code></td>
+<td><code>PUG021</code></td>
 <td>A block declaration appears where template inheritance is not available.</td>
 <td>A standalone template declares <code>block content</code> without <code>extends</code>.</td>
 </tr>
 <tr>
-<td><code>PUG023</code></td>
+<td><code>PUG022</code></td>
 <td>An included template declares a doctype.</td>
 <td>An included template contains <code>doctype html</code>.</td>
 </tr>
 <tr>
-<td><code>PUG024</code></td>
+<td><code>PUG023</code></td>
 <td>An extends declaration is repeated or appears outside the template preamble.</td>
 <td><code>extends Base.pug</code> appears after <code>p Hello</code>.</td>
 </tr>
