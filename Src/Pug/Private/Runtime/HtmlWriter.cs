@@ -6,7 +6,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Text;
+using System.Threading;
 using System.Xml;
 
 namespace Pug.Runtime
@@ -29,40 +31,132 @@ namespace Pug.Runtime
     public sealed class HtmlWriter : XmlTextWriter
     {
         #region Private
-        // XmlTextWriter's element stack can only be advanced through WriteEndElement(), which always emits " />".
-        // Intercepting that output lets WriteEmptyElement() retain the writer's internal state while emitting the
-        // exact PugJS forms "/>" and ">", including when the underlying stream is not seekable.
-        private sealed class ElementTextWriter(TextWriter writer) : TextWriter
+        private sealed class OutputStream(Stream output, CancellationToken cancellationToken) : Stream
         {
-            protected override void Dispose(bool disposing)
-            {
-                if (disposing)
-                    writer.Dispose();
+            public bool Aborted { get; private set; }
 
-                base.Dispose(disposing);
+            /// <summary>
+            /// XmlTextWriter.Close
+            /// <see href="https://github.com/dotnet/runtime/blob/af7109c896ccf89111f2246d1db9472428dd50db/src/libraries/System.Private.Xml/src/System/Xml/Core/XmlTextWriter.cs#L1014">swallows</see>
+            /// failures while completing open elements. Remember the first failure and suppress further output to avoid
+            /// retrying writes. Close rethrows it only if it was first encountered during that close operation.
+            /// </summary>
+            public ExceptionDispatchInfo? Failure { get; private set; }
+
+            public override bool CanRead => false;
+
+            public override bool CanSeek => false;
+
+            public override bool CanWrite => output.CanWrite;
+
+            public override long Length => throw new NotSupportedException();
+
+            public override long Position
+            {
+                get => throw new NotSupportedException();
+                set => throw new NotSupportedException();
             }
 
-            public override void Flush() => writer.Flush();
+            public void Abort() => Aborted = true;
+
+            public override void Flush()
+            {
+                // After a failure, no more data is written or flushed to the output stream.
+                if (Aborted || Failure is not null)
+                    return;
+
+                try
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    output.Flush();
+                }
+                catch (Exception failure)
+                {
+                    Failure = ExceptionDispatchInfo.Capture(failure);
+                    throw;
+                }
+            }
+
+            public override void Write(byte[] buffer, int offset, int count)
+            {
+                if (Aborted || Failure is not null)
+                    return;
+
+                try
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    output.Write(buffer, offset, count);
+                }
+                catch (Exception failure)
+                {
+                    Failure = ExceptionDispatchInfo.Capture(failure);
+                    throw;
+                }
+            }
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public CancellationToken Cancellation => cancellationToken;
+        }
+
+        private sealed class ElementTextWriter(OutputStream stream, CancellationToken cancellationToken) : StreamWriter(stream, s_encoding, 1024, false)
+        {
+            public void Abort()
+            {
+                stream.Abort();
+                SuppressWrites = true;
+            }
+
+            public override void Flush()
+            {
+                if (stream.Aborted)
+                    return;
+
+                // SuppressWrites blocks new characters from entering the buffer. Flush() drains characters already buffered,
+                // which can include valid markup written before suppression began -> we don't need suppression check here
+                cancellationToken.ThrowIfCancellationRequested();
+                base.Flush();
+            }
 
             public override void Write(char value)
             {
-                if (!SuppressWrites)
-                    writer.Write(value);
+                if (SuppressWrites)
+                    return;
+
+                cancellationToken.ThrowIfCancellationRequested();
+                base.Write(value);
             }
 
             public override void Write(char[] buffer, int index, int count)
             {
-                if (!SuppressWrites)
-                    writer.Write(buffer, index, count);
+                if (SuppressWrites)
+                    return;
+
+                cancellationToken.ThrowIfCancellationRequested();
+                base.Write(buffer, index, count);
+            }
+
+            // XmlTextWriter writes its empty-element suffix through this overload.
+            public override void Write(char[]? buffer)
+            {
+                if (buffer is null)
+                    return;
+
+                Write(buffer, 0, buffer.Length);
             }
 
             public override void Write(string? value)
             {
-                if (!SuppressWrites)
-                    writer.Write(value);
-            }
+                if (SuppressWrites)
+                    return;
 
-            public override Encoding Encoding => writer.Encoding;
+                cancellationToken.ThrowIfCancellationRequested();
+                base.Write(value);
+            }
 
             public bool SuppressWrites { get; set; }
         }
@@ -80,7 +174,7 @@ namespace Pug.Runtime
         private static void ValidateAttributeName(string name, string parameterName)
         {
             if (name.Length == 0)
-                goto InvalidAttributeName;
+                InvalidAttributeName();
 
             for (int i = 0; i < name.Length; i++)
             {
@@ -89,24 +183,22 @@ namespace Pug.Runtime
                 if (char.IsHighSurrogate(chr))
                 {
                     if (++i >= name.Length)
-                        goto InvalidAttributeName;
+                        InvalidAttributeName();
 
                     char lowSurrogate = name[i];
 
                     if (!char.IsLowSurrogate(lowSurrogate) || IsNonCharacter(char.ConvertToUtf32(chr, lowSurrogate)))
-                        goto InvalidAttributeName;
+                        InvalidAttributeName();
 
                     continue;
                 }
 
                 if (char.IsLowSurrogate(chr) || char.IsControl(chr) || chr is ' ' or '"' or '\'' or '>' or '/' or '=' || IsNonCharacter(chr))
-                    goto InvalidAttributeName;
+                    InvalidAttributeName();
             }
 
-            return;
-
-        InvalidAttributeName:
-            throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
+            [DoesNotReturn]
+            void InvalidAttributeName() => throw new ArgumentException(Resources.HtmlWriter_InvalidAttributeName, parameterName);
 
             static bool IsNonCharacter(int value) => value is >= 0xFDD0 and <= 0xFDEF || (value & 0xFFFF) is 0xFFFE or 0xFFFF;
         }
@@ -116,15 +208,56 @@ namespace Pug.Runtime
         /// Creates a writer that emits UTF-8 HTML to <paramref name="output"/> without taking ownership of it.
         /// </summary>
         /// <param name="output">The output stream.</param>
+        /// <param name="cancellationToken">The cancellation token observed during output and completion.</param>
         /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-        public HtmlWriter(Stream output) : this
+        /// <exception cref="ArgumentException"><paramref name="output"/> is not writable.</exception>
+        public HtmlWriter(Stream output, CancellationToken cancellationToken = default) : this
         (
             new ElementTextWriter
             (
-                new StreamWriter(output, s_encoding, 1024, true)
+                new OutputStream
+                (
+                    output ?? throw new ArgumentNullException(nameof(output)),
+                    cancellationToken
+                ),
+                cancellationToken
             )
         )
         { }
+
+        /// <summary>
+        /// Gets the cancellation token for this writer's render invocation.
+        /// </summary>
+        public CancellationToken CancellationToken => ((OutputStream) _output.BaseStream).Cancellation;
+
+        /// <summary>
+        /// Suppresses further output after a failed render, leaving the output stream open.
+        /// </summary>
+        /// <remarks>
+        /// Subsequent closing or disposal discards buffered output and suppresses the markup that
+        /// <see cref="XmlTextWriter.Close"/> would otherwise generate to complete open elements and attributes.
+        /// </remarks>
+        public void Abort() => _output.Abort();
+
+        /// <inheritdoc/>
+        /// <exception cref="OperationCanceledException">The invocation token is canceled.</exception>
+        /// <exception cref="IOException">The output stream cannot be written or flushed.</exception>
+        public override void Close()
+        {
+            if (WriteState is WriteState.Closed)
+                return;
+
+            OutputStream output = (OutputStream) _output.BaseStream;
+
+            // XmlTextWriter.Close swallows failures while completing open elements.
+            // Rethrow only failures first recorded during this close; earlier failures were already reported.
+            bool hadFailure = output.Failure is not null;
+
+            base.Close();
+
+            if (!output.Aborted && !hadFailure)
+                output.Failure?.Throw();
+        }
 
         /// <summary>
         /// Finishes the current element using compact empty-element syntax.
@@ -138,6 +271,8 @@ namespace Pug.Runtime
         /// </remarks>
         public void WriteEmptyElement(bool terse)
         {
+            // XmlTextWriter has no state-only close: WriteEndElement pops its element stack but emits " />".
+            // Discard that suffix so we can write the required ">" or "/>" below.
             _output.SuppressWrites = true;
 
             try
@@ -194,7 +329,7 @@ namespace Pug.Runtime
         {
             ValidateAttributeName(name, nameof(name));
             Flush();
-            _output.Write(string.Concat(" ", name));
+            _output.Write($" {name}");
         }
     }
 }
