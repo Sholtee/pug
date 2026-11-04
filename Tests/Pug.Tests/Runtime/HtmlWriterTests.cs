@@ -77,10 +77,7 @@ namespace Pug.Runtime.Tests
                 .Throws(expected);
             using HtmlWriter writer = new(output.Object);
 
-            IOException actual = Assert.Throws<IOException>
-            (
-                () => invoke(writer)
-            )!;
+            IOException actual = Assert.Throws<IOException>(() => invoke(writer))!;
             Assert.That(actual, Is.SameAs(expected));
             output.Invocations.Clear();
 
@@ -171,12 +168,7 @@ namespace Pug.Runtime.Tests
                 yield return Create
                 (
                     nameof(HtmlWriter.WriteChars),
-                    static writer => writer.WriteChars
-                    (
-                        ['t'],
-                        0,
-                        1
-                    )
+                    static writer => writer.WriteChars(['t'], 0, 1)
                 );
                 yield return Create
                 (
@@ -201,10 +193,7 @@ namespace Pug.Runtime.Tests
             using MemoryStream output = new();
             using HtmlWriter writer = new(output, token);
 
-            OperationCanceledException exception = Assert.Throws<OperationCanceledException>
-            (
-                () => write(writer)
-            )!;
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => write(writer))!;
             writer.Abort();
 
             Assert.That(exception.CancellationToken, Is.EqualTo(token));
@@ -218,6 +207,7 @@ namespace Pug.Runtime.Tests
             using CancellationTokenSource source = new();
             using MemoryStream output = new();
             using HtmlWriter writer = new(output, source.Token);
+
             writer.WriteRaw("buffered");
             source.Cancel();
 
@@ -234,23 +224,39 @@ namespace Pug.Runtime.Tests
             );
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public static void Abort_ShouldDeferClosingUntilCleanup(bool dispose)
+        public static IEnumerable<TestCaseData> CleanupCases
+        {
+            get
+            {
+                yield return Create
+                (
+                    nameof(HtmlWriter.Dispose),
+                    static writer => writer.Dispose()
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.Close),
+                    static writer => writer.Close()
+                );
+
+                static TestCaseData Create(string operation, Action<HtmlWriter> cleanup) => new TestCaseData(cleanup)
+                    .SetName($"{nameof(Abort_ShouldDeferClosingUntilCleanup)}({operation})");
+            }
+        }
+
+        [TestCaseSource(nameof(CleanupCases))]
+        public static void Abort_ShouldDeferClosingUntilCleanup(Action<HtmlWriter> cleanup)
         {
             using MemoryStream output = new();
             using HtmlWriter writer = new(output);
+
             writer.WriteStartElement("p");
             writer.WriteString("buffered");
-
             writer.Abort();
 
             Assert.That(writer.WriteState, Is.Not.EqualTo(WriteState.Closed));
 
-            if (dispose)
-                writer.Dispose();
-            else
-                writer.Close();
+            cleanup(writer);
 
             Assert.Multiple
             (
