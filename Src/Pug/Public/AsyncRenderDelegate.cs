@@ -4,8 +4,10 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Pug
@@ -15,14 +17,17 @@ namespace Pug
     /// </summary>
     /// <param name="output">The stream receiving UTF-8 markup. The renderer leaves it open.</param>
     /// <param name="options">The render settings, including registered filters.</param>
+    /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+    /// <remarks>Cancellation may leave partial output. Buffered output is discarded on failure; the stream remains open.</remarks>
     /// <example>
     /// <code>
-    /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
-    /// await render(output, new RenderingOptions());
+    /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello").RenderDelegate!;
+    /// await render(output, new RenderingOptions(), cancellationToken);
     /// </code>
     /// </example>
-    public delegate ValueTask AsyncRenderDelegate(Stream output, RenderingOptions options);
+    public delegate ValueTask AsyncRenderDelegate(Stream output, RenderingOptions options, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Represents an asynchronous compiled template renderer.
@@ -30,8 +35,11 @@ namespace Pug
     /// <typeparam name="TModel">The template model type.</typeparam>
     /// <param name="output">The <see cref="Stream"/> into which the renderer writes the output.</param>
     /// <param name="options">The strongly typed render options.</param>
+    /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
     /// <returns>An operation representing the asynchronous render.</returns>
-    public delegate ValueTask AsyncRenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options) where TModel : notnull;
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+    /// <remarks>Cancellation may leave partial output. Buffered output is discarded on failure; the stream remains open.</remarks>
+    public delegate ValueTask AsyncRenderDelegate<TModel>(Stream output, RenderingOptions<TModel> options, CancellationToken cancellationToken = default) where TModel : notnull;
 
     /// <summary>
     /// Provides methods for rendering compiled templates to strings.
@@ -43,11 +51,12 @@ namespace Pug
     public static class AsyncRenderDelegateExtensions
     {
         #region Private
-        private static async ValueTask<string> RenderStringAsyncCore<TOptions>(Func<Stream, TOptions, ValueTask> del, TOptions options) where TOptions : RenderingOptions
+        private static async ValueTask<string> RenderStringAsyncCore<TOptions>(Func<Stream, TOptions, CancellationToken, ValueTask> del, TOptions options, CancellationToken cancellationToken) where TOptions : RenderingOptions
         {
             using MemoryStream output = new();
 
-            await del(output, options);
+            cancellationToken.ThrowIfCancellationRequested();
+            await del(output, options, cancellationToken);
 
             return Encoding.UTF8.GetString
             (
@@ -64,19 +73,23 @@ namespace Pug
         /// <typeparam name="TModel">The template model type.</typeparam>
         /// <param name="self">The compiled template renderer.</param>
         /// <param name="options">The model and render settings, including registered filters.</param>
+        /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
         /// <returns>An operation whose result is the complete rendered markup.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
         /// <example>
         /// <code>
-        /// AsyncRenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title");
-        /// string html = await render.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData("Welcome") });
+        /// AsyncRenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title").RenderDelegate!;
+        /// string html = await render.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData("Welcome") }, cancellationToken);
         /// // PageData is a public model type with a readable Title property.
         /// </code>
         /// </example>
-        public static ValueTask<string> RenderStringAsync<TModel>(this AsyncRenderDelegate<TModel> self, RenderingOptions<TModel> options) where TModel : notnull => RenderStringAsyncCore
+        [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "The required typed or untyped render delegate distinguishes valid calls.")]
+        public static ValueTask<string> RenderStringAsync<TModel>(this AsyncRenderDelegate<TModel> self, RenderingOptions<TModel> options, CancellationToken cancellationToken = default) where TModel : notnull => RenderStringAsyncCore
         (
             (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
-            options ?? throw new ArgumentNullException(nameof(options))
+            options ?? throw new ArgumentNullException(nameof(options)),
+            cancellationToken
         );
 
         /// <summary>
@@ -84,19 +97,23 @@ namespace Pug
         /// </summary>
         /// <param name="self">The compiled template renderer.</param>
         /// <param name="options">The render settings, including registered filters.</param>
+        /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
         /// <returns>An operation whose result is the complete rendered markup.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
         /// <example>
         /// <code>
-        /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello");
-        /// string html = await render.RenderStringAsync(new RenderingOptions());
+        /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello").RenderDelegate!;
+        /// string html = await render.RenderStringAsync(new RenderingOptions(), cancellationToken);
         /// // html is "&lt;h1&gt;Hello&lt;/h1&gt;".
         /// </code>
         /// </example>
-        public static ValueTask<string> RenderStringAsync(this AsyncRenderDelegate self, RenderingOptions options) => RenderStringAsyncCore
+        [SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = "The required typed or untyped render delegate distinguishes valid calls.")]
+        public static ValueTask<string> RenderStringAsync(this AsyncRenderDelegate self, RenderingOptions options, CancellationToken cancellationToken = default) => RenderStringAsyncCore
         (
             (self ?? throw new ArgumentNullException(nameof(self))).Invoke,
-            options ?? throw new ArgumentNullException(nameof(options))
+            options ?? throw new ArgumentNullException(nameof(options)),
+            cancellationToken
         );
     }
 }
