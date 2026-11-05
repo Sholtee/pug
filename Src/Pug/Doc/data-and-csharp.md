@@ -19,6 +19,10 @@ Template expressions can use public readable instance properties of
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.
 
+The name `cancellation` provides the current render's cancellation token, also
+inside mixins and caller blocks. Avoid shadowing it with your own declarations;
+ordinary C# scope rules apply. See [cancellation](rendering.md#cancellation).
+
 ## C# expressions
 
 PugJS evaluates JavaScript expressions. PUG evaluates C# expressions instead,

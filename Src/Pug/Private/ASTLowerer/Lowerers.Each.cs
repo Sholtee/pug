@@ -12,6 +12,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Parser;
     using Runtime;
 
@@ -23,19 +24,18 @@ namespace Pug.ASTLowerer
         #region Private
         private static InvocationExpressionSyntax CreateEachCall(EachNode node, LoweringContext context, params TypeSyntax[] typeArguments) => InvocationExpression
         (
-            MemberAccessExpression
-            (
-                SyntaxKind.SimpleMemberAccessExpression,
-                CreateType(context, typeof(IEnumerableExtensions)),
-                GenericName
+            CreateType(context, typeof(IEnumerableExtensions))
+                .AccessMember
                 (
-                    Identifier(nameof(IEnumerableExtensions.Each)),
-                    TypeArgumentList
+                    GenericName
                     (
-                        SeparatedList(typeArguments)
+                        Identifier(nameof(IEnumerableExtensions.Each)),
+                        TypeArgumentList
+                        (
+                            SeparatedList(typeArguments)
+                        )
                     )
-                )
-            ),
+                ),
             ArgumentList
             (
                 SingletonSeparatedList
@@ -51,12 +51,7 @@ namespace Pug.ASTLowerer
             (
                 EqualsValueClause
                 (
-                    MemberAccessExpression
-                    (
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        IdentifierName(entryName),
-                        IdentifierName(propertyName)
-                    )
+                    IdentifierName(entryName).AccessMember(propertyName)
                 )
             );
 

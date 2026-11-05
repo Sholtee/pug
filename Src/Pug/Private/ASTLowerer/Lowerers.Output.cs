@@ -36,10 +36,10 @@ namespace Pug.ASTLowerer
         /// Creates an <see cref="ExpressionStatementSyntax"/> that invokes
         /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, ...)</c> or
         /// <c>global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, ...)</c>, or appends the
-        /// content argument to the immediately preceding generated invocation with the same escaping mode.
+        /// content value to the immediately preceding generated invocation's array with the same escaping mode.
         /// </summary>
         private void Lower(TextNode node, LoweringContext context, IList<StatementSyntax> output)
-        {          
+        {
             ExpressionSyntax content = CastExpression
             (
                 NullableType
@@ -47,8 +47,7 @@ namespace Pug.ASTLowerer
                     PredefinedType
                     (
                         Token(SyntaxKind.ObjectKeyword)
-                    ),
-                    Token(SyntaxKind.QuestionToken)
+                    )
                 ),
                 // Parentheses keep the cast on the whole expression when generated C# is reparsed
                 ParenthesizedExpression
@@ -59,58 +58,35 @@ namespace Pug.ASTLowerer
 
             SyntaxAnnotation annotation = node.MustEscape ? s_escapedContentWriteAnnotation : s_trustedContentWriteAnnotation;
 
-            int lastIndex = output.Count - 1;
-
-            // LoweringContext dispatches the nodes in "Text #{expression}" separately. The first node creates:
-            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) ("Text "));
-            // The second node extends that generated statement to:
-            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?) ("Text "), (object?) (expression));
-            // Only generated statements with the same escaping mode are extended, so trusted content and identical
-            // calls originating from CodeNode remain separate.
-            if (lastIndex >= 0 && output[lastIndex] is ExpressionStatementSyntax statement && statement.HasAnnotation(annotation) && statement.Expression is InvocationExpressionSyntax invocation)
-            {
-                output[lastIndex] = statement.WithExpression
-                (
-                    invocation.WithArgumentList
-                    (
-                        invocation.ArgumentList.AddArguments
-                        (
-                            Argument(content)
-                        )
-                    )
-                );
-                return;
-            }
-
-            // No adjacent generated call exists, so create and annotate a new statement:
-            //   HtmlWriterExtensions.WriteContent(__pug_htmlWriter, content); or
-            //   HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, content);
-            output.Add
+            // Reuse values only from an adjacent generated write with the same escaping mode.
+            // Calls originating from CodeNode remain separate even when their syntax matches.
+            if
             (
-                ExpressionStatement
+                output.Count > 0 &&
+                output[^1] is ExpressionStatementSyntax statement &&
+                statement.HasAnnotation(annotation) &&
+                statement.Expression is InvocationExpressionSyntax invocation &&
+                invocation.ArgumentList.Arguments[1].Expression is ArrayCreationExpressionSyntax arrayCreation
+            )
+                output[^1] = CreateWriteCall
                 (
-                    InvocationExpression
-                    (
-                        MemberAccessExpression
-                        (
-                            SyntaxKind.SimpleMemberAccessExpression,
-                            CreateType(context, typeof(HtmlWriterExtensions)),
-                            IdentifierName(node.MustEscape ? nameof(HtmlWriterExtensions.WriteContent) : nameof(HtmlWriterExtensions.WriteTrustedContent))
-                        ),
-                        ArgumentList
-                        (
-                            SeparatedList
-                            (
-                                [
-                                    Argument(context.HtmlWriter),
-                                    Argument(content)
-                                ]
-                            )
-                        )
-                    )
-                )
-                .WithAdditionalAnnotations(annotation)
-            );
+                    arrayCreation.Initializer!.Expressions.Add(content)
+                );
+            else
+                output.Add
+                (
+                    CreateWriteCall(content)
+                );
+
+            ExpressionStatementSyntax CreateWriteCall(params IEnumerable<ExpressionSyntax> values) => CreateCall
+            (
+                CreateType(context, typeof(HtmlWriterExtensions)),
+                node.MustEscape ? nameof(HtmlWriterExtensions.WriteContent) : nameof(HtmlWriterExtensions.WriteTrustedContent),
+                context.HtmlWriter,
+                // Explicit arrays preserve calls from consumers before C# 13, which cannot expand collection params.
+                CreateArray(context, typeof(object), values)
+            )
+            .WithAdditionalAnnotations(annotation);
         }
         #endregion
 

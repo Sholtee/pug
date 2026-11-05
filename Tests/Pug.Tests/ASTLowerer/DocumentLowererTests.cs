@@ -143,7 +143,7 @@ namespace Pug.ASTLowerer.Tests
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
                 .Body!
-                .Statements
+                .DescendantNodes()
                 .OfType<LocalDeclarationStatementSyntax>()
                 .Skip(1)
                 .Single();
@@ -172,7 +172,7 @@ namespace Pug.ASTLowerer.Tests
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
                 .Body!
-                .Statements
+                .DescendantNodes()
                 .OfType<LocalDeclarationStatementSyntax>()
                 .Skip(1)
                 .Single();
@@ -204,7 +204,7 @@ namespace Pug.ASTLowerer.Tests
             );
             MethodDeclarationSyntax renderMethod = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
             LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().First();
-            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.Statements.OfType<LocalDeclarationStatementSyntax>().Skip(1).Single();
+            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Skip(1).Single();
 
             Assert.Multiple(() =>
             {

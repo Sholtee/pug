@@ -6,13 +6,13 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Parser;
     using Runtime;
 
@@ -29,12 +29,7 @@ namespace Pug.ASTLowerer
                 Argument(context.HtmlWriter),
                 Argument
                 (
-                    MemberAccessExpression
-                    (
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        context.Options,
-                        IdentifierName(nameof(RenderingOptions<object>.Filters))
-                    )
+                    context.Options.AccessMember(nameof(RenderingOptions<object>.Filters))
                 ),
                 Argument
                 (
@@ -89,12 +84,8 @@ namespace Pug.ASTLowerer
                     (
                         InvocationExpression
                         (
-                            MemberAccessExpression
-                            (
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                CreateType(context, typeof(FilterHelpers)),
-                                IdentifierName(nameof(FilterHelpers.WriteAsync))
-                            ),
+                            CreateType(context, typeof(FilterHelpers))
+                                .AccessMember(nameof(FilterHelpers.WriteAsync)),
                             ArgumentList
                             (
                                 SeparatedList(arguments)

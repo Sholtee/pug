@@ -45,6 +45,42 @@ namespace Pug.SourceGeneration.Tests
             }
         }
 
+        // Source generators serialize and reparse helper calls using the consumer's language version.
+        [TestCase(LanguageVersion.CSharp8)]
+        [TestCase(LanguageVersion.CSharp12)]
+        [TestCase(LanguageVersion.CSharp13)]
+        public static void PugSourceGenerator_ShouldCompileRuntimeHelperCallsAcrossLanguageVersions(LanguageVersion languageVersion)
+        {
+            CSharpParseOptions parseOptions = new(languageVersion);
+            CSharpCompilation compilation = CSharpCompilation.Create
+            (
+                "Pug.Generated.LanguageVersion.Tests",
+                [
+                    CSharpSyntaxTree.ParseText
+                    (
+                        "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
+                        parseOptions,
+                        path: VirtualPath("Declaration.cs")
+                    )
+                ],
+                s_references,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText
+                (
+                    VirtualPath("Entry.pug"),
+                    "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
+                )
+            )
+            .WithUpdatedParseOptions(parseOptions);
+
+            driver = Run(driver, compilation);
+
+            Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
+        }
+
         [TestCaseSource(nameof(ConsumingCases))]
         public static async Task PugSourceGenerator_ConsumerShouldRenderExpectedHtml(string codeFile, string outputFile)
         {

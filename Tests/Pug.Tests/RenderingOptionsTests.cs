@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -27,6 +28,15 @@ namespace Pug.Tests
         {
             Assert.That(new RenderingOptions().Filters, Is.Empty);
         }
+
+        [Test]
+        public static void Filters_ShouldThrowForNullRegistry() => Assert.Throws<ArgumentNullException>
+        (
+            static () => _ = new RenderingOptions
+            {
+                Filters = null!
+            }
+        );
 
         [Test]
         public static void PrettyPrint_ShouldBeDisabledByDefault()
@@ -69,6 +79,33 @@ namespace Pug.Tests
             RenderingOptions options = new RenderingOptions().WithFilter("markdown", filter);
 
             Assert.That(options.Filters["MARKDOWN"], Is.SameAs(filter));
+        }
+
+        [Test]
+        public static void WithFilter_ShouldCopyAssignedFilters()
+        {
+            AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>(string.Empty);
+            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal) { ["markdown"] = filter };
+            RenderingOptions options = new() { Filters = filters };
+
+            RenderingOptions updated = options.WithFilter("custom", filter);
+            filters.Clear();
+
+            Assert.That(updated.Filters["MARKDOWN"], Is.SameAs(filter));
+        }
+
+        [Test]
+        public static void WithFilter_ShouldRejectConflictingNamesInAssignedRegistry()
+        {
+            AsyncFilterDelegate filter = static (_, _) => new ValueTask<string>("first");
+            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal)
+            {
+                ["markdown"] = filter,
+                ["MARKDOWN"] = static (_, _) => new ValueTask<string>("second")
+            };
+            RenderingOptions options = new() { Filters = filters };
+
+            Assert.Throws<ArgumentException>(() => options.WithFilter("custom", filter));
         }
 
         [Test]

@@ -165,7 +165,7 @@ namespace Pug.Compilation.Tests
             RenderingOptions renderingOptions = new RenderingOptions().WithFilter
             (
                 "identity",
-                static (content, _) => new ValueTask<string>(content)
+                static (request, _) => new ValueTask<string>(request.Content)
             );
 
             AsyncRenderDelegate
@@ -208,7 +208,7 @@ namespace Pug.Compilation.Tests
             RenderingOptions renderingOptions = new RenderingOptions().WithFilter
             (
                 "identity",
-                static (content, _) => new ValueTask<string>(content)
+                static (request, _) => new ValueTask<string>(request.Content)
             );
 
             AsyncRenderDelegate first = new TemplateCompiler(options).CompileFile("Entry.pug").RenderDelegate!;

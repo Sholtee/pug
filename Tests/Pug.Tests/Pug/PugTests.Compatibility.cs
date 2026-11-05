@@ -328,12 +328,12 @@ namespace Pug.Tests
             RenderingOptions options = new RenderingOptions().WithFilter
             (
                 "indents",
-                static (content, _) => new ValueTask<string>
+                static (request, _) => new ValueTask<string>
                 (
                     string.Join
                     (
                         ",",
-                        content.Split('\n').Select(static line => line.TakeWhile(static character => character == ' ').Count())
+                        request.Content.Split('\n').Select(static line => line.TakeWhile(static character => character == ' ').Count())
                     )
                 )
             );

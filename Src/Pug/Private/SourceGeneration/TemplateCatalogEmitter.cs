@@ -61,12 +61,7 @@ namespace Pug.SourceGeneration
             );
 
         private static ExpressionSyntax CreateNamespaceReference(NameSyntax name) => name is QualifiedNameSyntax qualifiedName
-            ? MemberAccessExpression
-            (
-                SyntaxKind.SimpleMemberAccessExpression,
-                CreateNamespaceReference(qualifiedName.Left),
-                qualifiedName.Right
-            )
+            ? CreateNamespaceReference(qualifiedName.Left).AccessMember(qualifiedName.Right)
             : AliasQualifiedName
             (
                 IdentifierName(Token(SyntaxKind.GlobalKeyword)),
@@ -113,17 +108,12 @@ namespace Pug.SourceGeneration
                     (
                         EqualsValueClause
                         (
-                            MemberAccessExpression
-                            (
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                MemberAccessExpression
+                            CreateNamespaceReference(DocumentLowerer.Namespace.Name)
+                                .AccessMember(generatedTypeName)
+                                .AccessMember
                                 (
-                                    SyntaxKind.SimpleMemberAccessExpression,
-                                    CreateNamespaceReference(DocumentLowerer.Namespace.Name),
-                                    IdentifierName(generatedTypeName)
-                                ),
-                                IdentifierName(DocumentLowerer.RenderMethodName)
-                            )
+                                    IdentifierName(DocumentLowerer.RenderMethodName)
+                                )
                         )
                     )
                     .WithSemicolonToken
@@ -154,7 +144,10 @@ namespace Pug.SourceGeneration
         {
             // Cache metadata independently; only the presence of a lowered implementation matters.
             IncrementalValueProvider<bool> needsMetadata = generations
-                .Select(static (items, _) => items.Values.Any(static item => item.IsLowered))
+                .Select
+                (
+                    static (items, _) => items.Values.Any(static item => item.IsLowered)
+                )
                 .WithTrackingName("CatalogMetadata");
 
             context.RegisterSourceOutput

@@ -30,7 +30,7 @@ namespace Pug.Compilation
             return new CompilationResult
             (
                 result,
-                render is null ? null : (output, renderingOptions) => render
+                render is null ? null : (output, renderingOptions, cancellationToken) => render
                 (
                     output,
                     new RenderingOptions<object>
@@ -38,7 +38,8 @@ namespace Pug.Compilation
                         Model = s_noData,
                         Filters = renderingOptions.Filters,
                         PrettyPrint = renderingOptions.PrettyPrint
-                    }
+                    },
+                    cancellationToken
                 )
             );
         }

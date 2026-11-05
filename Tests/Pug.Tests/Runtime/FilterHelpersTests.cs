@@ -3,9 +3,12 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Moq;
@@ -29,14 +32,22 @@ namespace Pug.Runtime.Tests
             Assert.That(exception.Message, Is.EqualTo("Filter \"markdown\" is not registered."));
         }
 
-        [Test]
-        public static async Task WriteAsync_ShouldPassContentSegmentsInOrder()
+        [TestCase("Denes", "# Welcome 42Denes!")]
+        [TestCase(null, "# Welcome 42!")]
+        public static async Task WriteAsync_ShouldConcatenateContentSegmentsInOrder(string? objectText, string expected)
         {
+            Mock<object> content = new();
+            content
+                .Setup
+                (
+                    value => value.ToString()
+                )
+                .Returns(objectText!);
             Mock<AsyncFilterDelegate> filter = new();
             filter
                 .Setup
                 (
-                    filter => filter(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<string, object?>>())
+                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
                 )
                 .Returns
                 (
@@ -50,25 +61,32 @@ namespace Pug.Runtime.Tests
                 htmlWriter,
                 filters,
                 "markdown",
-                ["# Welcome ", "Denes"],
+                [
+                    "# Welcome ",
+                    42,
+                    null,
+                    content.Object,
+                    '!'
+                ],
                 []
-            ).ConfigureAwait(false);
+            )
+            .ConfigureAwait(false);
 
             filter.Verify
             (
-                filter => filter("# Welcome Denes", It.IsAny<IReadOnlyDictionary<string, object?>>()),
+                callback => callback(It.Is<FilterRequest>(request => request.Content == expected), It.IsAny<CancellationToken>()),
                 Times.Once
             );
         }
 
         [Test]
-        public static async Task WriteAsync_ShouldResolveLaterNamedArguments()
+        public static async Task WriteAsync_ShouldPassDuplicateArgumentsInSourceOrder()
         {
             Mock<AsyncFilterDelegate> filter = new();
             filter
                 .Setup
                 (
-                    filter => filter(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<string, object?>>())
+                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
                 )
                 .Returns
                 (
@@ -76,6 +94,14 @@ namespace Pug.Runtime.Tests
                 );
             Dictionary<string, AsyncFilterDelegate> filters = new() { ["markdown"] = filter.Object };
             using HtmlWriter htmlWriter = new(Stream.Null);
+
+            KeyValuePair<string, object?>[] args =
+            [
+                new KeyValuePair<string, object?>("flavor", "commonmark"),
+                new KeyValuePair<string, object?>("flavor", "markdown"),
+                new KeyValuePair<string, object?>("Flavor", null),
+                new KeyValuePair<string, object?>("sanitize", true)
+            ];
 
             await FilterHelpers.WriteAsync
             (
@@ -83,33 +109,29 @@ namespace Pug.Runtime.Tests
                 filters,
                 "markdown",
                 [],
-                [new("flavor", "markdown"), new("flavor", "commonmark"), new("sanitize", true)]
-            ).ConfigureAwait(false);
+                args
+            )
+            .ConfigureAwait(false);
 
             filter.Verify
             (
-                filter => filter
+                callback => callback
                 (
-                    It.IsAny<string>(),
-                    It.Is<IReadOnlyDictionary<string, object?>>
-                    (
-                        arguments => arguments.Count == 2 &&
-                            Equals(arguments["flavor"], "commonmark") &&
-                            Equals(arguments["sanitize"], true)
-                    )
+                    It.Is<FilterRequest>(request => request.Arguments.SequenceEqual(args)),
+                    It.IsAny<CancellationToken>()
                 ),
                 Times.Once
             );
         }
 
         [Test]
-        public static async Task WriteAsync_ShouldInvokeFilterWithoutContentOrArguments()
+        public static async Task WriteAsync_ShouldReuseEmptyRequestWithoutContentOrArguments()
         {
             Mock<AsyncFilterDelegate> filter = new();
             filter
                 .Setup
                 (
-                    filter => filter(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<string, object?>>())
+                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
                 )
                 .Returns
                 (
@@ -122,10 +144,10 @@ namespace Pug.Runtime.Tests
 
             filter.Verify
             (
-                filter => filter
+                callback => callback
                 (
-                    string.Empty,
-                    It.Is<IReadOnlyDictionary<string, object?>>(arguments => arguments.Count == 0)
+                    It.Is<FilterRequest>(request => ReferenceEquals(request, FilterRequest.Empty)),
+                    It.IsAny<CancellationToken>()
                 ),
                 Times.Once
             );
@@ -138,7 +160,7 @@ namespace Pug.Runtime.Tests
             filter
                 .Setup
                 (
-                    filter => filter(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<string, object?>>())
+                    filter => filter(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
                 )
                 .Returns
                 (
@@ -150,6 +172,95 @@ namespace Pug.Runtime.Tests
                 await FilterHelpers.WriteAsync(htmlWriter, filters, "markdown").ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<h1>Welcome</h1>"));
+        }
+
+        [Test]
+        public static async Task WriteAsync_ShouldForwardWriterCancellationToken()
+        {
+            using CancellationTokenSource source = new();
+            Mock<AsyncFilterDelegate> filter = new();
+            filter
+                .Setup
+                (
+                    callback => callback
+                    (
+                        It.IsAny<FilterRequest>(),
+                        source.Token
+                    )
+                )
+                .Returns
+                (
+                    new ValueTask<string>(string.Empty)
+                );
+            using HtmlWriter writer = new(Stream.Null, source.Token);
+
+            await FilterHelpers.WriteAsync
+            (
+                writer,
+                new Dictionary<string, AsyncFilterDelegate>
+                {
+                    ["plain"] = filter.Object
+                },
+                "plain"
+            )
+            .ConfigureAwait(false);
+
+            filter.Verify
+            (
+                callback => callback
+                (
+                    It.Is<FilterRequest>(request => request.Content == string.Empty),
+                    source.Token
+                ),
+                Times.Once
+            );
+        }
+
+        [Test]
+        public static void WriteAsync_ShouldRejectResultWhenFilterCancelsInvocation()
+        {
+            using CancellationTokenSource source = new();
+            Mock<AsyncFilterDelegate> filter = new();
+            filter
+                .Setup
+                (
+                    callback => callback
+                    (
+                        It.IsAny<FilterRequest>(),
+                        source.Token
+                    )
+                )
+                .Callback(source.Cancel)
+                .Returns
+                (
+                    new ValueTask<string>("discarded")
+                );
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output, source.Token);
+
+            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            (
+                async () => await FilterHelpers.WriteAsync
+                (
+                    writer,
+                    new Dictionary<string, AsyncFilterDelegate>
+                    {
+                        ["plain"] = filter.Object
+                    },
+                    "plain"
+                )
+                .ConfigureAwait(false)
+            )!;
+            writer.Abort();
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.CancellationToken, Is.EqualTo(source.Token));
+                    Assert.That(output.Length, Is.Zero);
+                }
+            );
         }
     }
 }

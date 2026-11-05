@@ -40,7 +40,7 @@ if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
 
   try {
     $archive = Join-Path $tempDirectory $release.asset
-    Invoke-WebRequest -Uri "https://github.com/linebender/resvg/releases/download/v$($config.version)/$($release.asset)" -OutFile $archive
+    Invoke-WebRequest -Uri "https://github.com/linebender/resvg/releases/download/v$($config.version)/$($release.asset)" -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 2
 
     if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $release.sha256) {
       throw "The resvg download failed SHA-256 verification"

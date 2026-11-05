@@ -4,10 +4,14 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq.Expressions;
 using System.Text;
+using System.Threading;
 using System.Xml;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Runtime.Tests
@@ -26,6 +30,275 @@ namespace Pug.Runtime.Tests
             }
 
             return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        public static IEnumerable<TestCaseData> ReportedOutputFailureCases
+        {
+            get
+            {
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteRaw),
+                    static writer => writer.WriteRaw
+                    (
+                        new string('x', 8192)
+                    ),
+                    stream => stream.Write
+                    (
+                        It.IsAny<byte[]>(),
+                        It.IsAny<int>(),
+                        It.IsAny<int>()
+                    )
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.Flush),
+                    static writer => writer.Flush(),
+                    stream => stream.Flush()
+                );
+
+                static TestCaseData Create(string operation, Action<HtmlWriter> invoke, Expression<Action<Stream>> failureOperation) => new TestCaseData(invoke, failureOperation)
+                    .SetName($"{nameof(Close_ShouldNotRethrowReportedOutputFailure)}({operation})");
+            }
+        }
+
+        // Fail during a regular write or flush before closing. Cleanup must neither replay the reported
+        // exception nor retry output, including when the using scope disposes the already closed writer.
+        [TestCaseSource(nameof(ReportedOutputFailureCases))]
+        public static void Close_ShouldNotRethrowReportedOutputFailure(Action<HtmlWriter> invoke, Expression<Action<Stream>> failureOperation)
+        {
+            IOException expected = new();
+            Mock<Stream> output = new();
+            output
+                .SetupGet(stream => stream.CanWrite)
+                .Returns(true);
+            output
+                .Setup(failureOperation)
+                .Throws(expected);
+            using HtmlWriter writer = new(output.Object);
+
+            IOException actual = Assert.Throws<IOException>(() => invoke(writer))!;
+            Assert.That(actual, Is.SameAs(expected));
+            output.Invocations.Clear();
+
+            Assert.DoesNotThrow(writer.Close);
+
+            output.Verify
+            (
+                stream => stream.Write
+                (
+                    It.IsAny<byte[]>(),
+                    It.IsAny<int>(),
+                    It.IsAny<int>()
+                ),
+                Times.Never
+            );
+            output.Verify
+            (
+                stream => stream.Flush(),
+                Times.Never
+            );
+        }
+
+        // Flush the opening markup first. The long closing tag then forces an output write inside
+        // XmlTextWriter.Close's element completion, whose exception would otherwise be swallowed.
+        [Test]
+        public static void Close_ShouldRethrowOutputFailureDuringElementCompletion()
+        {
+            IOException expected = new();
+            Mock<Stream> output = new();
+            output
+                .SetupGet(stream => stream.CanWrite)
+                .Returns(true);
+            using HtmlWriter writer = new(output.Object);
+            writer.WriteStartElement
+            (
+                new string('p', 8192)
+            );
+            writer.WriteString("buffered");
+            writer.Flush();
+            output.Invocations.Clear();
+            output
+                .SetupSequence
+                (
+                    stream => stream.Write
+                    (
+                        It.IsAny<byte[]>(),
+                        It.IsAny<int>(),
+                        It.IsAny<int>()
+                    )
+                )
+                .Throws(expected)
+                .Pass();
+
+            IOException actual = Assert.Throws<IOException>(writer.Close)!;
+
+            Assert.That(actual, Is.SameAs(expected));
+            output.Verify
+            (
+                stream => stream.Write
+                (
+                    It.IsAny<byte[]>(),
+                    It.IsAny<int>(),
+                    It.IsAny<int>()
+                ),
+                Times.Once
+            );
+            output.Verify
+            (
+                stream => stream.Flush(),
+                Times.Never
+            );
+        }
+
+        public static IEnumerable<TestCaseData> InvocationCancellationCases
+        {
+            get
+            {
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteString),
+                    static writer => writer.WriteString("text")
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteRaw),
+                    static writer => writer.WriteRaw("<p>raw</p>")
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteChars),
+                    static writer => writer.WriteChars(['t'], 0, 1)
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteStartElement),
+                    static writer => writer.WriteStartElement("p")
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.WriteComment),
+                    static writer => writer.WriteComment("comment")
+                );
+
+                static TestCaseData Create(string operation, Action<HtmlWriter> write) => new TestCaseData(write)
+                    .SetName($"{nameof(Write_ShouldObserveInvocationCancellation)}({operation})");
+            }
+        }
+
+        [TestCaseSource(nameof(InvocationCancellationCases))]
+        public static void Write_ShouldObserveInvocationCancellation(Action<HtmlWriter> write)
+        {
+            CancellationToken token = new(true);
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output, token);
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() => write(writer))!;
+            writer.Abort();
+
+            Assert.That(exception.CancellationToken, Is.EqualTo(token));
+        }
+
+        // Cancel while text is still buffered: Dispose must report the invocation's cancellation,
+        // discard pending output, and leave the caller-owned stream open.
+        [Test]
+        public static void Dispose_ShouldDiscardBufferedOutputAfterCancellation()
+        {
+            using CancellationTokenSource source = new();
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output, source.Token);
+
+            writer.WriteRaw("buffered");
+            source.Cancel();
+
+            OperationCanceledException exception = Assert.Throws<OperationCanceledException>(writer.Dispose)!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(exception.CancellationToken, Is.EqualTo(source.Token));
+                    Assert.That(output.Length, Is.Zero);
+                    Assert.That(output.CanWrite, Is.True);
+                }
+            );
+        }
+
+        public static IEnumerable<TestCaseData> CleanupCases
+        {
+            get
+            {
+                yield return Create
+                (
+                    nameof(HtmlWriter.Dispose),
+                    static writer => writer.Dispose()
+                );
+                yield return Create
+                (
+                    nameof(HtmlWriter.Close),
+                    static writer => writer.Close()
+                );
+
+                static TestCaseData Create(string operation, Action<HtmlWriter> cleanup) => new TestCaseData(cleanup)
+                    .SetName($"{nameof(Abort_ShouldDeferClosingUntilCleanup)}({operation})");
+            }
+        }
+
+        [TestCaseSource(nameof(CleanupCases))]
+        public static void Abort_ShouldDeferClosingUntilCleanup(Action<HtmlWriter> cleanup)
+        {
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output);
+
+            writer.WriteStartElement("p");
+            writer.WriteString("buffered");
+            writer.Abort();
+
+            Assert.That(writer.WriteState, Is.Not.EqualTo(WriteState.Closed));
+
+            cleanup(writer);
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(writer.WriteState, Is.EqualTo(WriteState.Closed));
+                    Assert.That(output.Length, Is.Zero);
+                    Assert.That(output.CanWrite, Is.True);
+                }
+            );
+        }
+
+        // Match generated rendering scopes: a failure aborts output before the using scope disposes the writer.
+        [Test]
+        public static void Dispose_ShouldPreserveRenderingFailureAfterAbort()
+        {
+            using CancellationTokenSource source = new();
+            using MemoryStream output = new();
+            InvalidOperationException expected = new();
+
+            InvalidOperationException actual = Assert.Throws<InvalidOperationException>
+            (
+                () =>
+                {
+                    using HtmlWriter writer = new(output, source.Token);
+                    writer.WriteStartElement("p");
+                    writer.WriteString("buffered");
+
+                    try
+                    {
+                        source.Cancel();
+                        throw expected;
+                    }
+                    catch
+                    {
+                        writer.Abort();
+                        throw;
+                    }
+                }
+            )!;
+
+            Assert.That(actual, Is.SameAs(expected));
         }
 
         [TestCase("@click")]
@@ -173,6 +446,18 @@ namespace Pug.Runtime.Tests
             ArgumentException exception = Assert.Throws<ArgumentException>(() => htmlWriter.WriteValuelessAttribute(name))!;
 
             Assert.That(exception.Message, Does.StartWith(Properties.Resources.HtmlWriter_InvalidAttributeName));
+        }
+
+        [Test]
+        public static void BaseStream_ShouldWriteToOutput()
+        {
+            using MemoryStream output = new();
+            using HtmlWriter writer = new(output);
+            byte[] bytes = [1, 2, 3];
+
+            writer.BaseStream!.Write(bytes, 0, bytes.Length);
+
+            Assert.That(output.ToArray(), Is.EqualTo(bytes));
         }
 
         [Test]

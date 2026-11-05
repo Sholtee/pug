@@ -6,6 +6,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Moq;
@@ -17,13 +18,13 @@ namespace Pug.Tests
     [TestFixture(true)]
     internal sealed class AsyncRenderDelegateExtensionsTests(bool typed)
     {
-        private ValueTask<string> Render(AsyncRenderDelegate renderer, RenderingOptions<string> options)
+        private ValueTask<string> Render(AsyncRenderDelegate renderer, RenderingOptions<string> options, CancellationToken cancellationToken = default)
         {
             if (!typed)
-                return renderer.RenderStringAsync(options);
+                return renderer.RenderStringAsync(options, cancellationToken);
 
-            AsyncRenderDelegate<string> typedRenderer = (output, receivedOptions) => renderer(output, receivedOptions);
-            return typedRenderer.RenderStringAsync(options);
+            AsyncRenderDelegate<string> typedRenderer = (output, receivedOptions, token) => renderer(output, receivedOptions, token);
+            return typedRenderer.RenderStringAsync(options, cancellationToken);
         }
 
         [Test]
@@ -31,10 +32,10 @@ namespace Pug.Tests
         {
             Mock<AsyncRenderDelegate> renderer = new();
             renderer
-                .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()))
+                .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>(), It.IsAny<CancellationToken>()))
                 .Returns
                 (
-                    async (Stream output, RenderingOptions _) =>
+                    async (Stream output, RenderingOptions _, CancellationToken _) =>
                     {
                         await Task.Yield();
                         using StreamWriter writer = new(output, new UTF8Encoding(false), 1024, true);
@@ -52,13 +53,13 @@ namespace Pug.Tests
         {
             RenderingOptions<string> options = new() { Model = "page data", PrettyPrint = true };
             Mock<AsyncRenderDelegate> renderer = new();
-            renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>())).Returns(default(ValueTask));
+            renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>(), It.IsAny<CancellationToken>())).Returns(default(ValueTask));
 
             await Render(renderer.Object, options).ConfigureAwait(false);
 
             renderer.Verify
             (
-                render => render(It.IsAny<Stream>(), It.Is<RenderingOptions>(actual => ReferenceEquals(actual, options))),
+                render => render(It.IsAny<Stream>(), It.Is<RenderingOptions>(actual => ReferenceEquals(actual, options)), It.IsAny<CancellationToken>()),
                 Times.Once
             );
         }
@@ -68,7 +69,7 @@ namespace Pug.Tests
         {
             InvalidOperationException expected = new();
             Mock<AsyncRenderDelegate> renderer = new(MockBehavior.Strict);
-            var invocation = renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()));
+            var invocation = renderer.Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>(), It.IsAny<CancellationToken>()));
 
             if (faultedTask)
                 invocation.Returns(new ValueTask(Task.FromException(expected)));
@@ -88,7 +89,7 @@ namespace Pug.Tests
         {
             Mock<AsyncRenderDelegate> renderer = new();
             renderer
-                .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>()))
+                .Setup(static render => render(It.IsAny<Stream>(), It.IsAny<RenderingOptions>(), It.IsAny<CancellationToken>()))
                 .Returns(fails ? new ValueTask(Task.FromException(new InvalidOperationException())) : default);
 
             if (fails)
@@ -98,7 +99,7 @@ namespace Pug.Tests
 
             renderer.Verify
             (
-                render => render(It.Is<Stream>(output => !output.CanWrite), It.IsAny<RenderingOptions>()),
+                render => render(It.Is<Stream>(output => !output.CanWrite), It.IsAny<RenderingOptions>(), It.IsAny<CancellationToken>()),
                 Times.Once
             );
         }
@@ -129,6 +130,72 @@ namespace Pug.Tests
 
             Assert.That(exception!.ParamName, Is.EqualTo("options"));
             renderer.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public async Task RenderStringAsync_ShouldForwardInvocationToken()
+        {
+            using CancellationTokenSource source = new();
+            Mock<AsyncRenderDelegate> renderer = new();
+
+            await Render
+            (
+                renderer.Object,
+                new RenderingOptions<string>
+                {
+                    Model = "unused"
+                },
+                source.Token
+            )
+            .ConfigureAwait(false);
+
+            renderer.Verify
+            (
+                render => render
+                (
+                    It.IsAny<Stream>(),
+                    It.IsAny<RenderingOptions>(),
+                    source.Token
+                ),
+                Times.Once
+            );
+        }
+
+        [Test]
+        public void RenderStringAsync_ShouldPropagateRendererCancellation()
+        {
+            CancellationToken rendererCancellation = new(canceled: true);
+            Mock<AsyncRenderDelegate> renderer = new();
+            renderer
+                .Setup
+                (
+                    render => render
+                    (
+                        It.IsAny<Stream>(),
+                        It.IsAny<RenderingOptions>(),
+                        rendererCancellation
+                    )
+                )
+                .Returns<Stream, RenderingOptions, CancellationToken>
+                (
+                    async (_, _, cancellation) => cancellation.ThrowIfCancellationRequested()
+                );
+
+            OperationCanceledException? exception = Assert.CatchAsync<OperationCanceledException>
+            (
+                () => Render
+                (
+                    renderer.Object,
+                    new RenderingOptions<string>
+                    {
+                        Model = "unused"
+                    },
+                    rendererCancellation
+                )
+                .AsTask()
+            );
+
+            Assert.That(exception!.CancellationToken, Is.EqualTo(rendererCancellation));
         }
     }
 }

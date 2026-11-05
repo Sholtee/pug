@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,6 +12,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Lexer;
     using Parser;
     using Runtime;
@@ -23,26 +23,6 @@ namespace Pug.ASTLowerer
     internal sealed class ElementLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
-        private static ExpressionStatementSyntax CreateCall(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) => ExpressionStatement
-        (
-            InvocationExpression
-            (
-                MemberAccessExpression
-                (
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    target,
-                    IdentifierName(method)
-                ),
-                ArgumentList
-                (
-                    SeparatedList
-                    (
-                        arguments.Select(Argument)
-                    )
-                )
-            )
-        );
-
         private void Lower(ElementNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             bool
@@ -56,12 +36,8 @@ namespace Pug.ASTLowerer
                 sourceName = context.SetSourceMapping(node.Name),
                 name = node.Name.Syntax.Kind() is SyntaxKind.StringLiteralExpression ? sourceName : InvocationExpression
                 (
-                    MemberAccessExpression
-                    (
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        ParenthesizedExpression(sourceName),
-                        IdentifierName(nameof(object.ToString))
-                    )
+                    ParenthesizedExpression(sourceName)
+                        .AccessMember(nameof(object.ToString))
                 );
 
             output.Add
@@ -89,25 +65,33 @@ namespace Pug.ASTLowerer
                     };
 
                     if (attributeName is not null)
-                        arguments.Add(CreateLiteral(context, attributeName));
+                        arguments.Add
+                        (
+                            CreateLiteral(context, attributeName)
+                        );
 
                     if (expression is not null)
                     {
-                        arguments.Add(context.SetSourceMapping(expression));
+                        arguments.Add
+                        (
+                            context.SetSourceMapping(expression)
+                        );
 
                         if (!mustEscape)
-                            arguments.Add(CreateLiteral(context, false));
+                            arguments.Add
+                            (
+                                CreateLiteral(context, false)
+                            );
                     }
 
-                    attributes.Add(CreateObject(context, typeof(AttributeItem), arguments));
+                    attributes.Add
+                    (
+                        CreateObject(context, typeof(AttributeItem), arguments)
+                    );
                 }
 
                 // Call the extension as a fully qualified static method because generated documents do not import
-                // Pug.Runtime:
-                //   global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
-                //       __pug_htmlWriter, false, new global::Pug.Runtime.AttributeItem(...), ...);
-                attributes.Insert(0, context.HtmlWriter);
-                attributes.Insert(1, CreateLiteral(context, terse));
+                // Pug.Runtime.
 
                 output.Add
                 (
@@ -115,14 +99,20 @@ namespace Pug.ASTLowerer
                     (
                         CreateType(context, typeof(HtmlWriterExtensions)),
                         nameof(HtmlWriterExtensions.WriteAttributes),
-                        attributes
+                        context.HtmlWriter,
+                        CreateLiteral(context, terse),
+                        // An explicit array avoids requiring expanded collection params before C# 13.
+                        CreateArray(context, typeof(AttributeItem), attributes)
                     )
                 );
             }
 
             // Emit non-empty bodies as blocks so generated C# indentation and lexical scope mirror the element tree.
             if (!empty && node.Body.Nodes.Count > 0)
-                output.Add(context.LowerAsBlock(node.Body));
+                output.Add
+                (
+                    context.LowerAsBlock(node.Body)
+                );
 
             output.Add
             (

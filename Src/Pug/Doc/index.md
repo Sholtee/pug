@@ -68,34 +68,32 @@ Expressions are C#, not JavaScript. See [template data and C#](data-and-csharp.m
 for the data contract, expression continuations, typed bindings, and embedded
 C# statements.
 
-### Choose a compilation mode
-
-| Mode | Use it when | Native AOT |
-| --- | --- | --- |
-| [Runtime compilation](compilation.md) | Templates are discovered or changed at runtime | No |
-| [Source generation](source-generation.md) | Templates are known when the project is built | Yes |
-
-Both modes produce strongly typed render delegates and use the same rendering
-options.
-Source-generated templates use the consuming project's C# language version and
-preprocessor symbols for embedded C#.
-
 ## Learn the language
 
 | Topic | Description |
 | --- | --- |
 | [PUG basics](basics.md) | Learn tags, indentation, attributes, text, values, and control flow |
 | [Language reference](language-reference.md) | Browse every language feature, organized like the PugJS reference |
+| [Template data and C#](data-and-csharp.md) | Use model data and C# expressions in templates and see which names are in scope |
 
-## .NET integration
+## Compile templates
+
+| Mode | Use it when | Supports Native AOT |
+| --- | --- | --- |
+| [Runtime compilation](compilation.md) | Your application loads templates from files, streams, or text at runtime | No |
+| [Source-generated templates](source-generation.md) | Your templates are known at build time | Yes |
+
+Both modes produce strongly typed render delegates and use the same rendering
+options.
+If compilation fails, use the [diagnostics guide](diagnostics.md) to locate the
+error in your template.
+
+## Render templates
 
 | Topic | Description |
 | --- | --- |
-| [Runtime compilation](compilation.md) | Compile files, streams, or text and configure source loading |
-| [Source-generated templates](source-generation.md) | Generate cached template catalogs during the build |
-| [Template data and C#](data-and-csharp.md) | Models, expressions, scope, and reserved generated names |
 | [Rendering options](rendering.md) | Render to strings or streams and configure pretty printing |
-| [Diagnostics](diagnostics.md) | Find template errors and handle compilation failures |
+| [Filters](filters.md) | Register render-time filters by name or supply a filter dictionary |
 
 ## Migration and API
 

@@ -4,9 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
 
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
@@ -22,26 +20,6 @@ namespace Pug.ASTLowerer
     internal sealed class SimpleStatementLowerer : LowererBase, ILoweringRuleRegistrar
     {
         #region Private
-        private static ExpressionStatementSyntax CreateWriterCall(LoweringContext context, string method, params ExpressionSyntax[] arguments) => ExpressionStatement
-        (
-            InvocationExpression
-            (
-                MemberAccessExpression
-                (
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    context.HtmlWriter,
-                    IdentifierName(method)
-                ),
-                ArgumentList
-                (
-                    SeparatedList
-                    (
-                        arguments.Select(static argument => Argument(argument))
-                    )
-                )
-            )
-        );
-
         /// <summary>
         /// Creates an <see cref="ExpressionStatementSyntax"/> that writes the document type declaration.
         /// </summary>
@@ -52,9 +30,9 @@ namespace Pug.ASTLowerer
             {
                 output.Add
                 (
-                    CreateWriterCall
+                    CreateCall
                     (
-                        context,
+                        context.HtmlWriter,
                         nameof(HtmlWriter.WriteRaw),
                         CreateLiteral(context, "<?xml version=\"1.0\" encoding=\"utf-8\" ?>")
                     )
@@ -68,9 +46,9 @@ namespace Pug.ASTLowerer
             {
                 output.Add
                 (
-                    CreateWriterCall
+                    CreateCall
                     (
-                        context,
+                        context.HtmlWriter,
                         nameof(HtmlWriter.WriteRaw),
                         CreateLiteral(context, string.Concat("<!DOCTYPE ", node.Type.Name, ">"))
                     )
@@ -80,9 +58,9 @@ namespace Pug.ASTLowerer
 
             output.Add
             (
-                CreateWriterCall
+                CreateCall
                 (
-                    context,
+                    context.HtmlWriter,
                     nameof(HtmlWriter.WriteDocType),
                     CreateLiteral(context, node.Type.Name),
                     CreateLiteral(context, node.Type.PublicId),
@@ -99,7 +77,15 @@ namespace Pug.ASTLowerer
         private void Lower(CommentNode node, LoweringContext context, IList<StatementSyntax> output)
         {
             if (node.IsRendered)
-                output.Add(CreateWriterCall(context, nameof(HtmlWriter.WriteComment), CreateLiteral(context, node.Value)));
+                output.Add
+                (
+                    CreateCall
+                    (
+                        context.HtmlWriter,
+                        nameof(HtmlWriter.WriteComment),
+                        CreateLiteral(context, node.Value)
+                    )
+                );
         }
 
         /// <summary>
