@@ -55,7 +55,6 @@ namespace Pug
         {
             using MemoryStream output = new();
 
-            cancellationToken.ThrowIfCancellationRequested();
             await del(output, options, cancellationToken);
 
             return Encoding.UTF8.GetString

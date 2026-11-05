@@ -43,14 +43,19 @@ namespace Pug.Runtime
             /// </summary>
             public ExceptionDispatchInfo? Failure { get; private set; }
 
+            [ExcludeFromCodeCoverage]
             public override bool CanRead => false;
 
+            [ExcludeFromCodeCoverage]
             public override bool CanSeek => false;
 
+            [ExcludeFromCodeCoverage]
             public override bool CanWrite => output.CanWrite;
 
+            [ExcludeFromCodeCoverage]
             public override long Length => throw new NotSupportedException();
 
+            [ExcludeFromCodeCoverage]
             public override long Position
             {
                 get => throw new NotSupportedException();
@@ -94,10 +99,13 @@ namespace Pug.Runtime
                 }
             }
 
+            [ExcludeFromCodeCoverage]
             public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
+            [ExcludeFromCodeCoverage]
             public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
+            [ExcludeFromCodeCoverage]
             public override void SetLength(long value) => throw new NotSupportedException();
 
             public CancellationToken Cancellation => cancellationToken;

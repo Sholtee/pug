@@ -1,12 +1,14 @@
-# Test Conventions
+# Testing
 
 This guide supplements the [repository instructions](../AGENTS.md).
+
+## Test Conventions
 
 Prefer `TestedMethod_ShouldExpectedBehavior` for test method names so the exercised API and expected result are explicit. When the behavior is not owned by one method, use `Feature_ShouldExpectedBehavior` instead. Keep exactly one `Should` as the separator, use the fixture name for shared subject context, and omit redundant setup details and implementation steps; do not shorten names at the expense of clarity.
 
 When a test's behavior is not straightforward from its name, add a concise comment directly above the test, before its attributes. Explain the scenario, expected behavior, and any non-obvious relationship between the setup and assertions so a reader can understand the test's purpose without tracing the implementation. Keep the name clear; use the comment for context that does not fit naturally in the name, and avoid merely restating the name or narrating the test code.
 
-Each test case must verify one behavior, and every assertion must contribute to verifying it. Put independently meaningful behaviors in separate cases from the start. Treat `And` or `Or` in a test name as a prompt to check for combined behaviors; keep a combined name only when the relationship itself is the behavior under test. Use parameterized cases when inputs vary but the behavior and assertion structure are the same, rather than branching or looping through separate scenarios inside a test. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics. Organize fixtures and files by coherent responsibility.
+Each test case must verify one behavior, and every assertion must contribute to verifying it. Put independently meaningful behaviors in separate cases from the start. Treat `And` or `Or` in a test name as a prompt to check for combined behaviors; keep a combined name only when the relationship itself is the behavior under test. Use parameterized cases when inputs vary but the behavior and assertion structure are the same, rather than branching or looping through separate scenarios inside a test. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics. Organize fixtures and files by responsibility. Place each test in the fixture that owns the affected behavior.
 
 Keep tests small, using only the setup, actions, and assertions needed to demonstrate their behavior. Roughly ten logical instructions is a useful size guideline, not a hard threshold or a line-count limit; include work hidden in helpers when judging complexity. Use the smallest input and collaborator configuration that demonstrates the behavior. Extract helpers for useful shared setup, not to hide multiple scenarios or meet the size guideline.
 
@@ -20,7 +22,9 @@ Before adding a test, inspect the related fixtures, parameterized cases, and ass
 
 Establish expected behavior from the relevant contracts and existing tests before spreading a scenario across parameterized cases or test levels. Resolve uncertain premises with the smallest focused check. Observed output is evidence to investigate, not automatically the expected result; do not weaken assertions merely to match the implementation.
 
-Assert contractual behavior rather than incidental implementation details. Use identity, call-order, or generated-code assertions only when they protect an established correctness, caching, or performance guarantee. Derive expected results independently of the operation under test; do not reproduce its algorithm to calculate its expected output or compare it with itself through a helper.
+Assert contractual behavior rather than incidental implementation details. Use identity, call-order, or generated-code assertions only when they protect an established correctness, caching, or performance guarantee. Derive expected results independently of the operation under test; do not reproduce its algorithm to calculate its expected output or compare it with itself through a helper. Do not add assertion-free or implementation-mirroring tests to improve coverage numbers.
+
+## Test Authorship and Handoff
 
 For changes covered by the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinating agent must design and implement tests locally without delegating these activities.
 
@@ -30,6 +34,10 @@ Provide the intended behavior, relevant contracts and constraints, repository an
 
 The agent responsible for test implementation must compile and run the new or changed tests before handing them back, collecting required coverage in that run. Resolve compilation errors and incorrect assertions locally; report suspected production defects without changing the expected contract. Include commands, results, code state tested, and workspace ownership and cleanup status in the handoff. If execution is blocked, mark the tests unverified and report the blocker. The coordinating agent must reuse passing results when the relevant code and environment remain unchanged; run only outstanding checks or checks invalidated by later changes under [Validation Execution](Validation.md#validation-execution).
 
-Place tests in the fixtures responsible for the affected behavior and run those fixtures with coverage. Related modules may share one focused fixture-group run; separate runs are needed only when attribution would otherwise hide a coverage concern. Inspect assertions and coverage of changed members and their affected paths. Incidental execution by unrelated tests or a high aggregate percentage is insufficient.
+## Unit Test Coverage
 
-Use the configured collector's line and branch metrics where available; when it exposes basic-block coverage instead of branch coverage, identify that distinction and report branch coverage as unavailable. Do not add a collector or repeat validation solely to obtain a missing metric. Report gaps relevant to the change and justify intentional exclusions. Existing uncovered paths outside the change do not require a module-wide audit, an exhaustive gap catalogue, or unrelated tests; expand only when they reveal a concrete regression risk. Do not add assertion-free or implementation-mirroring tests to improve coverage numbers.
+Members that unit tests cannot exercise through supported production paths must be marked with `[ExcludeFromCodeCoverage]`. Apply the attribute to the individual member so reachable members of the same type stay in coverage.
+
+Run the fixtures responsible for the affected behavior with coverage. Related modules may share one focused fixture-group run; separate runs are needed only when attribution would otherwise hide a coverage concern. Inspect assertions and coverage of changed members and their affected paths. Incidental execution by unrelated tests or a high aggregate percentage is insufficient.
+
+Use the configured collector's line and branch metrics where available; when it exposes basic-block coverage instead of branch coverage, identify that distinction and report branch coverage as unavailable. Do not add a collector or repeat validation solely to obtain a missing metric. Report gaps relevant to the change and justify intentional exclusions. Existing uncovered paths outside the change do not require a module-wide audit, an exhaustive gap catalogue, or unrelated tests; expand only when they reveal a concrete regression risk.
