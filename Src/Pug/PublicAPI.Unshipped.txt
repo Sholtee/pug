@@ -80,6 +80,20 @@ static Pug.CodeGenerationOptions.operator !=(Pug.CodeGenerationOptions? left, Pu
 static Pug.CodeGenerationOptions.operator ==(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.Default.get -> Pug.Compilation.CompilationOptions!
 Pug.AsyncFilterDelegate
+Pug.FilterRequest
+static Pug.FilterRequest.Empty.get -> Pug.FilterRequest!
+Pug.FilterRequest.FilterRequest() -> void
+Pug.FilterRequest.Content.get -> string!
+Pug.FilterRequest.Content.init -> void
+Pug.FilterRequest.Arguments.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, object?>>!
+Pug.FilterRequest.Arguments.init -> void
+Pug.FilterRequest.<Clone>$() -> Pug.FilterRequest!
+Pug.FilterRequest.Equals(Pug.FilterRequest? other) -> bool
+override Pug.FilterRequest.Equals(object? obj) -> bool
+override Pug.FilterRequest.GetHashCode() -> int
+override Pug.FilterRequest.ToString() -> string!
+static Pug.FilterRequest.operator !=(Pug.FilterRequest? left, Pug.FilterRequest? right) -> bool
+static Pug.FilterRequest.operator ==(Pug.FilterRequest? left, Pug.FilterRequest? right) -> bool
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.DataType.get -> System.Type!
 Pug.PugTemplateAttribute.MemberName.get -> string!
@@ -114,8 +128,8 @@ Pug.TemplateSourceAttribute.Path.get -> string!
 Pug.TemplateSourceAttribute.TemplateSourceAttribute(string! path) -> void
 static Pug.Compilation.CompilationOptions.operator !=(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.operator ==(Pug.Compilation.CompilationOptions? left, Pug.Compilation.CompilationOptions? right) -> bool
-static Pug.AsyncRenderDelegateExtensions.RenderStringAsync(this Pug.AsyncRenderDelegate! self, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask<string!>
-static Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(this Pug.AsyncRenderDelegate<TModel>! self, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask<string!>
+static Pug.AsyncRenderDelegateExtensions.RenderStringAsync(this Pug.AsyncRenderDelegate! self, Pug.RenderingOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+static Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(this Pug.AsyncRenderDelegate<TModel>! self, Pug.RenderingOptions<TModel>! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
 static Pug.RenderingOptions.operator !=(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
 static Pug.RenderingOptions.operator ==(Pug.RenderingOptions? left, Pug.RenderingOptions? right) -> bool
 static Pug.RenderingOptions<TModel>.operator !=(Pug.RenderingOptions<TModel>? left, Pug.RenderingOptions<TModel>? right) -> bool
@@ -132,9 +146,9 @@ virtual Pug.CodeGenerationOptions.EqualityContract.get -> System.Type!
 virtual Pug.CodeGenerationOptions.Equals(Pug.CodeGenerationOptions? other) -> bool
 virtual Pug.CodeGenerationOptions.IsValid.get -> bool
 virtual Pug.CodeGenerationOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
-virtual Pug.AsyncFilterDelegate.Invoke(string! content, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> System.Threading.Tasks.ValueTask<string!>
-virtual Pug.AsyncRenderDelegate.Invoke(System.IO.Stream! output, Pug.RenderingOptions! options) -> System.Threading.Tasks.ValueTask
-virtual Pug.AsyncRenderDelegate<TModel>.Invoke(System.IO.Stream! output, Pug.RenderingOptions<TModel>! options) -> System.Threading.Tasks.ValueTask
+virtual Pug.AsyncFilterDelegate.Invoke(Pug.FilterRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+virtual Pug.AsyncRenderDelegate.Invoke(System.IO.Stream! output, Pug.RenderingOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+virtual Pug.AsyncRenderDelegate<TModel>.Invoke(System.IO.Stream! output, Pug.RenderingOptions<TModel>! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 virtual Pug.RenderingOptions.<Clone>$() -> Pug.RenderingOptions!
 virtual Pug.RenderingOptions.EqualityContract.get -> System.Type!
 virtual Pug.RenderingOptions.Equals(Pug.RenderingOptions? other) -> bool

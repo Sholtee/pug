@@ -61,12 +61,7 @@ namespace Pug.SourceGeneration
             );
 
         private static ExpressionSyntax CreateNamespaceReference(NameSyntax name) => name is QualifiedNameSyntax qualifiedName
-            ? MemberAccessExpression
-            (
-                SyntaxKind.SimpleMemberAccessExpression,
-                CreateNamespaceReference(qualifiedName.Left),
-                qualifiedName.Right
-            )
+            ? CreateNamespaceReference(qualifiedName.Left).AccessMember(qualifiedName.Right)
             : AliasQualifiedName
             (
                 IdentifierName(Token(SyntaxKind.GlobalKeyword)),
@@ -113,17 +108,12 @@ namespace Pug.SourceGeneration
                     (
                         EqualsValueClause
                         (
-                            MemberAccessExpression
-                            (
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                MemberAccessExpression
+                            CreateNamespaceReference(DocumentLowerer.Namespace.Name)
+                                .AccessMember(generatedTypeName)
+                                .AccessMember
                                 (
-                                    SyntaxKind.SimpleMemberAccessExpression,
-                                    CreateNamespaceReference(DocumentLowerer.Namespace.Name),
-                                    IdentifierName(generatedTypeName)
-                                ),
-                                IdentifierName(DocumentLowerer.RenderMethodName)
-                            )
+                                    IdentifierName(DocumentLowerer.RenderMethodName)
+                                )
                         )
                     )
                     .WithSemicolonToken

@@ -18,6 +18,7 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
+    using CodeAnalysis;
     using Compilation;
     using Parser;
     using Runtime;
@@ -49,17 +50,9 @@ namespace Pug.ASTLowerer
                                 null,
                                 EqualsValueClause
                                 (
-                                    MemberAccessExpression
-                                    (
-                                        SyntaxKind.SimpleMemberAccessExpression,
-                                        MemberAccessExpression
-                                        (
-                                            SyntaxKind.SimpleMemberAccessExpression,
-                                            context.Options,
-                                            IdentifierName(nameof(RenderingOptions<object>.Model))
-                                        ),
-                                        IdentifierName(property.Key)
-                                    )
+                                    context.Options
+                                        .AccessMember(nameof(RenderingOptions<object>.Model))
+                                        .AccessMember(property.Key)
                                 )
                             )
                         )
@@ -89,29 +82,16 @@ namespace Pug.ASTLowerer
                                     (
                                         context,
                                         typeof(HtmlWriter),
-                                        [context.Output],
+                                        [context.Output, context.Cancellation],
                                         new Dictionary<string, ExpressionSyntax>
                                         {
                                             [nameof(XmlTextWriter.Formatting)] = ConditionalExpression
                                             (
-                                                MemberAccessExpression
-                                                (
-                                                    SyntaxKind.SimpleMemberAccessExpression,
-                                                    context.Options,
-                                                    IdentifierName(nameof(RenderingOptions.PrettyPrint))
-                                                ),
-                                                MemberAccessExpression
-                                                (
-                                                    SyntaxKind.SimpleMemberAccessExpression,
-                                                    CreateType(context, typeof(Formatting)),
-                                                    IdentifierName(nameof(Formatting.Indented))
-                                                ),
-                                                MemberAccessExpression
-                                                (
-                                                    SyntaxKind.SimpleMemberAccessExpression,
-                                                    CreateType(context, typeof(Formatting)),
-                                                    IdentifierName(nameof(Formatting.None))
-                                                )
+                                                context.Options.AccessMember(nameof(RenderingOptions.PrettyPrint)),
+                                                CreateType(context, typeof(Formatting))
+                                                    .AccessMember(nameof(Formatting.Indented)),
+                                                CreateType(context, typeof(Formatting))
+                                                    .AccessMember(nameof(Formatting.None))
                                             )
                                         }
                                     )
@@ -126,9 +106,30 @@ namespace Pug.ASTLowerer
                 )
             ];
 
-            statements.AddRange
+            statements.Add
             (
-                [.. CreateDataPropertyLocals(context), .. context.Lower(document.Body)]
+                TryStatement
+                (
+                    Block
+                    (
+                        List
+                        (
+                            [.. CreateDataPropertyLocals(context), .. context.Lower(document.Body)]
+                        )
+                    ),
+                    SingletonList
+                    (
+                        CatchClause().WithBlock
+                        (
+                            Block
+                            (
+                                CreateCall(context.HtmlWriter, nameof(HtmlWriter.Abort)),
+                                ThrowStatement()
+                            )
+                        )
+                    ),
+                    null
+                )
             );
 
             return MethodDeclaration
@@ -159,7 +160,19 @@ namespace Pug.ASTLowerer
                             Parameter(context.Options.Identifier).WithType
                             (
                                 CreateType(context, typeof(RenderingOptions<>), context.Request.DataType)
-                            )
+                            ),
+                            Parameter(context.Cancellation.Identifier)
+                                .WithType
+                                (
+                                    CreateType(context, typeof(CancellationToken))
+                                )
+                                .WithDefault
+                                (
+                                    EqualsValueClause
+                                    (
+                                        LiteralExpression(SyntaxKind.DefaultLiteralExpression)
+                                    )
+                                )
                         ]
                     )
                 )

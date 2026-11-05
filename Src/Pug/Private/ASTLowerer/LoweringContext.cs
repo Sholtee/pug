@@ -141,6 +141,11 @@ namespace Pug.ASTLowerer
         public IdentifierNameSyntax Output { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("output"));
 
         /// <summary>
+        /// Gets the invocation token exposed to template-authored C#.
+        /// </summary>
+        public IdentifierNameSyntax Cancellation { get; } = IdentifierName("cancellation");
+
+        /// <summary>
         /// Gets the immutable inputs for this lowering operation.
         /// </summary>
         public LoweringRequest Request { get; } = request;

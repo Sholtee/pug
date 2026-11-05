@@ -53,12 +53,10 @@ namespace Pug.CodeAnalysis
                 int genericArgumentCount = enclosingType.GetGenericArguments().Length;
 
                 if (genericArgumentCount > 0)
-                {
-                    Type[] genericArguments = new Type[genericArgumentCount];
-                    Array.Copy(type.GetGenericArguments(), genericArguments, genericArgumentCount);
-
-                    enclosingType = enclosingType.MakeGenericType(genericArguments);
-                }
+                    enclosingType = enclosingType.MakeGenericType
+                    (
+                        type.GetGenericArguments().AsSpan()[..genericArgumentCount].ToArray()
+                    );
             }
 
             return enclosingType;

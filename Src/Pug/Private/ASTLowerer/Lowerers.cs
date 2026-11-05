@@ -5,8 +5,11 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
 {
@@ -63,5 +66,26 @@ namespace Pug.ASTLowerer
 #endif
         protected static ObjectCreationExpressionSyntax CreateObject(LoweringContext context, Type type, IReadOnlyCollection<ExpressionSyntax>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
             SyntaxFactoryHelpers.CreateObject(context.DependencyCollector, type, arguments, initializers);
+
+        /// <summary>
+        /// Creates a statement that invokes a named method on the supplied target.
+        /// </summary>
+#if DEBUG
+        internal
+#endif
+        protected static ExpressionStatementSyntax CreateCall(ExpressionSyntax target, string method, params IEnumerable<ExpressionSyntax> arguments) => ExpressionStatement
+        (
+            InvocationExpression
+            (
+                target.AccessMember(method),
+                ArgumentList
+                (
+                    SeparatedList
+                    (
+                        arguments.Select(Argument)
+                    )
+                )
+            )
+        );
     }
 }

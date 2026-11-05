@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
@@ -139,7 +140,7 @@ namespace Pug.Runtime
         private static void WriteMergedAttribute
         (
             HtmlWriter htmlWriter,
-            AttributeItem[] attributes,
+            IReadOnlyList<AttributeItem> attributes,
             string name,
             bool initialMergeState,
             bool terse,
@@ -148,7 +149,7 @@ namespace Pug.Runtime
         {
             bool hasBooleanValue = false, hasValue = false, mergeState = initialMergeState;
 
-            for (int i = 0; i < attributes.Length; i++)
+            for (int i = 0; i < attributes.Count; i++)
             {
                 // HasValue describes the source syntax, not whether the evaluated Value is non-null:
                 // class       => HasValue is false => retain a boolean attribute
@@ -212,7 +213,7 @@ namespace Pug.Runtime
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(params AttributeItem[] attributes) => htmlWriter.WriteAttributes(false, attributes);
+            public HtmlWriter WriteAttributes(params IReadOnlyList<AttributeItem> attributes) => htmlWriter.WriteAttributes(false, attributes);
 
             /// <summary>
             /// Writes an ordered sequence of explicit attributes and attribute spreads.
@@ -223,7 +224,7 @@ namespace Pug.Runtime
             /// earlier values with the same name.
             /// </param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteAttributes(bool terse, params AttributeItem[] attributes)
+            public HtmlWriter WriteAttributes(bool terse, params IReadOnlyList<AttributeItem> attributes)
             {
                 const string
                     c_class = "class",
@@ -234,7 +235,7 @@ namespace Pug.Runtime
 
                 KeyedList<string, AttributeItem> resolvedAttributes = new(static attribute => attribute.Name!);
 
-                for (int i = 0; i < attributes.Length; i++)
+                for (int i = 0; i < attributes.Count; i++)
                 {
                     if (attributes[i].Flags.HasFlag(AttributeItemFlags.Spread))
                     {
@@ -314,9 +315,9 @@ namespace Pug.Runtime
             /// </summary>
             /// <param name="values">The values to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteContent(params object?[] values)
+            public HtmlWriter WriteContent(params IReadOnlyList<object?> values)
             {
-                for (int i = 0; i < values.Length; i++)
+                for (int i = 0; i < values.Count; i++)
                     htmlWriter.WriteString(Stringify(values[i]));
 
                 return htmlWriter;
@@ -327,9 +328,9 @@ namespace Pug.Runtime
             /// </summary>
             /// <param name="values">The trusted values to write.</param>
             /// <returns><paramref name="htmlWriter"/>.</returns>
-            public HtmlWriter WriteTrustedContent(params object?[] values)
+            public HtmlWriter WriteTrustedContent(params IReadOnlyList<object?> values)
             {
-                for (int i = 0; i < values.Length; i++)
+                for (int i = 0; i < values.Count; i++)
                     htmlWriter.WriteRaw(Stringify(values[i]));
 
                 return htmlWriter;
