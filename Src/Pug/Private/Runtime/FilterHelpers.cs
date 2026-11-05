@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Pug.Runtime
@@ -23,14 +22,20 @@ namespace Pug.Runtime
     [SuppressMessage("ApiDesign", "RS0016:Add public types and members to the declared API", Justification = "Internal members are not public API; public accessibility is required by generated code.")]
     public static class FilterHelpers
     {
-        private static readonly IReadOnlyDictionary<string, object?> s_noArguments = new Dictionary<string, object?>(0);
-
-        private static async ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name, string content, IReadOnlyDictionary<string, object?> arguments)
+        private static async ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name, FilterRequest request)
         {
             if (!filters.TryGetValue(name, out AsyncFilterDelegate? filter))
-                throw new KeyNotFoundException(string.Format(Resources.Culture, Resources.FilterHelpers_FilterNotFound, name));
+                throw new KeyNotFoundException
+                (
+                    string.Format(Resources.Culture, Resources.FilterHelpers_FilterNotFound, name)
+                );
 
-            htmlWriter.WriteRaw(await filter(content, arguments, htmlWriter.CancellationToken).ConfigureAwait(false));
+            htmlWriter.CancellationToken.ThrowIfCancellationRequested();
+            htmlWriter.WriteRaw
+            (
+                await filter(request, htmlWriter.CancellationToken)
+                    .ConfigureAwait(false)
+            );
         }
 
         /// <summary>
@@ -44,20 +49,25 @@ namespace Pug.Runtime
         /// <returns>A task representing the asynchronous filter invocation and write.</returns>
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
         /// <exception cref="OperationCanceledException">The writer's invocation token is canceled.</exception>
-        public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name, object?[] content, KeyValuePair<string, object?>[] arguments)
-        {
-            StringBuilder contentBuilder = new();
-
-            for (int i = 0; i < content.Length; i++)
-                contentBuilder.Append(content[i]);
-
-            Dictionary<string, object?> argumentDictionary = new(arguments.Length);
-
-            for (int i = 0; i < arguments.Length; i++)
-                argumentDictionary[arguments[i].Key] = arguments[i].Value;
-
-            return WriteAsync(htmlWriter, filters, name, contentBuilder.ToString(), argumentDictionary);
-        }
+        public static ValueTask WriteAsync
+        (
+            HtmlWriter htmlWriter,
+            IReadOnlyDictionary<string, AsyncFilterDelegate> filters,
+            string name,
+            IReadOnlyList<object?> content,
+            IReadOnlyList<KeyValuePair<string, object?>> arguments
+        ) =>
+            WriteAsync
+            (
+                htmlWriter,
+                filters,
+                name,
+                new FilterRequest
+                {
+                    Content = string.Concat(content),
+                    Arguments = arguments
+                }
+            );
 
         /// <summary>
         /// Invokes a registered filter without body content or named arguments and writes its trusted result.
@@ -69,6 +79,6 @@ namespace Pug.Runtime
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
         /// <exception cref="OperationCanceledException">The writer's invocation token is canceled.</exception>
         public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name) =>
-            WriteAsync(htmlWriter, filters, name, string.Empty, s_noArguments);
+            WriteAsync(htmlWriter, filters, name, FilterRequest.Empty);
     }
 }
