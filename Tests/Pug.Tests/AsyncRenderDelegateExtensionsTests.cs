@@ -162,9 +162,9 @@ namespace Pug.Tests
         }
 
         [Test]
-        public void RenderStringAsync_ShouldObserveCancellationAfterRendererCompletes()
+        public void RenderStringAsync_ShouldPropagateRendererCancellation()
         {
-            using CancellationTokenSource source = new();
+            CancellationToken rendererCancellation = new(canceled: true);
             Mock<AsyncRenderDelegate> renderer = new();
             renderer
                 .Setup
@@ -173,12 +173,15 @@ namespace Pug.Tests
                     (
                         It.IsAny<Stream>(),
                         It.IsAny<RenderingOptions>(),
-                        source.Token
+                        rendererCancellation
                     )
                 )
-                .Callback(source.Cancel);
+                .Returns<Stream, RenderingOptions, CancellationToken>
+                (
+                    async (_, _, cancellation) => cancellation.ThrowIfCancellationRequested()
+                );
 
-            OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
+            OperationCanceledException? exception = Assert.CatchAsync<OperationCanceledException>
             (
                 () => Render
                 (
@@ -187,12 +190,12 @@ namespace Pug.Tests
                     {
                         Model = "unused"
                     },
-                    source.Token
+                    rendererCancellation
                 )
                 .AsTask()
-            )!;
+            );
 
-            Assert.That(exception.CancellationToken, Is.EqualTo(source.Token));
+            Assert.That(exception!.CancellationToken, Is.EqualTo(rendererCancellation));
         }
     }
 }

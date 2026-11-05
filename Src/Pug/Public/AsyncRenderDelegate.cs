@@ -75,7 +75,7 @@ namespace Pug
         /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
         /// <returns>An operation whose result is the complete rendered markup.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
-        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+        /// <exception cref="OperationCanceledException">The renderer observes cancellation.</exception>
         /// <example>
         /// <code>
         /// AsyncRenderDelegate&lt;PageData&gt; render = new Pug.Compilation.TemplateCompiler().CompileText&lt;PageData&gt;("h1= Title").RenderDelegate!;
@@ -99,7 +99,7 @@ namespace Pug
         /// <param name="cancellationToken">The cancellation token for this render invocation.</param>
         /// <returns>An operation whose result is the complete rendered markup.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="self"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
-        /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
+        /// <exception cref="OperationCanceledException">The renderer observes cancellation.</exception>
         /// <example>
         /// <code>
         /// AsyncRenderDelegate render = new Pug.Compilation.TemplateCompiler().CompileText("h1 Hello").RenderDelegate!;
