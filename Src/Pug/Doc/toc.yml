@@ -4,52 +4,56 @@
     href: installation.md
   - name: Beginner's guide
     href: index.md
-  - name: PUG basics
-    href: basics.md
   - name: PugJS migration guide
     href: pugjs-migration.md
-- name: Language reference
-  href: language-reference.md
+- name: Learn the language
   items:
-  - name: Tags
-    href: tags.md
-  - name: Attributes
-    href: attributes.md
-  - name: Plain text
-    href: plain-text.md
-  - name: Interpolation
-    href: interpolation.md
-  - name: Conditionals
-    href: conditionals.md
-  - name: Iteration
-    href: iteration.md
-  - name: Case
-    href: case.md
-  - name: Code
-    href: code.md
-  - name: Comments
-    href: comments.md
-  - name: Doctypes
-    href: doctype.md
-  - name: Filters
-    href: filters.md
-  - name: Includes
-    href: includes.md
-  - name: Template inheritance
-    href: inheritance.md
-  - name: Mixins
-    href: mixins.md
-- name: .NET integration
+  - name: PUG basics
+    href: basics.md
+  - name: Language reference
+    href: language-reference.md
+    items:
+    - name: Tags
+      href: tags.md
+    - name: Attributes
+      href: attributes.md
+    - name: Plain text
+      href: plain-text.md
+    - name: Interpolation
+      href: interpolation.md
+    - name: Conditionals
+      href: conditionals.md
+    - name: Iteration
+      href: iteration.md
+    - name: Case
+      href: case.md
+    - name: Code
+      href: code.md
+    - name: Comments
+      href: comments.md
+    - name: Doctypes
+      href: doctype.md
+    - name: Includes
+      href: includes.md
+    - name: Template inheritance
+      href: inheritance.md
+    - name: Mixins
+      href: mixins.md
+  - name: Template data and C#
+    href: data-and-csharp.md
+- name: Compile templates
   items:
   - name: Runtime compilation
     href: compilation.md
   - name: Source-generated templates
     href: source-generation.md
-  - name: Template data and C#
-    href: data-and-csharp.md
-  - name: Rendering options
-    href: rendering.md
   - name: Diagnostics
     href: diagnostics.md
+- name: Render templates
+  items:
+  - name: Rendering options
+    href: rendering.md
+  - name: Filters
+    href: filters.md
 - name: API reference
   uid: Pug

@@ -575,8 +575,9 @@ Filter arguments are data, so attribute escaping markers do not change their
 values. Valueless arguments become Boolean `true`, matching PugJS.
 
 Filters are asynchronous and return trusted markup, written with `WriteRaw`.
-Names are case-insensitive. A missing registry entry throws `KeyNotFoundException`
-before any filter output.
+Lookup uses the assigned registry's key comparer. `WithFilter` creates a registry
+with ordinal case-insensitive names. A missing registry entry throws
+`KeyNotFoundException` before any filter output.
 
 ```pug
 :markdown(flavor="commonmark" sanitize=true)
