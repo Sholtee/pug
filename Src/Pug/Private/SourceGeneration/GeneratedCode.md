@@ -17,7 +17,7 @@ The render method is concrete, not generic. The consuming compilation's
 `PageData` is emitted as fully qualified type syntax.
 
 ```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options, global::System.Threading.CancellationToken cancellation = default);
 ```
 
 `DocumentLowerer` places this method in an internal `Pug.Generated.Template_<hash>`

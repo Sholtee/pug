@@ -34,6 +34,33 @@ PUG writes UTF-8 markup and leaves the supplied stream open:
 await greeting(output, new RenderingOptions());
 ```
 
+## Cancellation
+
+Pass a cancellation token for each invocation, independently of the reusable
+rendering options:
+
+```csharp
+await greeting(output, options, requestCancellation);
+string html = await greeting.RenderStringAsync(options, requestCancellation);
+```
+
+The token is optional. Filters receive the same token as their final argument
+automatically. Mixins and caller blocks can capture the render token from their
+surrounding scope:
+
+```pug
+p= await LoadTitleAsync(cancellation)
+```
+
+Avoid declaring your own variable or parameter named `cancellation`: where C#
+allows shadowing, that declaration hides the invocation token from your code.
+PUG does not add a separate name-reservation check. Generated output and filter
+checks continue to use the invocation token even if your code shadows this name.
+
+Observed cancellation throws `OperationCanceledException` carrying the invocation
+token. Output already written to the stream remains; buffered output is discarded
+on cancellation or another render failure.
+
 ## Pretty printing
 
 Renderers emit compact markup by default. Set `RenderingOptions.PrettyPrint` to indent

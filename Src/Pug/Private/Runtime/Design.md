@@ -16,6 +16,10 @@ Each render owns its writing and attribute-resolution state and uses the caller'
 options. Runtime helpers operate on evaluated values and content; template
 structure and source resolution belong to compilation.
 
+Attribute items, content segments, and filter arguments enter through ordered
+read-only list interfaces. Helpers consume these collections without modifying
+them; callers can supply arrays or other list implementations.
+
 | Type | Purpose |
 | --- | --- |
 | [HtmlWriter](HtmlWriter.cs) | Writes UTF-8 markup under PUG conventions while preserving caller ownership of the output stream. |
@@ -67,9 +71,10 @@ applied while writing, after values have been evaluated and resolved.
 ## Filters, iteration, and mixin blocks
 
 - **Filters.** Filter callbacks come from the render options' registry and receive
-  the complete filter content and named arguments. Later arguments override
-  earlier arguments with the same name. Callbacks may be asynchronous, and their
-  results are written without escaping. A missing filter throws
+  a request containing the complete filter content and an ordered list of named
+  arguments, with cancellation passed separately. Repeated names are preserved
+  so each filter controls its duplicate-handling policy. Callbacks may be
+  asynchronous, and their results are written without escaping. A missing filter throws
   `KeyNotFoundException`. Filtered includes arrive as literal content already
   captured during compilation; the helper performs no source-file reads.
 - **Iteration.** Helpers expose dictionary values or key/value pairs and sequence

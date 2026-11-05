@@ -25,6 +25,12 @@ ordinary, explicitly typed, by-value C# parameters. Attributes and modifiers
 such as `params`, `ref`, `out`, `in`, `this`, and `scoped` are rejected. Default
 parameter values remain supported.
 
+Mixins and caller blocks can use the surrounding render's `cancellation` token
+without adding a parameter or passing a token at each call. Avoid declaring a
+parameter with that name: C# can allow it to hide the invocation token used by your
+template code. See
+[cancellation](rendering.md#cancellation).
+
 Parameter and argument lists can span physical lines when a backtick immediately
 precedes each continued LF or CRLF line break:
 

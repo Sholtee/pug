@@ -4,8 +4,9 @@ This document shows expected C# output for representative PUG constructs.
 
 - `__pug_htmlWriter` is the active `HtmlWriter`.
 - `__pug_options` is the active `RenderingOptions<TModel>`, holding the template model and filter registry.
+- `cancellation` is the render invocation's token, available to template C# unless shadowed.
 - Attribute examples show only setup and attribute writing. Ellipsis comments mark nested or optional output.
-- Generated parameters and locals use the configured reserved prefix, which defaults to `__pug_`. Allocated names shown with `_0` may have different suffixes.
+- Internal generated parameters and locals use the configured reserved prefix, which defaults to `__pug_`. The template-visible render token keeps the name `cancellation`. Allocated names shown with `_0` may have different suffixes.
 - Template identifiers and data-property names must avoid the selected prefix. The mixin callback keeps its required name, `block`.
 - User names stay unchanged; the generator does not check them for reserved-name collisions.
 
@@ -36,7 +37,7 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options, global::System.Threading.CancellationToken cancellation = default)
         {
             // lowered renderer
         }
@@ -80,11 +81,11 @@ placeholder, preserving the caller's non-generic render options.
 The renderer receives `RenderingOptions<TModel>`, so the lowerer knows the model type before
 building the syntax tree. See [source-generator input](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
 
-The render body starts by creating an `HtmlWriter` for UTF-8 markup that leaves
-the output stream open. The render options select indented or compact formatting:
+The render body passes the invocation token to an `HtmlWriter` that writes UTF-8
+markup and leaves the output stream open. The render options select formatting.
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
+using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
 {
     Formatting = __pug_options.PrettyPrint
         ? global::System.Xml.Formatting.Indented
@@ -106,15 +107,28 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
+using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
 {
     Formatting = __pug_options.PrettyPrint
         ? global::System.Xml.Formatting.Indented
         : global::System.Xml.Formatting.None
 };
-global::System.String Title = __pug_options.Model.Title;
-global::System.Int32 Count = __pug_options.Model.Count;
+try
+{
+    global::System.String Title = __pug_options.Model.Title;
+    global::System.Int32 Count = __pug_options.Model.Count;
+    // lowered template body
+}
+catch
+{
+    __pug_htmlWriter.Abort();
+    throw;
+}
 ```
+
+Writer disposal completes successful output and checks cancellation. On a body
+failure, `Abort` discards buffered output before disposal and preserves the original
+exception. The following construct examples omit this shared scaffolding.
 
 Expressions can use `Title` and `Count` within their lexical scope without a
 `Data` qualifier. This gives JavaScript's `with` convenience with normal C# name
@@ -223,7 +237,7 @@ div Text content
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Text content");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Text content" });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -239,7 +253,7 @@ div= expression
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)expression);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)expression });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -256,7 +270,7 @@ div!= expression
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object?)expression);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object?)expression });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -275,8 +289,8 @@ div Text #{expression} and !{trustedMarkup}
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Text ", (object?)expression, (object?)" and ");
-    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object?)trustedMarkup);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Text ", (object?)expression, (object?)" and " });
+    global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object?)trustedMarkup });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -297,10 +311,10 @@ div
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Some text ", (object?)expression);
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Some text ", (object?)expression });
     __pug_htmlWriter.WriteStartElement("br");
     __pug_htmlWriter.WriteEndElement();
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Suffix");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Suffix" });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -319,7 +333,7 @@ div.
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Some text ", (object?)expression, (object?)"\nSuffix");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Some text ", (object?)expression, (object?)"\nSuffix" });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -354,7 +368,7 @@ div({...attributes})
 
 ```csharp
 __pug_htmlWriter.WriteStartElement("div");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem(attributes));
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem(attributes) });
 {
     // ...child output...
 }
@@ -362,7 +376,7 @@ __pug_htmlWriter.WriteFullEndElement();
 ```
 
 For `{!...attributes}`, the generated call is
-`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem(attributes, false));`.
+`global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem(attributes, false) });`.
 
 ### Quoted attribute names
 
@@ -380,9 +394,9 @@ The generated item uses the valueless constructor:
 
 ```csharp
 __pug_htmlWriter.WriteStartElement("button");
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem("{...props}"));
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("{...props}") });
 {
-    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Submit");
+    global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Submit" });
 }
 __pug_htmlWriter.WriteFullEndElement();
 ```
@@ -411,12 +425,15 @@ string attrValue = "xyz";
 __pug_htmlWriter.WriteStartElement("div");
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    new global::Pug.Runtime.AttributeItem("class", "class-1", false),
-    new global::Pug.Runtime.AttributeItem("id", "identifier", false),
-    new global::Pug.Runtime.AttributeItem("class", classes),
-    new global::Pug.Runtime.AttributeItem("style", styles),
-    new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
-    new global::Pug.Runtime.AttributeItem("disabled"));
+    new global::Pug.Runtime.AttributeItem[]
+    {
+        new global::Pug.Runtime.AttributeItem("class", "class-1", false),
+        new global::Pug.Runtime.AttributeItem("id", "identifier", false),
+        new global::Pug.Runtime.AttributeItem("class", classes),
+        new global::Pug.Runtime.AttributeItem("style", styles),
+        new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
+        new global::Pug.Runtime.AttributeItem("disabled")
+    });
 {
     // ...child output...
 }
@@ -443,10 +460,13 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    new global::Pug.Runtime.AttributeItem("class", "class-1", false),
-    new global::Pug.Runtime.AttributeItem(defaults),
-    new global::Pug.Runtime.AttributeItem("class", arrayClasses),
-    new global::Pug.Runtime.AttributeItem(overrides, false));
+    new global::Pug.Runtime.AttributeItem[]
+    {
+        new global::Pug.Runtime.AttributeItem("class", "class-1", false),
+        new global::Pug.Runtime.AttributeItem(defaults),
+        new global::Pug.Runtime.AttributeItem("class", arrayClasses),
+        new global::Pug.Runtime.AttributeItem(overrides, false)
+    });
 ```
 
 ### Style
@@ -469,9 +489,12 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    new global::Pug.Runtime.AttributeItem(defaults),
-    new global::Pug.Runtime.AttributeItem("style", styles),
-    new global::Pug.Runtime.AttributeItem(overrides, false));
+    new global::Pug.Runtime.AttributeItem[]
+    {
+        new global::Pug.Runtime.AttributeItem(defaults),
+        new global::Pug.Runtime.AttributeItem("style", styles),
+        new global::Pug.Runtime.AttributeItem(overrides, false)
+    });
 ```
 
 ### Regular attribute resolution
@@ -518,10 +541,13 @@ global::System.Collections.Generic.Dictionary<global::System.String, global::Sys
 
 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(
     __pug_htmlWriter,
-    new global::Pug.Runtime.AttributeItem(defaults),
-    new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
-    new global::Pug.Runtime.AttributeItem(overrides, false),
-    new global::Pug.Runtime.AttributeItem("attr-2", "raw", false));
+    new global::Pug.Runtime.AttributeItem[]
+    {
+        new global::Pug.Runtime.AttributeItem(defaults),
+        new global::Pug.Runtime.AttributeItem("attr-1", attrValue),
+        new global::Pug.Runtime.AttributeItem(overrides, false),
+        new global::Pug.Runtime.AttributeItem("attr-2", "raw", false)
+    });
 ```
 
 ### Unescaped regular attribute
@@ -533,7 +559,7 @@ div(attr-1!=attrValue)
 ```
 
 ```csharp
-global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false));
+global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("attr-1", attrValue, false) });
 ```
 
 ## Filters
@@ -655,7 +681,7 @@ foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
 {
     __pug_htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)value);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)value });
     }
     __pug_htmlWriter.WriteFullEndElement();
 }
@@ -682,7 +708,7 @@ foreach (string value in global::Pug.Runtime.IEnumerableExtensions.Each<string>(
 
     __pug_htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)value);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)value });
     }
     __pug_htmlWriter.WriteFullEndElement();
 }
@@ -691,7 +717,7 @@ if (!__pug_hasValues_0)
 {
     __pug_htmlWriter.WriteStartElement("p");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"No values");
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"No values" });
     }
     __pug_htmlWriter.WriteFullEndElement();
 }
@@ -784,7 +810,7 @@ switch (role)
     {
         __pug_htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Administrator");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Administrator" });
         }
         __pug_htmlWriter.WriteFullEndElement();
         break;
@@ -794,7 +820,7 @@ switch (role)
     {
         __pug_htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"User");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"User" });
         }
         __pug_htmlWriter.WriteFullEndElement();
         break;
@@ -804,7 +830,7 @@ switch (role)
     {
         __pug_htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"Guest");
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"Guest" });
         }
         __pug_htmlWriter.WriteFullEndElement();
         break;
@@ -853,7 +879,9 @@ The parser rejects `block` as a parameter name. Every generated signature ends
 with an optional `MixinBlock`, so no analysis of `block` usage is needed. Its default
 value means no indented caller content; otherwise it wraps the caller-block callback.
 Calls use the named `block` argument, allowing omitted optional parameters and
-reordered named arguments.
+reordered named arguments. Mixins and caller blocks capture `cancellation` from
+the containing renderer when template code uses it; no extra parameter is emitted.
+User declarations may shadow that name according to normal C# scope rules.
 
 ### Declaration and call
 
@@ -873,7 +901,7 @@ async global::System.Threading.Tasks.ValueTask mixinName(string param_1, int par
 {
     __pug_htmlWriter.WriteStartElement("div");
     {
-        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)param_1);
+        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)param_1 });
     }
     __pug_htmlWriter.WriteFullEndElement();
 }
@@ -911,7 +939,7 @@ async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug
     {
         __pug_htmlWriter.WriteStartElement("h2");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)title);
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)title });
         }
         __pug_htmlWriter.WriteFullEndElement();
 
@@ -923,7 +951,7 @@ async global::System.Threading.Tasks.ValueTask wrapper(string title, global::Pug
         {
             __pug_htmlWriter.WriteStartElement("p");
             {
-                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)"No content");
+                global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)"No content" });
             }
             __pug_htmlWriter.WriteFullEndElement();
         }
@@ -939,7 +967,7 @@ await wrapper(
     {
         __pug_htmlWriter.WriteStartElement("p");
         {
-            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object?)await GetBodyAsync());
+            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object?)await GetBodyAsync() });
         }
         __pug_htmlWriter.WriteFullEndElement();
     }));

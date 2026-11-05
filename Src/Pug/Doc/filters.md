@@ -17,12 +17,19 @@ PugJS filters run at compile time and receive their blocks as literal text, so
 `#{variable}` is not evaluated and dynamic content or options are unsupported.
 PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
-becomes Boolean `true`.
+becomes Boolean `true`. Repeated argument names are allowed, including in
+filtered includes. All entries are passed to the filter in source order; the
+filter implementation decides whether to accept, combine, or reject duplicates.
 
 Register an `AsyncFilterDelegate` that returns `ValueTask<string>`. Filters run
 asynchronously and return trusted markup, which is written without
 HTML escaping. Filters are responsible for handling untrusted input safely.
 Invoking an unregistered filter throws `KeyNotFoundException`.
+
+Filters receive a `FilterRequest` and the current render's cancellation token.
+`request.Content` contains the complete filter body, and `request.Arguments` is an
+`IReadOnlyList<KeyValuePair<string, object?>>` of evaluated arguments in source
+order. Both are empty when omitted.
 
 ## Filtered includes
 
