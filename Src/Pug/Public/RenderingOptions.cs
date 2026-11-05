@@ -4,7 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Immutable;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace Pug
 {
@@ -20,16 +21,29 @@ namespace Pug
     /// </example>
     public record RenderingOptions
     {
+        private static readonly ReadOnlyDictionary<string, AsyncFilterDelegate> s_emptyFilters = new
+        (
+            new Dictionary<string, AsyncFilterDelegate>(0, StringComparer.OrdinalIgnoreCase)
+        );
+
         /// <summary>
-        /// Gets the case-insensitive registry of filters available to the template.
+        /// Gets or initializes the registry of filters available to the template.
         /// </summary>
-        /// <remarks>The default registry is empty.</remarks>
+        /// <remarks>The default registry is empty. Rendering uses the assigned dictionary and its key comparer directly.</remarks>
+        /// <example>
+        /// <code>
+        /// RenderingOptions options = new()
+        /// {
+        ///     Filters = new Dictionary&lt;string, AsyncFilterDelegate&gt;(StringComparer.OrdinalIgnoreCase) { ["markdown"] = RenderMarkdownAsync }
+        /// };
+        /// </code>
+        /// </example>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-        public ImmutableDictionary<string, AsyncFilterDelegate> Filters
+        public IReadOnlyDictionary<string, AsyncFilterDelegate> Filters
         {
             get;
             init => field = value ?? throw new ArgumentNullException(nameof(value));
-        } = ImmutableDictionary.Create<string, AsyncFilterDelegate>(StringComparer.OrdinalIgnoreCase);
+        } = s_emptyFilters;
 
         /// <summary>
         /// Gets or initializes a value indicating whether rendered markup is indented.
@@ -78,18 +92,40 @@ namespace Pug
             /// <param name="filterName">The case-insensitive name used to invoke the filter from a template.</param>
             /// <param name="filterDelegate">The filter implementation.</param>
             /// <returns>A copy of the rendering options containing the registered filter.</returns>
+            /// <remarks>The new registry uses ordinal case-insensitive names and is independent of the source dictionary.</remarks>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
-            /// <exception cref="ArgumentException">A filter with the same name and a different implementation is already registered.</exception>
+            /// <exception cref="ArgumentException">Two names match case-insensitively but refer to different filter implementations.</exception>
             public TOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
             {
+                if (filterName is null)
+                    throw new ArgumentNullException(nameof(filterName));
+
+                if (filterDelegate is null)
+                    throw new ArgumentNullException(nameof(filterDelegate));
+
+                Dictionary<string, AsyncFilterDelegate> entries = new
+                (
+                    options.Filters.Count + 1,
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in options.Filters)
+                    Register(entries, entry.Key, entry.Value);
+
+                Register(entries, filterName, filterDelegate);
+
                 return options with
                 {
-                    Filters = options.Filters.Add
-                    (
-                        filterName ?? throw new ArgumentNullException(nameof(filterName)),
-                        filterDelegate ?? throw new ArgumentNullException(nameof(filterDelegate))
-                    )
+                    Filters = new ReadOnlyDictionary<string, AsyncFilterDelegate>(entries)
                 };
+
+                static void Register(Dictionary<string, AsyncFilterDelegate> entries, string name, AsyncFilterDelegate filter)
+                {
+                    if (entries.TryGetValue(name, out AsyncFilterDelegate? existing) && existing == filter)
+                        return;
+
+                    entries.Add(name, filter);
+                }
             }
         }
     }

@@ -103,7 +103,7 @@ Pug.PugTemplateAttribute.PugTemplateAttribute(string! path, string! memberName) 
 Pug.AsyncRenderDelegate
 Pug.AsyncRenderDelegate<TModel>
 Pug.RenderingOptions
-Pug.RenderingOptions.Filters.get -> System.Collections.Immutable.ImmutableDictionary<string!, Pug.AsyncFilterDelegate!>!
+Pug.RenderingOptions.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Pug.AsyncFilterDelegate!>!
 Pug.RenderingOptions.Filters.init -> void
 Pug.RenderingOptions.PrettyPrint.get -> bool
 Pug.RenderingOptions.PrettyPrint.init -> void

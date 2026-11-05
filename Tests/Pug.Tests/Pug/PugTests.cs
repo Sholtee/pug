@@ -124,5 +124,21 @@ namespace Pug.Tests
             string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";
             Assert.That(actual, Is.EqualTo(expected));
         }
+
+        [Test]
+        public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry()
+        {
+            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText(":markdown\n:MARKDOWN")
+                .RenderDelegate!;
+            Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal);
+            RenderingOptions options = new() { Filters = filters };
+            filters["markdown"] = static (_, _) => new ValueTask<string>("first");
+            filters["MARKDOWN"] = static (_, _) => new ValueTask<string>("second");
+
+            string actual = await template.RenderStringAsync(options).ConfigureAwait(false);
+
+            Assert.That(actual, Is.EqualTo("firstsecond"));
+        }
     }
 }
