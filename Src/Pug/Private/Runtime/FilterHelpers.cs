@@ -30,11 +30,9 @@ namespace Pug.Runtime
                     string.Format(Resources.Culture, Resources.FilterHelpers_FilterNotFound, name)
                 );
 
-            htmlWriter.CancellationToken.ThrowIfCancellationRequested();
             htmlWriter.WriteRaw
             (
-                await filter(request, htmlWriter.CancellationToken)
-                    .ConfigureAwait(false)
+                await filter(request, htmlWriter.CancellationToken).ConfigureAwait(false)
             );
         }
 

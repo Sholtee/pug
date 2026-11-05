@@ -144,7 +144,10 @@ namespace Pug.SourceGeneration
         {
             // Cache metadata independently; only the presence of a lowered implementation matters.
             IncrementalValueProvider<bool> needsMetadata = generations
-                .Select(static (items, _) => items.Values.Any(static item => item.IsLowered))
+                .Select
+                (
+                    static (items, _) => items.Values.Any(static item => item.IsLowered)
+                )
                 .WithTrackingName("CatalogMetadata");
 
             context.RegisterSourceOutput

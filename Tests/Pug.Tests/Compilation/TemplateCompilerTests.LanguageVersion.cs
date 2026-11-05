@@ -47,6 +47,36 @@ namespace Pug.Compilation.Tests
             Assert.That(html, Is.EqualTo(expected));
         }
 
+        // Generated helper calls must compile before collection params were introduced in C# 13.
+        [TestCase("8.0")]
+        [TestCase("12.0")]
+        [TestCase("13.0")]
+        public static async Task CompileText_ShouldRenderRuntimeHelperCallsAcrossLanguageVersions(string languageVersion)
+        {
+            TemplateCompiler compiler = new
+            (
+                TestCompilationOptions.Default with
+                {
+                    LanguageVersion = languageVersion
+                }
+            );
+            CompilationResult result = compiler.CompileText
+            (
+                "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
+            );
+
+            Assert.That(result.IsSuccess, Is.True);
+
+            string html = await result.RenderDelegate!
+                .RenderStringAsync
+                (
+                    new RenderingOptions()
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p title=\"&lt;value&gt;\">Before &lt;value&gt; after <value></p>"));
+        }
+
         [Test]
         public static async Task CompileText_DefaultLanguageVersionShouldSupportModernSyntax()
         {

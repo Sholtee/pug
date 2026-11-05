@@ -210,12 +210,15 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(defaults),
-                    new("id", "explicit"),
-                    new(overrides),
-                    new("title", "final"))
+                    xmlWriter => xmlWriter.WriteAttributes
+                    (
+                        new AttributeItem(defaults),
+                        new AttributeItem("id", "explicit"),
+                        new AttributeItem(overrides),
+                        new AttributeItem("title", "final")
+                    )
                 ),
                 Is.EqualTo("<element data-base=\"base\" id=\"spread\" data-extra=\"extra\" title=\"final\" />")
             );
@@ -232,7 +235,7 @@ namespace Pug.Runtime.Tests
                 Render(xmlWriter => xmlWriter.WriteAttributes
                 (
                     new AttributeItem("title", c_unsafeValue, !mustEscape),
-                    new("title", c_unsafeValue, mustEscape)
+                    new AttributeItem("title", c_unsafeValue, mustEscape)
                 )),
                 Is.EqualTo(expected)
             );
@@ -245,11 +248,14 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem("class", "explicit-class"),
-                    new(spread)
-                )),
+                    xmlWriter => xmlWriter.WriteAttributes
+                    (
+                        new AttributeItem("class", "explicit-class"),
+                        new AttributeItem(spread)
+                    )
+                ),
                 Is.EqualTo("<element class=\"explicit-class spread-class\" />")
             );
         }
@@ -261,11 +267,21 @@ namespace Pug.Runtime.Tests
 
             Assert.That
             (
-                Render(xmlWriter => xmlWriter.WriteAttributes
+                Render
                 (
-                    new AttributeItem(spread),
-                    new("style", new Dictionary<string, object> { ["width"] = "1px" })
-                )),
+                    xmlWriter => xmlWriter.WriteAttributes
+                    (
+                        new AttributeItem(spread),
+                        new AttributeItem
+                        (
+                            "style",
+                            new Dictionary<string, object>
+                            {
+                                ["width"] = "1px"
+                            }
+                        )
+                    )
+                ),
                 Is.EqualTo("<element style=\"display:block;width:1px;\" />")
             );
         }
@@ -305,6 +321,52 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
+        public static void WriteContent_ShouldAcceptReadOnlyLists()
+        {
+            Assert.That
+            (
+                Render
+                (
+                    writer => HtmlWriterExtensions.WriteContent
+                    (
+                        writer,
+                        new List<object?>
+                        {
+                            "before ",
+                            null,
+                            "<escaped>",
+                            '!'
+                        }
+                    )
+                ),
+                Is.EqualTo("<element>before &lt;escaped&gt;!</element>")
+            );
+        }
+
+        [Test]
+        public static void WriteTrustedContent_ShouldAcceptReadOnlyLists()
+        {
+            Assert.That
+            (
+                Render
+                (
+                    writer => HtmlWriterExtensions.WriteTrustedContent
+                    (
+                        writer,
+                        new List<object?>
+                        {
+                            "<strong>",
+                            null,
+                            42,
+                            "</strong>"
+                        }
+                    )
+                ),
+                Is.EqualTo("<element><strong>42</strong></element>")
+            );
+        }
+
+        [Test]
         public static void WriteAttributes_ShouldMergeStyleFragmentsAndDictionaryEntries()
         {
             string style = Render
@@ -312,8 +374,15 @@ namespace Pug.Runtime.Tests
                 xmlWriter => xmlWriter.WriteAttributes
                 (
                     new AttributeItem("style", "color:red"),
-                    new("style", new Dictionary<string, object> { ["display"] = "block" }),
-                    new("style", "width:1px;")
+                    new AttributeItem
+                    (
+                        "style",
+                        new Dictionary<string, object>
+                        {
+                            ["display"] = "block"
+                        }
+                    ),
+                    new AttributeItem("style", "width:1px;")
                 )
             );
 
@@ -328,7 +397,7 @@ namespace Pug.Runtime.Tests
                 Render(xmlWriter => xmlWriter.WriteAttributes
                 (
                     new AttributeItem("style", "color:red"),
-                    new("style", "display:block")
+                    new AttributeItem("style", "display:block")
                 )),
                 Is.EqualTo("<element style=\"color:red;display:block\" />")
             );
@@ -342,7 +411,7 @@ namespace Pug.Runtime.Tests
                 Render(xmlWriter => xmlWriter.WriteAttributes
                 (
                     new AttributeItem("style", "  "),
-                    new("style", "display:block"))
+                    new AttributeItem("style", "display:block"))
                 ),
                 Is.EqualTo("<element style=\"  display:block\" />")
             );

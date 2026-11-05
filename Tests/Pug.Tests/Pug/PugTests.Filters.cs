@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -29,20 +30,24 @@ namespace Pug.Tests
             new("verbatim", Verbatim)
         ];
 
-        private static ValueTask<string> CData(string content, IReadOnlyDictionary<string, object?> _) => new($"<![CDATA[{content}]]>");
+        private static ValueTask<string> CData(FilterRequest request, CancellationToken cancellationToken) => new($"<![CDATA[{request.Content}]]>");
 
-        private static ValueTask<string> Custom(string content, IReadOnlyDictionary<string, object?> arguments)
+        private static ValueTask<string> Custom(FilterRequest request, CancellationToken cancellationToken)
         {
-            Assert.Multiple
+            Assert.That
             (
-                () =>
-                {
-                    Assert.That(arguments["opt"], Is.EqualTo("val"));
-                    Assert.That(arguments["num"], Is.EqualTo(2));
-                }
+                request.Arguments,
+                Is.EqualTo
+                (
+                    new KeyValuePair<string, object?>[]
+                    {
+                        new("opt", "val"),
+                        new("num", 2)
+                    }
+                )
             );
 
-            return new($"BEGIN{content}END");
+            return new($"BEGIN{request.Content}END");
         }
 
         private static string FormatArgumentValue(object? value) => value switch
@@ -53,20 +58,30 @@ namespace Pug.Tests
         };
 
         [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "The filter intentionally verifies lowercase output.")]
-        private static ValueTask<string> Lowercase(string content, IReadOnlyDictionary<string, object?> _) => new(content.ToLowerInvariant());
+        private static ValueTask<string> Lowercase(FilterRequest request, CancellationToken cancellationToken) => new(request.Content.ToLowerInvariant());
 
-        private static ValueTask<string> Repeat(string content, IReadOnlyDictionary<string, object?> arguments) => new
+        private static ValueTask<string> Repeat(FilterRequest request, CancellationToken cancellationToken) => new
         (
-            string.Concat(Enumerable.Repeat(content, Convert.ToInt32(arguments["count"], CultureInfo.InvariantCulture)))
+            string.Concat
+            (
+                Enumerable.Repeat
+                (
+                    request.Content,
+                    Convert.ToInt32
+                    (
+                        request.Arguments.Single(static argument => argument.Key == "count").Value,
+                        CultureInfo.InvariantCulture
+                    )
+                )
+            )
         );
 
-        private static ValueTask<string> RenderArguments(string _, IReadOnlyDictionary<string, object?> arguments) => new
+        private static ValueTask<string> RenderArguments(FilterRequest request, CancellationToken cancellationToken) => new
         (
             string.Join
             (
                 "|",
-                arguments
-                    .OrderBy(static argument => argument.Key, StringComparer.Ordinal)
+                request.Arguments
                     .Select
                     (
                         static argument => $"{argument.Key}:{argument.Value?.GetType().Name ?? "null"}={FormatArgumentValue(argument.Value)}"
@@ -77,20 +92,22 @@ namespace Pug.Tests
         private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : RenderingOptions =>
             s_filters.Aggregate(options, static (current, filter) => current.WithFilter(filter.Key, filter.Value));
 
-        private static ValueTask<string> Uppercase(string content, IReadOnlyDictionary<string, object?> _) => new(content.ToUpperInvariant());
+        private static ValueTask<string> Uppercase(FilterRequest request, CancellationToken cancellationToken) => new(request.Content.ToUpperInvariant());
 
-        private static ValueTask<string> Verbatim(string content, IReadOnlyDictionary<string, object?> _) => new(content);
+        private static ValueTask<string> Verbatim(FilterRequest request, CancellationToken cancellationToken) => new(request.Content);
 
-        private static async ValueTask<string> UppercaseAsync(string content, IReadOnlyDictionary<string, object?> _)
+        private static async ValueTask<string> UppercaseAsync(FilterRequest request, CancellationToken cancellationToken)
         {
             await Task.Yield();
-            return content.ToUpperInvariant();
+            return request.Content.ToUpperInvariant();
         }
 
-        private static ValueTask<string> Wrap(string content, IReadOnlyDictionary<string, object?> arguments)
+        private static ValueTask<string> Wrap(FilterRequest request, CancellationToken cancellationToken)
         {
-            string tag = (string) arguments["tag"]!;
-            return new ValueTask<string>($"<{tag}>{content}</{tag}>");
+            string tag = (string) request.Arguments
+                .Single(static argument => argument.Key == "tag")
+                .Value!;
+            return new ValueTask<string>($"<{tag}>{request.Content}</{tag}>");
         }
     }
 }

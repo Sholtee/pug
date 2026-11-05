@@ -9,14 +9,22 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_B3A593E25D954382E1083137E50F0330410B4C9FC23A028FB2DE11D0FC35314B
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Tests.PageData> __pug_options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Tests.PageData> __pug_options, global::System.Threading.CancellationToken cancellation = default)
         {
-            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            string Title = __pug_options.Model.Title;
-            __pug_htmlWriter.WriteDocType("html", null, null, null);
+            try
+            {
+                string Title = __pug_options.Model.Title;
+                __pug_htmlWriter.WriteDocType("html", null, null, null);
+            }
+            catch
+            {
+                __pug_htmlWriter.Abort();
+                throw;
+            }
         }
     }
 }

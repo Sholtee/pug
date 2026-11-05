@@ -1,2 +1,2 @@
 htmlWriter.WriteContent("manual");
-global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, (object? )("generated"));
+global::Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(__pug_htmlWriter, new global::System.Object[] { (object? )("generated") });

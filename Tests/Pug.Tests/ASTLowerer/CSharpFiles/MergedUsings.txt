@@ -11,54 +11,56 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/MergedUsings.pug")]
     internal static class Template_1AE3D158A10572D7B06FA519F779F697
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Compilation.Tests.TemplateData> __pug_options)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Compilation.Tests.TemplateData> __pug_options, global::System.Threading.CancellationToken cancellation = default)
         {
-            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output)
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
-            global::System.String Title = __pug_options.Model.Title;
-            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Model.Products;
-            global::System.Collections.IDictionary Attributes = __pug_options.Model.Attributes;
-            global::System.Boolean IsAuthenticated = __pug_options.Model.IsAuthenticated;
-            global::System.Boolean IsAdmin = __pug_options.Model.IsAdmin;
-            global::System.String ElementName = __pug_options.Model.ElementName;
-            global::System.String TrustedHtml = __pug_options.Model.TrustedHtml;
-            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Model.Body;
-            async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
+            try
             {
-                __pug_htmlWriter.WriteStartElement("section");
+                global::System.String Title = __pug_options.Model.Title;
+                global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Model.Products;
+                global::System.Collections.IDictionary Attributes = __pug_options.Model.Attributes;
+                global::System.Boolean IsAuthenticated = __pug_options.Model.IsAuthenticated;
+                global::System.Boolean IsAdmin = __pug_options.Model.IsAdmin;
+                global::System.String ElementName = __pug_options.Model.ElementName;
+                global::System.String TrustedHtml = __pug_options.Model.TrustedHtml;
+                global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Model.Body;
+                async global::System.Threading.Tasks.ValueTask summary(string heading, int count, global::Pug.Runtime.MixinBlock block = default)
                 {
-                    __pug_htmlWriter.WriteStartElement("h1");
+                    __pug_htmlWriter.WriteStartElement("section");
                     {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )(
+                        __pug_htmlWriter.WriteStartElement("h1");
+                        {
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
 
 #line (6, 9) - (6, 39) "MergedUsingsMixin.pug"
 await Task.FromResult(heading)
 #line default
 #line hidden
 
-                        ));
-                    }
+                            ) });
+                        }
 
-                    __pug_htmlWriter.WriteFullEndElement();
-                    __pug_htmlWriter.WriteStartElement("p");
-                    {
-                        global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, (object? )(
+                        __pug_htmlWriter.WriteFullEndElement();
+                        __pug_htmlWriter.WriteStartElement("p");
+                        {
+                            global::Pug.Runtime.HtmlWriterExtensions.WriteContent(__pug_htmlWriter, new global::System.Object[] { (object? )(
 
 #line (7, 8) - (7, 58) "MergedUsingsMixin.pug"
 count.ToString("N0", CultureInfo.InvariantCulture)
 #line default
 #line hidden
 
-                        ));
+                            ) });
+                        }
+
+                        __pug_htmlWriter.WriteFullEndElement();
                     }
 
                     __pug_htmlWriter.WriteFullEndElement();
                 }
-
-                __pug_htmlWriter.WriteFullEndElement();
-            }
 
 #line (6, 3) - (6, 49) "MergedUsings.pug"
 StringBuilder title = new StringBuilder(Title)
@@ -67,21 +69,27 @@ StringBuilder title = new StringBuilder(Title)
 #line hidden
 
 
-            await summary(
+                await summary(
 
 #line (7, 10) - (7, 68) "MergedUsings.pug"
 await Task.FromResult(title.Append(" catalog").ToString())
 #line default
 #line hidden
 
-            ,
+                ,
 
 #line (7, 70) - (7, 84) "MergedUsings.pug"
 Products.Count
 #line default
 #line hidden
 
-            );
+                );
+            }
+            catch
+            {
+                __pug_htmlWriter.Abort();
+                throw;
+            }
         }
     }
 }
