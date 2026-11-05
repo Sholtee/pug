@@ -46,27 +46,24 @@ namespace Pug.Compilation
         /// <summary>
         /// Creates the C# compilation shared by diagnostics queries and emission.
         /// </summary>
-        public static CSharpCompilation CreateCompilation(CompilationUnitSyntax compilationUnit, string assemblyName, IEnumerable<MetadataReference> references, CSharpParseOptions? parseOptions)
-        {
-            SyntaxTree syntaxTree = CSharpSyntaxTree.Create
-            (
-                compilationUnit,
-                parseOptions ?? CSharpParseOptions.Latest,
-                path: $"{assemblyName}.g.cs"
-            );
-
-            return CSharpCompilation.Create
-            (
-                assemblyName,
-                [syntaxTree],
-                references,
-                new CSharpCompilationOptions
+        public static CSharpCompilation CreateCompilation(CompilationUnitSyntax compilationUnit, string assemblyName, IEnumerable<MetadataReference> references, CSharpParseOptions? parseOptions) => CSharpCompilation.Create
+        (
+            assemblyName,
+            [
+                CSharpSyntaxTree.Create
                 (
-                    OutputKind.DynamicallyLinkedLibrary,
-                    optimizationLevel: OptimizationLevel.Release
+                    compilationUnit,
+                    parseOptions ?? CSharpParseOptions.Latest,
+                    path: $"{assemblyName}.g.cs"
                 )
-            );
-        }
+            ],
+            references,
+            new CSharpCompilationOptions
+            (
+                OutputKind.DynamicallyLinkedLibrary,
+                optimizationLevel: OptimizationLevel.Release
+            )
+        );
 
         /// <summary>
         /// Collects syntax, declaration, and binding diagnostics without emitting an assembly.
