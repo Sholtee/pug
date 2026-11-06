@@ -120,6 +120,7 @@ static Pug.Compilation.TemplateCompilerExtensions.CompileText<TModel>(this Pug.C
 static Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics<TModel>(this Pug.Compilation.TemplateCompiler! compiler, System.IO.Stream! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
 static Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
 static Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText<TModel>(this Pug.Compilation.TemplateCompiler! compiler, string! source, Pug.SourceDocument? document = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Pug.Compilation.TemplateDiagnostics!
+static Pug.RenderOptions.Default.get -> Pug.RenderOptions!
 static Pug.RenderOptions.operator !=(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptions.operator ==(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptionsExtensions.WithFilter(this Pug.RenderOptions! options, string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> Pug.RenderOptions!
