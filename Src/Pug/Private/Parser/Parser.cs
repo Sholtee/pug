@@ -18,16 +18,6 @@ namespace Pug.Parser
     using Properties;
 
     /// <summary>
-    /// Identifies the lexer text mode consumed by an output sequence.
-    /// </summary>
-    internal enum TextMode
-    {
-        Inline,
-        InterpolatedTag,
-        Pipeless
-    }
-
-    /// <summary>
     /// Parses a composed token stream into the PUG document representation.
     /// </summary>
     internal sealed class Parser
