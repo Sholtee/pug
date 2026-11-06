@@ -15,9 +15,18 @@ namespace Pug.Tests
     internal sealed class RenderOptionsTests
     {
         [Test]
-        public static void Filters_ShouldBeEmptyByDefault()
+        public static void Default_ShouldReturnSharedInstance()
         {
-            Assert.That(new RenderOptions().Filters, Is.Empty);
+            Assert.That(RenderOptions.Default, Is.SameAs(RenderOptions.Default));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void Filters_ShouldBeEmptyByDefault(bool useSharedDefault)
+        {
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
+
+            Assert.That(options.Filters, Is.Empty);
         }
 
         [Test]
@@ -29,16 +38,20 @@ namespace Pug.Tests
             }
         );
 
-        [Test]
-        public static void PrettyPrint_ShouldBeDisabledByDefault()
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void PrettyPrint_ShouldBeDisabledByDefault(bool useSharedDefault)
         {
-            Assert.That(new RenderOptions().PrettyPrint, Is.False);
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
+
+            Assert.That(options.PrettyPrint, Is.False);
         }
 
-        [Test]
-        public static void WithFilter_ShouldAddFilterWithoutMutatingOriginalOptions()
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void WithFilter_ShouldAddFilterWithoutMutatingOriginalOptions(bool useSharedDefault)
         {
-            RenderOptions options = new();
+            RenderOptions options = useSharedDefault ? RenderOptions.Default : new();
             AsyncFilterDelegate filter = static _ => new ValueTask<string>(string.Empty);
 
             RenderOptions updatedOptions = options.WithFilter("markdown", filter);
@@ -47,6 +60,7 @@ namespace Pug.Tests
             (
                 () =>
                 {
+                    Assert.That(updatedOptions, Is.Not.SameAs(options));
                     Assert.That(options.Filters, Is.Empty);
                     Assert.That(updatedOptions.Filters["markdown"], Is.SameAs(filter));
                 }

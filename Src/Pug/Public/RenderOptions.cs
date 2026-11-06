@@ -16,7 +16,7 @@ namespace Pug
     /// </summary>
     /// <example>
     /// <code>
-    /// RenderOptions options = new();
+    /// RenderOptions options = RenderOptions.Default;
     /// options = options.WithFilter("markdown", RenderMarkdownAsync);
     /// await render(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, options);
     /// </code>
@@ -54,6 +54,20 @@ namespace Pug
         /// The default is <see langword="false"/>. Indentation may introduce significant whitespace between elements.
         /// </remarks>
         public bool PrettyPrint { get; init; }
+
+        /// <summary>
+        /// Gets the shared default rendering settings.
+        /// </summary>
+        /// <remarks>
+        /// The default settings have an empty, read-only filter registry and disable pretty printing.
+        /// Use a <see langword="with"/> expression or the filter extension methods to create customized settings.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// RenderOptions options = RenderOptions.Default with { PrettyPrint = true };
+        /// </code>
+        /// </example>
+        public static RenderOptions Default { get; } = new();
     }
 
     /// <summary>
