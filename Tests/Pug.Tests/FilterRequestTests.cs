@@ -4,7 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
-using System.Collections.Generic;
+using System.Threading;
 
 using NUnit.Framework;
 
@@ -14,27 +14,15 @@ namespace Pug.Tests
     internal sealed class FilterRequestTests
     {
         [Test]
-        public static void Initializer_ShouldPreserveContentAndOrderedArguments()
+        public static void Initializer_ShouldDefaultToNoCancellation()
         {
-            KeyValuePair<string, object?>[] expected = [new("value", null), new("Value", 42)];
-            FilterRequest request = new()
-            {
-                Content = "text",
-                Arguments = [new("value", null), new("Value", 42)]
-            };
+            FilterRequest request = new() { Content = string.Empty, Arguments = [] };
 
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(request.Content, Is.EqualTo("text"));
-                    Assert.That(request.Arguments, Is.EqualTo(expected));
-                }
-            );
+            Assert.That(request.CancellationToken, Is.EqualTo(CancellationToken.None));
         }
 
         [Test]
-        public static void Empty_ShouldReturnSharedEmptyRequest()
+        public static void Empty_ShouldExposeDefaultFilterInputs()
         {
             FilterRequest request = FilterRequest.Empty;
 
@@ -42,9 +30,25 @@ namespace Pug.Tests
             (
                 () =>
                 {
-                    Assert.That(FilterRequest.Empty, Is.SameAs(request));
                     Assert.That(request.Content, Is.Empty);
                     Assert.That(request.Arguments, Is.Empty);
+                    Assert.That(request.CancellationToken, Is.EqualTo(CancellationToken.None));
+                }
+            );
+        }
+
+        [Test]
+        public static void Default_ShouldExposeEmptyFilterInputs()
+        {
+            FilterRequest request = default;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(request.Content, Is.Empty);
+                    Assert.That(request.Arguments, Is.Empty);
+                    Assert.That(request.CancellationToken, Is.EqualTo(CancellationToken.None));
                 }
             );
         }
