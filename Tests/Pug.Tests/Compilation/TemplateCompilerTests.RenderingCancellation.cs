@@ -26,10 +26,10 @@ namespace Pug.Compilation.Tests
     internal static partial class TemplateCompilerTests
     {
         [Test]
-        public static void RenderAsync_ShouldObserveCancellationWhenCompletingEmptyUntypedTemplate()
+        public static void RenderAsync_ShouldObserveCancellationWhenCompletingEmptyTemplate()
         {
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText(string.Empty)
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>(string.Empty)
                 .RenderDelegate!;
             CancellationToken token = new(true);
             using MemoryStream output = new();
@@ -38,9 +38,13 @@ namespace Pug.Compilation.Tests
             (
                 () => render
                 (
-                    output,
-                    new RenderingOptions(),
-                    token
+                    new RenderRequest<EmptyModel>
+                    {
+                        Output = output,
+                        Model = EmptyModel.Instance,
+                        CancellationToken = token
+                    },
+                    new RenderOptions()
                 )
                 .AsTask()
             )!;
@@ -81,12 +85,13 @@ namespace Pug.Compilation.Tests
             (
                 () => render
                 (
-                    output,
-                    new RenderingOptions<IRenderCancellationModel>
+                    new RenderRequest<IRenderCancellationModel>
                     {
-                        Model = model.Object
+                        Output = output,
+                        Model = model.Object,
+                        CancellationToken = source.Token
                     },
-                    source.Token
+                    new RenderOptions()
                 )
                 .AsTask()
             )!;
@@ -144,11 +149,12 @@ namespace Pug.Compilation.Tests
             (
                 () => render
                 (
-                    output.Object,
-                    new RenderingOptions<IRenderCancellationModel>
+                    new RenderRequest<IRenderCancellationModel>
                     {
+                        Output = output.Object,
                         Model = model.Object
-                    }
+                    },
+                    new RenderOptions()
                 )
                 .AsTask()
             )!;
@@ -184,23 +190,28 @@ namespace Pug.Compilation.Tests
             filter
                 .Setup
                 (
-                    callback => callback
-                    (
-                        It.IsAny<FilterRequest>(),
-                        It.IsAny<CancellationToken>()
-                    )
+                    callback => callback(It.IsAny<FilterRequest>())
                 )
                 .Throws(expected);
-            RenderingOptions options = new RenderingOptions()
+            RenderOptions options = new RenderOptions()
                 .WithFilter("fail", filter.Object);
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText("p buffered\n:fail")
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p buffered\n:fail")
                 .RenderDelegate!;
             using MemoryStream output = new();
 
             InvalidOperationException actual = Assert.ThrowsAsync<InvalidOperationException>
             (
-                () => render(output, options).AsTask()
+                () => render
+                (
+                    new RenderRequest<EmptyModel>
+                    {
+                        Output = output,
+                        Model = EmptyModel.Instance,
+                    },
+                    options
+                )
+                .AsTask()
             )!;
 
             Assert.Multiple
@@ -235,14 +246,23 @@ namespace Pug.Compilation.Tests
                 )
                 .Throws(expected)
                 .Pass();
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText("section\n  - return;")
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("section\n  - return;")
                 .RenderDelegate!;
-            RenderingOptions options = new();
+            RenderOptions options = new();
 
             IOException actual = Assert.ThrowsAsync<IOException>
             (
-                () => render(output.Object, options).AsTask()
+                () => render
+                (
+                    new RenderRequest<EmptyModel>
+                    {
+                        Output = output.Object,
+                        Model = EmptyModel.Instance,
+                    },
+                    options
+                )
+                .AsTask()
             )!;
 
             Assert.That(actual, Is.SameAs(expected));
@@ -263,20 +283,21 @@ namespace Pug.Compilation.Tests
             );
         }
 
+        // Both renders share the compiled delegate, options, and filter. While the first awaits its
+        // filter result, the second completes successfully. Cancelling the first must still use its
+        // own token and discard its eventual result, leaving the second render's output intact.
         [Test]
-        public static async Task RenderAsync_ShouldIsolateConcurrentInvocationsUsingSharedOptionsAndFilter()
+        public static async Task RenderAsync_ShouldIsolateCancellationBetweenOverlappingInvocations()
         {
-            using CancellationTokenSource firstSource = new(), secondSource = new();
+            using CancellationTokenSource
+                firstSource = new(),
+                secondSource = new();
             TaskCompletionSource<string> pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Mock<AsyncFilterDelegate> filter = new(MockBehavior.Strict);
             filter
                 .Setup
                 (
-                    callback => callback
-                    (
-                        It.IsAny<FilterRequest>(),
-                        firstSource.Token
-                    )
+                    callback => callback(It.Is<FilterRequest>(request => request.CancellationToken == firstSource.Token))
                 )
                 .Returns
                 (
@@ -285,27 +306,41 @@ namespace Pug.Compilation.Tests
             filter
                 .Setup
                 (
-                    callback => callback
-                    (
-                        It.IsAny<FilterRequest>(),
-                        secondSource.Token
-                    )
+                    callback => callback(It.Is<FilterRequest>(request => request.CancellationToken == secondSource.Token))
                 )
                 .Returns
                 (
                     new ValueTask<string>("success")
                 );
-            RenderingOptions options = new RenderingOptions()
+            RenderOptions options = new RenderOptions()
                 .WithFilter("gate", filter.Object);
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText(":gate")
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>(":gate")
                 .RenderDelegate!;
             using MemoryStream firstOutput = new(), secondOutput = new();
 
-            Task first = render(firstOutput, options, firstSource.Token)
-                .AsTask();
-            await render(secondOutput, options, secondSource.Token)
-                .ConfigureAwait(false);
+            Task first = render
+            (
+                new RenderRequest<EmptyModel>
+                {
+                    Output = firstOutput,
+                    Model = EmptyModel.Instance,
+                    CancellationToken = firstSource.Token
+                },
+                options
+            )
+            .AsTask();
+            await render
+            (
+                new RenderRequest<EmptyModel>
+                {
+                    Output = secondOutput,
+                    Model = EmptyModel.Instance,
+                    CancellationToken = secondSource.Token
+                },
+                options
+            )
+            .ConfigureAwait(false);
 #if NET10_0_OR_GREATER
             await firstSource.CancelAsync()
                 .ConfigureAwait(false);
@@ -332,13 +367,14 @@ namespace Pug.Compilation.Tests
         public static async Task RenderAsync_ShouldExposeInvocationTokenToTemplateCode(string template)
         {
             using CancellationTokenSource source = new();
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText(template)
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>(template)
                 .RenderDelegate!;
 
             string html = await render.RenderStringAsync
             (
-                new RenderingOptions(),
+                EmptyModel.Instance,
+                new RenderOptions(),
                 source.Token
             )
             .ConfigureAwait(false);
@@ -349,13 +385,14 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task RenderAsync_ShouldAllowMixinParameterToShadowCancellation()
         {
-            AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText("mixin panel(int cancellation)\n  p= cancellation\n+panel(7)")
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("mixin panel(int cancellation)\n  p= cancellation\n+panel(7)")
                 .RenderDelegate!;
 
             string html = await render.RenderStringAsync
             (
-                new RenderingOptions()
+                EmptyModel.Instance,
+                new RenderOptions()
             )
             .ConfigureAwait(false);
 

@@ -47,7 +47,7 @@ namespace Pug.Runtime.Tests
             filter
                 .Setup
                 (
-                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
+                    callback => callback(It.IsAny<FilterRequest>())
                 )
                 .Returns
                 (
@@ -74,7 +74,7 @@ namespace Pug.Runtime.Tests
 
             filter.Verify
             (
-                callback => callback(It.Is<FilterRequest>(request => request.Content == expected), It.IsAny<CancellationToken>()),
+                callback => callback(It.Is<FilterRequest>(request => request.Content == expected)),
                 Times.Once
             );
         }
@@ -86,7 +86,7 @@ namespace Pug.Runtime.Tests
             filter
                 .Setup
                 (
-                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
+                    callback => callback(It.IsAny<FilterRequest>())
                 )
                 .Returns
                 (
@@ -117,21 +117,20 @@ namespace Pug.Runtime.Tests
             (
                 callback => callback
                 (
-                    It.Is<FilterRequest>(request => request.Arguments.SequenceEqual(args)),
-                    It.IsAny<CancellationToken>()
+                    It.Is<FilterRequest>(request => request.Arguments.SequenceEqual(args))
                 ),
                 Times.Once
             );
         }
 
         [Test]
-        public static async Task WriteAsync_ShouldReuseEmptyRequestWithoutContentOrArguments()
+        public static async Task WriteAsync_ShouldPassEmptyContentAndArgumentsForBareFilter()
         {
             Mock<AsyncFilterDelegate> filter = new();
             filter
                 .Setup
                 (
-                    callback => callback(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
+                    callback => callback(It.IsAny<FilterRequest>())
                 )
                 .Returns
                 (
@@ -146,8 +145,7 @@ namespace Pug.Runtime.Tests
             (
                 callback => callback
                 (
-                    It.Is<FilterRequest>(request => ReferenceEquals(request, FilterRequest.Empty)),
-                    It.IsAny<CancellationToken>()
+                    It.Is<FilterRequest>(request => request.Content == string.Empty && request.Arguments.Count == 0)
                 ),
                 Times.Once
             );
@@ -160,7 +158,7 @@ namespace Pug.Runtime.Tests
             filter
                 .Setup
                 (
-                    filter => filter(It.IsAny<FilterRequest>(), It.IsAny<CancellationToken>())
+                    filter => filter(It.IsAny<FilterRequest>())
                 )
                 .Returns
                 (
@@ -175,7 +173,7 @@ namespace Pug.Runtime.Tests
         }
 
         [Test]
-        public static async Task WriteAsync_ShouldForwardWriterCancellationToken()
+        public static async Task WriteAsync_ShouldForwardWriterCancellationToken([Values] bool empty)
         {
             using CancellationTokenSource source = new();
             Mock<AsyncFilterDelegate> filter = new();
@@ -184,8 +182,7 @@ namespace Pug.Runtime.Tests
                 (
                     callback => callback
                     (
-                        It.IsAny<FilterRequest>(),
-                        source.Token
+                        It.Is<FilterRequest>(request => request.CancellationToken == source.Token)
                     )
                 )
                 .Returns
@@ -194,23 +191,18 @@ namespace Pug.Runtime.Tests
                 );
             using HtmlWriter writer = new(Stream.Null, source.Token);
 
-            await FilterHelpers.WriteAsync
-            (
-                writer,
-                new Dictionary<string, AsyncFilterDelegate>
-                {
-                    ["plain"] = filter.Object
-                },
-                "plain"
-            )
-            .ConfigureAwait(false);
+            Dictionary<string, AsyncFilterDelegate> filters = new() { ["plain"] = filter.Object };
+
+            if (empty)
+                await FilterHelpers.WriteAsync(writer, filters, "plain").ConfigureAwait(false);
+            else
+                await FilterHelpers.WriteAsync(writer, filters, "plain", ["content"], []).ConfigureAwait(false);
 
             filter.Verify
             (
                 callback => callback
                 (
-                    It.Is<FilterRequest>(request => request.Content == string.Empty),
-                    source.Token
+                    It.Is<FilterRequest>(request => request.CancellationToken == source.Token)
                 ),
                 Times.Once
             );
@@ -226,8 +218,7 @@ namespace Pug.Runtime.Tests
                 (
                     callback => callback
                     (
-                        It.IsAny<FilterRequest>(),
-                        source.Token
+                        It.Is<FilterRequest>(request => request.CancellationToken == source.Token)
                     )
                 )
                 .Callback(source.Cancel)

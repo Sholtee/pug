@@ -43,14 +43,14 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default);
             const string c_source = "div#first#second\n?\np Valid\nelse";
 
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText(c_source, document) : compiler.CompileText(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : compiler.CompileText<EmptyModel>(c_source, document);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult compilation)
+                    if (result is CompilationResult<EmptyModel> compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(3));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
@@ -85,14 +85,14 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
 
             const string c_source = "include Missing.pug\ninclude Fragment.pug\nelse";
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText(c_source, document) : compiler.CompileText(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : compiler.CompileText<EmptyModel>(c_source, document);
 
             Assert.Multiple
             (
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult compilation)
+                    if (result is CompilationResult<EmptyModel> compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(result.Diagnostics, Has.Count.EqualTo(4));
                     Assert.That(result.Diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(DiagnosticSeverity.Error));
@@ -127,7 +127,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestUtilities.TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
             const string c_source = "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else";
 
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText(c_source, document) : compiler.CompileText(c_source, document);
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_source, document) : compiler.CompileText<EmptyModel>(c_source, document);
             Diagnostic diagnostic = result.Diagnostics.Single();
 
             Assert.Multiple
@@ -135,7 +135,7 @@ namespace Pug.Compilation.Tests
                 () =>
                 {
                     Assert.That(result.IsSuccess, Is.False);
-                    if (result is CompilationResult compilation)
+                    if (result is CompilationResult<EmptyModel> compilation)
                         Assert.That(compilation.RenderDelegate, Is.Null);
                     Assert.That(diagnostic.Message, Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
                     Assert.That(diagnostic.Origin, Is.EqualTo(DiagnosticOrigin.Composition));
@@ -172,7 +172,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(options);
             string source = File.ReadAllText(pugFile);
             SourceDocument document = new(Path.GetFileName(pugFile), pugFile);
-            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText(source, document) : compiler.CompileText(source, document);
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(source, document) : compiler.CompileText<EmptyModel>(source, document);
 
             ExpectedDiagnostic[] actual = Order
             (
@@ -191,7 +191,7 @@ namespace Pug.Compilation.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.False);
-                if (result is CompilationResult compilation)
+                if (result is CompilationResult<EmptyModel> compilation)
                     Assert.That(compilation.RenderDelegate, Is.Null);
 
                 Assert.That(result.Diagnostics.Select(diagnostic => diagnostic.Origin), Is.All.EqualTo(expected.IsLexerError ? DiagnosticOrigin.Lexer : DiagnosticOrigin.Compilation));

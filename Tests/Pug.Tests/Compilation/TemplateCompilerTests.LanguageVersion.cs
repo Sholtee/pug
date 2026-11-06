@@ -33,14 +33,15 @@ namespace Pug.Compilation.Tests
                 older = new(TestCompilationOptions.Default with { LanguageVersion = olderVersion }),
                 supported = new(TestCompilationOptions.Default with { LanguageVersion = requiredVersion });
 
-            Assert.That(older.CompileText(source).IsSuccess, Is.False);
+            Assert.That(older.CompileText<EmptyModel>(source).IsSuccess, Is.False);
 
             string html = await supported
-                .CompileText(source)
+                .CompileText<EmptyModel>(source)
                 .RenderDelegate!
                 .RenderStringAsync
                 (
-                    new RenderingOptions()
+                    EmptyModel.Instance,
+                    new RenderOptions()
                 )
                 .ConfigureAwait(false);
 
@@ -60,7 +61,7 @@ namespace Pug.Compilation.Tests
                     LanguageVersion = languageVersion
                 }
             );
-            CompilationResult result = compiler.CompileText
+            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>
             (
                 "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
             );
@@ -70,7 +71,8 @@ namespace Pug.Compilation.Tests
             string html = await result.RenderDelegate!
                 .RenderStringAsync
                 (
-                    new RenderingOptions()
+                    EmptyModel.Instance,
+                    new RenderOptions()
                 )
                 .ConfigureAwait(false);
 
@@ -83,11 +85,12 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             string html = await compiler
-                .CompileText(c_statementTemplate)
+                .CompileText<EmptyModel>(c_statementTemplate)
                 .RenderDelegate!
                 .RenderStringAsync
                 (
-                    new RenderingOptions()
+                    EmptyModel.Instance,
+                    new RenderOptions()
                 )
                 .ConfigureAwait(false);
 
@@ -108,7 +111,7 @@ namespace Pug.Compilation.Tests
                 LanguageVersion = "8.0"
             };
 
-            Assert.That(new TemplateCompiler(options).CompileFile("Entry.pug").IsSuccess, Is.False);
+            Assert.That(new TemplateCompiler(options).CompileFile<EmptyModel>("Entry.pug").IsSuccess, Is.False);
 
             TemplateCompiler supported = new
             (
@@ -118,11 +121,12 @@ namespace Pug.Compilation.Tests
                 }
             );
             string html = await supported
-                .CompileFile("Entry.pug")
+                .CompileFile<EmptyModel>("Entry.pug")
                 .RenderDelegate!
                 .RenderStringAsync
                 (
-                    new RenderingOptions()
+                    EmptyModel.Instance,
+                    new RenderOptions()
                 )
                 .ConfigureAwait(false);
 

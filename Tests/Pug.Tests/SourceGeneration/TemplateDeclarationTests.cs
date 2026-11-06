@@ -283,7 +283,7 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
-        public static void CreateProvider_AttributeWithoutDataTypeShouldUseObject()
+        public static void CreateProvider_ShouldDefaultToEmptyModel()
         {
             TemplateDeclaration declaration = ReadDeclarations("[assembly: Pug.PugTemplate(\"Views/Home.pug\", \"Home\")]").Single();
 
@@ -292,7 +292,7 @@ namespace Pug.SourceGeneration.Tests
                 () =>
                 {
                     Assert.That(declaration.IsValid, Is.True);
-                    Assert.That(declaration.DataType!.SpecialType, Is.EqualTo(SpecialType.System_Object));
+                    Assert.That(declaration.DataType!.ToDisplayString(), Is.EqualTo("Pug.EmptyModel"));
                 }
             );
         }

@@ -130,7 +130,7 @@ namespace Pug
                     StringComparer.OrdinalIgnoreCase
                 );
 
-                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in (IEnumerable<KeyValuePair<string, AsyncFilterDelegate>>) [.. options.Filters, ..filters])
+                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in (IEnumerable<KeyValuePair<string, AsyncFilterDelegate>>) [.. options.Filters, .. filters])
                 {
                     if (entry.Key is null || entry.Value is null)
                         throw new ArgumentException(Resources.RenderOptionsExtensions_NullFilterEntry, nameof(filters));

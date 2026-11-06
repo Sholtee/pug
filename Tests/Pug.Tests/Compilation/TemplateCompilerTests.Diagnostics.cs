@@ -36,7 +36,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler,
             string source,
             EntryPoint entryPoint,
-            bool generic,
+            bool hasModel,
             CancellationToken cancellationToken = default
         )
         {
@@ -44,76 +44,65 @@ namespace Pug.Compilation.Tests
             using MemoryStream input = new(Encoding.UTF8.GetBytes(source));
             using StringReader reader = new(source);
 
-            return (entryPoint, generic) switch
+            return (entryPoint, hasModel) switch
             {
                 (EntryPoint.Stream, true) => compiler.GetDiagnostics<TemplateData>(input, document, cancellationToken),
-                (EntryPoint.Stream, false) => compiler.GetDiagnostics(input, document, cancellationToken),
+                (EntryPoint.Stream, false) => compiler.GetDiagnostics<EmptyModel>(input, document, cancellationToken),
                 (EntryPoint.File, true) => compiler.GetDiagnosticsFile<TemplateData>(document.FilePath!, cancellationToken),
-                (EntryPoint.File, false) => compiler.GetDiagnosticsFile(document.FilePath!, cancellationToken),
+                (EntryPoint.File, false) => compiler.GetDiagnosticsFile<EmptyModel>(document.FilePath!, cancellationToken),
                 (EntryPoint.Reader, true) => compiler.GetDiagnostics<TemplateData>(reader, document, cancellationToken),
-                (EntryPoint.Reader, false) => compiler.GetDiagnostics(reader, document, cancellationToken),
+                (EntryPoint.Reader, false) => compiler.GetDiagnostics<EmptyModel>(reader, document, cancellationToken),
                 (_, true) => compiler.GetDiagnosticsText<TemplateData>(source, document, cancellationToken),
-                _ => compiler.GetDiagnosticsText(source, document, cancellationToken)
+                _ => compiler.GetDiagnosticsText<EmptyModel>(source, document, cancellationToken)
             };
         }
         #endregion
 
         [Test]
-        public static void GetDiagnostics_ShouldRejectNullStream([Values] bool generic)
+        public static void GetDiagnostics_ShouldRejectNullStream()
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             Assert.Throws<ArgumentNullException>(() =>
             {
-                if (generic)
-                    compiler.GetDiagnostics<TemplateData>((Stream) null!);
-                else
-                    compiler.GetDiagnostics((Stream) null!);
+                compiler.GetDiagnostics<EmptyModel>((Stream) null!);
             });
         }
 
         // An unconfigured stream mock reports CanRead = false, exercising validation before any read.
         [Test]
-        public static void GetDiagnostics_ShouldRejectUnreadableStream([Values] bool generic)
+        public static void GetDiagnostics_ShouldRejectUnreadableStream()
         {
             Mock<Stream> source = new();
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             Assert.Throws<ArgumentException>(() =>
             {
-                if (generic)
-                    compiler.GetDiagnostics<TemplateData>(source.Object);
-                else
-                    compiler.GetDiagnostics(source.Object);
+                compiler.GetDiagnostics<EmptyModel>(source.Object);
             });
         }
 
-        [TestCase(null, typeof(ArgumentNullException), false)]
-        [TestCase(null, typeof(ArgumentNullException), true)]
-        [TestCase("", typeof(ArgumentException), false)]
-        [TestCase("", typeof(ArgumentException), true)]
-        public static void GetDiagnosticsFile_ShouldRejectInvalidPath(string? path, Type exceptionType, bool generic)
+        [TestCase(null, typeof(ArgumentNullException))]
+        [TestCase("", typeof(ArgumentException))]
+        public static void GetDiagnosticsFile_ShouldRejectInvalidPath(string? path, Type exceptionType)
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             Assert.Throws(exceptionType, () =>
             {
-                if (generic)
-                    compiler.GetDiagnosticsFile<TemplateData>(path!);
-                else
-                    compiler.GetDiagnosticsFile(path!);
+                compiler.GetDiagnosticsFile<EmptyModel>(path!);
             });
         }
 
         // Duplicate IDs cause a template error without a stream failure, so CanRead checks whether
         // the caller's stream remains open on the diagnostic-failure path.
         [Test]
-        public static void GetDiagnostics_ShouldLeaveSourceOpenForInvalidTemplate([Values] bool generic)
+        public static void GetDiagnostics_ShouldLeaveSourceOpenForInvalidTemplate()
         {
             using MemoryStream source = new(Encoding.UTF8.GetBytes("div#first#second"));
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
-            TemplateDiagnostics result = generic ? compiler.GetDiagnostics<TemplateData>(source) : compiler.GetDiagnostics(source);
+            TemplateDiagnostics result = compiler.GetDiagnostics<EmptyModel>(source);
 
             Assert.Multiple(() =>
             {
@@ -122,10 +111,10 @@ namespace Pug.Compilation.Tests
             });
         }
 
-        // ElementName belongs to TemplateData, so only the generic overload can bind it.
+        // ElementName belongs to TemplateData and cannot bind against EmptyModel.
         // Reference resolution is allowed, but diagnostics must never load a compiled assembly.
         [Test]
-        public static void GetDiagnostics_ShouldUseModelAwareBinding([Values] EntryPoint entryPoint, [Values] bool generic)
+        public static void GetDiagnostics_ShouldUseModelAwareBinding([Values] EntryPoint entryPoint, [Values] bool hasModel)
         {
             const string c_source = "p= ElementName";
             Mock<IAssemblyLoader> loader = CreateLoaderMock();
@@ -133,10 +122,10 @@ namespace Pug.Compilation.Tests
             sourceFactory.Setup(factory => factory(It.IsAny<SourceDocument>())).Returns(() => new StringReader(c_source));
             TemplateCompiler compiler = new(TestCompilationOptions.Default with { AssemblyLoader = loader.Object, SourceFactory = sourceFactory.Object });
 
-            TemplateDiagnostics result = Query(compiler, c_source, entryPoint, generic);
+            TemplateDiagnostics result = Query(compiler, c_source, entryPoint, hasModel);
 
-            Assert.That(result.IsSuccess, Is.EqualTo(generic));
-            if (!generic)
+            Assert.That(result.IsSuccess, Is.EqualTo(hasModel));
+            if (!hasModel)
                 Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0103"));
             loader.Verify(instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>()), Times.Never);
         }
@@ -144,7 +133,7 @@ namespace Pug.Compilation.Tests
         // The shared template uses target-typed new, which requires C# 9; C# 8 must report CS8400.
         // The loader permits reference resolution while verifying that no compiled assembly is loaded.
         [Test]
-        public static void GetDiagnostics_ShouldHonorLanguageVersion([Values] EntryPoint entryPoint, [Values] bool generic)
+        public static void GetDiagnostics_ShouldHonorLanguageVersion([Values] EntryPoint entryPoint)
         {
             Mock<IAssemblyLoader> loader = CreateLoaderMock();
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
@@ -156,7 +145,7 @@ namespace Pug.Compilation.Tests
                 SourceFactory = sourceFactory.Object
             });
 
-            TemplateDiagnostics result = Query(compiler, c_statementTemplate, entryPoint, generic);
+            TemplateDiagnostics result = Query(compiler, c_statementTemplate, entryPoint, false);
 
             Assert.Multiple(() =>
             {
@@ -169,18 +158,16 @@ namespace Pug.Compilation.Tests
         // The source combines lexer and parser failures with an unresolved C# name missing.
         // Only the two front-end diagnostics should be returned; binding and assembly loading must not run.
         [Test]
-        public static void TemplateChecking_ShouldStopBeforeBackendForFailedParse([Values] bool diagnosticsOnly, [Values] bool generic)
+        public static void TemplateChecking_ShouldStopBeforeBackendForFailedParse([Values] bool diagnosticsOnly)
         {
             Mock<IAssemblyLoader> loader = new(MockBehavior.Strict);
             TemplateCompiler compiler = new(TestCompilationOptions.Default with { AssemblyLoader = loader.Object });
             const string c_source = "div#first#second\n?\np= Missing";
 
-            TemplateDiagnostics result = (diagnosticsOnly, generic) switch
+            TemplateDiagnostics result = diagnosticsOnly switch
             {
-                (true, true) => compiler.GetDiagnosticsText<TemplateData>(c_source),
-                (true, false) => compiler.GetDiagnosticsText(c_source),
-                (false, true) => compiler.CompileText<TemplateData>(c_source),
-                _ => compiler.CompileText(c_source)
+                true => compiler.GetDiagnosticsText<EmptyModel>(c_source),
+                _ => compiler.CompileText<EmptyModel>(c_source)
             };
 
             Assert.Multiple(() =>
@@ -193,7 +180,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void GetDiagnostics_ShouldPropagateCancellation([Values] EntryPoint entryPoint, [Values] bool generic)
+        public static void GetDiagnostics_ShouldPropagateCancellation([Values] EntryPoint entryPoint)
         {
             CancellationToken cancellationToken = new(canceled: true);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
@@ -202,42 +189,37 @@ namespace Pug.Compilation.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>
             (
-                () => Query(compiler, "p Text", entryPoint, generic, cancellationToken)
+                () => Query(compiler, "p Text", entryPoint, false, cancellationToken)
             )!;
 
             Assert.That(exception.CancellationToken, Is.EqualTo(cancellationToken));
         }
 
         [Test]
-        public static void GetDiagnosticsText_ShouldRejectNullSource([Values] bool generic)
+        public static void GetDiagnosticsText_ShouldRejectNullSource()
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 
             Assert.Throws<ArgumentNullException>(() =>
             {
-                if (generic)
-                    compiler.GetDiagnosticsText<TemplateData>(null!);
-                else
-                    compiler.GetDiagnosticsText(null!);
+                compiler.GetDiagnosticsText<EmptyModel>(null!);
             });
         }
 
         // File entry points acquire the reader through SourceFactory, making the compiler responsible
         // for disposing it after either a successful check or a duplicate-ID error.
         [Test]
-        public static void TemplateChecking_ShouldDisposeOwnedFileReader([Values] bool invalidTemplate, [Values] bool diagnosticsOnly, [Values] bool generic)
+        public static void TemplateChecking_ShouldDisposeOwnedFileReader([Values] bool invalidTemplate, [Values] bool diagnosticsOnly)
         {
             Mock<StringReader> reader = new(invalidTemplate ? "div#first#second" : "p Text") { CallBase = true };
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
             sourceFactory.Setup(factory => factory(It.IsAny<SourceDocument>())).Returns(reader.Object);
             TemplateCompiler compiler = new(TestCompilationOptions.Default with { SourceFactory = sourceFactory.Object });
 
-            TemplateDiagnostics result = (diagnosticsOnly, generic) switch
+            TemplateDiagnostics result = diagnosticsOnly switch
             {
-                (true, true) => compiler.GetDiagnosticsFile<TemplateData>("Entry.pug"),
-                (true, false) => compiler.GetDiagnosticsFile("Entry.pug"),
-                (false, true) => compiler.CompileFile<TemplateData>("Entry.pug"),
-                _ => compiler.CompileFile("Entry.pug")
+                true => compiler.GetDiagnosticsFile<EmptyModel>("Entry.pug"),
+                _ => compiler.CompileFile<EmptyModel>("Entry.pug")
             };
 
             Assert.That(result.IsSuccess, Is.EqualTo(!invalidTemplate));
@@ -255,9 +237,9 @@ namespace Pug.Compilation.Tests
             IOException actual = Assert.Throws<IOException>(() =>
             {
                 if (diagnosticsOnly)
-                    compiler.GetDiagnosticsFile("Entry.pug");
+                    compiler.GetDiagnosticsFile<EmptyModel>("Entry.pug");
                 else
-                    compiler.CompileFile("Entry.pug");
+                    compiler.CompileFile<EmptyModel>("Entry.pug");
             })!;
 
             Assert.That(actual, Is.SameAs(expected));
@@ -275,9 +257,9 @@ namespace Pug.Compilation.Tests
             IOException actual = Assert.Throws<IOException>(() =>
             {
                 if (diagnosticsOnly)
-                    compiler.GetDiagnostics(source.Object);
+                    compiler.GetDiagnostics<EmptyModel>(source.Object);
                 else
-                    compiler.Compile(source.Object);
+                    compiler.Compile<EmptyModel>(source.Object);
             })!;
 
             Assert.That(actual, Is.SameAs(expected));
@@ -307,7 +289,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static async Task CompileText_ShouldExposeRendererWhenWarningsAllowSuccess()
         {
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 
             Assert.Multiple(() =>
             {
@@ -316,7 +298,7 @@ namespace Pug.Compilation.Tests
                 Assert.That(result.Diagnostics, Has.None.Property(nameof(Diagnostic.Severity)).EqualTo(DiagnosticSeverity.Error));
             });
 
-            Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false), Is.EqualTo("<p>Text</p>"));
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>Text</p>"));
         }
 
         // InaccessibleModel is private to this fixture, so the generated assembly cannot access it.
@@ -354,7 +336,7 @@ namespace Pug.Compilation.Tests
         [Test]
         public static void GetDiagnosticsText_ShouldKeepWarningsOnSuccess()
         {
-            TemplateDiagnostics result = new TemplateCompiler(TestCompilationOptions.Default).GetDiagnosticsText("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
+            TemplateDiagnostics result = new TemplateCompiler(TestCompilationOptions.Default).GetDiagnosticsText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 
             Assert.Multiple(() =>
             {
@@ -369,7 +351,7 @@ namespace Pug.Compilation.Tests
         {
             const string c_source = "-\n  #pragma warning restore CS1030\n  #warning repeat\n  ;\n  #warning repeat";
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            TemplateDiagnostics result = emit ? compiler.CompileText(c_source) : compiler.GetDiagnosticsText(c_source);
+            TemplateDiagnostics result = emit ? compiler.CompileText<EmptyModel>(c_source) : compiler.GetDiagnosticsText<EmptyModel>(c_source);
             Diagnostic[] warnings = [.. result.Diagnostics.Where(static diagnostic => diagnostic.Code == "CS1030")];
 
             Assert.Multiple
@@ -392,7 +374,7 @@ namespace Pug.Compilation.Tests
         {
             const string c_source = "-\n  #pragma warning restore CS1030\n  ;\n  #pragma warning disable CS1030\n  #warning hidden\np Text";
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
-            TemplateDiagnostics result = emit ? compiler.CompileText(c_source) : compiler.GetDiagnosticsText(c_source);
+            TemplateDiagnostics result = emit ? compiler.CompileText<EmptyModel>(c_source) : compiler.GetDiagnosticsText<EmptyModel>(c_source);
 
             Assert.Multiple
             (

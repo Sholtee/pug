@@ -138,5 +138,4 @@ namespace Pug.ASTLowerer
             static TypeSyntax ParseType(ITypeSymbol type) => SyntaxFactory.ParseTypeName(type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
         }
     }
-
 }

@@ -22,7 +22,7 @@ namespace Pug.SourceGeneration.Tests
     {
         #region Private
         /// <summary>Compiles a generated catalog so tests invoke the actual emitted rendering delegate.</summary>
-        private static AsyncRenderDelegate<object> CreateCancellationRenderer(string template)
+        private static AsyncRenderDelegate<EmptyModel> CreateCancellationRenderer(string template)
         {
             CSharpCompilation compilation = CreateCompilation("[assembly: Pug.PugTemplate(\"Cancellation.pug\", \"Page\")]")
                 .WithAssemblyName($"Pug.Cancellation.{Guid.NewGuid():N}");
@@ -51,7 +51,7 @@ namespace Pug.SourceGeneration.Tests
             (
                 assemblyStream.ToArray()
             );
-            return (AsyncRenderDelegate<object>) assembly
+            return (AsyncRenderDelegate<EmptyModel>) assembly
                 .GetType("Pug.Templates")!
                 .GetProperty("Page")!
                 .GetValue(null)!;
@@ -59,9 +59,39 @@ namespace Pug.SourceGeneration.Tests
         #endregion
 
         [Test]
+        public static void GeneratedRenderAsync_ShouldRejectDefaultRequest()
+        {
+            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
+
+            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            (
+                () => render(default, new RenderOptions()).AsTask()
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
+        }
+
+        // A with initializer can populate only Output on a default struct, bypassing required-member checks.
+        [Test]
+        public static void GeneratedRenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
+        {
+            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p text");
+            Mock<Stream> output = new(MockBehavior.Strict);
+            RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
+
+            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            (
+                () => render(request, new RenderOptions()).AsTask()
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Model"));
+            output.VerifyNoOtherCalls();
+        }
+
+        [Test]
         public static void GeneratedRenderAsync_ShouldPreserveTemplateFailureWithCanceledToken()
         {
-            AsyncRenderDelegate<object> render = CreateCancellationRenderer("- throw new System.InvalidOperationException(\"template failure\");");
+            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("- throw new System.InvalidOperationException(\"template failure\");");
             CancellationToken token = new(true);
             using MemoryStream output = new();
 
@@ -69,12 +99,13 @@ namespace Pug.SourceGeneration.Tests
             (
                 () => render
                 (
-                    output,
-                    new RenderingOptions<object>
+                    new RenderRequest<EmptyModel>
                     {
-                        Model = new object()
+                        Output = output,
+                        Model = EmptyModel.Instance,
+                        CancellationToken = token
                     },
-                    token
+                    new RenderOptions()
                 )
                 .AsTask()
             )!;
@@ -87,15 +118,13 @@ namespace Pug.SourceGeneration.Tests
         [TestCase("mixin panel()\n  block\n+panel()\n  p= cancellation.CanBeCanceled")]
         public static async Task GeneratedRenderAsync_ShouldCaptureInvocationTokenInTemplateCode(string template)
         {
-            AsyncRenderDelegate<object> render = CreateCancellationRenderer(template);
+            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer(template);
             using CancellationTokenSource source = new();
 
             string html = await render.RenderStringAsync
             (
-                new RenderingOptions<object>
-                {
-                    Model = new object()
-                },
+                EmptyModel.Instance,
+                new RenderOptions(),
                 source.Token
             )
             .ConfigureAwait(false);
@@ -106,33 +135,36 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void GeneratedRenderAsync_ShouldForwardFilterCancellationAndDiscardBufferedOutput()
         {
-            AsyncRenderDelegate<object> render = CreateCancellationRenderer("p buffered\n:cancel");
+            AsyncRenderDelegate<EmptyModel> render = CreateCancellationRenderer("p buffered\n:cancel");
             using CancellationTokenSource source = new();
             Mock<AsyncFilterDelegate> filter = new(MockBehavior.Strict);
             filter
                 .Setup
                 (
-                    callback => callback
-                    (
-                        It.IsAny<FilterRequest>(),
-                        source.Token
-                    )
+                    callback => callback(It.Is<FilterRequest>(request => request.CancellationToken == source.Token))
                 )
                 .Callback(source.Cancel)
                 .Returns
                 (
                     new ValueTask<string>("discarded")
                 );
-            RenderingOptions<object> options = new RenderingOptions<object>
-            {
-                Model = new object()
-            }
-            .WithFilter("cancel", filter.Object);
+            RenderOptions options = new RenderOptions()
+                .WithFilter("cancel", filter.Object);
             using MemoryStream output = new();
 
             OperationCanceledException exception = Assert.ThrowsAsync<OperationCanceledException>
             (
-                () => render(output, options, source.Token).AsTask()
+                () => render
+                (
+                    new RenderRequest<EmptyModel>
+                    {
+                        Output = output,
+                        Model = EmptyModel.Instance,
+                        CancellationToken = source.Token
+                    },
+                    options
+                )
+                .AsTask()
             )!;
 
             Assert.Multiple

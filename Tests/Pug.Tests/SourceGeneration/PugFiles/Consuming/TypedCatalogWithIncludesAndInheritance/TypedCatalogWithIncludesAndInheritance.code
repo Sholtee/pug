@@ -14,7 +14,15 @@ public static class Consumer
     public static async Task<string> Render()
     {
         using MemoryStream output = new();
-        await Pug.Templates.Page(output, new Pug.RenderingOptions<PageData> { Model = new PageData() });
+        await Pug.Templates.Page
+        (
+            new Pug.RenderRequest<PageData>
+            {
+                Output = output,
+                Model = new PageData()
+            },
+            new Pug.RenderOptions()
+        );
         return Encoding.UTF8.GetString(output.ToArray());
     }
 }

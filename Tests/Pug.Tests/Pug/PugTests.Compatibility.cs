@@ -194,12 +194,13 @@ namespace Pug.Tests
         [TestCase("p foo\u2029bar", "<p>foo\u2029bar</p>", TestName = "CompileText_ShouldRenderPugJsInlineCase(201 not fail on js newlines)")]
         public static async Task CompileText_ShouldRenderPugJsInlineCase(string source, string expected)
         {
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source);
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(source);
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
             string actual = await result.RenderDelegate!.RenderStringAsync
             (
-                new RenderingOptions
+                EmptyModel.Instance,
+                new RenderOptions
                 {
                     PrettyPrint = false
                 }
@@ -231,7 +232,7 @@ namespace Pug.Tests
         public static void CompileText_ShouldReportPugJsInvalidSyntax(string source, string name, string expectedCodePrefix = "PUG")
         {
             SourceDocument document = new(name + ".pug");
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source, document);
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(source, document);
             Diagnostic[] errors = result.Diagnostics
                 .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
                 .ToArray();
@@ -258,7 +259,7 @@ namespace Pug.Tests
         [Test]
         public static void CompileText_ShouldRejectPugJsBlockOutsideMixin()
         {
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText("div\n  block");
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>("div\n  block");
 
             Assert.Multiple(() =>
             {
@@ -277,7 +278,7 @@ namespace Pug.Tests
         public static void CompileText_ShouldLocateSyntaxErrors(string source, int line)
         {
             SourceDocument document = new("upstream.pug");
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source, document);
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(source, document);
 
             Assert.Multiple(() =>
             {
@@ -289,7 +290,7 @@ namespace Pug.Tests
         [Test]
         public static void CompileText_ShouldLocatePugJsSyntaxWithoutFilename()
         {
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileText("foo(");
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>("foo(");
 
             Assert.Multiple(() =>
             {
@@ -310,7 +311,7 @@ namespace Pug.Tests
         public static void CompileFile_ShouldLocatePugJsDependencyErrors(string entry, string dependency, int line)
         {
             string path = Path.Combine(Environment.CurrentDirectory, "Pug", "PugFiles", "Auxiliary", "Composition", entry);
-            CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path);
+            CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<EmptyModel>(path);
 
             Assert.Multiple(() =>
             {
@@ -324,11 +325,11 @@ namespace Pug.Tests
         public static async Task RenderStringAsync_ShouldPreservePugJsFilterRelativeIndentation()
         {
             const string c_source = ":indents\n  x\n   x\n    x\n     x\n  x\n      x\n      x\n     x\n     x\n      x\n    x\n  x\n    x\n  x\n   x";
-            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(c_source).RenderDelegate!;
-            RenderingOptions options = new RenderingOptions().WithFilter
+            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(c_source).RenderDelegate!;
+            RenderOptions options = new RenderOptions().WithFilter
             (
                 "indents",
-                static (request, _) => new ValueTask<string>
+                static request => new ValueTask<string>
                 (
                     string.Join
                     (
@@ -338,7 +339,7 @@ namespace Pug.Tests
                 )
             );
 
-            string actual = await template.RenderStringAsync(options).ConfigureAwait(false);
+            string actual = await template.RenderStringAsync(EmptyModel.Instance, options).ConfigureAwait(false);
 
             Assert.That(actual, Is.EqualTo("2,3,4,5,2,6,6,5,5,6,4,2,4,2,3"));
         }
@@ -347,11 +348,11 @@ namespace Pug.Tests
         [Test]
         public static void RenderStringAsync_ShouldRejectPugJsUnknownFilter()
         {
-            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(":not-a-valid-filter\n  foo bar").RenderDelegate!;
+            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(":not-a-valid-filter\n  foo bar").RenderDelegate!;
 
             KeyNotFoundException error = Assert.ThrowsAsync<KeyNotFoundException>
             (
-                async () => await template.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false)
+                async () => await template.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false)
             )!;
 
             Assert.That(error.Message, Does.Contain("not-a-valid-filter"));

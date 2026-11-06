@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -30,9 +29,9 @@ namespace Pug.Tests
             new("verbatim", Verbatim)
         ];
 
-        private static ValueTask<string> CData(FilterRequest request, CancellationToken cancellationToken) => new($"<![CDATA[{request.Content}]]>");
+        private static ValueTask<string> CData(FilterRequest request) => new($"<![CDATA[{request.Content}]]>");
 
-        private static ValueTask<string> Custom(FilterRequest request, CancellationToken cancellationToken)
+        private static ValueTask<string> Custom(FilterRequest request)
         {
             Assert.That
             (
@@ -58,9 +57,9 @@ namespace Pug.Tests
         };
 
         [SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "The filter intentionally verifies lowercase output.")]
-        private static ValueTask<string> Lowercase(FilterRequest request, CancellationToken cancellationToken) => new(request.Content.ToLowerInvariant());
+        private static ValueTask<string> Lowercase(FilterRequest request) => new(request.Content.ToLowerInvariant());
 
-        private static ValueTask<string> Repeat(FilterRequest request, CancellationToken cancellationToken) => new
+        private static ValueTask<string> Repeat(FilterRequest request) => new
         (
             string.Concat
             (
@@ -76,7 +75,7 @@ namespace Pug.Tests
             )
         );
 
-        private static ValueTask<string> RenderArguments(FilterRequest request, CancellationToken cancellationToken) => new
+        private static ValueTask<string> RenderArguments(FilterRequest request) => new
         (
             string.Join
             (
@@ -89,20 +88,20 @@ namespace Pug.Tests
             )
         );
 
-        private static TOptions RegisterFilters<TOptions>(TOptions options) where TOptions : RenderingOptions =>
+        private static RenderOptions RegisterFilters(RenderOptions options) =>
             s_filters.Aggregate(options, static (current, filter) => current.WithFilter(filter.Key, filter.Value));
 
-        private static ValueTask<string> Uppercase(FilterRequest request, CancellationToken cancellationToken) => new(request.Content.ToUpperInvariant());
+        private static ValueTask<string> Uppercase(FilterRequest request) => new(request.Content.ToUpperInvariant());
 
-        private static ValueTask<string> Verbatim(FilterRequest request, CancellationToken cancellationToken) => new(request.Content);
+        private static ValueTask<string> Verbatim(FilterRequest request) => new(request.Content);
 
-        private static async ValueTask<string> UppercaseAsync(FilterRequest request, CancellationToken cancellationToken)
+        private static async ValueTask<string> UppercaseAsync(FilterRequest request)
         {
             await Task.Yield();
             return request.Content.ToUpperInvariant();
         }
 
-        private static ValueTask<string> Wrap(FilterRequest request, CancellationToken cancellationToken)
+        private static ValueTask<string> Wrap(FilterRequest request)
         {
             string tag = (string) request.Arguments
                 .Single(static argument => argument.Key == "tag")
