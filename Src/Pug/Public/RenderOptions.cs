@@ -67,9 +67,16 @@ namespace Pug
             /// <param name="filterName">The case-insensitive name used to invoke the filter from a template.</param>
             /// <param name="filterDelegate">The filter implementation.</param>
             /// <returns>A copy of the rendering options containing the registered filter.</returns>
-            /// <remarks>The new registry uses ordinal case-insensitive names and is independent of the source dictionary.</remarks>
+            /// <remarks>
+            /// The supplied filter replaces any existing registration with the same ordinal case-insensitive name.
+            /// The new registry is independent of the source dictionary.
+            /// </remarks>
+            /// <example>
+            /// <code>
+            /// RenderOptions customized = options.WithFilter("markdown", CustomMarkdownAsync);
+            /// </code>
+            /// </example>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
-            /// <exception cref="ArgumentException">Two names match case-insensitively but refer to different filter implementations.</exception>
             public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
             {
                 if (filterName is null)
@@ -78,29 +85,58 @@ namespace Pug
                 if (filterDelegate is null)
                     throw new ArgumentNullException(nameof(filterDelegate));
 
-                Dictionary<string, AsyncFilterDelegate> entries = new
+                return options.WithFilters
                 (
-                    options.Filters.Count + 1,
-                    StringComparer.OrdinalIgnoreCase
+                    new KeyValuePair<string, AsyncFilterDelegate>(filterName, filterDelegate)
                 );
+            }
+
+            /// <summary>
+            /// Creates a copy of the rendering options with the specified filters registered.
+            /// </summary>
+            /// <param name="filters">The case-insensitive filter names and their implementations.</param>
+            /// <returns>A copy of the rendering options containing the existing and supplied filters.</returns>
+            /// <remarks>
+            /// The supplied sequence is enumerated once during this call. The new registry uses ordinal
+            /// case-insensitive names and is independent of both the source registry and the supplied sequence.
+            /// Existing entries are copied first, then supplied entries are applied in enumeration order.
+            /// For repeated case-insensitive names, the last entry wins, including when copying the existing registry.
+            /// An empty sequence still creates an independent copy of the registry.
+            /// </remarks>
+            /// <example>
+            /// <code>
+            /// RenderOptions options = new RenderOptions()
+            ///     .WithFilters
+            ///     (
+            ///         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("markdown", RenderMarkdownAsync),
+            ///         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("highlight", HighlightAsync)
+            ///     );
+            /// options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);
+            /// </code>
+            /// </example>
+            /// <exception cref="ArgumentNullException"><paramref name="filters"/>, a supplied filter name, or a supplied filter implementation is <see langword="null"/>.</exception>
+            public RenderOptions WithFilters(params IEnumerable<KeyValuePair<string, AsyncFilterDelegate>> filters)
+            {
+                if (filters is null)
+                    throw new ArgumentNullException(nameof(filters));
+
+                Dictionary<string, AsyncFilterDelegate> entries = new(options.Filters.Count, StringComparer.OrdinalIgnoreCase);
 
                 foreach (KeyValuePair<string, AsyncFilterDelegate> entry in options.Filters)
-                    Register(entries, entry.Key, entry.Value);
+                    entries[entry.Key] = entry.Value;
 
-                Register(entries, filterName, filterDelegate);
+                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in filters)
+                {
+                    if (entry.Key is null || entry.Value is null)
+                        throw new ArgumentNullException(nameof(filters));
+
+                    entries[entry.Key] = entry.Value;
+                }
 
                 return options with
                 {
                     Filters = new ReadOnlyDictionary<string, AsyncFilterDelegate>(entries)
                 };
-
-                static void Register(Dictionary<string, AsyncFilterDelegate> entries, string name, AsyncFilterDelegate filter)
-                {
-                    if (entries.TryGetValue(name, out AsyncFilterDelegate? existing) && existing == filter)
-                        return;
-
-                    entries.Add(name, filter);
-                }
             }
         }
     }

@@ -61,6 +61,7 @@ Pug.RenderOptions.Equals(Pug.RenderOptions? other) -> bool
 Pug.RenderOptionsExtensions
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!)
 Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilter(string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> Pug.RenderOptions!
+Pug.RenderOptionsExtensions.extension(Pug.RenderOptions!).WithFilters(params System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Pug.AsyncFilterDelegate!>>! filters) -> Pug.RenderOptions!
 Pug.Diagnostic
 Pug.Diagnostic.<Clone>$() -> Pug.Diagnostic!
 Pug.Diagnostic.Code.get -> string!
@@ -122,6 +123,7 @@ static Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText<TModel>(thi
 static Pug.RenderOptions.operator !=(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptions.operator ==(Pug.RenderOptions? left, Pug.RenderOptions? right) -> bool
 static Pug.RenderOptionsExtensions.WithFilter(this Pug.RenderOptions! options, string! filterName, Pug.AsyncFilterDelegate! filterDelegate) -> Pug.RenderOptions!
+static Pug.RenderOptionsExtensions.WithFilters(this Pug.RenderOptions! options, params System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Pug.AsyncFilterDelegate!>>! filters) -> Pug.RenderOptions!
 static Pug.Diagnostic.operator !=(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
 static Pug.Diagnostic.operator ==(Pug.Diagnostic? left, Pug.Diagnostic? right) -> bool
 static Pug.SourceDocument.operator !=(Pug.SourceDocument? left, Pug.SourceDocument? right) -> bool
