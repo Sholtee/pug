@@ -2,11 +2,10 @@
 
 The public runtime compilation API is in `Pug.Compilation`.
 `TemplateCompiler` exposes `Compile<TModel>` and `GetDiagnostics<TModel>` for
-`TextReader` inputs, which remain open after the call. `TemplateCompilerTypedExtensions`
-adds typed UTF-8 stream, text, and file overloads, and
-`TemplateCompilerUntypedExtensions` adds model-free overloads for readers,
-streams, text, and files. Importing `Pug.Compilation` makes these extension
-methods available with the same `compiler.CompileText(...)` call syntax.
+`TextReader` inputs, which remain open after the call. `TemplateCompilerExtensions`
+adds UTF-8 stream, text, and file overloads. Importing `Pug.Compilation` makes
+these extension methods available with the same `compiler.CompileText<TModel>(...)`
+call syntax.
 
 Compilation returns results containing diagnostics and reusable delegates.
 Model properties are bound when the template is compiled, so the model type
@@ -20,7 +19,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 CompilationResult<PageData> page = compiler.CompileFile<PageData>("Views/Page.pug");
 
 if (page.IsSuccess)
-    await page.RenderDelegate(output, new RenderingOptions<PageData> { Model = data });
+    await page.RenderDelegate(new RenderRequest<PageData> { Output = output, Model = data }, RenderOptions.Default);
 ```
 
 Pass an existing reader directly when your application already owns the source:
@@ -35,14 +34,14 @@ CompilationResult<PageData> page = compiler.Compile<PageData>(source);
 The compiler reads from the reader's current position and leaves it open.
 The stream extensions also leave caller-supplied streams open.
 
-A template that does not use model data can be compiled without a type
-argument. Its renderer accepts non-generic `RenderingOptions` containing the filter
-registry:
+A template that does not use model data uses `EmptyModel` as its model type.
+Pass `EmptyModel.Instance` and the output stream in a `RenderRequest<EmptyModel>`,
+and the filter and formatting settings in `RenderOptions`.
 
 ```csharp
-CompilationResult greeting = compiler.CompileText("h1 Hello");
+CompilationResult<EmptyModel> greeting = compiler.CompileText<EmptyModel>("h1 Hello");
 if (greeting.IsSuccess)
-    await greeting.RenderDelegate(output, new RenderingOptions());
+    await greeting.RenderDelegate(new RenderRequest<EmptyModel> { Model = EmptyModel.Instance, Output = output }, RenderOptions.Default);
 ```
 
 Every `TemplateCompiler` compilation method accepts an optional cancellation

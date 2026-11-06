@@ -122,7 +122,7 @@ namespace Pug
             /// </remarks>
             /// <example>
             /// <code>
-            /// RenderOptions options = new RenderOptions()
+            /// RenderOptions options = RenderOptions.Default
             ///     .WithFilters
             ///     (
             ///         new KeyValuePair&lt;string, AsyncFilterDelegate&gt;("markdown", RenderMarkdownAsync),

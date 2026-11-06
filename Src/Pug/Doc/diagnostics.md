@@ -1,6 +1,6 @@
 # Diagnostics
 
-Runtime compilation returns `CompilationResult` or `CompilationResult<TModel>`.
+Runtime compilation returns `CompilationResult<TModel>`.
 Check `IsSuccess` before using `RenderDelegate`. Template and C# errors produce
 a failed result with a null renderer; warnings do not prevent success.
 
@@ -10,18 +10,19 @@ optional document and one-based template location. C# diagnostics that cannot be
 mapped to a template remain in the list with a null location and document.
 
 ```csharp
-CompilationResult result = compiler.CompileText("p= MissingValue");
+CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>("p= MissingValue");
 
 foreach (Diagnostic diagnostic in result.Diagnostics)
     Console.WriteLine($"{diagnostic.Code}: {diagnostic.Message}");
 
 if (result.IsSuccess)
-    await result.RenderDelegate(output, new RenderingOptions());
+    await result.RenderDelegate(new RenderRequest<EmptyModel> { Model = EmptyModel.Instance, Output = output }, RenderOptions.Default);
 ```
 
-Use `GetDiagnostics`, `GetDiagnosticsText`, or `GetDiagnosticsFile` to check
+Use `GetDiagnostics<TModel>`, `GetDiagnosticsText<TModel>`, or `GetDiagnosticsFile<TModel>` to check
 streams, template text, or files without emitting or loading a template assembly.
-The generic overloads check C# expressions against the specified model type:
+These methods check C# expressions against the specified model type. Use
+`EmptyModel` when the template needs no model data:
 
 ```csharp
 TemplateDiagnostics result = compiler.GetDiagnosticsText<PageData>("h1= Title");

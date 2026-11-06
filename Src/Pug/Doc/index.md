@@ -17,27 +17,31 @@ Studio Package Manager Console, and project-file instructions.
 
 ### Compile and render a template
 
-`TemplateCompiler` and its typed and untyped extension methods compile template
+`TemplateCompiler` and its generic extension methods compile template
 text, files, and UTF-8 streams into results containing diagnostics and reusable
-asynchronous render delegates:
+asynchronous render delegates. Use `EmptyModel` for templates without model data:
 
 ```csharp
 using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-CompilationResult greeting = compiler.CompileText("h1 Hello");
+CompilationResult<EmptyModel> greeting = compiler.CompileText<EmptyModel>("h1 Hello");
 
 if (greeting.IsSuccess)
 {
-    string html = await greeting.RenderDelegate.RenderStringAsync(new RenderingOptions());
+    string html = await greeting.RenderDelegate.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default);
     // html is "<h1>Hello</h1>".
 }
 ```
 
 `RenderStringAsync` returns the complete rendered markup as a string. To write
-directly to a stream, call `await greeting(output, options)` instead. See
+directly to a stream, use `await greeting.RenderDelegate(new RenderRequest<EmptyModel> { Model = EmptyModel.Instance, Output = output }, options)`. See
 [rendering options](rendering.md) for output choices and pretty printing.
+
+`RenderOptions.Default` provides shared settings with no filters and pretty
+printing disabled. Create customized settings with a `with` expression or
+`WithFilter`/`WithFilters`; the shared defaults remain unchanged.
 
 Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 `TemplateCompiler` also reuses cached include fragments and inherited layouts
@@ -59,7 +63,7 @@ CompilationResult<PageData> page = compiler.CompileText<PageData>("h1= Title");
 
 if (page.IsSuccess)
 {
-    string html = await page.RenderDelegate.RenderStringAsync(new RenderingOptions<PageData> { Model = new PageData("Welcome") });
+    string html = await page.RenderDelegate.RenderStringAsync(new PageData("Welcome"), RenderOptions.Default);
     // html is "<h1>Welcome</h1>".
 }
 ```
@@ -93,7 +97,7 @@ error in your template.
 | Topic | Description |
 | --- | --- |
 | [Rendering options](rendering.md) | Render to strings or streams and configure pretty printing |
-| [Filters](filters.md) | Register render-time filters by name or supply a filter dictionary |
+| [Filters](filters.md) | Transform text into markup during rendering |
 
 ## Migration and API
 

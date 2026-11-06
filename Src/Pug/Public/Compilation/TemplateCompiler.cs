@@ -40,11 +40,11 @@ namespace Pug.Compilation
     /// TemplateCompiler compiler = new(CompilationOptions.Default);
     /// CompilationResult&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
     /// if (page.IsSuccess)
-    ///     await page.RenderDelegate(new RenderRequest&lt;PageData&gt; { Output = output, Model = data }, new RenderOptions());
+    ///     await page.RenderDelegate(new RenderRequest&lt;PageData&gt; { Output = output, Model = data }, RenderOptions.Default);
     ///
     /// CompilationResult&lt;EmptyModel&gt; greeting = compiler.CompileText&lt;EmptyModel&gt;("h1 Hello");
     /// if (greeting.IsSuccess)
-    ///     await greeting.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, new RenderOptions());
+    ///     await greeting.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, RenderOptions.Default);
     ///
     /// TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText&lt;PageData&gt;("h1= Title");
     /// foreach (Diagnostic diagnostic in diagnostics.Diagnostics)

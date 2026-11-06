@@ -48,7 +48,7 @@ namespace Pug
             /// using Pug.Compilation;
             ///
             /// AsyncRenderDelegate&lt;PageData&gt; render = new TemplateCompiler(CompilationOptions.Default).CompileText&lt;PageData&gt;("h1= Title").RenderDelegate!;
-            /// string html = await render.RenderStringAsync(new PageData("Welcome"), new RenderOptions(), cancellationToken);
+            /// string html = await render.RenderStringAsync(new PageData("Welcome"), RenderOptions.Default, cancellationToken);
             /// // PageData is a public model type with a readable Title property.
             /// </code>
             /// </example>
