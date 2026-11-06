@@ -44,7 +44,7 @@ namespace Pug.Compilation
     ///
     /// CompilationResult&lt;EmptyModel&gt; greeting = compiler.CompileText&lt;EmptyModel&gt;("h1 Hello");
     /// if (greeting.IsSuccess)
-    ///     await greeting.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, RenderOptions.Default);
+    ///     await greeting.RenderDelegate(RenderRequest.Empty with { Output = output }, RenderOptions.Default);
     ///
     /// TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText&lt;PageData&gt;("h1= Title");
     /// foreach (Diagnostic diagnostic in diagnostics.Diagnostics)

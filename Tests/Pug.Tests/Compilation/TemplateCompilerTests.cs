@@ -150,6 +150,40 @@ namespace Pug.Compilation.Tests
             Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
         }
 
+        [Test]
+        public static void RenderAsync_ShouldAcceptEmptyRequest()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p Discarded")
+                .RenderDelegate!;
+
+            Assert.DoesNotThrowAsync
+            (
+                () => render(RenderRequest.Empty, RenderOptions.Default).AsTask()
+            );
+        }
+
+        [Test]
+        public static async Task RenderAsync_ShouldUseCustomizedEmptyRequestOutput()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p Captured")
+                .RenderDelegate!;
+            using MemoryStream output = new();
+
+            await render
+            (
+                RenderRequest.Empty with
+                {
+                    Output = output
+                },
+                RenderOptions.Default
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Captured</p>"));
+        }
+
         // A with initializer can populate only Output on a default struct, bypassing required-member checks.
         [Test]
         public static void RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()

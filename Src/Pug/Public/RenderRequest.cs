@@ -16,7 +16,7 @@ namespace Pug
     /// <remarks>
     /// The default value is not a valid render request. Compiled renderers reject a missing output stream or model before writing output.
     /// </remarks>
-    /// <example><code>await render(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance, CancellationToken = cancellationToken }, options);</code></example>
+    /// <example><code>await render(RenderRequest.Empty with { Output = output, CancellationToken = cancellationToken }, options);</code></example>
     public readonly struct RenderRequest<TModel> where TModel : notnull
     {
         /// <summary>Gets or initializes the destination stream. Rendering leaves it open.</summary>
@@ -37,5 +37,25 @@ namespace Pug
             get;
             init => field = value ?? throw new ArgumentNullException(nameof(value));
         }
+    }
+
+    /// <summary>
+    /// Provides reusable render requests for templates without model data.
+    /// </summary>
+    public static class RenderRequest
+    {
+        /// <summary>
+        /// Gets a model-less request that discards rendered output.
+        /// </summary>
+        /// <remarks>
+        /// Uses <see cref="Stream.Null"/>, <see cref="EmptyModel.Instance"/>, and a non-cancelable token.
+        /// Use a <c>with</c> expression to select an output stream or cancellation token without changing this default.
+        /// </remarks>
+        /// <example><code>await render(RenderRequest.Empty with { Output = output }, options);</code></example>
+        public static RenderRequest<EmptyModel> Empty { get; } = new()
+        {
+            Output = Stream.Null,
+            Model = EmptyModel.Instance
+        };
     }
 }

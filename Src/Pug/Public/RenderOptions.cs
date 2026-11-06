@@ -18,7 +18,7 @@ namespace Pug
     /// <code>
     /// RenderOptions options = RenderOptions.Default;
     /// options = options.WithFilter("markdown", RenderMarkdownAsync);
-    /// await render(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, options);
+    /// await render(RenderRequest.Empty with { Output = output }, options);
     /// </code>
     /// </example>
     public sealed record RenderOptions

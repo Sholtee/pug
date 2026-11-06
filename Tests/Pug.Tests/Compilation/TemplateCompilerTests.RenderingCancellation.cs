@@ -38,10 +38,9 @@ namespace Pug.Compilation.Tests
             (
                 () => render
                 (
-                    new RenderRequest<EmptyModel>
+                    RenderRequest.Empty with
                     {
                         Output = output,
-                        Model = EmptyModel.Instance,
                         CancellationToken = token
                     },
                     new RenderOptions()

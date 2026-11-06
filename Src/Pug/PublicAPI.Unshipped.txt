@@ -166,3 +166,5 @@ Pug.RenderRequest<TModel>.Output.get -> System.IO.Stream!
 Pug.RenderRequest<TModel>.Output.init -> void
 Pug.RenderRequest<TModel>.CancellationToken.get -> System.Threading.CancellationToken
 Pug.RenderRequest<TModel>.CancellationToken.init -> void
+Pug.RenderRequest
+static Pug.RenderRequest.Empty.get -> Pug.RenderRequest<Pug.EmptyModel!>

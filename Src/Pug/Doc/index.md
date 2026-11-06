@@ -36,8 +36,8 @@ if (greeting.IsSuccess)
 ```
 
 `RenderStringAsync` returns the complete rendered markup as a string. To write
-directly to a stream, use `await greeting.RenderDelegate(new RenderRequest<EmptyModel> { Model = EmptyModel.Instance, Output = output }, options)`. See
-[rendering options](rendering.md) for output choices and pretty printing.
+directly to a stream, use `await greeting.RenderDelegate(RenderRequest.Empty with { Output = output }, options)`.
+See [rendering options](rendering.md) for output choices and pretty printing.
 
 `RenderOptions.Default` provides shared settings with no filters and pretty
 printing disabled. Create customized settings with a `with` expression or
