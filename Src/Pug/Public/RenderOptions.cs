@@ -9,6 +9,8 @@ using System.Collections.ObjectModel;
 
 namespace Pug
 {
+    using Properties;
+
     /// <summary>
     /// Provides the settings shared across template render invocations.
     /// </summary>
@@ -77,6 +79,7 @@ namespace Pug
             /// </code>
             /// </example>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
+            /// <exception cref="ArgumentException">The existing registry contains a null filter name or implementation.</exception>
             public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
             {
                 if (filterName is null)
@@ -114,21 +117,23 @@ namespace Pug
             /// options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);
             /// </code>
             /// </example>
-            /// <exception cref="ArgumentNullException"><paramref name="filters"/>, a supplied filter name, or a supplied filter implementation is <see langword="null"/>.</exception>
-            public RenderOptions WithFilters(params IEnumerable<KeyValuePair<string, AsyncFilterDelegate>> filters)
+            /// <exception cref="ArgumentNullException"><paramref name="filters"/> is <see langword="null"/>.</exception>
+            /// <exception cref="ArgumentException">An existing or supplied filter entry has a null name or implementation.</exception>
+            public RenderOptions WithFilters(params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>> filters)
             {
                 if (filters is null)
                     throw new ArgumentNullException(nameof(filters));
 
-                Dictionary<string, AsyncFilterDelegate> entries = new(options.Filters.Count, StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, AsyncFilterDelegate> entries = new
+                (
+                    options.Filters.Count + filters.Count,
+                    StringComparer.OrdinalIgnoreCase
+                );
 
-                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in options.Filters)
-                    entries[entry.Key] = entry.Value;
-
-                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in filters)
+                foreach (KeyValuePair<string, AsyncFilterDelegate> entry in (IEnumerable<KeyValuePair<string, AsyncFilterDelegate>>) [.. options.Filters, ..filters])
                 {
                     if (entry.Key is null || entry.Value is null)
-                        throw new ArgumentNullException(nameof(filters));
+                        throw new ArgumentException(Resources.RenderOptionsExtensions_NullFilterEntry, nameof(filters));
 
                     entries[entry.Key] = entry.Value;
                 }

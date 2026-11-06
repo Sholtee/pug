@@ -241,6 +241,15 @@ namespace Pug.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Filter names and implementations must not be null..
+        /// </summary>
+        internal static string RenderOptionsExtensions_NullFilterEntry {
+            get {
+                return ResourceManager.GetString("RenderOptionsExtensions_NullFilterEntry", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to {0}.
         /// </summary>
         internal static string SourceGenerator_DiagnosticMessage {
