@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateCompilerTypedExtensions.cs                                            *
+* TemplateCompilerExtensions.cs                                                 *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,7 +19,7 @@ namespace Pug.Compilation
     /// CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h1= Title");
     /// </code>
     /// </example>
-    public static class TemplateCompilerTypedExtensions
+    public static class TemplateCompilerExtensions
     {
         extension(TemplateCompiler compiler)
         {

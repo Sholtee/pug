@@ -1,5 +1,5 @@
 /********************************************************************************
-* RenderingOptions.cs                                                           *
+* RenderOptions.cs                                                              *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -10,16 +10,16 @@ using System.Collections.ObjectModel;
 namespace Pug
 {
     /// <summary>
-    /// Provides the settings used to render a template without model data.
+    /// Provides the settings shared across template render invocations.
     /// </summary>
     /// <example>
     /// <code>
-    /// RenderingOptions options = new();
+    /// RenderOptions options = new();
     /// options = options.WithFilter("markdown", RenderMarkdownAsync);
-    /// await render(output, options);
+    /// await render(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, options);
     /// </code>
     /// </example>
-    public record RenderingOptions
+    public sealed record RenderOptions
     {
         private static readonly ReadOnlyDictionary<string, AsyncFilterDelegate> s_emptyFilters = new
         (
@@ -32,7 +32,7 @@ namespace Pug
         /// <remarks>The default registry is empty. Rendering uses the assigned dictionary and its key comparer directly.</remarks>
         /// <example>
         /// <code>
-        /// RenderingOptions options = new()
+        /// RenderOptions options = new()
         /// {
         ///     Filters = new Dictionary&lt;string, AsyncFilterDelegate&gt;(StringComparer.OrdinalIgnoreCase) { ["markdown"] = RenderMarkdownAsync }
         /// };
@@ -55,36 +55,11 @@ namespace Pug
     }
 
     /// <summary>
-    /// Provides the strongly typed model and settings used to render a template.
-    /// </summary>
-    /// <typeparam name="TModel">The template model type.</typeparam>
-    /// <example>
-    /// <code>
-    /// await render(output, new RenderingOptions&lt;PageData&gt; { Model = data });
-    /// </code>
-    /// </example>
-    public sealed record RenderingOptions<TModel> : RenderingOptions where TModel : notnull
-    {
-        /// <summary>
-        /// Gets or initializes the template model.
-        /// </summary>
-        /// <remarks>
-        /// Generated render code exposes all public readable instance properties as statically typed locals.
-        /// </remarks>
-        /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-        public required TModel Model
-        {
-            get;
-            init => field = value ?? throw new ArgumentNullException(nameof(value));
-        }
-    }
-
-    /// <summary>
     /// Provides extension methods for creating rendering options with registered filters.
     /// </summary>
-    public static class RenderingOptionsExtensions
+    public static class RenderOptionsExtensions
     {
-        extension<TOptions>(TOptions options) where TOptions : RenderingOptions
+        extension(RenderOptions options)
         {
             /// <summary>
             /// Creates a copy of the rendering options with the specified filter registered.
@@ -95,7 +70,7 @@ namespace Pug
             /// <remarks>The new registry uses ordinal case-insensitive names and is independent of the source dictionary.</remarks>
             /// <exception cref="ArgumentNullException"><paramref name="filterName"/> or <paramref name="filterDelegate"/> is <see langword="null"/>.</exception>
             /// <exception cref="ArgumentException">Two names match case-insensitively but refer to different filter implementations.</exception>
-            public TOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
+            public RenderOptions WithFilter(string filterName, AsyncFilterDelegate filterDelegate)
             {
                 if (filterName is null)
                     throw new ArgumentNullException(nameof(filterName));

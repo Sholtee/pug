@@ -3,17 +3,15 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Pug.ASTLowerer
@@ -33,71 +31,110 @@ namespace Pug.ASTLowerer
         #region Private
         private static readonly LoweringRuleSet s_defaultRules = LoweringRuleSet.CreateDefault();
 
-        private static IEnumerable<LocalDeclarationStatementSyntax> CreateDataPropertyLocals(LoweringContext context)
-        {
-            foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
-            {
-                yield return LocalDeclarationStatement
+        private static LocalDeclarationStatementSyntax CreateLocal(TypeSyntax type, SyntaxToken name, ExpressionSyntax value) => LocalDeclarationStatement
+        (
+            VariableDeclaration
+            (
+                type,
+                SingletonSeparatedList
                 (
-                    VariableDeclaration
+                    VariableDeclarator
                     (
-                        property.Value,
-                        SingletonSeparatedList
-                        (
-                            VariableDeclarator
-                            (
-                                Identifier(property.Key),
-                                null,
-                                EqualsValueClause
-                                (
-                                    context.Options
-                                        .AccessMember(nameof(RenderingOptions<object>.Model))
-                                        .AccessMember(property.Key)
-                                )
-                            )
-                        )
+                        name,
+                        null,
+                        EqualsValueClause(value)
                     )
+                )
+            )
+        );
+
+        private static IEnumerable<LocalDeclarationStatementSyntax> CreateModelPropertyLocals(LoweringContext context)
+        {
+            MemberAccessExpressionSyntax model = context
+                .RenderRequest
+                .AccessMember(nameof(RenderRequest<>.Model));
+
+            foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
+                yield return CreateLocal
+                (
+                    property.Value,
+                    Identifier(property.Key),
+                    model.AccessMember(property.Key)
                 );
-            }
         }
+
+        private static IfStatementSyntax CreateNullCheck(LoweringContext context, ExpressionSyntax value, string parameterName) => IfStatement
+        (
+            BinaryExpression
+            (
+                SyntaxKind.EqualsExpression,
+                value,
+                LiteralExpression(SyntaxKind.NullLiteralExpression)
+            ),
+            ThrowStatement
+            (
+                CreateObject
+                (
+                    context,
+                    typeof(ArgumentNullException),
+                    [CreateLiteral(context, parameterName)]
+                )
+            )
+        );
 
         private static MethodDeclarationSyntax CreateRenderMethod(Document document, LoweringContext context)
         {
+            MemberAccessExpressionSyntax
+                output = context.RenderRequest.AccessMember(nameof(RenderRequest<>.Output)),
+                model = context.RenderRequest.AccessMember(nameof(RenderRequest<>.Model));
+
             List<StatementSyntax> statements =
             [
-                LocalDeclarationStatement
+                // Default structs bypass required members and their validating init accessors.
+                CreateNullCheck(context, output, output.ToString()),
+                CreateNullCheck
                 (
-                    VariableDeclaration
+                    context,
+                    // Object equality accepts every model type and bypasses overloaded operators.
+                    CastExpression
                     (
-                        CreateType(context, typeof(HtmlWriter)),
-                        SingletonSeparatedList
+                        PredefinedType
                         (
-                            VariableDeclarator
+                            Token(SyntaxKind.ObjectKeyword)
+                        ),
+                        model
+                    ),
+                    model.ToString()
+                ),
+                CreateLocal
+                (
+                    CreateType(context, typeof(CancellationToken)),
+                    context.Cancellation.Identifier,
+                    context.RenderRequest.AccessMember(nameof(RenderRequest<>.CancellationToken))
+                ),
+                // Evaluate getters before allocating a writer that would need cleanup if they throw.
+                .. CreateModelPropertyLocals(context),
+                CreateLocal
+                (
+                    CreateType(context, typeof(HtmlWriter)),
+                    context.HtmlWriter.Identifier,
+                    CreateObject
+                    (
+                        context,
+                        typeof(HtmlWriter),
+                        [
+                            context.RenderRequest.AccessMember(nameof(RenderRequest<>.Output)),
+                            context.Cancellation
+                        ],
+                        new Dictionary<string, ExpressionSyntax>
+                        {
+                            [nameof(XmlTextWriter.Formatting)] = ConditionalExpression
                             (
-                                context.HtmlWriter.Identifier,
-                                null,
-                                EqualsValueClause
-                                (
-                                    CreateObject
-                                    (
-                                        context,
-                                        typeof(HtmlWriter),
-                                        [context.Output, context.Cancellation],
-                                        new Dictionary<string, ExpressionSyntax>
-                                        {
-                                            [nameof(XmlTextWriter.Formatting)] = ConditionalExpression
-                                            (
-                                                context.Options.AccessMember(nameof(RenderingOptions.PrettyPrint)),
-                                                CreateType(context, typeof(Formatting))
-                                                    .AccessMember(nameof(Formatting.Indented)),
-                                                CreateType(context, typeof(Formatting))
-                                                    .AccessMember(nameof(Formatting.None))
-                                            )
-                                        }
-                                    )
-                                )
+                                context.Options.AccessMember(nameof(RenderOptions.PrettyPrint)),
+                                CreateType(context, typeof(Formatting)).AccessMember(nameof(Formatting.Indented)),
+                                CreateType(context, typeof(Formatting)).AccessMember(nameof(Formatting.None))
                             )
-                        )
+                        }
                     )
                 )
                 .WithUsingKeyword
@@ -114,7 +151,7 @@ namespace Pug.ASTLowerer
                     (
                         List
                         (
-                            [.. CreateDataPropertyLocals(context), .. context.Lower(document.Body)]
+                            context.Lower(document.Body)
                         )
                     ),
                     SingletonList
@@ -153,26 +190,14 @@ namespace Pug.ASTLowerer
                     SeparatedList
                     (
                         [
-                            Parameter(context.Output.Identifier).WithType
+                            Parameter(context.RenderRequest.Identifier).WithType
                             (
-                                CreateType(context, typeof(Stream))
+                                CreateType(context, typeof(RenderRequest<>), context.Request.DataType)
                             ),
                             Parameter(context.Options.Identifier).WithType
                             (
-                                CreateType(context, typeof(RenderingOptions<>), context.Request.DataType)
-                            ),
-                            Parameter(context.Cancellation.Identifier)
-                                .WithType
-                                (
-                                    CreateType(context, typeof(CancellationToken))
-                                )
-                                .WithDefault
-                                (
-                                    EqualsValueClause
-                                    (
-                                        LiteralExpression(SyntaxKind.DefaultLiteralExpression)
-                                    )
-                                )
+                                CreateType(context, typeof(RenderOptions))
+                            )
                         ]
                     )
                 )

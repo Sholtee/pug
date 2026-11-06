@@ -31,8 +31,8 @@ namespace Pug.Compilation
     /// Each successful compilation loads a new assembly.
     /// Diagnostics queries report C# analysis diagnostics; compilation reports emission diagnostics.
     /// These diagnostic lists are not guaranteed to be identical.
-    /// Stream, text, and file overloads are provided by <see cref="TemplateCompilerTypedExtensions"/> and
-    /// <see cref="TemplateCompilerUntypedExtensions"/>, which also supplies model-free overloads.
+    /// Stream, text, and file overloads are provided by <see cref="TemplateCompilerExtensions"/>.
+    /// Use <see cref="EmptyModel"/> for templates that do not require model data.
     /// Use source-generated templates when dynamic code generation is unavailable.
     /// </remarks>
     /// <example>
@@ -40,11 +40,11 @@ namespace Pug.Compilation
     /// TemplateCompiler compiler = new(CompilationOptions.Default);
     /// CompilationResult&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;("Views/Page.pug");
     /// if (page.IsSuccess)
-    ///     await page.RenderDelegate(output, new RenderingOptions&lt;PageData&gt; { Model = data });
+    ///     await page.RenderDelegate(new RenderRequest&lt;PageData&gt; { Output = output, Model = data }, new RenderOptions());
     ///
-    /// CompilationResult greeting = compiler.CompileText("h1 Hello");
+    /// CompilationResult&lt;EmptyModel&gt; greeting = compiler.CompileText&lt;EmptyModel&gt;("h1 Hello");
     /// if (greeting.IsSuccess)
-    ///     await greeting.RenderDelegate(output, new RenderingOptions());
+    ///     await greeting.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Output = output, Model = EmptyModel.Instance }, new RenderOptions());
     ///
     /// TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText&lt;PageData&gt;("h1= Title");
     /// foreach (Diagnostic diagnostic in diagnostics.Diagnostics)

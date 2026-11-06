@@ -29,7 +29,7 @@ namespace Pug.ASTLowerer
                 Argument(context.HtmlWriter),
                 Argument
                 (
-                    context.Options.AccessMember(nameof(RenderingOptions<object>.Filters))
+                    context.Options.AccessMember(nameof(RenderOptions.Filters))
                 ),
                 Argument
                 (
