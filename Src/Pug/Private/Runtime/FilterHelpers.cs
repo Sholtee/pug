@@ -61,11 +61,11 @@ namespace Pug.Runtime
                 filters,
                 name,
                 new FilterRequest
-                (
-                    string.Concat(content),
-                    arguments,
-                    htmlWriter.CancellationToken
-                )
+                {
+                    Content = string.Concat(content),
+                    Arguments = arguments,
+                    CancellationToken = htmlWriter.CancellationToken
+                }
             );
 
         /// <summary>
