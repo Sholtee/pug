@@ -33,8 +33,8 @@ Before declaring completion, verify the applicable requirements:
 - Code changes have relevant tests and coverage collected with `Scripts/Run-Tests.ps1`.
 - Required [independent review](Review.md) is complete, with findings resolved or explicitly justified and resulting changes verified. The [Small-Change Exception](#small-change-exception) still applies.
 - Changed C# files have been formatted with `dotnet format` after implementation and required review changes; other file types use appropriate formatting.
-- For code or test changes, the final validation pass runs the entire test suite against every declared target framework after implementation, required review changes, and formatting. Feature-specific runs alone do not satisfy this requirement.
-- For code or test changes, download the latest stable coverage data from the [published coverage report](https://sholtee.github.io/pug/CoverageReport/) and compare it with actual coverage from the final full-suite validation run using equivalent collection settings and framework scope. Actual coverage must meet or exceed the latest stable coverage for each reported metric. If the data cannot be retrieved or compared, this requirement remains unverified.
+- For code or test changes, run both test suites after implementation, required review changes, and formatting. Use `Scripts/Run-Tests.ps1` for unit tests and `Scripts/Run-IntegrationTests.ps1` for package integration tests. Run each suite in full against every target framework declared by its test projects.
+- For code or test changes, use the `master` branch run that generated the [coverage report currently published on GitHub Pages](https://sholtee.github.io/pug/CoverageReport/) as the baseline. Download the coverage data from that report and compare it with coverage from the final `Scripts/Run-Tests.ps1` run using equivalent collection settings and framework scope. Actual coverage must meet or exceed the published baseline for each reported metric. If the data cannot be retrieved or compared, this requirement remains unverified.
 
 ## Completion Report
 
