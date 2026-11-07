@@ -58,7 +58,7 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 
 ### Brief and Responsibilities
 
-- Provide intended behavior, contracts, constraints, repository/file paths, and completed change scope.
+- Provide intended behavior, contracts, constraints, repository/file paths, and the [shared base commit and task diff](Validation.md#working-tree-and-delegation).
 - The sub-agent must independently inspect existing tests and find gaps. Do not prescribe cases or use the implementation as the specification.
 - The sub-agent must do the work without further delegation.
 - The coordinator must review, integrate, and verify the tests, and fix production defects they reveal.

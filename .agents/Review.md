@@ -24,7 +24,7 @@ Give the reviewer a compact brief containing:
 - Relevant contracts and constraints.
 - Explicitly accepted tradeoffs.
 - Repository and changed-file paths.
-- The comparison baseline or exact change scope.
+- The [shared base commit and task diff](Validation.md#working-tree-and-delegation).
 - Available test and benchmark results.
 
 ## Review Focus

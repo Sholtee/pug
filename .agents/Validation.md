@@ -21,9 +21,24 @@ Before escalating, identify the concrete risk, design change, or unresolved corr
 - A one-line change to cache invalidation falls outside the exception.
 - Adding a test for a localized input boundary can qualify. Changing assertions to allow a stale result after concurrent cache invalidation falls outside the exception.
 
+## Working Tree and Delegation
+
+- Check the working tree before editing. Preserve pre-existing changes, including edits in files the task also touches.
+- Give the test author and reviewer the same base commit and task scope. At each handoff, identify the task-owned files or diff hunks and distinguish any pre-existing edits in those files.
+
 ## Validation Execution
 
 - Prefer targeted tests during development; broaden validation only for a concrete concern. The final full-suite and coverage requirements in the [Definition of Done](#definition-of-done) still apply.
+
+### Checks by Change Type
+
+Run every matching check alongside the [Definition of Done](#definition-of-done). A single run can satisfy both requirements when they call for the same check.
+
+| Change | Check |
+| --- | --- |
+| DocFX build logic or inputs, including public documentation, public API XML comments, configuration, and templates | `Scripts/Build-Docs.ps1` |
+| Package metadata, contents, dependencies, packaging logic, or target frameworks | `Scripts/Run-IntegrationTests.ps1` |
+| Material changes to repeated work, traversal, allocations, or caching on an established hot path | A focused benchmark with `Scripts/Run-PerfTests.ps1` using the [performance testing workflow](Testing.md#performance-testing-workflow) |
 
 ## Definition of Done
 
