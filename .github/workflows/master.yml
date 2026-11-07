@@ -15,8 +15,6 @@ on:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   POWERSHELL_TELEMETRY_OPTOUT: true
-  TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-  DOCS_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   test:
@@ -37,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
+            ./Scripts/Run-Tests.ps1
           } -IdleSeconds 300
 
       - name: Create badges directory
@@ -48,7 +46,7 @@ jobs:
         id: tests
         shell: pwsh
         run: |
-          $results = Get-ChildItem "./Artifacts/Tests/$env:TEST_RUN_ID" -Filter '*.Results.xml' -File | ForEach-Object {
+          $results = Get-ChildItem "./Artifacts/Tests" -Filter '*.Results.xml' -File | ForEach-Object {
             ([xml](Get-Content -Raw -LiteralPath $_.FullName)).testsuites.testsuite
           }
           $skipped = ($results | ForEach-Object { [int]$_.skipped } | Measure-Object -Sum).Sum
@@ -69,7 +67,7 @@ jobs:
         id: coverage
         shell: pwsh
         run: |
-          $coveragePercent = [int]([regex]::Match((Get-Content -Raw "./Artifacts/Tests/$env:TEST_RUN_ID/CoverageReport/index.html"), '<div\s+class="[^"]*\bcardpercentagebar\b[^"]*">\s*([^<]+)\s*</div>').Groups[1].Value -replace '%','')
+          $coveragePercent = [int]([regex]::Match((Get-Content -Raw "./Artifacts/Tests/CoverageReport/index.html"), '<div\s+class="[^"]*\bcardpercentagebar\b[^"]*">\s*([^<]+)\s*</div>').Groups[1].Value -replace '%','')
           "value=$coveragePercent" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           if ($coveragePercent -lt 60) { "color=red"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
           elseif ($coveragePercent -lt 80) { "color=yellow"| Out-File -FilePath $env:GITHUB_OUTPUT -Append }
@@ -109,7 +107,7 @@ jobs:
         shell: pwsh
         run: |
           ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+            ./Scripts/Run-IntegrationTests.ps1
           } -IdleSeconds 300
 
       - name: Upload integration test results
@@ -117,7 +115,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: integration-test-results
-          path: ./Artifacts/IntegrationTests/${{ env.TEST_RUN_ID }}
+          path: ./Artifacts/IntegrationTests
           if-no-files-found: ignore
 
   create-api-docs:
@@ -133,13 +131,13 @@ jobs:
 
       - name: Generate API docs
         shell: pwsh
-        run: ./Scripts/Build-Docs.ps1 -RunId $env:DOCS_RUN_ID
+        run: ./Scripts/Build-Docs.ps1
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
           name: docs
-          path: ./Artifacts/docs/${{ env.DOCS_RUN_ID }}
+          path: ./Artifacts/docs
 
   upload-artifacts:
     needs:
@@ -174,8 +172,8 @@ jobs:
             }
 
             Remove-Item -Path (Join-Path $GH_PAGES "CoverageReport") -Recurse -Force -ErrorAction SilentlyContinue
-            Move-Item (Join-Path $ROOT "Artifacts/test-results/Tests/$env:TEST_RUN_ID/CoverageReport") $GH_PAGES
+            Move-Item ([System.IO.Path]::Combine($ROOT, "Artifacts", "test-results", "Tests", "CoverageReport")) $GH_PAGES
 
             Remove-Item -Path (Join-Path $GH_PAGES "docs") -Recurse -Force -ErrorAction SilentlyContinue
-            Move-Item (Join-Path $ROOT "Artifacts/docs") $GH_PAGES
+            Move-Item ([System.IO.Path]::Combine($ROOT, "Artifacts", "docs")) $GH_PAGES
           } "${{ secrets.GITHUB_TOKEN }}"

@@ -23,8 +23,6 @@ jobs:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
         os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -42,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-Tests.ps1 -RunId $env:TEST_RUN_ID
+            ./Scripts/Run-Tests.ps1
           } -IdleSeconds 300
 
       - name: Upload unit test results
@@ -50,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: unit-test-results-${{ matrix.os }}
-          path: ./Artifacts/Tests/${{ env.TEST_RUN_ID }}
+          path: ./Artifacts/Tests
           if-no-files-found: ignore
 
   run-integration-tests:
@@ -59,8 +57,6 @@ jobs:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
         os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      TEST_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -78,7 +74,7 @@ jobs:
         shell: pwsh
         run: |
           ./Scripts/Watch-Command.ps1 {
-            ./Scripts/Run-IntegrationTests.ps1 -RunId $env:TEST_RUN_ID
+            ./Scripts/Run-IntegrationTests.ps1
           } -IdleSeconds 300
 
       - name: Upload integration test results
@@ -86,5 +82,5 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: integration-test-results-${{ matrix.os }}
-          path: ./Artifacts/IntegrationTests/${{ env.TEST_RUN_ID }}
+          path: ./Artifacts/IntegrationTests
           if-no-files-found: ignore
