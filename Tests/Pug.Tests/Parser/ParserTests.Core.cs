@@ -1,5 +1,5 @@
 /********************************************************************************
-* ParserCoreTests.cs                                                            *
+* ParserTests.Core.cs                                                           *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -18,8 +18,7 @@ namespace Pug.Parser.Tests
     using Composition;
     using Lexer;
 
-    [TestFixture]
-    internal sealed class ParserCoreTests
+    internal sealed partial class ParserTests
     {
         #region Private
 

@@ -1,5 +1,5 @@
 /********************************************************************************
-* LoweringSourceMappingTests.cs                                                 *
+* LoweringContextTests.SourceMapping.cs                                         *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -17,8 +17,7 @@ namespace Pug.ASTLowerer.Tests
     using Lexer;
     using Parser;
 
-    [TestFixture]
-    internal sealed class LoweringSourceMappingTests
+    internal sealed partial class LoweringContextTests
     {
         #region Private
         private static LoweringContext CreateContext(bool requiresSerializableOutput)

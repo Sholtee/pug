@@ -1,5 +1,5 @@
 /********************************************************************************
-* LexerRecoveryTests.cs                                                         *
+* LexerTests.Recovery.cs                                                        *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -14,8 +14,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    [TestFixture]
-    internal sealed class LexerRecoveryTests
+    internal sealed partial class LexerTests
     {
         // ?
         //   ?

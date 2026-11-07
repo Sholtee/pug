@@ -20,7 +20,7 @@ namespace Pug.ASTLowerer.Tests
     using Parser;
 
     [TestFixture]
-    internal sealed class LoweringContextTests : LowererTestsBase
+    internal sealed partial class LoweringContextTests : LowererTestsBase
     {
         private static LoweringContext CreateContext(CancellationToken cancellationToken = default) => new
         (

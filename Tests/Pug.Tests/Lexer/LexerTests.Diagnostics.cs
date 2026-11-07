@@ -1,5 +1,5 @@
 /********************************************************************************
-* LexerDiagnosticTests.cs                                                       *
+* LexerTests.Diagnostics.cs                                                     *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -10,8 +10,7 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
-    [TestFixture]
-    internal sealed class LexerDiagnosticTests
+    internal sealed partial class LexerTests
     {
         #region Private
         private const string
