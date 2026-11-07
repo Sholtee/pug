@@ -39,12 +39,11 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
 
   Write-Host "`n--- Run integration tests ---"
-  dotnet @(
-    "test", $project, "--configuration", "Debug", "--no-build", "--no-restore", "--disable-build-servers"
-    "-p:TestTfmsInParallel=false"
-    "--results-directory", $resultsDirectory
-    "--logger", "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml"
-  ) @consumerProperties
+  dotnet test $project --configuration Debug --no-build --no-restore --disable-build-servers `
+    -p:TestTfmsInParallel=false `
+    --results-directory $resultsDirectory `
+    --logger "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml" `
+    @consumerProperties
   if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
 } finally {
   Pop-Location
