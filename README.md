@@ -4,7 +4,7 @@
 
 ```text
 pug/
-|-- .agents/                               Task-specific repository instructions for agents
+|-- .agents/                               Repository instructions and task-specific guides
 |-- .github/
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local tool state and temporary workspaces

@@ -1,6 +1,6 @@
 # Internal Code Conventions
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 - Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-style baseline. When nearby code is inconsistent, follow the documented rules.
 - Before editing code, check the project's effective language version, including inherited build settings, and choose language features supported by that version.

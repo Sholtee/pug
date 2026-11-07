@@ -1,10 +1,10 @@
 # Execution and Workspace Management
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 ## Process Setup and Global-State Safeguards
 
-- The [global-state prohibition](../AGENTS.md#global-computer-state-changes-prohibited) includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
+- The [global-state prohibition](Repository.md#global-computer-state-changes-prohibited) includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
 - Keep setup changes local to the task process and its children.
 - Do not use `setx`, persistent `User`/`Machine` environment writes, registry edits, or global configuration commands for routine setup.
 - Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:

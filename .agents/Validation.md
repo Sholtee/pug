@@ -1,6 +1,6 @@
 # Validation and Definition of Done
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 ## Small-Change Exception
 

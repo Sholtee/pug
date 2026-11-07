@@ -1,6 +1,6 @@
 # Independent Implementation Review
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 ## Scope
 

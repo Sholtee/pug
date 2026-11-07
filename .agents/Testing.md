@@ -1,6 +1,6 @@
 # Testing
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 Use [Execution](Execution.md) for command setup and cleanup.
 

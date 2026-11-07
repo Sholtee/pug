@@ -1,6 +1,6 @@
 # Repository Navigation
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 ## Environment and Discovery
 
