@@ -105,7 +105,7 @@ namespace Pug.Tests
                 }
             );
 
-            Assert.That(exception!.ParamName, Is.EqualTo("self"));
+            Assert.That(exception!.ParamName, Is.EqualTo("del"));
         }
 
         [Test]
@@ -182,7 +182,7 @@ namespace Pug.Tests
         {
             Mock<AsyncRenderDelegate<string>> renderer = new();
 
-            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>
+            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
             (
                 () => renderer.Object.RenderStringAsync(null!, new RenderOptions()).AsTask()
             );
