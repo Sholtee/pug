@@ -71,8 +71,8 @@ applied while writing, after values have been evaluated and resolved.
 ## Filters, iteration, and mixin blocks
 
 - **Filters.** Filter callbacks come from the render options' registry and receive
-  a request containing the complete filter content and an ordered list of named
-  arguments, with cancellation passed separately. Repeated names are preserved
+  a request containing the complete filter content, named arguments in source
+  order, and the render's cancellation token. Repeated names are preserved
   so each filter controls its duplicate-handling policy. Callbacks may be
   asynchronous, and their results are written without escaping. A missing filter throws
   `KeyNotFoundException`. Filtered includes arrive as literal content already

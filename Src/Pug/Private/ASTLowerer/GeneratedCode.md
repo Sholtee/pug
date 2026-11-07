@@ -3,7 +3,8 @@
 This document shows expected C# output for representative PUG constructs.
 
 - `__pug_htmlWriter` is the active `HtmlWriter`.
-- `__pug_options` is the active `RenderingOptions<TModel>`, holding the template model and filter registry.
+- `__pug_request` supplies the output stream, model, and cancellation token.
+- `__pug_options` supplies the filter registry and formatting.
 - `cancellation` is the render invocation's token, available to template C# unless shadowed.
 - Attribute examples show only setup and attribute writing. Ellipsis comments mark nested or optional output.
 - Internal generated parameters and locals use the configured reserved prefix, which defaults to `__pug_`. The template-visible render token keeps the name `cancellation`. Allocated names shown with `_0` may have different suffixes.
@@ -37,7 +38,7 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Page.pug")]
     internal static class Template_5BA3314C86029EA19677A39D75A322C2
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options, global::System.Threading.CancellationToken cancellation = default)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Example.PageData> __pug_request, global::Pug.RenderOptions __pug_options)
         {
             // lowered renderer
         }
@@ -71,21 +72,27 @@ using System.Linq;
 Runtime compilation specifies the data type in its generic contract:
 
 ```csharp
-global::Pug.AsyncRenderDelegate<TModel> Compile<TModel>(global::System.IO.Stream source);
+global::Pug.Compilation.CompilationResult<TModel> Compile<TModel>(global::System.IO.Stream source);
 ```
 
-Model-free compilation uses the same contract with an internal `System.Object`
-placeholder. The public non-generic renderer wraps the callback and supplies the
-placeholder, preserving the caller's non-generic render options.
+Templates without model data use `EmptyModel` through the same generic contract.
+The caller supplies `EmptyModel.Instance` in a `RenderRequest<EmptyModel>`; no
+adapter is needed.
 
-The renderer receives `RenderingOptions<TModel>`, so the lowerer knows the model type before
+The renderer receives a readonly `RenderRequest<TModel>` struct, so the lowerer knows the model type before
 building the syntax tree. See [source-generator input](../SourceGeneration/GeneratedCode.md#template-declaration-and-data-type).
+
+Before creating a writer, the render body rejects a null output stream or model,
+including missing fields in a default request. The guards use `== null`. The
+model is cast to `object` so the comparison accepts value-type models without an
+equality operator and bypasses any overloaded model equality operator.
 
 The render body passes the invocation token to an `HtmlWriter` that writes UTF-8
 markup and leaves the output stream open. The render options select formatting.
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
+global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
+using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
 {
     Formatting = __pug_options.PrettyPrint
         ? global::System.Xml.Formatting.Indented
@@ -93,10 +100,10 @@ using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.
 };
 ```
 
-Before mixin declarations or template statements, each public readable instance
-property is copied to a statically typed local of the same name. Indexers and
-static properties are excluded. Template data should be a simple POCO with cheap,
-side-effect-free getters.
+Before creating the writer, each public readable instance property is copied to
+a statically typed local of the same name. A throwing getter therefore requires
+no writer allocation or cleanup. Indexers and static properties are excluded.
+Template data should be a simple POCO with cheap, side-effect-free getters.
 
 For a template compiled against `PageData`:
 
@@ -107,7 +114,14 @@ public sealed record PageData(string Title, int Count);
 the render body starts with:
 
 ```csharp
-using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
+if (__pug_request.Output == null)
+    throw new global::System.ArgumentNullException("__pug_request.Output");
+if ((object)__pug_request.Model == null)
+    throw new global::System.ArgumentNullException("__pug_request.Model");
+global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
+global::System.String Title = __pug_request.Model.Title;
+global::System.Int32 Count = __pug_request.Model.Count;
+using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
 {
     Formatting = __pug_options.PrettyPrint
         ? global::System.Xml.Formatting.Indented
@@ -115,8 +129,6 @@ using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.
 };
 try
 {
-    global::System.String Title = __pug_options.Model.Title;
-    global::System.Int32 Count = __pug_options.Model.Count;
     // lowered template body
 }
 catch
@@ -569,7 +581,8 @@ code passes body segments and named arguments to `FilterHelpers`.
 
 The helper builds the complete body synchronously. Literal text stays unchanged;
 each interpolation is evaluated once, in document order, and converted to text.
-Arguments are evaluated once, in source order; the last value wins for repeated names.
+Arguments are evaluated once and passed to the filter in source order, including
+repeated names. The filter decides how to interpret those entries.
 
 Filter arguments are data, so attribute escaping markers do not change their
 values. Valueless arguments become Boolean `true`, matching PugJS.

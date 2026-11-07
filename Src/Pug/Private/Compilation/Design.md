@@ -1,7 +1,7 @@
 # Compiler Design
 
 Runtime compilation turns PUG sources into diagnostic results with reusable
-`AsyncRenderDelegate` or `AsyncRenderDelegate<TModel>` instances on success. It connects the shared template pipeline to
+`AsyncRenderDelegate<TModel>` instances on success. It connects the shared template pipeline to
 C# compilation and assembly loading, so callers can render without managing
 those stages themselves.
 
@@ -19,10 +19,9 @@ are shared within a compiler.
 | Class | Purpose |
 | --- | --- |
 | [TemplateCompiler](../../Public/Compilation/TemplateCompiler.cs) | Coordinates compilation and diagnostics queries. |
-| [TemplateCompilerTypedExtensions](../../Public/Compilation/TemplateCompilerTypedExtensions.cs) | Adapts streams, template text, and configured entry-file sources for typed compilation and diagnostics. |
-| [TemplateCompilerUntypedExtensions](../../Public/Compilation/TemplateCompilerUntypedExtensions.cs) | Supplies model-free entry points and adapts successful typed renderers to model-free rendering options. |
+| [TemplateCompilerExtensions](../../Public/Compilation/TemplateCompilerExtensions.cs) | Adapts streams, template text, and configured entry-file sources for typed compilation and diagnostics. |
 | [TemplateDiagnostics](../../Public/Compilation/TemplateDiagnostics.cs) | Publishes an immutable diagnostic snapshot and success state. |
-| [CompilationResult](../../Public/Compilation/CompilationResult.cs) | Adds a reusable render delegate to successful compilation results. |
+| [`CompilationResult<TModel>`](../../Public/Compilation/CompilationResult.cs) | Adds a reusable render delegate to successful compilation results. |
 | [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, C# language version, code generation, and loading. |
 | [Compiler](Compiler.cs) | Creates C# compilations and translates Roslyn analysis and emission diagnostics. |
 | [DependencyCollector](DependencyCollector.cs) | Identifies the assembly references required by one compilation. |
@@ -47,10 +46,10 @@ flowchart TD
     analysis --> diagnostics["TemplateDiagnostics"]
     operation -->|Compile| emission["Emit assembly image"]
     emission --> loader["Assembly loader: load the compiled renderer"]
-    loader --> output["CompilationResult with render delegate"]
+    loader --> output["CompilationResult#60;TModel#62; with render delegate"]
 ```
 
-Model-free and typed templates share the same pipeline. Cancellation flows
+Templates without model data use `EmptyModel` through the same generic pipeline. Cancellation flows
 through composition, parsing, lowering, and emission.
 
 ## C# language version
