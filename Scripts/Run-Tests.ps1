@@ -7,8 +7,6 @@
 #Requires -Version 7.6
 
 param(
-  [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
-  [string] $RunId = [Guid]::NewGuid().ToString("N"),
   [string] $Filter,
   [string] $Framework,
   [ValidateSet('quiet', 'minimal', 'normal', 'detailed')]
@@ -17,25 +15,23 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = "true"
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+& ([System.IO.Path]::Combine($root, "Scripts", "Install-Tools.ps1"))
 
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$runDirectory = Join-Path $root ".dotnet/tests/$RunId"
-$resultsDirectory = Join-Path $root "Artifacts/Tests/$RunId"
+$resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'Tests')
+New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
-New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
-
-function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project) {
+function Run-Tests(
+  [Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] $project,
+  [Parameter(Position=1, Mandatory=$true)][string] $coverageFile
+) {
   $shortName = $project.BaseName
-
   $testArguments = @(
     "test", $project.FullName, "--configuration", "Debug", "--disable-build-servers"
     "-p:TestTfmsInParallel=false"
     "--results-directory", $resultsDirectory
     "--logger", "console;verbosity=$Verbosity"
     "--logger", "junit;LogFilePath=$resultsDirectory/$shortName.{framework}.Results.xml"
-    "-p:PugBuildRoot=$runDirectory"
-    "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
     "-p:UseSharedCompilation=false"
   )
   if ($Filter) { $testArguments += @("--filter", $Filter) }
@@ -43,23 +39,16 @@ function Run-Tests([Parameter(Position=0, Mandatory=$true)][System.IO.FileInfo] 
 
   Write-Host "`n-------------------------------------------$shortName tests (with coverage)-------------------------------------------"
   dotnet tool run dotnet-coverage collect `
-    --settings (Join-Path $root "Tests/CoverageSettings.xml") `
-    --output (Join-Path $resultsDirectory "$shortName.Coverage.xml") `
+    --settings ([System.IO.Path]::Combine($root, "Tests", "CoverageSettings.xml")) `
+    --output $coverageFile `
     dotnet @testArguments
-
   if ($LASTEXITCODE -ne 0) { throw "Test session failed" }
 }
 
 Push-Location $root
 try {
-  Write-Host "Test run ID: $RunId"
-  Write-Host "Test workspace: $runDirectory"
-  Write-Host "Test results: $resultsDirectory"
-
-  & (Join-Path $PSScriptRoot "Install-Tools.ps1")
-
   # Load MSBuild from the SDK selected by dotnet without building or restoring the project.
-  [void][System.Reflection.Assembly]::LoadFrom((Join-Path (dotnet msbuild (Join-Path $root "Src/Pug/Pug.csproj") -nologo -getProperty:MSBuildBinPath) "Microsoft.Build.dll"))
+  [void][System.Reflection.Assembly]::LoadFrom((Join-Path (dotnet msbuild ([System.IO.Path]::Combine($root, "Src", "Pug", "Pug.csproj")) -nologo -getProperty:MSBuildBinPath) "Microsoft.Build.dll"))
 
   $testProjects = @(
     [Microsoft.Build.Construction.SolutionFile]::Parse((Join-Path $root "Pug.slnx")).ProjectsInOrder |
@@ -69,12 +58,15 @@ try {
   )
   if ($testProjects.Count -eq 0) { throw "No test projects found" }
 
+  $coverageFiles = @()
   foreach ($testProject in $testProjects) {
-    Run-Tests $testProject
+    $coverageFile = Join-Path $resultsDirectory "$($testProject.BaseName).Coverage.xml"
+    Run-Tests $testProject $coverageFile
+    $coverageFiles += $coverageFile
   }
 
   dotnet tool run reportgenerator `
-    -reports:((Get-ChildItem -LiteralPath $resultsDirectory -Recurse -File -Filter '*.Coverage.xml' | Select-Object -ExpandProperty FullName) -join ';') `
+    -reports:($coverageFiles -join ';') `
     -targetdir:(Join-Path $resultsDirectory 'CoverageReport') `
     -reporttypes:Html_Dark
   if ($LASTEXITCODE -ne 0) { throw "Failed to generate the coverage report" }

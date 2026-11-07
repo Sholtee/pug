@@ -5,50 +5,39 @@
 #
 
 param(
-  [string]$Serve,
-
-  [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
-  [string] $RunId = [Guid]::NewGuid().ToString("N")
+  [string]$Serve
 )
 
 $ErrorActionPreference = "Stop"
 
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = "true"
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+& ([System.IO.Path]::Combine($root, "Scripts", "Install-Tools.ps1"))
 
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$runDirectory = Join-Path $root ".dotnet/docs/$RunId"
-$docsDirectory = Join-Path $root "Artifacts/docs/$RunId"
+$runDirectory = [System.IO.Path]::Combine($root, 'OBJ', 'Documentation')
+$docsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'docs')
+$properties = @('-p:UseSharedCompilation=false')
 $generatedDocs = @{}
+New-Item -ItemType Directory -Path $runDirectory, $docsDirectory -Force | Out-Null
 
-New-Item -ItemType Directory -Path $runDirectory, $docsDirectory | Out-Null
-
-# Used by the source mappings in docfx.json.
-$originalPublishDirectory = Get-Item -LiteralPath Env:PUBLISH_DIR -ErrorAction SilentlyContinue
-$originalMetadataDirectory = Get-Item -LiteralPath Env:DOCFX_METADATA_DIR -ErrorAction SilentlyContinue
 Push-Location $root
 try {
-  Write-Host "Documentation run ID: $RunId"
-  Write-Host "Documentation workspace: $runDirectory"
-  Write-Host "Documentation sites: $docsDirectory"
-
-  & (Join-Path $PSScriptRoot "Install-Tools.ps1")
-
   foreach ($csproj in (Get-ChildItem -Path (Join-Path $root "Src") -Filter *.csproj -Recurse -File)) {
-    $docfxJson = Join-Path $csproj.Directory.FullName "Doc/docfx.json"
+    $docfxJson = [System.IO.Path]::Combine($csproj.Directory.FullName, "Doc", "docfx.json")
     if (-not (Test-Path -LiteralPath $docfxJson)) { continue }
 
     Write-Host "`n---------Generate documentation for $($csproj.Name)---------"
 
-    $env:PUBLISH_DIR = Join-Path $runDirectory "Published/$($csproj.BaseName)"
-    $metadataDirectory = Join-Path $runDirectory "Metadata/$($csproj.BaseName)"
+    # Used by the source mappings in docfx.json.
+    $env:PUBLISH_DIR = [System.IO.Path]::Combine($runDirectory, "Published", $csproj.BaseName)
+    $metadataDirectory = [System.IO.Path]::Combine($runDirectory, "Metadata", $csproj.BaseName)
+    $siteDirectory = Join-Path $docsDirectory (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest
+
+    foreach ($generatedPath in @($env:PUBLISH_DIR, $metadataDirectory, $siteDirectory)) {
+      if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
+    }
+
     # DocFX content mappings outside the config directory must use relative paths.
     $env:DOCFX_METADATA_DIR = [System.IO.Path]::GetRelativePath((Split-Path $docfxJson), $metadataDirectory)
-    $properties = @(
-      "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
-      "-p:BinBase=$runDirectory/BIN/"
-      "-p:ObjBase=$runDirectory/OBJ/$($csproj.BaseName)/"
-      "-p:UseSharedCompilation=false"
-    )
 
     $frameworks = dotnet msbuild $csproj.FullName -nologo "-getProperty:TargetFrameworks,TargetFramework" @properties
     if ($LASTEXITCODE -ne 0) { throw "Failed to determine target frameworks" }
@@ -69,7 +58,7 @@ try {
     dotnet tool run docfx -- build $docfxJson --output $docsDirectory
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile the docs" }
 
-    $generatedDocs[$csproj.BaseName] = (Join-Path $docsDirectory (Get-Content -LiteralPath $docfxJson -Raw | ConvertFrom-Json).build.dest)
+    $generatedDocs[$csproj.BaseName] = $siteDirectory
 
     Write-Host "-------------------------------Done-------------------------------`n"
   }
@@ -81,11 +70,5 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Failed to serve the docs" }
   }
 } finally {
-  if ($originalPublishDirectory) { $env:PUBLISH_DIR = $originalPublishDirectory.Value }
-  else { Remove-Item -LiteralPath Env:PUBLISH_DIR -ErrorAction SilentlyContinue }
-
-  if ($originalMetadataDirectory) { $env:DOCFX_METADATA_DIR = $originalMetadataDirectory.Value }
-  else { Remove-Item -LiteralPath Env:DOCFX_METADATA_DIR -ErrorAction SilentlyContinue }
-
   Pop-Location
 }
