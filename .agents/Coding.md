@@ -88,6 +88,15 @@ Use the `bool TryXxx(..., out TResult result)` pattern for methods that attempt 
 
 A method that always produces a valid value under its internal preconditions should return that value directly. A legitimate optional value or empty collection is not itself a failure. Defined domain results, such as `SourceReader.Peek` returning a character code or `-1` for end of input, are usable values and do not require the `Try` pattern. Boolean predicates do not need a `Try` prefix.
 
+## API Options and Requests
+
+Use `XxxOptions` records for reusable settings and `XxxRequest` readonly structs for per-call data, including cancellation. Use init-only properties. Convenience methods may expose a trailing `CancellationToken`.
+
+- Extend through optional properties whose absence preserves existing behavior, including zero-initialized request members. Preserve signatures and construction paths; do not add new `required` members as compatible extensions.
+- Define `default(XxxRequest)` behavior: support it or reject it at the public consuming boundary. Default values bypass initialization and validation.
+- Keep request structs small, accounting for embedded value-type models. Consider a class when copying would be costly.
+- Immutability is shallow. Document ownership, lifetime, mutation, and concurrency requirements for referenced objects where relevant.
+
 ## Declarations, Calls, and Initializers
 
 Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
