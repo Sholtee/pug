@@ -30,7 +30,7 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out _));
 
-            string html = await compiler.CompileFile("Entry.pug").RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+            string html = await compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo($"<main>{content}<p>After</p></main><p>Outside</p>"));
         }
@@ -46,7 +46,7 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out _));
 
-            string html = await compiler.CompileFile("Entry.pug").RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+            string html = await compiler.CompileFile<EmptyModel>("Entry.pug").RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<p>Parsed</p>"));
         }
@@ -61,7 +61,7 @@ namespace Pug.Compilation.Tests
             };
             TemplateCompiler compiler = new(CreateOptions(sources, out _));
 
-            string html = await compiler.CompileFile("Entry.template").RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+            string html = await compiler.CompileFile<EmptyModel>("Entry.template").RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
 
             Assert.That(html, Is.EqualTo("<main><p>Parsed</p></main>"));
         }

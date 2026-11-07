@@ -24,14 +24,14 @@ namespace Pug
     /// </code>
     /// </example>
     /// <param name="path">The template path relative to the C# file containing this declaration.</param>
-    /// <param name="dataType">The template data type.</param>
+    /// <param name="modelType">The template model type.</param>
     /// <param name="memberName">The exported <c>Pug.Templates</c> member name.</param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="path"/>, <paramref name="dataType"/>, or <paramref name="memberName"/> is <see langword="null"/>.
+    /// <paramref name="path"/>, <paramref name="modelType"/>, or <paramref name="memberName"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException"><paramref name="memberName"/> is empty or is not a valid C# identifier.</exception>
     [AttributeUsage(AttributeTargets.Assembly, Inherited = false, AllowMultiple = true)]
-    public sealed class PugTemplateAttribute(string path, Type dataType, string memberName) : Attribute
+    public sealed class PugTemplateAttribute(string path, Type modelType, string memberName) : Attribute
     {
         private static string ValidateMemberName(string memberName)
         {
@@ -45,7 +45,7 @@ namespace Pug
         }
 
         /// <summary>
-        /// Requests source generation for a PUG template without a data model.
+        /// Requests source generation for a PUG template using <see cref="EmptyModel"/>.
         /// </summary>
         /// <example>
         /// <code>
@@ -56,14 +56,14 @@ namespace Pug
         /// <param name="memberName">The exported <c>Pug.Templates</c> member name.</param>
         /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="memberName"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="memberName"/> is empty or is not a valid C# identifier.</exception>
-        public PugTemplateAttribute(string path, string memberName) : this(path, typeof(object), memberName)
+        public PugTemplateAttribute(string path, string memberName) : this(path, typeof(EmptyModel), memberName)
         {
         }
 
         /// <summary>
         /// Gets the template data type.
         /// </summary>
-        public Type DataType { get; } = dataType ?? throw new ArgumentNullException(nameof(dataType));
+        public Type ModelType { get; } = modelType ?? throw new ArgumentNullException(nameof(modelType));
 
         /// <summary>
         /// Gets the exported <c>Pug.Templates</c> member name.

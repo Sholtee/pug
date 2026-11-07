@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateComposerRecoveryTests.cs                                              *
+* TemplateComposerTests.Recovery.cs                                             *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -15,8 +15,7 @@ namespace Pug.Composition.Tests
 {
     using Lexer;
 
-    [TestFixture]
-    internal sealed class TemplateComposerRecoveryTests
+    internal sealed partial class TemplateComposerTests
     {
         // p Before
         // ?             (or an if without its expression)

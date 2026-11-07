@@ -156,6 +156,9 @@
   <data name="FilterHelpers_FilterNotFound" xml:space="preserve">
     <value>Filter "{0}" is not registered.</value>
   </data>
+  <data name="RenderOptionsExtensions_NullFilterEntry" xml:space="preserve">
+    <value>Filter names and implementations must not be null.</value>
+  </data>
   <data name="HtmlWriter_InvalidAttributeName" xml:space="preserve">
     <value>Invalid HTML attribute name.</value>
   </data>

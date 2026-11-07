@@ -58,10 +58,8 @@ if (page.IsSuccess)
 {
     string html = await page.RenderDelegate.RenderStringAsync
     (
-        new RenderingOptions<PageData>
-        {
-            Model = new PageData("Shopping", new[] { "Bread", "Milk" })
-        }
+        new PageData("Shopping", new[] { "Bread", "Milk" }),
+        RenderOptions.Default
     );
     Console.WriteLine(html);
 }

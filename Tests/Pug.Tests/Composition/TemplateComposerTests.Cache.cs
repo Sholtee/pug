@@ -1,5 +1,5 @@
 /********************************************************************************
-* TemplateComposerCacheTests.cs                                                 *
+* TemplateComposerTests.Cache.cs                                                *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -18,8 +18,7 @@ namespace Pug.Composition.Tests
 {
     using Lexer;
 
-    [TestFixture]
-    internal sealed class TemplateComposerCacheTests
+    internal sealed partial class TemplateComposerTests
     {
         #region Private
         private static SourceDocument Document(string name) => new

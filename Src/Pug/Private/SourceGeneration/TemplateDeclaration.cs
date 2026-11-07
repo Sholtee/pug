@@ -54,7 +54,7 @@ namespace Pug.SourceGeneration
 #else
         private
 #endif
-        static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol objectType, CancellationToken cancellationToken)
+        static TemplateDeclaration Read(AttributeData attribute, ITypeSymbol? emptyModelType, CancellationToken cancellationToken)
         {
             Location location = attribute.ApplicationSyntaxReference!.GetSyntax(cancellationToken).GetLocation();
 
@@ -69,7 +69,7 @@ namespace Pug.SourceGeneration
             if (!SyntaxFacts.IsValidIdentifier(memberName) || memberName is TemplateCatalogEmitter.CatalogName)
                 return Invalid(Resources.SourceGenerator_InvalidMemberName);
 
-            ITypeSymbol? dataType = arguments.Length is 2 ? objectType : arguments[1].Value as ITypeSymbol;
+            ITypeSymbol? dataType = arguments.Length is 2 ? emptyModelType : arguments[1].Value as ITypeSymbol;
 
             if (dataType is null || !dataType.IsPublicType)
                 return Invalid(Resources.SourceGenerator_InvalidDataType);
@@ -313,7 +313,7 @@ namespace Pug.SourceGeneration
                     attr => Read
                     (
                         attr,
-                        context.SemanticModel.Compilation.GetSpecialType(SpecialType.System_Object),
+                        context.SemanticModel.Compilation.GetTypeByMetadataName(typeof(EmptyModel).FullName),
                         cancellation
                     )
                 )

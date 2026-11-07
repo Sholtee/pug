@@ -10,22 +10,27 @@ namespace Pug.Generated
     [global::Pug.TemplateSourceAttribute("Views/Catalog.pug")]
     internal static class Template_03C72AD339ECC0CA014EEBDFB6EDE501
     {
-        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Pug.Compilation.Tests.TemplateData> __pug_options, global::System.Threading.CancellationToken cancellation = default)
+        public static async global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Pug.Compilation.Tests.TemplateData> __pug_request, global::Pug.RenderOptions __pug_options)
         {
-            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_output, cancellation)
+            if (__pug_request.Output == null)
+                throw new global::System.ArgumentNullException("__pug_request.Output");
+            if ((object)__pug_request.Model == null)
+                throw new global::System.ArgumentNullException("__pug_request.Model");
+            global::System.Threading.CancellationToken cancellation = __pug_request.CancellationToken;
+            global::System.String Title = __pug_request.Model.Title;
+            global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_request.Model.Products;
+            global::System.Collections.IDictionary Attributes = __pug_request.Model.Attributes;
+            global::System.Boolean IsAuthenticated = __pug_request.Model.IsAuthenticated;
+            global::System.Boolean IsAdmin = __pug_request.Model.IsAdmin;
+            global::System.String ElementName = __pug_request.Model.ElementName;
+            global::System.String TrustedHtml = __pug_request.Model.TrustedHtml;
+            global::System.Threading.Tasks.Task<global::System.String> Body = __pug_request.Model.Body;
+            using global::Pug.Runtime.HtmlWriter __pug_htmlWriter = new global::Pug.Runtime.HtmlWriter(__pug_request.Output, cancellation)
             {
                 Formatting = __pug_options.PrettyPrint ? global::System.Xml.Formatting.Indented : global::System.Xml.Formatting.None
             };
             try
             {
-                global::System.String Title = __pug_options.Model.Title;
-                global::System.Collections.Generic.IReadOnlyList<global::Pug.Compilation.Tests.Product> Products = __pug_options.Model.Products;
-                global::System.Collections.IDictionary Attributes = __pug_options.Model.Attributes;
-                global::System.Boolean IsAuthenticated = __pug_options.Model.IsAuthenticated;
-                global::System.Boolean IsAdmin = __pug_options.Model.IsAdmin;
-                global::System.String ElementName = __pug_options.Model.ElementName;
-                global::System.String TrustedHtml = __pug_options.Model.TrustedHtml;
-                global::System.Threading.Tasks.Task<global::System.String> Body = __pug_options.Model.Body;
                 __pug_htmlWriter.WriteDocType("html", null, null, null);
                 __pug_htmlWriter.WriteStartElement("html");
                 global::Pug.Runtime.HtmlWriterExtensions.WriteAttributes(__pug_htmlWriter, true, new global::Pug.Runtime.AttributeItem[] { new global::Pug.Runtime.AttributeItem("lang",

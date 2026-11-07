@@ -1,20 +1,36 @@
 # Filters
 
-`RenderingOptions` and `RenderingOptions<TModel>` carry an immutable,
-case-insensitive filter registry for a render. The generic form also carries a
-strongly typed model.
-Create a modified options record to register filters before rendering:
+`RenderOptions.Filters` defaults to an empty registry. Use `WithFilter` to
+register one filter or `WithFilters` to register several. Both create a copy with
+its own case-insensitive registry. You can reuse that options record across renders.
 
 ```csharp
-RenderingOptions<PageData> options = new()
-{
-    Model = new PageData("Welcome", 1)
-};
-options = options.WithFilter("markdown", RenderMarkdownAsync);
+RenderOptions options = RenderOptions.Default.WithFilter
+(
+    "markdown",
+    request => RenderMarkdownAsync(request.Content, request.CancellationToken)
+);
 ```
 
-PugJS filters run at compile time and receive their blocks as literal text, so
-`#{variable}` is not evaluated and dynamic content or options are unsupported.
+`WithFilters` accepts an `IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>>`,
+including a dictionary, or individual pairs through its `params` parameter:
+
+```csharp
+RenderOptions options = RenderOptions.Default
+    .WithFilters
+    (
+        new KeyValuePair<string, AsyncFilterDelegate>("markdown", RenderMarkdownAsync),
+        new KeyValuePair<string, AsyncFilterDelegate>("highlight", HighlightAsync)
+    );
+options = options.WithFilter("MARKDOWN", CustomMarkdownAsync);
+```
+
+Both helpers replace existing filters with the same case-insensitive name. Supplied entries
+are applied in enumeration order, so the last value wins. 
+
+Assigning a dictionary directly to `Filters` preserves its comparer. Rendering
+observes changes made through a mutable dictionary after assignment.
+
 PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
 becomes Boolean `true`. Repeated argument names are allowed, including in
@@ -26,10 +42,11 @@ asynchronously and return trusted markup, which is written without
 HTML escaping. Filters are responsible for handling untrusted input safely.
 Invoking an unregistered filter throws `KeyNotFoundException`.
 
-Filters receive a `FilterRequest` and the current render's cancellation token.
+Filters receive one `FilterRequest`. Its `CancellationToken` property carries the render's token.
 `request.Content` contains the complete filter body, and `request.Arguments` is an
 `IReadOnlyList<KeyValuePair<string, object?>>` of evaluated arguments in source
-order. Both are empty when omitted.
+order. An empty filter body yields an empty string, and omitted arguments yield an
+empty list. `FilterRequest` is a `readonly struct`.
 
 ## Filtered includes
 

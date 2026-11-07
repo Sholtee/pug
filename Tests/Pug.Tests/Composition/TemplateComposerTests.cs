@@ -22,7 +22,7 @@ namespace Pug.Composition.Tests
     using TestUtilities;
 
     [TestFixture]
-    internal sealed class TemplateComposerTests
+    internal sealed partial class TemplateComposerTests
     {
         #region Private
         private static Mock<TextReader> CreateReaderMock(TextReader source, MockRepository? mocks = null)

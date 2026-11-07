@@ -10,13 +10,15 @@ string:
 ```csharp
 using Pug;
 
-string html = await greeting.RenderStringAsync(new RenderingOptions());
+string html = await greeting.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default);
 ```
 
-For a template with model data, pass strongly typed options:
+Pass each model separately to reuse the same filters and formatting across renders.
 
 ```csharp
-string html = await greeting.RenderStringAsync(new RenderingOptions<PageData> { Model = data });
+RenderOptions options = RenderOptions.Default;
+string first = await page.RenderStringAsync(new PageData("First"), options);
+string second = await page.RenderStringAsync(new PageData("Second"), options);
 ```
 
 Both runtime-compiled and source-generated render delegates support this
@@ -31,8 +33,24 @@ Invoke the render delegate with a stream to write directly to a file or response
 PUG writes UTF-8 markup and leaves the supplied stream open:
 
 ```csharp
-await greeting(output, new RenderingOptions());
+await greeting(RenderRequest.Empty with { Output = output }, RenderOptions.Default);
 ```
+
+`RenderRequest.Empty` supplies `EmptyModel.Instance`, `Stream.Null`, and a
+non-cancelable token. Use a `with` expression to customize the request without
+changing the default. Rendering with `RenderRequest.Empty` unchanged discards
+the output.
+
+For a template with model data, include its model in the request.
+
+```csharp
+await page(new RenderRequest<PageData> { Output = output, Model = data }, options);
+```
+
+When constructing a request, set the required `Output` and `Model` properties in the object initializer.
+`RenderRequest<TModel>` is a readonly struct containing those properties and an
+optional `CancellationToken`. Use the shared `EmptyModel.Instance` when the
+template does not need model data.
 
 ## Cancellation
 
@@ -40,13 +58,12 @@ Pass a cancellation token for each invocation, independently of the reusable
 rendering options:
 
 ```csharp
-await greeting(output, options, requestCancellation);
-string html = await greeting.RenderStringAsync(options, requestCancellation);
+await greeting(RenderRequest.Empty with { Output = output, CancellationToken = requestCancellation }, options);
+string html = await greeting.RenderStringAsync(EmptyModel.Instance, options, requestCancellation);
 ```
 
-The token is optional. Filters receive the same token as their final argument
-automatically. Mixins and caller blocks can capture the render token from their
-surrounding scope:
+The token is optional. Filters receive it in `FilterRequest.CancellationToken`.
+Mixins and caller blocks can capture the token from their surrounding scope.
 
 ```pug
 p= await LoadTitleAsync(cancellation)
@@ -63,11 +80,11 @@ on cancellation or another render failure.
 
 ## Pretty printing
 
-Renderers emit compact markup by default. Set `RenderingOptions.PrettyPrint` to indent
+Renderers emit compact markup by default. Set `RenderOptions.PrettyPrint` to indent
 nested markup:
 
 ```csharp
-await greeting(output, new RenderingOptions
+await greeting(RenderRequest.Empty with { Output = output }, new RenderOptions
 {
     PrettyPrint = true
 });

@@ -6,6 +6,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace Pug
@@ -63,11 +64,10 @@ namespace Pug
         {
             int count = Count - start;
 
-            return count is 0
-                // [] would infer ArraySegment<Diagnostic> from the other branch;
-                // the resulting default segment has a null backing array and throws when enumerated.
-                ? Array.Empty<Diagnostic>()
-                : new ArraySegment<Diagnostic>(_diagnostics, start, count);
+            return count is 0 ? [] : new ReadOnlyCollection<Diagnostic>
+            (
+                new ArraySegment<Diagnostic>(_diagnostics, start, count)
+            );
         }
 
         /// <summary>

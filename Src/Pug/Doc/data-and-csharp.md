@@ -15,7 +15,7 @@ Source-generated templates declare the same contract at assembly scope:
 ```
 
 Template expressions can use public readable instance properties of
-`RenderingOptions<TModel>.Model` directly by name, with C# type checking. PUG
+`RenderRequest<TModel>.Model` directly by name, with C# type checking. PUG
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.
 

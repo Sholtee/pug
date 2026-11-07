@@ -4,7 +4,6 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.Collections.Immutable;
 
 namespace Pug.Compilation
 {
@@ -15,14 +14,8 @@ namespace Pug.Compilation
     {
         internal TemplateDiagnostics(DiagnosticBag diagnostics)
         {
-            Diagnostics = diagnostics.ToReadOnlyList().ToImmutableArray();
+            Diagnostics = diagnostics.ToReadOnlyList();
             IsSuccess = !diagnostics.HasErrors;
-        }
-
-        internal TemplateDiagnostics(TemplateDiagnostics original)
-        {
-            Diagnostics = original.Diagnostics;
-            IsSuccess = original.IsSuccess;
         }
 
         /// <summary>

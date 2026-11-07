@@ -16,8 +16,11 @@ The template attribute supplies the path, data type, and export member name:
 The render method is concrete, not generic. The consuming compilation's
 `PageData` is emitted as fully qualified type syntax.
 
+The two-argument attribute selects `global::Pug.EmptyModel` from the consuming
+compilation and exports `AsyncRenderDelegate<EmptyModel>` through the same path.
+
 ```csharp
-public static global::System.Threading.Tasks.ValueTask RenderAsync(global::System.IO.Stream __pug_output, global::Pug.RenderingOptions<global::Example.PageData> __pug_options, global::System.Threading.CancellationToken cancellation = default);
+public static global::System.Threading.Tasks.ValueTask RenderAsync(global::Pug.RenderRequest<global::Example.PageData> __pug_request, global::Pug.RenderOptions __pug_options);
 ```
 
 `DocumentLowerer` places this method in an internal `Pug.Generated.Template_<hash>`

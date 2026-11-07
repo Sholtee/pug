@@ -128,17 +128,26 @@ namespace Pug.ASTLowerer
         /// <summary>
         /// Gets the active HTML writer expression.
         /// </summary>
-        public IdentifierNameSyntax HtmlWriter { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("htmlWriter"));
+        public IdentifierNameSyntax HtmlWriter { get; } = IdentifierName
+        (
+            request.CodeGeneration.CreateInternalVariableName("htmlWriter")
+        );
 
         /// <summary>
         /// Gets the active render options expression.
         /// </summary>
-        public IdentifierNameSyntax Options { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("options"));
+        public IdentifierNameSyntax Options { get; } = IdentifierName
+        (
+            request.CodeGeneration.CreateInternalVariableName("options")
+        );
 
         /// <summary>
-        /// Gets the active output stream expression.
+        /// Gets the active render request expression.
         /// </summary>
-        public IdentifierNameSyntax Output { get; } = IdentifierName(request.CodeGeneration.CreateInternalVariableName("output"));
+        public IdentifierNameSyntax RenderRequest { get; } = IdentifierName
+        (
+            request.CodeGeneration.CreateInternalVariableName("request")
+        );
 
         /// <summary>
         /// Gets the invocation token exposed to template-authored C#.

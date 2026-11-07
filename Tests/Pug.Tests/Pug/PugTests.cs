@@ -67,15 +67,16 @@ namespace Pug.Tests
 
             if (jsonFile is null)
             {
-                CompilationResult result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(pugFile);
+                CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<EmptyModel>(pugFile);
                 Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
 
-                AsyncRenderDelegate template = result.RenderDelegate!;
+                AsyncRenderDelegate<EmptyModel> template = result.RenderDelegate!;
                 actual = await template.RenderStringAsync
                 (
+                    EmptyModel.Instance,
                     RegisterFilters
                     (
-                        new RenderingOptions
+                        new RenderOptions
                         {
                             PrettyPrint = prettyPrint
                         }
@@ -98,11 +99,11 @@ namespace Pug.Tests
 
                 actual = await template.RenderStringAsync
                 (
+                    data,
                     RegisterFilters
                     (
-                        new RenderingOptions<PugTestData>
+                        new RenderOptions
                         {
-                            Model = data,
                             PrettyPrint = prettyPrint
                         }
                     )
@@ -118,8 +119,8 @@ namespace Pug.Tests
         public static async Task CompileText_VoidElementShouldUseDocumentModeClosingSyntax([Values("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")] string name, [Values(false, true)] bool html)
         {
             string source = html ? $"doctype html\n{name}" : name;
-            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default).CompileText(source).RenderDelegate!;
-            string actual = await template.RenderStringAsync(new RenderingOptions { PrettyPrint = false }).ConfigureAwait(false);
+            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(source).RenderDelegate!;
+            string actual = await template.RenderStringAsync(EmptyModel.Instance, new RenderOptions { PrettyPrint = false }).ConfigureAwait(false);
 
             string expected = html ? $"<!DOCTYPE html><{name}>" : $"<{name}/>";
             Assert.That(actual, Is.EqualTo(expected));
@@ -128,15 +129,15 @@ namespace Pug.Tests
         [Test]
         public static async Task CompileText_ShouldLookUpFiltersInAssignedRegistry()
         {
-            AsyncRenderDelegate template = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText(":markdown\n:MARKDOWN")
+            AsyncRenderDelegate<EmptyModel> template = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>(":markdown\n:MARKDOWN")
                 .RenderDelegate!;
             Dictionary<string, AsyncFilterDelegate> filters = new(StringComparer.Ordinal);
-            RenderingOptions options = new() { Filters = filters };
-            filters["markdown"] = static (_, _) => new ValueTask<string>("first");
-            filters["MARKDOWN"] = static (_, _) => new ValueTask<string>("second");
+            RenderOptions options = new() { Filters = filters };
+            filters["markdown"] = static _ => new ValueTask<string>("first");
+            filters["MARKDOWN"] = static _ => new ValueTask<string>("second");
 
-            string actual = await template.RenderStringAsync(options).ConfigureAwait(false);
+            string actual = await template.RenderStringAsync(EmptyModel.Instance, options).ConfigureAwait(false);
 
             Assert.That(actual, Is.EqualTo("firstsecond"));
         }

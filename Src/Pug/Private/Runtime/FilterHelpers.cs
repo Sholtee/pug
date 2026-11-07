@@ -32,7 +32,7 @@ namespace Pug.Runtime
 
             htmlWriter.WriteRaw
             (
-                await filter(request, htmlWriter.CancellationToken).ConfigureAwait(false)
+                await filter(request).ConfigureAwait(false)
             );
         }
 
@@ -63,7 +63,8 @@ namespace Pug.Runtime
                 new FilterRequest
                 {
                     Content = string.Concat(content),
-                    Arguments = arguments
+                    Arguments = arguments,
+                    CancellationToken = htmlWriter.CancellationToken
                 }
             );
 
@@ -77,6 +78,12 @@ namespace Pug.Runtime
         /// <exception cref="KeyNotFoundException"><paramref name="name"/> is not registered.</exception>
         /// <exception cref="OperationCanceledException">The writer's invocation token is canceled.</exception>
         public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate> filters, string name) =>
-            WriteAsync(htmlWriter, filters, name, FilterRequest.Empty);
+            WriteAsync
+            (
+                htmlWriter,
+                filters,
+                name,
+                FilterRequest.Empty with { CancellationToken = htmlWriter.CancellationToken }
+            );
     }
 }

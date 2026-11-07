@@ -2,6 +2,18 @@
 
 This guide supplements the [repository instructions](../AGENTS.md).
 
+## Agent Instructions
+
+Apply these conventions when writing or extending `AGENTS.md` and `.agents/*.md`:
+
+- Use concise bullets for rules, with one independently actionable rule per bullet.
+- Use numbered lists for procedures whose order matters.
+- Use short paragraphs to explain behavior, rationale, or tradeoffs when connected prose is clearer.
+- Keep conditions, exceptions, and brief clarifications with the rule they qualify.
+- Group related rules under descriptive headings. Avoid unnecessary nesting.
+- Remove repetition and unnecessary prose while retaining useful explanations.
+- Preserve requirement strength, scope, conditions, exceptions, and required ordering when rephrasing.
+
 ## Design Documentation
 
 Keep `Design.md` files concise and independent of implementation details. They must accurately describe the existing design and be understandable without reading the source code.

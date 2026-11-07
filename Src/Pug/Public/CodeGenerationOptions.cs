@@ -32,7 +32,7 @@ namespace Pug
         /// <remarks>
         /// The value is <see langword="null"/> when it has not been initialized. The <see cref="Default"/>
         /// instance initializes it to <c>__pug_</c>. The configured value is prepended verbatim to names such
-        /// as <c>output</c>, <c>options</c>, <c>htmlWriter</c>, and allocator-generated locals. Template-authored
+        /// as <c>request</c>, <c>options</c>, <c>htmlWriter</c>, and allocator-generated locals. Template-authored
         /// C# and data properties must not declare names that begin with the configured prefix.
         /// </remarks>
         /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>

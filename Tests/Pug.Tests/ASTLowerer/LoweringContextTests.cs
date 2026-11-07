@@ -20,7 +20,7 @@ namespace Pug.ASTLowerer.Tests
     using Parser;
 
     [TestFixture]
-    internal sealed class LoweringContextTests : LowererTestsBase
+    internal sealed partial class LoweringContextTests : LowererTestsBase
     {
         private static LoweringContext CreateContext(CancellationToken cancellationToken = default) => new
         (
@@ -173,11 +173,11 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void Constructor_ShouldCreateOutputIdentifier()
+        public void Constructor_ShouldCreateRequestIdentifier()
         {
             LoweringContext context = CreateContext();
 
-            Assert.That(context.Output.ToString(), Is.EqualTo("__pug_output"));
+            Assert.That(context.RenderRequest.ToString(), Is.EqualTo("__pug_request"));
         }
 
         [Test]

@@ -21,17 +21,17 @@ namespace Pug.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(attribute.Path, Is.EqualTo("Views/Page.pug"));
-                Assert.That(attribute.DataType, Is.SameAs(typeof(string)));
+                Assert.That(attribute.ModelType, Is.SameAs(typeof(string)));
                 Assert.That(attribute.MemberName, Is.EqualTo("Page"));
             });
         }
 
         [Test]
-        public static void Constructor_WithoutDataTypeShouldUseObject()
+        public static void Constructor_ShouldDefaultToEmptyModel()
         {
             PugTemplateAttribute attribute = new("Views/Page.pug", "Page");
 
-            Assert.That(attribute.DataType, Is.SameAs(typeof(object)));
+            Assert.That(attribute.ModelType, Is.SameAs(typeof(EmptyModel)));
         }
 
         [Test]

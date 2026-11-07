@@ -25,7 +25,7 @@ flowchart TD
     lower -->|Runtime| emit["Compile and load a renderer"]
     lower -->|Build time| publish["C# sources + Pug.Templates catalog"]
     publish --> build["Consumer C# compilation"]
-    emit --> renderer["AsyncRenderDelegate / AsyncRenderDelegate#60;TModel#62;"]
+    emit --> renderer["AsyncRenderDelegate#60;TModel#62;"]
     build --> renderer
     options["Render options: model, filters, formatting"] --> render["Render the template"]
     renderer --> render
@@ -62,10 +62,9 @@ Neither path needs to read or parse templates while rendering.
   come from registered `AdditionalFiles`. The generator contributes C# sources
   and a `Pug.Templates` catalog to the consumer's compilation, which owns assembly
   references and C# compilation.
-- **Rendering.** The caller invokes a delegate with an output stream and `RenderingOptions`
-  or `RenderingOptions<TModel>`. Rendering evaluates template C# against model
-  data and uses runtime helpers to write markup. Filters and pretty-printing are
-  selected per render. The delegate returns a `ValueTask` and leaves the output
+- **Rendering.** The caller supplies the stream, model (when required), and cancellation
+  token in a render request. Reusable `RenderOptions` select filters and pretty-printing.
+  Rendering evaluates template C# against model data and uses runtime helpers to write markup. The delegate returns a `ValueTask` and leaves the output
   stream open.
 
 Compilation fixes the template structure and model type; each render supplies the

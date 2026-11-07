@@ -2,42 +2,90 @@
 
 This guide supplements the [repository instructions](../AGENTS.md).
 
+Use [Execution](Execution.md) for command setup and cleanup.
+
 ## Test Conventions
 
-Prefer `TestedMethod_ShouldExpectedBehavior` for test method names so the exercised API and expected result are explicit. When the behavior is not owned by one method, use `Feature_ShouldExpectedBehavior` instead. Keep exactly one `Should` as the separator, use the fixture name for shared subject context, and omit redundant setup details and implementation steps; do not shorten names at the expense of clarity.
+### Names and Comments
 
-When a test's behavior is not straightforward from its name, add a concise comment directly above the test, before its attributes. Explain the scenario, expected behavior, and any non-obvious relationship between the setup and assertions so a reader can understand the test's purpose without tracing the implementation. Keep the name clear; use the comment for context that does not fit naturally in the name, and avoid merely restating the name or narrating the test code.
+- Prefer `TestedMethod_ShouldExpectedBehavior`, or `Feature_ShouldExpectedBehavior` when no single method owns the behavior. Use exactly one `Should`.
+- Keep names clear, using the fixture name for shared context and omitting redundant setup or implementation details.
+- When a name needs context, add a short comment before the test attributes. Explain the scenario, expected behavior, and non-obvious setup/assertion relationships without requiring the reader to trace the code.
 
-Each test case must verify one behavior, and every assertion must contribute to verifying it. Put independently meaningful behaviors in separate cases from the start. Treat `And` or `Or` in a test name as a prompt to check for combined behaviors; keep a combined name only when the relationship itself is the behavior under test. Use parameterized cases when inputs vary but the behavior and assertion structure are the same, rather than branching or looping through separate scenarios inside a test. Multiple assertions are acceptable when they jointly verify that same behavior; use `Assert.Multiple` when it provides clearer diagnostics. Organize fixtures and files by responsibility. Place each test in the fixture that owns the affected behavior.
+Comments should explain the test's purpose, without restating its name or narrating its implementation.
 
-Keep tests small, using only the setup, actions, and assertions needed to demonstrate their behavior. Roughly ten logical instructions is a useful size guideline, not a hard threshold or a line-count limit; include work hidden in helpers when judging complexity. Use the smallest input and collaborator configuration that demonstrates the behavior. Extract helpers for useful shared setup, not to hide multiple scenarios or meet the size guideline.
+### Behavior and Size
 
-Use multiple actions when their relationship is the behavior under test, such as recovery after failure, cache invalidation after an edit, or continued usability after cancellation. Preserve the prerequisite state and assertions needed to prove that relationship, even when the test exceeds the size guideline.
+Aim for roughly ten logical instructions, counting work in helpers. This is a complexity guideline, not a hard limit or line count.
 
-Before writing a test, establish how production execution can reach the scenario through supported entry points and relevant contracts. Include legitimate failure paths such as malformed user input, cancellation, I/O failures, and custom collaborators. Do not manufacture intermediate states that production execution cannot reach merely to exercise a branch. Internal APIs or mocks alone do not make a scenario artificial, but the scenario they model must be reachable.
+- Test one behavior per case. Every assertion must help prove it; use `Assert.Multiple` when it improves diagnostics.
+- Use `And` or `Or` in a name only when the relationship itself is the tested behavior.
+- Parameterize inputs that share behavior and assertion structure; do not branch or loop through separate scenarios.
+- Keep one `<TypeName>Tests` fixture per tested type. Group behaviors in `<TypeName>Tests.<Behavior>.cs` partial files when useful.
+- Use the smallest inputs and collaborator configuration, with only the setup, actions, and assertions needed to prove the behavior.
+- Extract helpers for shared setup, not to hide scenarios or satisfy the size guideline.
+- Use multiple actions to test relationships such as recovery, cache invalidation, or continued use after cancellation. Keep the prerequisite state and assertions even when this exceeds the size guideline.
 
-Use Moq for test doubles, including delegates and other mockable collaborators. Configure behavior through setups and express interaction expectations with argument matchers and verification. Do not reproduce capabilities Moq provides with local delegates, captured flags, counters, argument lists, or hand-written stubs or spies. Use Moq callbacks with captured state only when necessary to model a side effect that setups and verification cannot express clearly. Simple stateless callbacks used only as input data do not require mocking.
+### Test Doubles
 
-Before adding a test, inspect the related fixtures, parameterized cases, and assertions for existing coverage of the intended behavior. Search by the exercised API, scenario, and expected outcome, not only by test name. Reuse or extend an existing case when it already owns the behavior; split an overly broad test when necessary. Add a separate test only for a distinct behavior, boundary, regression, or responsibility at another test level.
+- Use Moq for test doubles, including delegates. Stateless callbacks used only as input data need no mock.
+- Prefer `MockBehavior.Strict`.
+- Configure behavior with setups; check interactions with argument matchers and verification.
+- Do not recreate Moq capabilities with delegates, flags, counters, argument lists, stubs, or spies.
+- Capture state in Moq callbacks only for side effects that setups and verification cannot express clearly.
 
-Establish expected behavior from the relevant contracts and existing tests before spreading a scenario across parameterized cases or test levels. Resolve uncertain premises with the smallest focused check. Observed output is evidence to investigate, not automatically the expected result; do not weaken assertions merely to match the implementation.
+### Existing Coverage and Expected Behavior
 
-Assert contractual behavior rather than incidental implementation details. Use identity, call-order, or generated-code assertions only when they protect an established correctness, caching, or performance guarantee. Derive expected results independently of the operation under test; do not reproduce its algorithm to calculate its expected output or compare it with itself through a helper. Do not add assertion-free or implementation-mirroring tests to improve coverage numbers.
+- Before adding a test, search related fixtures, cases, and assertions by API, scenario, and expected outcome.
+- Reuse or extend the case that owns the behavior, splitting it if too broad. Add a separate test only for a distinct behavior, boundary, regression, or responsibility at another test level.
+- Establish expected behavior from contracts and existing tests before expanding parameterized cases or test levels. Resolve uncertainty with the smallest focused check.
+- Treat observed output as evidence, not the specification. Do not weaken assertions to match it.
+
+### Assertions
+
+- Assert contracts. Use identity, call-order, or generated-code checks only to protect an established correctness, caching, or performance guarantee.
+- Derive expected results independently; do not copy the tested algorithm or compare the operation with itself through a helper.
+- Do not add assertion-free or implementation-mirroring tests just to increase coverage.
 
 ## Test Authorship and Handoff
 
-For changes covered by the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinating agent must design and implement tests locally without delegating these activities.
+### Delegation
 
-When adding tests or materially changing their assertions outside the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinating agent must delegate test design and implementation to a fresh sub-agent without inherited conversation history (`fork_turns: "none"` when available). For code changes requiring delegation, finish the production-code modification before spawning this sub-agent; do not start test design or test writing ahead of or in parallel with implementation. Existing tests may be inspected and run during implementation. For test-only tasks requiring delegation, delegate directly without a production-code prerequisite.
+- Under the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinator must design and implement tests locally, without delegation.
+- Otherwise, adding tests or materially changing assertions requires delegating test design and implementation to a fresh sub-agent without inherited history (`fork_turns: "none"` when available).
+- For delegated code changes, finish production changes before spawning the test author. Test design and writing must not precede or overlap implementation; existing tests may still be inspected or run.
+- Delegate test-only work directly when delegation is required. Routine naming or formatting edits require no delegation.
+- If required sub-agents are unavailable, do the same checks locally and report the limitation.
 
-Provide the intended behavior, relevant contracts and constraints, repository and file paths, and the completed change scope. Have the sub-agent independently inspect existing tests and identify missing cases; do not prescribe the implementation session's case list or treat the implementation as the specification. The assigned sub-agent performs this work directly without delegating it again. The coordinating agent remains responsible for reviewing, integrating, and verifying the tests, including fixing production defects they reveal. If required sub-agents are unavailable, perform the same checks locally and report the limitation. Routine naming or formatting edits do not require delegation.
+### Brief and Responsibilities
 
-The agent responsible for test implementation must compile and run the new or changed tests before handing them back, collecting required coverage in that run. Resolve compilation errors and incorrect assertions locally; report suspected production defects without changing the expected contract. Include commands, results, code state tested, and workspace ownership and cleanup status in the handoff. If execution is blocked, mark the tests unverified and report the blocker. The coordinating agent must reuse passing results when the relevant code and environment remain unchanged; run only outstanding checks or checks invalidated by later changes under [Validation Execution](Validation.md#validation-execution).
+- Provide intended behavior, contracts, constraints, repository/file paths, and completed change scope.
+- The sub-agent must independently inspect existing tests and find gaps. Do not prescribe cases or use the implementation as the specification.
+- The sub-agent must do the work without further delegation.
+- The coordinator must review, integrate, and verify the tests, and fix production defects they reveal.
+
+### Execution and Handoff
+
+- Before handoff, the test author must compile and run new or changed tests, collecting required coverage in that run.
+- Fix compilation errors and incorrect assertions locally. Report suspected production defects without changing the expected contract.
+- Report commands, results, tested code state, workspace ownership, and cleanup status. Mark blocked tests unverified and explain the blocker.
+- The coordinator must reuse passing results while relevant code and environment remain unchanged. Run only outstanding or invalidated checks under [Validation Execution](Validation.md#validation-execution).
 
 ## Unit Test Coverage
 
-Members that unit tests cannot exercise through supported production paths must be marked with `[ExcludeFromCodeCoverage]`. Apply the attribute to the individual member so reachable members of the same type stay in coverage.
+- Mark members that unit tests cannot exercise through supported production paths with `[ExcludeFromCodeCoverage]`, applied per member.
+- Run affected owning fixtures with coverage; related modules may share a run. Use separate runs only when grouping would hide a coverage concern.
+- Inspect assertions and coverage for changed members and affected paths; unrelated execution and aggregate percentages are insufficient.
+- Use the configured collector's line and branch metrics where available. If it measures basic blocks instead of branches, label them accordingly and report branch coverage as unavailable.
+- Do not add collectors or rerun validation solely for missing metrics.
+- Report relevant gaps and justify exclusions. Expand coverage work beyond the change only for a concrete regression risk.
 
-Run the fixtures responsible for the affected behavior with coverage. Related modules may share one focused fixture-group run; separate runs are needed only when attribution would otherwise hide a coverage concern. Inspect assertions and coverage of changed members and their affected paths. Incidental execution by unrelated tests or a high aggregate percentage is insufficient.
+## Performance Testing Workflow
 
-Use the configured collector's line and branch metrics where available; when it exposes basic-block coverage instead of branch coverage, identify that distinction and report branch coverage as unavailable. Do not add a collector or repeat validation solely to obtain a missing metric. Report gaps relevant to the change and justify intentional exclusions. Existing uncovered paths outside the change do not require a module-wide audit, an exhaustive gap catalogue, or unrelated tests; expand only when they reveal a concrete regression risk.
+- Use the BenchmarkDotNet harness in `Tests/Pug.Perf` for performance tests, throughput comparisons, and allocation investigations. Place new benchmarks there, following its existing style.
+- Keep benchmark classes focused on one measured behavior, with the `Benchmarks` suffix. Include baseline/comparison cases for regressions or alternative implementations.
+- For performance-sensitive code changes, add or update focused benchmarks and run the narrowest useful filter.
+- Run `Scripts/Run-PerfTests.ps1`; pass a filter as its first positional argument for focused runs, for example `.\Scripts\Run-PerfTests.ps1 "*Parser*"`.
+- Report the filter, summary location, and important timing/allocation results.
+
+The script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release and runs `Pug.Perf.dll` with `dotnet`. Optional `-RunId` defaults to a GUID. Builds and package caches go under `.dotnet/perf-tests/<run-id>`; results go under `Artifacts/BenchmarkDotNet/<run-id>`. Existing run directories are rejected, preserving other sessions and shared build outputs.

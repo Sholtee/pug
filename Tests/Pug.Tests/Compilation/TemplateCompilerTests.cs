@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -45,7 +46,7 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
             using MemoryStream source = new(Encoding.UTF8.GetBytes("p Stream"));
 
-            AsyncRenderDelegate render = compiler.Compile(source).RenderDelegate!;
+            AsyncRenderDelegate<EmptyModel> render = compiler.Compile<EmptyModel>(source).RenderDelegate!;
 
             Assert.Multiple
             (
@@ -58,24 +59,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void Compile_GenericStreamShouldCompileAndLeaveSourceOpen()
-        {
-            using MemoryStream source = new(Encoding.UTF8.GetBytes("p= ElementName"));
-
-            AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).Compile<TemplateData>(source).RenderDelegate!;
-
-            Assert.Multiple
-            (
-                () =>
-                {
-                    Assert.That(render, Is.Not.Null);
-                    Assert.That(source.CanRead, Is.True);
-                }
-            );
-        }
-
-        [Test]
-        public static void Compile_ShouldPropagateCancellation([Values] EntryPoint entryPoint, [Values] bool generic)
+        public static void Compile_ShouldPropagateCancellation([Values] EntryPoint entryPoint)
         {
             CancellationToken cancellationToken = new(canceled: true);
             Mock<Func<SourceDocument, TextReader>> sourceFactory = new(MockBehavior.Strict);
@@ -86,16 +70,12 @@ namespace Pug.Compilation.Tests
 
             OperationCanceledException exception = Assert.Throws<OperationCanceledException>(() =>
             {
-                _ = (entryPoint, generic) switch
+                _ = entryPoint switch
                 {
-                    (EntryPoint.Stream, true) => (TemplateDiagnostics) compiler.Compile<TemplateData>(source, cancellationToken: cancellationToken),
-                    (EntryPoint.Stream, false) => compiler.Compile(source, cancellationToken: cancellationToken),
-                    (EntryPoint.File, true) => compiler.CompileFile<TemplateData>("Entry.pug", cancellationToken),
-                    (EntryPoint.File, false) => compiler.CompileFile("Entry.pug", cancellationToken),
-                    (EntryPoint.Reader, true) => compiler.Compile<TemplateData>(reader, cancellationToken: cancellationToken),
-                    (EntryPoint.Reader, false) => compiler.Compile(reader, cancellationToken: cancellationToken),
-                    (_, true) => compiler.CompileText<TemplateData>("p Text", cancellationToken: cancellationToken),
-                    _ => compiler.CompileText("p Text", cancellationToken: cancellationToken)
+                    EntryPoint.Stream => compiler.Compile<EmptyModel>(source, cancellationToken: cancellationToken),
+                    EntryPoint.File => compiler.CompileFile<EmptyModel>("Entry.pug", cancellationToken),
+                    EntryPoint.Reader => compiler.Compile<EmptyModel>(reader, cancellationToken: cancellationToken),
+                    _ => compiler.CompileText<EmptyModel>("p Text", cancellationToken: cancellationToken)
                 };
             })!;
 
@@ -108,7 +88,7 @@ namespace Pug.Compilation.Tests
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-            Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions<TemplateData> { Model = new TemplateData() }).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(new TemplateData(), new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>aside</p>"));
         }
 
         // The names deliberately reference missing variables; quoting keeps them literal.
@@ -127,10 +107,8 @@ namespace Pug.Compilation.Tests
                 await result.RenderDelegate!
                     .RenderStringAsync
                     (
-                        new RenderingOptions<TemplateData>
-                        {
-                            Model = new TemplateData()
-                        }
+                        new TemplateData(),
+                        new RenderOptions()
                     )
                     .ConfigureAwait(false),
                 Is.EqualTo(expected)
@@ -149,10 +127,8 @@ namespace Pug.Compilation.Tests
                 await result.RenderDelegate!
                     .RenderStringAsync
                     (
-                        new RenderingOptions<TemplateData>
-                        {
-                            Model = new TemplateData()
-                        }
+                        new TemplateData(),
+                        new RenderOptions()
                     )
                     .ConfigureAwait(false),
                 Is.EqualTo("<div {{...attributes}}=\"{{...attributes}}\"></div>")
@@ -160,10 +136,142 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
+        public static void RenderAsync_ShouldRejectDefaultRequest()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p text")
+                .RenderDelegate!;
+
+            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            (
+                () => render(default, new RenderOptions()).AsTask()
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
+        }
+
+        [Test]
+        public static void RenderAsync_ShouldAcceptEmptyRequest()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p Discarded")
+                .RenderDelegate!;
+
+            Assert.DoesNotThrowAsync
+            (
+                () => render(RenderRequest.Empty, RenderOptions.Default).AsTask()
+            );
+        }
+
+        [Test]
+        public static async Task RenderAsync_ShouldUseCustomizedEmptyRequestOutput()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p Captured")
+                .RenderDelegate!;
+            using MemoryStream output = new();
+
+            await render
+            (
+                RenderRequest.Empty with
+                {
+                    Output = output
+                },
+                RenderOptions.Default
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Captured</p>"));
+        }
+
+        // A with initializer can populate only Output on a default struct, bypassing required-member checks.
+        [Test]
+        public static void RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
+        {
+            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<EmptyModel>("p text")
+                .RenderDelegate!;
+            Mock<Stream> output = new(MockBehavior.Strict);
+            RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
+
+            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
+            (
+                () => render(request, new RenderOptions()).AsTask()
+            );
+
+            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Model"));
+            output.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static void RenderAsync_ShouldPropagateModelGetterFailureBeforeUsingOutput()
+        {
+            InvalidOperationException expected = new();
+            Mock<IRenderCancellationModel> model = new();
+            model
+                .SetupGet(value => value.Work)
+                .Throws(expected);
+            AsyncRenderDelegate<IRenderCancellationModel> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<IRenderCancellationModel>("p text")
+                .RenderDelegate!;
+            Mock<Stream> output = new(MockBehavior.Strict);
+
+            InvalidOperationException? actual = Assert.ThrowsAsync<InvalidOperationException>
+            (
+                () => render
+                (
+                    new RenderRequest<IRenderCancellationModel>
+                    {
+                        Output = output.Object,
+                        Model = model.Object
+                    },
+                    new RenderOptions()
+                )
+                .AsTask()
+            );
+
+            Assert.That(actual, Is.SameAs(expected));
+            output.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public static async Task CompileText_ShouldRenderWithValueTypeModel()
+        {
+            AsyncRenderDelegate<int> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<int>("p Value")
+                .RenderDelegate!;
+
+            string html = await render.RenderStringAsync(0, new RenderOptions()).ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>Value</p>"));
+        }
+
+        // KeyValuePair has no == operator, so model == null would fail to compile.
+        // Casting the model to object for the null check allows this struct to
+        // compile and render.
+        [Test]
+        public static async Task CompileText_ShouldRenderWithStructModelWithoutEqualityOperator()
+        {
+            AsyncRenderDelegate<KeyValuePair<string, int>> render = new TemplateCompiler(TestCompilationOptions.Default)
+                .CompileText<KeyValuePair<string, int>>("p= Value")
+                .RenderDelegate!;
+
+            string html = await render
+                .RenderStringAsync
+                (
+                    new KeyValuePair<string, int>("answer", 42),
+                    new RenderOptions()
+                )
+                .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>42</p>"));
+        }
+
+        [Test]
         public static async Task CompileText_ShouldUseExplicitAssemblyReferences()
         {
             const string c_source = "p= typeof(Pug.Compilation.Tests.TemplateData).Name";
-            CompilationResult missingReference = new TemplateCompiler(TestCompilationOptions.Default).CompileText(c_source);
+            CompilationResult<EmptyModel> missingReference = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(c_source);
             Assert.That(missingReference.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0234"));
 
             TemplateCompiler compiler = new
@@ -174,10 +282,10 @@ namespace Pug.Compilation.Tests
                 }
             );
 
-            CompilationResult result = compiler.CompileText(c_source);
+            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>(c_source);
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-            Assert.That(await result.RenderDelegate!.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false), Is.EqualTo("<p>TemplateData</p>"));
+            Assert.That(await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>TemplateData</p>"));
         }
 
         [Test]
@@ -186,11 +294,11 @@ namespace Pug.Compilation.Tests
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
             SourceDocument? document = named ? new("Template.pug") : null;
 
-            Assert.That(compiler.CompileText("p First", document).IsSuccess, Is.True);
+            Assert.That(compiler.CompileText<EmptyModel>("p First", document).IsSuccess, Is.True);
 
-            AsyncRenderDelegate render = compiler.CompileText("p Second", document).RenderDelegate!;
+            AsyncRenderDelegate<EmptyModel> render = compiler.CompileText<EmptyModel>("p Second", document).RenderDelegate!;
 
-            string actual = await render.RenderStringAsync(new RenderingOptions()).ConfigureAwait(false);
+            string actual = await render.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false);
 
             Assert.That(actual, Is.EqualTo("<p>Second</p>"));
         }
@@ -265,7 +373,7 @@ namespace Pug.Compilation.Tests
             loader.Setup(instance => instance.Load(It.IsAny<Assembly>(), It.IsAny<Stream>())).Throws(expected);
             TemplateCompiler compiler = new(TestCompilationOptions.Default with { AssemblyLoader = loader.Object });
 
-            FileLoadException actual = Assert.Throws<FileLoadException>(() => compiler.CompileText("p Text"))!;
+            FileLoadException actual = Assert.Throws<FileLoadException>(() => compiler.CompileText<EmptyModel>("p Text"))!;
 
             Assert.That(actual, Is.SameAs(expected));
         }
@@ -278,22 +386,7 @@ namespace Pug.Compilation.Tests
                 "p File",
                 path =>
                 {
-                    AsyncRenderDelegate render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile(path).RenderDelegate!;
-
-                    Assert.That(render, Is.Not.Null);
-                }
-            );
-        }
-
-        [Test]
-        public static void CompileFile_GenericShouldCompile()
-        {
-            WithTemporaryFile
-            (
-                "p= ElementName",
-                path =>
-                {
-                    AsyncRenderDelegate<TemplateData> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<TemplateData>(path).RenderDelegate!;
+                    AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default).CompileFile<EmptyModel>(path).RenderDelegate!;
 
                     Assert.That(render, Is.Not.Null);
                 }

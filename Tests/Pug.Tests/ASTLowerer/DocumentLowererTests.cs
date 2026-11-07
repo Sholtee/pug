@@ -4,8 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -46,12 +46,12 @@ namespace Pug.ASTLowerer.Tests
                 request,
                 dependencyCollector
             );
-            ParameterSyntax options = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[1];
+            ParameterSyntax renderRequest = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[0];
 
             Assert.That
             (
-                options.Type!.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::Pug.RenderingOptions<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
+                renderRequest.Type!.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("global::Pug.RenderRequest<global::Pug.ASTLowerer.Tests.DocumentLowererTests.Data>")
             );
         }
 
@@ -71,9 +71,10 @@ namespace Pug.ASTLowerer.Tests
             Assert.That
             (
                 dependencyCollector.Types,
-                Does.Contain(typeof(Stream))
+                Does.Contain(typeof(CancellationToken))
                     .And.Contain(typeof(ValueTask))
-                    .And.Contain(typeof(RenderingOptions<>))
+                    .And.Contain(typeof(RenderRequest<>))
+                    .And.Contain(typeof(RenderOptions))
                     .And.Contain(typeof(HtmlWriter))
                     .And.Contain(typeof(Formatting))
             );
@@ -90,12 +91,12 @@ namespace Pug.ASTLowerer.Tests
                 request
             );
 
-            ParameterSyntax options = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[1];
+            ParameterSyntax renderRequest = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[0];
 
             Assert.That
             (
-                options.Type!.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::Pug.RenderingOptions<global::Pug.Tests.PageData>")
+                renderRequest.Type!.NormalizeWhitespace().ToFullString(),
+                Is.EqualTo("global::Pug.RenderRequest<global::Pug.Tests.PageData>")
             );
         }
 
@@ -143,15 +144,17 @@ namespace Pug.ASTLowerer.Tests
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
                 .Body!
-                .DescendantNodes()
+                .Statements
                 .OfType<LocalDeclarationStatementSyntax>()
-                .Skip(1)
-                .Single();
+                .Single
+                (
+                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+                );
 
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("global::System.String Title = __pug_options.Model.Title;")
+                Is.EqualTo("global::System.String Title = __pug_request.Model.Title;")
             );
         }
 
@@ -172,15 +175,17 @@ namespace Pug.ASTLowerer.Tests
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
                 .Body!
-                .DescendantNodes()
+                .Statements
                 .OfType<LocalDeclarationStatementSyntax>()
-                .Skip(1)
-                .Single();
+                .Single
+                (
+                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+                );
 
             Assert.That
             (
                 propertyLocal.NormalizeWhitespace().ToFullString(),
-                Is.EqualTo("string Title = __pug_options.Model.Title;")
+                Is.EqualTo("string Title = __pug_request.Model.Title;")
             );
         }
 
@@ -203,15 +208,22 @@ namespace Pug.ASTLowerer.Tests
                 request
             );
             MethodDeclarationSyntax renderMethod = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
-            LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().First();
-            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Skip(1).Single();
+            LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().Single(static local => local.UsingKeyword.RawKind != 0);
+            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.Statements
+                .OfType<LocalDeclarationStatementSyntax>()
+                .Single
+                (
+                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+                );
 
             Assert.Multiple(() =>
             {
-                Assert.That(renderMethod.ParameterList.Parameters[0].Identifier.ValueText, Is.EqualTo("_custom_output"));
+                Assert.That(renderMethod.ParameterList.Parameters[0].Identifier.ValueText, Is.EqualTo("_custom_request"));
+                Assert.That(renderMethod.ToFullString(), Does.Contain("\"_custom_request.Output\""));
+                Assert.That(renderMethod.ToFullString(), Does.Contain("\"_custom_request.Model\""));
                 Assert.That(renderMethod.ParameterList.Parameters[1].Identifier.ValueText, Is.EqualTo("_custom_options"));
                 Assert.That(htmlWriter.Declaration.Variables.Single().Identifier.ValueText, Is.EqualTo("_custom_htmlWriter"));
-                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_options.Model.Title;"));
+                Assert.That(propertyLocal.NormalizeWhitespace().ToFullString(), Is.EqualTo("string Title = _custom_request.Model.Title;"));
             });
         }
 

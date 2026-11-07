@@ -1,5 +1,5 @@
 /********************************************************************************
-* ParserRecoveryTests.cs                                                        *
+* ParserTests.Recovery.cs                                                       *
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
@@ -19,8 +19,7 @@ namespace Pug.Parser.Tests
     using Lexer;
     using Properties;
 
-    [TestFixture]
-    internal sealed class ParserRecoveryTests
+    internal sealed partial class ParserTests
     {
         #region Private
 

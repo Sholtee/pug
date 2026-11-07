@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 
 [assembly: Pug.PugTemplate("PugFiles/Hello.pug", "Hello")]
+[assembly: Pug.PugTemplate("PugFiles/Hello.pug", typeof(int), "ValueHello")]
 [assembly: Pug.PugTemplate("PugFiles/Greeting.pug", typeof(Pug.IntegrationTests.PageData), "Greeting")]
 [assembly: Pug.PugTemplate("PugFiles/Page.pug", typeof(Pug.IntegrationTests.PageData), "Page")]
 
@@ -25,15 +26,29 @@ namespace Pug.IntegrationTests
 
             await Templates.Hello
             (
-                output,
-                new RenderingOptions<object>
+                new RenderRequest<EmptyModel>
                 {
-                    Model = new()
-                }
+                    Output = output,
+                    Model = EmptyModel.Instance
+                },
+                new RenderOptions()
             )
             .ConfigureAwait(false);
 
             Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Hello from the generator</p>"));
+        }
+
+        [Test]
+        public static async Task GeneratedTemplate_ShouldRenderWithValueTypeModel()
+        {
+            string html = await Templates.ValueHello.RenderStringAsync
+            (
+                0,
+                new RenderOptions()
+            )
+            .ConfigureAwait(false);
+
+            Assert.That(html, Is.EqualTo("<p>Hello from the generator</p>"));
         }
 
         [Test]
@@ -43,14 +58,15 @@ namespace Pug.IntegrationTests
 
             await Templates.Greeting
             (
-                output,
-                new RenderingOptions<PageData>
+                new RenderRequest<PageData>
                 {
-                    Model = new()
+                    Output = output,
+                    Model = new PageData
                     {
                         Name = "Ada & <Pug>"
                     }
-                }
+                },
+                new RenderOptions()
             )
             .ConfigureAwait(false);
 
@@ -64,14 +80,15 @@ namespace Pug.IntegrationTests
 
             await Templates.Page
             (
-                output,
-                new RenderingOptions<PageData>
+                new RenderRequest<PageData>
                 {
-                    Model = new()
+                    Output = output,
+                    Model = new PageData
                     {
                         Name = "Ada"
                     }
-                }
+                },
+                new RenderOptions()
             )
             .ConfigureAwait(false);
 

@@ -25,7 +25,7 @@ namespace Pug.Parser.Tests
     using Lexer;
 
     [TestFixture]
-    internal sealed class ParserTests
+    internal sealed partial class ParserTests
     {
         #region Private
         private const string c_typeName = "$type";
