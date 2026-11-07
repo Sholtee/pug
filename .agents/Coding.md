@@ -7,8 +7,42 @@ This guide supplements the [repository instructions](Repository.md).
 
 ## File Headers
 
-- Add the standard header when creating a file; do not defer it.
-- Use an existing file of the same type as the template. Preserve copyright and license text; adapt file-specific metadata.
+- Add the standard header at the top of each new hand-authored C# file, GitHub Actions workflow, and PowerShell script.
+- For other hand-authored file types, follow any established header convention for that type. Keep formats that lack comments in their native form.
+- Leave headers in generated files to the generator. Temporary artifacts are exempt.
+- Replace the filename and author placeholders with the actual values. Preserve existing attribution and any copyright and license text.
+
+C# file
+
+```csharp
+/********************************************************************************
+* <file name>.cs                                                                *
+*                                                                               *
+* Author: <author_1, author_2>                                                  *
+********************************************************************************/
+```
+
+GitHub Actions workflow
+
+```yaml
+#############################################################################
+#                                                                           #
+# <file name>.yml                                                           #
+#                                                                           #
+# Author: <author_1, author_2>                                              #
+#                                                                           #
+#############################################################################
+```
+
+PowerShell script
+
+```powershell
+#
+# <file name>.ps1
+#
+# Author: <author_1, author_2>
+#
+```
 
 ## File Format and Namespace Imports
 

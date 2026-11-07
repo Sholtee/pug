@@ -25,7 +25,7 @@ Before escalating beyond this exception, identify the concrete risk, design chan
 
 Before declaring completion, verify the applicable requirements:
 
-- New files have the [standard header](Coding.md#file-headers).
+- New files follow the [file-header rules](Coding.md#file-headers).
 - Documentation remains up to date after code or structure changes, including design documentation (`Design.md` files) and public API documentation (`Src/Pug/Doc/*`).
 - The root `README.md` directory tree reflects added, removed, renamed, or repurposed directories, without listing individual files.
 - Public API additions or behavior changes have XML documentation with useful examples and current `<exception>` entries for every directly thrown exception.
