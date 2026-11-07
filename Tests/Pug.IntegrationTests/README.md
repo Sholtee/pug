@@ -16,13 +16,13 @@ The integration project is intentionally outside `Pug.slnx`. Visual Studio and `
 
 ## Execution
 
-Each invocation creates a fresh workspace under `.dotnet/integration-tests/<run-id>` and executes four steps in order:
+Each invocation reuses root `BIN`, `OBJ`, and `PACKAGES`, with its local feed under `OBJ/Pug.IntegrationTests/Package`, and executes four steps in order:
 
-1. Pack `Src/Pug` in Release mode into the run's local feed.
+1. Refresh the local feed and remove the previously cached Pug package, then pack `Src/Pug` in Release mode into that feed. Other cached dependencies are retained.
 2. Restore the integration project using `Version="*-*"`, mapped exclusively to that feed. The feed contains only the freshly packed Pug version; the wildcard accepts both stable and prerelease versions.
 3. Build all applicable test frameworks in Debug with `--no-restore`.
 4. Run the built tests with `--no-build --no-restore`.
 
 Windows runs `net48`, `netcoreapp3.1`, and `net10.0`; other platforms run the two .NET Core/.NET frameworks. The runner stops on the first failed step.
 
-JUnit results are retained per framework in `Artifacts/IntegrationTests/<run-id>`.
+JUnit results are retained per framework in `Artifacts/IntegrationTests`. Run helpers sequentially within a checkout; copy results before another invocation if they must be preserved.
