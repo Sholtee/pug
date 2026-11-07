@@ -80,7 +80,7 @@ pug/
 
 Run `./Scripts/Run-Tests.ps1` for unit tests with coverage. Run `./Scripts/Run-IntegrationTests.ps1` separately for package integration tests without coverage. Both CI workflows run them in independent jobs; GitHub Pages publishing waits for unit tests, integration tests, and documentation to pass.
 
-For a focused unit run, use `./Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Parser.Tests.ParserRecoveryTests' -Framework net10.0`. `-Filter` accepts a `dotnet test` filter expression; quote compound expressions containing `|` or `&`. Omit either option to run all tests or all configured frameworks, respectively. Coverage includes only the selected tests and frameworks.
+For a focused unit run, use `./Scripts/Run-Tests.ps1 -Filter 'FullyQualifiedName~Pug.Parser.Tests.ParserTests' -Framework net10.0`. `-Filter` accepts a `dotnet test` filter expression; quote compound expressions containing `|` or `&`. Omit either option to run all tests or all configured frameworks, respectively. Coverage includes only the selected tests and frameworks.
 
 Console test output defaults to `-Verbosity normal`, which reports individual test results so monitored runs show progress. Use `quiet`, `minimal`, `normal`, or `detailed` to select console verbosity. JUnit results and coverage reports are produced at every verbosity level.
 

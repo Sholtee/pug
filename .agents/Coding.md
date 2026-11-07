@@ -4,6 +4,11 @@ This guide supplements the [repository instructions](../AGENTS.md).
 
 Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-style baseline. When nearby code is inconsistent, follow the documented rules rather than copying the inconsistency.
 
+## File Headers
+
+- Add the standard header when creating a file; do not defer it.
+- Use an existing file of the same type as the template. Preserve copyright and license text; adapt file-specific metadata.
+
 ## File and Block Layout
 
 Use UTF-8, CRLF line endings, spaces for indentation, and four spaces per C# indentation level, as configured in `.editorconfig`.

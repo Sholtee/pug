@@ -25,11 +25,13 @@ The linked guides are part of these repository instructions. Read each applicabl
 
 | Read before | Required guide |
 | --- | --- |
+| Planning a change or checking its completion | [Validation and definition of done](.agents/Validation.md) |
+| Adding a file of any type | [File headers](.agents/Coding.md#file-headers) |
 | Editing production code, tests, benchmarks, or scripts | [Coding conventions](.agents/Coding.md) |
-| Writing or editing internal design documents, public/package documentation, or public API documentation | [Documentation conventions](.agents/Documentation.md) |
-| Planning test coverage for code changes, adding or changing tests, or assessing module coverage, including test-only tasks | [Test conventions](.agents/Testing.md) |
+| Writing or editing agent instructions, internal design documents, public/package documentation, or public API documentation | [Documentation conventions](.agents/Documentation.md) |
+| Planning tests or benchmarks, adding or changing them, assessing test coverage, or running benchmarks | [Test and benchmark conventions](.agents/Testing.md) |
 | Implementing a substantive code change outside the [Small-Change Exception](#small-change-exception), or conducting its independent review | [Independent implementation review](.agents/Review.md) |
-| Planning or running build, test, performance, packaging, documentation-build, formatting, or workspace-cleanup workflows | [Validation and workspace management](.agents/Validation.md) |
+| Preparing or running build, test, benchmark, packaging, documentation-build, or formatting commands, or managing their workspaces and processes | [Execution and workspace management](.agents/Execution.md) |
 | Creating a GitHub issue, including drafting it | [GitHub issue workflow](.agents/GitHubIssues.md) |
 
 For substantive code changes, read the testing and review guides before implementation so delegation and validation are planned in the required order.
@@ -86,10 +88,6 @@ Assess the complete change, including related test work. For test-only tasks, as
 
 Before escalating beyond this exception, identify the concrete risk, design change, or unresolved correctness or coverage concern that warrants escalation. File count or a changed internal contract alone is insufficient. Apply the fresh-agent delegation requirements in the [testing](.agents/Testing.md) and [review](.agents/Review.md) guides only when that assessment places the change outside this exception. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
 
-## File Headers
-
-When adding a new file, include the repository-standard file header for that file type from the start. Use an existing file of the same type as the template, preserving its copyright and license text and adapting any file-specific metadata. Do not omit headers from new source files, tests, benchmarks, or scripts, or defer adding them until later.
-
 ## Token and Context Discipline
 
 Keep repository context small and task-focused.
@@ -121,19 +119,4 @@ Do not claim to know exactly what would be discarded. For discarded context, des
 
 ## Definition of Done
 
-Before considering a change complete, verify the items that apply:
-
-- Every new file has the repository-standard header for its file type.
-- Documentation is still accurate after every code or project-structure modification.
-- Session-owned temporary build workspaces and helper files have been cleaned up according to [Build Workspace Isolation and Session Cleanup](.agents/Validation.md#build-workspace-isolation-and-session-cleanup), or retained paths and reasons are reported.
-- The root `README.md` "Directory Structure" section is updated when directories are added, removed, renamed, or repurposed. Keep this tree focused on directories; do not enumerate individual files.
-- Individual file additions, removals, or renames require a root `README.md` update only when existing README content references them or the documented repository organization changes.
-- Public API additions or behavior changes include XML documentation updates on the affected public API, with useful examples and current `<exception>` entries for every exception the API can throw directly.
-- Public API additions or behavior changes update only the affected package docs:
-  - `Src/Pug/Doc/index.md`
-  - `Src/Pug/HISTORY.md`
-  - `Src/Pug/README.md`
-- For C# changes, apply `dotnet format` to changed files after implementation and any required review changes are resolved. Choose its order relative to tests under [Validation Execution](.agents/Validation.md#validation-execution); a no-op or whitespace-only formatting pass does not invalidate passing tests. Use applicable formatting for other changed file types.
-- Substantive code changes outside the [Small-Change Exception](#small-change-exception) have completed [Independent Implementation Review](.agents/Review.md), with findings resolved or explicitly justified and resulting changes verified. Small changes do not require simplification review.
-- Test additions and changes satisfy [Test Conventions](.agents/Testing.md), including duplicate checks and fresh-agent authorship where required. Local authorship is required under the [Small-Change Exception](#small-change-exception).
-- Code changes have relevant tests and coverage collected with `Scripts/Run-Tests.ps1`, following [Validation Execution](.agents/Validation.md#validation-execution) and the coverage scope in [Test Conventions](.agents/Testing.md). Report results and relevant remaining gaps. Completion does not require repeating passing checks or automatically running the full suite or every framework.
+Before declaring a change complete, verify the [Definition of Done](.agents/Validation.md#definition-of-done) and report any unmet requirements.
