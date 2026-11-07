@@ -42,7 +42,8 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 - Use the installed SDKs' existing configuration and default cache and temporary-file locations; ordinary tool-managed cache and temporary-file updates required by project commands are permitted. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
 - Keep project outputs and intermediates in root `BIN` and `OBJ`, and any repository-local package cache in root `PACKAGES`. The repository configures these locations by default; rely on those defaults and set the paths explicitly only when justified by the task.
-- Run helpers sequentially within a checkout. Parallel runs require separate checkouts; the helpers do not provide per-run isolation.
+- Run builds, tests, benchmarks, formatting, and other commands that write to shared project paths sequentially within each checkout. This applies to direct `dotnet` commands and repository scripts.
+- Use separate checkouts for parallel runs. Commands in the same checkout share output and intermediate directories.
 - Results use stable directories under `Artifacts`: `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy results elsewhere before a later invocation if they must be preserved.
 - Reuse `BIN`, `OBJ`, and `PACKAGES` for sequential work. Before finishing, preserve useful results under `Artifacts`, then remove only additional task-owned temporary workspaces and helpers after their processes exit, including failed or cancelled runs.
 - When a fresh build is needed, agents may delete any of the repository-root `BIN`, `OBJ`, and `PACKAGES` directories after confirming no active process or other task is using the selected directories.
