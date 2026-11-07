@@ -13,6 +13,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
+
 $reportChildren = {
   param([int] $RootId)
   try {

@@ -13,6 +13,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
+
 $source = [System.IO.Path]::Combine($PSScriptRoot, "..", "pug.svg")
 $output = Join-Path (New-Item -ItemType Directory -Path $outputDirectory -Force).FullName "Icon.png"
 

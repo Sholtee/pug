@@ -6,7 +6,8 @@
 
 $ErrorActionPreference = "Stop"
 
-$ENV:DOTNET_CLI_TELEMETRY_OPTOUT = $True
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
+$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 $oldLocation = Get-Location
 Set-Location (Join-Path $PSScriptRoot "..")
