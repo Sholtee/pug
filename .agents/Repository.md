@@ -10,16 +10,18 @@ The prohibition also applies to indirect changes caused by invoked tools, SDK fi
 
 The linked guides are part of these repository instructions. Read each applicable guide before the activity it governs. Reuse instructions already read in the current session unless they changed or the retained context is insufficient; do not preload unrelated guides. Plain file paths in these instructions and guides are relative to the repository root; Markdown links are relative to their containing file.
 
+The table lists common triggers, not an exhaustive list. Also read a guide when the activity falls within its scope, including reviewing compliance with its rules. Apply its rules only to the file types and activities they govern.
+
 | Read before | Required guide |
 | --- | --- |
 | Exploring the repository or starting code-related work, including on follow-up turns | [Repository navigation](Navigation.md) |
-| Classifying or planning a change, or checking its completion | [Validation and definition of done](Validation.md) |
+| Classifying, planning, validating, or reviewing a change, or checking its completion | [Validation and definition of done](Validation.md) |
 | Adding a file of any type | [File headers](Coding.md#file-headers) |
-| Editing production code, tests, benchmarks, or scripts | [Coding conventions](Coding.md) |
-| Writing or editing agent instructions, internal design documents, public/package documentation, or public API documentation | [Documentation conventions](Documentation.md) |
-| Planning tests or benchmarks, adding or changing them, assessing test coverage, or running benchmarks | [Test and benchmark conventions](Testing.md) |
+| Writing, editing, or reviewing production code, tests, benchmarks, scripts, configuration, or resource files | [Coding conventions](Coding.md) |
+| Writing, editing, or reviewing agent instructions, internal design documents, public/package documentation, or public API documentation | [Documentation conventions](Documentation.md) |
+| Planning, adding, changing, reviewing, or running tests or benchmarks; assessing coverage or interpreting test or benchmark results | [Test and benchmark conventions](Testing.md) |
 | Implementing a substantive code change outside the [Small-Change Exception](Validation.md#small-change-exception), or conducting its independent review | [Independent implementation review](Review.md) |
-| Preparing tools or the environment, invoking `dotnet`, preparing or running build, test, benchmark, packaging, documentation-build, or formatting commands, or managing their workspaces and processes | [Execution and workspace management](Execution.md) |
+| Preparing tools or the environment, preparing or running commands (including `dotnet` and repository runners), or managing their workspaces and processes | [Execution and workspace management](Execution.md) |
 | Creating a GitHub issue, including drafting it | [GitHub issue workflow](GitHubIssues.md) |
 
 For substantive code changes, read the testing and review guides before implementation so delegation and validation are planned in the required order.
