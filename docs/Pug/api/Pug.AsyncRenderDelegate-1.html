@@ -98,16 +98,16 @@ Delegate AsyncRenderDelegate&lt;TModel&gt;  <a class="header-action link-seconda
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public delegate ValueTask AsyncRenderDelegate&lt;TModel&gt;(Stream output, RenderingOptions&lt;TModel&gt; options) where TModel : notnull</code></pre>
+    <pre><code class="lang-csharp hljs">public delegate ValueTask AsyncRenderDelegate&lt;TModel&gt;(RenderRequest&lt;TModel&gt; request, RenderOptions options) where TModel : notnull</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><code>output</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
-    <dd><p>The <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a> into which the renderer writes the output.</p>
+    <dt><code>request</code> <a class="xref" href="Pug.RenderRequest-1.html">RenderRequest</a>&lt;TModel&gt;</dt>
+    <dd><p>The output stream, model, and cancellation token for this render.</p>
 </dd>
-    <dt><code>options</code> <a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions</a>&lt;TModel&gt;</dt>
-    <dd><p>The strongly typed render options.</p>
+    <dt><code>options</code> <a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
+    <dd><p>The reusable filter and formatting settings.</p>
 </dd>
   </dl>
 
@@ -121,7 +121,7 @@ Delegate AsyncRenderDelegate&lt;TModel&gt;  <a class="header-action link-seconda
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
     <dt><code>TModel</code></dt>
-    <dd><p>The template model type.</p>
+    <dd><p>The template model type. Use <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a> when no model data is needed.</p>
 </dd>
   </dl>
 
@@ -133,12 +133,15 @@ Delegate AsyncRenderDelegate&lt;TModel&gt;  <a class="header-action link-seconda
     <dt>Extension Methods</dt>
     <dd>
   <div>
-      <a class="xref" href="Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync__1_Pug_AsyncRenderDelegate___0__Pug_RenderingOptions___0__">AsyncRenderDelegateExtensions.RenderStringAsync&lt;TModel&gt;(AsyncRenderDelegate&lt;TModel&gt;, RenderingOptions&lt;TModel&gt;)</a>
+      <a class="xref" href="Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync__1_Pug_AsyncRenderDelegate___0____0_Pug_RenderOptions_System_Threading_CancellationToken_">AsyncRenderDelegateExtensions.RenderStringAsync&lt;TModel&gt;(AsyncRenderDelegate&lt;TModel&gt;, TModel, RenderOptions, CancellationToken)</a>
   </div>
   </dd></dl>
 
 
 
+  <h2 id="Pug_AsyncRenderDelegate_1_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Cancellation may leave partial output. Buffered output is discarded on failure; the stream remains open.</p>
+</div>
 
 
 

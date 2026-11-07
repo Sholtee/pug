@@ -200,14 +200,17 @@ the supported public API.</p>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keynotfoundexception">KeyNotFoundException</a></dt>
     <dd><p><code class="paramref">name</code> is not registered.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p>The writer's invocation token is canceled.</p>
+</dd>
   </dl>
 
 
 
   <a id="Pug_Runtime_FilterHelpers_WriteAsync_" data-uid="Pug.Runtime.FilterHelpers.WriteAsync*"></a>
 
-  <h3 id="Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____" data-uid="Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])">
-  WriteAsync(HtmlWriter, IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt;, string, object?[], KeyValuePair&lt;string, object?&gt;[])
+  <h3 id="Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_System_Collections_Generic_IReadOnlyList_System_Object__System_Collections_Generic_IReadOnlyList_System_Collections_Generic_KeyValuePair_System_String_System_Object___" data-uid="Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Collections.Generic.IReadOnlyList{System.Object},System.Collections.Generic.IReadOnlyList{System.Collections.Generic.KeyValuePair{System.String,System.Object}})">
+  WriteAsync(HtmlWriter, IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt;, string, IReadOnlyList&lt;object?&gt;, IReadOnlyList&lt;KeyValuePair&lt;string, object?&gt;&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/FilterHelpers.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -216,7 +219,7 @@ the supported public API.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; filters, string name, object?[] content, KeyValuePair&lt;string, object?&gt;[] arguments)</code></pre>
+    <pre><code class="lang-csharp hljs">public static ValueTask WriteAsync(HtmlWriter htmlWriter, IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; filters, string name, IReadOnlyList&lt;object?&gt; content, IReadOnlyList&lt;KeyValuePair&lt;string, object?&gt;&gt; arguments)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -230,10 +233,10 @@ the supported public API.</p>
     <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The registered filter name.</p>
 </dd>
-    <dt><code>content</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</dt>
+    <dt><code>content</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</dt>
     <dd><p>The filter body segments in document order.</p>
 </dd>
-    <dt><code>arguments</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2">KeyValuePair</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;[]</dt>
+    <dt><code>arguments</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keyvaluepair-2">KeyValuePair</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;&gt;</dt>
     <dd><p>The evaluated named arguments in source order.</p>
 </dd>
   </dl>
@@ -256,6 +259,9 @@ the supported public API.</p>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.keynotfoundexception">KeyNotFoundException</a></dt>
     <dd><p><code class="paramref">name</code> is not registered.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p>The writer's invocation token is canceled.</p>
 </dd>
   </dl>
 

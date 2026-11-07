@@ -69,24 +69,25 @@
         <article data-uid="">
 <h1 id="diagnostics">Diagnostics</h1>
 
-<p>Runtime compilation returns <code>CompilationResult</code> or <code>CompilationResult&lt;TModel&gt;</code>.
+<p>Runtime compilation returns <code>CompilationResult&lt;TModel&gt;</code>.
 Check <code>IsSuccess</code> before using <code>RenderDelegate</code>. Template and C# errors produce
 a failed result with a null renderer; warnings do not prevent success.</p>
 <p>Every result contains an immutable <code>Diagnostics</code> list in reporting order.
 Each <code>Diagnostic</code> includes a code, message, and severity, plus an
 optional document and one-based template location. C# diagnostics that cannot be
 mapped to a template remain in the list with a null location and document.</p>
-<pre><code class="lang-csharp">CompilationResult result = compiler.CompileText(&quot;p= MissingValue&quot;);
+<pre><code class="lang-csharp">CompilationResult&lt;EmptyModel&gt; result = compiler.CompileText&lt;EmptyModel&gt;(&quot;p= MissingValue&quot;);
 
 foreach (Diagnostic diagnostic in result.Diagnostics)
     Console.WriteLine($&quot;{diagnostic.Code}: {diagnostic.Message}&quot;);
 
 if (result.IsSuccess)
-    await result.RenderDelegate(output, new RenderingOptions());
+    await result.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Model = EmptyModel.Instance, Output = output }, RenderOptions.Default);
 </code></pre>
-<p>Use <code>GetDiagnostics</code>, <code>GetDiagnosticsText</code>, or <code>GetDiagnosticsFile</code> to check
+<p>Use <code>GetDiagnostics&lt;TModel&gt;</code>, <code>GetDiagnosticsText&lt;TModel&gt;</code>, or <code>GetDiagnosticsFile&lt;TModel&gt;</code> to check
 streams, template text, or files without emitting or loading a template assembly.
-The generic overloads check C# expressions against the specified model type:</p>
+These methods check C# expressions against the specified model type. Use
+<code>EmptyModel</code> when the template needs no model data:</p>
 <pre><code class="lang-csharp">TemplateDiagnostics result = compiler.GetDiagnosticsText&lt;PageData&gt;(&quot;h1= Title&quot;);
 </code></pre>
 <p>These queries report template syntax, dependency resolution, and C# declaration

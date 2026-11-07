@@ -2,9 +2,9 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class TemplateCompilerTypedExtensions | PUG </title>
+      <title>Class TemplateCompilerExtensions | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class TemplateCompilerTypedExtensions | PUG ">
+      <meta name="title" content="Class TemplateCompilerExtensions | PUG ">
       
       <meta name="description" content="Provides stream, text, and file compilation and diagnostics for strongly typed templates.">
       <link rel="icon" href="../pug.svg">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.Compilation.TemplateCompilerTypedExtensions">
+        <article data-uid="Pug.Compilation.TemplateCompilerExtensions">
 
 
 
-  <h1 id="Pug_Compilation_TemplateCompilerTypedExtensions" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions" class="text-break">
-Class TemplateCompilerTypedExtensions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_Compilation_TemplateCompilerExtensions" data-uid="Pug.Compilation.TemplateCompilerExtensions" class="text-break">
+Class TemplateCompilerExtensions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -98,7 +98,7 @@ Class TemplateCompilerTypedExtensions  <a class="header-action link-secondary" t
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static class TemplateCompilerTypedExtensions</code></pre>
+    <pre><code class="lang-csharp hljs">public static class TemplateCompilerExtensions</code></pre>
   </div>
 
 
@@ -108,7 +108,7 @@ Class TemplateCompilerTypedExtensions  <a class="header-action link-secondary" t
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">TemplateCompilerTypedExtensions</span></div>
+      <div><span class="xref">TemplateCompilerExtensions</span></div>
     </dd>
   </dl>
 
@@ -142,7 +142,7 @@ Class TemplateCompilerTypedExtensions  <a class="header-action link-secondary" t
 
 
 
-  <h2 id="Pug_Compilation_TemplateCompilerTypedExtensions_examples">Examples</h2>
+  <h2 id="Pug_Compilation_TemplateCompilerExtensions_examples">Examples</h2>
   <pre><code class="lang-csharp">TemplateCompiler compiler = new(CompilationOptions.Default);
 CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h1= Title");</code></pre>
 
@@ -153,11 +153,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 </h2>
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_CompileFile_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_CompileFile_" data-uid="Pug.Compilation.TemplateCompilerExtensions.CompileFile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_CompileFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_CompileFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)">
   CompileFile&lt;TModel&gt;(TemplateCompiler, string, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Compiles a template file into a strongly typed renderer.</p>
@@ -227,11 +227,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_CompileText_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.CompileText*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_CompileText_" data-uid="Pug.Compilation.TemplateCompilerExtensions.CompileText*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_CompileText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_CompileText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
   CompileText&lt;TModel&gt;(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Compiles template text into a strongly typed renderer.</p>
@@ -295,11 +295,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_Compile_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.Compile*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_Compile_" data-uid="Pug.Compilation.TemplateCompilerExtensions.Compile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_Compile__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_Compile__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
   Compile&lt;TModel&gt;(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Compiles a template stream into a strongly typed renderer.</p>
@@ -366,11 +366,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsFile_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)">
   GetDiagnosticsFile&lt;TModel&gt;(TemplateCompiler, string, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Checks a template file, including C# binding, without emitting or loading a template assembly.</p>
@@ -440,11 +440,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsText_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)">
   GetDiagnosticsText&lt;TModel&gt;(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Checks template text, including C# binding, without emitting or loading a template assembly.</p>
@@ -508,11 +508,11 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;("h
 
 
 
-  <a id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnostics_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics*"></a>
+  <a id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics*"></a>
 
-  <h3 id="Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnostics__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
+  <h3 id="Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_" data-uid="Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)">
   GetDiagnostics&lt;TModel&gt;(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerTypedExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/Compilation/TemplateCompilerExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Checks a template stream, including C# binding, without emitting or loading a template assembly.</p>

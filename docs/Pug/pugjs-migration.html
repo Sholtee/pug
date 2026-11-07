@@ -115,10 +115,8 @@ if (page.IsSuccess)
 {
     string html = await page.RenderDelegate.RenderStringAsync
     (
-        new RenderingOptions&lt;PageData&gt;
-        {
-            Model = new PageData(&quot;Shopping&quot;, new[] { &quot;Bread&quot;, &quot;Milk&quot; })
-        }
+        new PageData(&quot;Shopping&quot;, new[] { &quot;Bread&quot;, &quot;Milk&quot; }),
+        RenderOptions.Default
     );
     Console.WriteLine(html);
 }

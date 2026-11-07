@@ -75,10 +75,12 @@
 string:</p>
 <pre><code class="lang-csharp">using Pug;
 
-string html = await greeting.RenderStringAsync(new RenderingOptions());
+string html = await greeting.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default);
 </code></pre>
-<p>For a template with model data, pass strongly typed options:</p>
-<pre><code class="lang-csharp">string html = await greeting.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = data });
+<p>Pass each model separately to reuse the same filters and formatting across renders.</p>
+<pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default;
+string first = await page.RenderStringAsync(new PageData(&quot;First&quot;), options);
+string second = await page.RenderStringAsync(new PageData(&quot;Second&quot;), options);
 </code></pre>
 <p>Both runtime-compiled and source-generated render delegates support this
 extension. It uses the same model, filters, and pretty-printing settings as
@@ -87,12 +89,40 @@ rendering to a stream.</p>
 <h2 id="render-to-a-stream">Render to a stream</h2>
 <p>Invoke the render delegate with a stream to write directly to a file or response.
 PUG writes UTF-8 markup and leaves the supplied stream open:</p>
-<pre><code class="lang-csharp">await greeting(output, new RenderingOptions());
+<pre><code class="lang-csharp">await greeting(RenderRequest.Empty with { Output = output }, RenderOptions.Default);
 </code></pre>
+<p><code>RenderRequest.Empty</code> supplies <code>EmptyModel.Instance</code>, <code>Stream.Null</code>, and a
+non-cancelable token. Use a <code>with</code> expression to customize the request without
+changing the default. Rendering with <code>RenderRequest.Empty</code> unchanged discards
+the output.</p>
+<p>For a template with model data, include its model in the request.</p>
+<pre><code class="lang-csharp">await page(new RenderRequest&lt;PageData&gt; { Output = output, Model = data }, options);
+</code></pre>
+<p>When constructing a request, set the required <code>Output</code> and <code>Model</code> properties in the object initializer.
+<code>RenderRequest&lt;TModel&gt;</code> is a readonly struct containing those properties and an
+optional <code>CancellationToken</code>. Use the shared <code>EmptyModel.Instance</code> when the
+template does not need model data.</p>
+<h2 id="cancellation">Cancellation</h2>
+<p>Pass a cancellation token for each invocation, independently of the reusable
+rendering options:</p>
+<pre><code class="lang-csharp">await greeting(RenderRequest.Empty with { Output = output, CancellationToken = requestCancellation }, options);
+string html = await greeting.RenderStringAsync(EmptyModel.Instance, options, requestCancellation);
+</code></pre>
+<p>The token is optional. Filters receive it in <code>FilterRequest.CancellationToken</code>.
+Mixins and caller blocks can capture the token from their surrounding scope.</p>
+<pre><code class="lang-pug">p= await LoadTitleAsync(cancellation)
+</code></pre>
+<p>Avoid declaring your own variable or parameter named <code>cancellation</code>: where C#
+allows shadowing, that declaration hides the invocation token from your code.
+PUG does not add a separate name-reservation check. Generated output and filter
+checks continue to use the invocation token even if your code shadows this name.</p>
+<p>Observed cancellation throws <code>OperationCanceledException</code> carrying the invocation
+token. Output already written to the stream remains; buffered output is discarded
+on cancellation or another render failure.</p>
 <h2 id="pretty-printing">Pretty printing</h2>
-<p>Renderers emit compact markup by default. Set <code>RenderingOptions.PrettyPrint</code> to indent
+<p>Renderers emit compact markup by default. Set <code>RenderOptions.PrettyPrint</code> to indent
 nested markup:</p>
-<pre><code class="lang-csharp">await greeting(output, new RenderingOptions
+<pre><code class="lang-csharp">await greeting(RenderRequest.Empty with { Output = output }, new RenderOptions
 {
     PrettyPrint = true
 });

@@ -208,9 +208,6 @@ Class HtmlWriter  <a class="header-action link-secondary" title="View source" hr
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">XmlWriter.WriteBinHex(byte[], int, int)</a>
     </div>
     <div>
-      <span class="xref">XmlWriter.Close()</span>
-    </div>
-    <div>
       <span class="xref">XmlWriter.Flush()</span>
     </div>
     <div>
@@ -432,16 +429,16 @@ Class HtmlWriter  <a class="header-action link-secondary" title="View source" hr
     <dt>Extension Methods</dt>
     <dd>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___">HtmlWriterExtensions.WriteAttributes(HtmlWriter, params AttributeItem[])</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__">HtmlWriterExtensions.WriteAttributes(HtmlWriter, bool, params IReadOnlyList&lt;AttributeItem&gt;)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___">HtmlWriterExtensions.WriteAttributes(HtmlWriter, bool, params AttributeItem[])</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__">HtmlWriterExtensions.WriteAttributes(HtmlWriter, params IReadOnlyList&lt;AttributeItem&gt;)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___">HtmlWriterExtensions.WriteContent(HtmlWriter, params object?[])</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__">HtmlWriterExtensions.WriteContent(HtmlWriter, params IReadOnlyList&lt;object?&gt;)</a>
   </div>
   <div>
-      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___">HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params object?[])</a>
+      <a class="xref" href="Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__">HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params IReadOnlyList&lt;object?&gt;)</a>
   </div>
   </dd></dl>
 
@@ -464,8 +461,8 @@ the supported public API.
 
   <a id="Pug_Runtime_HtmlWriter__ctor_" data-uid="Pug.Runtime.HtmlWriter.#ctor*"></a>
 
-  <h3 id="Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_" data-uid="Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)">
-  HtmlWriter(Stream)
+  <h3 id="Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_System_Threading_CancellationToken_" data-uid="Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream,System.Threading.CancellationToken)">
+  HtmlWriter(Stream, CancellationToken)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriter.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -474,13 +471,16 @@ the supported public API.
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public HtmlWriter(Stream output)</code></pre>
+    <pre><code class="lang-csharp hljs">public HtmlWriter(Stream output, CancellationToken cancellationToken = default)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>output</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
     <dd><p>The output stream.</p>
+</dd>
+    <dt><code>cancellationToken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd><p>The cancellation token observed during output and completion.</p>
 </dd>
   </dl>
 
@@ -497,12 +497,117 @@ the supported public API.
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
     <dd><p><code class="paramref">output</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">output</code> is not writable.</p>
+</dd>
   </dl>
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Pug_Runtime_HtmlWriter_CancellationToken_" data-uid="Pug.Runtime.HtmlWriter.CancellationToken*"></a>
+
+  <h3 id="Pug_Runtime_HtmlWriter_CancellationToken" data-uid="Pug.Runtime.HtmlWriter.CancellationToken">
+  CancellationToken
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriter.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the cancellation token for this writer's render invocation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public CancellationToken CancellationToken { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
 
 
 
   <h2 class="section" id="methods">Methods
 </h2>
+
+
+  <a id="Pug_Runtime_HtmlWriter_Abort_" data-uid="Pug.Runtime.HtmlWriter.Abort*"></a>
+
+  <h3 id="Pug_Runtime_HtmlWriter_Abort" data-uid="Pug.Runtime.HtmlWriter.Abort">
+  Abort()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriter.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Suppresses further output after a failed render, leaving the output stream open.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Abort()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+  <h4 class="section" id="Pug_Runtime_HtmlWriter_Abort_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Subsequent closing or disposal discards buffered output and suppresses the markup that
+<span class="xref">System.Xml.XmlTextWriter.Close()</span> would otherwise generate to complete open elements and attributes.</p>
+</div>
+
+
+
+
+  <a id="Pug_Runtime_HtmlWriter_Close_" data-uid="Pug.Runtime.HtmlWriter.Close*"></a>
+
+  <h3 id="Pug_Runtime_HtmlWriter_Close" data-uid="Pug.Runtime.HtmlWriter.Close">
+  Close()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriter.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override void Close()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a></dt>
+    <dd><p>The invocation token is canceled.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a></dt>
+    <dd><p>The output stream cannot be written or flushed.</p>
+</dd>
+  </dl>
+
 
 
   <a id="Pug_Runtime_HtmlWriter_WriteEmptyElement_" data-uid="Pug.Runtime.HtmlWriter.WriteEmptyElement*"></a>

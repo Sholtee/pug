@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class RenderingOptionsExtensions | PUG </title>
+      <title>Struct RenderRequest&lt;TModel&gt; | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class RenderingOptionsExtensions | PUG ">
+      <meta name="title" content="Struct RenderRequest&lt;TModel&gt; | PUG ">
       
-      <meta name="description" content="Provides extension methods for creating rendering options with registered filters.">
+      <meta name="description" content="Supplies a model together with the stream and cancellation token for a render.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.RenderingOptionsExtensions">
+        <article data-uid="Pug.RenderRequest`1">
 
 
 
-  <h1 id="Pug_RenderingOptionsExtensions" data-uid="Pug.RenderingOptionsExtensions" class="text-break">
-Class RenderingOptionsExtensions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_RenderRequest_1" data-uid="Pug.RenderRequest`1" class="text-break">
+Struct RenderRequest&lt;TModel&gt;  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderRequest.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -93,24 +93,23 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Provides extension methods for creating rendering options with registered filters.</p>
+  <div class="markdown summary"><p>Supplies a model together with the stream and cancellation token for a render.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static class RenderingOptionsExtensions</code></pre>
+    <pre><code class="lang-csharp hljs">public readonly struct RenderRequest&lt;TModel&gt; where TModel : notnull</code></pre>
   </div>
 
 
 
-
-  <dl class="typelist inheritance">
-    <dt>Inheritance</dt>
-    <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">RenderingOptionsExtensions</span></div>
-    </dd>
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>TModel</code></dt>
+    <dd><p>The template model type. Use <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a> when no model data is needed.</p>
+</dd>
   </dl>
+
 
 
 
@@ -118,16 +117,16 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
     <dt>Inherited Members</dt>
     <dd>
     <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.equals">ValueType.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.gethashcode">ValueType.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.tostring">ValueType.ToString()</a>
+    </div>
+    <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
     </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
@@ -135,61 +134,79 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
     </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
-    </div>
   </dd></dl>
 
 
 
+  <h2 id="Pug_RenderRequest_1_examples">Examples</h2>
+  <pre><code class="lang-csharp">await render(RenderRequest.Empty with { Output = output, CancellationToken = cancellationToken }, options);</code></pre>
 
 
+  <h2 id="Pug_RenderRequest_1_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>The default value is not a valid render request. Compiled renderers reject a missing output stream or model before writing output.</p>
+</div>
 
-  <h2 class="section" id="methods">Methods
+
+  <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Pug_RenderingOptionsExtensions_WithFilter_" data-uid="Pug.RenderingOptionsExtensions.WithFilter*"></a>
+  <a id="Pug_RenderRequest_1_CancellationToken_" data-uid="Pug.RenderRequest`1.CancellationToken*"></a>
 
-  <h3 id="Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_AsyncFilterDelegate_" data-uid="Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)">
-  WithFilter&lt;TOptions&gt;(TOptions, string, AsyncFilterDelegate)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderRequest_1_CancellationToken" data-uid="Pug.RenderRequest`1.CancellationToken">
+  CancellationToken
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderRequest.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Creates a copy of the rendering options with the specified filter registered.</p>
+  <div class="markdown level1 summary"><p>Gets or initializes the cancellation token for this render.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static TOptions WithFilter&lt;TOptions&gt;(this TOptions options, string filterName, AsyncFilterDelegate filterDelegate) where TOptions : notnull, RenderingOptions</code></pre>
+    <pre><code class="lang-csharp hljs">public CancellationToken CancellationToken { get; init; }</code></pre>
   </div>
 
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>options</code> <span class="xref">TOptions</span></dt>
-    <dd></dd>
-    <dt><code>filterName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The case-insensitive name used to invoke the filter from a template.</p>
-</dd>
-    <dt><code>filterDelegate</code> <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a></dt>
-    <dd><p>The filter implementation.</p>
-</dd>
-  </dl>
 
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><span class="xref">TOptions</span></dt>
-    <dd><p>A copy of the rendering options containing the registered filter.</p>
-</dd>
-  </dl>
 
-  <h4 class="section">Type Parameters</h4>
+
+
+  <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><code>TOptions</code></dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></dt>
     <dd></dd>
   </dl>
 
 
+
+
+
+
+
+
+  <a id="Pug_RenderRequest_1_Model_" data-uid="Pug.RenderRequest`1.Model*"></a>
+
+  <h3 id="Pug_RenderRequest_1_Model" data-uid="Pug.RenderRequest`1.Model">
+  Model
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderRequest.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets or initializes the model used for this render.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required TModel Model { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><span class="xref">TModel</span></dt>
+    <dd></dd>
+  </dl>
 
 
 
@@ -198,10 +215,45 @@ Class RenderingOptionsExtensions  <a class="header-action link-secondary" title=
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">filterName</code> or <code class="paramref">filterDelegate</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+    <dd><p>The assigned model is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>A filter with the same name and a different implementation is already registered.</p>
+  </dl>
+
+
+
+  <a id="Pug_RenderRequest_1_Output_" data-uid="Pug.RenderRequest`1.Output*"></a>
+
+  <h3 id="Pug_RenderRequest_1_Output" data-uid="Pug.RenderRequest`1.Output">
+  Output
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderRequest.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets or initializes the destination stream. Rendering leaves it open.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public required Stream Output { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.stream">Stream</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p>The assigned stream is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
   </dl>
 

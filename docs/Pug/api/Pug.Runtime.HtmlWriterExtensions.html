@@ -155,8 +155,8 @@ the supported public API.</p>
 
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes*"></a>
 
-  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])">
-  WriteAttributes(HtmlWriter, params AttributeItem[])
+  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})">
+  WriteAttributes(HtmlWriter, bool, params IReadOnlyList&lt;AttributeItem&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriterExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -165,14 +165,17 @@ the supported public API.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, params AttributeItem[] attributes)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, bool terse, params IReadOnlyList&lt;AttributeItem&gt; attributes)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>htmlWriter</code> <a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></dt>
     <dd></dd>
-    <dt><code>attributes</code> <a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>[]</dt>
+    <dt><code>terse</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>Whether boolean attributes use terse HTML syntax.</p>
+</dd>
+    <dt><code>attributes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>&gt;</dt>
     <dd><p>The evaluated attribute items. Class and style values are merged; later ordinary values replace
 earlier values with the same name.</p>
 </dd>
@@ -197,8 +200,8 @@ earlier values with the same name.</p>
 
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes*"></a>
 
-  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])">
-  WriteAttributes(HtmlWriter, bool, params AttributeItem[])
+  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})">
+  WriteAttributes(HtmlWriter, params IReadOnlyList&lt;AttributeItem&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriterExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -207,17 +210,14 @@ earlier values with the same name.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, bool terse, params AttributeItem[] attributes)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteAttributes(this HtmlWriter htmlWriter, params IReadOnlyList&lt;AttributeItem&gt; attributes)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>htmlWriter</code> <a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></dt>
     <dd></dd>
-    <dt><code>terse</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd><p>Whether boolean attributes use terse HTML syntax.</p>
-</dd>
-    <dt><code>attributes</code> <a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>[]</dt>
+    <dt><code>attributes</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Pug.Runtime.AttributeItem.html">AttributeItem</a>&gt;</dt>
     <dd><p>The evaluated attribute items. Class and style values are merged; later ordinary values replace
 earlier values with the same name.</p>
 </dd>
@@ -242,8 +242,8 @@ earlier values with the same name.</p>
 
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent*"></a>
 
-  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])">
-  WriteContent(HtmlWriter, params object?[])
+  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})">
+  WriteContent(HtmlWriter, params IReadOnlyList&lt;object?&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriterExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -252,14 +252,14 @@ earlier values with the same name.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteContent(this HtmlWriter htmlWriter, params object?[] values)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteContent(this HtmlWriter htmlWriter, params IReadOnlyList&lt;object?&gt; values)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>htmlWriter</code> <a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></dt>
     <dd></dd>
-    <dt><code>values</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</dt>
+    <dt><code>values</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</dt>
     <dd><p>The values to write.</p>
 </dd>
   </dl>
@@ -283,8 +283,8 @@ earlier values with the same name.</p>
 
   <a id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*"></a>
 
-  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])">
-  WriteTrustedContent(HtmlWriter, params object?[])
+  <h3 id="Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__" data-uid="Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})">
+  WriteTrustedContent(HtmlWriter, params IReadOnlyList&lt;object?&gt;)
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Private/Runtime/HtmlWriterExtensions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
@@ -293,14 +293,14 @@ earlier values with the same name.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteTrustedContent(this HtmlWriter htmlWriter, params object?[] values)</code></pre>
+    <pre><code class="lang-csharp hljs">public static HtmlWriter WriteTrustedContent(this HtmlWriter htmlWriter, params IReadOnlyList&lt;object?&gt; values)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>htmlWriter</code> <a class="xref" href="Pug.Runtime.HtmlWriter.html">HtmlWriter</a></dt>
     <dd></dd>
-    <dt><code>values</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</dt>
+    <dt><code>values</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</dt>
     <dd><p>The trusted values to write.</p>
 </dd>
   </dl>

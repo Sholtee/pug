@@ -267,7 +267,7 @@ C# parse options, including its language version and preprocessor symbols.</p>
   <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/PugTemplateAttribute.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Requests source generation for a PUG template without a data model.</p>
+  <div class="markdown level1 summary"><p>Requests source generation for a PUG template using <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -320,7 +320,7 @@ C# parse options, including its language version and preprocessor symbols.</p>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public PugTemplateAttribute(string path, Type dataType, string memberName)</code></pre>
+    <pre><code class="lang-csharp hljs">public PugTemplateAttribute(string path, Type modelType, string memberName)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -328,8 +328,8 @@ C# parse options, including its language version and preprocessor symbols.</p>
     <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The template path relative to the C# file containing this declaration.</p>
 </dd>
-    <dt><code>dataType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
-    <dd><p>The template data type.</p>
+    <dt><code>modelType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
+    <dd><p>The template model type.</p>
 </dd>
     <dt><code>memberName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>The exported <code>Pug.Templates</code> member name.</p>
@@ -354,7 +354,7 @@ C# parse options, including its language version and preprocessor symbols.</p>
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">path</code>, <code class="paramref">dataType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+    <dd><p><code class="paramref">path</code>, <code class="paramref">modelType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
     <dd><p><code class="paramref">memberName</code> is empty or is not a valid C# identifier.</p>
@@ -365,47 +365,6 @@ C# parse options, including its language version and preprocessor symbols.</p>
 
   <h2 class="section" id="properties">Properties
 </h2>
-
-
-  <a id="Pug_PugTemplateAttribute_DataType_" data-uid="Pug.PugTemplateAttribute.DataType*"></a>
-
-  <h3 id="Pug_PugTemplateAttribute_DataType" data-uid="Pug.PugTemplateAttribute.DataType">
-  DataType
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/PugTemplateAttribute.cs"><i class="bi bi-code-slash"></i></a>
-  </h3>
-
-  <div class="markdown level1 summary"><p>Gets the template data type.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Type DataType { get; }</code></pre>
-  </div>
-
-
-
-
-
-  <h4 class="section">Property Value</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-  <h4 class="section">Exceptions</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">path</code>, <code class="paramref">dataType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
-</dd>
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p><code class="paramref">memberName</code> is empty or is not a valid C# identifier.</p>
-</dd>
-  </dl>
-
 
 
   <a id="Pug_PugTemplateAttribute_MemberName_" data-uid="Pug.PugTemplateAttribute.MemberName*"></a>
@@ -440,7 +399,48 @@ C# parse options, including its language version and preprocessor symbols.</p>
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">path</code>, <code class="paramref">dataType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+    <dd><p><code class="paramref">path</code>, <code class="paramref">modelType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">memberName</code> is empty or is not a valid C# identifier.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Pug_PugTemplateAttribute_ModelType_" data-uid="Pug.PugTemplateAttribute.ModelType*"></a>
+
+  <h3 id="Pug_PugTemplateAttribute_ModelType" data-uid="Pug.PugTemplateAttribute.ModelType">
+  ModelType
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/PugTemplateAttribute.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the template data type.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Type ModelType { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.type">Type</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">path</code>, <code class="paramref">modelType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
     <dd><p><code class="paramref">memberName</code> is empty or is not a valid C# identifier.</p>
@@ -481,7 +481,7 @@ C# parse options, including its language version and preprocessor symbols.</p>
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
-    <dd><p><code class="paramref">path</code>, <code class="paramref">dataType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+    <dd><p><code class="paramref">path</code>, <code class="paramref">modelType</code>, or <code class="paramref">memberName</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
     <dd><p><code class="paramref">memberName</code> is empty or is not a valid C# identifier.</p>

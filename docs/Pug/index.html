@@ -80,24 +80,27 @@ templates, start with the <a href="pugjs-migration.html">PugJS migration guide</
 NuGet. See the <a href="installation.html">installation guide</a> for .NET CLI, Visual
 Studio Package Manager Console, and project-file instructions.</p>
 <h3 id="compile-and-render-a-template">Compile and render a template</h3>
-<p><code>TemplateCompiler</code> and its typed and untyped extension methods compile template
+<p><code>TemplateCompiler</code> and its generic extension methods compile template
 text, files, and UTF-8 streams into results containing diagnostics and reusable
-asynchronous render delegates:</p>
+asynchronous render delegates. Use <code>EmptyModel</code> for templates without model data:</p>
 <pre><code class="lang-csharp">using Pug;
 using Pug.Compilation;
 
 TemplateCompiler compiler = new(CompilationOptions.Default);
-CompilationResult greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+CompilationResult&lt;EmptyModel&gt; greeting = compiler.CompileText&lt;EmptyModel&gt;(&quot;h1 Hello&quot;);
 
 if (greeting.IsSuccess)
 {
-    string html = await greeting.RenderDelegate.RenderStringAsync(new RenderingOptions());
+    string html = await greeting.RenderDelegate.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default);
     // html is &quot;&lt;h1&gt;Hello&lt;/h1&gt;&quot;.
 }
 </code></pre>
 <p><code>RenderStringAsync</code> returns the complete rendered markup as a string. To write
-directly to a stream, call <code>await greeting(output, options)</code> instead. See
-<a href="rendering.html">rendering options</a> for output choices and pretty printing.</p>
+directly to a stream, use <code>await greeting.RenderDelegate(RenderRequest.Empty with { Output = output }, options)</code>.
+See <a href="rendering.html">rendering options</a> for output choices and pretty printing.</p>
+<p><code>RenderOptions.Default</code> provides shared settings with no filters and pretty
+printing disabled. Create customized settings with a <code>with</code> expression or
+<code>WithFilter</code>/<code>WithFilters</code>; the shared defaults remain unchanged.</p>
 <p>Keep the compiled delegate and reuse it for subsequent renders. Reusing the same
 <code>TemplateCompiler</code> also reuses cached include fragments and inherited layouts
 across compilations. All referenced sources, including filtered literal includes,
@@ -114,39 +117,13 @@ CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;(&q
 
 if (page.IsSuccess)
 {
-    string html = await page.RenderDelegate.RenderStringAsync(new RenderingOptions&lt;PageData&gt; { Model = new PageData(&quot;Welcome&quot;) });
+    string html = await page.RenderDelegate.RenderStringAsync(new PageData(&quot;Welcome&quot;), RenderOptions.Default);
     // html is &quot;&lt;h1&gt;Welcome&lt;/h1&gt;&quot;.
 }
 </code></pre>
 <p>Expressions are C#, not JavaScript. See <a href="data-and-csharp.html">template data and C#</a>
 for the data contract, expression continuations, typed bindings, and embedded
 C# statements.</p>
-<h3 id="choose-a-compilation-mode">Choose a compilation mode</h3>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Use it when</th>
-<th>Native AOT</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="compilation.html">Runtime compilation</a></td>
-<td>Templates are discovered or changed at runtime</td>
-<td>No</td>
-</tr>
-<tr>
-<td><a href="source-generation.html">Source generation</a></td>
-<td>Templates are known when the project is built</td>
-<td>Yes</td>
-</tr>
-</tbody>
-</table>
-<p>Both modes produce strongly typed render delegates and use the same rendering
-options.
-Source-generated templates use the consuming project's C# language version and
-preprocessor symbols for embedded C#.</p>
 <h2 id="learn-the-language">Learn the language</h2>
 <table>
 <thead>
@@ -164,9 +141,39 @@ preprocessor symbols for embedded C#.</p>
 <td><a href="language-reference.html">Language reference</a></td>
 <td>Browse every language feature, organized like the PugJS reference</td>
 </tr>
+<tr>
+<td><a href="data-and-csharp.html">Template data and C#</a></td>
+<td>Use model data and C# expressions in templates and see which names are in scope</td>
+</tr>
 </tbody>
 </table>
-<h2 id="net-integration">.NET integration</h2>
+<h2 id="compile-templates">Compile templates</h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Use it when</th>
+<th>Supports Native AOT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="compilation.html">Runtime compilation</a></td>
+<td>Your application loads templates from files, streams, or text at runtime</td>
+<td>No</td>
+</tr>
+<tr>
+<td><a href="source-generation.html">Source-generated templates</a></td>
+<td>Your templates are known at build time</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Both modes produce strongly typed render delegates and use the same rendering
+options.
+If compilation fails, use the <a href="diagnostics.html">diagnostics guide</a> to locate the
+error in your template.</p>
+<h2 id="render-templates">Render templates</h2>
 <table>
 <thead>
 <tr>
@@ -176,24 +183,12 @@ preprocessor symbols for embedded C#.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="compilation.html">Runtime compilation</a></td>
-<td>Compile files, streams, or text and configure source loading</td>
-</tr>
-<tr>
-<td><a href="source-generation.html">Source-generated templates</a></td>
-<td>Generate cached template catalogs during the build</td>
-</tr>
-<tr>
-<td><a href="data-and-csharp.html">Template data and C#</a></td>
-<td>Models, expressions, scope, and reserved generated names</td>
-</tr>
-<tr>
 <td><a href="rendering.html">Rendering options</a></td>
 <td>Render to strings or streams and configure pretty printing</td>
 </tr>
 <tr>
-<td><a href="diagnostics.html">Diagnostics</a></td>
-<td>Find template errors and handle compilation failures</td>
+<td><a href="filters.html">Filters</a></td>
+<td>Transform text into markup during rendering</td>
 </tr>
 </tbody>
 </table>

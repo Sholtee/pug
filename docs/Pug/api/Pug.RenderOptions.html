@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class RenderingOptions | PUG </title>
+      <title>Class RenderOptions | PUG </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class RenderingOptions | PUG ">
+      <meta name="title" content="Class RenderOptions | PUG ">
       
-      <meta name="description" content="Provides the settings used to render a template without model data.">
+      <meta name="description" content="Provides the settings shared across template render invocations.">
       <link rel="icon" href="../pug.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -80,12 +80,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Pug.RenderingOptions">
+        <article data-uid="Pug.RenderOptions">
 
 
 
-  <h1 id="Pug_RenderingOptions" data-uid="Pug.RenderingOptions" class="text-break">
-Class RenderingOptions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Pug_RenderOptions" data-uid="Pug.RenderOptions" class="text-break">
+Class RenderOptions  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -93,12 +93,12 @@ Class RenderingOptions  <a class="header-action link-secondary" title="View sour
   <dl><dt>Assembly</dt><dd>Pug.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Provides the settings used to render a template without model data.</p>
+  <div class="markdown summary"><p>Provides the settings shared across template render invocations.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public record RenderingOptions : IEquatable&lt;RenderingOptions&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed record RenderOptions : IEquatable&lt;RenderOptions&gt;</code></pre>
   </div>
 
 
@@ -108,32 +108,23 @@ Class RenderingOptions  <a class="header-action link-secondary" title="View sour
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">RenderingOptions</span></div>
+      <div><span class="xref">RenderOptions</span></div>
     </dd>
   </dl>
 
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
-      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a>&gt;</div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iequatable-1">IEquatable</a>&lt;<a class="xref" href="Pug.RenderOptions.html">RenderOptions</a>&gt;</div>
     </dd>
   </dl>
 
-  <dl class="typelist derived">
-    <dt>Derived</dt>
-    <dd>
-      <div><a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a></div>
-    </dd>
-  </dl>
 
   <dl class="typelist inheritedMembers">
     <dt>Inherited Members</dt>
     <dd>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
     </div>
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
@@ -156,15 +147,18 @@ Class RenderingOptions  <a class="header-action link-secondary" title="View sour
     <dt>Extension Methods</dt>
     <dd>
   <div>
-      <a class="xref" href="Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_AsyncFilterDelegate_">RenderingOptionsExtensions.WithFilter&lt;TOptions&gt;(TOptions, string, AsyncFilterDelegate)</a>
+      <a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilter_Pug_RenderOptions_System_String_Pug_AsyncFilterDelegate_">RenderOptionsExtensions.WithFilter(RenderOptions, string, AsyncFilterDelegate)</a>
+  </div>
+  <div>
+      <a class="xref" href="Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___">RenderOptionsExtensions.WithFilters(RenderOptions, params IReadOnlyCollection&lt;KeyValuePair&lt;string, AsyncFilterDelegate&gt;&gt;)</a>
   </div>
   </dd></dl>
 
 
-  <h2 id="Pug_RenderingOptions_examples">Examples</h2>
-  <pre><code class="lang-csharp">RenderingOptions options = new();
+  <h2 id="Pug_RenderOptions_examples">Examples</h2>
+  <pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default;
 options = options.WithFilter("markdown", RenderMarkdownAsync);
-await render(output, options);</code></pre>
+await render(RenderRequest.Empty with { Output = output }, options);</code></pre>
 
 
 
@@ -173,18 +167,18 @@ await render(output, options);</code></pre>
 </h2>
 
 
-  <a id="Pug_RenderingOptions__ctor_" data-uid="Pug.RenderingOptions.#ctor*"></a>
+  <a id="Pug_RenderOptions__ctor_" data-uid="Pug.RenderOptions.#ctor*"></a>
 
-  <h3 id="Pug_RenderingOptions__ctor" data-uid="Pug.RenderingOptions.#ctor">
-  RenderingOptions()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderOptions__ctor" data-uid="Pug.RenderOptions.#ctor">
+  RenderOptions()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public RenderingOptions()</code></pre>
+    <pre><code class="lang-csharp hljs">public RenderOptions()</code></pre>
   </div>
 
 
@@ -203,19 +197,19 @@ await render(output, options);</code></pre>
 </h2>
 
 
-  <a id="Pug_RenderingOptions_Filters_" data-uid="Pug.RenderingOptions.Filters*"></a>
+  <a id="Pug_RenderOptions_Default_" data-uid="Pug.RenderOptions.Default*"></a>
 
-  <h3 id="Pug_RenderingOptions_Filters" data-uid="Pug.RenderingOptions.Filters">
-  Filters
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Pug_RenderOptions_Default" data-uid="Pug.RenderOptions.Default">
+  Default
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets the case-insensitive registry of filters available to the template.</p>
+  <div class="markdown level1 summary"><p>Gets the shared default rendering settings.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public ImmutableDictionary&lt;string, AsyncFilterDelegate&gt; Filters { get; init; }</code></pre>
+    <pre><code class="lang-csharp hljs">public static RenderOptions Default { get; }</code></pre>
   </div>
 
 
@@ -224,15 +218,60 @@ await render(output, options);</code></pre>
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.immutable.immutabledictionary-2">ImmutableDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a>&gt;</dt>
+    <dt><a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
     <dd></dd>
   </dl>
 
 
 
+  <h4 class="section" id="Pug_RenderOptions_Default_examples">Examples</h4>
+  <pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default with { PrettyPrint = true };</code></pre>
 
-  <h4 class="section" id="Pug_RenderingOptions_Filters_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>The default registry is empty.</p>
+
+  <h4 class="section" id="Pug_RenderOptions_Default_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The default settings have an empty, read-only filter registry and disable pretty printing.
+Use a <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/operators/with-expression">with</a> expression or the filter extension methods to create customized settings.</p>
+</div>
+
+
+
+
+  <a id="Pug_RenderOptions_Filters_" data-uid="Pug.RenderOptions.Filters*"></a>
+
+  <h3 id="Pug_RenderOptions_Filters" data-uid="Pug.RenderOptions.Filters">
+  Filters
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets or initializes the registry of filters available to the template.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyDictionary&lt;string, AsyncFilterDelegate&gt; Filters { get; init; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2">IReadOnlyDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+  <h4 class="section" id="Pug_RenderOptions_Filters_examples">Examples</h4>
+  <pre><code class="lang-csharp">RenderOptions options = new()
+{
+    Filters = new Dictionary&lt;string, AsyncFilterDelegate&gt;(StringComparer.OrdinalIgnoreCase) { ["markdown"] = RenderMarkdownAsync }
+};</code></pre>
+
+
+  <h4 class="section" id="Pug_RenderOptions_Filters_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The default registry is empty. Rendering uses the assigned dictionary and its key comparer directly.</p>
 </div>
 
   <h4 class="section">Exceptions</h4>
@@ -244,11 +283,11 @@ await render(output, options);</code></pre>
 
 
 
-  <a id="Pug_RenderingOptions_PrettyPrint_" data-uid="Pug.RenderingOptions.PrettyPrint*"></a>
+  <a id="Pug_RenderOptions_PrettyPrint_" data-uid="Pug.RenderOptions.PrettyPrint*"></a>
 
-  <h3 id="Pug_RenderingOptions_PrettyPrint" data-uid="Pug.RenderingOptions.PrettyPrint">
+  <h3 id="Pug_RenderOptions_PrettyPrint" data-uid="Pug.RenderOptions.PrettyPrint">
   PrettyPrint
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderingOptions.cs"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Sholtee/pug/blob/master/Src/Pug/Public/RenderOptions.cs"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets or initializes a value indicating whether rendered markup is indented.</p>
@@ -272,7 +311,7 @@ await render(output, options);</code></pre>
 
 
 
-  <h4 class="section" id="Pug_RenderingOptions_PrettyPrint_remarks">Remarks</h4>
+  <h4 class="section" id="Pug_RenderOptions_PrettyPrint_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The default is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. Indentation may introduce significant whitespace between elements.</p>
 </div>
 

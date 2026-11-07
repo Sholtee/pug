@@ -71,11 +71,10 @@
 
 <p>The public runtime compilation API is in <code>Pug.Compilation</code>.
 <code>TemplateCompiler</code> exposes <code>Compile&lt;TModel&gt;</code> and <code>GetDiagnostics&lt;TModel&gt;</code> for
-<code>TextReader</code> inputs, which remain open after the call. <code>TemplateCompilerTypedExtensions</code>
-adds typed UTF-8 stream, text, and file overloads, and
-<code>TemplateCompilerUntypedExtensions</code> adds model-free overloads for readers,
-streams, text, and files. Importing <code>Pug.Compilation</code> makes these extension
-methods available with the same <code>compiler.CompileText(...)</code> call syntax.</p>
+<code>TextReader</code> inputs, which remain open after the call. <code>TemplateCompilerExtensions</code>
+adds UTF-8 stream, text, and file overloads. Importing <code>Pug.Compilation</code> makes
+these extension methods available with the same <code>compiler.CompileText&lt;TModel&gt;(...)</code>
+call syntax.</p>
 <p>Compilation returns results containing diagnostics and reusable delegates.
 Model properties are bound when the template is compiled, so the model type
 is part of the compilation call:</p>
@@ -86,7 +85,7 @@ TemplateCompiler compiler = new(CompilationOptions.Default);
 CompilationResult&lt;PageData&gt; page = compiler.CompileFile&lt;PageData&gt;(&quot;Views/Page.pug&quot;);
 
 if (page.IsSuccess)
-    await page.RenderDelegate(output, new RenderingOptions&lt;PageData&gt; { Model = data });
+    await page.RenderDelegate(new RenderRequest&lt;PageData&gt; { Output = output, Model = data }, RenderOptions.Default);
 </code></pre>
 <p>Pass an existing reader directly when your application already owns the source:</p>
 <pre><code class="lang-csharp">using System.IO;
@@ -96,12 +95,12 @@ CompilationResult&lt;PageData&gt; page = compiler.Compile&lt;PageData&gt;(source
 </code></pre>
 <p>The compiler reads from the reader's current position and leaves it open.
 The stream extensions also leave caller-supplied streams open.</p>
-<p>A template that does not use model data can be compiled without a type
-argument. Its renderer accepts non-generic <code>RenderingOptions</code> containing the filter
-registry:</p>
-<pre><code class="lang-csharp">CompilationResult greeting = compiler.CompileText(&quot;h1 Hello&quot;);
+<p>A template that does not use model data uses <code>EmptyModel</code> as its model type.
+Pass <code>EmptyModel.Instance</code> and the output stream in a <code>RenderRequest&lt;EmptyModel&gt;</code>,
+and the filter and formatting settings in <code>RenderOptions</code>.</p>
+<pre><code class="lang-csharp">CompilationResult&lt;EmptyModel&gt; greeting = compiler.CompileText&lt;EmptyModel&gt;(&quot;h1 Hello&quot;);
 if (greeting.IsSuccess)
-    await greeting.RenderDelegate(output, new RenderingOptions());
+    await greeting.RenderDelegate(new RenderRequest&lt;EmptyModel&gt; { Model = EmptyModel.Instance, Output = output }, RenderOptions.Default);
 </code></pre>
 <p>Every <code>TemplateCompiler</code> compilation method accepts an optional cancellation
 token. Cancelling compilation throws <code>OperationCanceledException</code>:</p>

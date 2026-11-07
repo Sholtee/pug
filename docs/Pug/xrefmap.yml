@@ -13,39 +13,27 @@ references:
   commentId: T:Pug.AsyncFilterDelegate
   fullName: Pug.AsyncFilterDelegate
   nameWithType: AsyncFilterDelegate
-- uid: Pug.AsyncRenderDelegate
-  name: AsyncRenderDelegate
-  href: api/Pug.AsyncRenderDelegate.html
-  commentId: T:Pug.AsyncRenderDelegate
-  fullName: Pug.AsyncRenderDelegate
-  nameWithType: AsyncRenderDelegate
 - uid: Pug.AsyncRenderDelegateExtensions
   name: AsyncRenderDelegateExtensions
   href: api/Pug.AsyncRenderDelegateExtensions.html
   commentId: T:Pug.AsyncRenderDelegateExtensions
   fullName: Pug.AsyncRenderDelegateExtensions
   nameWithType: AsyncRenderDelegateExtensions
-- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate,Pug.RenderingOptions)
-  name: RenderStringAsync(AsyncRenderDelegate, RenderingOptions)
-  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync_Pug_AsyncRenderDelegate_Pug_RenderingOptions_
-  commentId: M:Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate,Pug.RenderingOptions)
-  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Pug.AsyncRenderDelegate, Pug.RenderingOptions)
-  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync(AsyncRenderDelegate, RenderingOptions)
 - uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync*
   name: RenderStringAsync
   href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync_
   commentId: Overload:Pug.AsyncRenderDelegateExtensions.RenderStringAsync
   fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync
   nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync
-- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},Pug.RenderingOptions{``0})
-  name: RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, RenderingOptions<TModel>)
-  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync__1_Pug_AsyncRenderDelegate___0__Pug_RenderingOptions___0__
-  commentId: M:Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},Pug.RenderingOptions{``0})
-  name.vb: RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), RenderingOptions(Of TModel))
-  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(Pug.AsyncRenderDelegate<TModel>, Pug.RenderingOptions<TModel>)
-  fullName.vb: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(Pug.AsyncRenderDelegate(Of TModel), Pug.RenderingOptions(Of TModel))
-  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, RenderingOptions<TModel>)
-  nameWithType.vb: AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), RenderingOptions(Of TModel))
+- uid: Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},``0,Pug.RenderOptions,System.Threading.CancellationToken)
+  name: RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, TModel, RenderOptions, CancellationToken)
+  href: api/Pug.AsyncRenderDelegateExtensions.html#Pug_AsyncRenderDelegateExtensions_RenderStringAsync__1_Pug_AsyncRenderDelegate___0____0_Pug_RenderOptions_System_Threading_CancellationToken_
+  commentId: M:Pug.AsyncRenderDelegateExtensions.RenderStringAsync``1(Pug.AsyncRenderDelegate{``0},``0,Pug.RenderOptions,System.Threading.CancellationToken)
+  name.vb: RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), TModel, RenderOptions, CancellationToken)
+  fullName: Pug.AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(Pug.AsyncRenderDelegate<TModel>, TModel, Pug.RenderOptions, System.Threading.CancellationToken)
+  fullName.vb: Pug.AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(Pug.AsyncRenderDelegate(Of TModel), TModel, Pug.RenderOptions, System.Threading.CancellationToken)
+  nameWithType: AsyncRenderDelegateExtensions.RenderStringAsync<TModel>(AsyncRenderDelegate<TModel>, TModel, RenderOptions, CancellationToken)
+  nameWithType.vb: AsyncRenderDelegateExtensions.RenderStringAsync(Of TModel)(AsyncRenderDelegate(Of TModel), TModel, RenderOptions, CancellationToken)
 - uid: Pug.AsyncRenderDelegate`1
   name: AsyncRenderDelegate<TModel>
   href: api/Pug.AsyncRenderDelegate-1.html
@@ -223,36 +211,6 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.SourceFactory
   fullName: Pug.Compilation.CompilationOptions.SourceFactory
   nameWithType: CompilationOptions.SourceFactory
-- uid: Pug.Compilation.CompilationResult
-  name: CompilationResult
-  href: api/Pug.Compilation.CompilationResult.html
-  commentId: T:Pug.Compilation.CompilationResult
-  fullName: Pug.Compilation.CompilationResult
-  nameWithType: CompilationResult
-- uid: Pug.Compilation.CompilationResult.IsSuccess
-  name: IsSuccess
-  href: api/Pug.Compilation.CompilationResult.html#Pug_Compilation_CompilationResult_IsSuccess
-  commentId: P:Pug.Compilation.CompilationResult.IsSuccess
-  fullName: Pug.Compilation.CompilationResult.IsSuccess
-  nameWithType: CompilationResult.IsSuccess
-- uid: Pug.Compilation.CompilationResult.IsSuccess*
-  name: IsSuccess
-  href: api/Pug.Compilation.CompilationResult.html#Pug_Compilation_CompilationResult_IsSuccess_
-  commentId: Overload:Pug.Compilation.CompilationResult.IsSuccess
-  fullName: Pug.Compilation.CompilationResult.IsSuccess
-  nameWithType: CompilationResult.IsSuccess
-- uid: Pug.Compilation.CompilationResult.RenderDelegate
-  name: RenderDelegate
-  href: api/Pug.Compilation.CompilationResult.html#Pug_Compilation_CompilationResult_RenderDelegate
-  commentId: P:Pug.Compilation.CompilationResult.RenderDelegate
-  fullName: Pug.Compilation.CompilationResult.RenderDelegate
-  nameWithType: CompilationResult.RenderDelegate
-- uid: Pug.Compilation.CompilationResult.RenderDelegate*
-  name: RenderDelegate
-  href: api/Pug.Compilation.CompilationResult.html#Pug_Compilation_CompilationResult_RenderDelegate_
-  commentId: Overload:Pug.Compilation.CompilationResult.RenderDelegate
-  fullName: Pug.Compilation.CompilationResult.RenderDelegate
-  nameWithType: CompilationResult.RenderDelegate
 - uid: Pug.Compilation.CompilationResult`1
   name: CompilationResult<TModel>
   href: api/Pug.Compilation.CompilationResult-1.html
@@ -390,216 +348,102 @@ references:
   commentId: Overload:Pug.Compilation.TemplateCompiler.Options
   fullName: Pug.Compilation.TemplateCompiler.Options
   nameWithType: TemplateCompiler.Options
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions
-  name: TemplateCompilerTypedExtensions
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html
-  commentId: T:Pug.Compilation.TemplateCompilerTypedExtensions
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions
-  nameWithType: TemplateCompilerTypedExtensions
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.Compile*
+- uid: Pug.Compilation.TemplateCompilerExtensions
+  name: TemplateCompilerExtensions
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html
+  commentId: T:Pug.Compilation.TemplateCompilerExtensions
+  fullName: Pug.Compilation.TemplateCompilerExtensions
+  nameWithType: TemplateCompilerExtensions
+- uid: Pug.Compilation.TemplateCompilerExtensions.Compile*
   name: Compile
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_Compile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.Compile
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.Compile
-  nameWithType: TemplateCompilerTypedExtensions.Compile
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile*
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_Compile_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.Compile
+  fullName: Pug.Compilation.TemplateCompilerExtensions.Compile
+  nameWithType: TemplateCompilerExtensions.Compile
+- uid: Pug.Compilation.TemplateCompilerExtensions.CompileFile*
   name: CompileFile
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_CompileFile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile
-  nameWithType: TemplateCompilerTypedExtensions.CompileFile
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileFile_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.CompileFile
+  fullName: Pug.Compilation.TemplateCompilerExtensions.CompileFile
+  nameWithType: TemplateCompilerExtensions.CompileFile
+- uid: Pug.Compilation.TemplateCompilerExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
   name: CompileFile<TModel>(TemplateCompiler, string, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_CompileFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.CompileFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
   name.vb: CompileFile(Of TModel)(TemplateCompiler, String, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile<TModel>(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.CompileFile(Of TModel)(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.CompileFile<TModel>(TemplateCompiler, string, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.CompileFile(Of TModel)(TemplateCompiler, String, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.CompileText*
+  fullName: Pug.Compilation.TemplateCompilerExtensions.CompileFile<TModel>(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.CompileFile(Of TModel)(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.CompileFile<TModel>(TemplateCompiler, string, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.CompileFile(Of TModel)(TemplateCompiler, String, CancellationToken)
+- uid: Pug.Compilation.TemplateCompilerExtensions.CompileText*
   name: CompileText
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_CompileText_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.CompileText
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.CompileText
-  nameWithType: TemplateCompilerTypedExtensions.CompileText
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileText_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.CompileText
+  fullName: Pug.Compilation.TemplateCompilerExtensions.CompileText
+  nameWithType: TemplateCompilerExtensions.CompileText
+- uid: Pug.Compilation.TemplateCompilerExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
   name: CompileText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_CompileText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_CompileText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.CompileText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
   name.vb: CompileText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.CompileText<TModel>(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.CompileText(Of TModel)(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.CompileText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.CompileText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  fullName: Pug.Compilation.TemplateCompilerExtensions.CompileText<TModel>(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.CompileText(Of TModel)(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.CompileText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.CompileText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
+- uid: Pug.Compilation.TemplateCompilerExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
   name: Compile<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_Compile__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_Compile__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.Compile``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
   name.vb: Compile(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.Compile<TModel>(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.Compile(Of TModel)(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.Compile<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.Compile(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics*
+  fullName: Pug.Compilation.TemplateCompilerExtensions.Compile<TModel>(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.Compile(Of TModel)(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.Compile<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.Compile(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics*
   name: GetDiagnostics
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnostics_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnostics
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile*
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics
+  nameWithType: TemplateCompilerExtensions.GetDiagnostics
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile*
   name: GetDiagnosticsFile
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsFile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnosticsFile
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile
+  nameWithType: TemplateCompilerExtensions.GetDiagnosticsFile
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
   name: GetDiagnosticsFile<TModel>(TemplateCompiler, string, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsFile__1_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile``1(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
   name.vb: GetDiagnosticsFile(Of TModel)(TemplateCompiler, String, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile<TModel>(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsFile(Of TModel)(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnosticsFile<TModel>(TemplateCompiler, string, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.GetDiagnosticsFile(Of TModel)(TemplateCompiler, String, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText*
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile<TModel>(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsFile(Of TModel)(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.GetDiagnosticsFile<TModel>(TemplateCompiler, string, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.GetDiagnosticsFile(Of TModel)(TemplateCompiler, String, CancellationToken)
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText*
   name: GetDiagnosticsText
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsText_
-  commentId: Overload:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnosticsText
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText_
+  commentId: Overload:Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText
+  nameWithType: TemplateCompilerExtensions.GetDiagnosticsText
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
   name: GetDiagnosticsText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnosticsText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnosticsText__1_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText``1(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
   name.vb: GetDiagnosticsText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText<TModel>(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnosticsText(Of TModel)(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnosticsText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.GetDiagnosticsText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText<TModel>(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.GetDiagnosticsText(Of TModel)(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.GetDiagnosticsText<TModel>(TemplateCompiler, string, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.GetDiagnosticsText(Of TModel)(TemplateCompiler, String, SourceDocument, CancellationToken)
+- uid: Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
   name: GetDiagnostics<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerTypedExtensions.html#Pug_Compilation_TemplateCompilerTypedExtensions_GetDiagnostics__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
+  href: api/Pug.Compilation.TemplateCompilerExtensions.html#Pug_Compilation_TemplateCompilerExtensions_GetDiagnostics__1_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
+  commentId: M:Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics``1(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
   name.vb: GetDiagnostics(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics<TModel>(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerTypedExtensions.GetDiagnostics(Of TModel)(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerTypedExtensions.GetDiagnostics<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerTypedExtensions.GetDiagnostics(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions
-  name: TemplateCompilerUntypedExtensions
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html
-  commentId: T:Pug.Compilation.TemplateCompilerUntypedExtensions
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions
-  nameWithType: TemplateCompilerUntypedExtensions
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: Compile(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_Compile_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: Compile(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.Compile(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.Compile(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler,System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: Compile(TemplateCompiler, TextReader, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_Compile_Pug_Compilation_TemplateCompiler_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler,System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: Compile(TemplateCompiler, TextReader, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler, System.IO.TextReader, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile(Pug.Compilation.TemplateCompiler, System.IO.TextReader, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.Compile(TemplateCompiler, TextReader, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.Compile(TemplateCompiler, TextReader, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile*
-  name: Compile
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_Compile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.Compile
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.Compile
-  nameWithType: TemplateCompilerUntypedExtensions.Compile
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
-  name: CompileFile(TemplateCompiler, string, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_CompileFile_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
-  name.vb: CompileFile(TemplateCompiler, String, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.CompileFile(TemplateCompiler, string, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.CompileFile(TemplateCompiler, String, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile*
-  name: CompileFile
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_CompileFile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileFile
-  nameWithType: TemplateCompilerUntypedExtensions.CompileFile
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: CompileText(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_CompileText_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: CompileText(TemplateCompiler, String, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.CompileText(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.CompileText(TemplateCompiler, String, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText*
-  name: CompileText
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_CompileText_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.CompileText
-  nameWithType: TemplateCompilerUntypedExtensions.CompileText
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: GetDiagnostics(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnostics_Pug_Compilation_TemplateCompiler_System_IO_Stream_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler,System.IO.Stream,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: GetDiagnostics(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnostics(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.GetDiagnostics(TemplateCompiler, Stream, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler,System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: GetDiagnostics(TemplateCompiler, TextReader, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnostics_Pug_Compilation_TemplateCompiler_System_IO_TextReader_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler,System.IO.TextReader,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: GetDiagnostics(TemplateCompiler, TextReader, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler, System.IO.TextReader, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics(Pug.Compilation.TemplateCompiler, System.IO.TextReader, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnostics(TemplateCompiler, TextReader, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.GetDiagnostics(TemplateCompiler, TextReader, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics*
-  name: GetDiagnostics
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnostics_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnostics
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnostics
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
-  name: GetDiagnosticsFile(TemplateCompiler, string, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnosticsFile_Pug_Compilation_TemplateCompiler_System_String_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile(Pug.Compilation.TemplateCompiler,System.String,System.Threading.CancellationToken)
-  name.vb: GetDiagnosticsFile(TemplateCompiler, String, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile(Pug.Compilation.TemplateCompiler, string, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile(Pug.Compilation.TemplateCompiler, String, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnosticsFile(TemplateCompiler, string, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.GetDiagnosticsFile(TemplateCompiler, String, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile*
-  name: GetDiagnosticsFile
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnosticsFile_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsFile
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnosticsFile
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name: GetDiagnosticsText(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnosticsText_Pug_Compilation_TemplateCompiler_System_String_Pug_SourceDocument_System_Threading_CancellationToken_
-  commentId: M:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText(Pug.Compilation.TemplateCompiler,System.String,Pug.SourceDocument,System.Threading.CancellationToken)
-  name.vb: GetDiagnosticsText(TemplateCompiler, String, SourceDocument, CancellationToken)
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText(Pug.Compilation.TemplateCompiler, string, Pug.SourceDocument?, System.Threading.CancellationToken)
-  fullName.vb: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText(Pug.Compilation.TemplateCompiler, String, Pug.SourceDocument, System.Threading.CancellationToken)
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnosticsText(TemplateCompiler, string, SourceDocument?, CancellationToken)
-  nameWithType.vb: TemplateCompilerUntypedExtensions.GetDiagnosticsText(TemplateCompiler, String, SourceDocument, CancellationToken)
-- uid: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText*
-  name: GetDiagnosticsText
-  href: api/Pug.Compilation.TemplateCompilerUntypedExtensions.html#Pug_Compilation_TemplateCompilerUntypedExtensions_GetDiagnosticsText_
-  commentId: Overload:Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText
-  fullName: Pug.Compilation.TemplateCompilerUntypedExtensions.GetDiagnosticsText
-  nameWithType: TemplateCompilerUntypedExtensions.GetDiagnosticsText
+  fullName: Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics<TModel>(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument?, System.Threading.CancellationToken)
+  fullName.vb: Pug.Compilation.TemplateCompilerExtensions.GetDiagnostics(Of TModel)(Pug.Compilation.TemplateCompiler, System.IO.Stream, Pug.SourceDocument, System.Threading.CancellationToken)
+  nameWithType: TemplateCompilerExtensions.GetDiagnostics<TModel>(TemplateCompiler, Stream, SourceDocument?, CancellationToken)
+  nameWithType.vb: TemplateCompilerExtensions.GetDiagnostics(Of TModel)(TemplateCompiler, Stream, SourceDocument, CancellationToken)
 - uid: Pug.Compilation.TemplateDiagnostics
   name: TemplateDiagnostics
   href: api/Pug.Compilation.TemplateDiagnostics.html
@@ -726,6 +570,78 @@ references:
   commentId: F:Pug.DiagnosticSeverity.Warning
   fullName: Pug.DiagnosticSeverity.Warning
   nameWithType: DiagnosticSeverity.Warning
+- uid: Pug.EmptyModel
+  name: EmptyModel
+  href: api/Pug.EmptyModel.html
+  commentId: T:Pug.EmptyModel
+  fullName: Pug.EmptyModel
+  nameWithType: EmptyModel
+- uid: Pug.EmptyModel.Instance
+  name: Instance
+  href: api/Pug.EmptyModel.html#Pug_EmptyModel_Instance
+  commentId: P:Pug.EmptyModel.Instance
+  fullName: Pug.EmptyModel.Instance
+  nameWithType: EmptyModel.Instance
+- uid: Pug.EmptyModel.Instance*
+  name: Instance
+  href: api/Pug.EmptyModel.html#Pug_EmptyModel_Instance_
+  commentId: Overload:Pug.EmptyModel.Instance
+  fullName: Pug.EmptyModel.Instance
+  nameWithType: EmptyModel.Instance
+- uid: Pug.FilterRequest
+  name: FilterRequest
+  href: api/Pug.FilterRequest.html
+  commentId: T:Pug.FilterRequest
+  fullName: Pug.FilterRequest
+  nameWithType: FilterRequest
+- uid: Pug.FilterRequest.Arguments
+  name: Arguments
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Arguments
+  commentId: P:Pug.FilterRequest.Arguments
+  fullName: Pug.FilterRequest.Arguments
+  nameWithType: FilterRequest.Arguments
+- uid: Pug.FilterRequest.Arguments*
+  name: Arguments
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Arguments_
+  commentId: Overload:Pug.FilterRequest.Arguments
+  fullName: Pug.FilterRequest.Arguments
+  nameWithType: FilterRequest.Arguments
+- uid: Pug.FilterRequest.CancellationToken
+  name: CancellationToken
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_CancellationToken
+  commentId: P:Pug.FilterRequest.CancellationToken
+  fullName: Pug.FilterRequest.CancellationToken
+  nameWithType: FilterRequest.CancellationToken
+- uid: Pug.FilterRequest.CancellationToken*
+  name: CancellationToken
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_CancellationToken_
+  commentId: Overload:Pug.FilterRequest.CancellationToken
+  fullName: Pug.FilterRequest.CancellationToken
+  nameWithType: FilterRequest.CancellationToken
+- uid: Pug.FilterRequest.Content
+  name: Content
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Content
+  commentId: P:Pug.FilterRequest.Content
+  fullName: Pug.FilterRequest.Content
+  nameWithType: FilterRequest.Content
+- uid: Pug.FilterRequest.Content*
+  name: Content
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Content_
+  commentId: Overload:Pug.FilterRequest.Content
+  fullName: Pug.FilterRequest.Content
+  nameWithType: FilterRequest.Content
+- uid: Pug.FilterRequest.Empty
+  name: Empty
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Empty
+  commentId: P:Pug.FilterRequest.Empty
+  fullName: Pug.FilterRequest.Empty
+  nameWithType: FilterRequest.Empty
+- uid: Pug.FilterRequest.Empty*
+  name: Empty
+  href: api/Pug.FilterRequest.html#Pug_FilterRequest_Empty_
+  commentId: Overload:Pug.FilterRequest.Empty
+  fullName: Pug.FilterRequest.Empty
+  nameWithType: FilterRequest.Empty
 - uid: Pug.PugTemplateAttribute
   name: PugTemplateAttribute
   href: api/Pug.PugTemplateAttribute.html
@@ -759,18 +675,6 @@ references:
   fullName.vb: Pug.PugTemplateAttribute.New
   nameWithType: PugTemplateAttribute.PugTemplateAttribute
   nameWithType.vb: PugTemplateAttribute.New
-- uid: Pug.PugTemplateAttribute.DataType
-  name: DataType
-  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType
-  commentId: P:Pug.PugTemplateAttribute.DataType
-  fullName: Pug.PugTemplateAttribute.DataType
-  nameWithType: PugTemplateAttribute.DataType
-- uid: Pug.PugTemplateAttribute.DataType*
-  name: DataType
-  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_DataType_
-  commentId: Overload:Pug.PugTemplateAttribute.DataType
-  fullName: Pug.PugTemplateAttribute.DataType
-  nameWithType: PugTemplateAttribute.DataType
 - uid: Pug.PugTemplateAttribute.MemberName
   name: MemberName
   href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_MemberName
@@ -783,6 +687,18 @@ references:
   commentId: Overload:Pug.PugTemplateAttribute.MemberName
   fullName: Pug.PugTemplateAttribute.MemberName
   nameWithType: PugTemplateAttribute.MemberName
+- uid: Pug.PugTemplateAttribute.ModelType
+  name: ModelType
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_ModelType
+  commentId: P:Pug.PugTemplateAttribute.ModelType
+  fullName: Pug.PugTemplateAttribute.ModelType
+  nameWithType: PugTemplateAttribute.ModelType
+- uid: Pug.PugTemplateAttribute.ModelType*
+  name: ModelType
+  href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_ModelType_
+  commentId: Overload:Pug.PugTemplateAttribute.ModelType
+  fullName: Pug.PugTemplateAttribute.ModelType
+  nameWithType: PugTemplateAttribute.ModelType
 - uid: Pug.PugTemplateAttribute.Path
   name: Path
   href: api/Pug.PugTemplateAttribute.html#Pug_PugTemplateAttribute_Path
@@ -795,118 +711,177 @@ references:
   commentId: Overload:Pug.PugTemplateAttribute.Path
   fullName: Pug.PugTemplateAttribute.Path
   nameWithType: PugTemplateAttribute.Path
-- uid: Pug.RenderingOptions
-  name: RenderingOptions
-  href: api/Pug.RenderingOptions.html
-  commentId: T:Pug.RenderingOptions
-  fullName: Pug.RenderingOptions
-  nameWithType: RenderingOptions
-- uid: Pug.RenderingOptions.#ctor
-  name: RenderingOptions()
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions__ctor
-  commentId: M:Pug.RenderingOptions.#ctor
+- uid: Pug.RenderOptions
+  name: RenderOptions
+  href: api/Pug.RenderOptions.html
+  commentId: T:Pug.RenderOptions
+  fullName: Pug.RenderOptions
+  nameWithType: RenderOptions
+- uid: Pug.RenderOptions.#ctor
+  name: RenderOptions()
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions__ctor
+  commentId: M:Pug.RenderOptions.#ctor
   name.vb: New()
-  fullName: Pug.RenderingOptions.RenderingOptions()
-  fullName.vb: Pug.RenderingOptions.New()
-  nameWithType: RenderingOptions.RenderingOptions()
-  nameWithType.vb: RenderingOptions.New()
-- uid: Pug.RenderingOptions.#ctor*
-  name: RenderingOptions
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions__ctor_
-  commentId: Overload:Pug.RenderingOptions.#ctor
+  fullName: Pug.RenderOptions.RenderOptions()
+  fullName.vb: Pug.RenderOptions.New()
+  nameWithType: RenderOptions.RenderOptions()
+  nameWithType.vb: RenderOptions.New()
+- uid: Pug.RenderOptions.#ctor*
+  name: RenderOptions
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions__ctor_
+  commentId: Overload:Pug.RenderOptions.#ctor
   name.vb: New
-  fullName: Pug.RenderingOptions.RenderingOptions
-  fullName.vb: Pug.RenderingOptions.New
-  nameWithType: RenderingOptions.RenderingOptions
-  nameWithType.vb: RenderingOptions.New
-- uid: Pug.RenderingOptions.Filters
+  fullName: Pug.RenderOptions.RenderOptions
+  fullName.vb: Pug.RenderOptions.New
+  nameWithType: RenderOptions.RenderOptions
+  nameWithType.vb: RenderOptions.New
+- uid: Pug.RenderOptions.Default
+  name: Default
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_Default
+  commentId: P:Pug.RenderOptions.Default
+  fullName: Pug.RenderOptions.Default
+  nameWithType: RenderOptions.Default
+- uid: Pug.RenderOptions.Default*
+  name: Default
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_Default_
+  commentId: Overload:Pug.RenderOptions.Default
+  fullName: Pug.RenderOptions.Default
+  nameWithType: RenderOptions.Default
+- uid: Pug.RenderOptions.Filters
   name: Filters
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_Filters
-  commentId: P:Pug.RenderingOptions.Filters
-  fullName: Pug.RenderingOptions.Filters
-  nameWithType: RenderingOptions.Filters
-- uid: Pug.RenderingOptions.Filters*
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_Filters
+  commentId: P:Pug.RenderOptions.Filters
+  fullName: Pug.RenderOptions.Filters
+  nameWithType: RenderOptions.Filters
+- uid: Pug.RenderOptions.Filters*
   name: Filters
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_Filters_
-  commentId: Overload:Pug.RenderingOptions.Filters
-  fullName: Pug.RenderingOptions.Filters
-  nameWithType: RenderingOptions.Filters
-- uid: Pug.RenderingOptions.PrettyPrint
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_Filters_
+  commentId: Overload:Pug.RenderOptions.Filters
+  fullName: Pug.RenderOptions.Filters
+  nameWithType: RenderOptions.Filters
+- uid: Pug.RenderOptions.PrettyPrint
   name: PrettyPrint
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_PrettyPrint
-  commentId: P:Pug.RenderingOptions.PrettyPrint
-  fullName: Pug.RenderingOptions.PrettyPrint
-  nameWithType: RenderingOptions.PrettyPrint
-- uid: Pug.RenderingOptions.PrettyPrint*
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_PrettyPrint
+  commentId: P:Pug.RenderOptions.PrettyPrint
+  fullName: Pug.RenderOptions.PrettyPrint
+  nameWithType: RenderOptions.PrettyPrint
+- uid: Pug.RenderOptions.PrettyPrint*
   name: PrettyPrint
-  href: api/Pug.RenderingOptions.html#Pug_RenderingOptions_PrettyPrint_
-  commentId: Overload:Pug.RenderingOptions.PrettyPrint
-  fullName: Pug.RenderingOptions.PrettyPrint
-  nameWithType: RenderingOptions.PrettyPrint
-- uid: Pug.RenderingOptionsExtensions
-  name: RenderingOptionsExtensions
-  href: api/Pug.RenderingOptionsExtensions.html
-  commentId: T:Pug.RenderingOptionsExtensions
-  fullName: Pug.RenderingOptionsExtensions
-  nameWithType: RenderingOptionsExtensions
-- uid: Pug.RenderingOptionsExtensions.WithFilter*
+  href: api/Pug.RenderOptions.html#Pug_RenderOptions_PrettyPrint_
+  commentId: Overload:Pug.RenderOptions.PrettyPrint
+  fullName: Pug.RenderOptions.PrettyPrint
+  nameWithType: RenderOptions.PrettyPrint
+- uid: Pug.RenderOptionsExtensions
+  name: RenderOptionsExtensions
+  href: api/Pug.RenderOptionsExtensions.html
+  commentId: T:Pug.RenderOptionsExtensions
+  fullName: Pug.RenderOptionsExtensions
+  nameWithType: RenderOptionsExtensions
+- uid: Pug.RenderOptionsExtensions.WithFilter(Pug.RenderOptions,System.String,Pug.AsyncFilterDelegate)
+  name: WithFilter(RenderOptions, string, AsyncFilterDelegate)
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilter_Pug_RenderOptions_System_String_Pug_AsyncFilterDelegate_
+  commentId: M:Pug.RenderOptionsExtensions.WithFilter(Pug.RenderOptions,System.String,Pug.AsyncFilterDelegate)
+  name.vb: WithFilter(RenderOptions, String, AsyncFilterDelegate)
+  fullName: Pug.RenderOptionsExtensions.WithFilter(Pug.RenderOptions, string, Pug.AsyncFilterDelegate)
+  fullName.vb: Pug.RenderOptionsExtensions.WithFilter(Pug.RenderOptions, String, Pug.AsyncFilterDelegate)
+  nameWithType: RenderOptionsExtensions.WithFilter(RenderOptions, string, AsyncFilterDelegate)
+  nameWithType.vb: RenderOptionsExtensions.WithFilter(RenderOptions, String, AsyncFilterDelegate)
+- uid: Pug.RenderOptionsExtensions.WithFilter*
   name: WithFilter
-  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter_
-  commentId: Overload:Pug.RenderingOptionsExtensions.WithFilter
-  fullName: Pug.RenderingOptionsExtensions.WithFilter
-  nameWithType: RenderingOptionsExtensions.WithFilter
-- uid: Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)
-  name: WithFilter<TOptions>(TOptions, string, AsyncFilterDelegate)
-  href: api/Pug.RenderingOptionsExtensions.html#Pug_RenderingOptionsExtensions_WithFilter__1___0_System_String_Pug_AsyncFilterDelegate_
-  commentId: M:Pug.RenderingOptionsExtensions.WithFilter``1(``0,System.String,Pug.AsyncFilterDelegate)
-  name.vb: WithFilter(Of TOptions)(TOptions, String, AsyncFilterDelegate)
-  fullName: Pug.RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, Pug.AsyncFilterDelegate)
-  fullName.vb: Pug.RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, Pug.AsyncFilterDelegate)
-  nameWithType: RenderingOptionsExtensions.WithFilter<TOptions>(TOptions, string, AsyncFilterDelegate)
-  nameWithType.vb: RenderingOptionsExtensions.WithFilter(Of TOptions)(TOptions, String, AsyncFilterDelegate)
-- uid: Pug.RenderingOptions`1
-  name: RenderingOptions<TModel>
-  href: api/Pug.RenderingOptions-1.html
-  commentId: T:Pug.RenderingOptions`1
-  name.vb: RenderingOptions(Of TModel)
-  fullName: Pug.RenderingOptions<TModel>
-  fullName.vb: Pug.RenderingOptions(Of TModel)
-  nameWithType: RenderingOptions<TModel>
-  nameWithType.vb: RenderingOptions(Of TModel)
-- uid: Pug.RenderingOptions`1.#ctor
-  name: RenderingOptions()
-  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1__ctor
-  commentId: M:Pug.RenderingOptions`1.#ctor
-  name.vb: New()
-  fullName: Pug.RenderingOptions<TModel>.RenderingOptions()
-  fullName.vb: Pug.RenderingOptions(Of TModel).New()
-  nameWithType: RenderingOptions<TModel>.RenderingOptions()
-  nameWithType.vb: RenderingOptions(Of TModel).New()
-- uid: Pug.RenderingOptions`1.#ctor*
-  name: RenderingOptions
-  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1__ctor_
-  commentId: Overload:Pug.RenderingOptions`1.#ctor
-  name.vb: New
-  fullName: Pug.RenderingOptions<TModel>.RenderingOptions
-  fullName.vb: Pug.RenderingOptions(Of TModel).New
-  nameWithType: RenderingOptions<TModel>.RenderingOptions
-  nameWithType.vb: RenderingOptions(Of TModel).New
-- uid: Pug.RenderingOptions`1.Model
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilter_
+  commentId: Overload:Pug.RenderOptionsExtensions.WithFilter
+  fullName: Pug.RenderOptionsExtensions.WithFilter
+  nameWithType: RenderOptionsExtensions.WithFilter
+- uid: Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions,System.Collections.Generic.IReadOnlyCollection{System.Collections.Generic.KeyValuePair{System.String,Pug.AsyncFilterDelegate}})
+  name: WithFilters(RenderOptions, params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>>)
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_Pug_RenderOptions_System_Collections_Generic_IReadOnlyCollection_System_Collections_Generic_KeyValuePair_System_String_Pug_AsyncFilterDelegate___
+  commentId: M:Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions,System.Collections.Generic.IReadOnlyCollection{System.Collections.Generic.KeyValuePair{System.String,Pug.AsyncFilterDelegate}})
+  name.vb: WithFilters(RenderOptions, IReadOnlyCollection(Of KeyValuePair(Of String, AsyncFilterDelegate)))
+  fullName: Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions, params System.Collections.Generic.IReadOnlyCollection<System.Collections.Generic.KeyValuePair<string, Pug.AsyncFilterDelegate>>)
+  fullName.vb: Pug.RenderOptionsExtensions.WithFilters(Pug.RenderOptions, System.Collections.Generic.IReadOnlyCollection(Of System.Collections.Generic.KeyValuePair(Of String, Pug.AsyncFilterDelegate)))
+  nameWithType: RenderOptionsExtensions.WithFilters(RenderOptions, params IReadOnlyCollection<KeyValuePair<string, AsyncFilterDelegate>>)
+  nameWithType.vb: RenderOptionsExtensions.WithFilters(RenderOptions, IReadOnlyCollection(Of KeyValuePair(Of String, AsyncFilterDelegate)))
+- uid: Pug.RenderOptionsExtensions.WithFilters*
+  name: WithFilters
+  href: api/Pug.RenderOptionsExtensions.html#Pug_RenderOptionsExtensions_WithFilters_
+  commentId: Overload:Pug.RenderOptionsExtensions.WithFilters
+  fullName: Pug.RenderOptionsExtensions.WithFilters
+  nameWithType: RenderOptionsExtensions.WithFilters
+- uid: Pug.RenderRequest
+  name: RenderRequest
+  href: api/Pug.RenderRequest.html
+  commentId: T:Pug.RenderRequest
+  fullName: Pug.RenderRequest
+  nameWithType: RenderRequest
+- uid: Pug.RenderRequest.Empty
+  name: Empty
+  href: api/Pug.RenderRequest.html#Pug_RenderRequest_Empty
+  commentId: P:Pug.RenderRequest.Empty
+  fullName: Pug.RenderRequest.Empty
+  nameWithType: RenderRequest.Empty
+- uid: Pug.RenderRequest.Empty*
+  name: Empty
+  href: api/Pug.RenderRequest.html#Pug_RenderRequest_Empty_
+  commentId: Overload:Pug.RenderRequest.Empty
+  fullName: Pug.RenderRequest.Empty
+  nameWithType: RenderRequest.Empty
+- uid: Pug.RenderRequest`1
+  name: RenderRequest<TModel>
+  href: api/Pug.RenderRequest-1.html
+  commentId: T:Pug.RenderRequest`1
+  name.vb: RenderRequest(Of TModel)
+  fullName: Pug.RenderRequest<TModel>
+  fullName.vb: Pug.RenderRequest(Of TModel)
+  nameWithType: RenderRequest<TModel>
+  nameWithType.vb: RenderRequest(Of TModel)
+- uid: Pug.RenderRequest`1.CancellationToken
+  name: CancellationToken
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_CancellationToken
+  commentId: P:Pug.RenderRequest`1.CancellationToken
+  fullName: Pug.RenderRequest<TModel>.CancellationToken
+  fullName.vb: Pug.RenderRequest(Of TModel).CancellationToken
+  nameWithType: RenderRequest<TModel>.CancellationToken
+  nameWithType.vb: RenderRequest(Of TModel).CancellationToken
+- uid: Pug.RenderRequest`1.CancellationToken*
+  name: CancellationToken
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_CancellationToken_
+  commentId: Overload:Pug.RenderRequest`1.CancellationToken
+  fullName: Pug.RenderRequest<TModel>.CancellationToken
+  fullName.vb: Pug.RenderRequest(Of TModel).CancellationToken
+  nameWithType: RenderRequest<TModel>.CancellationToken
+  nameWithType.vb: RenderRequest(Of TModel).CancellationToken
+- uid: Pug.RenderRequest`1.Model
   name: Model
-  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1_Model
-  commentId: P:Pug.RenderingOptions`1.Model
-  fullName: Pug.RenderingOptions<TModel>.Model
-  fullName.vb: Pug.RenderingOptions(Of TModel).Model
-  nameWithType: RenderingOptions<TModel>.Model
-  nameWithType.vb: RenderingOptions(Of TModel).Model
-- uid: Pug.RenderingOptions`1.Model*
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_Model
+  commentId: P:Pug.RenderRequest`1.Model
+  fullName: Pug.RenderRequest<TModel>.Model
+  fullName.vb: Pug.RenderRequest(Of TModel).Model
+  nameWithType: RenderRequest<TModel>.Model
+  nameWithType.vb: RenderRequest(Of TModel).Model
+- uid: Pug.RenderRequest`1.Model*
   name: Model
-  href: api/Pug.RenderingOptions-1.html#Pug_RenderingOptions_1_Model_
-  commentId: Overload:Pug.RenderingOptions`1.Model
-  fullName: Pug.RenderingOptions<TModel>.Model
-  fullName.vb: Pug.RenderingOptions(Of TModel).Model
-  nameWithType: RenderingOptions<TModel>.Model
-  nameWithType.vb: RenderingOptions(Of TModel).Model
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_Model_
+  commentId: Overload:Pug.RenderRequest`1.Model
+  fullName: Pug.RenderRequest<TModel>.Model
+  fullName.vb: Pug.RenderRequest(Of TModel).Model
+  nameWithType: RenderRequest<TModel>.Model
+  nameWithType.vb: RenderRequest(Of TModel).Model
+- uid: Pug.RenderRequest`1.Output
+  name: Output
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_Output
+  commentId: P:Pug.RenderRequest`1.Output
+  fullName: Pug.RenderRequest<TModel>.Output
+  fullName.vb: Pug.RenderRequest(Of TModel).Output
+  nameWithType: RenderRequest<TModel>.Output
+  nameWithType.vb: RenderRequest(Of TModel).Output
+- uid: Pug.RenderRequest`1.Output*
+  name: Output
+  href: api/Pug.RenderRequest-1.html#Pug_RenderRequest_1_Output_
+  commentId: Overload:Pug.RenderRequest`1.Output
+  fullName: Pug.RenderRequest<TModel>.Output
+  fullName.vb: Pug.RenderRequest(Of TModel).Output
+  nameWithType: RenderRequest<TModel>.Output
+  nameWithType.vb: RenderRequest(Of TModel).Output
 - uid: Pug.Runtime
   name: Pug.Runtime
   href: api/Pug.Runtime.html
@@ -1063,15 +1038,15 @@ references:
   fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.AsyncFilterDelegate), String)
   nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string)
   nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String)
-- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
-  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
-  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_System_Object___System_Collections_Generic_KeyValuePair_System_String_System_Object____
-  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Object[],System.Collections.Generic.KeyValuePair{System.String,System.Object}[])
-  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
-  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.AsyncFilterDelegate>, string, object?[], System.Collections.Generic.KeyValuePair<string, object?>[])
-  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.AsyncFilterDelegate), String, Object(), System.Collections.Generic.KeyValuePair(Of String, Object)())
-  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, object?[], KeyValuePair<string, object?>[])
-  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, Object(), KeyValuePair(Of String, Object)())
+- uid: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Collections.Generic.IReadOnlyList{System.Object},System.Collections.Generic.IReadOnlyList{System.Collections.Generic.KeyValuePair{System.String,System.Object}})
+  name: WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, IReadOnlyList<object?>, IReadOnlyList<KeyValuePair<string, object?>>)
+  href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyDictionary_System_String_Pug_AsyncFilterDelegate__System_String_System_Collections_Generic_IReadOnlyList_System_Object__System_Collections_Generic_IReadOnlyList_System_Collections_Generic_KeyValuePair_System_String_System_Object___
+  commentId: M:Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyDictionary{System.String,Pug.AsyncFilterDelegate},System.String,System.Collections.Generic.IReadOnlyList{System.Object},System.Collections.Generic.IReadOnlyList{System.Collections.Generic.KeyValuePair{System.String,System.Object}})
+  name.vb: WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, IReadOnlyList(Of Object), IReadOnlyList(Of KeyValuePair(Of String, Object)))
+  fullName: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary<string, Pug.AsyncFilterDelegate>, string, System.Collections.Generic.IReadOnlyList<object?>, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string, object?>>)
+  fullName.vb: Pug.Runtime.FilterHelpers.WriteAsync(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyDictionary(Of String, Pug.AsyncFilterDelegate), String, System.Collections.Generic.IReadOnlyList(Of Object), System.Collections.Generic.IReadOnlyList(Of System.Collections.Generic.KeyValuePair(Of String, Object)))
+  nameWithType: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary<string, AsyncFilterDelegate>, string, IReadOnlyList<object?>, IReadOnlyList<KeyValuePair<string, object?>>)
+  nameWithType.vb: FilterHelpers.WriteAsync(HtmlWriter, IReadOnlyDictionary(Of String, AsyncFilterDelegate), String, IReadOnlyList(Of Object), IReadOnlyList(Of KeyValuePair(Of String, Object)))
 - uid: Pug.Runtime.FilterHelpers.WriteAsync*
   name: WriteAsync
   href: api/Pug.Runtime.FilterHelpers.html#Pug_Runtime_FilterHelpers_WriteAsync_
@@ -1084,15 +1059,15 @@ references:
   commentId: T:Pug.Runtime.HtmlWriter
   fullName: Pug.Runtime.HtmlWriter
   nameWithType: HtmlWriter
-- uid: Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
-  name: HtmlWriter(Stream)
-  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_
-  commentId: M:Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream)
-  name.vb: New(Stream)
-  fullName: Pug.Runtime.HtmlWriter.HtmlWriter(System.IO.Stream)
-  fullName.vb: Pug.Runtime.HtmlWriter.New(System.IO.Stream)
-  nameWithType: HtmlWriter.HtmlWriter(Stream)
-  nameWithType.vb: HtmlWriter.New(Stream)
+- uid: Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream,System.Threading.CancellationToken)
+  name: HtmlWriter(Stream, CancellationToken)
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_System_IO_Stream_System_Threading_CancellationToken_
+  commentId: M:Pug.Runtime.HtmlWriter.#ctor(System.IO.Stream,System.Threading.CancellationToken)
+  name.vb: New(Stream, CancellationToken)
+  fullName: Pug.Runtime.HtmlWriter.HtmlWriter(System.IO.Stream, System.Threading.CancellationToken)
+  fullName.vb: Pug.Runtime.HtmlWriter.New(System.IO.Stream, System.Threading.CancellationToken)
+  nameWithType: HtmlWriter.HtmlWriter(Stream, CancellationToken)
+  nameWithType.vb: HtmlWriter.New(Stream, CancellationToken)
 - uid: Pug.Runtime.HtmlWriter.#ctor*
   name: HtmlWriter
   href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter__ctor_
@@ -1102,6 +1077,42 @@ references:
   fullName.vb: Pug.Runtime.HtmlWriter.New
   nameWithType: HtmlWriter.HtmlWriter
   nameWithType.vb: HtmlWriter.New
+- uid: Pug.Runtime.HtmlWriter.Abort
+  name: Abort()
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_Abort
+  commentId: M:Pug.Runtime.HtmlWriter.Abort
+  fullName: Pug.Runtime.HtmlWriter.Abort()
+  nameWithType: HtmlWriter.Abort()
+- uid: Pug.Runtime.HtmlWriter.Abort*
+  name: Abort
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_Abort_
+  commentId: Overload:Pug.Runtime.HtmlWriter.Abort
+  fullName: Pug.Runtime.HtmlWriter.Abort
+  nameWithType: HtmlWriter.Abort
+- uid: Pug.Runtime.HtmlWriter.CancellationToken
+  name: CancellationToken
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_CancellationToken
+  commentId: P:Pug.Runtime.HtmlWriter.CancellationToken
+  fullName: Pug.Runtime.HtmlWriter.CancellationToken
+  nameWithType: HtmlWriter.CancellationToken
+- uid: Pug.Runtime.HtmlWriter.CancellationToken*
+  name: CancellationToken
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_CancellationToken_
+  commentId: Overload:Pug.Runtime.HtmlWriter.CancellationToken
+  fullName: Pug.Runtime.HtmlWriter.CancellationToken
+  nameWithType: HtmlWriter.CancellationToken
+- uid: Pug.Runtime.HtmlWriter.Close
+  name: Close()
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_Close
+  commentId: M:Pug.Runtime.HtmlWriter.Close
+  fullName: Pug.Runtime.HtmlWriter.Close()
+  nameWithType: HtmlWriter.Close()
+- uid: Pug.Runtime.HtmlWriter.Close*
+  name: Close
+  href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_Close_
+  commentId: Overload:Pug.Runtime.HtmlWriter.Close
+  fullName: Pug.Runtime.HtmlWriter.Close
+  nameWithType: HtmlWriter.Close
 - uid: Pug.Runtime.HtmlWriter.WriteEmptyElement(System.Boolean)
   name: WriteEmptyElement(bool)
   href: api/Pug.Runtime.HtmlWriter.html#Pug_Runtime_HtmlWriter_WriteEmptyElement_System_Boolean_
@@ -1168,54 +1179,54 @@ references:
   commentId: T:Pug.Runtime.HtmlWriterExtensions
   fullName: Pug.Runtime.HtmlWriterExtensions
   nameWithType: HtmlWriterExtensions
-- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])
-  name: WriteAttributes(HtmlWriter, params AttributeItem[])
-  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_Pug_Runtime_AttributeItem___
-  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,Pug.Runtime.AttributeItem[])
-  name.vb: WriteAttributes(HtmlWriter, ParamArray AttributeItem())
-  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, params Pug.Runtime.AttributeItem[])
-  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, ParamArray Pug.Runtime.AttributeItem())
-  nameWithType: HtmlWriterExtensions.WriteAttributes(HtmlWriter, params AttributeItem[])
-  nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, ParamArray AttributeItem())
-- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])
-  name: WriteAttributes(HtmlWriter, bool, params AttributeItem[])
-  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_Pug_Runtime_AttributeItem___
-  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,Pug.Runtime.AttributeItem[])
-  name.vb: WriteAttributes(HtmlWriter, Boolean, ParamArray AttributeItem())
-  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, bool, params Pug.Runtime.AttributeItem[])
-  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, Boolean, ParamArray Pug.Runtime.AttributeItem())
-  nameWithType: HtmlWriterExtensions.WriteAttributes(HtmlWriter, bool, params AttributeItem[])
-  nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, Boolean, ParamArray AttributeItem())
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})
+  name: WriteAttributes(HtmlWriter, bool, params IReadOnlyList<AttributeItem>)
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Boolean_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Boolean,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})
+  name.vb: WriteAttributes(HtmlWriter, Boolean, IReadOnlyList(Of AttributeItem))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, bool, params System.Collections.Generic.IReadOnlyList<Pug.Runtime.AttributeItem>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, Boolean, System.Collections.Generic.IReadOnlyList(Of Pug.Runtime.AttributeItem))
+  nameWithType: HtmlWriterExtensions.WriteAttributes(HtmlWriter, bool, params IReadOnlyList<AttributeItem>)
+  nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, Boolean, IReadOnlyList(Of AttributeItem))
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})
+  name: WriteAttributes(HtmlWriter, params IReadOnlyList<AttributeItem>)
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_Pug_Runtime_AttributeItem__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{Pug.Runtime.AttributeItem})
+  name.vb: WriteAttributes(HtmlWriter, IReadOnlyList(Of AttributeItem))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, params System.Collections.Generic.IReadOnlyList<Pug.Runtime.AttributeItem>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteAttributes(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyList(Of Pug.Runtime.AttributeItem))
+  nameWithType: HtmlWriterExtensions.WriteAttributes(HtmlWriter, params IReadOnlyList<AttributeItem>)
+  nameWithType.vb: HtmlWriterExtensions.WriteAttributes(HtmlWriter, IReadOnlyList(Of AttributeItem))
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteAttributes*
   name: WriteAttributes
   href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteAttributes_
   commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteAttributes
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteAttributes
   nameWithType: HtmlWriterExtensions.WriteAttributes
-- uid: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])
-  name: WriteContent(HtmlWriter, params object?[])
-  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Object___
-  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Object[])
-  name.vb: WriteContent(HtmlWriter, ParamArray Object())
-  fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, params object?[])
-  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, ParamArray Object())
-  nameWithType: HtmlWriterExtensions.WriteContent(HtmlWriter, params object?[])
-  nameWithType.vb: HtmlWriterExtensions.WriteContent(HtmlWriter, ParamArray Object())
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})
+  name: WriteContent(HtmlWriter, params IReadOnlyList<object?>)
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})
+  name.vb: WriteContent(HtmlWriter, IReadOnlyList(Of Object))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, params System.Collections.Generic.IReadOnlyList<object?>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteContent(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyList(Of Object))
+  nameWithType: HtmlWriterExtensions.WriteContent(HtmlWriter, params IReadOnlyList<object?>)
+  nameWithType.vb: HtmlWriterExtensions.WriteContent(HtmlWriter, IReadOnlyList(Of Object))
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteContent*
   name: WriteContent
   href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteContent_
   commentId: Overload:Pug.Runtime.HtmlWriterExtensions.WriteContent
   fullName: Pug.Runtime.HtmlWriterExtensions.WriteContent
   nameWithType: HtmlWriterExtensions.WriteContent
-- uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])
-  name: WriteTrustedContent(HtmlWriter, params object?[])
-  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Object___
-  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Object[])
-  name.vb: WriteTrustedContent(HtmlWriter, ParamArray Object())
-  fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, params object?[])
-  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, ParamArray Object())
-  nameWithType: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params object?[])
-  nameWithType.vb: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, ParamArray Object())
+- uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})
+  name: WriteTrustedContent(HtmlWriter, params IReadOnlyList<object?>)
+  href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_Pug_Runtime_HtmlWriter_System_Collections_Generic_IReadOnlyList_System_Object__
+  commentId: M:Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter,System.Collections.Generic.IReadOnlyList{System.Object})
+  name.vb: WriteTrustedContent(HtmlWriter, IReadOnlyList(Of Object))
+  fullName: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, params System.Collections.Generic.IReadOnlyList<object?>)
+  fullName.vb: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent(Pug.Runtime.HtmlWriter, System.Collections.Generic.IReadOnlyList(Of Object))
+  nameWithType: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, params IReadOnlyList<object?>)
+  nameWithType.vb: HtmlWriterExtensions.WriteTrustedContent(HtmlWriter, IReadOnlyList(Of Object))
 - uid: Pug.Runtime.HtmlWriterExtensions.WriteTrustedContent*
   name: WriteTrustedContent
   href: api/Pug.Runtime.HtmlWriterExtensions.html#Pug_Runtime_HtmlWriterExtensions_WriteTrustedContent_

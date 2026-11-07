@@ -98,17 +98,13 @@ Delegate AsyncFilterDelegate  <a class="header-action link-secondary" title="Vie
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public delegate ValueTask&lt;string&gt; AsyncFilterDelegate(string content, IReadOnlyDictionary&lt;string, object?&gt; arguments)</code></pre>
+    <pre><code class="lang-csharp hljs">public delegate ValueTask&lt;string&gt; AsyncFilterDelegate(FilterRequest request)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><code>content</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>The filter content. Filter blocks evaluate Pug interpolations containing C# expressions;
-filtered includes provide literal file content.</p>
-</dd>
-    <dt><code>arguments</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2">IReadOnlyDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>&gt;</dt>
-    <dd><p>The evaluated named arguments.</p>
+    <dt><code>request</code> <a class="xref" href="Pug.FilterRequest.html">FilterRequest</a></dt>
+    <dd><p>The filter content, evaluated named arguments, and render cancellation token.</p>
 </dd>
   </dl>
 

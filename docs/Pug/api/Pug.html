@@ -106,23 +106,28 @@ Classes
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Pug.EmptyModel.html">EmptyModel</a></dt>
+      <dd><p>Represents the model for templates that do not require model data.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Pug.PugTemplateAttribute.html">PugTemplateAttribute</a></dt>
       <dd><p>Requests source generation for a PUG template.</p>
 </dd>
     </dl>
     <dl class="jumplist">
-      <dt><a class="xref" href="Pug.RenderingOptions.html">RenderingOptions</a></dt>
-      <dd><p>Provides the settings used to render a template without model data.</p>
+      <dt><a class="xref" href="Pug.RenderOptions.html">RenderOptions</a></dt>
+      <dd><p>Provides the settings shared across template render invocations.</p>
 </dd>
     </dl>
     <dl class="jumplist">
-      <dt><a class="xref" href="Pug.RenderingOptionsExtensions.html">RenderingOptionsExtensions</a></dt>
+      <dt><a class="xref" href="Pug.RenderOptionsExtensions.html">RenderOptionsExtensions</a></dt>
       <dd><p>Provides extension methods for creating rendering options with registered filters.</p>
 </dd>
     </dl>
     <dl class="jumplist">
-      <dt><a class="xref" href="Pug.RenderingOptions-1.html">RenderingOptions&lt;TModel&gt;</a></dt>
-      <dd><p>Provides the strongly typed model and settings used to render a template.</p>
+      <dt><a class="xref" href="Pug.RenderRequest.html">RenderRequest</a></dt>
+      <dd><p>Provides reusable render requests for templates without model data.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -138,6 +143,16 @@ Classes
     <h3 id="structs">
 Structs
 </h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Pug.FilterRequest.html">FilterRequest</a></dt>
+      <dd><p>Contains the content and evaluated arguments for a template filter invocation.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Pug.RenderRequest-1.html">RenderRequest&lt;TModel&gt;</a></dt>
+      <dd><p>Supplies a model together with the stream and cancellation token for a render.</p>
+</dd>
+    </dl>
     <dl class="jumplist">
       <dt><a class="xref" href="Pug.SourceLocation.html">SourceLocation</a></dt>
       <dd><p>Identifies a one-based position in a Pug source document.</p>
@@ -157,11 +172,6 @@ Delegates
     <dl class="jumplist">
       <dt><a class="xref" href="Pug.AsyncFilterDelegate.html">AsyncFilterDelegate</a></dt>
       <dd><p>Represents an asynchronous named template filter.</p>
-</dd>
-    </dl>
-    <dl class="jumplist">
-      <dt><a class="xref" href="Pug.AsyncRenderDelegate.html">AsyncRenderDelegate</a></dt>
-      <dd><p>Represents an asynchronous compiled template renderer that does not require model data.</p>
 </dd>
     </dl>
     <dl class="jumplist">

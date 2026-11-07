@@ -69,25 +69,43 @@
         <article data-uid="">
 <h1 id="filters">Filters</h1>
 
-<p><code>RenderingOptions</code> and <code>RenderingOptions&lt;TModel&gt;</code> carry an immutable,
-case-insensitive filter registry for a render. The generic form also carries a
-strongly typed model.
-Create a modified options record to register filters before rendering:</p>
-<pre><code class="lang-csharp">RenderingOptions&lt;PageData&gt; options = new()
-{
-    Model = new PageData(&quot;Welcome&quot;, 1)
-};
-options = options.WithFilter(&quot;markdown&quot;, RenderMarkdownAsync);
+<p><code>RenderOptions.Filters</code> defaults to an empty registry. Use <code>WithFilter</code> to
+register one filter or <code>WithFilters</code> to register several. Both create a copy with
+its own case-insensitive registry. You can reuse that options record across renders.</p>
+<pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default.WithFilter
+(
+    &quot;markdown&quot;,
+    request =&gt; RenderMarkdownAsync(request.Content, request.CancellationToken)
+);
 </code></pre>
-<p>PugJS filters run at compile time and receive their blocks as literal text, so
-<code>#{variable}</code> is not evaluated and dynamic content or options are unsupported.
-PUG filters run during rendering. Pug interpolations containing C# expressions
+<p><code>WithFilters</code> accepts an <code>IReadOnlyCollection&lt;KeyValuePair&lt;string, AsyncFilterDelegate&gt;&gt;</code>,
+including a dictionary, or individual pairs through its <code>params</code> parameter:</p>
+<pre><code class="lang-csharp">RenderOptions options = RenderOptions.Default
+    .WithFilters
+    (
+        new KeyValuePair&lt;string, AsyncFilterDelegate&gt;(&quot;markdown&quot;, RenderMarkdownAsync),
+        new KeyValuePair&lt;string, AsyncFilterDelegate&gt;(&quot;highlight&quot;, HighlightAsync)
+    );
+options = options.WithFilter(&quot;MARKDOWN&quot;, CustomMarkdownAsync);
+</code></pre>
+<p>Both helpers replace existing filters with the same case-insensitive name. Supplied entries
+are applied in enumeration order, so the last value wins.</p>
+<p>Assigning a dictionary directly to <code>Filters</code> preserves its comparer. Rendering
+observes changes made through a mutable dictionary after assignment.</p>
+<p>PUG filters run during rendering. Pug interpolations containing C# expressions
 and named arguments are evaluated before invocation; a valueless argument
-becomes Boolean <code>true</code>.</p>
+becomes Boolean <code>true</code>. Repeated argument names are allowed, including in
+filtered includes. All entries are passed to the filter in source order; the
+filter implementation decides whether to accept, combine, or reject duplicates.</p>
 <p>Register an <code>AsyncFilterDelegate</code> that returns <code>ValueTask&lt;string&gt;</code>. Filters run
 asynchronously and return trusted markup, which is written without
 HTML escaping. Filters are responsible for handling untrusted input safely.
 Invoking an unregistered filter throws <code>KeyNotFoundException</code>.</p>
+<p>Filters receive one <code>FilterRequest</code>. Its <code>CancellationToken</code> property carries the render's token.
+<code>request.Content</code> contains the complete filter body, and <code>request.Arguments</code> is an
+<code>IReadOnlyList&lt;KeyValuePair&lt;string, object?&gt;&gt;</code> of evaluated arguments in source
+order. An empty filter body yields an empty string, and omitted arguments yield an
+empty list. <code>FilterRequest</code> is a <code>readonly struct</code>.</p>
 <h2 id="filtered-includes">Filtered includes</h2>
 <p>A filtered include supplies an external file's literal, unescaped text to the
 registered filter:</p>

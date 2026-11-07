@@ -79,9 +79,12 @@ Source-generated templates declare the same contract at assembly scope:</p>
 <pre><code class="lang-csharp">[assembly: PugTemplate(&quot;Views/Page.pug&quot;, typeof(PageData), &quot;Page&quot;)]
 </code></pre>
 <p>Template expressions can use public readable instance properties of
-<code>RenderingOptions&lt;TModel&gt;.Model</code> directly by name, with C# type checking. PUG
+<code>RenderRequest&lt;TModel&gt;.Model</code> directly by name, with C# type checking. PUG
 reads these properties once at the start of each render, so use inexpensive
 getters without side effects.</p>
+<p>The name <code>cancellation</code> provides the current render's cancellation token, also
+inside mixins and caller blocks. Avoid shadowing it with your own declarations;
+ordinary C# scope rules apply. See <a href="rendering.html#cancellation">cancellation</a>.</p>
 <h2 id="c-expressions">C# expressions</h2>
 <p>PugJS evaluates JavaScript expressions. PUG evaluates C# expressions instead,
 so JavaScript-specific syntax, truthiness rules, object literals, and runtime
