@@ -4,18 +4,22 @@ This guide supplements the [repository instructions](Repository.md).
 
 ## Small-Change Exception
 
-For small, localized, low-risk changes, the coordinating agent must design and implement tests locally. Do not delegate these activities. Simplification review is not required; do not add a separate local or delegated simplification-review step. Apply this exception when the change meets the following criteria:
+For localized, low-risk changes, the coordinating agent must design and implement any required tests locally. Skip a separate simplification review.
 
-- **Scope:** one localized concern within a component and its immediate callers, normally touching no more than two production logic files.
-- **Size:** roughly 25 changed lines of production logic or fewer, excluding formatting, comments, and mechanical edits. This is a guideline, not proof of simplicity.
-- **Design:** no new abstraction, shared state, dependency, or architectural redistribution of responsibilities between components.
-- **Risk:** no changes to public contracts, concurrency, ownership, lifetime, cancellation guarantees, cache invalidation, security, or established performance guarantees.
+Assess the complete change, including related test work. For test-only changes, apply the criteria to the tested behavior and the assertion changes.
 
-Relocating an existing guard, updating its immediate callers, or changing failure handling for invalid internal input does not by itself constitute an architectural responsibility change. Supporting resource, generated-accessor, documentation, and localized test updates do not by themselves make the change substantive. The scope, design, and risk criteria still apply.
+- **Scope.** Keep the change to one concern within a component and its immediate callers. Use two production logic files and roughly 25 changed lines of production logic as guidelines. Exclude formatting, comments, and mechanical edits from the line count.
+- **Design.** Avoid new abstractions, shared state, dependencies, or shifts in responsibility between components.
+- **Risk.** Preserve public contracts, concurrency, ownership, lifetime, cancellation guarantees, cache invalidation, security, and established performance guarantees.
 
-Assess the complete change, including related test work. For test-only tasks, assess the tested behavior and assertion changes against the same scope, design, risk, and testing criteria; the absence of production changes does not establish eligibility.
+Before escalating, identify the concrete risk, design change, or unresolved correctness or coverage concern. Apply the fresh-agent delegation requirements in the [testing](Testing.md) and [review](Review.md) guides when the complete change falls outside the exception. Evaluate related edits together and reassess if the scope grows.
 
-Before escalating beyond this exception, identify the concrete risk, design change, or unresolved correctness or coverage concern that warrants escalation. File count or a changed internal contract alone is insufficient. Apply the fresh-agent delegation requirements in the [testing](Testing.md) and [review](Review.md) guides only when that assessment places the change outside this exception. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
+### Examples
+
+- Moving a guard or adjusting failure handling for invalid internal input can qualify with immediate caller updates and supporting resource, generated-accessor, documentation, or test edits.
+- A mechanical rename of an internal helper can qualify even when its callers span several files.
+- A one-line change to cache invalidation falls outside the exception.
+- Adding a test for a localized input boundary can qualify. Changing assertions to allow a stale result after concurrent cache invalidation falls outside the exception.
 
 ## Validation Execution
 
