@@ -18,9 +18,17 @@ Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. Th
 
 ## Running Commands
 
-- Run finite commands through `Scripts/Watch-Command.ps1`; it terminates runs after 90 seconds without output. Use normal or detailed output so active runs are not mistaken for stalls.
-- Example: `.\Scripts\Watch-Command.ps1 { .\Scripts\Run-Tests.ps1 -Filter '<filter>' -Framework '<framework>' }`.
-- After each run, check the reported child PIDs. Confirm ownership, terminate any remaining run-owned processes and descendants with `Kill($true)`, and verify exit before cleanup.
+- Run builds, tests, benchmarks, formatting, and other potentially long-running commands through `Scripts/Watch-Command.ps1`.
+- Run quick, read-only inspections such as `Get-Content`, `git status`, and process checks directly.
+- The monitor stops a run after 90 seconds without output by default. Use normal or detailed output. Set `-IdleSeconds` for commands expected to go quiet for longer.
+- After each monitored run, check the reported child PIDs. Confirm ownership, terminate any remaining run-owned processes and descendants with `Kill($true)`, and verify exit before cleanup.
+
+The package integration example uses the same idle timeout as CI.
+
+```powershell
+.\Scripts\Watch-Command.ps1 { .\Scripts\Run-Tests.ps1 -Filter '<filter>' -Framework '<framework>' }
+.\Scripts\Watch-Command.ps1 { .\Scripts\Run-IntegrationTests.ps1 } -IdleSeconds 300
+```
 
 ## Telemetry
 
