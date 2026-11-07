@@ -40,7 +40,7 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 ## Workspace Reuse and Cleanup
 
-- Use the installed SDKs' existing configuration and default cache and temporary-file locations; ordinary tool-managed cache and temporary-file updates required by project commands are permitted. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
+- Use the installed SDKs' existing configuration and default cache and temporary-file locations. See the [global-state rule](Repository.md#global-computer-state-changes-prohibited) for permitted cache and temporary-file writes. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
 - Keep project outputs and intermediates in root `BIN` and `OBJ`, and any repository-local package cache in root `PACKAGES`. The repository configures these locations by default; rely on those defaults and set the paths explicitly only when justified by the task.
 - Run builds, tests, benchmarks, formatting, and other commands that write to shared project paths sequentially within each checkout. This applies to direct `dotnet` commands and repository scripts.
 - Use separate checkouts for parallel runs. Commands in the same checkout share output and intermediate directories.
