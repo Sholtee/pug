@@ -1,19 +1,55 @@
 # Internal Code Conventions
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
-Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-style baseline. When nearby code is inconsistent, follow the documented rules rather than copying the inconsistency.
+- Use this guide together with [`.editorconfig`](../.editorconfig) as the coding-style baseline. When nearby code is inconsistent, follow the documented rules.
+- Before editing code, check the project's effective language version, including inherited build settings, and choose language features supported by that version.
 
 ## File Headers
 
-- Add the standard header when creating a file; do not defer it.
-- Use an existing file of the same type as the template. Preserve copyright and license text; adapt file-specific metadata.
+- Add the standard header at the top of each new hand-authored C# file, GitHub Actions workflow, and PowerShell script.
+- For other hand-authored file types, follow any established header convention for that type. Keep formats that lack comments in their native form.
+- Leave headers in generated files to the generator. Temporary artifacts are exempt.
+- Replace the filename and author placeholders with the actual values. Preserve existing attribution and any copyright and license text.
 
-## File and Block Layout
+C# file
 
-Use UTF-8, CRLF line endings, spaces for indentation, and four spaces per C# indentation level, as configured in `.editorconfig`.
+```csharp
+/********************************************************************************
+* <file name>.cs                                                                *
+*                                                                               *
+* Author: <author_1, author_2>                                                  *
+********************************************************************************/
+```
 
-Use block-scoped namespaces. Arrange namespace imports in this order:
+GitHub Actions workflow
+
+```yaml
+#############################################################################
+#                                                                           #
+# <file name>.yml                                                           #
+#                                                                           #
+# Author: <author_1, author_2>                                              #
+#                                                                           #
+#############################################################################
+```
+
+PowerShell script
+
+```powershell
+#
+# <file name>.ps1
+#
+# Author: <author_1, author_2>
+#
+```
+
+## File Format and Namespace Imports
+
+- Use UTF-8, CRLF line endings, spaces for indentation, and four spaces per C# indentation level, as configured in `.editorconfig`.
+- Use block-scoped namespaces.
+
+Arrange namespace imports in this order:
 
 1. Outside the namespace declaration, place `System` and `System.*` imports first, in alphabetical order.
 2. After one empty line, place third-party namespace imports in alphabetical order, also outside the namespace declaration.
@@ -31,40 +67,39 @@ namespace Pug
 }
 ```
 
-Apply the same placement rules to `using static` directives, keeping them in a separate group after ordinary imports at the same scope.
+- Apply the same placement rules to `using static` directives, keeping them in a separate group after ordinary imports at the same scope.
+- Remove unused `using` directives. `IDE0005` is enforced as a build error.
 
-Place opening and closing braces for multiline blocks on their own lines, aligned with the declaration or control statement. Indent block contents one level. Keep simple auto-properties on one line.
+## Blocks and Spacing
 
-For an `if`, `else`, or loop body containing one simple statement, omit braces and put the statement on the next line, indented one level. Use braces for multiple statements or a substantial multiline body. Judge each branch by its own body; a braced `if` does not require braces around a simple `else`.
-
-Use blank lines to separate logical stages within a method, such as setup, traversal, and result construction. Keep an assignment and its immediate return together, and do not insert blank lines between every statement. Separate member declarations with a blank line, keeping their attributes and XML documentation attached.
-
-Remove unused `using` directives. `IDE0005` is enforced as a build error.
+- Place opening and closing braces for multiline blocks on their own lines, aligned with the declaration or control statement. Indent block contents one level.
+- Keep simple auto-properties on one line.
+- For an `if`, `else`, or loop body containing one simple statement, omit braces and put the statement on the next line, indented one level. Use braces for multiple statements or a substantial multiline body. Judge each branch independently; a braced `if` does not require braces around a simple `else`.
+- Use blank lines to separate logical stages within a method, such as setup, traversal, and result construction. Keep an assignment and its immediate return together; do not insert blank lines between every statement.
+- Separate member declarations with a blank line, keeping their attributes and XML documentation attached.
 
 ## Types, Construction, and Expressions
 
-Use explicit types for local variables, `foreach` variables, `using` declarations, and newly declared `out` variables. Reserve `var` for cases where the type cannot be named directly, such as anonymous types.
-
-Use C# type keywords such as `string`, `int`, and `bool` instead of their framework names. Prefer target-typed `new(...)` when the declared type is already explicit, and collection expressions such as `[]` when the target collection type is known. Keep an explicit constructed type when it identifies a concrete implementation or improves clarity within an expression.
-
-Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new AttributeItem("id", value)` in each position.
+- Use explicit types for local variables, `foreach` variables, `using` declarations, and newly declared `out` variables. Reserve `var` for types that cannot be named directly, such as anonymous types.
+- Use C# type keywords such as `string`, `int`, and `bool` instead of their framework names.
+- Prefer target-typed `new(...)` when the declared type is already explicit. Keep an explicit constructed type when it identifies a concrete implementation or improves clarity within an expression.
+- Prefer collection expressions such as `[]` when the target collection type is known.
+- Spell out the type when constructing a call argument or a collection element, including individual `params` arguments and elements in collection initializers or `[...]` expressions. For example, write `new AttributeItem("id", value)` in each position.
 
 ```csharp
 List<Token> tokens = [];
 LexerState state = new(source, diagnostics, indentationOffset, parseOptions);
 ```
 
-Mark fields `readonly` when their references or values do not change after construction. Use primary constructors where possible.
-
-Use expression-bodied members for simple value access, forwarding calls, and single-expression helpers. Use block bodies for operations with multiple steps, branching statements, or resource scopes. Do not compress a sequence of operations into an expression merely to avoid a block.
+- Mark fields `readonly` when their references or values do not change after construction.
+- Use primary constructors where possible.
+- Use expression-bodied members for simple value access, forwarding calls, and single-expression helpers. Use block bodies for operations with multiple steps, branching statements, or resource scopes. Do not compress a sequence of operations into an expression merely to avoid a block.
 
 ## Control Flow and Conditions
 
-Prefer early `return`, `continue`, or `break` statements for failure and boundary cases when they keep the main operation from becoming deeply nested. Preserve meaningful branch structure where the alternatives perform different operations.
-
-Use pattern matching for null checks and type tests: `is null`, `is not null`, and `is SomeType value`. Use property patterns such as `is { } value` when a non-null value must also be captured. Keep the Boolean result of a `Try` call visibly connected to use of its outputs.
-
-Keep short conditions on one line. When a condition needs several lines, put the control keyword, opening parenthesis, and closing parenthesis on separate lines; indent the condition one level and place continued `&&` or `||` operators at the ends of lines. Preserve grouping parentheses where they clarify precedence.
+- Prefer early `return`, `continue`, or `break` statements for failure and boundary cases when they avoid deep nesting of the main operation. Preserve meaningful branch structure where the alternatives perform different operations.
+- Use pattern matching for null checks and type tests: `is null`, `is not null`, and `is SomeType value`. Use property patterns such as `is { } value` when a non-null value must also be captured.
+- Keep short conditions on one line. For multiline conditions, put the control keyword, opening parenthesis, and closing parenthesis on separate lines; indent the condition one level and place continued `&&` or `||` operators at the ends of lines. Preserve grouping parentheses where they clarify precedence.
 
 ```csharp
 if
@@ -77,42 +112,49 @@ if
     break;
 ```
 
-In a `switch` statement, indent case labels one level and their statements another level. Separate case groups with a blank line. When a case needs a braced scope, align the braces with its case label, as configured by `csharp_indent_case_contents_when_block`.
+- In a `switch` statement, indent case labels one level and their statements another level. Separate case groups with a blank line. When a case needs a braced scope, align the braces with its case label, as configured by `csharp_indent_case_contents_when_block`.
 
 ## Method Contracts and Failures
 
-For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
+- For internal types and helpers, do not add general input validation or defensive null checks unless the code path explicitly requires it. Internal callers are expected to honor method preconditions; keep hot paths lean.
+- Keep exception messages concise.
+- Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
+- Place `CancellationToken` parameters last in method, constructor, and delegate declarations. No other parameter, including optional parameters, may follow a cancellation token.
+- Place all `out` parameters after other input parameters, except that a `CancellationToken` parameter must still be last.
 
-Keep exception messages concise. Store exception message text in `Src/Pug/Properties/Resources.resx` and access it through the generated `Resources` properties; do not embed user-visible exception strings in code.
+## Try Methods and Results
 
-Place `CancellationToken` parameters last in method, constructor, and delegate declarations. No other parameter, including optional parameters, may follow a cancellation token.
+- Use the `bool TryXxx(..., out TResult result)` pattern for methods that attempt to produce a value and may normally fail or find no usable value. Do not encode success or failure solely in a nullable return value or an invalid sentinel.
+- Return `true` only when the result is usable; return `false` for expected failure or absence, assigning every output on both paths.
+- For reference results that are non-null on success, use `[NotNullWhen(true)] out TResult? result` and assign `null` on failure.
+- Callers must check the Boolean result before using success outputs and keep it visibly connected to their use.
+- A method that always produces a valid value under its internal preconditions should return that value directly.
 
-Place all `out` parameters after other input parameters, except that a `CancellationToken` parameter must still be last.
-
-Use the `bool TryXxx(..., out TResult result)` pattern for methods that attempt to produce a value and may normally fail or find no usable value. Return `true` only when the result is usable; return `false` for the expected failure or absence, assigning every output on both paths. Do not encode success or failure solely in a nullable return value or an invalid sentinel. For reference results that are non-null on success, use `[NotNullWhen(true)] out TResult? result` and assign `null` on failure. Callers must check the Boolean result before using success outputs. Follow the parameter-ordering rules above.
-
-A method that always produces a valid value under its internal preconditions should return that value directly. A legitimate optional value or empty collection is not itself a failure. Defined domain results, such as `SourceReader.Peek` returning a character code or `-1` for end of input, are usable values and do not require the `Try` pattern. Boolean predicates do not need a `Try` prefix.
+A legitimate optional value or empty collection is not itself a failure. Defined domain results, such as `SourceReader.Peek` returning a character code or `-1` for end of input, are usable values and do not require the `Try` pattern. Boolean predicates do not need a `Try` prefix.
 
 ## API Options and Requests
 
-Use `XxxOptions` records for reusable settings and `XxxRequest` readonly structs for per-call data, including cancellation. Use init-only properties. Convenience methods may expose a trailing `CancellationToken`.
+Options and requests let public APIs gain new inputs through optional properties without changing method signatures or breaking existing callers, provided omitted inputs preserve existing behavior.
 
+- Use `XxxOptions` records for reusable settings.
+- Use `XxxRequest` readonly structs for per-call data, including cancellation. Convenience methods may expose a trailing `CancellationToken`.
+- Use init-only properties for options and requests.
 - Extend through optional properties whose absence preserves existing behavior, including zero-initialized request members. Preserve signatures and construction paths; do not add new `required` members as compatible extensions.
 - Define `default(XxxRequest)` behavior: support it or reject it at the public consuming boundary. Default values bypass initialization and validation.
 - Keep request structs small, accounting for embedded value-type models. Consider a class when copying would be costly.
-- Immutability is shallow. Document ownership, lifetime, mutation, and concurrency requirements for referenced objects where relevant.
+- Document ownership, lifetime, mutation, and concurrency requirements for referenced objects where relevant; immutability is shallow.
 
-## Declarations, Calls, and Initializers
+## Declaration Layout
 
-Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break a declaration's parameter list across multiple lines only when it contains five or more parameters.
+- Keep parameter lists in method and constructor declarations on one line when they contain fewer than five parameters. Break them across multiple lines only when they contain five or more parameters.
+- For a multiline declaration, place the opening parenthesis on the line after the name, one parameter per line indented one level, and the closing parenthesis aligned with the opening parenthesis.
 
-For a multiline declaration, use the same parenthesis layout as multiline invocations: opening parenthesis on the line after the name, one parameter per line indented one level, and closing parenthesis aligned with the opening parenthesis.
+## Invocation and Initializer Layout
 
-Use a multiline argument list for any method or constructor invocation whose arguments contain another invocation, including calls inside lambda arguments. Also use a multiline argument list when an argument contains an object, collection, or `with` initializer, and expand that initializer across multiple lines. Apply these rules even when the expression would fit on one line. Keep short, simple invocations on one line when none of these rules apply.
-
-For a multiline argument list, place the opening parenthesis on its own line immediately after the invoked expression, place each argument on its own line indented one level, and place the closing parenthesis on its own line aligned with the opening parenthesis.
-
-For example:
+- Use a multiline argument list for any method or constructor invocation whose arguments contain another invocation, including calls inside lambda arguments, even when the expression would fit on one line.
+- Use a multiline argument list when an argument contains an object, collection, or `with` initializer, and expand that initializer across multiple lines, even when the expression would fit on one line.
+- Keep short, simple invocations on one line when neither multiline rule applies.
+- For a multiline argument list, place the opening parenthesis on its own line immediately after the invoked expression, each argument on its own line indented one level, and the closing parenthesis on its own line aligned with the opening parenthesis. Apply this layout to multiline constructor calls and target-typed `new` expressions as well.
 
 ```csharp
 results.Add
@@ -121,18 +163,12 @@ results.Add
 );
 ```
 
-Apply the same argument layout to multiline constructor calls and target-typed `new` expressions. Format nested calls recursively; each nested multiline argument list adds one indentation level. A short expression-bodied lambda may keep its body on one line, while the enclosing invocation still follows the multiline argument rules. Do not flatten other nested expressions solely to reduce their line count.
-
-Always break fluent call chains across multiple lines, even when the entire chain would fit on one line. Put the receiver or initial call on the first line, then put each continued `.Method` on its own line and align sibling calls at the same level. A chain continuing an inline initializer is indented one level beyond the declaration; a call following a multiline invocation aligns with that invocation's closing parenthesis. Format each call's arguments according to the rules above; a short, simple call such as `.Throws(expected)` may keep its arguments on the method's line. Keep the closing parenthesis and the semicolon together at the end of the chain.
+- Format nested calls recursively; each nested multiline argument list adds one indentation level. A short expression-bodied lambda may keep its body on one line, while the enclosing invocation still follows the multiline argument rules.
+- Do not flatten other nested expressions solely to reduce their line count.
+- Keep short initializers and collection expressions on one line unless the invocation-argument rules require multiline layout.
+- For multiline object, collection, or `with` initializers, place braces or brackets on their own lines, indent entries one level, and put each member assignment or element on its own line. Format nested calls and initializers at their corresponding indentation levels.
 
 ```csharp
-sourceFactory
-    .Setup
-    (
-        factory => factory(It.IsAny<SourceDocument>())
-    )
-    .Throws(expected);
-
 TemplateCompiler compiler = new
 (
     TestCompilationOptions.Default with
@@ -142,7 +178,28 @@ TemplateCompiler compiler = new
 );
 ```
 
-NUnit constraint assertions are an exception to the nested-invocation and fluent-chain layout rules above. Keep short, readable `Assert.That(actual, constraint)` assertions on one line, including simple calls in the actual value and fluent NUnit constraints. Keep long or complex assertions, block lambdas, and initializer arguments expanded; `Assert.Multiple` blocks retain their normal multiline layout.
+## Fluent Call Chains
+
+- Always break fluent call chains across multiple lines, even when the entire chain would fit on one line. Put the receiver or initial call on the first line, then each continued `.Method` on its own line, with sibling calls aligned at the same level.
+- Indent a chain continuing an inline initializer one level beyond the declaration; align a call following a multiline invocation with that invocation's closing parenthesis.
+- Format each call's arguments according to the invocation rules; a short, simple call such as `.Throws(expected)` may keep its arguments on the method's line.
+- Keep the closing parenthesis and semicolon together at the end of the chain.
+
+```csharp
+sourceFactory
+    .Setup
+    (
+        factory => factory(It.IsAny<SourceDocument>())
+    )
+    .Throws(expected);
+```
+
+## NUnit Assertion Layout
+
+NUnit constraint assertions are an exception to the nested-invocation and fluent-chain layout rules.
+
+- Keep short, readable `Assert.That(actual, constraint)` assertions on one line, including simple calls in the actual value and fluent NUnit constraints.
+- Keep long or complex assertions, block lambdas, and initializer arguments expanded; `Assert.Multiple` blocks retain their normal multiline layout.
 
 ```csharp
 Assert.That(error.Code, Is.EqualTo("PUG005"));
@@ -150,19 +207,17 @@ Assert.That(code.ToCode(), Is.EqualTo(expected));
 Assert.That(actual, Is.GreaterThan(0).And.LessThan(10));
 ```
 
-Keep short initializers and collection expressions on one line unless the invocation-argument rules above require multiline layout. For multiline object, collection, or `with` initializers, place braces or brackets on their own lines, indent entries one level, and put each member assignment or element on its own line. Format nested calls and initializers at their corresponding indentation levels.
+## Naming and Variable Declarations
 
-## Naming and Member Organization
+- Use `c_camelCase` for non-public constants, including constant fields and method-local constants; use `PascalCase` for public constants as part of the public API.
+- Use `s_camelCase` for private and internal static fields.
+- Use `_camelCase` for private and internal instance fields.
+- Use `camelCase` for non-constant local variables.
+- Keep constants at the narrowest useful scope: use method scope when only that method uses the constant, and type scope when multiple members use it, derived types share it, or it represents a type-level concept.
+- Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
+- Keep fields and local variables in a single declaration when their type and modifiers allow it. For multiline declarations, place the type and modifiers on the first line and one variable per subsequent line.
 
-Use these member naming conventions:
-
-- Non-public constants, including constant fields and method-local constants, use `c_camelCase`; public constants use `PascalCase` as part of the public API.
-- Private and internal static fields use `s_camelCase`.
-- Private and internal instance fields use `_camelCase`.
-
-Non-constant local variables use `camelCase`. Keep constants at the narrowest useful scope: place a constant in a method when only that method uses it, and promote it to a type-level constant when multiple members use it, derived types share it, or it represents a type-level concept. Avoid public fields; expose state through properties where appropriate. Protected and public non-constant fields, when unavoidable, use `PascalCase`.
-
-Keep fields and local variables in a single declaration when their type and modifiers allow them to be declared together; do not spread them across separate declarations. When the declaration spans multiple lines, place the type and modifiers on the first line and list one variable per subsequent line.
+## Member Organization
 
 Order members within a type from private implementation details toward the inherited and public surface:
 
@@ -173,10 +228,12 @@ Order members within a type from private implementation details toward the inher
 5. Protected members, with constructors first.
 6. Public members, with constructors first.
 
-Place other member kinds, such as nested types and delegates, with the matching accessibility group. When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
+- Place other member kinds, such as nested types and delegates, with the matching accessibility group.
+- When any private implementation is substantial (roughly more than 15-20 lines), wrap the private section in a `#region Private` block.
 
 ## Source Comments
 
-Give nontrivial internal types and helpers concise XML summaries describing their purpose and result. Use remarks for consequential preconditions, ownership, lifetime, or ordering guarantees that callers must understand. Do not repeat the signature in prose or add boilerplate documentation to obvious implementation details.
-
-Use `//` comments next to the code whose rationale they explain. Document non-obvious ordering, invariants, recovery boundaries, and performance constraints; avoid narrating assignments and method calls. Keep implementation algorithms and their explanations in source, following the boundary in [Documentation conventions](Documentation.md).
+- Give nontrivial internal types and helpers concise XML summaries describing their purpose and result. Do not repeat the signature in prose or add boilerplate documentation to obvious implementation details.
+- Use remarks for consequential preconditions, ownership, lifetime, or ordering guarantees that callers must understand.
+- Place `//` comments next to the code whose rationale they explain. Document non-obvious ordering, invariants, recovery boundaries, and performance constraints; avoid narrating assignments and method calls.
+- Keep implementation algorithms and their explanations in source, following the boundary in [Documentation conventions](Documentation.md).

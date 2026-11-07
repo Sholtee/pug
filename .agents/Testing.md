@@ -1,6 +1,6 @@
 # Testing
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 Use [Execution](Execution.md) for command setup and cleanup.
 
@@ -24,7 +24,6 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 - Keep one `<TypeName>Tests` fixture per tested type. Group behaviors in `<TypeName>Tests.<Behavior>.cs` partial files when useful.
 - Use the smallest inputs and collaborator configuration, with only the setup, actions, and assertions needed to prove the behavior.
 - Extract helpers for shared setup, not to hide scenarios or satisfy the size guideline.
-- Use multiple actions to test relationships such as recovery, cache invalidation, or continued use after cancellation. Keep the prerequisite state and assertions even when this exceeds the size guideline.
 
 ### Test Doubles
 
@@ -51,7 +50,7 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 
 ### Delegation
 
-- Under the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinator must design and implement tests locally, without delegation.
+- Under the [Small-Change Exception](Validation.md#small-change-exception), the coordinator must design and implement tests locally, without delegation.
 - Otherwise, adding tests or materially changing assertions requires delegating test design and implementation to a fresh sub-agent without inherited history (`fork_turns: "none"` when available).
 - For delegated code changes, finish production changes before spawning the test author. Test design and writing must not precede or overlap implementation; existing tests may still be inspected or run.
 - Delegate test-only work directly when delegation is required. Routine naming or formatting edits require no delegation.
@@ -59,7 +58,7 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 
 ### Brief and Responsibilities
 
-- Provide intended behavior, contracts, constraints, repository/file paths, and completed change scope.
+- Provide intended behavior, contracts, constraints, repository/file paths, and the [shared base commit and task diff](Validation.md#working-tree-and-delegation).
 - The sub-agent must independently inspect existing tests and find gaps. Do not prescribe cases or use the implementation as the specification.
 - The sub-agent must do the work without further delegation.
 - The coordinator must review, integrate, and verify the tests, and fix production defects they reveal.
@@ -88,4 +87,4 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 - Run `Scripts/Run-PerfTests.ps1`; pass a filter as its first positional argument for focused runs, for example `.\Scripts\Run-PerfTests.ps1 "*Parser*"`.
 - Report the filter, summary location, and important timing/allocation results.
 
-The script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release and runs `Pug.Perf.dll` with `dotnet`. Optional `-RunId` defaults to a GUID. Builds and package caches go under `.dotnet/perf-tests/<run-id>`; results go under `Artifacts/BenchmarkDotNet/<run-id>`. Existing run directories are rejected, preserving other sessions and shared build outputs.
+The script builds `Tests/Pug.Perf/Pug.Perf.csproj` in Release and runs `Pug.Perf.dll` with `dotnet`. Builds reuse root `BIN` and `OBJ`, using the existing SDK configuration. Results go under `Artifacts/BenchmarkDotNet`. Run helpers sequentially within a checkout.

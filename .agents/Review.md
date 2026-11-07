@@ -1,10 +1,10 @@
 # Independent Implementation Review
 
-This guide supplements the [repository instructions](../AGENTS.md).
+This guide supplements the [repository instructions](Repository.md).
 
 ## Scope
 
-- Require independent implementation review only for substantive code changes outside the [Small-Change Exception](../AGENTS.md#small-change-exception).
+- Require independent implementation review only for substantive code changes outside the [Small-Change Exception](Validation.md#small-change-exception).
 - Do not add a separate local or delegated simplification-review step for changes covered by that exception.
 - Documentation-only changes and mechanical naming or formatting edits do not require this review.
 
@@ -24,7 +24,7 @@ Give the reviewer a compact brief containing:
 - Relevant contracts and constraints.
 - Explicitly accepted tradeoffs.
 - Repository and changed-file paths.
-- The comparison baseline or exact change scope.
+- The [shared base commit and task diff](Validation.md#working-tree-and-delegation).
 - Available test and benchmark results.
 
 ## Review Focus

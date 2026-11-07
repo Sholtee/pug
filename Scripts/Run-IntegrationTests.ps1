@@ -4,49 +4,41 @@
 # Author: Denes Solti
 #
 
-param(
-  [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
-  [string] $RunId = [Guid]::NewGuid().ToString("N")
-)
-
 $ErrorActionPreference = "Stop"
-$env:DOTNET_CLI_TELEMETRY_OPTOUT = "true"
 
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$runDirectory = Join-Path $root ".dotnet/integration-tests/$RunId"
-$resultsDirectory = Join-Path $root "Artifacts/IntegrationTests/$RunId"
-$feed = Join-Path $runDirectory "feed"
-$project = Join-Path $root "Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj"
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
 
-New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory | Out-Null
-New-Item -ItemType Directory -Path $feed | Out-Null
-
-# Resolve the config's relative feed path inside this run's isolated workspace.
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Run-IntegrationTests.NuGet.Config") -Destination (Join-Path $runDirectory "NuGet.Config")
-
-$properties = @(
-  "-p:RestoreConfigFile=$runDirectory/NuGet.Config"
-  "-p:RestorePackagesPath=$(Join-Path $runDirectory 'packages')"
-  "-p:BinBase=$runDirectory/BIN/"
-  "-p:UseSharedCompilation=false"
-)
-$consumerProperties = $properties + @(
-  "-p:ObjBase=$runDirectory/OBJ/Pug.IntegrationTests/"
-  "-p:PugIntegrationRunDirectory=$runDirectory"
-)
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$runDirectory = [System.IO.Path]::Combine($root, 'OBJ', 'Pug.IntegrationTests', 'Package')
+$resultsDirectory = [System.IO.Path]::Combine($root, 'Artifacts', 'IntegrationTests')
+$feed = Join-Path $runDirectory 'feed'
+$project = [System.IO.Path]::Combine($root, 'Tests', 'Pug.IntegrationTests', 'Pug.IntegrationTests.csproj')
+New-Item -ItemType Directory -Path $runDirectory, $resultsDirectory -Force | Out-Null
 
 Push-Location $root
 try {
-  Write-Host "Integration run ID: $RunId"
-  Write-Host "Integration workspace: $runDirectory"
-  Write-Host "Integration results: $resultsDirectory"
+  # Reusing a version must still test the package packed by this invocation.
+  foreach ($generatedPath in @($feed, ([System.IO.Path]::Combine($root, 'PACKAGES', 'pug')))) {
+    if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
+  }
+  New-Item -ItemType Directory -Path $feed | Out-Null
+  
+  # NuGet resolves the relative 'feed' source from the config file's directory.
+  # Copy the config here so restore finds the freshly packed integration package.
+  Copy-Item -LiteralPath ([System.IO.Path]::Combine($root, 'Scripts', 'Run-IntegrationTests.NuGet.Config')) -Destination (Join-Path $runDirectory 'NuGet.Config')
+  
+  $properties = @(
+    "-p:RestoreConfigFile=$runDirectory/NuGet.Config"
+    '-p:UseSharedCompilation=false'
+  )
+  $consumerProperties = $properties + "-p:PugIntegrationRunDirectory=$runDirectory"
 
   Write-Host "`n--- Pack Pug (Release) ---"
-  dotnet pack (Join-Path $root "Src/Pug/Pug.csproj") --configuration Release --output $feed --disable-build-servers @properties "-p:ObjBase=$runDirectory/OBJ/Pug/"
+  dotnet pack ([System.IO.Path]::Combine($root, "Src", "Pug", "Pug.csproj")) --configuration Release --output $feed --disable-build-servers @properties
   if ($LASTEXITCODE -ne 0) { throw "Integration package creation failed" }
 
   Write-Host "`n--- Restore integration tests ---"
-  dotnet restore $project --disable-build-servers @consumerProperties
+  dotnet restore $project --force --disable-build-servers @consumerProperties
   if ($LASTEXITCODE -ne 0) { throw "Integration test restore failed" }
 
   Write-Host "`n--- Build integration tests ---"
@@ -54,12 +46,11 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Integration test build failed" }
 
   Write-Host "`n--- Run integration tests ---"
-  dotnet @(
-    "test", $project, "--configuration", "Debug", "--no-build", "--no-restore", "--disable-build-servers"
-    "-p:TestTfmsInParallel=false"
-    "--results-directory", $resultsDirectory
-    "--logger", "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml"
-  ) @consumerProperties
+  dotnet test $project --configuration Debug --no-build --no-restore --disable-build-servers `
+    -p:TestTfmsInParallel=false `
+    --results-directory $resultsDirectory `
+    --logger "junit;LogFilePath=$resultsDirectory/{framework}.Results.xml" `
+    @consumerProperties
   if ($LASTEXITCODE -ne 0) { throw "Integration tests failed" }
 } finally {
   Pop-Location

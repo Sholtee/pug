@@ -4,7 +4,8 @@
 .nuget
 .serena
 .vs
-[Aa]rtifacts/
-[Bb]in/
-[Oo]bj/
+Artifacts/
+BIN/
+OBJ/
+PACKAGES/
 launchSettings.json

@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$source = Join-Path $PSScriptRoot "../pug.svg"
+$source = [System.IO.Path]::Combine($PSScriptRoot, "..", "pug.svg")
 $output = Join-Path (New-Item -ItemType Directory -Path $outputDirectory -Force).FullName "Icon.png"
 
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot "resvg.json") -Raw | ConvertFrom-Json
@@ -32,7 +32,7 @@ $platformKey = "$platform-$architecture"
 $release = $config.platforms.$platformKey
 if (-not $release) { throw "No resvg binary is available for this platform: $platformKey" }
 
-$cacheDirectory = Join-Path ([System.IO.Path]::GetTempPath()) "pug-resvg/$($config.version)-$platformKey-$($release.sha256)"
+$cacheDirectory = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "pug-resvg", "$($config.version)-$platformKey-$($release.sha256)")
 $binary = Join-Path $cacheDirectory $release.executable
 
 if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
