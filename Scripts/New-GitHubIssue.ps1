@@ -14,8 +14,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
-
 if ($null -eq (Get-Module Microsoft.PowerShell.SecretManagement -ListAvailable)) {
   Install-Module Microsoft.PowerShell.SecretManagement -Scope CurrentUser -Force
 }

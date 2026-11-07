@@ -12,8 +12,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
-
 Import-Module Microsoft.PowerShell.SecretManagement -ErrorAction Stop
 
 $OWNER = "Sholtee"

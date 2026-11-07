@@ -13,8 +13,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
-
 function Invoke-Git
 {
   $output = git @args
