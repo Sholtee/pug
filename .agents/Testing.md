@@ -50,7 +50,7 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 
 ### Delegation
 
-- Under the [Small-Change Exception](../AGENTS.md#small-change-exception), the coordinator must design and implement tests locally, without delegation.
+- Under the [Small-Change Exception](Validation.md#small-change-exception), the coordinator must design and implement tests locally, without delegation.
 - Otherwise, adding tests or materially changing assertions requires delegating test design and implementation to a fresh sub-agent without inherited history (`fork_turns: "none"` when available).
 - For delegated code changes, finish production changes before spawning the test author. Test design and writing must not precede or overlap implementation; existing tests may still be inspected or run.
 - Delegate test-only work directly when delegation is required. Routine naming or formatting edits require no delegation.

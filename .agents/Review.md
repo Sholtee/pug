@@ -4,7 +4,7 @@ This guide supplements the [repository instructions](../AGENTS.md).
 
 ## Scope
 
-- Require independent implementation review only for substantive code changes outside the [Small-Change Exception](../AGENTS.md#small-change-exception).
+- Require independent implementation review only for substantive code changes outside the [Small-Change Exception](Validation.md#small-change-exception).
 - Do not add a separate local or delegated simplification-review step for changes covered by that exception.
 - Documentation-only changes and mechanical naming or formatting edits do not require this review.
 

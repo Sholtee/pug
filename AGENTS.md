@@ -4,20 +4,7 @@
 
 **Agents MUST NOT modify global computer state, including any user-wide or machine-wide settings, files, resources, or services.** Only an explicit user request for a specific global change overrides this prohibition for that change. Authorization to implement, build, test, format, install project dependencies, or troubleshoot does not authorize global changes.
 
-This prohibition includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
-
 The prohibition also applies to indirect changes caused by invoked tools, SDK first-run initialization, installers, and child processes. Configure tools to prevent those side effects before running them. If a required operation cannot stay within the authorized scope, stop and request explicit authorization for the specific global change.
-
-Keep setup changes local to the task process and its children, and keep mutable tool state inside the repository's owned workspace or another explicitly authorized task workspace. Do not use `setx`, persistent `User`/`Machine` environment writes, registry edits, or global configuration commands for routine setup.
-
-Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:
-
-```powershell
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
-```
-
-Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. The safeguards prevent automatic persistent `PATH` updates and development-certificate generation; they do not replace checking for other global side effects. `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` is not a substitute for these safeguards.
 
 ## Required Guides
 
@@ -25,43 +12,17 @@ The linked guides are part of these repository instructions. Read each applicabl
 
 | Read before | Required guide |
 | --- | --- |
-| Planning a change or checking its completion | [Validation and definition of done](.agents/Validation.md) |
+| Exploring the repository or starting code-related work, including on follow-up turns | [Repository navigation](.agents/Navigation.md) |
+| Classifying or planning a change, or checking its completion | [Validation and definition of done](.agents/Validation.md) |
 | Adding a file of any type | [File headers](.agents/Coding.md#file-headers) |
 | Editing production code, tests, benchmarks, or scripts | [Coding conventions](.agents/Coding.md) |
 | Writing or editing agent instructions, internal design documents, public/package documentation, or public API documentation | [Documentation conventions](.agents/Documentation.md) |
 | Planning tests or benchmarks, adding or changing them, assessing test coverage, or running benchmarks | [Test and benchmark conventions](.agents/Testing.md) |
-| Implementing a substantive code change outside the [Small-Change Exception](#small-change-exception), or conducting its independent review | [Independent implementation review](.agents/Review.md) |
-| Preparing or running build, test, benchmark, packaging, documentation-build, or formatting commands, or managing their workspaces and processes | [Execution and workspace management](.agents/Execution.md) |
+| Implementing a substantive code change outside the [Small-Change Exception](.agents/Validation.md#small-change-exception), or conducting its independent review | [Independent implementation review](.agents/Review.md) |
+| Preparing tools or the environment, invoking `dotnet`, preparing or running build, test, benchmark, packaging, documentation-build, or formatting commands, or managing their workspaces and processes | [Execution and workspace management](.agents/Execution.md) |
 | Creating a GitHub issue, including drafting it | [GitHub issue workflow](.agents/GitHubIssues.md) |
 
 For substantive code changes, read the testing and review guides before implementation so delegation and validation are planned in the required order.
-
-## Environment and Discovery
-
-Tool availability, shell choice, and preferred search commands are environment-specific. Follow any global, parent, or session instructions for local tool availability.
-
-For initial discovery, use the root `README.md` "Directory Structure" section and a root directory listing as the repository map, then inspect only paths relevant to the task. Reuse that map on follow-up turns; do not restart discovery or recursively scan the whole workspace.
-
-Use `.gitignore` as the baseline for generated and local environment paths to avoid. If a broad search is necessary, scope it explicitly and exclude generated, build, coverage, benchmark-output, IDE, and local environment paths unless directly relevant.
-
-For code and tests, prefer targeted discovery under the documented source, test, and helper paths. Prefer concise command output: use narrow paths, exact patterns, and output limits instead of dumping full files or full recursive search results.
-
-## Serena Workflow
-
-At the start of every user turn, determine whether the request introduces code-related work. Repeat this check even when earlier turns in the same session were discussion, planning, documentation, or other non-code work.
-
-Before searching, reading, diagnosing, or editing source code:
-
-1. Discover Serena in the complete tool inventory, including deferred or lazy-loaded tools, if its availability is not already established in this environment. Reuse known tools; rediscover when availability changes. Do not print the complete tool schemas merely to establish availability.
-2. If Serena is available and its instructions have not been read in the current session, call `initial_instructions`.
-3. Activate the repository root if it is not already the confirmed active Serena project.
-4. Use Serena for focused code navigation, symbol overviews, symbol reads, reference lookup, bug diagnosis, and symbol edits when it can answer cleanly.
-
-Treat Serena as unavailable only after checking the complete tool inventory, or when its initialization or activation fails. In that case, continue with the approved environment-specific alternatives and mention the fallback.
-
-Use shell reads such as `Get-Content` only for narrow patch context, exact diffs, non-code files, or command-oriented verification.
-
-Serena is not required for simple documentation-only edits, direct command-output requests, or tasks clearly confined to non-code files.
 
 ## Technical Judgment and Change Requests
 
@@ -73,49 +34,14 @@ Serena is not required for simple documentation-only edits, direct command-outpu
 
 Keep scrutiny proportional to the change; routine edits do not require a formal decision process.
 
-## Small-Change Exception
-
-For small, localized, low-risk changes, the coordinating agent must design and implement tests locally. Do not delegate these activities. Simplification review is not required; do not add a separate local or delegated simplification-review step. Apply this exception when the change meets the following criteria:
-
-- **Scope:** one localized concern within a component and its immediate callers, normally touching no more than two production logic files.
-- **Size:** roughly 25 changed lines of production logic or fewer, excluding formatting, comments, and mechanical edits. This is a guideline, not proof of simplicity.
-- **Design:** no new abstraction, shared state, dependency, or architectural redistribution of responsibilities between components.
-- **Risk:** no changes to public contracts, concurrency, ownership, lifetime, cancellation guarantees, cache invalidation, security, or established performance guarantees.
-
-Relocating an existing guard, updating its immediate callers, or changing failure handling for invalid internal input does not by itself constitute an architectural responsibility change. Supporting resource, generated-accessor, documentation, and localized test updates do not by themselves make the change substantive. The scope, design, and risk criteria still apply.
-
-Assess the complete change, including related test work. For test-only tasks, assess the tested behavior and assertion changes against the same scope, design, risk, and testing criteria; the absence of production changes does not establish eligibility.
-
-Before escalating beyond this exception, identify the concrete risk, design change, or unresolved correctness or coverage concern that warrants escalation. File count or a changed internal contract alone is insufficient. Apply the fresh-agent delegation requirements in the [testing](.agents/Testing.md) and [review](.agents/Review.md) guides only when that assessment places the change outside this exception. Reassess if the task grows; do not split a larger change into smaller edits to qualify.
-
 ## Token and Context Discipline
 
-Keep repository context small and task-focused.
-
-Before inspecting files for a code-related task, state the smallest useful discovery plan: the symbols, files, or directories expected to matter, and the cheapest way to inspect them.
-
-Continue an approved implementation from the established analysis; do not repeat discovery or reopen settled decisions without new evidence. Batch independent reads and checks, request only the needed symbols or patch context, and stop investigating once the next action is sufficiently supported.
-
-Do not re-read files that have already been summarized unless they changed or the previous summary is insufficient for the next edit or verification step. Maintain a brief working context when useful:
-
-- Relevant files and symbols
-- Decisions already made
-- Commands already run and important results
-- Remaining unknowns
-
-Avoid large command outputs. Use focused commands, filters, and output limits. Prefer targeted tests; broaden validation only for a concrete concern under [Validation Execution](.agents/Validation.md#validation-execution). When command output is long, keep only the relevant error, failure, summary, or final 100-150 lines.
-
-Do not inspect generated, build, coverage, benchmark-output, IDE, or local environment files unless they are directly relevant to the task. Avoid paths such as `bin/`, `obj/`, `TestResults/`, `BenchmarkDotNet.Artifacts/`, `.vs/`, `.idea/`, `.vscode/`, and generated coverage reports. Use `.gitignore` and the repository README directory structure as the first guide for paths to avoid.
-
-When preparing a handoff, context compaction preview, or summary, keep it compact and operational: current goal, newest request, active repository instructions and constraints, files inspected or changed, decisions made, commands or tests run with important results, blockers, assumptions, and next steps.
-
-## Context Compaction Preview
-
-When the conversation approaches context compaction, or when asked for a context compaction or compactation preview, provide a brief checkpoint-style summary.
-
-Include the current goal, newest request, active repository instructions and constraints, files inspected or changed, decisions made, commands or tests run with important results, blockers, assumptions, and next steps.
-
-Do not claim to know exactly what would be discarded. For discarded context, describe only broad categories likely safe to omit, such as repeated logs, long command output, dead-end exploration, stale discussion, or details that no longer affect the next action.
+- Keep repository context small and task-focused.
+- Continue an approved implementation from the established analysis; do not repeat discovery or reopen settled decisions without new evidence. Batch independent reads and checks, request only the needed symbols or patch context, and stop investigating once the next action is sufficiently supported.
+- Do not re-read files that have already been summarized unless they changed or the previous summary is insufficient for the next edit or verification step.
+- Maintain a brief working context when useful. Keep working context, handoffs, and summaries compact and operational: current goal, newest request, active repository instructions and constraints, relevant files and symbols, files inspected or changed, decisions made, commands or tests run with important results, remaining unknowns, blockers, assumptions, and next steps.
+- When the conversation approaches context compaction, or when asked for a context compaction or compactation preview, provide a brief checkpoint-style summary using the contents above.
+- Do not claim to know exactly what would be discarded. Describe only broad categories likely safe to omit, such as repeated logs, long command output, dead-end exploration, stale discussion, or details that no longer affect the next action.
 
 ## Definition of Done
 

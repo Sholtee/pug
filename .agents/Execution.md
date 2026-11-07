@@ -2,6 +2,20 @@
 
 This guide supplements the [repository instructions](../AGENTS.md).
 
+## Process Setup and Global-State Safeguards
+
+- The [global-state prohibition](../AGENTS.md#global-computer-state-changes-prohibited) includes persistent environment-variable settings such as `PATH`, registry entries, shell profiles, global Git/NuGet/SDK/tool configuration, globally installed software or tools, shared caches, certificates and trust stores, credentials, permissions, services, scheduled tasks, and network or firewall settings. This list is illustrative, not exhaustive.
+- Keep setup changes local to the task process and its children.
+- Do not use `setx`, persistent `User`/`Machine` environment writes, registry edits, or global configuration commands for routine setup.
+- Before invoking `dotnet`, set these process-scoped safeguards in the environment inherited by every child process, including nested shells:
+
+```powershell
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
+```
+
+Fresh `DOTNET_CLI_HOME` directories can trigger SDK first-run initialization. The safeguards prevent automatic persistent `PATH` updates and development-certificate generation; they do not replace checking for other global side effects. `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` is not a substitute for these safeguards.
+
 ## Running Commands
 
 - Run finite commands through `Scripts/Watch-Command.ps1`; it terminates runs after 90 seconds without output. Use normal or detailed output so active runs are not mistaken for stalls.
@@ -26,8 +40,8 @@ $env:POWERSHELL_TELEMETRY_OPTOUT = 'true'
 
 ## Workspace Reuse and Cleanup
 
-- Use the existing SDK configuration and default cache and temporary-file locations. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
-- The repository configures root `BIN` and `OBJ` for build outputs and intermediates, and root `PACKAGES` for project package restores by default. Rely on these defaults; set these paths explicitly only when justified by the task.
+- Use the installed SDKs' existing configuration and default cache and temporary-file locations; ordinary tool-managed cache and temporary-file updates required by project commands are permitted. Do not redirect CLI homes, user-data directories, caches, or temporary directories with environment overrides.
+- Keep project outputs and intermediates in root `BIN` and `OBJ`, and any repository-local package cache in root `PACKAGES`. The repository configures these locations by default; rely on those defaults and set the paths explicitly only when justified by the task.
 - Run helpers sequentially within a checkout. Parallel runs require separate checkouts; the helpers do not provide per-run isolation.
 - Results use stable directories under `Artifacts`: `Build`, `Tests`, `IntegrationTests`, `BenchmarkDotNet`, `NuGet`, and `docs`. Copy results elsewhere before a later invocation if they must be preserved.
 - Reuse `BIN`, `OBJ`, and `PACKAGES` for sequential work. Before finishing, preserve useful results under `Artifacts`, then remove only additional task-owned temporary workspaces and helpers after their processes exit, including failed or cancelled runs.
