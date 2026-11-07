@@ -19,7 +19,11 @@ try {
     if (Test-Path -LiteralPath $generatedPath) { Remove-Item -LiteralPath $generatedPath -Recurse -Force }
   }
   New-Item -ItemType Directory -Path $feed | Out-Null
+  
+  # NuGet resolves the relative 'feed' source from the config file's directory.
+  # Copy the config here so restore finds the freshly packed integration package.
   Copy-Item -LiteralPath ([System.IO.Path]::Combine($root, 'Scripts', 'Run-IntegrationTests.NuGet.Config')) -Destination (Join-Path $runDirectory 'NuGet.Config')
+  
   $properties = @(
     "-p:RestoreConfigFile=$runDirectory/NuGet.Config"
     '-p:UseSharedCompilation=false'
