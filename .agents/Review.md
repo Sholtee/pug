@@ -47,6 +47,7 @@ Review behavior, correctness, and simplification. Judge findings by their concre
 - Look for duplicated logic to consolidate.
 - Look for control flow to simplify.
 - Identify special cases or responsibility boundaries that add no value.
+- When a private helper gains a flag or conditional output, trace what each caller passes and which operation it needs. If only one caller needs that operation, check whether the caller can own it. Verify where its prerequisites are already established.
 
 Fewer lines alone are not evidence of a better design.
 
