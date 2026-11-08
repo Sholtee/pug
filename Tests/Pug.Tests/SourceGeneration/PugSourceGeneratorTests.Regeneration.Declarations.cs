@@ -139,8 +139,11 @@ namespace Pug.SourceGeneration.Tests
         [Test]
         public static void PugSourceGenerator_MovedDeclarationShouldRefreshCachedFailureLocation()
         {
-            CSharpCompilation compilation = CreateCompilation(c_entryDeclaration);
-            GeneratorDriver driver = CreateTrackedDriver([]).RunGenerators(compilation);
+            GeneratorDriver driver = CreateTrackedDriver([])
+                .RunGenerators
+                (
+                    CreateCompilation(c_entryDeclaration)
+                );
             TemplateGeneration failed = AssertLowering(driver, "Entry.pug", IncrementalStepRunReason.New);
             RoslynDiagnostic original = driver.GetRunResult().Diagnostics.Single();
             Assert.That(original.Id, Is.EqualTo("PUG902"));
