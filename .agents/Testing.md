@@ -42,9 +42,10 @@ Aim for roughly ten logical instructions, counting work in helpers. This is a co
 
 ### Assertions
 
-- Assert contracts. Use identity, call-order, or generated-code checks only to protect an established correctness, caching, or performance guarantee.
+- Assert required behavior and output, including the responsibilities of internal components.
+- Add focused component tests when they verify a distinct responsibility, even if broader tests exercise the same path.
 - Derive expected results independently; do not copy the tested algorithm or compare the operation with itself through a helper.
-- Do not add assertion-free or implementation-mirroring tests just to increase coverage.
+- Do not add assertion-free tests or require implementation choices that can change without affecting required behavior or output.
 
 ## Test Authorship and Handoff
 
