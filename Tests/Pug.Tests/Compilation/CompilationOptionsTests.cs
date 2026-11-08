@@ -27,9 +27,10 @@ namespace Pug.Compilation.Tests
             });
         }
 
+        [TestCase("8", LanguageVersion.CSharp8)]
+        [TestCase("8.0", LanguageVersion.CSharp8)]
         [TestCase("9", LanguageVersion.CSharp9)]
         [TestCase("9.0", LanguageVersion.CSharp9)]
-        [TestCase("7.3", LanguageVersion.CSharp7_3)]
         [TestCase("default", LanguageVersion.Default)]
         [TestCase("DeFaUlT", LanguageVersion.Default)]
         [TestCase("latest", LanguageVersion.Latest)]
@@ -56,6 +57,12 @@ namespace Pug.Compilation.Tests
         [TestCase("unknown")]
         [TestCase("9.x")]
         [TestCase("999.0")]
+        [TestCase("1")]
+        [TestCase("ISO-1")]
+        [TestCase("ISO-2")]
+        [TestCase("7")]
+        [TestCase("7.0")]
+        [TestCase("7.3")]
         public static void LanguageVersion_InvalidValueShouldThrowDuringInitialization(string? value)
         {
             ArgumentException exception = Assert.Throws<ArgumentException>(() => new CompilationOptions { LanguageVersion = value! })!;
@@ -95,6 +102,7 @@ namespace Pug.Compilation.Tests
 
         [TestCase(null)]
         [TestCase("unknown")]
+        [TestCase("7.3")]
         public static void LanguageVersion_InvalidRecordCopyShouldThrowAndPreserveOriginal(string? value)
         {
             CompilationOptions original = new() { LanguageVersion = "9.0" };
