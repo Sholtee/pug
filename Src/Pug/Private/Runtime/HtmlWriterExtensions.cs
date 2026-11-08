@@ -23,6 +23,10 @@ namespace Pug.Runtime
     public static class HtmlWriterExtensions
     {
         #region Private
+        private const string
+            c_class = "class",
+            c_style = "style";
+
         private delegate void WriteMergedValuesDelegate(XmlWriter xmlWriter, object? values, bool writeRaw, ref bool mergeState);
 
         private static string Stringify(object? value) => value switch
@@ -142,28 +146,32 @@ namespace Pug.Runtime
             HtmlWriter htmlWriter,
             IReadOnlyList<AttributeItem> attributes,
             string name,
-            bool initialMergeState,
+            bool mergeState,
             bool terse,
             WriteMergedValuesDelegate writeValues
         )
         {
-            bool hasBooleanValue = false, hasValue = false, mergeState = initialMergeState;
+            bool
+                hasBooleanValue = false,
+                hasValue = false;
 
             for (int i = 0; i < attributes.Count; i++)
             {
+                AttributeItem attribute = attributes[i];
+
                 // HasValue describes the source syntax, not whether the evaluated Value is non-null:
                 // class       => HasValue is false => retain a boolean attribute
                 // class=null  => HasValue is true  => omit the attribute
                 // class=false => HasValue is true  => omit the attribute
                 // class=true  => HasValue is true  => retain a boolean attribute
                 // class="x"   => HasValue is true  => write the merged value
-                if (attributes[i].Name == name && !attributes[i].Flags.HasFlag(AttributeItemFlags.HasValue))
+                if (attribute.Name == name && !attribute.Flags.HasFlag(AttributeItemFlags.HasValue))
                 {
                     hasBooleanValue = true;
                     continue;
                 }
 
-                if (!TryGetValue(attributes[i], name, out object? value) || value is null or false)
+                if (!TryGetValue(attribute, name, out object? value) || value is null or false)
                     continue;
 
                 if (value is true)
@@ -182,7 +190,7 @@ namespace Pug.Runtime
                 (
                     htmlWriter,
                     value,
-                    !attributes[i].Flags.HasFlag(AttributeItemFlags.MustEscape),
+                    !attribute.Flags.HasFlag(AttributeItemFlags.MustEscape),
                     ref mergeState
                 );
             }
@@ -200,6 +208,15 @@ namespace Pug.Runtime
                 htmlWriter.WriteValuelessAttribute(name);
             else
                 htmlWriter.WriteAttributeString(name, name);
+        }
+
+        private static void AddOrReplaceAttribute(KeyedList<string, AttributeItem> resolvedAttributes, AttributeItem attribute)
+        {
+            if (attribute.Name is c_class or c_style)
+                return;
+
+            resolvedAttributes.Remove(attribute.Name!);
+            resolvedAttributes.Add(attribute);
         }
         #endregion
 
@@ -226,10 +243,6 @@ namespace Pug.Runtime
             /// <returns><paramref name="htmlWriter"/>.</returns>
             public HtmlWriter WriteAttributes(bool terse, params IReadOnlyList<AttributeItem> attributes)
             {
-                const string
-                    c_class = "class",
-                    c_style = "style";
-
                 WriteMergedAttribute(htmlWriter, attributes, c_class, false, terse, WriteClassValues);
                 WriteMergedAttribute(htmlWriter, attributes, c_style, true, terse, WriteStyleValues);
 
@@ -237,9 +250,11 @@ namespace Pug.Runtime
 
                 for (int i = 0; i < attributes.Count; i++)
                 {
-                    if (attributes[i].Flags.HasFlag(AttributeItemFlags.Spread))
+                    AttributeItem attribute = attributes[i];
+
+                    if (attribute.Flags.HasFlag(AttributeItemFlags.Spread))
                     {
-                        IDictionary spread = (IDictionary) attributes[i].Value!;
+                        IDictionary spread = (IDictionary) attribute.Value!;
 
                         foreach (DictionaryEntry entry in spread)
                             AddOrReplaceAttribute
@@ -249,14 +264,14 @@ namespace Pug.Runtime
                                 (
                                     Stringify(entry.Key),
                                     entry.Value,
-                                    attributes[i].Flags.HasFlag(AttributeItemFlags.MustEscape)
+                                    attribute.Flags.HasFlag(AttributeItemFlags.MustEscape)
                                 )
                             );
 
                         continue;
                     }
 
-                    AddOrReplaceAttribute(resolvedAttributes, attributes[i]);
+                    AddOrReplaceAttribute(resolvedAttributes, attribute);
                 }
 
                 for (int i = 0; i < resolvedAttributes.Count; i++)
@@ -299,15 +314,6 @@ namespace Pug.Runtime
                 }
 
                 return htmlWriter;
-
-                static void AddOrReplaceAttribute(KeyedList<string, AttributeItem> resolvedAttributes, AttributeItem attribute)
-                {
-                    if (attribute.Name is c_class or c_style)
-                        return;
-
-                    resolvedAttributes.Remove(attribute.Name!);
-                    resolvedAttributes.Add(attribute);
-                }
             }
 
             /// <summary>
@@ -318,7 +324,10 @@ namespace Pug.Runtime
             public HtmlWriter WriteContent(params IReadOnlyList<object?> values)
             {
                 for (int i = 0; i < values.Count; i++)
-                    htmlWriter.WriteString(Stringify(values[i]));
+                    htmlWriter.WriteString
+                    (
+                        Stringify(values[i])
+                    );
 
                 return htmlWriter;
             }
@@ -331,7 +340,10 @@ namespace Pug.Runtime
             public HtmlWriter WriteTrustedContent(params IReadOnlyList<object?> values)
             {
                 for (int i = 0; i < values.Count; i++)
-                    htmlWriter.WriteRaw(Stringify(values[i]));
+                    htmlWriter.WriteRaw
+                    (
+                        Stringify(values[i])
+                    );
 
                 return htmlWriter;
             }
