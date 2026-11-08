@@ -26,11 +26,19 @@ namespace Pug.ASTLowerer
     /// </summary>
     /// <param name="DataType">The template data type used by the generated render method.</param>
     /// <param name="GeneratedTypeName">The collision-resistant generated holder type name.</param>
-    /// <param name="DataProperties">The public readable instance properties available to generated template code.</param>
+    /// <param name="DataProperties">The public readable instance properties, with optional receiver cast types and property types.</param>
     /// <param name="CodeGeneration">The code-generation options snapshot.</param>
     /// <param name="RequiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
     /// <param name="TemplatePath">The normalized logical template path, or <see langword="null"/> for an anonymous template.</param>
-    internal sealed record LoweringRequest(TypeSyntax DataType, string GeneratedTypeName, IReadOnlyDictionary<string, TypeSyntax> DataProperties, CodeGenerationOptions CodeGeneration, bool RequiresSerializableOutput, string? TemplatePath)
+    internal sealed record LoweringRequest
+    (
+        TypeSyntax DataType,
+        string GeneratedTypeName,
+        IReadOnlyDictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> DataProperties,
+        CodeGenerationOptions CodeGeneration,
+        bool RequiresSerializableOutput,
+        string? TemplatePath
+    )
     {
         #region Private
         private const string c_generatedTypePrefix = "Template_";
@@ -62,6 +70,11 @@ namespace Pug.ASTLowerer
         #endregion
 
         /// <summary>
+        /// Gets whether the runtime render method needs a private signature for a non-public model type.
+        /// </summary>
+        public bool PrivateRenderMethod { get; private init; }
+
+        /// <summary>
         /// Creates a runtime request for a reflection-backed data type and registers it for compilation.
         /// </summary>
         /// <param name="dataType">The reflection-backed template data type.</param>
@@ -69,12 +82,21 @@ namespace Pug.ASTLowerer
         /// <param name="dependencyCollector">The collector for runtime compilation dependencies.</param>
         /// <param name="requiresSerializableOutput">Whether the lowered tree must round-trip through generated C# text.</param>
         /// <param name="codeGenerationOptions">The code-generation options, or <see langword="null"/> to use the defaults.</param>
+        /// <param name="ignoreAccessibility">Whether runtime compilation bypasses normal accessibility checks.</param>
         /// <remarks>
         /// A template with a non-empty logical path produces a deterministic generated type name. Otherwise a random name
         /// is created because anonymous runtime templates have no stable identity. The physical file path is not part of
         /// the identity because it may differ between machines.
         /// </remarks>
-        public static LoweringRequest CreateForRuntime(Type dataType, string? templatePath, DependencyCollector dependencyCollector, bool requiresSerializableOutput = false, CodeGenerationOptions? codeGenerationOptions = null)
+        public static LoweringRequest CreateForRuntime
+        (
+            Type dataType,
+            string? templatePath,
+            DependencyCollector dependencyCollector,
+            bool requiresSerializableOutput = false,
+            CodeGenerationOptions? codeGenerationOptions = null,
+            bool ignoreAccessibility = false
+        )
         {
             TypeSyntax dataTypeSyntax = CreateType(dependencyCollector, dataType);
 
@@ -82,26 +104,51 @@ namespace Pug.ASTLowerer
                 ? NormalizeTemplatePath(templatePath)
                 : null;
 
+            Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> dataProperties = new(StringComparer.Ordinal);
+            foreach (PropertyInfo property in dataType.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if
+                (
+                    property.GetMethod is not { IsPublic: true } ||
+                    property.GetIndexParameters().Length != 0 ||
+                    dataProperties.ContainsKey(property.Name)
+                )
+                    continue;
+
+                TypeSyntax
+                    propertyType = CreateType(dependencyCollector, property.PropertyType),
+                    receiverType = null!;
+
+                // With accessibility checks bypassed, Model.Caption can bind to a private member even though
+                // reflection selected the inherited public property. For example:
+                //
+                // class BaseModel { public string Caption => "Public"; }
+                // class Model : BaseModel { private new int Caption => 42; }
+                //
+                // Cast the receiver so the template local still reads the public property:
+                //
+                // string Caption = ((BaseModel)request.Model).Caption;
+
+                if (ignoreAccessibility && property.DeclaringType is { } declaringType && declaringType != dataType)
+                    receiverType = CreateType(dependencyCollector, declaringType);
+
+                dataProperties.Add(property.Name, (receiverType, propertyType));
+            }
+
             return new LoweringRequest
             (
                 dataTypeSyntax,
                 templatePath is not null
                     ? CreateDeterministicGeneratedTypeName(templatePath, dataTypeSyntax)
                     : CreateRandomGeneratedTypeName(),
-                dataType
-                    .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                    .Where(static property => property.GetMethod is { IsPublic: true } && property.GetIndexParameters().Length is 0)
-                    .GroupBy(static property => property.Name, StringComparer.Ordinal)
-                    .ToDictionary
-                    (
-                        static group => group.Key,
-                        group => CreateType(dependencyCollector, group.First().PropertyType),
-                        StringComparer.Ordinal
-                    ),
+                dataProperties,
                 codeGenerationOptions ?? CodeGenerationOptions.Default,
                 requiresSerializableOutput,
                 templatePath
-            );
+            )
+            {
+                PrivateRenderMethod = ignoreAccessibility && !dataType.IsVisible
+            };
         }
 
         /// <summary>
@@ -127,7 +174,7 @@ namespace Pug.ASTLowerer
                 dataType.GetProperties().ToDictionary
                 (
                     static property => property.Name,
-                    static property => ParseType(property.Type),
+                    static property => ((TypeSyntax?) null, ParseType(property.Type)),
                     StringComparer.Ordinal
                 ),
                 codeGenerationOptions ?? CodeGenerationOptions.Default,

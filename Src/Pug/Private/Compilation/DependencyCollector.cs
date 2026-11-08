@@ -93,6 +93,11 @@ namespace Pug.Compilation
         public IEnumerable<Type> Types => _types;
 
         /// <summary>
+        /// Gets the simple names of the selected compilation references.
+        /// </summary>
+        public IEnumerable<string> AssemblyNames => _referencesBySimpleName.Keys;
+
+        /// <summary>
         /// Gets the Roslyn metadata references selected for this compilation, resolving entries as they are enumerated.
         /// </summary>
         public IEnumerable<MetadataReference> MetadataReferences

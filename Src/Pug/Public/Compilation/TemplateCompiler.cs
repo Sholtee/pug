@@ -55,10 +55,13 @@ namespace Pug.Compilation
     /// Creates a compiler with a snapshot of the supplied settings.
     /// </remarks>
     /// <param name="options">Compilation settings.</param>
+    /// <exception cref="NotSupportedException">Accessibility bypass was requested, but the loaded C# compiler does not support it.</exception>
     public sealed class TemplateCompiler(CompilationOptions options)
     {
         #region Private
         private readonly AssemblyReferenceProvider _assemblyReferenceProvider = new(options.AssemblyLoader);
+
+        private readonly CSharpCompilationOptions _compilationOptions = Compiler.CreateOptions(options.IgnoreAccessibility);
 
         private readonly TemplateCompositionCache _compositionCache = new();
 
@@ -70,13 +73,11 @@ namespace Pug.Compilation
             SourceDocument? document,
             DiagnosticBag diagnostics,
             [NotNullWhen(true)] out CSharpCompilation? compilation,
+            [NotNullWhen(true)] out DependencyCollector? dependencyCollector,
             [NotNullWhen(true)] out LoweringRequest? request,
             CancellationToken cancellationToken
         ) where TModel : notnull
         {
-            compilation = null;
-            request = null;
-
             ComposedTemplate composition = TemplateComposer.Compose
             (
                 document,
@@ -89,9 +90,15 @@ namespace Pug.Compilation
             );
 
             if (composition.Tokens is null || !Parser.TryParse(composition, diagnostics, out Document? parsed, cancellationToken))
-                return false;
+            {
+                compilation = null;
+                dependencyCollector = null;
+                request = null;
 
-            DependencyCollector dependencyCollector = new(_assemblyReferenceProvider);
+                return false;
+            }
+
+            dependencyCollector = new DependencyCollector(_assemblyReferenceProvider);
 
             foreach (Assembly reference in Options.References)
                 dependencyCollector.AddAssembly(reference);
@@ -101,7 +108,8 @@ namespace Pug.Compilation
                 typeof(TModel),
                 document?.Name,
                 dependencyCollector,
-                codeGenerationOptions: Options.CodeGeneration
+                codeGenerationOptions: Options.CodeGeneration,
+                ignoreAccessibility: Options.IgnoreAccessibility
             );
 
             CompilationUnitSyntax unit = DocumentLowerer.Default.Lower(parsed, request, dependencyCollector, cancellationToken);
@@ -111,8 +119,10 @@ namespace Pug.Compilation
                 unit,
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 dependencyCollector.MetadataReferences,
-                _parseOptions
+                _parseOptions,
+                _compilationOptions
             );
+
             return true;
         }
         #endregion
@@ -125,7 +135,7 @@ namespace Pug.Compilation
         /// <summary>
         /// Compiles a template reader into a strongly typed renderer.
         /// </summary>
-        /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+        /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
         /// <param name="source">The template reader, read from its current position and left open.</param>
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -139,10 +149,25 @@ namespace Pug.Compilation
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
 
-            DiagnosticBag diagnostics = new();
+            DiagnosticBag diagnostics = [];
 
-            if (!TryPrepare<TModel>(source, document, diagnostics, out CSharpCompilation? compilation, out LoweringRequest? request, cancellationToken))
+            if
+            (
+                !TryPrepare<TModel>
+                (
+                    source,
+                    document,
+                    diagnostics,
+                    out CSharpCompilation? compilation,
+                    out DependencyCollector? dependencyCollector,
+                    out LoweringRequest? request,
+                    cancellationToken
+                )
+            )
                 return new CompilationResult<TModel>(diagnostics, null);
+
+            if (Options.IgnoreAccessibility)
+                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _parseOptions);
 
             Assembly assembly;
 
@@ -179,7 +204,7 @@ namespace Pug.Compilation
         /// <summary>
         /// Checks a template reader, including C# binding, without emitting or loading a template assembly.
         /// </summary>
-        /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+        /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
         /// <param name="source">The template reader, read from its current position and left open.</param>
         /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
         /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -193,9 +218,21 @@ namespace Pug.Compilation
             if (source is null)
                 throw new ArgumentNullException(nameof(source));
 
-            DiagnosticBag diagnostics = new();
+            DiagnosticBag diagnostics = [];
 
-            if (TryPrepare<TModel>(source, document, diagnostics, out CSharpCompilation? compilation, out _, cancellationToken))
+            if
+            (
+                TryPrepare<TModel>
+                (
+                    source,
+                    document,
+                    diagnostics,
+                    out CSharpCompilation? compilation,
+                    out _,
+                    out _,
+                    cancellationToken
+                )
+            )
                 Compiler.GetDiagnostics(compilation, diagnostics, cancellationToken);
 
             return new TemplateDiagnostics(diagnostics);
