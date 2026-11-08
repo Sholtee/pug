@@ -13,7 +13,7 @@ namespace Pug.Tests
     internal sealed class KeyedListTests
     {
         [Test]
-        public static void IndexOfKey_ShouldUseProjectedKeyAndPreserveInsertionOrder()
+        public static void KeyedLookup_ShouldUseProjectedKeyAndPreserveInsertionOrder()
         {
             KeyedList<string, (string Key, int Value)> list = new(static item => item.Key)
             {
@@ -25,7 +25,7 @@ namespace Pug.Tests
             (
                 () =>
                 {
-                    Assert.That(list.IndexOfKey("First"), Is.EqualTo(1));
+                    Assert.That(list[1], Is.EqualTo(("First", 1)));
                     Assert.That(list["First"], Is.EqualTo(("First", 1)));
                     Assert.That(list[0], Is.EqualTo(("Second", 2)));
                 }
@@ -33,11 +33,11 @@ namespace Pug.Tests
         }
 
         [Test]
-        public static void IndexOfKey_ShouldUseSuppliedComparer()
+        public static void KeyedLookup_ShouldUseSuppliedComparer()
         {
             KeyedList<string, string> list = new(static item => item, StringComparer.OrdinalIgnoreCase) { "Page.pug" };
 
-            Assert.That(list.IndexOfKey("PAGE.PUG"), Is.Zero);
+            Assert.That(list["PAGE.PUG"], Is.EqualTo("Page.pug"));
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace Pug.Tests
                 () =>
                 {
                     Assert.That(list.Contains("Child.pug"), Is.False);
-                    Assert.That(list.IndexOfKey("Leaf.pug"), Is.EqualTo(1));
+                    Assert.That(list["Leaf.pug"], Is.EqualTo("Leaf.pug"));
                     Assert.That(list, Is.EqualTo((string[]) ["Entry.pug", "Leaf.pug"]));
                 }
             );

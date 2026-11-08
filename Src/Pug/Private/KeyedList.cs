@@ -15,7 +15,5 @@ namespace Pug
     internal sealed class KeyedList<TKey, TItem>(Func<TItem, TKey> getKeyForItem, IEqualityComparer<TKey>? comparer = null) : KeyedCollection<TKey, TItem>(comparer, dictionaryCreationThreshold: 0) where TKey : notnull
     {
         protected override TKey GetKeyForItem(TItem item) => getKeyForItem(item);
-
-        public int IndexOfKey(TKey key) => IndexOf(this[key]);
     }
 }
