@@ -41,8 +41,6 @@ namespace Pug.Compilation.Tests
                     parseOptions
                 );
 
-            SyntaxTree accessTree = result.SyntaxTrees.Last();
-
             Assert.Multiple
             (
                 () =>
@@ -55,7 +53,7 @@ namespace Pug.Compilation.Tests
                     AssertCode
                     (
                         nameof(AddTo_ShouldKeepAttributeDefinitionWithGrantsInOneAdditionalTree),
-                        [accessTree.GetRoot()]
+                        [result.SyntaxTrees.Last().GetRoot()]
                     );
                 }
             );
