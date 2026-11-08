@@ -32,7 +32,7 @@ pug/
 |       |   |   `-- Slots/                 Snapshot ranges and composition operations
 |       |   |-- Lexer/                     Lexer orchestration, modes, state, and token rules
 |       |   |-- Parser/                    Parser design and implementation
-|       |   |-- Polyfills/                 Internal compiler compatibility types for .NET Standard
+|       |   |-- Polyfills/                 Language support and runtime compatibility types
 |       |   |-- Runtime/                   Runtime helper implementations
 |       |   `-- SourceGeneration/          Compile-time template generation and catalog emission
 |       |-- Properties/                    Shared project resources
@@ -50,6 +50,7 @@ pug/
         |   `-- Rules/                     Concrete lowering rule tests
         |-- CodeAnalysis/                  Shared Roslyn helper tests
         |-- Compilation/                   Generated-code compilation, runtime compilation, and reference collection tests
+        |   |-- CSharpFiles/               Expected generated C# snapshots
         |   `-- PugFiles/
         |       `-- SourceMapping/         Source-mapping inputs and expected diagnostic snapshots
         |-- Composition/                   Template source composition tests
