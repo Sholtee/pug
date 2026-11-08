@@ -1,0 +1,12 @@
+{
+  "LanguageVersion": "12.0",
+  "IsLexerError": true,
+  "Diagnostics": [
+    {
+      "Code": "CS9202",
+      "Document": "LanguageVersionEscapeStatement.pug",
+      "Line": 2,
+      "Column": 18
+    }
+  ]
+}
