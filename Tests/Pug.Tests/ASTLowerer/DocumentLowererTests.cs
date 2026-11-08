@@ -38,15 +38,19 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ReflectionDataTypeShouldCreateRuntimeScaffolding()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
-            (
-                new Document([], Block.Empty, null),
-                request,
-                dependencyCollector
-            );
-            ParameterSyntax renderRequest = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[0];
+            ParameterSyntax renderRequest = DocumentLowerer
+                .Default
+                .Lower
+                (
+                    new Document([], Block.Empty, null),
+                    LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
+                    dependencyCollector
+                )
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single()
+                .ParameterList.Parameters[0];
 
             Assert.That
             (
@@ -59,12 +63,11 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_ShouldCollectRuntimeScaffoldingDependencies()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(object), null, dependencyCollector);
 
             _ = DocumentLowerer.Default.Lower
             (
                 new Document([], Block.Empty, null),
-                request,
+                LoweringRequest.CreateForRuntime(typeof(object), null, dependencyCollector),
                 dependencyCollector
             );
 
@@ -83,15 +86,17 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_SourceGenerationDataTypeShouldCreateRuntimeScaffolding()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
-            (
-                new Document([], new Block(), null),
-                request
-            );
-
-            ParameterSyntax renderRequest = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().ParameterList.Parameters[0];
+            ParameterSyntax renderRequest = DocumentLowerer
+                .Default
+                .Lower
+                (
+                    new Document([], new Block(), null),
+                    LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                )
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single()
+                .ParameterList.Parameters[0];
 
             Assert.That
             (
@@ -104,17 +109,17 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_AnonymousRuntimeTemplateShouldOmitTemplateSourceMetadata()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
 
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
-            (
-                new Document([], new Block(), null),
-                request,
-                dependencyCollector
-            );
             string[] attributes =
             [
-                .. result
+                .. DocumentLowerer
+                    .Default
+                    .Lower
+                    (
+                        new Document([], new Block(), null),
+                        LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
+                        dependencyCollector
+                    )
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
                     .Single()
@@ -130,16 +135,15 @@ namespace Pug.ASTLowerer.Tests
         public void Lower_RuntimeDataPropertiesShouldCreateLocals()
         {
             DependencyCollector dependencyCollector = new(new AssemblyReferenceProvider());
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector);
-            Document document = new
-            (
-                [],
-                new Block(),
-                null
-            );
 
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request, dependencyCollector);
-            LocalDeclarationStatementSyntax propertyLocal = result
+            LocalDeclarationStatementSyntax propertyLocal = DocumentLowerer
+                .Default
+                .Lower
+                (
+                    new Document([], new Block(), null),
+                    LoweringRequest.CreateForRuntime(typeof(Data), null, dependencyCollector),
+                    dependencyCollector
+                )
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
@@ -161,16 +165,13 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_SourceGenerationDataPropertiesShouldCreateLocals()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
-            Document document = new
-            (
-                [],
-                new Block(),
-                null
-            );
-
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request);
-            LocalDeclarationStatementSyntax propertyLocal = result
+            LocalDeclarationStatementSyntax propertyLocal = DocumentLowerer
+                .Default
+                .Lower
+                (
+                    new Document([], new Block(), null),
+                    LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                )
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
                 .Single()
@@ -190,31 +191,74 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
+        public void Lower_DataPropertiesShouldUseTheirReceiverTypes()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug") with
+            {
+                DataProperties = new Dictionary<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)>
+                {
+                    ["Title"] = (ParseTypeName("global::Example.BaseData<string>"), ParseTypeName("string")),
+                    ["Count"] = (null, ParseTypeName("int"))
+                }
+            };
+
+            IEnumerable<LocalDeclarationStatementSyntax> propertyLocals = DocumentLowerer
+                .Default
+                .Lower
+                (
+                    new Document([], Block.Empty, null),
+                    request
+                )
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single()
+                .Body!
+                .Statements
+                .OfType<LocalDeclarationStatementSyntax>()
+                .Where
+                (
+                    local => request.DataProperties.ContainsKey(local.Declaration.Variables.Single().Identifier.ValueText)
+                );
+
+            AssertCode(nameof(Lower_DataPropertiesShouldUseTheirReceiverTypes), propertyLocals);
+        }
+
+        [Test]
         public void Lower_CustomInternalVariableNamePrefixShouldApplyToScaffolding()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration
-            (
-                SourceTypes.PageData,
-                "Views/Page.pug",
-                new CodeGenerationOptions
-                {
-                    InternalVariableNamePrefix = "_custom_"
-                }
-            );
-
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower
-            (
-                new Document([], new Block(), null),
-                request
-            );
-            MethodDeclarationSyntax renderMethod = result.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
-            LocalDeclarationStatementSyntax htmlWriter = renderMethod.Body!.Statements.OfType<LocalDeclarationStatementSyntax>().Single(static local => local.UsingKeyword.RawKind != 0);
-            LocalDeclarationStatementSyntax propertyLocal = renderMethod.Body.Statements
-                .OfType<LocalDeclarationStatementSyntax>()
-                .Single
+            MethodDeclarationSyntax renderMethod = DocumentLowerer
+                .Default
+                .Lower
                 (
-                    static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
-                );
+                    new Document([], new Block(), null),
+                    LoweringRequest.CreateForSourceGeneration
+                    (
+                        SourceTypes.PageData,
+                        "Views/Page.pug",
+                        new CodeGenerationOptions
+                        {
+                            InternalVariableNamePrefix = "_custom_"
+                        }
+                    )
+                )
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single();
+
+            LocalDeclarationStatementSyntax
+                htmlWriter = renderMethod
+                    .Body!
+                    .Statements
+                    .OfType<LocalDeclarationStatementSyntax>()
+                    .Single(static local => local.UsingKeyword.RawKind != 0),
+                propertyLocal = renderMethod
+                    .Body
+                    .Statements
+                    .OfType<LocalDeclarationStatementSyntax>()
+                    .Single
+                    (
+                        static local => local.Declaration.Variables.Single().Identifier.ValueText == "Title"
+                    );
 
             Assert.Multiple(() =>
             {
@@ -230,7 +274,6 @@ namespace Pug.ASTLowerer.Tests
         [Test]
         public void Lower_ShouldCreateDocumentScaffoldingAndLowerBody()
         {
-            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
             Document document = new
             (
                 [ParseName("System"), ParseName("System.Linq")],
@@ -238,9 +281,17 @@ namespace Pug.ASTLowerer.Tests
                 DocType.Html
             );
 
-            CompilationUnitSyntax result = DocumentLowerer.Default.Lower(document, request);
-
-            AssertCode(nameof(Lower_ShouldCreateDocumentScaffoldingAndLowerBody), [result]);
+            AssertCode
+            (
+                nameof(Lower_ShouldCreateDocumentScaffoldingAndLowerBody),
+                [
+                    DocumentLowerer.Default.Lower
+                    (
+                        document,
+                        LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug")
+                    )
+                ]
+            );
         }
 
         [Test]
