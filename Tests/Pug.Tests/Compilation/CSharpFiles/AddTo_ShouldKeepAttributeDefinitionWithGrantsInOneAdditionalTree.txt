@@ -1,0 +1,14 @@
+[assembly: global::System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute("First.Reference"), global::System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute("Second.Reference")]
+namespace System.Runtime.CompilerServices
+{
+    [global::System.AttributeUsage(global::System.AttributeTargets.Assembly, AllowMultiple = true)]
+    internal sealed class IgnoresAccessChecksToAttribute : global::System.Attribute
+    {
+        public IgnoresAccessChecksToAttribute(string assemblyName)
+        {
+            AssemblyName = assemblyName;
+        }
+
+        public string AssemblyName { get; }
+    }
+}
