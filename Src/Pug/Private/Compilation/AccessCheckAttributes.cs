@@ -49,9 +49,12 @@ namespace Pug.Compilation
 
         private static NameSyntax CreateAttributeName()
         {
-            NamespaceDeclarationSyntax attributeNamespace = (NamespaceDeclarationSyntax) s_declaration.Members.Single();
+            NamespaceDeclarationSyntax attributeNamespace = (NamespaceDeclarationSyntax) s_declaration
+                .Members
+                .Single();
 
-            IdentifierNameSyntax root = attributeNamespace.Name
+            IdentifierNameSyntax root = attributeNamespace
+                .Name
                 .DescendantNodesAndSelf()
                 .OfType<IdentifierNameSyntax>()
                 .First();
