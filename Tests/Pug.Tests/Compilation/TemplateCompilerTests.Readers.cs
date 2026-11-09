@@ -25,7 +25,7 @@ namespace Pug.Compilation.Tests
                 _ = diagnosticsOnly switch
                 {
                     true => compiler.GetDiagnostics<EmptyModel>((TextReader) null!),
-                    _ => compiler.Compile<EmptyModel>((TextReader) null!)
+                    false => compiler.Compile<EmptyModel>((TextReader) null!)
                 };
             })!;
 
@@ -43,7 +43,7 @@ namespace Pug.Compilation.Tests
             TemplateDiagnostics result = diagnosticsOnly switch
             {
                 true => compiler.GetDiagnostics<EmptyModel>(source),
-                _ => compiler.Compile<EmptyModel>(source)
+                false => compiler.Compile<EmptyModel>(source)
             };
 
             Assert.Multiple(() =>
