@@ -122,6 +122,18 @@ against the supplied model type, including C# member and type errors:</p>
 <pre><code class="lang-csharp">TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText&lt;PageData&gt;(&quot;h1= Title&quot;);
 </code></pre>
 <h2 id="configure-compilation">Configure compilation</h2>
+<h3 id="c-language-version">C# language version</h3>
+<p><code>CompilationOptions.LanguageVersion</code> selects the C# version used for embedded
+expressions, statements, and runtime compilation. PUG requires C# 8.0 or newer.
+Assigning an older or unrecognized version throws <code>ArgumentException</code> immediately.</p>
+<pre><code class="lang-csharp">CompilationOptions options = new() { LanguageVersion = &quot;8.0&quot; };
+TemplateCompiler compiler = new(options);
+</code></pre>
+<p>The default is <code>latest</code>. Version numbers such as <code>8</code> and <code>8.0</code> and the
+case-insensitive names <code>default</code>, <code>latest</code>, <code>latestmajor</code>, and <code>preview</code> are
+accepted. The bundled compiler determines the versions available above the
+minimum. Source-generated templates use the consuming project's C# settings;
+that project must also support C# 8.0 or newer.</p>
 <h3 id="additional-assembly-references">Additional assembly references</h3>
 <p><code>CompilationOptions.References</code> adds assemblies available to inline C#
 expressions. It accepts loaded <code>Assembly</code> instances, so an application can use
@@ -141,6 +153,25 @@ and have physical assembly files. Their direct dependencies must also be
 loadable.</p>
 <p>Each <code>TemplateCompiler</code> caches assembly information to reduce setup work across
 compilations.</p>
+<h3 id="access-to-non-public-members">Access to non-public members</h3>
+<p>Runtime compilation and diagnostics enforce normal C# accessibility by default.
+Set <code>CompilationOptions.IgnoreAccessibility</code> to <code>true</code> to allow explicit access
+to non-public types and members in the compiler's assembly references. For example,
+if <code>PageData.Heading</code> is an internal static property that returns <code>&quot;Welcome&quot;</code>:</p>
+<pre><code class="lang-csharp">TemplateCompiler compiler = new(new CompilationOptions { IgnoreAccessibility = true });
+CompilationResult&lt;PageData&gt; page = compiler.CompileText&lt;PageData&gt;
+(
+    &quot;h1= global::Example.Models.PageData.Heading&quot;
+);
+if (page.IsSuccess)
+{
+    string html = await page.RenderDelegate.RenderStringAsync(new PageData(), RenderOptions.Default);
+    // &lt;h1&gt;Welcome&lt;/h1&gt;
+}
+</code></pre>
+<p>The model type may also be non-public. Bare model variables still come from
+public readable instance properties. Source-generated templates follow the
+consuming project's accessibility rules.</p>
 <h3 id="template-source-loading">Template source loading</h3>
 <p><code>CompilationOptions.SourceFactory</code> can replace filesystem reads for entry
 files, includes, and inherited templates. Supplied source documents retain

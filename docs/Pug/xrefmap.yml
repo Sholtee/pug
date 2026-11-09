@@ -175,6 +175,18 @@ references:
   commentId: Overload:Pug.Compilation.CompilationOptions.Default
   fullName: Pug.Compilation.CompilationOptions.Default
   nameWithType: CompilationOptions.Default
+- uid: Pug.Compilation.CompilationOptions.IgnoreAccessibility
+  name: IgnoreAccessibility
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_IgnoreAccessibility
+  commentId: P:Pug.Compilation.CompilationOptions.IgnoreAccessibility
+  fullName: Pug.Compilation.CompilationOptions.IgnoreAccessibility
+  nameWithType: CompilationOptions.IgnoreAccessibility
+- uid: Pug.Compilation.CompilationOptions.IgnoreAccessibility*
+  name: IgnoreAccessibility
+  href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_IgnoreAccessibility_
+  commentId: Overload:Pug.Compilation.CompilationOptions.IgnoreAccessibility
+  fullName: Pug.Compilation.CompilationOptions.IgnoreAccessibility
+  nameWithType: CompilationOptions.IgnoreAccessibility
 - uid: Pug.Compilation.CompilationOptions.LanguageVersion
   name: LanguageVersion
   href: api/Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_LanguageVersion

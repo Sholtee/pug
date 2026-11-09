@@ -254,6 +254,12 @@ Use <a class="xref" href="Pug.EmptyModel.html">EmptyModel</a> for templates that
 Use source-generated templates when dynamic code generation is unavailable.</p>
 </div>
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></dt>
+    <dd><p>Accessibility bypass was requested, but the loaded C# compiler does not support it.</p>
+</dd>
+  </dl>
 
 
 
@@ -290,6 +296,12 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></dt>
+    <dd><p>Accessibility bypass was requested, but the loaded C# compiler does not support it.</p>
+</dd>
+  </dl>
 
 
 
@@ -335,7 +347,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
     <dt><code>TModel</code></dt>
-    <dd><p>The model type, which must be accessible to the generated assembly.</p>
+    <dd><p>The model type. Normal accessibility rules apply unless <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_IgnoreAccessibility">IgnoreAccessibility</a> is enabled.</p>
 </dd>
   </dl>
 
@@ -401,7 +413,7 @@ Use source-generated templates when dynamic code generation is unavailable.</p>
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">
     <dt><code>TModel</code></dt>
-    <dd><p>The model type, which must be accessible to the generated assembly.</p>
+    <dd><p>The model type. Normal accessibility rules apply unless <a class="xref" href="Pug.Compilation.CompilationOptions.html#Pug_Compilation_CompilationOptions_IgnoreAccessibility">IgnoreAccessibility</a> is enabled.</p>
 </dd>
   </dl>
 
