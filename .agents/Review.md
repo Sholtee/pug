@@ -29,7 +29,7 @@ Give the reviewer a compact brief containing:
 
 ## Review Focus
 
-Review behavior, correctness, performance, and simplification. Performance and simplification have equal priority; judge findings by their concrete impact and evidence.
+Review behavior, correctness, and simplification. Judge findings by their concrete impact and evidence.
 
 - Preserve required behavior, correctness, ownership, concurrency, compatibility, and established performance guarantees.
 - Respect explicitly accepted tradeoffs when evaluating alternatives.
@@ -47,10 +47,13 @@ Review behavior, correctness, performance, and simplification. Performance and s
 - Look for duplicated logic to consolidate.
 - Look for control flow to simplify.
 - Identify special cases or responsibility boundaries that add no value.
+- When a private helper gains a flag or conditional output, trace what each caller passes and which operation it needs. If only one caller needs that operation, check whether the caller can own it. Verify where its prerequisites are already established.
 
 Fewer lines alone are not evidence of a better design.
 
 ### Performance
+
+Do a focused performance review only when the diff materially changes the work done on an established hot path. Apply the checks below in that case. Elsewhere, flag clear regressions you notice during the regular review.
 
 - Look for performance regressions and avoidable costs in algorithms, data structures, repeated work, allocations, copying, and scaling.
 - Distinguish costs required by a feature or guarantee from avoidable overhead.

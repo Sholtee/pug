@@ -72,6 +72,23 @@ TemplateDiagnostics diagnostics = compiler.GetDiagnosticsText<PageData>("h1= Tit
 
 ## Configure compilation
 
+### C# language version
+
+`CompilationOptions.LanguageVersion` selects the C# version used for embedded
+expressions, statements, and runtime compilation. PUG requires C# 8.0 or newer.
+Assigning an older or unrecognized version throws `ArgumentException` immediately.
+
+```csharp
+CompilationOptions options = new() { LanguageVersion = "8.0" };
+TemplateCompiler compiler = new(options);
+```
+
+The default is `latest`. Version numbers such as `8` and `8.0` and the
+case-insensitive names `default`, `latest`, `latestmajor`, and `preview` are
+accepted. The bundled compiler determines the versions available above the
+minimum. Source-generated templates use the consuming project's C# settings;
+that project must also support C# 8.0 or newer.
+
 ### Additional assembly references
 
 `CompilationOptions.References` adds assemblies available to inline C#
@@ -96,6 +113,30 @@ loadable.
 
 Each `TemplateCompiler` caches assembly information to reduce setup work across
 compilations.
+
+### Access to non-public members
+
+Runtime compilation and diagnostics enforce normal C# accessibility by default.
+Set `CompilationOptions.IgnoreAccessibility` to `true` to allow explicit access
+to non-public types and members in the compiler's assembly references. For example,
+if `PageData.Heading` is an internal static property that returns `"Welcome"`:
+
+```csharp
+TemplateCompiler compiler = new(new CompilationOptions { IgnoreAccessibility = true });
+CompilationResult<PageData> page = compiler.CompileText<PageData>
+(
+    "h1= global::Example.Models.PageData.Heading"
+);
+if (page.IsSuccess)
+{
+    string html = await page.RenderDelegate.RenderStringAsync(new PageData(), RenderOptions.Default);
+    // <h1>Welcome</h1>
+}
+```
+
+The model type may also be non-public. Bare model variables still come from
+public readable instance properties. Source-generated templates follow the
+consuming project's accessibility rules.
 
 ### Template source loading
 

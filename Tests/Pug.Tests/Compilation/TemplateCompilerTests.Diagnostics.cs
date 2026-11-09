@@ -287,7 +287,7 @@ namespace Pug.Compilation.Tests
         // Generated code disables warnings; restore CS0219 so the unused local produces a warning.
         // Successful compilation must retain that warning and still provide a usable renderer.
         [Test]
-        public static async Task CompileText_ShouldExposeRendererWhenWarningsAllowSuccess()
+        public static async Task Compile_ShouldExposeRendererWhenWarningsAllowSuccess()
         {
             CompilationResult<EmptyModel> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 
@@ -317,9 +317,46 @@ namespace Pug.Compilation.Tests
             });
         }
 
+        [Test]
+        public static void TemplateChecking_ShouldRejectExplicitInternalAccessByDefault([Values] bool diagnosticsOnly)
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { References = [typeof(TemplateData).Assembly] };
+            TemplateCompiler compiler = new(options);
+
+            TemplateDiagnostics result = diagnosticsOnly ? compiler.GetDiagnosticsText<EmptyModel>(c_explicitInternalMember) : compiler.CompileText<EmptyModel>(c_explicitInternalMember);
+
+            Assert.That(result.IsSuccess, Is.False);
+        }
+
+        [Test]
+        public static void GetDiagnostics_ShouldAcceptExplicitPrivateAccessWhenEnabled()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { IgnoreAccessibility = true };
+            TemplateCompiler compiler = new(options);
+
+            TemplateDiagnostics result = compiler.GetDiagnosticsText<InaccessibleModel>(c_explicitPrivateAccess);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+        }
+
+        [Test]
+        public static void GetDiagnostics_ShouldExcludePrivatePropertiesFromBareModelVariables()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { IgnoreAccessibility = true };
+            TemplateCompiler compiler = new(options);
+
+            TemplateDiagnostics result = compiler.GetDiagnosticsText<InaccessibleModel>("p= PrivateCaption");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0103"));
+            });
+        }
+
         // Missing is not defined on TemplateData, so CS0103 must accompany a failed result with no typed renderer.
         [Test]
-        public static void CompileText_ShouldRemoveTypedRendererOnBindingFailure()
+        public static void Compile_ShouldRemoveTypedRendererOnBindingFailure()
         {
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= Missing");
 
@@ -334,7 +371,7 @@ namespace Pug.Compilation.Tests
         // Generated code disables warnings; restore CS0219 to make the unused local observable
         // and verify that a successful diagnostics result still includes the warning.
         [Test]
-        public static void GetDiagnosticsText_ShouldKeepWarningsOnSuccess()
+        public static void GetDiagnostics_ShouldKeepWarningsOnSuccess()
         {
             TemplateDiagnostics result = new TemplateCompiler(TestCompilationOptions.Default).GetDiagnosticsText<EmptyModel>("-\n  #pragma warning restore CS0219\n  int unused = 1;\np Text");
 

@@ -54,13 +54,22 @@ namespace Pug.ASTLowerer
                 .RenderRequest
                 .AccessMember(nameof(RenderRequest<>.Model));
 
-            foreach (KeyValuePair<string, TypeSyntax> property in context.Request.DataProperties)
+            foreach (KeyValuePair<string, (TypeSyntax? ReceiverType, TypeSyntax PropertyType)> property in context.Request.DataProperties)
+            {
+                ExpressionSyntax receiver = model;
+                if (property.Value.ReceiverType is { } receiverType)
+                    receiver = ParenthesizedExpression
+                    (
+                        CastExpression(receiverType, model)
+                    );
+
                 yield return CreateLocal
                 (
-                    property.Value,
+                    property.Value.PropertyType,
                     Identifier(property.Key),
-                    model.AccessMember(property.Key)
+                    receiver.AccessMember(property.Key)
                 );
+            }
         }
 
         private static IfStatementSyntax CreateNullCheck(LoweringContext context, ExpressionSyntax value, string parameterName) => IfStatement
@@ -178,7 +187,8 @@ namespace Pug.ASTLowerer
             (
                 TokenList
                 (
-                    Token(SyntaxKind.PublicKeyword),
+                    // A private entry point may use a non-public model in its signature.
+                    Token(context.Request.PrivateRenderMethod ? SyntaxKind.PrivateKeyword : SyntaxKind.PublicKeyword),
                     Token(SyntaxKind.StaticKeyword),
                     Token(SyntaxKind.AsyncKeyword)
                 )

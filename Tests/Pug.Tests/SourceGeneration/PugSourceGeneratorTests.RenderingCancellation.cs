@@ -10,8 +10,6 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using Moq;
 using NUnit.Framework;
@@ -24,17 +22,21 @@ namespace Pug.SourceGeneration.Tests
         /// <summary>Compiles a generated catalog so tests invoke the actual emitted rendering delegate.</summary>
         private static AsyncRenderDelegate<EmptyModel> CreateCancellationRenderer(string template)
         {
-            CSharpCompilation compilation = CreateCompilation("[assembly: Pug.PugTemplate(\"Cancellation.pug\", \"Page\")]")
-                .WithAssemblyName($"Pug.Cancellation.{Guid.NewGuid():N}");
-            GeneratorDriver driver = CreatePugDriver
+            CreatePugDriver
             (
                 new MemoryAdditionalText
                 (
                     VirtualPath("Cancellation.pug"),
                     template
                 )
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation("[assembly: Pug.PugTemplate(\"Cancellation.pug\", \"Page\")]")
+                    .WithAssemblyName($"Pug.Cancellation.{Guid.NewGuid():N}"),
+                out Microsoft.CodeAnalysis.Compilation augmented,
+                out _
             );
-            driver.RunGeneratorsAndUpdateCompilation(compilation, out Microsoft.CodeAnalysis.Compilation augmented, out _);
             using MemoryStream assemblyStream = new();
             EmitResult emit = augmented.Emit(assemblyStream);
             Assert.That

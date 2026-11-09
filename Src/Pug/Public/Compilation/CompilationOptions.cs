@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Compilation
 {
+    using CodeAnalysis;
     using Properties;
     using CSharpLanguageVersion = LanguageVersion;
 
@@ -44,17 +45,32 @@ namespace Pug.Compilation
         /// <remarks>
         /// The default is <c>latest</c>. Accepts version numbers such as <c>9</c> or <c>9.0</c>
         /// and the case-insensitive names <c>default</c>, <c>latest</c>, <c>latestmajor</c>, and <c>preview</c>.
-        /// Supported versions depend on the compiler bundled with Pug. This setting applies to runtime compilation.
+        /// C# 8.0 is the minimum supported version. Later versions depend on the compiler bundled with Pug.
+        /// This setting applies to runtime compilation.
         /// </remarks>
         /// <example><code>CompilationOptions options = new() { LanguageVersion = "9.0" };</code></example>
-        /// <exception cref="ArgumentException">The assigned value is null or is not a recognized C# language version.</exception>
+        /// <exception cref="ArgumentException">The assigned value is null, is not a recognized C# language version, or selects a version earlier than C# 8.0.</exception>
         public string LanguageVersion
         {
             get;
             init
             {
-                if (value is null || !LanguageVersionFacts.TryParse(value, out CSharpLanguageVersion parsed))
-                    throw new ArgumentException(Resources.CompilationOptions_InvalidLanguageVersion, nameof(value));
+                if
+                (
+                    value is null ||
+                    !LanguageVersionFacts.TryParse(value, out CSharpLanguageVersion parsed) ||
+                    parsed.MapSpecifiedToEffectiveVersion() < CSharpParseOptions.Minimum.LanguageVersion
+                )
+                    throw new ArgumentException
+                    (
+                        string.Format
+                        (
+                            Resources.Culture,
+                            Resources.CompilationOptions_InvalidLanguageVersion,
+                            CSharpParseOptions.Minimum.LanguageVersion.ToDisplayString()
+                        ),
+                        nameof(value)
+                    );
 
                 field = value;
                 ParsedLanguageVersion = parsed;
@@ -76,6 +92,17 @@ namespace Pug.Compilation
         /// </summary>
         /// <remarks>A <see cref="TemplateCompiler"/> snapshots these settings when it is constructed.</remarks>
         public CodeGenerationOptions CodeGeneration { get; init; } = CodeGenerationOptions.Default;
+
+        /// <summary>
+        /// Gets whether runtime-compiled templates can explicitly access non-public types and members.
+        /// </summary>
+        /// <remarks>
+        /// The default is <see langword="false"/>. This setting applies to compilation and diagnostics queries.
+        /// Members must be present in the selected assembly metadata. Bare model variables still come from public
+        /// readable instance properties. Source-generated templates follow the consuming project's accessibility rules.
+        /// </remarks>
+        /// <example><code>CompilationOptions options = new() { IgnoreAccessibility = true };</code></example>
+        public bool IgnoreAccessibility { get; init; }
 
         /// <summary>
         /// Gets additional assemblies available to C# expressions in templates.
@@ -117,7 +144,8 @@ namespace Pug.Compilation
         /// </summary>
         /// <remarks>
         /// The default settings use <see cref="CodeGenerationOptions.Default"/>, the default compiled assembly loader,
-        /// use the latest supported C# language version, add no assembly references, and open template sources from the filesystem.
+        /// use the latest supported C# language version, enforce normal accessibility rules, add no assembly references,
+        /// and open template sources from the filesystem.
         /// </remarks>
         public static CompilationOptions Default { get; } = new();
     }

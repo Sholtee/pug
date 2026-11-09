@@ -52,31 +52,32 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ShouldCompileRuntimeHelperCallsAcrossLanguageVersions(LanguageVersion languageVersion)
         {
             CSharpParseOptions parseOptions = new(languageVersion);
-            CSharpCompilation compilation = CSharpCompilation.Create
+            GeneratorDriver driver = Run
             (
-                "Pug.Generated.LanguageVersion.Tests",
-                [
-                    CSharpSyntaxTree.ParseText
-                    (
-                        "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
-                        parseOptions,
-                        path: VirtualPath("Declaration.cs")
-                    )
-                ],
-                s_references,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-            GeneratorDriver driver = CreatePugDriver
-            (
-                new MemoryAdditionalText
+                CreatePugDriver
                 (
-                    VirtualPath("Entry.pug"),
-                    "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
+                    new MemoryAdditionalText
+                    (
+                        VirtualPath("Entry.pug"),
+                        "- string value = \"<value>\";\np(title=value) Before #{value} after !{value}"
+                    )
                 )
-            )
-            .WithUpdatedParseOptions(parseOptions);
-
-            driver = Run(driver, compilation);
+                .WithUpdatedParseOptions(parseOptions),
+                CSharpCompilation.Create
+                (
+                    "Pug.Generated.LanguageVersion.Tests",
+                    [
+                        CSharpSyntaxTree.ParseText
+                        (
+                            "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]",
+                            parseOptions,
+                            path: VirtualPath("Declaration.cs")
+                        )
+                    ],
+                    s_references,
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                )
+            );
 
             Assert.That(driver.GetRunResult().GeneratedTrees, Is.Not.Empty);
         }
@@ -88,14 +89,6 @@ namespace Pug.SourceGeneration.Tests
                 codeReader = File.OpenText(codeFile),
                 outputReader = File.OpenText(outputFile);
 
-            CSharpCompilation compilation = CSharpCompilation.Create
-            (
-                $"Pug.Generated.Consumer.{Guid.NewGuid():N}",
-                [CSharpSyntaxTree.ParseText(await codeReader.ReadToEndAsync().ConfigureAwait(false), path: codeFile)],
-                s_references,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-
             GeneratorDriver driver = CreatePugDriver
             (
                 [
@@ -104,11 +97,16 @@ namespace Pug.SourceGeneration.Tests
                         .OrderBy(static path => path, StringComparer.Ordinal)
                         .Select(static path => new FileAdditionalText(path))
                 ]
-            );
-
-            driver = driver.RunGeneratorsAndUpdateCompilation
+            )
+            .RunGeneratorsAndUpdateCompilation
             (
-                compilation,
+                CSharpCompilation.Create
+                (
+                    $"Pug.Generated.Consumer.{Guid.NewGuid():N}",
+                    [CSharpSyntaxTree.ParseText(await codeReader.ReadToEndAsync().ConfigureAwait(false), path: codeFile)],
+                    s_references,
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ),
                 out Microsoft.CodeAnalysis.Compilation? augmented,
                 out ImmutableArray<RoslynDiagnostic> diagnostics
             );

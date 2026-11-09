@@ -256,6 +256,9 @@
     <value>Template export '{0}' is already declared.</value>
   </data>
   <data name="CompilationOptions_InvalidLanguageVersion" xml:space="preserve">
-    <value>Unrecognized C# language version.</value>
+    <value>Unrecognized or unsupported C# language version. C# {0} or newer is required.</value>
+  </data>
+  <data name="Compiler_AccessibilityBypassUnavailable" xml:space="preserve">
+    <value>The loaded Roslyn compiler does not support the accessibility bypass required by IgnoreAccessibility.</value>
   </data>
 </root>

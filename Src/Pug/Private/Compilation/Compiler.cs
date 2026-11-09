@@ -3,8 +3,10 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -17,12 +19,14 @@ using RoslynDiagnostic = Microsoft.CodeAnalysis.Diagnostic;
 namespace Pug.Compilation
 {
     using CodeAnalysis;
+    using Properties;
 
     /// <summary>
     /// Compiles Roslyn syntax trees into managed assemblies.
     /// </summary>
     internal static class Compiler
     {
+        #region Private
         private static void AddDiagnostics(IEnumerable<RoslynDiagnostic> source, DiagnosticBag diagnostics)
         {
             foreach (RoslynDiagnostic diagnostic in source)
@@ -42,11 +46,52 @@ namespace Pug.Compilation
                 );
             }
         }
+        #endregion
+
+        /// <summary>
+        /// Creates release library options, enabling Roslyn's internal accessibility bypass on request.
+        /// </summary>
+        public static CSharpCompilationOptions CreateOptions(bool ignoreAccessibility)
+        {
+            CSharpCompilationOptions options = new
+            (
+                OutputKind.DynamicallyLinkedLibrary,
+                optimizationLevel: OptimizationLevel.Release,
+                metadataImportOptions: ignoreAccessibility ? MetadataImportOptions.All : MetadataImportOptions.Public
+            );
+
+            if (ignoreAccessibility)
+            {
+                const string c_ignoreAccessibilityFlag = "IgnoreAccessibility";
+
+                if
+                (
+                    typeof(CSharpCompilationOptions).GetProperty("TopLevelBinderFlags", BindingFlags.Instance | BindingFlags.NonPublic) is not { SetMethod: not null, PropertyType.IsEnum: true } flags ||
+                    !Enum.IsDefined(flags.PropertyType, c_ignoreAccessibilityFlag)
+                )
+                    throw new NotSupportedException(Resources.Compiler_AccessibilityBypassUnavailable);
+
+                flags.SetValue
+                (
+                    options,
+                    Enum.Parse(flags.PropertyType, c_ignoreAccessibilityFlag)
+                );
+            }
+
+            return options;
+        }
 
         /// <summary>
         /// Creates the C# compilation shared by diagnostics queries and emission.
         /// </summary>
-        public static CSharpCompilation CreateCompilation(CompilationUnitSyntax compilationUnit, string assemblyName, IEnumerable<MetadataReference> references, CSharpParseOptions? parseOptions) => CSharpCompilation.Create
+        public static CSharpCompilation CreateCompilation
+        (
+            CompilationUnitSyntax compilationUnit,
+            string assemblyName,
+            IEnumerable<MetadataReference> references,
+            CSharpParseOptions? parseOptions,
+            CSharpCompilationOptions? options = null
+        ) => CSharpCompilation.Create
         (
             assemblyName,
             [
@@ -58,11 +103,7 @@ namespace Pug.Compilation
                 )
             ],
             references,
-            new CSharpCompilationOptions
-            (
-                OutputKind.DynamicallyLinkedLibrary,
-                optimizationLevel: OptimizationLevel.Release
-            )
+            options ?? CreateOptions(ignoreAccessibility: false)
         );
 
         /// <summary>

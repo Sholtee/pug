@@ -22,8 +22,9 @@ are shared within a compiler.
 | [TemplateCompilerExtensions](../../Public/Compilation/TemplateCompilerExtensions.cs) | Adapts streams, template text, and configured entry-file sources for typed compilation and diagnostics. |
 | [TemplateDiagnostics](../../Public/Compilation/TemplateDiagnostics.cs) | Publishes an immutable diagnostic snapshot and success state. |
 | [`CompilationResult<TModel>`](../../Public/Compilation/CompilationResult.cs) | Adds a reusable render delegate to successful compilation results. |
-| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, C# language version, code generation, and loading. |
+| [CompilationOptions](../../Public/Compilation/CompilationOptions.cs) | Configures sources, references, C# language version, accessibility, code generation, and loading. |
 | [Compiler](Compiler.cs) | Creates C# compilations and translates Roslyn analysis and emission diagnostics. |
+| [AccessCheckAttributes](AccessCheckAttributes.cs) | Adds assembly-local runtime access grants when accessibility bypass is enabled. |
 | [DependencyCollector](DependencyCollector.cs) | Identifies the assembly references required by one compilation. |
 | [AssemblyReferenceProvider](AssemblyReferenceProvider.cs) | Supplies reusable assembly metadata and dependency resolution. |
 | [AssemblyReferenceEntry](AssemblyReferenceEntry.cs) | Associates an assembly's identity and location with its compilation metadata. |
@@ -56,8 +57,10 @@ through composition, parsing, lowering, and emission.
 
 `CompilationOptions.LanguageVersion` selects the C# language version for runtime
 compilation. `CompilationOptions` validates the supplied version when it is
-assigned. The default is `latest`; recognized versions and their meaning are
-determined by the bundled Roslyn dependency.
+assigned and rejects versions below the shared C# 8.0 minimum. The default is
+`latest`; recognized versions and their meaning are determined by the bundled
+Roslyn dependency. PUG-owned support declarations are parsed at the minimum,
+independently of the caller's selection.
 
 `TemplateCompiler` captures that selection as immutable C# parse options when it
 is constructed. It supplies the same options to template composition and
@@ -127,6 +130,13 @@ assembly image for the loader.
 Composition and parsing accumulate diagnostics before lowering. Failed parses
 never reach lowering or C# compilation. Both runtime operations share model-aware
 lowering, reference collection, language options, and C# compilation creation.
+
+When a compiler opts into accessibility bypass, both operations use the same
+binding policy and import non-public metadata from their selected references.
+The reference selection policy still applies. Emission carries the corresponding
+runtime access grants so the renderer can use direct member calls. Each emitted
+assembly owns its internal grant attribute; PUG exposes no attribute type to
+consumers. Source generation uses the consuming compiler's accessibility policy.
 
 Diagnostics queries collect syntax, declaration, and binding diagnostics without
 emission or assembly loading. Compilation emits directly and uses the emission

@@ -88,11 +88,20 @@ namespace Pug.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unrecognized C# language version..
+        ///   Looks up a localized string similar to Unrecognized or unsupported C# language version. C# {0} or newer is required..
         /// </summary>
         internal static string CompilationOptions_InvalidLanguageVersion {
             get {
                 return ResourceManager.GetString("CompilationOptions_InvalidLanguageVersion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The loaded Roslyn compiler does not support the accessibility bypass required by IgnoreAccessibility..
+        /// </summary>
+        internal static string Compiler_AccessibilityBypassUnavailable {
+            get {
+                return ResourceManager.GetString("Compiler_AccessibilityBypassUnavailable", resourceCulture);
             }
         }
 

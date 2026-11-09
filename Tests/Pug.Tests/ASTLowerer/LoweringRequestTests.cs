@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -16,7 +17,19 @@ namespace Pug.ASTLowerer.Tests
     [TestFixture]
     internal sealed class LoweringRequestTests
     {
+        #region Private
+        private class CaptionData
+        {
+            public string Caption { get; } = string.Empty;
+        }
+
+        private sealed class HiddenCaptionData : CaptionData
+        {
+            private new int Caption { get; } = 42;
+        }
+
         private sealed class OtherData;
+
         private sealed class TestData
         {
             private string _value = string.Empty;
@@ -31,6 +44,7 @@ namespace Pug.ASTLowerer.Tests
 
             public string this[int index] => index >= 0 ? _value : string.Empty;
         }
+        #endregion
 
         [Test]
         public void CreateForRuntime_ShouldConvertReflectionBackedType()
@@ -65,15 +79,72 @@ namespace Pug.ASTLowerer.Tests
         }
 
         [Test]
-        public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties()
+        public void CreateForRuntime_ShouldExposePublicReadableInstanceProperties([Values(false, true)] bool ignoreAccessibility)
         {
-            LoweringRequest request = LoweringRequest.CreateForRuntime(typeof(TestData), null, new DependencyCollector(new AssemblyReferenceProvider()));
+            LoweringRequest request = LoweringRequest.CreateForRuntime
+            (
+                typeof(TestData),
+                null,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                ),
+                ignoreAccessibility: ignoreAccessibility
+            );
 
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(TestData.Readable)));
-                Assert.That(request.DataProperties[nameof(TestData.Readable)].NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
+                Assert.That(request.DataProperties[nameof(TestData.Readable)].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
+                Assert.That(request.DataProperties[nameof(TestData.Readable)].ReceiverType, Is.Null);
             });
+        }
+
+        // Different property types keep the inherited public property visible to reflection despite the private name collision.
+        [TestCase(false, null)]
+        [TestCase(true, "global::Pug.ASTLowerer.Tests.LoweringRequestTests.CaptionData")]
+        public void CreateForRuntime_ShouldSetInheritedPropertyReceiverType(bool ignoreAccessibility, string? expectedReceiverType)
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime
+            (
+                typeof(HiddenCaptionData),
+                null,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                ),
+                ignoreAccessibility: ignoreAccessibility
+            );
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo(nameof(CaptionData.Caption)));
+                Assert.That(request.DataProperties[nameof(CaptionData.Caption)].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("global::System.String"));
+                Assert.That(request.DataProperties[nameof(CaptionData.Caption)].ReceiverType?.NormalizeWhitespace().ToFullString(), Is.EqualTo(expectedReceiverType));
+            });
+        }
+
+        // A public generic definition still needs a private signature when its type argument is non-public.
+        [TestCase(typeof(object), false, false)]
+        [TestCase(typeof(object), true, false)]
+        [TestCase(typeof(TestData), false, false)]
+        [TestCase(typeof(TestData), true, true)]
+        [TestCase(typeof(List<TestData>), false, false)]
+        [TestCase(typeof(List<TestData>), true, true)]
+        public void CreateForRuntime_ShouldSetRenderMethodVisibility(Type dataType, bool ignoreAccessibility, bool expectedPrivateRenderMethod)
+        {
+            LoweringRequest request = LoweringRequest.CreateForRuntime
+            (
+                dataType,
+                null,
+                new DependencyCollector
+                (
+                    new AssemblyReferenceProvider()
+                ),
+                ignoreAccessibility: ignoreAccessibility
+            );
+
+            Assert.That(request.PrivateRenderMethod, Is.EqualTo(expectedPrivateRenderMethod));
         }
 
         [Test]
@@ -178,8 +249,17 @@ namespace Pug.ASTLowerer.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(request.DataProperties.Keys.Single(), Is.EqualTo("Title"));
-                Assert.That(request.DataProperties["Title"].NormalizeWhitespace().ToFullString(), Is.EqualTo("string"));
+                Assert.That(request.DataProperties["Title"].PropertyType.NormalizeWhitespace().ToFullString(), Is.EqualTo("string"));
+                Assert.That(request.DataProperties["Title"].ReceiverType, Is.Null);
             });
+        }
+
+        [Test]
+        public void CreateForSourceGeneration_ShouldKeepRenderMethodPublic()
+        {
+            LoweringRequest request = LoweringRequest.CreateForSourceGeneration(SourceTypes.PageData, "Views/Page.pug");
+
+            Assert.That(request.PrivateRenderMethod, Is.False);
         }
 
         [Test]

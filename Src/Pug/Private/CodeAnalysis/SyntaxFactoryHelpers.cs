@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -85,7 +86,12 @@ namespace Pug.CodeAnalysis
             if (type.IsArray)
                 return ArrayType
                 (
-                    CreateTypeCore(dependencyCollector, type.GetElementType()!, null)
+                    CreateTypeCore
+                    (
+                        dependencyCollector,
+                        type.GetElementType(),
+                        null
+                    )
                 )
                 .WithRankSpecifiers
                 (
@@ -116,27 +122,21 @@ namespace Pug.CodeAnalysis
                 parts.Take(parts.Length - 1).Select(IdentifierName)
             );
 
-            IEnumerable<TypeSyntax> genericArguments = typeArguments is null
-                ? GetOwnGenericArguments(type).Select
-                (
-                    genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
-                )
-                : typeArguments;
+            IEnumerable<TypeSyntax> genericArguments = typeArguments ?? GetOwnGenericArguments(type).Select
+            (
+                genericArgument => CreateTypeCore(dependencyCollector, genericArgument, null)
+            );
 
             names.Add
             (
-                genericArguments.ToList() is { Count: > 0 } arguments
-                    ? GenericName(parts[^1]).WithTypeArgumentList
+                genericArguments.ToList() is not { Count: > 0 } arguments ? IdentifierName(parts[^1]) : GenericName(parts[^1]).WithTypeArgumentList
+                (
+                    TypeArgumentList
                     (
-                        TypeArgumentList
-                        (
-                            SeparatedList(arguments)
-                        )
+                        SeparatedList(arguments)
                     )
-                    : IdentifierName(parts[^1])
+                )
             );
-
-            dependencyCollector?.AddType(type);
 
             if (type is { IsNested: false, IsGenericParameter: false })
                 names[0] = AliasQualifiedName
@@ -148,29 +148,52 @@ namespace Pug.CodeAnalysis
                     (SimpleNameSyntax) names[0]
                 );
 
+            dependencyCollector?.AddType(type);
+
             return Qualify(names);
         }
 
         private static ExpressionSyntax CreateLiteralCore(DependencyCollector? dependencyCollector, LiteralValue value) => value switch
         {
             null => LiteralExpression(SyntaxKind.NullLiteralExpression),
-            int integer => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(integer)),
-            double number => LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(number)),
-            bool boolean => LiteralExpression(boolean ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression),
-            string text => LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(text)),
+            int integer => LiteralExpression
+            (
+                SyntaxKind.NumericLiteralExpression,
+                Literal(integer)
+            ),
+            double number => LiteralExpression
+            (
+                SyntaxKind.NumericLiteralExpression,
+                Literal(number)
+            ),
+            bool boolean => LiteralExpression
+            (
+                boolean ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression
+            ),
+            string text => LiteralExpression
+            (
+                SyntaxKind.StringLiteralExpression,
+                Literal(text)
+            ),
             Enum enumeration => CastExpression
             (
-                CreateTypeCore(dependencyCollector, enumeration.GetType(), null),
-                CreateLiteralCore(dependencyCollector, Convert.ToInt32(enumeration))
+                CreateTypeCore
+                (
+                    dependencyCollector,
+                    enumeration.GetType(),
+                    null
+                ),
+                CreateLiteralCore
+                (
+                    dependencyCollector,
+                    Convert.ToInt32(enumeration)
+                )
             )
         };
 
-        private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<LiteralValue>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
+        private static AttributeSyntax CreateAttributeCore(DependencyCollector? dependencyCollector, NameSyntax name, IReadOnlyCollection<LiteralValue>? arguments, IReadOnlyDictionary<string, ExpressionSyntax>? initializers)
         {
-            AttributeSyntax attribute = Attribute
-            (
-                (NameSyntax) CreateTypeCore(dependencyCollector, type, null)
-            );
+            AttributeSyntax attribute = Attribute(name);
 
             List<AttributeArgumentSyntax> attributeArguments = [];
 
@@ -201,22 +224,21 @@ namespace Pug.CodeAnalysis
                     )
                 );
 
-            return attributeArguments.Count is 0
-                ? attribute
-                : attribute.WithArgumentList
+            return attributeArguments.Count is 0 ? attribute : attribute.WithArgumentList
+            (
+                AttributeArgumentList
                 (
-                    AttributeArgumentList
-                    (
-                        SeparatedList(attributeArguments)
-                    )
-                );
+                    SeparatedList(attributeArguments)
+                )
+            );
         }
         #endregion
 
         /// <summary>
         /// Converts <paramref name="type"/> to fully qualified Roslyn type syntax and optionally registers it for runtime compilation.
         /// </summary>
-        public static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type) => CreateTypeCore(dependencyCollector, type, null);
+        public static TypeSyntax CreateType(DependencyCollector? dependencyCollector, Type type) =>
+            CreateTypeCore(dependencyCollector, type, null);
 
         /// <summary>
         /// Converts a generic <see cref="Type"/> to fully qualified Roslyn type syntax using the supplied type arguments and optionally registers it for runtime compilation.
@@ -279,8 +301,19 @@ namespace Pug.CodeAnalysis
         /// <summary>
         /// Creates an attribute with named initializers and constructor arguments converted to literals, optionally registering its types for runtime compilation.
         /// </summary>
-        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<LiteralValue>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
-            CreateAttributeCore(dependencyCollector, type, arguments, initializers);
+        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, Type type, IReadOnlyCollection<LiteralValue>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) => CreateAttribute
+        (
+            dependencyCollector,
+            (NameSyntax) CreateTypeCore(dependencyCollector, type, null),
+            arguments,
+            initializers
+        );
+
+        /// <summary>
+        /// Creates an attribute with a caller-supplied name.
+        /// </summary>
+        public static AttributeSyntax CreateAttribute(DependencyCollector? dependencyCollector, NameSyntax name, IReadOnlyCollection<LiteralValue>? arguments = null, IReadOnlyDictionary<string, ExpressionSyntax>? initializers = null) =>
+            CreateAttributeCore(dependencyCollector, name, arguments, initializers);
 
         /// <summary>
         /// Creates an object with the supplied constructor arguments and initializer, optionally registering its type for runtime compilation.

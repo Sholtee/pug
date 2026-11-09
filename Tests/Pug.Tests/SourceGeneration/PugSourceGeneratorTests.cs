@@ -118,31 +118,23 @@ namespace Pug.SourceGeneration.Tests
         [TestCaseSource(nameof(Cases))]
         public static void PugSourceGenerator_ShouldCompilePugTestsCase(string pugFile, string? jsonFile)
         {
-            string
-                templatePath = pugFile
-                    .Substring(s_pugDirectory.Length + 1)
-                    .Replace(Path.DirectorySeparatorChar, '/'),
-                dataType = jsonFile is null ? "" : "typeof(Pug.Tests.PugTestData),",
-                source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(templatePath).Text}, {dataType} \"Page\")]";
-
-            CSharpCompilation compilation = CSharpCompilation.Create
-            (
-                "Pug.Generated.Tests",
-                [CSharpSyntaxTree.ParseText(source, path: "Pug/GeneratorTests.cs")],
-                s_references,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
+            string source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(pugFile.Substring(s_pugDirectory.Length + 1).Replace(Path.DirectorySeparatorChar, '/')).Text}, {(jsonFile is null ? "" : "typeof(Pug.Tests.PugTestData),")} \"Page\")]";
 
             GeneratorDriver driver = CreateDriver
             (
                 new PugSourceGenerator(),
                 s_additionalFiles,
                 CreateAnalyzerConfigOptions(s_projectDirectory)
-            );
-
-            driver = driver.RunGeneratorsAndUpdateCompilation
+            )
+            .RunGeneratorsAndUpdateCompilation
             (
-                compilation,
+                CSharpCompilation.Create
+                (
+                    "Pug.Generated.Tests",
+                    [CSharpSyntaxTree.ParseText(source, path: "Pug/GeneratorTests.cs")],
+                    s_references,
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ),
                 out Microsoft.CodeAnalysis.Compilation? augmented,
                 out ImmutableArray<RoslynDiagnostic> generatorDiagnostics
             );

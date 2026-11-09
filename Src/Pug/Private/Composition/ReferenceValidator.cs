@@ -62,7 +62,8 @@ namespace Pug.Composition
 
                 StringBuilder referenceChain = new();
 
-                for (int index = _references.IndexOfKey(source.Identity); index < _references.Count; index++)
+                // IndexOf scans linearly; this cost is confined to cycle diagnostics.
+                for (int index = _references.IndexOf(_references[source.Identity]); index < _references.Count; index++)
                     AppendChain(_references[index]);
 
                 AppendChain(source);

@@ -29,6 +29,8 @@ namespace Pug.Compilation.Tests
 
     public sealed class TemplateData
     {
+        internal static string InternalTitle => "Internal";
+
         public string Title { get; } = string.Empty;
 
         public IReadOnlyList<Product> Products { get; } = System.Array.Empty<Product>();

@@ -77,15 +77,18 @@ namespace Pug.SourceGeneration.Tests
                 [assembly: Pug.PugTemplate("Second.pug", "Page")]
                 """;
 
-            GeneratorDriver driver = CreatePugDriver
+            GeneratorRunResult result = CreatePugDriver
             (
                 new MemoryAdditionalText(VirtualPath("First.pug"), "p First"),
                 new MemoryAdditionalText(VirtualPath("Second.pug"), "p Second")
-            );
-
-            driver = driver.RunGenerators(CreateCompilation(c_source));
-
-            GeneratorRunResult result = driver.GetRunResult().Results.Single();
+            )
+            .RunGenerators
+            (
+                CreateCompilation(c_source)
+            )
+            .GetRunResult()
+            .Results
+            .Single();
 
             Assert.Multiple
             (
@@ -104,6 +107,31 @@ namespace Pug.SourceGeneration.Tests
         }
 
         [Test]
+        public static void PugSourceGenerator_ShouldPreserveConsumerAccessibilityRules()
+        {
+            const string c_source = """
+                [assembly: Pug.PugTemplate("Entry.pug", "Page")]
+                public static class PageData
+                {
+                    private static string ReadHeading() => "Private";
+                }
+                """;
+
+            CreatePugDriver
+            (
+                new MemoryAdditionalText(VirtualPath("Entry.pug"), "h1= PageData.ReadHeading()")
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out _
+            );
+
+            Assert.That(augmented.GetDiagnostics(), Has.Some.Property(nameof(RoslynDiagnostic.Id)).EqualTo("CS0122"));
+        }
+
+        [Test]
         public static void PugSourceGenerator_FailedSharedImplementationShouldNotEmitAliasCatalog()
         {
             const string c_source = """
@@ -111,8 +139,16 @@ namespace Pug.SourceGeneration.Tests
                 [assembly: Pug.PugTemplate("Entry.pug", "Alias")]
                 """;
 
-            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true"));
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out Microsoft.CodeAnalysis.Compilation? augmented, out ImmutableArray<RoslynDiagnostic> diagnostics);
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText(VirtualPath("Entry.pug"), "if true")
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out Microsoft.CodeAnalysis.Compilation? augmented,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
 
             Assert.Multiple
             (
@@ -131,10 +167,20 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ShouldReportParserErrorsAfterCompositionDiagnostics(string damaged, string upstreamCode, int lastErrorLine)
         {
             const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
-            string path = VirtualPath("Entry.pug");
-            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "div#first#second\n" + damaged + "\np Valid\nelse"));
-
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText
+                (
+                    VirtualPath("Entry.pug"),
+                    "div#first#second\n" + damaged + "\np Valid\nelse"
+                )
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out _,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
 
             Assert.Multiple
             (
@@ -143,7 +189,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(diagnostics, Has.Length.EqualTo(3));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { upstreamCode, "PUG014", "PUG014" }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.All.EqualTo(path));
+                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.All.EqualTo(VirtualPath("Entry.pug")));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 1, 0, lastErrorLine }));
                     Assert.That(GeneratedSources(driver), Is.Empty);
                 }
@@ -156,16 +202,25 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ShouldCombineDiagnosticsAcrossIncludeRecovery()
         {
             const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
-            string
-                entryPath = VirtualPath("Entry.pug"),
-                fragmentPath = VirtualPath("Fragment.pug");
             GeneratorDriver driver = CreatePugDriver
             (
-                new MemoryAdditionalText(entryPath, "include Missing.pug\ninclude Fragment.pug\nelse"),
-                new MemoryAdditionalText(fragmentPath, "?\ndiv#first#second")
+                new MemoryAdditionalText
+                (
+                    VirtualPath("Entry.pug"),
+                    "include Missing.pug\ninclude Fragment.pug\nelse"
+                ),
+                new MemoryAdditionalText
+                (
+                    VirtualPath("Fragment.pug"),
+                    "?\ndiv#first#second"
+                )
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out _,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
             );
-
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
 
             Assert.Multiple
             (
@@ -174,7 +229,20 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(diagnostics, Has.Length.EqualTo(4));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Id), Is.EqualTo(new[] { "PUG018", "PUG001", "PUG014", "PUG014" }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Severity), Is.All.EqualTo(RoslynDiagnosticSeverity.Error));
-                    Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path), Is.EqualTo(new[] { entryPath, fragmentPath, fragmentPath, entryPath }));
+                    Assert.That
+                    (
+                        diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().Path),
+                        Is.EqualTo
+                        (
+                            new[]
+                            {
+                                VirtualPath("Entry.pug"),
+                                VirtualPath("Fragment.pug"),
+                                VirtualPath("Fragment.pug"),
+                                VirtualPath("Entry.pug")
+                            }
+                        )
+                    );
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Line), Is.EqualTo(new[] { 0, 0, 1, 2 }));
                     Assert.That(diagnostics.Select(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition.Character), Is.EqualTo(new[] { 0, 0, 9, 0 }));
                     Assert.That(diagnostics[0].GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_IncludeSourceResolutionFailed, "Missing.pug")));
@@ -190,10 +258,20 @@ namespace Pug.SourceGeneration.Tests
         public static void PugSourceGenerator_ShouldReportUnavailableCompositionWithoutParserErrors()
         {
             const string c_source = "[assembly: Pug.PugTemplate(\"Entry.pug\", \"Page\")]";
-            string path = VirtualPath("Entry.pug");
-            GeneratorDriver driver = CreatePugDriver(new MemoryAdditionalText(path, "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else"));
-
-            driver = driver.RunGeneratorsAndUpdateCompilation(CreateCompilation(c_source), out _, out ImmutableArray<RoslynDiagnostic> diagnostics);
+            GeneratorDriver driver = CreatePugDriver
+            (
+                new MemoryAdditionalText
+                (
+                    VirtualPath("Entry.pug"),
+                    "extends Missing.pug\nblock content\n  div#first#second\n  include Hidden.pug\n  else"
+                )
+            )
+            .RunGeneratorsAndUpdateCompilation
+            (
+                CreateCompilation(c_source),
+                out _,
+                out ImmutableArray<RoslynDiagnostic> diagnostics
+            );
 
             RoslynDiagnostic diagnostic = diagnostics.Single();
             Assert.Multiple
@@ -203,7 +281,7 @@ namespace Pug.SourceGeneration.Tests
                     Assert.That(diagnostic.Id, Is.EqualTo("PUG017"));
                     Assert.That(diagnostic.Severity, Is.EqualTo(RoslynDiagnosticSeverity.Error));
                     Assert.That(diagnostic.GetMessage(Resources.Culture), Is.EqualTo(string.Format(Resources.Culture, Resources.TemplateTokenReader_ExtendsSourceResolutionFailed, "Missing.pug")));
-                    Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(path));
+                    Assert.That(diagnostic.Location.GetLineSpan().Path, Is.EqualTo(VirtualPath("Entry.pug")));
                     Assert.That(diagnostic.Location.GetLineSpan().StartLinePosition.Line, Is.EqualTo(0));
                     Assert.That(GeneratedSources(driver), Is.Empty);
                 }
@@ -213,37 +291,33 @@ namespace Pug.SourceGeneration.Tests
         [TestCaseSource(nameof(InvalidCases))]
         public static void PugSourceGenerator_ShouldReportExpectedErrorsForInvalidFile(string expectedFile)
         {
-            string
-                fixtureDirectory = Path.GetDirectoryName(expectedFile)!,
-                templatePath = RelativePath(Path.Combine(fixtureDirectory, "Entry.pug")),
-                source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(templatePath).Text}, \"Page\")]";
+            string source = $"[assembly: Pug.PugTemplate({SyntaxFactory.Literal(RelativePath(Path.Combine(Path.GetDirectoryName(expectedFile)!, "Entry.pug"))).Text}, \"Page\")]";
 
-            CSharpCompilation compilation = CSharpCompilation.Create
-            (
-                "Pug.Generated.Invalid.Tests",
-                [CSharpSyntaxTree.ParseText(source, path: "InvalidGeneratorTests.cs")],
-                s_references,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-
-            ImmutableArray<AdditionalText> additionalFiles =
-            [
-                ..Directory
-                    .EnumerateFiles(fixtureDirectory, "*.pug", SearchOption.AllDirectories)
-                    .OrderBy(static path => path, StringComparer.Ordinal)
-                    .Select(static path => (AdditionalText) new FileAdditionalText(path))
-            ];
-
-            GeneratorDriver driver = CreateDriver
+            CreateDriver
             (
                 new PugSourceGenerator(),
-                additionalFiles,
+                [
+                    ..Directory
+                        .EnumerateFiles
+                        (
+                            Path.GetDirectoryName(expectedFile)!,
+                            "*.pug",
+                            SearchOption.AllDirectories
+                        )
+                        .OrderBy(static path => path, StringComparer.Ordinal)
+                        .Select(static path => (AdditionalText) new FileAdditionalText(path))
+                ],
                 CreateAnalyzerConfigOptions(s_projectDirectory)
-            );
-
-            driver.RunGeneratorsAndUpdateCompilation
+            )
+            .RunGeneratorsAndUpdateCompilation
             (
-                compilation,
+                CSharpCompilation.Create
+                (
+                    "Pug.Generated.Invalid.Tests",
+                    [CSharpSyntaxTree.ParseText(source, path: "InvalidGeneratorTests.cs")],
+                    s_references,
+                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                ),
                 out Microsoft.CodeAnalysis.Compilation? augmented,
                 out ImmutableArray<RoslynDiagnostic> generatorDiagnostics
             );

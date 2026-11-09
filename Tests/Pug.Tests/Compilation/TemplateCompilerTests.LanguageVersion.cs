@@ -27,7 +27,9 @@ namespace Pug.Compilation.Tests
         [TestCase(c_statementTemplate, "8.0", "9.0", "<p>xxx</p>")]
         [TestCase("p= 1 is > 0 ? \"yes\" : \"no\"", "8.0", "9.0", "<p>yes</p>")]
         [TestCase("p= \"\"\"xxx\"\"\"", "10.0", "11.0", "<p>xxx</p>")]
-        public static async Task CompileText_FeatureShouldRequireItsLanguageVersion(string source, string olderVersion, string requiredVersion, string expected)
+        [TestCase("p= \"\\e\".Length", "12.0", "13.0", "<p>1</p>")]
+        [TestCase("- string text = \"\\e\";\np= text.Length", "12.0", "13.0", "<p>1</p>")]
+        public static async Task Compile_FeatureShouldRequireItsLanguageVersion(string source, string olderVersion, string requiredVersion, string expected)
         {
             TemplateCompiler
                 older = new(TestCompilationOptions.Default with { LanguageVersion = olderVersion }),
@@ -49,16 +51,18 @@ namespace Pug.Compilation.Tests
         }
 
         // Generated helper calls must compile before collection params were introduced in C# 13.
-        [TestCase("8.0")]
-        [TestCase("12.0")]
-        [TestCase("13.0")]
-        public static async Task CompileText_ShouldRenderRuntimeHelperCallsAcrossLanguageVersions(string languageVersion)
+        [TestCase("8.0", false)]
+        [TestCase("8.0", true)]
+        [TestCase("12.0", false)]
+        [TestCase("13.0", false)]
+        public static async Task Compile_ShouldRenderRuntimeHelperCallsAcrossLanguageVersions(string languageVersion, bool ignoreAccessibility)
         {
             TemplateCompiler compiler = new
             (
                 TestCompilationOptions.Default with
                 {
-                    LanguageVersion = languageVersion
+                    LanguageVersion = languageVersion,
+                    IgnoreAccessibility = ignoreAccessibility
                 }
             );
             CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>
@@ -80,7 +84,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileText_DefaultLanguageVersionShouldSupportModernSyntax()
+        public static async Task Compile_DefaultLanguageVersionShouldSupportModernSyntax()
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
 

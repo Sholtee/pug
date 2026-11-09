@@ -26,7 +26,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Compiles a template stream into a strongly typed renderer.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="source">The UTF-8 source stream, read from its current position and left open. A byte-order mark can select another encoding.</param>
             /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -52,7 +52,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Compiles template text into a strongly typed renderer.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="source">The Pug template text.</param>
             /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -70,7 +70,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Compiles a template file into a strongly typed renderer.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="path">The template path, relative to the current directory or absolute.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
             /// <returns>Compilation diagnostics and a reusable renderer on success; the renderer is null on failure.</returns>
@@ -91,7 +91,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Checks a template stream, including C# binding, without emitting or loading a template assembly.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="source">The UTF-8 source stream, read from its current position and left open. A byte-order mark can select another encoding.</param>
             /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -117,7 +117,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Checks template text, including C# binding, without emitting or loading a template assembly.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="source">The Pug template text.</param>
             /// <param name="document">The source identity. Supply a file path to resolve relative includes and inheritance.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -135,7 +135,7 @@ namespace Pug.Compilation
             /// <summary>
             /// Checks a template file, including C# binding, without emitting or loading a template assembly.
             /// </summary>
-            /// <typeparam name="TModel">The model type, which must be accessible to the generated assembly.</typeparam>
+            /// <typeparam name="TModel">The model type. Normal accessibility rules apply unless <see cref="CompilationOptions.IgnoreAccessibility"/> is enabled.</typeparam>
             /// <param name="path">The template path, relative to the current directory or absolute.</param>
             /// <param name="cancellationToken">A token that can cancel the operation.</param>
             /// <returns>Diagnostics from template checking and C# analysis. Emit-only diagnostics are excluded.</returns>
