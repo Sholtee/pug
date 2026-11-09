@@ -17,12 +17,28 @@ env:
   POWERSHELL_TELEMETRY_OPTOUT: true
 
 jobs:
+  # PR caches cannot be shared across PRs. Seed Linux on master; the build jobs
+  # below populate Windows, so both platforms can reuse the default-branch cache.
+  cache-resvg-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
   test:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      # Cache resvg to avoid recurring HTTP 504 failures from GitHub release downloads.
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -96,6 +112,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -123,6 +142,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5

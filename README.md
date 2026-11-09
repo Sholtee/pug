@@ -6,6 +6,8 @@
 pug/
 |-- .agents/                               Repository instructions and task-specific guides
 |-- .github/
+|   |-- actions/                           Shared GitHub Actions setup
+|   |   `-- setup-resvg/                    Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local tool state and temporary workspaces
 |-- Artifacts/                             Generated output
