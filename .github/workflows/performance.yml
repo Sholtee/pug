@@ -28,7 +28,13 @@ env:
   POWERSHELL_TELEMETRY_OPTOUT: true
 
 jobs:
+  cache-dependencies-windows:
+    uses: ./.github/workflows/cache-dependencies.yml
+    with:
+      runner: windows-latest
+
   perf-tests:
+    needs: cache-dependencies-windows
     runs-on: windows-latest
     timeout-minutes: 60
     steps:

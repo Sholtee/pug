@@ -17,7 +17,20 @@ env:
   POWERSHELL_TELEMETRY_OPTOUT: true
 
 jobs:
+  # PRs can restore master caches, but changed dependencies may need new entries
+  # scoped to this PR. Prepare both platforms before either test matrix starts.
+  cache-dependencies:
+    strategy:
+      # Let the other platform finish populating its caches if one setup fails.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    uses: ./.github/workflows/cache-dependencies.yml
+    with:
+      runner: ${{ matrix.os }}
+
   run-tests:
+    needs: cache-dependencies
     strategy:
       matrix:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires
@@ -59,6 +72,7 @@ jobs:
           if-no-files-found: ignore
 
   run-integration-tests:
+    needs: cache-dependencies
     strategy:
       matrix:
         # ubuntu-22.04 has the OpenSSL version .NET Core 3.1 requires

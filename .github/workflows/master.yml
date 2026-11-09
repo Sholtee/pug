@@ -17,27 +17,20 @@ env:
   POWERSHELL_TELEMETRY_OPTOUT: true
 
 jobs:
-  # PR caches cannot be shared across PRs. Seed Linux on master; the build jobs
-  # below populate Windows, so both platforms can reuse the default-branch cache.
+  # Seed both platforms on master so PRs can reuse the default-branch caches.
   cache-dependencies-linux:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+    uses: ./.github/workflows/cache-dependencies.yml
+    with:
+      runner: ubuntu-22.04
 
-      - name: Setup resvg
-        uses: ./.github/actions/setup-resvg
+  cache-dependencies-windows:
+    uses: ./.github/workflows/cache-dependencies.yml
+    with:
+      runner: windows-latest
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Setup NuGet
-        uses: ./.github/actions/setup-nuget
-
+  # Each consumer restores the prepared caches onto its own runner.
   test:
+    needs: cache-dependencies-windows
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -117,6 +110,7 @@ jobs:
           if-no-files-found: ignore
 
   integration-tests:
+    needs: cache-dependencies-windows
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -152,6 +146,7 @@ jobs:
           if-no-files-found: ignore
 
   create-api-docs:
+    needs: cache-dependencies-windows
     runs-on: windows-latest
     steps:
       - name: Checkout repository
