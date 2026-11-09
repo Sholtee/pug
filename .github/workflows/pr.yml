@@ -28,6 +28,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # Cache resvg to avoid recurring HTTP 504 failures from GitHub release downloads.
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
       # .NET Framework is part of the Windows images.
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -35,6 +39,9 @@ jobs:
           dotnet-version: |
              3.1.x
              10.0.x
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
 
       - name: Run unit tests
         shell: pwsh
@@ -62,6 +69,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
       # .NET Framework is part of the Windows images.
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -69,6 +79,9 @@ jobs:
           dotnet-version: |
              3.1.x
              10.0.x
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
 
       - name: Run integration tests
         shell: pwsh

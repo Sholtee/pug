@@ -35,10 +35,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # Cache resvg to avoid recurring HTTP 504 failures from GitHub release downloads.
+      - name: Setup resvg
+        uses: ./.github/actions/setup-resvg
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
 
       - name: Run tests
         shell: pwsh
