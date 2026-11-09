@@ -45,7 +45,7 @@ Neither path needs to read or parse templates while rendering.
 | [Composition](Composition/Design.md) | Resolves includes and inheritance through the caller's source factory, reuses eligible source and fragment results, and reports complete tokens, namespace imports, and dependencies. |
 | [Parser](Parser/Design.md) | Converts the composed stream into typed nodes and blocks without source I/O. |
 | [AST lowerer](ASTLowerer/Design.md) | Translates template behavior and the model shape into C#, preserving source mappings. |
-| [Code analysis](CodeAnalysis/) | Supplies lowering and source generation with shared Roslyn syntax, symbol, and diagnostic services. |
+| [Code analysis](CodeAnalysis/Design.md) | Supplies the template pipeline with shared Roslyn syntax, symbol, parse-option, diagnostic, and source-publication services. |
 | [Compiler](Compilation/Design.md) | Collects metadata references, emits and loads runtime assemblies, and binds render delegates. |
 | [Source generator](SourceGeneration/Design.md) | Tracks build inputs, publishes implementations and catalog exports, and reports build diagnostics. |
 | [Runtime helpers](Runtime/Design.md) | Implement markup writing, attribute handling, filters, mixin blocks, and iteration used by generated code. |
