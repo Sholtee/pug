@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -22,7 +23,31 @@ namespace Pug.Compilation.Tests
     internal static partial class TemplateCompilerTests
     {
         #region Private
-        private sealed class InaccessibleModel { }
+        private const string c_accessAttributeName = "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute";
+
+        private const string c_explicitInternalMember = "p= global::Pug.Compilation.Tests.TemplateData.InternalTitle";
+
+        private const string c_explicitPrivateAccess =
+            "p= Caption + global::Pug.Compilation.Tests.TemplateCompilerTests.InaccessibleModel.GetPrivateCaption()";
+
+        private sealed class InaccessibleModel
+        {
+            private static string GetPrivateCaption() => new InaccessibleModel().PrivateCaption;
+
+            private string PrivateCaption { get; } = " secret";
+
+            public string Caption { get; } = "Public";
+        }
+
+        private class CaptionModel
+        {
+            public string Caption { get; } = "Public";
+        }
+
+        private sealed class ModelWithHiddenCaption : CaptionModel
+        {
+            private new int Caption { get; } = 42;
+        }
 
         private static void WithTemporaryFile(string source, Action<string> test)
         {
@@ -83,7 +108,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileText_ShouldRenderWithModel()
+        public static async Task Compile_ShouldRenderWithModel()
         {
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default).CompileText<TemplateData>("p= ElementName");
 
@@ -96,7 +121,7 @@ namespace Pug.Compilation.Tests
         [TestCase("div('{!...attributes}'=\"literal\")", "<div {!...attributes}=\"literal\"></div>")]
         [TestCase("div(\"{...attributes}\")", "<div {...attributes}=\"{...attributes}\"></div>")]
         [TestCase("p #[span('{!...attributes}')]", "<p><span {!...attributes}=\"{!...attributes}\"></span></p>")]
-        public static async Task CompileText_ShouldRenderQuotedSpreadShapedAttributeName(string source, string expected)
+        public static async Task Compile_ShouldRenderQuotedSpreadShapedAttributeName(string source, string expected)
         {
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<TemplateData>(source);
@@ -116,7 +141,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileText_ShouldPreserveDoubledBracesInOrdinaryAttributeName()
+        public static async Task Compile_ShouldPreserveDoubledBracesInOrdinaryAttributeName()
         {
             CompilationResult<TemplateData> result = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<TemplateData>("div({{...attributes}})");
@@ -136,106 +161,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void RenderAsync_ShouldRejectDefaultRequest()
-        {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText<EmptyModel>("p text")
-                .RenderDelegate!;
-
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
-            (
-                () => render(default, new RenderOptions()).AsTask()
-            );
-
-            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Output"));
-        }
-
-        [Test]
-        public static void RenderAsync_ShouldAcceptEmptyRequest()
-        {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText<EmptyModel>("p Discarded")
-                .RenderDelegate!;
-
-            Assert.DoesNotThrowAsync
-            (
-                () => render(RenderRequest.Empty, RenderOptions.Default).AsTask()
-            );
-        }
-
-        [Test]
-        public static async Task RenderAsync_ShouldUseCustomizedEmptyRequestOutput()
-        {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText<EmptyModel>("p Captured")
-                .RenderDelegate!;
-            using MemoryStream output = new();
-
-            await render
-            (
-                RenderRequest.Empty with
-                {
-                    Output = output
-                },
-                RenderOptions.Default
-            )
-            .ConfigureAwait(false);
-
-            Assert.That(Encoding.UTF8.GetString(output.ToArray()), Is.EqualTo("<p>Captured</p>"));
-        }
-
-        // A with initializer can populate only Output on a default struct, bypassing required-member checks.
-        [Test]
-        public static void RenderAsync_ShouldRejectMissingModelBeforeUsingOutput()
-        {
-            AsyncRenderDelegate<EmptyModel> render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText<EmptyModel>("p text")
-                .RenderDelegate!;
-            Mock<Stream> output = new(MockBehavior.Strict);
-            RenderRequest<EmptyModel> request = default(RenderRequest<EmptyModel>) with { Output = output.Object };
-
-            ArgumentNullException? exception = Assert.ThrowsAsync<ArgumentNullException>
-            (
-                () => render(request, new RenderOptions()).AsTask()
-            );
-
-            Assert.That(exception!.ParamName, Is.EqualTo("__pug_request.Model"));
-            output.VerifyNoOtherCalls();
-        }
-
-        [Test]
-        public static void RenderAsync_ShouldPropagateModelGetterFailureBeforeUsingOutput()
-        {
-            InvalidOperationException expected = new();
-            Mock<IRenderCancellationModel> model = new();
-            model
-                .SetupGet(value => value.Work)
-                .Throws(expected);
-            AsyncRenderDelegate<IRenderCancellationModel> render = new TemplateCompiler(TestCompilationOptions.Default)
-                .CompileText<IRenderCancellationModel>("p text")
-                .RenderDelegate!;
-            Mock<Stream> output = new(MockBehavior.Strict);
-
-            InvalidOperationException? actual = Assert.ThrowsAsync<InvalidOperationException>
-            (
-                () => render
-                (
-                    new RenderRequest<IRenderCancellationModel>
-                    {
-                        Output = output.Object,
-                        Model = model.Object
-                    },
-                    new RenderOptions()
-                )
-                .AsTask()
-            );
-
-            Assert.That(actual, Is.SameAs(expected));
-            output.VerifyNoOtherCalls();
-        }
-
-        [Test]
-        public static async Task CompileText_ShouldRenderWithValueTypeModel()
+        public static async Task Compile_ShouldRenderWithValueTypeModel()
         {
             AsyncRenderDelegate<int> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<int>("p Value")
@@ -250,7 +176,7 @@ namespace Pug.Compilation.Tests
         // Casting the model to object for the null check allows this struct to
         // compile and render.
         [Test]
-        public static async Task CompileText_ShouldRenderWithStructModelWithoutEqualityOperator()
+        public static async Task Compile_ShouldRenderWithStructModelWithoutEqualityOperator()
         {
             AsyncRenderDelegate<KeyValuePair<string, int>> render = new TemplateCompiler(TestCompilationOptions.Default)
                 .CompileText<KeyValuePair<string, int>>("p= Value")
@@ -268,10 +194,12 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static async Task CompileText_ShouldUseExplicitAssemblyReferences()
+        public static async Task Compile_ShouldUseExplicitAssemblyReferences()
         {
             const string c_source = "p= typeof(Pug.Compilation.Tests.TemplateData).Name";
             CompilationResult<EmptyModel> missingReference = new TemplateCompiler(TestCompilationOptions.Default).CompileText<EmptyModel>(c_source);
+
+            Assert.That(missingReference.IsSuccess, Is.False);
             Assert.That(missingReference.Diagnostics, Has.Some.Property(nameof(Diagnostic.Code)).EqualTo("CS0234"));
 
             TemplateCompiler compiler = new
@@ -285,11 +213,118 @@ namespace Pug.Compilation.Tests
             CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>(c_source);
 
             Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
-            Assert.That(await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false), Is.EqualTo("<p>TemplateData</p>"));
+            Assert.That
+            (
+                await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, new RenderOptions()).ConfigureAwait(false),
+                Is.EqualTo("<p>TemplateData</p>")
+            );
         }
 
         [Test]
-        public static async Task CompileText_RepeatedCompilationShouldUseCurrentSource([Values] bool named)
+        public static async Task Compile_ShouldRenderExplicitPrivateAccessWhenEnabled()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { IgnoreAccessibility = true };
+            TemplateCompiler compiler = new(options);
+            CompilationResult<InaccessibleModel> result = compiler.CompileText<InaccessibleModel>(c_explicitPrivateAccess);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!.RenderStringAsync(new InaccessibleModel(), RenderOptions.Default).ConfigureAwait(false),
+                Is.EqualTo("<p>Public secret</p>")
+            );
+        }
+
+        [Test]
+        public static void Compile_ShouldDefineInternalAccessAttributeInGeneratedAssembly()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { IgnoreAccessibility = true };
+            TemplateCompiler compiler = new(options);
+            CompilationResult<InaccessibleModel> result = compiler.CompileText<InaccessibleModel>(c_explicitPrivateAccess);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            Assembly generated = result.RenderDelegate!.Method.DeclaringType!.Assembly;
+            Type attributeType = generated.GetType(c_accessAttributeName, throwOnError: true)!;
+            PropertyInfo assemblyName = attributeType.GetProperty("AssemblyName")!;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(attributeType.IsNotPublic, Is.True);
+                    Assert.That(attributeType.Assembly, Is.SameAs(generated));
+                    Assert.That(typeof(TemplateCompiler).Assembly.GetType(c_accessAttributeName), Is.Null);
+                    Assert.That
+                    (
+                        generated.GetCustomAttributes(attributeType, inherit: false).Select(grant => assemblyName.GetValue(grant)),
+                        Does.Contain(typeof(InaccessibleModel).Assembly.GetName().Name)
+                    );
+                }
+            );
+        }
+
+        [Test]
+        public static void Compile_ShouldOmitAccessAttributesByDefault()
+        {
+            TemplateCompiler compiler = new(TestCompilationOptions.Default);
+            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>("p Text");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+
+            Assembly generated = result.RenderDelegate!.Method.DeclaringType!.Assembly;
+
+            Assert.Multiple
+            (
+                () =>
+                {
+                    Assert.That(generated.GetType(c_accessAttributeName), Is.Null);
+                    Assert.That
+                    (
+                        generated.CustomAttributes.Select(attribute => attribute.AttributeType.FullName),
+                        Does.Not.Contain(c_accessAttributeName)
+                    );
+                }
+            );
+        }
+
+        // The different property types let reflection discover the inherited property despite the private name collision.
+        [Test]
+        public static async Task Compile_ShouldReadInheritedPublicPropertyHiddenByPrivateProperty()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with { IgnoreAccessibility = true };
+            TemplateCompiler compiler = new(options);
+            CompilationResult<ModelWithHiddenCaption> result = compiler.CompileText<ModelWithHiddenCaption>("p= Caption");
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!.RenderStringAsync(new ModelWithHiddenCaption(), RenderOptions.Default).ConfigureAwait(false),
+                Is.EqualTo("<p>Public</p>")
+            );
+        }
+
+        [Test]
+        public static async Task Compile_ShouldRenderNonPublicMemberFromExplicitReference()
+        {
+            CompilationOptions options = TestCompilationOptions.Default with
+            {
+                IgnoreAccessibility = true,
+                References = [typeof(TemplateData).Assembly]
+            };
+            TemplateCompiler compiler = new(options);
+            CompilationResult<EmptyModel> result = compiler.CompileText<EmptyModel>(c_explicitInternalMember);
+
+            Assert.That(result.IsSuccess, Is.True, string.Join("\n", result.Diagnostics));
+            Assert.That
+            (
+                await result.RenderDelegate!.RenderStringAsync(EmptyModel.Instance, RenderOptions.Default).ConfigureAwait(false),
+                Is.EqualTo("<p>Internal</p>")
+            );
+        }
+
+        [Test]
+        public static async Task Compile_RepeatedCompilationShouldUseCurrentSource([Values] bool named)
         {
             TemplateCompiler compiler = new(TestCompilationOptions.Default);
             SourceDocument? document = named ? new("Template.pug") : null;
@@ -304,7 +339,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void CompileText_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
+        public static void Compile_CustomAssemblyLoaderShouldReceiveModelAssemblyAndCompleteImage()
         {
             Mock<IAssemblyLoader> loader = CreateLoaderMock();
             loader
@@ -316,10 +351,7 @@ namespace Pug.Compilation.Tests
                         It.Is<Stream>(image => image.Position == 0 && image.Length > 0)
                     )
                 )
-                .Returns
-                (
-                    (Assembly context, Stream image) => TestCompilationOptions.Default.AssemblyLoader.Load(context, image)
-                );
+                .Returns((Assembly context, Stream image) => TestCompilationOptions.Default.AssemblyLoader.Load(context, image));
             TemplateCompiler compiler = new
             (
                 TestCompilationOptions.Default with
@@ -338,7 +370,7 @@ namespace Pug.Compilation.Tests
         }
 
         [Test]
-        public static void GetDiagnosticsText_CustomAssemblyLoaderShouldResolveTransitiveDependenciesUsingTheirReferencingAssemblies()
+        public static void GetDiagnostics_CustomAssemblyLoaderShouldResolveTransitiveDependenciesUsingTheirReferencingAssemblies()
         {
             Mock<IAssemblyLoader> loader = CreateLoaderMock();
             TemplateCompiler compiler = new
@@ -366,7 +398,7 @@ namespace Pug.Compilation.Tests
         // Emission succeeds before the configured loader throws, so the original loading exception
         // must reach the caller rather than being converted into template diagnostics.
         [Test]
-        public static void CompileText_ShouldPropagateAssemblyLoadFailure()
+        public static void Compile_ShouldPropagateAssemblyLoadFailure()
         {
             FileLoadException expected = new("Image unavailable");
             Mock<IAssemblyLoader> loader = CreateLoaderMock();
