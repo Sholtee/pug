@@ -44,6 +44,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Setup NuGet
+        uses: ./.github/actions/setup-nuget
+
       - name: Run tests
         shell: pwsh
         env:

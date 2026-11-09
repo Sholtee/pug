@@ -1,0 +1,55 @@
+#############################################################################
+#                                                                           #
+# action.yml                                                                #
+#                                                                           #
+# Author: Codex                                                             #
+#                                                                           #
+#############################################################################
+name: Setup NuGet
+description: Restore and cache project and local-tool packages before builds run.
+
+runs:
+  using: composite
+  steps:
+    # Floating package versions can advance without a project-file change.
+    - name: Select cache refresh date
+      id: date
+      shell: pwsh
+      run: '"date=$(Get-Date -AsUTC -Format yyyyMMdd)" >> $env:GITHUB_OUTPUT'
+
+    - name: Restore NuGet packages
+      id: cache
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          PACKAGES
+          ~/.nuget/packages
+        key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}-${{ steps.date.outputs.date }}
+        restore-keys: |
+          nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', 'Scripts/*.NuGet.Config', 'dotnet-tools.json', 'global.json', 'Pug.slnx', '.github/actions/setup-nuget/action.yml') }}-
+          nuget-v1-${{ runner.os }}-${{ runner.arch }}-
+
+    # Always resolve dependencies, including floating versions and NuGet audits.
+    # The solution excludes the integration consumer: its Pug package must be
+    # built by the integration runner and must never enter this shared cache.
+    - name: Restore project and tool dependencies
+      shell: pwsh
+      env:
+        DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+        POWERSHELL_TELEMETRY_OPTOUT: 'true'
+      run: |
+        ./Scripts/Watch-Command.ps1 {
+          dotnet restore Pug.slnx --verbosity normal --disable-build-servers
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to restore project dependencies' }
+          ./Scripts/Install-Tools.ps1
+        } -IdleSeconds 300
+
+    # Save before builds or tests can fail and prevent an end-of-job cache upload.
+    - name: Save NuGet packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          PACKAGES
+          ~/.nuget/packages
+        key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -7,6 +7,7 @@ pug/
 |-- .agents/                               Repository instructions and task-specific guides
 |-- .github/
 |   |-- actions/                           Shared GitHub Actions setup
+|   |   |-- setup-nuget/                    Cached project and tool package restore
 |   |   `-- setup-resvg/                    Cached package-icon renderer setup
 |   `-- workflows/                         GitHub Actions workflows
 |-- .dotnet/                               Ignored local tool state and temporary workspaces
@@ -88,6 +89,8 @@ pug/
 Run `dotnet build Pug.slnx --configuration Debug` to build the solution in Debug, or use `--configuration Release` for Release.
 
 Builds and the existing test, benchmark, packaging, and documentation runners reuse root `BIN`, `OBJ`, and `PACKAGES`.
+
+GitHub Actions caches `PACKAGES` and the local tools' NuGet packages by operating system, architecture, dependency inputs, and UTC date. Each job restores the solution and tool manifest before saving the cache, so later build or test failures do not discard downloaded dependencies. Older caches supply unchanged packages when inputs or the date change; restore still resolves floating versions and runs NuGet audits. The `master` workflow seeds Linux as well as Windows caches for pull requests. The integration runner builds and restores its own fresh Pug package after cache setup.
 
 Run helpers sequentially within a checkout. Results use stable paths under `Artifacts` and may be replaced by later invocations; copy results you need to preserve before rerunning a helper.
 
