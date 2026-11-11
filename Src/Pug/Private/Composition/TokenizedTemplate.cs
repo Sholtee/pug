@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Pug.Composition
@@ -58,7 +57,7 @@ namespace Pug.Composition
             return _indexBoundaries[boundaryIndex];
         }
 
-        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellationToken)
+        private TokenizedTemplate(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellationToken)
         {
             int
                 diagnosticCheckpoint = diagnostics.Count,
@@ -78,7 +77,7 @@ namespace Pug.Composition
 
             bool inPreamble = true;
 
-            foreach (Token token in Lexer.Tokenize(source, diagnostics, 0, parseOptions, cancellationToken))
+            foreach (Token token in lexer.Tokenize(source, diagnostics, 0, cancellationToken))
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -394,11 +393,11 @@ namespace Pug.Composition
         /// <summary>
         /// Reports source diagnostics, extracts trustworthy headers, and indexes the recovered body.
         /// </summary>
-        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, CSharpParseOptions? parseOptions, CancellationToken cancellation) => new
+        public static TokenizedTemplate Create(SourceReader source, DiagnosticBag diagnostics, Lexer lexer, CancellationToken cancellation) => new
         (
             source,
             diagnostics,
-            parseOptions,
+            lexer,
             cancellation
         );
     }

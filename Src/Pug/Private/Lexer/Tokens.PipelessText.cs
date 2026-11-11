@@ -55,53 +55,63 @@ namespace Pug.Lexer
             token = null!;
 
             SourceReader source = state.Source;
-            StringBuilder value = new();
+            StringBuilder? value = null;
             SourceLocation start = source.Location;
 
-            while (true)
+            try
             {
-                TokenizationResult result = TryReadText(state, terminator: null, out string text, out int textEnd);
-                if (result is TokenizationResult.Error)
-                    return result;
-
-                if (result is TokenizationResult.NoMatch)
+                while (true)
                 {
-                    result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);
+                    TokenizationResult result = TryReadText(state, terminator: null, out string text, out int textEnd);
                     if (result is TokenizationResult.Error)
                         return result;
 
                     if (result is TokenizationResult.NoMatch)
-                        break;
+                    {
+                        result = LineIndentation.TryRead(state, out LineIndentation lineIndentation);
 
-                    if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
-                        break;
+                        if (result is TokenizationResult.Error)
+                            return result;
 
-                    text = "\n";
-                    textEnd = lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
+                        if (result is TokenizationResult.NoMatch)
+                            break;
+
+                        if (!source.IsEndOfLine(lineIndentation.PrefixLength) && lineIndentation.Indents <= state.Indentation.CurrentIndent)
+                            break;
+
+                        text = "\n";
+                        textEnd = lineIndentation.LineBreakLength + Math.Min(lineIndentation.Indents, state.Indentation.CurrentIndent);
+                    }
+
+                    value ??= state.StringBuilderPool.Rent();
+                    value.Append(text);
+                    source.Consume(textEnd);
                 }
 
-                value.Append(text);
-                source.Consume(textEnd);
+                if (value is null)
+                    // No text was consumed. Leave the current position for another
+                    // mode, such as TextInterpolationToken for "#{name}", layout at a dedent,
+                    // or EosToken at end of source.
+                    return TokenizationResult.NoMatch;
+
+                token = new PipelessTextToken
+                {
+                    SourceSpan = new
+                    (
+                        source.Document,
+                        start,
+                        source.Location
+                    ),
+                    Value = value.ToString()
+                };
+
+                return TokenizationResult.Matched;
             }
-
-            if (source.Location == start)
-                // No text was consumed. Leave the current position for another
-                // mode, such as TextInterpolationToken for "#{name}", layout at a dedent,
-                // or EosToken at end of source.
-                return TokenizationResult.NoMatch;
-
-            token = new PipelessTextToken
+            finally
             {
-                SourceSpan = new
-                (
-                    source.Document,
-                    start,
-                    source.Location
-                ),
-                Value = value.ToString()
-            };
-
-            return TokenizationResult.Matched;
+                if (value is not null)
+                    state.StringBuilderPool.Return(value);
+            }
         }
     }
 }

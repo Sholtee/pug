@@ -29,7 +29,7 @@ namespace Pug.Composition
     (
         Func<SourceDocument, TextReader> sourceFactory,
         TemplateCompositionCache compositionCache,
-        CSharpParseOptions? parseOptions,
+        Lexer lexer,
         DiagnosticBag diagnostics,
         CancellationToken cancellationToken
     )
@@ -159,7 +159,7 @@ namespace Pug.Composition
 
             using (reader)
             {
-                TokenizedTemplate result = TokenizedTemplate.Create(reader, diagnostics, parseOptions, cancellationToken);
+                TokenizedTemplate result = TokenizedTemplate.Create(reader, diagnostics, lexer, cancellationToken);
 
                 // Lexer damage is structurally bounded. Invalid inheritance declarations are not:
                 // never choose a parent or reinterpret the fragment after a composition error.
@@ -172,6 +172,91 @@ namespace Pug.Composition
                 template = result;
                 return true;
             }
+        }
+
+        /// <summary>
+        /// Replaces a raw or filtered include with captured literal text.
+        /// </summary>
+        private TokenizedTemplate ComposeLiteralInclude(IncludeSlot include, TemplateReference source, ISet<TemplateReference> dependencies, Token leadingToken, bool mustEscape)
+        {
+            // Record literal dependencies before opening, without adding them to the active reference chain.
+            dependencies.Add(source);
+
+            if (!TryOpenSource(source, include.Declaration.Token, out SourceReader? reader))
+                return include.Error(cancellationToken);
+
+            IReadOnlyList<Token> content;
+            using (reader)
+            {
+                SourceLocation start = reader.Location;
+                // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
+                string text = reader.ReadToEnd();
+
+                // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
+                content =
+                [
+                    leadingToken,
+                    new TextInterpolationToken
+                    {
+                        SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
+                        Expression = new CSharpSyntax<ExpressionSyntax>
+                        (
+                            SyntaxFactory.LiteralExpression
+                            (
+                                SyntaxKind.StringLiteralExpression,
+                                SyntaxFactory.Literal(text)
+                            ),
+                            null
+                        ),
+                        MustEscape = mustEscape
+                    },
+                    new EosToken
+                    {
+                        SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
+                    }
+                ];
+            }
+
+            return include.Replace(content, cancellationToken);
+        }
+
+        /// <summary>
+        /// Replaces an ordinary PUG include with a composed or reusable cached fragment.
+        /// </summary>
+        private TokenizedTemplate ComposeTemplateInclude(IncludeSlot include, TemplateReference source, ISet<TemplateReference> dependencies, IncludeToken declaration)
+        {
+            if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
+                diagnostics.AddRange(composedTemplate.Diagnostics);
+            else
+            {
+                // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
+                composedTemplate = ComposeSource(source, null, declaration);
+
+                if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
+                    compositionCache.StoreFragment(source, composedTemplate);
+            }
+
+            // Failed traversals must retain encountered dependencies, including missing sources.
+            // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
+            // to broken or missing dependencies invalidate previously cached generation failures.
+            dependencies.UnionWith(composedTemplate.Dependencies);
+
+            if (composedTemplate.DeclaredDoctype is { } doctype)
+            {
+                diagnostics.AddCompositionError
+                (
+                    DiagnosticCode.UnexpectedIncludedDoctype,
+                    Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
+                    doctype.SourceSpan.Start,
+                    doctype.SourceSpan.Document
+                );
+                return include.Error(cancellationToken);
+            }
+
+            if (composedTemplate.Tokens is null)
+                return include.Error(cancellationToken);
+
+            return include.Replace(composedTemplate, cancellationToken);
         }
 
         /// <summary>
@@ -192,94 +277,32 @@ namespace Pug.Composition
                     continue;
                 }
 
-                IncludeToken? ordinaryInclude = declaration as IncludeToken;
-
-                if (ordinaryInclude is null || source.IsLiteral)
+                template = include.Declaration switch
                 {
-                    // Record literal dependencies before opening, without adding them to the active reference chain.
-                    dependencies.Add(source);
-
-                    if (!TryOpenSource(source, declaration, out SourceReader? reader))
-                    {
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    IReadOnlyList<Token> content;
-                    using (reader)
-                    {
-                        SourceLocation start = reader.Location;
-                        // Read before constructing SourceSpan: ReadToEnd advances reader.Location to the end of the content.
-                        string text = reader.ReadToEnd();
-
-                        // Filter bodies consume pipeless text; ordinary raw includes are trusted output statements.
-                        content =
-                        [
-                            ordinaryInclude is null
-                                ? new StartPipelessTextToken { SourceSpan = declaration.SourceSpan }
-                                : new PipeToken { SourceSpan = declaration.SourceSpan },
-                            new TextInterpolationToken
-                            {
-                                SourceSpan = new SourceSpan(reader.Document, start, reader.Location),
-                                Expression = new CSharpSyntax<ExpressionSyntax>
-                                (
-                                    SyntaxFactory.LiteralExpression
-                                    (
-                                        SyntaxKind.StringLiteralExpression,
-                                        SyntaxFactory.Literal(text)
-                                    ),
-                                    null
-                                ),
-                                MustEscape = ordinaryInclude is null
-                            },
-                            new EosToken
-                            {
-                                SourceSpan = new SourceSpan(reader.Document, reader.Location, reader.Location)
-                            }
-                        ];
-                    }
-
-                    template = include.Replace(content, cancellationToken);
-                }
-                else
-                {
-                    if (compositionCache.TryFindFragment(source, out ComposedTemplate? composedTemplate) && _referenceValidator.CanReuseFragment(composedTemplate))
-                        diagnostics.AddRange(composedTemplate.Diagnostics);
-                    else
-                    {
-                        // Cache only this fragment's subtree; caller dependencies can include ancestors and siblings.
-                        composedTemplate = ComposeSource(source, null, ordinaryInclude);
-
-                        if (composedTemplate.IsValid && composedTemplate.DeclaredDoctype is null)
-                            compositionCache.StoreFragment(source, composedTemplate);
-                    }
-
-                    // Failed traversals must retain encountered dependencies, including missing sources.
-                    // Source generation fingerprints these inputs in TemplateGeneration.Create so changes
-                    // to broken or missing dependencies invalidate previously cached generation failures.
-                    dependencies.UnionWith(composedTemplate.Dependencies);
-
-                    if (composedTemplate.DeclaredDoctype is { } doctype)
-                    {
-                        diagnostics.AddCompositionError
-                        (
-                            DiagnosticCode.UnexpectedIncludedDoctype,
-                            Resources.TemplateTokenReader_UnexpectedIncludedDoctype,
-                            doctype.SourceSpan.Start,
-                            doctype.SourceSpan.Document
-                        );
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    if (composedTemplate.Tokens is null)
-                    {
-                        template = include.Error(cancellationToken);
-                        continue;
-                    }
-
-                    template = include.Replace(composedTemplate, cancellationToken);
-                }
+                    IncludePathToken => ComposeLiteralInclude
+                    (
+                        include,
+                        source,
+                        dependencies,
+                        new StartPipelessTextToken
+                        {
+                            SourceSpan = declaration.SourceSpan
+                        },
+                        mustEscape: true
+                    ),
+                    IncludeToken when source.IsLiteral => ComposeLiteralInclude
+                    (
+                        include,
+                        source,
+                        dependencies,
+                        new PipeToken
+                        {
+                            SourceSpan = declaration.SourceSpan
+                        },
+                        mustEscape: false
+                    ),
+                    IncludeToken includeToken => ComposeTemplateInclude(include, source, dependencies, includeToken)
+                };
             }
         }
 
@@ -376,7 +399,7 @@ namespace Pug.Composition
             string filePath,
             Func<SourceDocument, TextReader> sourceFactory,
             DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
+            Lexer lexer,
             CancellationToken cancellationToken = default
         )
         {
@@ -386,7 +409,7 @@ namespace Pug.Composition
             (
                 sourceFactory,
                 new TemplateCompositionCache(),
-                parseOptions,
+                lexer,
                 diagnostics,
                 cancellationToken
             );
@@ -411,11 +434,11 @@ namespace Pug.Composition
             Func<SourceDocument, TextReader> sourceFactory,
             TemplateCompositionCache compositionCache,
             DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
+            Lexer lexer,
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, lexer, diagnostics, cancellationToken);
 
             return composer.ComposeSource
             (
@@ -434,7 +457,7 @@ namespace Pug.Composition
             TextReader sourceReader,
             Func<SourceDocument, TextReader> sourceFactory,
             DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
+            Lexer lexer,
             CancellationToken cancellationToken = default
         ) => Compose
         (
@@ -443,7 +466,7 @@ namespace Pug.Composition
             sourceFactory,
             new TemplateCompositionCache(),
             diagnostics,
-            parseOptions,
+            lexer,
             cancellationToken
         );
 
@@ -457,11 +480,11 @@ namespace Pug.Composition
             Func<SourceDocument, TextReader> sourceFactory,
             TemplateCompositionCache compositionCache,
             DiagnosticBag diagnostics,
-            CSharpParseOptions? parseOptions = null,
+            Lexer lexer,
             CancellationToken cancellationToken = default
         )
         {
-            TemplateComposer composer = new(sourceFactory, compositionCache, parseOptions, diagnostics, cancellationToken);
+            TemplateComposer composer = new(sourceFactory, compositionCache, lexer, diagnostics, cancellationToken);
 
             return composer.ComposeSource
             (

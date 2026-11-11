@@ -16,6 +16,7 @@ namespace Pug.Compilation
 {
     using ASTLowerer;
     using Composition;
+    using Lexer;
     using Parser;
 
     /// <summary>
@@ -65,7 +66,10 @@ namespace Pug.Compilation
 
         private readonly TemplateCompositionCache _compositionCache = new();
 
-        private readonly CSharpParseOptions _parseOptions = new(options.ParsedLanguageVersion);
+        private readonly Lexer _lexer = new
+        (
+            new CSharpParseOptions(options.ParsedLanguageVersion)
+        );
 
         private bool TryPrepare<TModel>
         (
@@ -85,7 +89,7 @@ namespace Pug.Compilation
                 Options.SourceFactory,
                 _compositionCache,
                 diagnostics,
-                _parseOptions,
+                _lexer,
                 cancellationToken
             );
 
@@ -119,7 +123,7 @@ namespace Pug.Compilation
                 unit,
                 $"Pug.Generated.{Guid.NewGuid():N}",
                 dependencyCollector.MetadataReferences,
-                _parseOptions,
+                _lexer.ParseOptions,
                 _compilationOptions
             );
 
@@ -167,7 +171,7 @@ namespace Pug.Compilation
                 return new CompilationResult<TModel>(diagnostics, null);
 
             if (Options.IgnoreAccessibility)
-                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _parseOptions);
+                compilation = AccessCheckAttributes.AddTo(compilation, dependencyCollector.AssemblyNames, _lexer.ParseOptions);
 
             Assembly assembly;
 
