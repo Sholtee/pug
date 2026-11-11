@@ -30,6 +30,20 @@ if "serena" not in servers:
     path.write_text(tomlkit.dumps(config), encoding="utf-8")
 '@ $configPath
 
+# Use the desktop's bundled CLI to store credentials in the container home.
+# Supplying a key explicitly replaces any previously cached sign-in.
+if ($env:OPENAI_API_KEY) {
+  try {
+    $codex = dpkg-query -L chatgpt | Where-Object {
+      $_ -match '/codex$' -and (Test-Path -LiteralPath $_ -PathType Leaf)
+    } | Select-Object -First 1
+    if (!$codex) { throw 'The desktop package does not contain the Codex CLI.' }
+    $env:OPENAI_API_KEY | & $codex -c 'cli_auth_credentials_store="file"' login --with-api-key
+  } finally {
+    Remove-Item Env:\OPENAI_API_KEY
+  }
+}
+
 $resources = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.serena/language_servers/static'
 New-Item -ItemType Directory -Path $resources -Force | Out-Null
 & /bin/cp --recursive --update=none /opt/serena-language-servers/. $resources

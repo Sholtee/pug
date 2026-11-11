@@ -20,7 +20,17 @@ pwsh -NoProfile -File ./Docker/Codex/Run-Container.ps1 -Password 'my-pass'
 
 Open [the desktop viewer](http://127.0.0.1:6080/vnc.html?resize=remote), click Connect, and enter your password (default **`codexdev`**). `-Password` takes precedence over `$env:VNC_PASSWORD`, followed by the default in `compose.yaml`. The launcher restores the previous environment value when it exits. Restart the launcher to apply a change; no image rebuild is required for the password. Use 6-8 printable ASCII characters and never reuse an account password. The shared default is visible in the source; the Dockerfile retains it as a fallback for direct container runs.
 
-Sign in using the browser **inside the displayed desktop**, select Codex, and open `/workspace`. The app and browser inherit stdout and stderr, so their native output appears alongside startup diagnostics in Docker's logs.
+For [API-key authentication](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) without a ChatGPT browser login, run this in PowerShell 7.6 or newer:
+
+```powershell
+./Docker/Codex/Run-Container.ps1 -ApiKey (Read-Host 'OpenAI API key' -AsSecureString)
+```
+
+The launcher also accepts an existing `$env:OPENAI_API_KEY`; `-ApiKey` takes precedence and the previous environment value is restored when the launcher exits. Direct Compose launches read `OPENAI_API_KEY` from the environment as well.
+
+Startup pipes the supplied key to the desktop's bundled Codex CLI, storing credentials in the persistent container home before the app starts. Supplying a key replaces any cached sign-in. Later launches can reuse the saved credentials without supplying the key again. API usage is billed to the key's OpenAI Platform account; some ChatGPT cloud features are unavailable. The key is passed as a runtime environment variable, so users with Docker access can inspect it; it is never included in the image build.
+
+Without a supplied key or saved credentials, use **Sign in another way** on the desktop's sign-in screen to enter a key, or sign in with ChatGPT using the browser **inside the displayed desktop**. Select Codex and open `/workspace`. The app and browser inherit stdout and stderr, so their native output appears alongside startup diagnostics in Docker's logs.
 
 Compose sets `RUST_LOG=off` to disable Rust diagnostics and mounts `/home/codex/.codex/log` on a private in-memory filesystem (`tmpfs`) with a 10 GiB size limit. Space is allocated on demand and shares the container's 24 GiB memory limit with the app and other processes. Files still written there are cleared when the container stops. Logs elsewhere in the app profile are unaffected. Existing logs in the persistent home volume are hidden by the mount, not deleted. Run `Run-Container.ps1` again to recreate the container with these settings.
 
@@ -45,7 +55,7 @@ Rendering uses software; audio and native host desktop integration are not confi
 
 The image includes the .NET 10 SDK and runtime, PowerShell 7.6, Git, Python 3, uv 0.13.7, and Serena 2.1.0 with its Roslyn C# language server. Serena runs as a Codex-managed stdio MCP server for `/workspace`; its executable and Python environment live outside the persistent home so rebuilding also updates existing profiles.
 
-Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings, credentials, and custom or disabled Serena entries are preserved. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
+Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings and custom or disabled Serena entries are preserved. Credentials are preserved unless an API key is supplied. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
 
 The repository's DocFX, coverage, and ReportGenerator tools are restored from `dotnet-tools.json` by its helper scripts. Project packages and the package-icon renderer are also restored on demand, so initial development commands need access to NuGet and GitHub. The repository currently supplies a Linux x64 icon renderer; Linux ARM64 package builds remain unsupported by that renderer configuration.
 

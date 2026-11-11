@@ -8,7 +8,8 @@
 
 param(
   [ValidatePattern('\A[\x20-\x7e]{6,8}\z')]
-  [string] $Password
+  [string] $Password,
+  [Security.SecureString] $ApiKey
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,12 +18,16 @@ $PSNativeCommandUseErrorActionPreference = $true
 $docker = (Get-Command docker -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $composeFile = Join-Path $PSScriptRoot 'compose.yaml'
 $previousPassword = $env:VNC_PASSWORD
+$previousApiKey = $env:OPENAI_API_KEY
 
 Write-Host 'Starting the Codex desktop. Press Ctrl+C here to stop it.'
 Write-Host 'Viewer: http://127.0.0.1:6080/vnc.html?resize=remote'
 
 try {
   if ($PSBoundParameters.ContainsKey('Password')) { $env:VNC_PASSWORD = $Password }
+  if ($PSBoundParameters.ContainsKey('ApiKey')) {
+    $env:OPENAI_API_KEY = [Net.NetworkCredential]::new('', $ApiKey).Password
+  }
   # Attached mode shows logs and waits until Ctrl+C or the desktop exits.
   & $docker compose -f $composeFile up --build --exit-code-from codex codex
 } finally {
@@ -32,5 +37,6 @@ try {
     & $docker compose -f $composeFile stop codex
   } finally {
     $env:VNC_PASSWORD = $previousPassword
+    $env:OPENAI_API_KEY = $previousApiKey
   }
 }

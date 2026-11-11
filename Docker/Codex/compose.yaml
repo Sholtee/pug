@@ -19,6 +19,7 @@ services:
     working_dir: /workspace
     environment:
       VNC_PASSWORD: "${VNC_PASSWORD:-codexdev}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       RUST_LOG: "off"
     read_only: true
     cap_drop:
