@@ -14,12 +14,12 @@ $PSNativeCommandUseErrorActionPreference = $true
 # noVNC/websockify expose it to the host browser. The remaining packages provide
 # desktop integration, fonts, readiness probes, and development dependencies.
 $packages = @(
-  'chromium', 'dbus-x11', 'desktop-file-utils',
+  'chromium', 'dbus-daemon', 'desktop-file-utils',
   'fonts-dejavu-core', 'fonts-noto-color-emoji', 'git', 'novnc', 'openbox',
-  'patch', 'procps', 'python3', 'python3-tomlkit', 'python3-venv',
+  'patch', 'procps', 'python3', 'python3-tomlkit',
   'libgssapi-krb5-2', 'libicu76', 'libssl3t64', 'libstdc++6', 'zlib1g',
   'tigervnc-standalone-server', 'tigervnc-tools', 'websockify',
-  'x11-utils', 'xdg-utils', 'xterm'
+  'x11-utils', 'xdg-utils'
 )
 apt-get install -y --no-install-recommends @packages
 

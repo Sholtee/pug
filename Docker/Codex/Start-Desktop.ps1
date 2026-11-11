@@ -12,7 +12,6 @@ Set-StrictMode -Version Latest
 
 # D-Bus needs this directory before it starts, including on a fresh /tmp mount.
 install -d -m 0700 -- $env:XDG_RUNTIME_DIR
-chmod 0700 -- $env:XDG_RUNTIME_DIR
 if (!$env:DBUS_SESSION_BUS_ADDRESS) {
   Switch-Process -WithCommand (@(
     'dbus-run-session', '--', 'pwsh', '-NoLogo', '-NoProfile', '-NonInteractive',
@@ -102,22 +101,21 @@ try {
     Start-Sleep -Milliseconds 100
   }
 
-  if (![DesktopSignals]::ExitCode) {
-    if (!$ready) { throw 'Timed out waiting for the virtual display.' }
-    # A display can exit during a successful readiness probe.
-    if (!$display.HasExited) {
-      $services.Add((Start-DesktopProcess 'openbox'))
-      $services.Add((Start-DesktopProcess 'websockify' @('--web=/usr/share/novnc', '0.0.0.0:6080', '127.0.0.1:5900')))
-      $services.Add((Start-DesktopProcess (Join-Path $PSScriptRoot 'launch-chatgpt.sh') $args))
-      Write-Host "`nOpen http://127.0.0.1:6080/vnc.html?resize=remote"
-    }
+  if ([DesktopSignals]::ExitCode) { return }
+  if (!$ready) { throw 'Timed out waiting for the virtual display.' }
+  # A display can exit during a successful readiness probe.
+  if ($display.HasExited) { $exitCode = $display.ExitCode; return }
 
-    # Process objects retain early exits while the other services are starting.
-    while (![DesktopSignals]::ExitCode) {
-      $finished = $services | Where-Object HasExited | Select-Object -First 1
-      if ($finished) { $exitCode = $finished.ExitCode; break }
-      Start-Sleep -Milliseconds 100
-    }
+  $services.Add((Start-DesktopProcess 'openbox'))
+  $services.Add((Start-DesktopProcess 'websockify' @('--web=/usr/share/novnc', '0.0.0.0:6080', '127.0.0.1:5900')))
+  $services.Add((Start-DesktopProcess (Join-Path $PSScriptRoot 'launch-chatgpt.sh') $args))
+  Write-Host "`nOpen http://127.0.0.1:6080/vnc.html?resize=remote"
+
+  # Process objects retain early exits while the other services are starting.
+  while (![DesktopSignals]::ExitCode) {
+    $finished = $services | Where-Object HasExited | Select-Object -First 1
+    if ($finished) { $exitCode = $finished.ExitCode; break }
+    Start-Sleep -Milliseconds 100
   }
 } catch {
   [Console]::Error.WriteLine($_.Exception.Message)
