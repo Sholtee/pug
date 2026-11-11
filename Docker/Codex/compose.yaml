@@ -19,19 +19,23 @@ services:
     working_dir: /workspace
     environment:
       VNC_PASSWORD: "${VNC_PASSWORD:-codexdev}"
+      RUST_LOG: "off"
     read_only: true
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     pids_limit: 512
-    mem_limit: 6g
+    mem_limit: 24g
     cpus: 4.0
     shm_size: 512m
     ports:
       - "127.0.0.1:6080:6080"
+    # Keep /tmp writable with a read-only root filesystem and discard diagnostic
+    # logs on stop so they do not accumulate in the persistent home volume.
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+      - /home/codex/.codex/log:rw,nosuid,nodev,noexec,size=10g,uid=1000,gid=1000,mode=0700
     volumes:
       - type: bind
         source: ../..
