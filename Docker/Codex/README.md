@@ -20,17 +20,7 @@ pwsh -NoProfile -File ./Docker/Codex/Run-Container.ps1 -Password 'my-pass'
 
 Open [the desktop viewer](http://127.0.0.1:6080/vnc.html?resize=remote), click Connect, and enter your password (default **`codexdev`**). `-Password` takes precedence over `$env:VNC_PASSWORD`, followed by the default in `compose.yaml`. The launcher restores the previous environment value when it exits. Restart the launcher to apply a change; no image rebuild is required for the password. Use 6-8 printable ASCII characters and never reuse an account password. The shared default is visible in the source; the Dockerfile retains it as a fallback for direct container runs.
 
-For [API-key authentication](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) without a ChatGPT browser login, run this in PowerShell 7.6 or newer:
-
-```powershell
-./Docker/Codex/Run-Container.ps1 -ApiKey (Read-Host 'OpenAI API key' -AsSecureString)
-```
-
-The launcher also accepts an existing `$env:OPENAI_API_KEY`; `-ApiKey` takes precedence and the previous environment value is restored when the launcher exits. Direct Compose launches read `OPENAI_API_KEY` from the environment as well.
-
-Startup pipes the supplied key to the desktop's bundled Codex CLI, storing credentials in the persistent container home before the app starts. Supplying a key replaces any cached sign-in. Later launches can reuse the saved credentials without supplying the key again. API usage is billed to the key's OpenAI Platform account; some ChatGPT cloud features are unavailable. The key is passed as a runtime environment variable, so users with Docker access can inspect it; it is never included in the image build.
-
-Without a supplied key or saved credentials, use **Sign in another way** on the desktop's sign-in screen to enter a key, or sign in with ChatGPT using the browser **inside the displayed desktop**. Select Codex and open `/workspace`. The app and browser inherit stdout and stderr, so their native output appears alongside startup diagnostics in Docker's logs.
+Sign in with ChatGPT using the browser **inside the displayed desktop**. Select Codex and open `/workspace`. Saved credentials are reused on later launches. The app and browser inherit stdout and stderr, so their native output appears alongside startup diagnostics in Docker's logs.
 
 Compose sets `RUST_LOG=off` to disable Rust diagnostics and mounts `/home/codex/.codex/log` on a private in-memory filesystem (`tmpfs`) with a 10 GiB size limit. Space is allocated on demand and shares the container's 24 GiB memory limit with the app and other processes. Files still written there are cleared when the container stops. Logs elsewhere in the app profile are unaffected. Existing logs in the persistent home volume are hidden by the mount, not deleted. Run `Run-Container.ps1` again to recreate the container with these settings.
 
@@ -59,7 +49,7 @@ The image includes the .NET 10 SDK and runtime, PowerShell, Git, Python 3, uv, a
 
 Its `apt` object lists the installer's Debian packages. These use `null` to select the available repository versions within Debian trixie, avoiding exact pins that may disappear from live repositories. Fresh builds can therefore resolve different package versions. A version string can still pin an individual package as `package=version`, provided that version remains available; transitive dependencies resolve normally. Edit a value and run the launcher to rebuild. Docker may reuse cached package layers; refreshing repository packages without a dependency-file change requires a build with `--no-cache`. Direct Docker/Compose builds must supply the same four build arguments as the launcher.
 
-Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings and custom or disabled Serena entries are preserved. Credentials are preserved unless an API key is supplied. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
+Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings, credentials, and custom or disabled Serena entries are preserved. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
 
 The repository's DocFX, coverage, and ReportGenerator tools are restored from `dotnet-tools.json` by its helper scripts. Project packages and the package-icon renderer are also restored on demand, so initial development commands need access to NuGet and GitHub. The repository currently supplies a Linux x64 icon renderer; Linux ARM64 package builds remain unsupported by that renderer configuration.
 
@@ -84,7 +74,7 @@ Rebuild and restart with `Run-Container.ps1` to apply image changes; the persist
 
 `Run-Container.ps1` runs on the host and manages the container's lifetime. It stays beside this README and `compose.yaml`; all image build inputs, container scripts, and assets live under `Image/`, which is the Compose build context.
 
-Inside Docker, `Install-Desktop.ps1` configures the image. `Start-Desktop.ps1` initializes missing profile defaults, optional API-key authentication, and the Serena cache before starting and supervising the desktop. Configuration is seeded from `/etc/codex/config.toml` when missing, including for a fresh home volume. `Test-Desktop.ps1` implements the Compose display/viewer healthcheck, while `Test-Development.ps1` checks development readiness separately. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
+Inside Docker, `Install-Desktop.ps1` configures the image. `Start-Desktop.ps1` initializes missing profile defaults and the Serena cache before starting and supervising the desktop. Configuration is seeded from `/etc/codex/config.toml` when missing, including for a fresh home volume. `Test-Desktop.ps1` implements the Compose display/viewer healthcheck, while `Test-Development.ps1` checks development readiness separately. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
 
 The two small `.sh` launchers retain a single POSIX `exec` command to preserve app/browser signals and exit status while inheriting stdout and stderr. They contain no Bash-specific logic. All setup and session logic is in the PowerShell scripts.
 
