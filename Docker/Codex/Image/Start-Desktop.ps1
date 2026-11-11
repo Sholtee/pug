@@ -24,25 +24,52 @@ function Initialize-DBusSession {
 }
 
 function Initialize-CodexConfiguration {
-  # A persistent home hides files supplied by a rebuilt image. Add only a missing
-  # Serena registration, retaining custom settings and explicitly disabled servers.
+  # A persistent home hides files supplied by a rebuilt image. Merge defaults
+  # before the app starts, retaining custom settings and disabled servers.
   New-Item -ItemType Directory -Path $env:CODEX_HOME -Force | Out-Null
   $configPath = Join-Path $env:CODEX_HOME 'config.toml'
   if (!(Test-Path -LiteralPath $configPath)) {
     Copy-Item -LiteralPath /etc/codex/config.toml -Destination $configPath
   }
   & /usr/bin/python3 -c @'
+import json
 import pathlib
 import sys
+import time
 import tomlkit
+import uuid
 
 path = pathlib.Path(sys.argv[1])
-config = tomlkit.parse(path.read_text(encoding="utf-8"))
+original = path.read_text(encoding="utf-8")
+config = tomlkit.parse(original)
+state_path = path.with_name(".codex-global-state.json")
+state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
 servers = config.setdefault("mcp_servers", tomlkit.table())
 if "serena" not in servers:
     defaults = tomlkit.parse(pathlib.Path("/etc/codex/config.toml").read_text(encoding="utf-8"))
     servers["serena"] = defaults["mcp_servers"]["serena"]
+config.setdefault("desktop", tomlkit.table()).setdefault("appearanceTheme", state.get("appearanceTheme", "dark"))
+if tomlkit.dumps(config) != original:
     path.write_text(tomlkit.dumps(config), encoding="utf-8")
+
+# Seed the pinned app build's project format once, including an existing login.
+# Later project selections, renames, and removals remain under the user's control.
+if not state.get("pug-docker-project-initialized"):
+    projects = state.setdefault("local-projects", {})
+    project_id = next((key for key, value in projects.items() if value["rootPaths"] == ["/workspace"]), None)
+    if project_id is None:
+        project_id = str(uuid.uuid4())
+        now = int(time.time() * 1000)
+        projects[project_id] = dict(id=project_id, name="PUG", rootPaths=["/workspace"], createdAt=now, updatedAt=now)
+        state.setdefault("project-order", []).append(project_id)
+    owner = state.get("electron-renderer-content-owner")
+    selection_key = "selected-project" if owner is None else f"electron-owner-value:selected-project:{owner}"
+    if state.get(selection_key) is None:
+        state[selection_key] = dict(type="local", projectId=project_id)
+    state["pug-docker-project-initialized"] = True
+    temporary = state_path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(state_path)
 '@ $configPath
 }
 
