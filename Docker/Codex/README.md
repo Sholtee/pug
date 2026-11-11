@@ -37,8 +37,8 @@ Compose sets `RUST_LOG=off` to disable Rust diagnostics and mounts `/home/codex/
 ## Stop and update
 
 - Stop: press Ctrl+C in the launcher, or run `docker compose -f Docker/Codex/compose.yaml stop codex` from another terminal.
-- Resume: run `Run-Container.ps1` again. For detached operation, use `docker compose -f Docker/Codex/compose.yaml up --build -d`.
-- Update: stop the launcher, run `docker compose -f Docker/Codex/compose.yaml build --pull --no-cache`, then resume.
+- Resume: run `Run-Container.ps1` again. After the launcher has built the image, detached operation is available with `docker compose -f Docker/Codex/compose.yaml up -d`.
+- Update: stop the launcher, edit `Docker/Codex/Image/dependencies.json`, then resume. The launcher passes the versions to the image build.
 
 Quitting the app stops the container; closing the host browser tab only disconnects the viewer. Settings, login, and browser data persist in `pug-codex_desktop-home`. Avoid `down --volumes` unless you intend to erase them. The earlier CLI volume is left untouched.
 
@@ -53,7 +53,9 @@ Rendering uses software; audio and native host desktop integration are not confi
 
 ## Development tools
 
-The image includes the .NET 10 SDK and runtime, PowerShell 7.6, Git, Python 3, uv 0.13.7, and Serena 2.1.0 with its Roslyn C# language server. Serena runs as a Codex-managed stdio MCP server for `/workspace`; its executable and Python environment live outside the persistent home so rebuilding also updates existing profiles.
+The image includes the .NET 10 SDK and runtime, PowerShell, Git, Python 3, uv, and Serena with its Roslyn C# language server. Serena runs as a Codex-managed stdio MCP server for `/workspace`; its executable and Python environment live outside the persistent home so rebuilding also updates existing profiles.
+
+[Image/dependencies.json](Image/dependencies.json) contains the Debian, .NET, uv, PowerShell, Serena, and app versions as key/value pairs. Its `apt` object lists the installer's Debian packages: `null` selects the available repository version; a version string is passed to APT as `package=version`. Edit a value and run the launcher to rebuild. Pinned Debian versions must be available in the configured repositories; transitive dependencies resolve normally. Direct Docker/Compose builds must supply the same four build arguments as the launcher.
 
 Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings and custom or disabled Serena entries are preserved. Credentials are preserved unless an API key is supplied. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
 

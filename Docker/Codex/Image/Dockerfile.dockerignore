@@ -8,3 +8,4 @@
 !container-browser.sh
 !container-browser.desktop
 !config.toml
+!dependencies.json

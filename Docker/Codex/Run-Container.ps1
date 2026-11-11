@@ -17,6 +17,11 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 $docker = (Get-Command docker -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $composeFile = Join-Path $PSScriptRoot 'compose.yaml'
+$versions = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Image/dependencies.json') -Raw | ConvertFrom-Json
+$buildArguments = @()
+foreach ($tool in 'debian', 'dotnet', 'uv', 'powershell') {
+  $buildArguments += @('--build-arg', "$($tool.ToUpperInvariant())_VERSION=$($versions.$tool)")
+}
 $previousPassword = $env:VNC_PASSWORD
 $previousApiKey = $env:OPENAI_API_KEY
 
@@ -28,8 +33,9 @@ try {
   if ($PSBoundParameters.ContainsKey('ApiKey')) {
     $env:OPENAI_API_KEY = [Net.NetworkCredential]::new('', $ApiKey).Password
   }
+  & $docker compose -f $composeFile build @buildArguments codex
   # Attached mode shows logs and waits until Ctrl+C or the desktop exits.
-  & $docker compose -f $composeFile up --build --exit-code-from codex codex
+  & $docker compose -f $composeFile up --no-build --exit-code-from codex codex
 } finally {
   # PowerShell also runs finally on Ctrl+C. Stop only this service, retaining
   # the container and its persistent home volume for the next launch.

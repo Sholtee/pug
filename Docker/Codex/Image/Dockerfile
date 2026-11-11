@@ -6,15 +6,17 @@
 #                                                                           #
 #############################################################################
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet
-FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
-FROM debian:trixie-slim
+ARG DOTNET_VERSION
+ARG UV_VERSION
+ARG DEBIAN_VERSION
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS dotnet
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+FROM debian:${DEBIAN_VERSION}
 
 # BuildKit supplies amd64/arm64; an explicit URL can select another app release.
 ARG TARGETARCH
 ARG CHATGPT_DEB_URL
-ARG POWERSHELL_VERSION=7.6.9
-ARG SERENA_VERSION=2.1.0
+ARG POWERSHELL_VERSION
 
 ENV POWERSHELL_TELEMETRY_OPTOUT=true \
     POWERSHELL_UPDATECHECK=Off \
@@ -37,9 +39,10 @@ RUN apt-get update \
 SHELL ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
 
 COPY Install-Desktop.ps1 /tmp/Install-Desktop.ps1
+COPY dependencies.json /tmp/dependencies.json
 COPY container-browser.desktop /usr/share/applications/container-browser.desktop
 RUN & /tmp/Install-Desktop.ps1
-RUN Remove-Item -LiteralPath /tmp/Install-Desktop.ps1
+RUN Remove-Item -LiteralPath /tmp/Install-Desktop.ps1, /tmp/dependencies.json
 
 COPY Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
 COPY --chmod=0755 launch-chatgpt.sh container-browser.sh /usr/local/bin/
