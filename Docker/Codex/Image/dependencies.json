@@ -1,32 +1,33 @@
 {
-  "debian": "trixie-slim",
-  "dotnet": "10.0",
-  "uv": "0.13.7",
-  "powershell": "7.6.9",
-  "serena": "2.1.0",
-  "chatgpt": "26.1106.51428",
+  "debian": "trixie-slim", // Base operating system for the desktop image.
+  "dotnet": "10.0", // SDK and runtime for building and testing the workspace.
+  "uv": "0.13.7", // Creates and installs Serena's Python environment.
+  "powershell": "7.6.9", // Runs image setup, desktop supervision, and workspace commands.
+  "serena": "2.1.0", // Provides code navigation and editing through its MCP server.
+  "chatgpt": "26.1106.51428", // Desktop application and bundled Codex CLI.
+  // null selects the available Debian repository version; a string pins an exact version.
   "apt": {
-    "chromium": "156.0.8078.79-1~deb13u1",
-    "dbus-daemon": "1.16.2-2",
-    "desktop-file-utils": "0.28-1",
-    "fonts-dejavu-core": "2.37-8",
-    "fonts-noto-color-emoji": "2.051-0+deb13u1",
-    "git": "1:2.47.3-0+deb13u1",
-    "novnc": "1:1.6.0-2",
-    "openbox": "3.6.1-12+b2",
-    "patch": "2.8-2",
-    "procps": "2:4.0.4-9",
-    "python3": "3.13.5-1",
-    "python3-tomlkit": "0.13.2-1",
-    "libgssapi-krb5-2": "1.21.3-5+deb13u1",
-    "libicu76": "76.1-4",
-    "libssl3t64": "3.5.7-1~deb13u3",
-    "libstdc++6": "14.2.0-19",
-    "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1",
-    "tigervnc-standalone-server": "1.15.0+dfsg-2.1~deb13u1",
-    "tigervnc-tools": "1.15.0+dfsg-2.1~deb13u1",
-    "websockify": "0.12.0+dfsg1-4+b1",
-    "x11-utils": "7.7+7",
-    "xdg-utils": "1.2.1-2"
+    "chromium": null, // Browser inside the desktop for sign-in and web links.
+    "dbus-daemon": null, // Supplies dbus-run-session for the desktop session bus.
+    "desktop-file-utils": null, // Refreshes desktop entries and URI-handler registrations.
+    "fonts-dejavu-core": null, // Basic desktop and browser text fonts.
+    "fonts-noto-color-emoji": null, // Emoji rendering in the desktop and browser.
+    "git": null, // Repository operations in the workspace.
+    "novnc": null, // Browser-based viewer for the virtual desktop.
+    "openbox": null, // Window manager for the desktop application and browser.
+    "patch": null, // Applies source patches in the workspace.
+    "procps": null, // Process inspection tools for development and diagnostics.
+    "python3": null, // Interpreter for Serena and startup configuration updates.
+    "python3-tomlkit": null, // Adds Serena's configuration while preserving existing TOML formatting.
+    "libgssapi-krb5-2": null, // Kerberos/GSSAPI native support for .NET.
+    "libicu76": null, // Unicode and globalization support for .NET.
+    "libssl3t64": null, // TLS and cryptography support for .NET.
+    "libstdc++6": null, // C++ runtime required by .NET native components.
+    "zlib1g": null, // Native compression support for .NET.
+    "tigervnc-standalone-server": null, // Virtual X display and VNC server.
+    "tigervnc-tools": null, // Supplies tigervncpasswd for viewer authentication.
+    "websockify": null, // Bridges the browser viewer's WebSocket connection to VNC.
+    "x11-utils": null, // Supplies xdpyinfo for display readiness and health checks.
+    "xdg-utils": null // Desktop URL opening and default application integration.
   }
 }
