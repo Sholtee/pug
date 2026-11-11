@@ -1,0 +1,53 @@
+#############################################################################
+#                                                                           #
+# compose.yaml                                                              #
+#                                                                           #
+# Author: Denes Solti                                                       #
+#                                                                           #
+#############################################################################
+
+name: pug-codex
+
+services:
+  codex:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    hostname: codex-desktop
+    user: "1000:1000"
+    working_dir: /workspace
+    environment:
+      VNC_PASSWORD: "${VNC_PASSWORD:-codexdev}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 6g
+    cpus: 4.0
+    shm_size: 512m
+    ports:
+      - "127.0.0.1:6080:6080"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+    volumes:
+      - type: bind
+        source: ../..
+        target: /workspace
+        read_only: false
+        bind:
+          create_host_path: false
+      - type: volume
+        source: desktop-home
+        target: /home/codex
+    healthcheck:
+      test: ["CMD", "pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-File", "/usr/local/bin/Test-Desktop.ps1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  desktop-home:
