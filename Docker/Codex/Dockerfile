@@ -6,15 +6,24 @@
 #                                                                           #
 #############################################################################
 
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet
+FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
 FROM debian:trixie-slim
 
 # BuildKit supplies amd64/arm64; an explicit URL can select another app release.
 ARG TARGETARCH
 ARG CHATGPT_DEB_URL
 ARG POWERSHELL_VERSION=7.6.9
+ARG SERENA_VERSION=2.1.0
 
 ENV POWERSHELL_TELEMETRY_OPTOUT=true \
-    POWERSHELL_UPDATECHECK=Off
+    POWERSHELL_UPDATECHECK=Off \
+    DOTNET_ROOT=/usr/share/dotnet \
+    DOTNET_CLI_TELEMETRY_OPTOUT=true \
+    PATH=/opt/serena/bin:/usr/share/dotnet:${PATH}
+
+COPY --from=dotnet /usr/share/dotnet /usr/share/dotnet
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 # PowerShell must exist before Docker can use it as the build shell.
 RUN apt-get update \
@@ -32,8 +41,9 @@ COPY container-browser.desktop /usr/share/applications/container-browser.desktop
 RUN & /tmp/Install-Desktop.ps1
 RUN Remove-Item -LiteralPath /tmp/Install-Desktop.ps1
 
-COPY Start-Desktop.ps1 Test-Desktop.ps1 /usr/local/bin/
+COPY Initialize-Development.ps1 Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
 COPY --chmod=0755 launch-chatgpt.sh container-browser.sh /usr/local/bin/
+COPY config.toml /etc/codex/config.toml
 COPY --chown=1000:1000 config.toml /home/codex/.codex/config.toml
 
 # Throwaway local viewer password, visible in the source and image metadata.

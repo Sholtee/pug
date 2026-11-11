@@ -20,6 +20,8 @@ if (!$env:DBUS_SESSION_BUS_ADDRESS) {
   ) + $args)
 }
 
+& (Join-Path $PSScriptRoot 'Initialize-Development.ps1')
+
 # Native signal callbacks run outside PowerShell's runspace. This small bridge
 # only records the request; the PowerShell loop owns service shutdown and cleanup.
 Add-Type -TypeDefinition @'

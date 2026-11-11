@@ -4,6 +4,8 @@
 # Author: Denes Solti
 #
 
+param([string] $Framework)
+
 $ErrorActionPreference = "Stop"
 
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 'true'
@@ -32,6 +34,7 @@ try {
     '-p:UseSharedCompilation=false'
   )
   $consumerProperties = $properties + "-p:PugIntegrationRunDirectory=$runDirectory"
+  if ($Framework) { $consumerProperties += "-p:TargetFrameworks=$Framework" }
 
   Write-Host "`n--- Pack Pug (Release) ---"
   dotnet pack ([System.IO.Path]::Combine($root, "Src", "Pug", "Pug.csproj")) --configuration Release --output $feed --disable-build-servers @properties

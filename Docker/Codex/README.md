@@ -39,11 +39,36 @@ Quitting the app stops the container; closing the host browser tab only disconne
 - Docker provides isolation: nested app/browser sandboxes are disabled, and Codex starts with `danger-full-access` plus `on-request` approvals. Credentials use file storage without a keyring; treat the home volume as sensitive.
 - Outbound networking can reach host/LAN services. Container vulnerabilities and later execution of modified scripts can still affect the host. Use a separate VM for a stronger boundary.
 
-Rendering uses software; audio and native host desktop integration are not configured. PowerShell 7.6 is installed, but the repository's .NET SDK/build toolchain is not. On Linux, the checkout must be writable by UID/GID 1000. External Git worktree metadata is not mounted.
+Rendering uses software; audio and native host desktop integration are not configured. On Linux, the checkout must be writable by UID/GID 1000. External Git worktree metadata is not mounted.
+
+## Development tools
+
+The image includes the .NET 10 SDK and runtime, PowerShell 7.6, Git, Python 3, uv 0.13.7, and Serena 2.1.0 with its Roslyn C# language server. Serena runs as a Codex-managed stdio MCP server for `/workspace`; its executable and Python environment live outside the persistent home so rebuilding also updates existing profiles.
+
+Startup adds the default Serena registration only when it is missing from the container's Codex configuration. Existing settings, credentials, and custom or disabled Serena entries are preserved. The predownloaded language server is copied into the container user's writable cache without replacing existing files. No host Codex configuration is used.
+
+The repository's DocFX, coverage, and ReportGenerator tools are restored from `dotnet-tools.json` by its helper scripts. Project packages and the package-icon renderer are also restored on demand, so initial development commands need access to NuGet and GitHub. The repository currently supplies a Linux x64 icon renderer; Linux ARM64 package builds remain unsupported by that renderer configuration.
+
+This image deliberately omits .NET Core 3.1 and .NET Framework. Select `net10.0` when running tests inside the desktop terminal:
+
+```powershell
+./Scripts/Watch-Command.ps1 { ./Scripts/Run-Tests.ps1 -Framework net10.0 }
+./Scripts/Watch-Command.ps1 { ./Scripts/Run-IntegrationTests.ps1 -Framework net10.0 }
+```
+
+Omitting `-Framework` keeps the repository runners' normal full-framework behavior, which requires additional runtimes outside this image. Benchmarks already target .NET 10.
+
+After starting the container, run the separate development check from the host:
+
+```powershell
+docker compose -f Docker/Codex/compose.yaml exec codex pwsh -NoProfile -File /usr/local/bin/Test-Development.ps1
+```
+
+Rebuild and restart with `Run-Container.ps1` to apply image changes; the persistent home volume can be retained.
 
 ## PowerShell scripts
 
-`Run-Container.ps1` runs on the host and manages the container's lifetime. Inside Docker, `Install-Desktop.ps1` configures the image, `Start-Desktop.ps1` starts and supervises the desktop, and `Test-Desktop.ps1` implements the existing Compose display/viewer healthcheck. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
+`Run-Container.ps1` runs on the host and manages the container's lifetime. Inside Docker, `Install-Desktop.ps1` configures the image, `Initialize-Development.ps1` updates missing profile defaults, `Start-Desktop.ps1` starts and supervises the desktop, and `Test-Desktop.ps1` implements the existing Compose display/viewer healthcheck. `Test-Development.ps1` checks development readiness separately. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
 
 The two small `.sh` launchers retain a single POSIX `exec` command to preserve app/browser signals and exit status while inheriting stdout and stderr. They contain no Bash-specific logic. All setup and session logic is in the PowerShell scripts.
 

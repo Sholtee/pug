@@ -3,3 +3,9 @@
 sandbox_mode = "danger-full-access"
 approval_policy = "on-request"
 cli_auth_credentials_store = "file"
+
+[mcp_servers.serena]
+command = "/opt/serena/bin/serena"
+args = ["start-mcp-server", "--context", "codex", "--project", "/workspace", "--open-web-dashboard", "false"]
+startup_timeout_sec = 120
+tool_timeout_sec = 120
