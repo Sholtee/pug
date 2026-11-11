@@ -78,7 +78,9 @@ Rebuild and restart with `Run-Container.ps1` to apply image changes; the persist
 
 ## PowerShell scripts
 
-`Run-Container.ps1` runs on the host and manages the container's lifetime. Inside Docker, `Install-Desktop.ps1` configures the image, `Initialize-Development.ps1` updates missing profile defaults, `Start-Desktop.ps1` starts and supervises the desktop, and `Test-Desktop.ps1` implements the existing Compose display/viewer healthcheck. `Test-Development.ps1` checks development readiness separately. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
+`Run-Container.ps1` runs on the host and manages the container's lifetime. It stays beside this README and `compose.yaml`; all image build inputs, container scripts, and assets live under `Image/`, which is the Compose build context.
+
+Inside Docker, `Install-Desktop.ps1` configures the image. `Start-Desktop.ps1` initializes missing profile defaults, optional API-key authentication, and the Serena cache before starting and supervising the desktop. Configuration is seeded from `/etc/codex/config.toml` when missing, including for a fresh home volume. `Test-Desktop.ps1` implements the Compose display/viewer healthcheck, while `Test-Development.ps1` checks development readiness separately. PowerShell is also the container user's default shell. The Dockerfile uses a short POSIX shell bootstrap to install PowerShell before switching its build shell to `pwsh`.
 
 The two small `.sh` launchers retain a single POSIX `exec` command to preserve app/browser signals and exit status while inheriting stdout and stderr. They contain no Bash-specific logic. All setup and session logic is in the PowerShell scripts.
 

@@ -41,10 +41,9 @@ COPY container-browser.desktop /usr/share/applications/container-browser.desktop
 RUN & /tmp/Install-Desktop.ps1
 RUN Remove-Item -LiteralPath /tmp/Install-Desktop.ps1
 
-COPY Initialize-Development.ps1 Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
+COPY Start-Desktop.ps1 Test-Desktop.ps1 Test-Development.ps1 /usr/local/bin/
 COPY --chmod=0755 launch-chatgpt.sh container-browser.sh /usr/local/bin/
 COPY config.toml /etc/codex/config.toml
-COPY --chown=1000:1000 config.toml /home/codex/.codex/config.toml
 
 # Throwaway local viewer password, visible in the source and image metadata.
 # Use 6-8 printable ASCII characters; override VNC_PASSWORD at runtime to change it.

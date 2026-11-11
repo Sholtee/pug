@@ -1,7 +1,6 @@
 # Only container startup files enter the image, never the source checkout.
 **
 !Install-Desktop.ps1
-!Initialize-Development.ps1
 !Start-Desktop.ps1
 !Test-Desktop.ps1
 !Test-Development.ps1

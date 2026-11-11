@@ -21,6 +21,7 @@ pug/
 |-- BIN/                                   Build outputs
 |-- Docker/                                Container configurations
 |   `-- Codex/                             Browser-accessible Codex desktop container
+|       `-- Image/                         Image build, startup, and diagnostic helpers
 |-- OBJ/                                   Build and documentation intermediates
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts

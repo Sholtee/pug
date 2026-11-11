@@ -11,7 +11,7 @@ name: pug-codex
 services:
   codex:
     build:
-      context: .
+      context: ./Image
       dockerfile: Dockerfile
     init: true
     hostname: codex-desktop

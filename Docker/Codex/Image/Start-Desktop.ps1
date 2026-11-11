@@ -10,20 +10,67 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-StrictMode -Version Latest
 
-# D-Bus needs this directory before it starts, including on a fresh /tmp mount.
-install -d -m 0700 -- $env:XDG_RUNTIME_DIR
-if (!$env:DBUS_SESSION_BUS_ADDRESS) {
-  Switch-Process -WithCommand (@(
-    'dbus-run-session', '--', 'pwsh', '-NoLogo', '-NoProfile', '-NonInteractive',
-    '-File', $PSCommandPath
-  ) + $args)
+function Initialize-DBusSession {
+  param([string[]] $Arguments = @())
+
+  # D-Bus needs this directory before it starts, including on a fresh /tmp mount.
+  install -d -m 0700 -- $env:XDG_RUNTIME_DIR
+  if (!$env:DBUS_SESSION_BUS_ADDRESS) {
+    Switch-Process -WithCommand (@(
+      'dbus-run-session', '--', 'pwsh', '-NoLogo', '-NoProfile', '-NonInteractive',
+      '-File', $PSCommandPath
+    ) + $Arguments)
+  }
 }
 
-& (Join-Path $PSScriptRoot 'Initialize-Development.ps1')
+function Initialize-CodexConfiguration {
+  # A persistent home hides files supplied by a rebuilt image. Add only a missing
+  # Serena registration, retaining custom settings and explicitly disabled servers.
+  New-Item -ItemType Directory -Path $env:CODEX_HOME -Force | Out-Null
+  $configPath = Join-Path $env:CODEX_HOME 'config.toml'
+  if (!(Test-Path -LiteralPath $configPath)) {
+    Copy-Item -LiteralPath /etc/codex/config.toml -Destination $configPath
+  }
+  & /usr/bin/python3 -c @'
+import pathlib
+import sys
+import tomlkit
 
-# Native signal callbacks run outside PowerShell's runspace. This small bridge
-# only records the request; the PowerShell loop owns service shutdown and cleanup.
-Add-Type -TypeDefinition @'
+path = pathlib.Path(sys.argv[1])
+config = tomlkit.parse(path.read_text(encoding="utf-8"))
+servers = config.setdefault("mcp_servers", tomlkit.table())
+if "serena" not in servers:
+    defaults = tomlkit.parse(pathlib.Path("/etc/codex/config.toml").read_text(encoding="utf-8"))
+    servers["serena"] = defaults["mcp_servers"]["serena"]
+    path.write_text(tomlkit.dumps(config), encoding="utf-8")
+'@ $configPath
+}
+
+function Initialize-CodexAuthentication {
+  # Use the desktop's bundled CLI to store credentials in the container home.
+  # Supplying a key explicitly replaces any previously cached sign-in.
+  if (!$env:OPENAI_API_KEY) { return }
+  try {
+    $codex = dpkg-query -L chatgpt | Where-Object {
+      $_ -match '/codex$' -and (Test-Path -LiteralPath $_ -PathType Leaf)
+    } | Select-Object -First 1
+    if (!$codex) { throw 'The desktop package does not contain the Codex CLI.' }
+    $env:OPENAI_API_KEY | & $codex -c 'cli_auth_credentials_store="file"' login --with-api-key
+  } finally {
+    Remove-Item Env:\OPENAI_API_KEY
+  }
+}
+
+function Initialize-SerenaCache {
+  $resources = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.serena/language_servers/static'
+  New-Item -ItemType Directory -Path $resources -Force | Out-Null
+  & /bin/cp --recursive --update=none /opt/serena-language-servers/. $resources
+}
+
+function Initialize-DesktopSignals {
+  # Native signal callbacks run outside PowerShell's runspace. This small bridge
+  # only records the request; the PowerShell loop owns service shutdown and cleanup.
+  Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -41,6 +88,7 @@ public static class DesktopSignals
     }
 }
 '@
+}
 
 function Start-DesktopProcess {
   param([string] $FileName, [string[]] $Arguments = @(), [switch] $Quiet)
@@ -61,14 +109,7 @@ function Start-DesktopProcess {
   return $process
 }
 
-$services = [Collections.Generic.List[Diagnostics.Process]]::new()
-$signals = @(
-  [DesktopSignals]::Register([Runtime.InteropServices.PosixSignal]::SIGTERM, 143)
-  [DesktopSignals]::Register([Runtime.InteropServices.PosixSignal]::SIGINT, 130)
-)
-$exitCode = 1
-
-try {
+function Initialize-VncPassword {
   # The private runtime directory protects the encoder's output while it is written.
   $password = $env:VNC_PASSWORD
   if (!$password -or $password -cnotmatch '\A[\x20-\x7e]{6,8}\z') {
@@ -78,15 +119,11 @@ try {
   # PowerShell 7.4+ preserves native stdout bytes when redirecting to a file.
   $password | tigervncpasswd -f > $passwordFile
   chmod 0600 -- $passwordFile
-  Remove-Variable password
+  return $passwordFile
+}
 
-  # Raw VNC and X11 remain container-local. Only noVNC is published by Compose.
-  $display = Start-DesktopProcess 'Xtigervnc' @(
-    $env:DISPLAY, '-geometry', '1600x1000', '-depth', '24',
-    '-rfbport', '5900', '-localhost', 'yes', '-SecurityTypes', 'VncAuth',
-    '-PasswordFile', $passwordFile, '-AlwaysShared', '-nolisten', 'tcp', '-ac'
-  )
-  $services.Add($display)
+function Wait-DesktopDisplay {
+  param([Diagnostics.Process] $DisplayProcess)
 
   $readiness = [Diagnostics.Stopwatch]::StartNew()
   $ready = $false
@@ -97,12 +134,38 @@ try {
       else { $probe.Kill($true); $probe.WaitForExit() }
     } finally { $probe.Dispose() }
     if ($ready) { break }
-    if ($display.HasExited) { throw 'The virtual display failed to start.' }
+    if ($DisplayProcess.HasExited) { throw 'The virtual display failed to start.' }
     Start-Sleep -Milliseconds 100
   }
+  if (!$ready -and ![DesktopSignals]::ExitCode) { throw 'Timed out waiting for the virtual display.' }
+}
 
+Initialize-DBusSession -Arguments $args
+Initialize-DesktopSignals
+Initialize-CodexConfiguration
+Initialize-CodexAuthentication
+Initialize-SerenaCache
+
+$services = [Collections.Generic.List[Diagnostics.Process]]::new()
+$signals = @(
+  [DesktopSignals]::Register([Runtime.InteropServices.PosixSignal]::SIGTERM, 143)
+  [DesktopSignals]::Register([Runtime.InteropServices.PosixSignal]::SIGINT, 130)
+)
+$exitCode = 1
+
+try {
+  $passwordFile = Initialize-VncPassword
+
+  # Raw VNC and X11 remain container-local. Only noVNC is published by Compose.
+  $display = Start-DesktopProcess 'Xtigervnc' @(
+    $env:DISPLAY, '-geometry', '1600x1000', '-depth', '24',
+    '-rfbport', '5900', '-localhost', 'yes', '-SecurityTypes', 'VncAuth',
+    '-PasswordFile', $passwordFile, '-AlwaysShared', '-nolisten', 'tcp', '-ac'
+  )
+  $services.Add($display)
+
+  Wait-DesktopDisplay $display
   if ([DesktopSignals]::ExitCode) { return }
-  if (!$ready) { throw 'Timed out waiting for the virtual display.' }
   # A display can exit during a successful readiness probe.
   if ($display.HasExited) { $exitCode = $display.ExitCode; return }
 
