@@ -19,6 +19,8 @@ pug/
 |   |-- NuGet/                             NuGet and symbol packages
 |   `-- docs/                              Documentation sites
 |-- BIN/                                   Build outputs
+|-- Docker/                                Container configurations
+|   `-- Codex/                             Browser-accessible Codex desktop container
 |-- OBJ/                                   Build and documentation intermediates
 |-- PACKAGES/                              Restored project packages
 |-- Scripts/                               Build, packaging, docs, test, perf, and helper scripts
@@ -83,6 +85,10 @@ pug/
 - `Tests/Pug.Tests/Pug.Tests.csproj`: NUnit unit test project.
 - `Tests/Pug.IntegrationTests/Pug.IntegrationTests.csproj`: NUnit consumer tests that compile and render source-generated templates using a freshly built NuGet package; run separately from the solution.
 - `Tests/Pug.Perf/Pug.Perf.csproj`: BenchmarkDotNet harness for performance tests.
+
+## Codex in Docker
+
+See the [container setup instructions](Docker/Codex/README.md) to use the Codex desktop interface in your browser, with the app running in Docker against this checkout.
 
 ## Builds and helper state
 
