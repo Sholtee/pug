@@ -18,18 +18,16 @@ namespace Pug.Composition
     /// Construction-local state; the owner must remain unpublished until indexing completes.
     /// Reference identity keeps builders and scanner state together; value copies could diverge.
     /// </remarks>
-    internal sealed class BodyIndexer
+    internal sealed class BodyIndexer(TokenizedTemplate owner)
     {
         #region Private
-        private readonly TokenizedTemplate _owner;
-
         private readonly ImmutableArray<IncludeSlot>.Builder _includes = ImmutableArray.CreateBuilder<IncludeSlot>();
 
         private readonly ImmutableArray<BlockSlot>.Builder _blocks = ImmutableArray.CreateBuilder<BlockSlot>(0);
 
         private readonly ImmutableArray<MixinSlot>.Builder _mixins = ImmutableArray.CreateBuilder<MixinSlot>(0);
 
-        private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateBuilder<int>();
+        private readonly ImmutableArray<int>.Builder _boundaries = ImmutableArray.CreateRange([0]).ToBuilder();
 
         private readonly Stack<int> _openBlocks = [];
 
@@ -48,7 +46,7 @@ namespace Pug.Composition
         (
             new IncludeSlot
             (
-                _owner,
+                owner,
                 declaration,
                 declaration.Token is IncludePathToken ? _filteredIncludeStartIndex : index,
                 index,
@@ -56,12 +54,6 @@ namespace Pug.Composition
             )
         );
         #endregion
-
-        public BodyIndexer(TokenizedTemplate owner)
-        {
-            _owner = owner;
-            _boundaries.Add(0);
-        }
 
         /// <summary>
         /// Restores the initial layout state when source headers discard leading trivia.
@@ -123,7 +115,7 @@ namespace Pug.Composition
                     _pendingBlock = _blocks.Count;
                     _blocks.Add
                     (
-                        new BlockSlot(_owner, block, index, index + 1, _indentationWidth, _indentationWidth)
+                        new BlockSlot(owner, block, index, index + 1, _indentationWidth, _indentationWidth)
                     );
                     break;
 
@@ -131,7 +123,7 @@ namespace Pug.Composition
                     _openMixin = _mixins.Count;
                     _mixins.Add
                     (
-                        new MixinSlot(_owner, mixin, index, index + 1)
+                        new MixinSlot(owner, mixin, index, index + 1)
                     );
                     break;
 
@@ -182,7 +174,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (include.Index < endIndex)
-                    _includes.Add(include with { Owner = _owner });
+                    _includes.Add(include with { Owner = owner });
             }
 
             foreach (BlockSlot block in source.Blocks)
@@ -190,7 +182,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (block.EndIndex <= endIndex)
-                    _blocks.Add(block with { Owner = _owner });
+                    _blocks.Add(block with { Owner = owner });
             }
 
             foreach (MixinSlot mixin in source.TopLevelMixins)
@@ -198,7 +190,7 @@ namespace Pug.Composition
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (mixin.EndIndex <= endIndex)
-                    _mixins.Add(mixin with { Owner = _owner });
+                    _mixins.Add(mixin with { Owner = owner });
             }
 
             // The prefix supplies the scan's starting boundary exactly once.
@@ -229,7 +221,7 @@ namespace Pug.Composition
                     (
                         include with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = include.StartIndex + delta,
                             Index = include.Index + delta
                         }
@@ -245,7 +237,7 @@ namespace Pug.Composition
                     (
                         block with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = block.StartIndex + delta,
                             EndIndex = block.EndIndex + delta
                         }
@@ -261,7 +253,7 @@ namespace Pug.Composition
                     (
                         mixin with
                         {
-                            Owner = _owner,
+                            Owner = owner,
                             StartIndex = mixin.StartIndex + delta,
                             EndIndex = mixin.EndIndex + delta
                         }
