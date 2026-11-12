@@ -37,6 +37,13 @@ namespace Pug.Composition
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly ImmutableArray<int> _indexBoundaries;
 
+        /// <summary>
+        /// Finds a candidate end for reindexing at or after the token index, or the token count if no boundary remains.
+        /// </summary>
+        /// <remarks>
+        /// A structural boundary is a top-level token position with no pending block, open block, or open mixin.
+        /// Unchanged suffix indexes can be reused only if the edited tokens also leave the indexer in this state.
+        /// </remarks>
         private int FindBoundaryAtOrAfter(int index)
         {
             int boundaryIndex = _indexBoundaries.BinarySearch(index);
@@ -48,6 +55,13 @@ namespace Pug.Composition
             return boundaryIndex < _indexBoundaries.Length ? _indexBoundaries[boundaryIndex] : _tokens.Length;
         }
 
+        /// <summary>
+        /// Finds the nearest structural boundary at or before the token index from which to reindex an edited range.
+        /// </summary>
+        /// <remarks>
+        /// A structural boundary is a top-level token position with no pending block, open block, or open mixin,
+        /// allowing indexing to restart without retaining state from earlier tokens.
+        /// </remarks>
         private int FindBoundaryBeforeOrAt(int index)
         {
             int boundaryIndex = _indexBoundaries.BinarySearch(index);
@@ -96,7 +110,10 @@ namespace Pug.Composition
                         case UsingToken @using when extends is null:
                             tokens.Clear();
                             indexer.ResetPreamble();
-                            usings.Add(@using.Value.WithoutTrivia().NormalizeWhitespace());
+                            usings.Add
+                            (
+                                @using.Value.WithoutTrivia().NormalizeWhitespace()
+                            );
                             continue;
 
                         case ExtendsToken parent when extends is null:
@@ -110,7 +127,13 @@ namespace Pug.Composition
                 }
 
                 if (token is ExtendsToken invalidExtends)
-                    diagnostics.AddCompositionError(DiagnosticCode.InvalidExtends, Resources.TemplateTokenReader_InvalidExtends, invalidExtends.SourceSpan.Start, invalidExtends.SourceSpan.Document);
+                    diagnostics.AddCompositionError
+                    (
+                        DiagnosticCode.InvalidExtends,
+                        Resources.TemplateTokenReader_InvalidExtends,
+                        invalidExtends.SourceSpan.Start,
+                        invalidExtends.SourceSpan.Document
+                    );
 
                 Add(token);
             }
