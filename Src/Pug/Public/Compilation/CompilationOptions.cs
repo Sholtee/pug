@@ -35,9 +35,19 @@ namespace Pug.Compilation
     public sealed record CompilationOptions
     {
         /// <summary>
+        /// Creates a new <see cref="CompilationOptions"/> instance.
+        /// </summary>
+        public CompilationOptions()
+        {
+            // A property initializer bypasses the init accessor, so it would not
+            // initialize ParsedLanguageVersion.
+            LanguageVersion = "latest";
+        }
+
+        /// <summary>
         /// Gets the language version selected for embedded C# and runtime compilation.
         /// </summary>
-        internal CSharpLanguageVersion ParsedLanguageVersion { get; private init; } = CSharpLanguageVersion.Latest;
+        internal CSharpLanguageVersion ParsedLanguageVersion { get; private init; }
 
         /// <summary>
         /// Gets the C# language version used to parse and compile templates.
@@ -75,7 +85,7 @@ namespace Pug.Compilation
                 field = value;
                 ParsedLanguageVersion = parsed;
             }
-        } = "latest";
+        }
 
         /// <summary>
         /// Gets the strategy used to resolve dependencies and load generated assemblies.
