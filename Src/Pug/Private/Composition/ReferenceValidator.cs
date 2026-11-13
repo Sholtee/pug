@@ -34,7 +34,7 @@ namespace Pug.Composition
         /// Restores the enclosing reference chain when disposed.
         /// </summary>
         /// <remarks>Scopes must be disposed once, in reverse creation order.</remarks>
-        public readonly struct Scope(ReferenceValidator validator, int checkpoint) : IDisposable
+        private sealed class Scope(ReferenceValidator validator, int checkpoint) : IDisposable
         {
             public void Dispose() => validator.RestoreReferences(checkpoint);
         }
@@ -42,7 +42,7 @@ namespace Pug.Composition
         /// <summary>
         /// Begins a scope that keeps new references active until disposal.
         /// </summary>
-        public Scope BeginScope() => new(this, _references.Count);
+        public IDisposable BeginScope() => new Scope(this, _references.Count);
 
         /// <summary>
         /// Adds a physical source to the active reference chain after checking for cycles.

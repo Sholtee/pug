@@ -3,6 +3,7 @@
 *                                                                               *
 * Author: Denes Solti                                                           *
 ********************************************************************************/
+using System;
 using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -210,7 +211,7 @@ namespace Pug.Composition
         /// </summary>
         public ComposedTemplate Compose()
         {
-            using ReferenceValidator.Scope referenceScope = request.ReferenceValidator.BeginScope();
+            using IDisposable referenceScope = request.ReferenceValidator.BeginScope();
 
             if (!TryAddReference(request) || !composer.TryTokenizeSource(request, out TokenizedTemplate? template))
                 return CreateResult();
