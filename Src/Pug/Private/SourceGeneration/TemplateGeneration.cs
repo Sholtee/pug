@@ -140,10 +140,13 @@ namespace Pug.SourceGeneration
                 (
                     new CompositionRequest
                     (
+                        new TemplateReference
+                        (
+                            new SourceDocument(generation.Request.TemplatePath!, file.FullPath)
+                        ),
                         new DiagnosticBag()
                     )
                     {
-                        Document = new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
                         CancellationToken = cancellationToken
                     }
                 );

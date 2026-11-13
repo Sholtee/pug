@@ -4,6 +4,7 @@
 * Author: OpenAI                                                                *
 ********************************************************************************/
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 
@@ -13,46 +14,44 @@ namespace Pug.Composition
     using Properties;
 
     /// <summary>
-    /// Identifies one source within a composition and carries the traversal's shared state.
+    /// Identifies an include, filtered include, or inheritance directive that can request a source.
     /// </summary>
-    /// <remarks>
-    /// Create a request for each top-level composition and derive nested requests with ForReference.
-    /// Copies share the diagnostic bag and validator and must not be used concurrently.
-    /// A named entry uses either a document or a file path. A reader may also supply anonymous entry text.
-    /// A supplied reader remains caller-owned. Without a reader, the factory opens the named entry.
-    /// The default value is unsupported; internal callers must supply a diagnostic bag.
-    /// </remarks>
-    internal readonly struct CompositionRequest(DiagnosticBag diagnostics)
+    /// <remarks>A default directive is not a valid request origin.</remarks>
+    internal readonly union CompositionDirective(IncludeToken, IncludePathToken, ExtendsToken)
     {
         /// <summary>
-        /// Derives a referenced-source request while retaining this traversal's shared state.
+        /// Gets the directive's shared path and source information.
         /// </summary>
-        public CompositionRequest ForReference(ValueToken<string> reference) => this with
-        {
-            Document = null,
-            FilePath = reference.Value,
-            SourceReader = null,
-            Reference = reference
-        };
+        public readonly ValueToken<string> Token => (ValueToken<string>) Value;
+    }
 
+    /// <summary>
+    /// Carries one resolved template reference and the traversal's shared state.
+    /// </summary>
+    /// <remarks>
+    /// Create a request for each top-level composition and derive nested requests with <see cref="TryForDirective"/>.
+    /// </remarks>
+    internal readonly struct CompositionRequest(TemplateReference source, DiagnosticBag diagnostics)
+    {
         /// <summary>
         /// Reports source-access failures at the requesting directive, or at the start of an entry document.
         /// </summary>
-        public void ReportSourceResolutionFailure(SourceDocument? document)
+        private void ReportSourceResolutionFailure(CompositionDirective? directive, SourceDocument? document)
         {
-            (DiagnosticCode code, string messageFormat) = Reference switch
+            ValueToken<string>? token = directive?.Token;
+            (DiagnosticCode code, string messageFormat) = token switch
             {
-                null => 
+                null =>
                 (
                     DiagnosticCode.SourceResolutionFailed,
                     Resources.TemplateComposer_SourceResolutionFailed
                 ),
-                ExtendsToken => 
+                ExtendsToken =>
                 (
                     DiagnosticCode.ExtendsSourceResolutionFailed,
                     Resources.TemplateTokenReader_ExtendsSourceResolutionFailed
                 ),
-                _ => 
+                _ =>
                 (
                     DiagnosticCode.IncludeSourceResolutionFailed,
                     Resources.TemplateTokenReader_IncludeSourceResolutionFailed
@@ -66,37 +65,31 @@ namespace Pug.Composition
                 (
                     Resources.Culture,
                     messageFormat,
-                    Reference?.Value ?? Path.GetFileName(document?.FilePath ?? FilePath)
+                    token?.Value ?? Path.GetFileName(document?.FilePath)
                 ),
-                Reference?.SourceSpan.Start ?? new SourceLocation(1, 1),
-                Reference is null ? document : Reference.SourceSpan.Document
+                token?.SourceSpan.Start ?? new SourceLocation(1, 1),
+                token is null ? document : token.SourceSpan.Document
             );
         }
 
         /// <summary>
-        /// Resolves this source's identity without opening a reader, so cache lookups can precede source I/O.
+        /// Resolves a referenced source without opening a reader and retains this traversal's shared state.
         /// </summary>
-        public bool TryResolveSource(out TemplateReference source)
+        public bool TryForDirective(CompositionDirective directive, out CompositionRequest request)
         {
-            if (FilePath is not { } filePath)
-            {
-                source = new TemplateReference(Document);
-                return true;
-            }
-
-            source = default;
+            request = default;
 
             try
             {
-                // Normalize references before source identity and cache lookup; entry paths stay exact.
-                if (Reference is not null && !Path.HasExtension(filePath))
+                string filePath = directive.Token.Value;
+                if (!Path.HasExtension(filePath))
                     filePath += ".pug";
 
-                if (!Path.IsPathRooted(filePath) && Reference is not null)
+                if (!Path.IsPathRooted(filePath))
                 {
-                    if (Reference.SourceSpan.Document?.FilePath is not { } referringPath)
+                    if (directive.Token.SourceSpan.Document?.FilePath is not { } referringPath)
                     {
-                        ReportSourceResolutionFailure(null);
+                        ReportSourceResolutionFailure(directive, null);
                         return false;
                     }
 
@@ -110,37 +103,96 @@ namespace Pug.Composition
                     );
                 }
 
-                source = new TemplateReference
-                (
-                    new SourceDocument
+                request = this with
+                {
+                    Source = new TemplateReference
                     (
-                        Path.GetFileName(filePath),
-                        Path.GetFullPath(filePath)
+                        new SourceDocument
+                        (
+                            Path.GetFileName(filePath),
+                            Path.GetFullPath(filePath)
+                        ),
+                        directive is IncludePathToken || directive is IncludeToken && Path.GetExtension(filePath) is not ".pug"
                     ),
-                    Reference is IncludePathToken || Reference is IncludeToken && Path.GetExtension(filePath) is not ".pug"
-                );
+                    SourceReader = null,
+                    Directive = directive
+                };
 
                 return true;
             }
             catch (Exception)
             {
-                ReportSourceResolutionFailure(null);
+                ReportSourceResolutionFailure(directive, null);
                 return false;
             }
         }
 
-        public SourceDocument? Document { get; init; }
+        /// <summary>
+        /// Opens this source on demand and returns a reader owned by the caller.
+        /// </summary>
+        /// <remarks>
+        /// Dispose the returned reader after use. It closes factory-opened readers and leaves a supplied reader open.
+        /// Source-access failures are diagnosed at this request's origin; cancellation propagates to the caller.
+        /// </remarks>
+        public bool TryOpenSource(Func<SourceDocument, TextReader> sourceFactory, [NotNullWhen(true)] out SourceReader? reader)
+        {
+            if (SourceReader is { } sourceReader)
+            {
+                reader = new SourceReader(sourceReader, Source.Document, leaveOpen: true);
+                return true;
+            }
 
-        public string? FilePath { get; init; }
+            try
+            {
+                reader = new SourceReader
+                (
+                    sourceFactory(Source.Document!),
+                    Source.Document
+                );
+                return true;
+            }
+            // The factory may capture a cancellation token even though its signature has none.
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                ReportSourceResolutionFailure(Directive, Source.Document);
+                reader = null;
+                return false;
+            }
+        }
 
+        /// <summary>
+        /// Gets the resolved source's diagnostic document, physical identity, and template or literal usage.
+        /// </summary>
+        /// <remarks>The reference is present even when an entry has no document or physical path.</remarks>
+        public TemplateReference Source { get; private init; } = source;
+
+        /// <summary>
+        /// Gets an optional caller-owned reader for the entry source.
+        /// </summary>
+        /// <remarks>
+        /// Composition leaves this reader open. Derived requests clear it and use the source factory.
+        /// </remarks>
         public TextReader? SourceReader { get; init; }
 
+        /// <summary>
+        /// Gets the diagnostic bag shared with the surrounding pipeline and all derived requests.
+        /// </summary>
         public DiagnosticBag Diagnostics { get; } = diagnostics;
 
+        /// <summary>
+        /// Gets the cancellation token propagated throughout this composition's nested traversals.
+        /// </summary>
         public CancellationToken CancellationToken { get; init; }
 
+        /// <summary>
+        /// Gets the validator for this top-level composition's active reference chain.
+        /// </summary>
+        /// <remarks>Derived requests share this instance.</remarks>
         public ReferenceValidator ReferenceValidator { get; } = new(diagnostics);
 
-        public ValueToken<string>? Reference { get; private init; }
+        /// <summary>
+        /// Gets the include or extends directive that requested this source; null for an entry request.
+        /// </summary>
+        public CompositionDirective? Directive { get; private init; }
     }
 }

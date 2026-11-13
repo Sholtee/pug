@@ -40,12 +40,12 @@ namespace Pug.Composition
         /// <summary>
         /// Replaces a raw or filtered include with captured literal text.
         /// </summary>
-        private TokenizedTemplate ComposeLiteralInclude(CompositionRequest includeRequest, IncludeSlot include, TemplateReference source)
+        private TokenizedTemplate ComposeLiteralInclude(CompositionRequest includeRequest, IncludeSlot include)
         {
             // Literal dependencies do not enter the active template reference chain.
-            _dependencies.Add(source);
+            _dependencies.Add(includeRequest.Source);
 
-            if (!composer.TryOpenSource(includeRequest, source, out SourceReader? reader))
+            if (!includeRequest.TryOpenSource(composer.SourceFactory, out SourceReader? reader))
                 return include.Error(request.CancellationToken);
 
             IReadOnlyList<Token> content;
@@ -89,9 +89,9 @@ namespace Pug.Composition
         /// <summary>
         /// Replaces an ordinary PUG include with a composed or reusable cached fragment.
         /// </summary>
-        private TokenizedTemplate ComposeTemplateInclude(CompositionRequest includeRequest, IncludeSlot include, TemplateReference source)
+        private TokenizedTemplate ComposeTemplateInclude(CompositionRequest includeRequest, IncludeSlot include)
         {
-            ComposedTemplate composedTemplate = composer.ComposeFragment(includeRequest, source);
+            ComposedTemplate composedTemplate = composer.ComposeFragment(includeRequest);
 
             // Failed traversals retain encountered dependencies, including missing sources, so
             // source generation can invalidate cached failures when those inputs change.
@@ -125,17 +125,22 @@ namespace Pug.Composition
                 request.CancellationToken.ThrowIfCancellationRequested();
 
                 IncludeSlot include = _template.Includes[0];
-                CompositionRequest includeRequest = request.ForReference(include.Declaration.Token);
 
-                if (!includeRequest.TryResolveSource(out TemplateReference source))
+                CompositionDirective directive = include.Declaration switch
+                {
+                    IncludeToken token => token,
+                    IncludePathToken token => token
+                };
+
+                if (!request.TryForDirective(directive, out CompositionRequest includeRequest))
                 {
                     _template = include.Error(request.CancellationToken);
                     continue;
                 }
 
-                _template = source.IsLiteral
-                    ? ComposeLiteralInclude(includeRequest, include, source)
-                    : ComposeTemplateInclude(includeRequest, include, source);
+                _template = includeRequest.Source.IsLiteral
+                    ? ComposeLiteralInclude(includeRequest, include)
+                    : ComposeTemplateInclude(includeRequest, include);
             }
         }
 
@@ -164,13 +169,13 @@ namespace Pug.Composition
         /// <summary>
         /// Records physical dependencies before validation so failed references remain in the result.
         /// </summary>
-        private bool TryAddReference(TemplateReference source, ValueToken<string>? reference)
+        private bool TryAddReference(CompositionRequest sourceRequest)
         {
-            if (source.Identity.FilePath is null)
+            if (sourceRequest.Source.Identity.FilePath is null)
                 return true;
 
-            _dependencies.Add(source);
-            return request.ReferenceValidator.TryAddReference(source, reference);
+            _dependencies.Add(sourceRequest.Source);
+            return sourceRequest.ReferenceValidator.TryAddReference(sourceRequest.Source, sourceRequest.Directive?.Token);
         }
 
         /// <summary>
@@ -185,13 +190,12 @@ namespace Pug.Composition
                 request.CancellationToken.ThrowIfCancellationRequested();
 
                 inheritance.AddLayer(_template);
-                CompositionRequest parentRequest = request.ForReference(extends);
 
                 if
                 (
-                    !parentRequest.TryResolveSource(out TemplateReference parent) ||
-                    !TryAddReference(parent, extends) ||
-                    !composer.TryTokenizeSource(parentRequest, parent, out TokenizedTemplate? parentTemplate)
+                    !request.TryForDirective(extends, out CompositionRequest parentRequest) ||
+                    !TryAddReference(parentRequest) ||
+                    !composer.TryTokenizeSource(parentRequest, out TokenizedTemplate? parentTemplate)
                 )
                     return false;
 
@@ -210,14 +214,14 @@ namespace Pug.Composition
         /// <summary>
         /// Composes this source while retaining active ancestors through include expansion.
         /// </summary>
-        public ComposedTemplate Compose(TemplateReference source)
+        public ComposedTemplate Compose()
         {
             using ReferenceValidator.Scope referenceScope = request.ReferenceValidator.BeginScope();
 
             if
             (
-                !TryAddReference(source, request.Reference) ||
-                !composer.TryTokenizeSource(request, source, out TokenizedTemplate? template)
+                !TryAddReference(request) ||
+                !composer.TryTokenizeSource(request, out TokenizedTemplate? template)
             )
                 return CreateResult();
 

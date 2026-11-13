@@ -82,9 +82,12 @@ namespace Pug.Compilation
         {
             ComposedTemplate composition = _composer.Compose
             (
-                new CompositionRequest(diagnostics)
+                new CompositionRequest
+                (
+                    new TemplateReference(document),
+                    diagnostics
+                )
                 {
-                    Document = document,
                     SourceReader = source,
                     CancellationToken = cancellationToken
                 }
