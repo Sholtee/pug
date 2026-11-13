@@ -162,6 +162,18 @@ namespace Pug.Composition
         }
 
         /// <summary>
+        /// Records physical dependencies before validation so failed references remain in the result.
+        /// </summary>
+        private bool TryAddReference(TemplateReference source, ValueToken<string>? reference)
+        {
+            if (source.Identity.FilePath is null)
+                return true;
+
+            _dependencies.Add(source);
+            return request.ReferenceValidator.TryAddReference(source, reference);
+        }
+
+        /// <summary>
         /// Applies inheritance at zero indentation before expanding surviving includes.
         /// </summary>
         private bool TryComposeInheritance()
@@ -175,10 +187,10 @@ namespace Pug.Composition
                 inheritance.AddLayer(_template);
                 CompositionRequest parentRequest = request.ForReference(extends);
 
-                if 
+                if
                 (
                     !parentRequest.TryResolveSource(out TemplateReference parent) ||
-                    !request.ReferenceValidator.TryAddReference(parent, extends, _dependencies) ||
+                    !TryAddReference(parent, extends) ||
                     !composer.TryTokenizeSource(parentRequest, parent, out TokenizedTemplate? parentTemplate)
                 )
                     return false;
@@ -202,7 +214,11 @@ namespace Pug.Composition
         {
             using ReferenceValidator.Scope referenceScope = request.ReferenceValidator.BeginScope();
 
-            if (!request.ReferenceValidator.TryAddReference(source, request.Reference, _dependencies) || !composer.TryTokenizeSource(request, source, out TokenizedTemplate? template))
+            if
+            (
+                !TryAddReference(source, request.Reference) ||
+                !composer.TryTokenizeSource(request, source, out TokenizedTemplate? template)
+            )
                 return CreateResult();
 
             _template = template;
