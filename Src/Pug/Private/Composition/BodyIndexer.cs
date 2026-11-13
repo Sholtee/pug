@@ -42,7 +42,7 @@ namespace Pug.Composition
 
         private bool _atTopLevel = true;
 
-        private void AddInclude(IncludeDeclaration declaration, int index) => _includes.Add
+        private void AddInclude(CompositionDirective declaration, int index) => _includes.Add
         (
             new IncludeSlot
             (

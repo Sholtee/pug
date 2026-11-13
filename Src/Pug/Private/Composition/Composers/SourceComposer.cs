@@ -126,13 +126,7 @@ namespace Pug.Composition
 
                 IncludeSlot include = _template.Includes[0];
 
-                CompositionDirective directive = include.Declaration switch
-                {
-                    IncludeToken token => token,
-                    IncludePathToken token => token
-                };
-
-                if (!request.TryForDirective(directive, out CompositionRequest includeRequest))
+                if (!request.TryForDirective(include.Declaration, out CompositionRequest includeRequest))
                 {
                     _template = include.Error(request.CancellationToken);
                     continue;
@@ -218,11 +212,7 @@ namespace Pug.Composition
         {
             using ReferenceValidator.Scope referenceScope = request.ReferenceValidator.BeginScope();
 
-            if
-            (
-                !TryAddReference(request) ||
-                !composer.TryTokenizeSource(request, out TokenizedTemplate? template)
-            )
+            if (!TryAddReference(request) || !composer.TryTokenizeSource(request, out TokenizedTemplate? template))
                 return CreateResult();
 
             _template = template;
