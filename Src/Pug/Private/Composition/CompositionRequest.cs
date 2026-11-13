@@ -1,7 +1,7 @@
 /********************************************************************************
-* CompositionRequest.cs                                                        *
+* CompositionRequest.cs                                                         *
 *                                                                               *
-* Author: OpenAI                                                                *
+* Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
 using System.Diagnostics.CodeAnalysis;

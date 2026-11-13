@@ -1,7 +1,7 @@
 /********************************************************************************
-* CompositionDirective.cs                                                        *
+* CompositionDirective.cs                                                       *
 *                                                                               *
-* Author: OpenAI                                                                *
+* Author: Denes Solti                                                           *
 ********************************************************************************/
 namespace Pug.Composition
 {
