@@ -23,7 +23,6 @@ namespace Pug.SourceGeneration
 {
     using ASTLowerer;
     using Composition;
-    using Lexer;
     using Parser;
     using Properties;
 
@@ -98,8 +97,7 @@ namespace Pug.SourceGeneration
         /// <param name="declaration">A valid declaration whose template path has been resolved.</param>
         /// <param name="templateFiles">The additional files available for composition and diagnostic mapping.</param>
         /// <param name="options">The valid generator configuration.</param>
-        /// <param name="lexer">The lexer shared by templates in this generation batch.</param>
-        /// <param name="compositionCache">The source and fragment cache shared by this generation iteration.</param>
+        /// <param name="composer">The composer shared by templates in this generation batch.</param>
         /// <param name="cancellationToken">The token used to cancel composition.</param>
         /// <returns>The composed template or diagnostics, together with its input fingerprints.</returns>
 #if DEBUG
@@ -112,8 +110,7 @@ namespace Pug.SourceGeneration
             TemplateDeclaration declaration,
             AdditionalTemplateFiles templateFiles,
             GeneratorOptions options,
-            Lexer lexer,
-            TemplateCompositionCache compositionCache,
+            TemplateComposer composer,
             CancellationToken cancellationToken
         )
         {
@@ -123,7 +120,7 @@ namespace Pug.SourceGeneration
             TemplateGeneration generation = new
             (
                 templateFiles,
-                lexer.ParseOptions,
+                composer.ParseOptions,
                 LoweringRequest.CreateForSourceGeneration(declaration.DataType!, declaration.TemplatePath!, options),
                 declaration.GenerationKey
             );
@@ -139,14 +136,16 @@ namespace Pug.SourceGeneration
                 generation = generation.ReportError(GeneratorDiagnostics.MissingInput, templatePath);
             else
             {
-                ComposedTemplate composition = TemplateComposer.Compose
+                ComposedTemplate composition = composer.Compose
                 (
-                    new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
-                    templateFiles.Open,
-                    compositionCache,
-                    new DiagnosticBag(),
-                    lexer,
-                    cancellationToken
+                    new CompositionRequest
+                    (
+                        new DiagnosticBag()
+                    )
+                    {
+                        Document = new SourceDocument(generation.Request.TemplatePath!, file.FullPath),
+                        CancellationToken = cancellationToken
+                    }
                 );
 
                 foreach (TemplateReference dependency in composition.Dependencies)
@@ -307,9 +306,7 @@ namespace Pug.SourceGeneration
 
                 HashSet<string> inputs = new(StringComparer.Ordinal);
 
-                TemplateCompositionCache compositionCache = new();
-
-                Lexer lexer = new(parseOptions);
+                TemplateComposer composer = new(sources.Open, parseOptions);
 
                 foreach (TemplateDeclaration declaration in declarations)
                 {
@@ -319,7 +316,7 @@ namespace Pug.SourceGeneration
                         continue;
 
                     if (inputs.Add(declaration.GenerationKey))
-                        yield return Create(declaration, sources, options, lexer, compositionCache, cancellationToken);
+                        yield return Create(declaration, sources, options, composer, cancellationToken);
                 }
             }
         }

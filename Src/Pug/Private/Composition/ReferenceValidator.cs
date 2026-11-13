@@ -49,7 +49,7 @@ namespace Pug.Composition
         /// </summary>
         /// <remarks>Sources without physical paths are accepted without dependency or cycle tracking.</remarks>
         /// <returns>Whether composition may proceed. A cycle is reported to the diagnostic bag without changing the chain.</returns>
-        public bool TryAddReference(TemplateReference source, KeywordValueToken? reference, ISet<TemplateReference> dependencies)
+        public bool TryAddReference(TemplateReference source, ValueToken<string>? reference, ISet<TemplateReference> dependencies)
         {
             if (source.Identity.FilePath is null)
                 return true;
