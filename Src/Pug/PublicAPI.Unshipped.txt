@@ -35,10 +35,14 @@ Pug.Compilation.CompilationOptions.IgnoreAccessibility.get -> bool
 Pug.Compilation.CompilationOptions.IgnoreAccessibility.init -> void
 Pug.Compilation.CompilationOptions.LanguageVersion.get -> string!
 Pug.Compilation.CompilationOptions.LanguageVersion.init -> void
-Pug.Compilation.CompilationOptions.References.get -> System.Collections.Immutable.ImmutableList<System.Reflection.Assembly!>!
+Pug.Compilation.CompilationOptions.References.get -> System.Collections.Generic.IReadOnlyCollection<System.Reflection.Assembly!>!
 Pug.Compilation.CompilationOptions.References.init -> void
 Pug.Compilation.CompilationOptions.SourceFactory.get -> System.Func<Pug.SourceDocument!, System.IO.TextReader!>!
 Pug.Compilation.CompilationOptions.SourceFactory.init -> void
+Pug.Compilation.CompilationOptionsExtensions
+Pug.Compilation.CompilationOptionsExtensions.extension(Pug.Compilation.CompilationOptions!)
+Pug.Compilation.CompilationOptionsExtensions.extension(Pug.Compilation.CompilationOptions!).WithReference(System.Reflection.Assembly! reference) -> Pug.Compilation.CompilationOptions!
+Pug.Compilation.CompilationOptionsExtensions.extension(Pug.Compilation.CompilationOptions!).WithReferences(params System.Collections.Generic.IReadOnlyCollection<System.Reflection.Assembly!>! references) -> Pug.Compilation.CompilationOptions!
 Pug.Compilation.IAssemblyLoader
 Pug.Compilation.IAssemblyLoader.Load(System.Reflection.Assembly! contextAssembly, System.IO.Stream! assemblyImage) -> System.Reflection.Assembly!
 Pug.Compilation.IAssemblyLoader.Resolve(System.Reflection.Assembly! contextAssembly, System.Reflection.AssemblyName! assemblyName) -> System.Reflection.Assembly!
@@ -87,6 +91,8 @@ static Pug.CodeGenerationOptions.Default.get -> Pug.CodeGenerationOptions!
 static Pug.CodeGenerationOptions.operator !=(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.CodeGenerationOptions.operator ==(Pug.CodeGenerationOptions? left, Pug.CodeGenerationOptions? right) -> bool
 static Pug.Compilation.CompilationOptions.Default.get -> Pug.Compilation.CompilationOptions!
+static Pug.Compilation.CompilationOptionsExtensions.WithReference(this Pug.Compilation.CompilationOptions! options, System.Reflection.Assembly! reference) -> Pug.Compilation.CompilationOptions!
+static Pug.Compilation.CompilationOptionsExtensions.WithReferences(this Pug.Compilation.CompilationOptions! options, params System.Collections.Generic.IReadOnlyCollection<System.Reflection.Assembly!>! references) -> Pug.Compilation.CompilationOptions!
 Pug.AsyncFilterDelegate
 Pug.PugTemplateAttribute
 Pug.PugTemplateAttribute.MemberName.get -> string!

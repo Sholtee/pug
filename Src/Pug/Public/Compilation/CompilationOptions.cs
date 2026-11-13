@@ -4,6 +4,7 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Reflection;
@@ -121,8 +122,15 @@ namespace Pug.Compilation
         /// Framework references, the model assembly, and assemblies required by generated code are
         /// collected automatically. Additional assemblies and their direct dependencies must be loadable
         /// and have physical assembly files. Dynamic assemblies are not supported.
+        /// The assigned collection is copied into an immutable snapshot during initialization.
         /// </remarks>
-        public ImmutableList<Assembly> References { get; init; } = [];
+        /// <example><code>CompilationOptions options = new() { References = [typeof(TemplateHelpers).Assembly] };</code></example>
+        /// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+        public IReadOnlyCollection<Assembly> References
+        {
+            get;
+            init => field = value?.ToImmutableList() ?? throw new ArgumentNullException(nameof(value));
+        } = [];
 
         /// <summary>
         /// Gets or sets the factory used to open entry files, includes, and inherited templates.
@@ -158,5 +166,43 @@ namespace Pug.Compilation
         /// and open template sources from the filesystem.
         /// </remarks>
         public static CompilationOptions Default { get; } = new();
+    }
+
+    /// <summary>
+    /// Provides helpers for customizing compilation options.
+    /// </summary>
+    public static class CompilationOptionsExtensions
+    {
+        extension(CompilationOptions options)
+        {
+            /// <summary>
+            /// Creates a copy of the compilation options with an additional assembly reference.
+            /// </summary>
+            /// <param name="reference">The assembly to make available to C# expressions in templates.</param>
+            /// <returns>A copy containing the existing references followed by the supplied assembly.</returns>
+            /// <example><code>CompilationOptions options = CompilationOptions.Default.WithReference(typeof(TemplateHelpers).Assembly);</code></example>
+            /// <exception cref="ArgumentNullException"><paramref name="reference"/> is <see langword="null"/>.</exception>
+            public CompilationOptions WithReference(Assembly reference) => options.WithReferences(reference ?? throw new ArgumentNullException(nameof(reference)));
+
+            /// <summary>
+            /// Creates a copy of the compilation options with additional assembly references.
+            /// </summary>
+            /// <param name="references">The assemblies to make available to C# expressions in templates.</param>
+            /// <returns>A copy containing the existing references followed by the supplied assemblies.</returns>
+            /// <example>
+            /// <code>
+            /// CompilationOptions options = CompilationOptions.Default.WithReferences
+            /// (
+            ///     typeof(TemplateHelpers).Assembly,
+            ///     typeof(OtherHelpers).Assembly
+            /// );
+            /// </code>
+            /// </example>
+            /// <exception cref="ArgumentNullException"><paramref name="references"/> is <see langword="null"/>.</exception>
+            public CompilationOptions WithReferences(params IReadOnlyCollection<Assembly> references) => (options ?? throw new ArgumentNullException(nameof(options))) with
+            {
+                References = [..options.References, ..references ?? throw new ArgumentNullException(nameof(references))]
+            };
+        }
     }
 }
