@@ -46,7 +46,12 @@ namespace Pug.Perf
         public void Setup()
         {
             _source = new(new StringReader(Expression));
-            _state = new(_source, new DiagnosticBag());
+            _state = new
+            (
+                _source,
+                new DiagnosticBag(),
+                new StringBuilderPool()
+            );
         }
 
         [Benchmark]

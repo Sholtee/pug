@@ -10,9 +10,11 @@ using System.IO;
 using System.Linq;
 
 using BenchmarkDotNet.Attributes;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Pug.Perf
 {
+    using CodeAnalysis;
     using Composition;
 
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
@@ -35,10 +37,39 @@ namespace Pug.Perf
 
         protected Dictionary<string, string> Sources { get; }
 
-        protected int Compose(string filePath) => TemplateComposer.Compose(filePath, _sourceFactory, new DiagnosticBag()).Tokens!.Count;
+        private protected TemplateComposer CreateComposer() => new(_sourceFactory, CSharpParseOptions.Latest);
+
+        protected int Compose(string filePath) => CreateComposer()
+            .Compose
+            (
+                new CompositionRequest
+                (
+                    new TemplateReference
+                    (
+                        new SourceDocument
+                        (
+                            Path.GetFileName(filePath),
+                            Path.GetFullPath(filePath)
+                        )
+                    ),
+                    new DiagnosticBag()
+                )
+            )
+            .Tokens!
+            .Count;
 
         // Entry templates are always retokenized; only dependencies reuse cached tokens.
-        private protected int Compose(SourceDocument document, TemplateCompositionCache cache) => TemplateComposer.Compose(document, _sourceFactory, cache, new DiagnosticBag()).Tokens!.Count;
+        private protected static int Compose(SourceDocument document, TemplateComposer composer) => composer
+            .Compose
+            (
+                new CompositionRequest
+                (
+                    new TemplateReference(document),
+                    new DiagnosticBag()
+                )
+            )
+            .Tokens!
+            .Count;
     }
 
     [MemoryDiagnoser]
@@ -99,7 +130,11 @@ namespace Pug.Perf
             int tokenCount = 0;
 
             foreach (SourceDocument document in _documents)
-                tokenCount += Compose(document, new TemplateCompositionCache());
+                tokenCount += Compose
+                (
+                    document,
+                    CreateComposer()
+                );
 
             return tokenCount;
         }
@@ -107,11 +142,11 @@ namespace Pug.Perf
         [Benchmark]
         public int SharedCache()
         {
-            TemplateCompositionCache cache = new();
+            TemplateComposer composer = CreateComposer();
             int tokenCount = 0;
 
             foreach (SourceDocument document in _documents)
-                tokenCount += Compose(document, cache);
+                tokenCount += Compose(document, composer);
 
             return tokenCount;
         }
@@ -137,7 +172,7 @@ namespace Pug.Perf
             FilePath = Path.GetFullPath("Entry.pug")
         };
 
-        private TemplateCompositionCache _cache = null!;
+        private TemplateComposer _composer = null!;
 
         [Params(false, true)]
         public bool Transitive { get; set; }
@@ -145,16 +180,20 @@ namespace Pug.Perf
         [GlobalSetup]
         public void Setup()
         {
-            _cache = new TemplateCompositionCache();
             Sources[Path.GetFullPath("Child.pug")] = Transitive ? "include Leaf.pug" : "include:raw payload.txt";
-            _ = Compose(_entry, _cache);
+            _composer = CreateComposer();
+            _ = Compose(_entry, _composer);
         }
 
         [Benchmark(Baseline = true)]
-        public int ColdCache() => Compose(_entry, new TemplateCompositionCache());
+        public int ColdCache() => Compose
+        (
+            _entry,
+            CreateComposer()
+        );
 
         [Benchmark]
-        public int WarmCache() => Compose(_entry, _cache);
+        public int WarmCache() => Compose(_entry, _composer);
     }
 
     [MemoryDiagnoser]
@@ -173,7 +212,7 @@ namespace Pug.Perf
             _plain = new("Plain.pug", Path.GetFullPath("Plain.pug")),
             _inherited = new("Inherited.pug", Path.GetFullPath("Inherited.pug"));
 
-        private readonly TemplateCompositionCache _cache = new();
+        private TemplateComposer _composer = null!;
 
         [Params(1, 32)]
         public int IncludeCount { get; set; }
@@ -186,14 +225,15 @@ namespace Pug.Perf
             Sources[_plain.FilePath!] = $"main\n{includes}";
             Sources[_inherited.FilePath!] = $"extends Layout.pug\nblock content\n{includes}";
 
-            _ = Compose(_plain, _cache);
-            _ = Compose(_inherited, _cache);
+            _composer = CreateComposer();
+            _ = Compose(_plain, _composer);
+            _ = Compose(_inherited, _composer);
         }
 
         [Benchmark(Baseline = true)]
-        public int PlainTemplate() => Compose(_plain, _cache);
+        public int PlainTemplate() => Compose(_plain, _composer);
 
         [Benchmark]
-        public int InheritedTemplate() => Compose(_inherited, _cache);
+        public int InheritedTemplate() => Compose(_inherited, _composer);
     }
 }
