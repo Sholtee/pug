@@ -73,6 +73,8 @@ namespace Pug.Composition
         /// </summary>
         public void Add(Token token, int index)
         {
+            // Leave a block pending across blank lines. The next non-newline token opens its
+            // body if it is an indent; otherwise, the block keeps its declaration-only range.
             if (_pendingBlock >= 0 && token is not NewlineToken)
             {
                 if (token is IndentToken indent)
@@ -86,16 +88,6 @@ namespace Pug.Composition
                 }
                 _pendingBlock = -1;
             }
-
-            if (token is OutdentToken outdent)
-                while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
-                {
-                    int blockIndex = _openBlocks.Pop();
-                    _blocks[blockIndex] = _blocks[blockIndex] with
-                    {
-                        EndIndex = index + 1
-                    };
-                }
 
             switch (token)
             {
@@ -127,18 +119,31 @@ namespace Pug.Composition
                     );
                     break;
 
-                case IndentationToken indentation:
-                    _indentationWidth = indentation.Width;
+                case LayoutToken layout:
+                    // An outdent ends every open block whose body is deeper than the new level.
+                    // Include the closing outdent in each completed block's range.
+                    if (layout is OutdentToken outdent)
+                        while (_openBlocks.Count > 0 && _blocks[_openBlocks.Peek()].BodyIndentationWidth > outdent.Width)
+                        {
+                            int blockIndex = _openBlocks.Pop();
+                            _blocks[blockIndex] = _blocks[blockIndex] with
+                            {
+                                EndIndex = index + 1
+                            };
+                        }
+
+                    // Both indents and outdents set the indentation used by subsequent declarations.
+                    if (layout is IndentationToken indentation)
+                        _indentationWidth = indentation.Width;
+
+                    // The saved header belongs only to the current statement; a layout boundary ends that scope.
+                    _filteredIncludeStartIndex = -1;
                     break;
             }
 
             // Zero indentation alone is insufficient: colon expansion still belongs to its parent.
             // The switch above uses the preceding token's scope when opening a mixin slot.
             _atTopLevel = _indentationWidth is 0 && token is LayoutToken;
-
-            // The saved header belongs only to the current statement; a layout boundary ends that scope.
-            if (token is LayoutToken)
-                _filteredIncludeStartIndex = -1;
 
             // Only top-level declarations need slots. The boundary before the next declaration
             // closes the current range; nested declarations remain within its tokens.
@@ -152,6 +157,8 @@ namespace Pug.Composition
                 _openMixin = -1;
             }
 
+            // At a stable top-level boundary, no pending block or open block/mixin spans
+            // the next token position, so edits can reuse the indexed slots on either side.
             if (IsStable)
                 _boundaries.Add(index + 1);
         }
