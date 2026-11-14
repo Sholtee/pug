@@ -6,6 +6,8 @@
 using System.Linq;
 
 using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Environments;
+using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Reports;
 using BenchmarkDotNet.Running;
 
@@ -15,15 +17,25 @@ namespace Pug.Perf
     {
         static int Main(string[] args)
         {
-            Summary[] summaries = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run
-            (
-                args,
+            IConfig config =
 #if DEBUG
-                new DebugInProcessConfig()
+                new DebugInProcessConfig();
 #else
-                DefaultConfig.Instance
+                DefaultConfig.Instance;
 #endif
-            ).ToArray();
+
+            // Apply the power-plan policy to every job without changing its run settings.
+            config = config.AddJob
+            (
+                Job.Default
+                    .WithPowerPlan(PowerPlan.UserPowerPlan)
+                    .AsMutator()
+            );
+
+            Summary[] summaries = BenchmarkSwitcher
+                .FromAssembly(typeof(Program).Assembly)
+                .Run(args, config)
+                .ToArray();
 
             return summaries.Length > 0 && summaries.All
             (

@@ -7,30 +7,17 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Configs;
-using BenchmarkDotNet.Environments;
-using BenchmarkDotNet.Jobs;
 
 namespace Pug.Perf
 {
     using Lexer;
 
     [MemoryDiagnoser]
-    [Config(typeof(Config))]
+    [ShortRunJob]
     [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet requires public benchmark classes.")]
     public class StringBuilderPoolBenchmarks
     {
         private readonly StringBuilderPool _pool = new();
-
-        // Benchmark jobs must preserve the machine's existing power settings.
-        [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "BenchmarkDotNet creates the configuration through its attribute.")]
-        private sealed class Config : ManualConfig
-        {
-            public Config() => AddJob
-            (
-                Job.ShortRun.WithPowerPlan(PowerPlan.UserPowerPlan)
-            );
-        }
 
         // Include empty-operation overhead and both sides of the default retention limit.
         [Params(0, 128, 4_096, 4_097)]
