@@ -222,8 +222,12 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldPreserveLiteralText(string input)
         {
             using SourceReader source = new(new StringReader(input));
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+            Token token = AssertTokenizes<TextToken>
+            (
+                CreateStateFor(source, stringBuilderPool: pool.Object)
+            );
 
             Assert.Multiple
             (
@@ -241,6 +245,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(source.Peek(0), Is.EqualTo(-1));
                 }
             );
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("")]

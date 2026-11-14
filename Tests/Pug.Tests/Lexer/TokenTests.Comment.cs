@@ -22,8 +22,12 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnComment(string input, string value)
         {
             using SourceReader source = new(new StringReader(input));
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            Token token = AssertTokenizes<RenderedCommentToken>(CreateStateFor(source));
+            Token token = AssertTokenizes<RenderedCommentToken>
+            (
+                CreateStateFor(source, stringBuilderPool: pool.Object)
+            );
             Assert.That
             (
                 token,
@@ -43,6 +47,7 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]
@@ -251,8 +256,12 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldReturnComment(string input, string value)
         {
             using SourceReader source = new(new StringReader(input));
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            Token token = AssertTokenizes<SilentCommentToken>(CreateStateFor(source));
+            Token token = AssertTokenizes<SilentCommentToken>
+            (
+                CreateStateFor(source, stringBuilderPool: pool.Object)
+            );
             Assert.That
             (
                 token,
@@ -272,6 +281,7 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(1, input.Length + 1)));
             Assert.That(source.Peek(0), Is.EqualTo(-1));
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("\n", TestName = "TryTokenize_ShouldStopBeforeLineBreak_WithLf")]

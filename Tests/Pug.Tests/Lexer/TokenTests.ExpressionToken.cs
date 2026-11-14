@@ -400,7 +400,8 @@ namespace Pug.Lexer.Tests
         public static void TryReadExpression_ShouldReadValidExpression(string input, string expectedExpression, bool consumeFullText)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
             Assert.That
             (
@@ -416,6 +417,7 @@ namespace Pug.Lexer.Tests
                     Assert.That(state.Diagnostics.Count, Is.Zero);
                 }
             );
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("\n")]

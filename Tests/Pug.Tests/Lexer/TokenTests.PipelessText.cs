@@ -285,10 +285,12 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectDedentAfterInterpolation()
         {
             using SourceReader source = new(new StringReader("#{name}\np"));
-            LexerState state = CreateStateFor(source);
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
             AssertTokenizes<TextInterpolationToken>(state);
 
             AssertRejects<PipelessTextToken>(state);
+            pool.VerifyNoOtherCalls();
         }
 
         [TestCase("#{name}")]
@@ -297,16 +299,26 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldRejectInterpolationAtCurrentPosition(string input)
         {
             using SourceReader source = new(new StringReader(input));
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            AssertRejects<PipelessTextToken>(CreateStateFor(source));
+            AssertRejects<PipelessTextToken>
+            (
+                CreateStateFor(source, stringBuilderPool: pool.Object)
+            );
+            pool.VerifyNoOtherCalls();
         }
 
         [Test]
         public static void TryTokenize_ShouldRejectEndOfSourceAtCurrentPosition()
         {
             using SourceReader source = new(new StringReader(string.Empty));
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
 
-            AssertRejects<PipelessTextToken>(CreateStateFor(source));
+            AssertRejects<PipelessTextToken>
+            (
+                CreateStateFor(source, stringBuilderPool: pool.Object)
+            );
+            pool.VerifyNoOtherCalls();
         }
 
         [Test]
