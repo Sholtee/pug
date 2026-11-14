@@ -10,6 +10,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed class TokenWriterTests
     {
@@ -21,7 +23,7 @@ namespace Pug.Lexer.Tests
             using StringWriter output = new() { NewLine = newLine };
 
             DiagnosticBag diagnostics = new();
-            TokenWriter.Write(output, Lexer.Tokenize(source, diagnostics));
+            TokenWriter.Write(output, TestLexer.Default.Tokenize(source, diagnostics));
             Assert.That(diagnostics.Count, Is.Zero);
             return output.ToString();
         }

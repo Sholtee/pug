@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace Pug.Lexer.Tests
 {
     using Properties;
+    using TestUtilities;
 
     [TestFixture]
     internal sealed class UsingTokenTests : TokenTest
@@ -213,7 +214,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
             UsingToken[] imports = tokens.OfType<UsingToken>().ToArray();
 
             Assert.Multiple
@@ -234,7 +235,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.That(tokens.OfType<TagToken>().Select(static token => token.Value), Is.EqualTo(new[] { "p" }));
         }
@@ -247,7 +248,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(invalidImport + "\nusing System.Linq\np Body"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.That(tokens.OfType<ErrorToken>(), Is.Empty);
         }
@@ -258,7 +259,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("using System..Text\nusing\nusing System.Linq"));
             DiagnosticBag diagnostics = new();
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.That
             (

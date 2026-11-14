@@ -16,7 +16,7 @@ namespace Pug.Lexer
     (
         SourceReader source,
         DiagnosticBag diagnostics,
-        StringBuilderPool stringBuilderPool,
+        IStringBuilderPool stringBuilderPool,
         int indentationOffset = 0,
         CSharpParseOptions? parseOptions = null
     )
@@ -24,7 +24,7 @@ namespace Pug.Lexer
         /// <summary>
         /// Gets the shared pool for temporary tokenizer buffers.
         /// </summary>
-        public StringBuilderPool StringBuilderPool { get; } = stringBuilderPool;
+        public IStringBuilderPool StringBuilderPool { get; } = stringBuilderPool;
 
         /// <summary>
         /// Gets the diagnostics collected during this compilation.

@@ -5,9 +5,12 @@
 ********************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -157,7 +160,7 @@ namespace Pug.Lexer.Tests
         protected static Token[] Tokenize(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
-            Token[] tokens = [.. Lexer.Tokenize(source, diagnostics)];
+            Token[] tokens = [.. TestUtilities.TestLexer.Default.Tokenize(source, diagnostics)];
 
             Assert.That(diagnostics.HasErrors, Is.False);
             return tokens;
@@ -166,7 +169,7 @@ namespace Pug.Lexer.Tests
         protected static Diagnostic AssertLexingError(SourceReader source)
         {
             DiagnosticBag diagnostics = new();
-            Token[] tokens = [.. Lexer.Tokenize(source, diagnostics)];
+            Token[] tokens = [.. TestUtilities.TestLexer.Default.Tokenize(source, diagnostics)];
 
             Assert.Multiple
             (
@@ -185,7 +188,67 @@ namespace Pug.Lexer.Tests
             return diagnostic;
         }
 
-        protected static LexerState CreateStateFor(SourceReader source, int indentationOffset = 0) => new LexerState(source, new DiagnosticBag(), indentationOffset);
+        protected static Mock<IStringBuilderPool> CreatePool()
+        {
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
+            StringBuilder buffer = new();
+            pool
+                .Setup(mock => mock.Rent())
+                .Returns(buffer)
+                .Verifiable(Times.Once);
+            pool
+                .Setup(mock => mock.Return(buffer))
+                .Callback(() => buffer.Clear())
+                .Verifiable(Times.Once);
+            return pool;
+        }
+
+        protected static Mock<TextReader> CreateFailingReader(string prefix, IOException failure)
+        {
+            Mock<TextReader> reader = new(MockBehavior.Strict);
+            MockSequence sequence = new();
+            reader
+                .InSequence(sequence)
+                .Setup
+                (
+                    mock => mock.Read
+                    (
+                        It.IsAny<char[]>(),
+                        It.IsAny<int>(),
+                        It.IsAny<int>()
+                    )
+                )
+                .Returns
+                (
+                    (char[] buffer, int index, int count) =>
+                    {
+                        Assert.That(count, Is.GreaterThanOrEqualTo(prefix.Length));
+                        prefix.CopyTo(0, buffer, index, prefix.Length);
+                        return prefix.Length;
+                    }
+                );
+            reader
+                .InSequence(sequence)
+                .Setup
+                (
+                    mock => mock.Read
+                    (
+                        It.IsAny<char[]>(),
+                        It.IsAny<int>(),
+                        It.IsAny<int>()
+                    )
+                )
+                .Throws(failure);
+            return reader;
+        }
+
+        protected static LexerState CreateStateFor(SourceReader source, int indentationOffset = 0, IStringBuilderPool? stringBuilderPool = null) => new
+        (
+            source,
+            new DiagnosticBag(),
+            stringBuilderPool ?? new StringBuilderPool(),
+            indentationOffset
+        );
 
         protected static TokenizationResult TryTokenize<TToken>(LexerState state) where TToken : Token =>
             Tokenizer<TToken>.TryTokenize(state, []);

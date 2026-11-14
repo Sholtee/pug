@@ -6,6 +6,7 @@
 using System.IO;
 using System.Linq;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -80,7 +81,8 @@ namespace Pug.Lexer.Tests
         {
             string input = "// comment" + lineBreak + "    first" + lineBreak + lineBreak + "      second" + lineBreak + "  sibling";
             using SourceReader source = new(new StringReader(input));
-            LexerState state = CreateStateFor(source);
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
             state.Indentation.PushIndent(2);
 
             Token token = AssertTokenizes<RenderedCommentToken>(state);
@@ -104,6 +106,41 @@ namespace Pug.Lexer.Tests
             );
             Assert.That(source.Location, Is.EqualTo(new SourceLocation(4, 13)));
             Assert.That(source.Read(0, lineBreak.Length + 9).ToString(), Is.EqualTo(lineBreak + "  sibling"));
+            pool.Verify();
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnBufferAfterIndentationError()
+        {
+            using SourceReader source = new
+            (
+                new StringReader("// first\n  second\n \tbad")
+            );
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
+
+            Diagnostic error = AssertReportsError<RenderedCommentToken>(state);
+
+            Assert.That(error.Code, Is.EqualTo("PUG002"));
+            pool.Verify();
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnBufferAfterSourceFailure()
+        {
+            IOException failure = new();
+            Mock<TextReader> reader = CreateFailingReader("// first\n  second\n ", failure);
+            using SourceReader source = new(reader.Object, leaveOpen: true);
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
+
+            IOException actual = Assert.Throws<IOException>
+            (
+                () => TryTokenize<RenderedCommentToken>(state)
+            )!;
+
+            Assert.That(actual, Is.SameAs(failure));
+            pool.Verify();
         }
 
         [TestCase("\n")]

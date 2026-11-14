@@ -95,7 +95,13 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldApplyOffsetToTokenWidth()
         {
             using SourceReader source = new(new StringReader("\n  span"));
-            LexerState state = new(source, new(), indentationOffset: 4);
+            LexerState state = new
+            (
+                source,
+                new DiagnosticBag(),
+                new StringBuilderPool(),
+                indentationOffset: 4
+            );
 
             IndentToken token = (IndentToken) AssertTokenizes<LayoutToken>(state);
 

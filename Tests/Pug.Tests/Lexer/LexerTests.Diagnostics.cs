@@ -10,6 +10,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     internal sealed partial class LexerTests
     {
         #region Private
@@ -37,7 +39,7 @@ namespace Pug.Lexer.Tests
             );
             DiagnosticBag diagnostics = new();
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             return diagnostics;
         }

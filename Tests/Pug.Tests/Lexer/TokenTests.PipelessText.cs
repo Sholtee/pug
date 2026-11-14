@@ -4,7 +4,9 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System.IO;
+using System.Text;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -14,9 +16,42 @@ namespace Pug.Lexer.Tests
     [TestFixture]
     internal sealed class PipelessTextTokenTests : TokenTest
     {
-        private static LexerState CreateState(SourceReader source, int parentIndent = 0)
+        #region Private
+        /// <summary>
+        /// Creates a mock pool for overlapping aggregate and escape-buffer rentals.
+        /// </summary>
+        /// <remarks>
+        /// The first rental accumulates pipeless text; the second lets TryReadText
+        /// unescape interpolation markers while the aggregate is still borrowed.
+        /// Returning either builder clears it, so text must be materialized first.
+        /// Verification requires both builders to be returned exactly once, even on failure.
+        /// </remarks>
+        private static Mock<IStringBuilderPool> CreateNestedPool()
         {
-            LexerState state = CreateStateFor(source);
+            StringBuilder
+                aggregate = new(),
+                escaped = new();
+
+            Mock<IStringBuilderPool> pool = new(MockBehavior.Strict);
+
+            pool
+                .SetupSequence(mock => mock.Rent())
+                .Returns(aggregate)
+                .Returns(escaped);
+            pool
+                .Setup(mock => mock.Return(aggregate))
+                .Callback(() => aggregate.Clear())
+                .Verifiable(Times.Once);
+            pool
+                .Setup(mock => mock.Return(escaped))
+                .Callback(() => escaped.Clear())
+                .Verifiable(Times.Once);
+            return pool;
+        }
+
+        private static LexerState CreateState(SourceReader source, int parentIndent = 0, IStringBuilderPool? stringBuilderPool = null)
+        {
+            LexerState state = CreateStateFor(source, stringBuilderPool: stringBuilderPool);
 
             if (parentIndent > 0)
                 state.Indentation.PushIndent(parentIndent);
@@ -24,13 +59,16 @@ namespace Pug.Lexer.Tests
             AssertTokenizes<StartPipelessTextToken>(state);
             return state;
         }
+        #endregion
 
         [Test]
         public static void TryTokenize_ShouldReadMultilineText()
         {
             using SourceReader source = new(new StringReader("\n  first\n    second\n  third\np"));
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateState(source, stringBuilderPool: pool.Object);
 
-            Token token = AssertTokenizes<PipelessTextToken>(CreateState(source));
+            Token token = AssertTokenizes<PipelessTextToken>(state);
 
             Assert.That
             (
@@ -40,6 +78,73 @@ namespace Pug.Lexer.Tests
                     SourceSpan = new(null, new SourceLocation(2, 1), new SourceLocation(4, 8)),
                     Value = "  first\n    second\n  third"
                 })
+            );
+            pool.Verify();
+        }
+
+        // The second line needs its own escape buffer while the first line's aggregate is still borrowed.
+        [Test]
+        public static void TryTokenize_ShouldMaterializeTextBeforeReturningNestedBuffers()
+        {
+            using SourceReader source = new
+            (
+                new StringReader("\n  first\n  \\#{literal}")
+            );
+            Mock<IStringBuilderPool> pool = CreateNestedPool();
+            LexerState state = CreateState(source, stringBuilderPool: pool.Object);
+
+            PipelessTextToken token = (PipelessTextToken) AssertTokenizes<PipelessTextToken>(state);
+
+            Assert.That(token.Value, Is.EqualTo("  first\n  #{literal}"));
+            pool.Verify();
+            pool.Verify
+            (
+                mock => mock.Rent(),
+                Times.Exactly(2)
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnNestedBuffersAfterLineEndingError()
+        {
+            using SourceReader source = new
+            (
+                new StringReader("\n  first\n  \\#{literal}\rbad")
+            );
+            Mock<IStringBuilderPool> pool = CreateNestedPool();
+            LexerState state = CreateState(source, stringBuilderPool: pool.Object);
+
+            Diagnostic error = AssertReportsError<PipelessTextToken>(state);
+
+            Assert.That(error.Code, Is.EqualTo("PUG012"));
+            pool.Verify();
+            pool.Verify
+            (
+                mock => mock.Rent(),
+                Times.Exactly(2)
+            );
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnNestedBuffersAfterSourceFailure()
+        {
+            IOException failure = new();
+            Mock<TextReader> reader = CreateFailingReader("\n  first\n  \\#{literal}", failure);
+            using SourceReader source = new(reader.Object, leaveOpen: true);
+            Mock<IStringBuilderPool> pool = CreateNestedPool();
+            LexerState state = CreateState(source, stringBuilderPool: pool.Object);
+
+            IOException actual = Assert.Throws<IOException>
+            (
+                () => TryTokenize<PipelessTextToken>(state)
+            )!;
+
+            Assert.That(actual, Is.SameAs(failure));
+            pool.Verify();
+            pool.Verify
+            (
+                mock => mock.Rent(),
+                Times.Exactly(2)
             );
         }
 

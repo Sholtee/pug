@@ -5,6 +5,7 @@
 ********************************************************************************/
 using System.IO;
 
+using Moq;
 using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
@@ -49,8 +50,10 @@ namespace Pug.Lexer.Tests
         public static void TryTokenize_ShouldUnescapeInterpolation(string input, string expected)
         {
             using SourceReader source = new(new StringReader(input));
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
 
-            Token token = AssertTokenizes<TextToken>(CreateStateFor(source));
+            Token token = AssertTokenizes<TextToken>(state);
 
             Assert.Multiple
             (
@@ -68,6 +71,41 @@ namespace Pug.Lexer.Tests
                     Assert.That(source.Peek(0), Is.EqualTo(-1));
                 }
             );
+            pool.Verify();
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnBufferAfterLineEndingError()
+        {
+            using SourceReader source = new
+            (
+                new StringReader("\\#{literal}\rbad")
+            );
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
+
+            Diagnostic error = AssertReportsError<TextToken>(state);
+
+            Assert.That(error.Code, Is.EqualTo("PUG012"));
+            pool.Verify();
+        }
+
+        [Test]
+        public static void TryTokenize_ShouldReturnBufferAfterSourceFailure()
+        {
+            IOException failure = new();
+            Mock<TextReader> reader = CreateFailingReader("\\#{literal}", failure);
+            using SourceReader source = new(reader.Object, leaveOpen: true);
+            Mock<IStringBuilderPool> pool = CreatePool();
+            LexerState state = CreateStateFor(source, stringBuilderPool: pool.Object);
+
+            IOException actual = Assert.Throws<IOException>
+            (
+                () => TryTokenize<TextToken>(state)
+            )!;
+
+            Assert.That(actual, Is.SameAs(failure));
+            pool.Verify();
         }
 
         [TestCase("#{")]

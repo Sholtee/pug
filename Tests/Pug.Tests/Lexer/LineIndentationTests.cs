@@ -19,7 +19,12 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldRejectInputWithoutLineBreak()
         {
             using SourceReader source = new(new StringReader("  span"));
-            LexerState state = new(source, new DiagnosticBag());
+            LexerState state = new
+            (
+                source,
+                new DiagnosticBag(),
+                new StringBuilderPool()
+            );
             state.Indentation.IndentCharacter = '\t';
 
             TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
@@ -41,7 +46,12 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldReadIndentation(string lineBreak, string indents, int lineBreakLength, char indentCharacter)
         {
             using SourceReader source = new(new StringReader($"{lineBreak}{indents}span"));
-            LexerState state = new(source, new DiagnosticBag());
+            LexerState state = new
+            (
+                source,
+                new DiagnosticBag(),
+                new StringBuilderPool()
+            );
 
             TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
 
@@ -65,7 +75,17 @@ namespace Pug.Lexer.Tests
 
             using SourceReader source = new(new StringReader($"{c_prefix}\n  span"));
 
-            TokenizationResult result = LineIndentation.TryRead(new LexerState(source, new DiagnosticBag()), c_prefix.Length, out LineIndentation indentation);
+            TokenizationResult result = LineIndentation.TryRead
+            (
+                new LexerState
+                (
+                    source,
+                    new DiagnosticBag(),
+                    new StringBuilderPool()
+                ),
+                c_prefix.Length,
+                out LineIndentation indentation
+            );
 
             Assert.Multiple
             (
@@ -83,7 +103,12 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldIgnoreMixedWhitespaceOnBlankLines(string input, int lineBreakLength)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source, new DiagnosticBag());
+            LexerState state = new
+            (
+                source,
+                new DiagnosticBag(),
+                new StringBuilderPool()
+            );
             state.Indentation.IndentCharacter = ' ';
 
             TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);
@@ -104,7 +129,12 @@ namespace Pug.Lexer.Tests
         public static void TryRead_ShouldRejectMixedIndentation(string input, char? indentCharacter, int expectedColumn)
         {
             using SourceReader source = new(new StringReader(input));
-            LexerState state = new(source, new DiagnosticBag());
+            LexerState state = new
+            (
+                source,
+                new DiagnosticBag(),
+                new StringBuilderPool()
+            );
             state.Indentation.IndentCharacter = indentCharacter;
 
             TokenizationResult result = LineIndentation.TryRead(state, out LineIndentation indentation);

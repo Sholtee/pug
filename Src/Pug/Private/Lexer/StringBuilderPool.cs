@@ -9,14 +9,33 @@ using System.Threading;
 namespace Pug.Lexer
 {
     /// <summary>
+    /// Lends empty text buffers for temporary tokenizer use.
+    /// </summary>
+    /// <remarks>
+    /// Each rented builder belongs exclusively to its borrower and must be returned to the same pool
+    /// exactly once, including on failure. Materialize results before returning a builder and do not
+    /// use it afterward.
+    /// </remarks>
+    internal interface IStringBuilderPool
+    {
+        /// <summary>
+        /// Takes exclusive ownership of an empty buffer.
+        /// </summary>
+        StringBuilder Rent();
+
+        /// <summary>
+        /// Releases a borrowed buffer to its pool.
+        /// </summary>
+        void Return(StringBuilder builder);
+    }
+
+    /// <summary>
     /// Reuses empty text buffers in a pool that grows with demand without waiting for other borrowers.
     /// </summary>
     /// <remarks>
-    /// A rented builder belongs exclusively to its borrower until it is returned exactly once.
-    /// The borrower must materialize its result before returning the builder and must not use it afterward.
     /// Returned buffers and their capacities are retained for the pool's lifetime without fixed limits.
     /// </remarks>
-    internal sealed class StringBuilderPool
+    internal sealed class StringBuilderPool : IStringBuilderPool
     {
         private Slot? _head;
 

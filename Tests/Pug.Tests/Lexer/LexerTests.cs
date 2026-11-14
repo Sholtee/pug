@@ -13,6 +13,8 @@ using NUnit.Framework;
 
 namespace Pug.Lexer.Tests
 {
+    using TestUtilities;
+
     [TestFixture]
     internal sealed partial class LexerTests
     {
@@ -24,7 +26,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader(input));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -43,7 +45,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"div: {marker} model.Value\nspan"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
             RenderedExpressionToken expression = tokens.OfType<RenderedExpressionToken>().Single();
 
             Assert.Multiple
@@ -64,7 +66,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("?"));
             DiagnosticBag diagnostics = new();
 
-            IEnumerable<Token> tokens = Lexer.Tokenize(source, diagnostics);
+            IEnumerable<Token> tokens = TestLexer.Default.Tokenize(source, diagnostics);
 
             Assert.That(diagnostics.Count, Is.Zero);
 
@@ -81,7 +83,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
 
-            _ = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, mode, diagnostics).ToArray();
             Diagnostic diagnostic = diagnostics.Single();
 
             Assert.Multiple
@@ -105,7 +107,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             LexerMode mode = new LexerMode().Register<IdToken>(IdToken.TryTokenize);
 
-            Token[] tokens = Lexer.Tokenize(source, mode, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, mode, diagnostics).ToArray();
 
             Assert.That(tokens.OfType<TagToken>().Single().Value, Is.EqualTo("p"));
         }
@@ -119,7 +121,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader($"p Before\n{invalid}\np After"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -150,7 +152,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("?\ninclude\nif"));
             DiagnosticBag diagnostics = new();
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.That
             (
@@ -166,7 +168,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("if\n  p Child"));
             DiagnosticBag diagnostics = new();
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -188,7 +190,7 @@ namespace Pug.Lexer.Tests
         {
             using SourceReader source = new(new StringReader("if\n  p\nstrong"));
 
-            Token[] tokens = Lexer.Tokenize(source, new DiagnosticBag()).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, new DiagnosticBag()).ToArray();
 
             Assert.Multiple
             (
@@ -213,7 +215,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             diagnostics.Add(existing);
 
-            Token[] tokens = Lexer.Tokenize(source, diagnostics).ToArray();
+            Token[] tokens = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -235,7 +237,7 @@ namespace Pug.Lexer.Tests
             DiagnosticBag diagnostics = new();
             diagnostics.Add(existing);
 
-            _ = Lexer.Tokenize(source, diagnostics).ToArray();
+            _ = TestLexer.Default.Tokenize(source, diagnostics).ToArray();
 
             Assert.Multiple
             (
@@ -256,7 +258,7 @@ namespace Pug.Lexer.Tests
             using SourceReader source = new(new StringReader("p Valid"));
 
             DiagnosticBag diagnostics = new();
-            using IEnumerator<Token> tokens = Lexer.Tokenize(source, diagnostics, cancellationToken: cancellation.Token).GetEnumerator();
+            using IEnumerator<Token> tokens = TestLexer.Default.Tokenize(source, diagnostics, cancellationToken: cancellation.Token).GetEnumerator();
 
             Assert.That(tokens.MoveNext(), Is.True);
             cancellation.Cancel();
