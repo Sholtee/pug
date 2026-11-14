@@ -49,13 +49,14 @@ function Run-Tests(
 
 Push-Location $root
 try {
-  # Load MSBuild from the SDK selected by dotnet without building or restoring the project.
-  [void][System.Reflection.Assembly]::LoadFrom((Join-Path (dotnet msbuild ([System.IO.Path]::Combine($root, "Src", "Pug", "Pug.csproj")) -nologo -getProperty:MSBuildBinPath) "Microsoft.Build.dll"))
+  # Keep SDK assemblies in the dotnet process; they may target a newer runtime than PowerShell.
+  $solutionProjects = dotnet sln (Join-Path $root "Pug.slnx") list
+  if ($LASTEXITCODE -ne 0) { throw "Failed to list solution projects" }
 
   $testProjects = @(
-    [Microsoft.Build.Construction.SolutionFile]::Parse((Join-Path $root "Pug.slnx")).ProjectsInOrder |
-      Where-Object { $_.ProjectType -eq "KnownToBeMSBuildFormat" -and $_.ProjectName -match "Tests?$" } |
-      ForEach-Object { Get-Item -LiteralPath $_.AbsolutePath } |
+    $solutionProjects |
+      Where-Object { $_ -match 'Tests?\.[^\\/]*proj$' } |
+      ForEach-Object { Get-Item -LiteralPath $_ } |
       Sort-Object -Property FullName
   )
   if ($testProjects.Count -eq 0) { throw "No test projects found" }
