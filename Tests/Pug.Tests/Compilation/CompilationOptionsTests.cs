@@ -4,6 +4,8 @@
 * Author: Denes Solti                                                           *
 ********************************************************************************/
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -14,6 +16,77 @@ namespace Pug.Compilation.Tests
     [TestFixture]
     internal static class CompilationOptionsTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public static void References_ShouldDefaultToAnEmptyCollection(bool sharedDefault)
+        {
+            CompilationOptions options = sharedDefault ? CompilationOptions.Default : new();
+
+            Assert.That(options.References, Is.Empty);
+        }
+
+        [Test]
+        public static void References_ShouldRejectNullDuringInitialization()
+        {
+            Assert.Throws<ArgumentNullException>
+            (
+                () => new CompilationOptions
+                {
+                    References = null!
+                }
+            );
+        }
+
+        [Test]
+        public static void References_ShouldSnapshotAssignedCollection()
+        {
+            Assembly
+                first = typeof(string).Assembly,
+                second = typeof(CompilationOptionsTests).Assembly;
+            List<Assembly> references = [first, second, first];
+            CompilationOptions options = new() { References = references };
+
+            references.Clear();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(options.References.Count, Is.EqualTo(3));
+                Assert.That(options.References, Is.EqualTo(new[] { first, second, first }));
+            });
+        }
+
+        [Test]
+        public static void References_ShouldExposeAnImmutableCollection()
+        {
+            CompilationOptions options = new() { References = [typeof(string).Assembly] };
+            if (options.References is ICollection<Assembly> collection)
+                Assert.That(() => collection.Clear(), Throws.TypeOf<NotSupportedException>());
+            if (options.References is IList<Assembly> list)
+                Assert.That(() => list[0] = typeof(CompilationOptionsTests).Assembly, Throws.TypeOf<NotSupportedException>());
+
+            Assert.That(options.References, Is.EqualTo(new[] { typeof(string).Assembly }));
+        }
+
+        [Test]
+        public static void References_RecordCopyShouldSnapshotReplacementWithoutChangingOriginal()
+        {
+            Assembly
+                originalReference = typeof(string).Assembly,
+                replacementReference = typeof(CompilationOptionsTests).Assembly;
+            Assembly[] replacements = [replacementReference];
+            CompilationOptions
+                original = new() { References = [originalReference] },
+                copy = original with { References = replacements };
+
+            replacements[0] = originalReference;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(original.References, Is.EqualTo(new[] { originalReference }));
+                Assert.That(copy.References, Is.EqualTo(new[] { replacementReference }));
+            });
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public static void LanguageVersion_DefaultShouldSelectLatest(bool sharedDefault)
