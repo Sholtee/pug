@@ -26,7 +26,15 @@ namespace Pug.Lexer
     /// </remarks>
     internal sealed class Lexer(CSharpParseOptions parseOptions)
     {
-        private readonly StringBuilderPool _stringBuilderPool = new();
+        /// <summary>
+        /// Gets the temporary buffer pool shared by this lexer's tokenizations.
+        /// </summary>
+#if DEBUG
+        internal
+#else
+        private
+#endif
+        StringBuilderPool StringBuilderPool { get; } = new();
 
         /// <summary>
         /// Gets the immutable C# options shared by tokenization and its owner.
@@ -76,7 +84,7 @@ namespace Pug.Lexer
             CancellationToken cancellationToken = default
         )
         {
-            LexerState state = new(source, diagnostics, _stringBuilderPool, indentationOffset, parseOptions);
+            LexerState state = new(source, diagnostics, StringBuilderPool, indentationOffset, parseOptions);
             List<Token> tokens = [];
 
             while (true)
