@@ -94,10 +94,8 @@ namespace Pug.Lexer
                 tokens.Clear();
 
                 SourceLocation errorStart = source.Location;
-                int recoveryIndent = state.Indentation.CurrentIndent;
-                TokenizationResult result = mode.TryTokenize(state, tokens, out LexerMode nextMode);
 
-                switch (result)
+                switch (mode.TryTokenize(state, tokens, out LexerMode nextMode))
                 {
                     case TokenizationResult.NoMatch:
                         diagnostics.AddLexerError
@@ -119,7 +117,7 @@ namespace Pug.Lexer
                         (
                             state,
                             errorStart,
-                            recoveryIndent,
+                            state.Indentation.CurrentIndent,
                             cancellationToken
                         );
                         mode = LexerMode.Statement;
@@ -135,7 +133,7 @@ namespace Pug.Lexer
                         mode = nextMode;
                         break;
 
-                    default:
+                    case TokenizationResult result:
                         Debug.Fail($"Unknown {nameof(TokenizationResult)}: {result}");
                         break;
                 }
