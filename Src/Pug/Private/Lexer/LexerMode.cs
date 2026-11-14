@@ -72,7 +72,7 @@ namespace Pug.Lexer
         {
             if (!_registrations.IsReadOnly)
             {
-                _registrations = _registrations.ToImmutableList();
+                _registrations = _registrations.ToImmutableArray();
 
                 foreach (Registration registration in _registrations)
                     registration.NextMode.Freeze();
